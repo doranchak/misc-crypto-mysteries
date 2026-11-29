@@ -21,7 +21,7 @@ def meaning(N):
     if 679 <= N < 705: return L[N - 679]
     if 715 <= N < 741: return '␣' + L[N - 715]
     if 744 <= N < 770: return L[N - 744] + '␣'
-    return {771: '.', 772: ',', 796: ':'}.get(N, '?')
+    return {771: '.', 772: ',', 796: ':', 801: "'"}.get(N, '?')     # 801 only in the second message (YOU'RE)
 
 # readings fixed after re-checking the photo (old transcription missed one arm in each)
 CORR = {39: [3, 0, 0, 2, 3, 0], 61: [0, 2, 1, 0, 0, 1]}
@@ -36,6 +36,26 @@ decoded = [meaning(v) for v in vals]
 intended = [SLIP[g['n']][0] if g['n'] in SLIP else d for g, d in zip(G, decoded)]
 plain = ''.join(intended).replace('␣', ' ')
 n_ok = sum(1 for g in G if g['n'] not in SLIP)
+
+# ---------------- second message: r/Cipher 1sg2794 (cipher2.jpg) ----------------
+# Same rule, drawn half a line lower: both hubs sit ON ruled lines and the stems meet mid-band.
+# (upper hub x, y), (lower hub x, y) in cipher2.jpg pixels, fields [UL, UR, cu, LL, LR, cl]. Read by hand and
+# checked by drawing the reading back over the photo (img/cipher2_read.jpg). Rows: glyphs 1-24, 25-29.
+G2 = [((297, 147), (297, 270), [3, 3, 0, 1, 1, 0]), ((440, 142), (455, 268), [0, 2, 0, 2, 1, 0]), ((590, 145), (605, 262), [0, 1, 1, 3, 3, 0]),
+      ((722, 142), (722, 262), [2, 1, 1, 2, 0, 1]), ((820, 140), (820, 260), [0, 2, 1, 0, 0, 1]), ((932, 137), (945, 257), [3, 0, 1, 2, 3, 0]),
+      ((1045, 137), (1047, 257), [0, 0, 1, 0, 2, 1]), ((1172, 132), (1182, 255), [1, 0, 0, 2, 0, 1]), ((1317, 132), (1317, 245), [2, 3, 1, 3, 2, 1]),
+      ((1422, 127), (1435, 245), [1, 0, 1, 1, 3, 0]), ((1537, 122), (1535, 240), [1, 2, 1, 3, 1, 1]), ((1655, 122), (1655, 237), [2, 0, 1, 1, 1, 1]),
+      ((1752, 117), (1747, 232), [2, 1, 1, 1, 3, 0]), ((1835, 120), (1845, 232), [1, 1, 0, 2, 3, 0]), ((1935, 117), (1940, 227), [0, 3, 1, 2, 3, 0]),
+      ((2030, 107), (2042, 227), [2, 1, 1, 2, 0, 1]), ((2112, 107), (2115, 225), [0, 2, 1, 0, 0, 1]), ((2227, 102), (2250, 225), [3, 0, 1, 2, 3, 0]),
+      ((2335, 102), (2337, 215), [0, 0, 1, 0, 2, 1]), ((2450, 97), (2465, 212), [1, 0, 0, 2, 0, 1]), ((2570, 90), (2580, 207), [2, 3, 1, 3, 2, 1]),
+      ((2680, 90), (2697, 202), [1, 0, 1, 1, 3, 0]), ((2795, 87), (2805, 200), [1, 2, 1, 3, 1, 1]), ((2915, 87), (2915, 200), [2, 0, 1, 1, 1, 1]),
+      ((285, 400), (287, 515), [2, 3, 1, 0, 3, 0]), ((395, 395), (400, 520), [0, 1, 0, 1, 3, 0]), ((515, 392), (520, 520), [2, 3, 1, 1, 3, 0]),
+      ((625, 390), (625, 515), [3, 3, 1, 2, 1, 1]), ((710, 382), (712, 512), [0, 2, 0, 1, 0, 0])]
+G2_ROWS = [24, 5]
+vals2 = [value(f) for _, _, f in G2]
+dec2 = [meaning(v) for v in vals2]
+plain2 = ''.join(dec2).replace('␣', ' ')
+assert '?' not in dec2
 
 # ---------------- glyph drawings (SVG) ----------------
 SLOT = {'U1': ((-1, 0), (0, 1)), 'U2': ((1, 0), (0, 1)), 'U3': ((-1, 1), (0, 1)), 'U4': ((1, 1), (0, 1)), 'U5': ((-1, 2), (0, 1)),
@@ -70,6 +90,33 @@ for g in G:
 small = cv2.resize(im, (1000, int(im.shape[0] * 1000 / im.shape[1])), interpolation=cv2.INTER_AREA)
 cv2.imwrite(os.path.join(HERE, 'img', 'cipher_small.jpg'), small, [cv2.IMWRITE_JPEG_QUALITY, 84])
 
+# second message: crops + the reading drawn back over the photo
+im2 = cv2.imread(os.path.join(HERE, 'cipher2.jpg'))
+os.makedirs(os.path.join(HERE, 'img', 'g2'), exist_ok=True)
+for i, ((ux, uy), (lx, ly), f) in enumerate(G2):
+    a = im2[max(0, min(uy, ly) - 80):max(uy, ly) + 80, max(0, min(ux, lx) - 78):max(ux, lx) + 78]
+    a = cv2.resize(a, (int(a.shape[1] * 110 / a.shape[0]), 110), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(os.path.join(HERE, 'img', 'g2', f'{i + 1:03d}.jpg'), a, [cv2.IMWRITE_JPEG_QUALITY, 84])
+from PIL import Image, ImageDraw, ImageFont
+ov = Image.open(os.path.join(HERE, 'cipher2.jpg')).convert('RGB')
+dr = ImageDraw.Draw(ov, 'RGBA')
+font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', 30)
+DX, DY = 68, 58                     # one arm: horizontal reach, and half the ruled-line spacing
+for i, ((ux, uy), (lx, ly), f) in enumerate(G2):
+    UL, UR, cu, LL, LR, cl = f
+    col = (214, 40, 40, 150) if i % 2 == 0 else (30, 90, 230, 150)
+    def arm(hx, hy, side, v, up):
+        if v:
+            sy = -1 if up else 1
+            dr.line([(hx, hy), (hx + side * DX, {1: hy + sy * DY, 2: hy, 3: hy - sy * DY}[v])], fill=col, width=9)
+    arm(ux, uy, -1, UL, True); arm(ux, uy, 1, UR, True); arm(lx, ly, -1, LL, False); arm(lx, ly, 1, LR, False)
+    if cu: dr.line([(ux, uy), (ux, uy + DY)], fill=col, width=9)
+    if cl: dr.line([(lx, ly), (lx, ly - DY)], fill=col, width=9)
+    ty = max(2, uy - 95) if i < G2_ROWS[0] else ly + 62
+    dr.text((ux, ty), str(i + 1), fill=(20, 110, 40, 255), font=font, anchor='mt')
+ov = ov.resize((1600, int(ov.height * 1600 / ov.width)), Image.LANCZOS)
+ov.save(os.path.join(HERE, 'img', 'cipher2_read.jpg'), quality=85)
+
 # ---------------- page pieces ----------------
 def cell(g, f, v, d):
     n = g['n']; cls = 'slip' if n in SLIP else ('corr' if n in CORR else '')
@@ -81,6 +128,17 @@ rows_html = ''
 for r in sorted({g['row'] for g in G}):
     gs = [(g, f, v, d) for g, f, v, d in zip(G, F, vals, decoded) if g['row'] == r]
     rows_html += f'<div class="row"><span class="rn">{r}</span>' + ''.join(cell(*x) for x in gs) + '</div>'
+def cell2(i, f, v, d):
+    new = v == 801
+    title = f'glyph {i}: value {v}' + (' (value not used in the first message)' if new else '')
+    return (f'<figure class="gc{" corr" if new else ""}" title="{html.escape(title)}"><img src="img/g2/{i:03d}.jpg" alt="glyph {i}" loading="lazy">'
+            f'<div class="dg">{svg(segs(f), 22, guide=False)}</div><figcaption><b>{html.escape(d)}</b><span>{v}</span></figcaption></figure>')
+rows2_html, k = '', 0
+for r, cnt in enumerate(G2_ROWS, 1):
+    rows2_html += f'<div class="row"><span class="rn">{r}</span>' + ''.join(
+        cell2(i + 1, G2[i][2], vals2[i], dec2[i]) for i in range(k, k + cnt)) + '</div>'
+    k += cnt
+plain2_lines = html.escape(plain2).replace(' LIVE ', ' LIVE<br>', 1)
 
 arm_demo = ''
 for name, lab in (('UL', 'upper left'), ('UR', 'upper right'), ('LL', 'lower left'), ('LR', 'lower right')):
@@ -99,7 +157,7 @@ plain_lines = plain.replace(':', ':<br>').replace(', ', ',<br>')
 
 # ---------------- encode / decode tool (plain strings: no f-string brace doubling) ----------------
 TOOL_CFG = json.dumps({'slot': SLOT, 'arm': ARM, 'stem': {f'{cu}{cl}': d for (cu, cl), d in STEM.items()},
-                       'cipher': vals, 'rows': [sum(1 for g in G if g['row'] == r) for r in sorted({g['row'] for g in G})]},
+                       'cipher': vals, 'cipher2': vals2, 'rows': [sum(1 for g in G if g['row'] == r) for r in sorted({g['row'] for g in G})]},
                       separators=(',', ':'))
 TOOL_CSS = r'''
 .tool{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}
@@ -133,7 +191,8 @@ TOOL_HTML = r'''
 <section id="tool">
 <h2>Encode and decode</h2>
 <p>This tool applies the rule above in both directions. The encoder splits text into glyph tokens the same way the writer did: it reads left to right
-and takes two characters at a time. A letter goes alone only when punctuation or the end of the text follows it. Run on the plaintext above, it gives
+and takes two characters at a time. A letter goes alone only when punctuation or the end of the text follows it. A space before
+punctuation is dropped, because no glyph holds one. Run on the plaintext above, it gives
 the writer's 118 glyphs, with the four slips corrected.</p>
 
 <div class="tool">
@@ -163,15 +222,15 @@ the writer's 118 glyphs, with the four slips corrected.</p>
 <p style="margin-top:16px">Message, as glyph values N (separate them with spaces or commas):</p>
 <textarea id="decIn" rows="2" spellcheck="false" aria-label="Glyph values to decode"></textarea>
 <div>
-<button id="decRow1">Load cipher row 1</button><button id="decAll">Load the whole cipher (118 glyphs as drawn)</button>
+<button id="decRow1">Load cipher row 1</button><button id="decAll">Load the whole cipher (118 glyphs as drawn)</button><button id="decTwo">Load the second message (29 glyphs)</button>
 <button id="decBack">Remove last glyph</button><button id="decClear">Clear</button>
 </div>
 <p class="note" id="decNote"></p>
 <div class="out" id="decOut"></div>
 <div class="strip" id="decStrip"></div>
 <p class="small muted">Click a glyph in this strip to load it into the builder. A value with no known meaning shows as <b>?</b>. Those include
-676–678, 705–714 and everything from 797 up. The writer used none of them, so the tool doesn't guess what they mean. The colon (796) appears
-only once in the cipher, so that value comes from a single example.
+676–678, 705–714, 797–800 and everything from 802 up. The writer used none of them, so the tool doesn't guess what they mean. Two meanings
+come from context alone: the colon (796) appears once in the first cipher, and the apostrophe (801) appears only in YOU'RE in the second message.
 Loading the whole cipher shows the four slips as drawn: __SLIPS__.</p>
 </div>
 </section>
@@ -185,7 +244,7 @@ const C = __CFG__;
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', SP = '␣';
 const ARMS = ['UL', 'UR', 'LL', 'LR'];
 const STEMS = [[0, 0], [1, 1], [1, 0], [0, 1]];           // s -> [upper stem, lower stem]
-const PUNCT = { '.': 771, ',': 772, ':': 796 };
+const PUNCT = { '.': 771, ',': 772, ':': 796, "'": 801 };
 const $ = id => document.getElementById(id);
 const X = x => 50 + x * 36, Y = l => 10 + l * 45;
 
@@ -213,10 +272,10 @@ function segs(f) {
 function tokenize(text) {
   const dropped = new Set();
   let t = '';
-  for (const ch of text.toUpperCase().replace(/\s+/g, ' ')) {
+  for (const ch of text.toUpperCase().replace(/\s+/g, ' ').replace(/[‘’`]/g, "'")) {
     if (L.includes(ch) || ch === ' ' || ch in PUNCT) t += ch; else dropped.add(ch);
   }
-  t = t.replace(/ +/g, ' ').replace(/ (?=[.,:])/g, '').trim();
+  t = t.replace(/ +/g, ' ').replace(/ (?=[.,:'])/g, '').trim();
   const out = [];
   for (let i = 0; i < t.length;) {
     const a = t[i], b = t[i + 1];
@@ -255,7 +314,7 @@ function encode() {
   $('encStrip').innerHTML = tokens.map(([tok, N], i) => card(N, tok, i, false)).join('');
   $('encNums').textContent = tokens.length ? `${tokens.length} glyphs: ` + tokens.map(t => t[1]).join(' ') : '';
   $('encNote').textContent = dropped.length ? 'Not in the system, left out: ' + dropped.join(' ')
-    + '  (glyphs exist only for A–Z, space, full stop, comma and colon)' : '';
+    + '  (glyphs exist only for A–Z, space, full stop, comma, colon and apostrophe)' : '';
 }
 function pageSVG(tokens) {      // the message on ruled lines, 16 glyphs a row like the original
   const per = 16, gw = 64, gh = 128, pad = 24, rows = Math.ceil(tokens.length / per);
@@ -359,6 +418,7 @@ $('encSvg').addEventListener('click', downloadSVG);
 $('decIn').addEventListener('input', decode);
 $('decRow1').addEventListener('click', () => setNums(C.cipher.slice(0, C.rows[0])));
 $('decAll').addEventListener('click', () => setNums(C.cipher));
+$('decTwo').addEventListener('click', () => setNums(C.cipher2));
 $('decBack').addEventListener('click', () => setNums(parseNums().nums.slice(0, -1)));
 $('decClear').addEventListener('click', () => setNums([]));
 $('bAdd').addEventListener('click', () => setNums([...parseNums().nums, value(cur)]));
@@ -375,6 +435,46 @@ window.__jw = { tokenize, meaning, fields, value, pageSVG };     // exposed for 
 </script>
 '''.replace('__CFG__', TOOL_CFG)
 
+# ---------------- second message section ----------------
+_ou, _ap = value([0, 0, 1, 0, 0, 1]), value([1, 0, 0, 0, 0, 1])          # OU and apostrophe glyphs with the shared stroke removed
+SECOND_HTML = f"""
+<section id="second">
+<h2>A second message</h2>
+<p>u/jackwhitch posted a shorter message to r/Cipher, also titled
+<a href="https://www.reddit.com/r/Cipher/comments/1sg2794/is_this_solvable/">“Is this solvable?”</a>.
+It uses the same rule. All {len(G2)} glyphs read as drawn, with no slips:</p>
+<div class="plain">{plain2_lines}</div>
+<p>This looks like the saying “Dream as if you'll live forever, live as if you'll die today”, usually attributed to James Dean.
+The glyphs have no “forever” and only one “live”, so the first half runs straight into the second. The glyphs alone can't show
+whether that was deliberate or a skipped phrase.</p>
+
+<figure class="photo"><img src="img/cipher2_read.jpg" alt="The second message with the reading drawn over each glyph">
+<figcaption>The reading drawn back over the photo. Red and blue alternate from glyph to glyph, and the numbers match the cards below.
+Every ink stroke is covered, and no drawn line lacks ink under it.
+(<a href="cipher2.jpg">Photo without the overlay</a>.)</figcaption></figure>
+
+<h3 style="font-size:16px;margin:18px 0 4px">How it differs from the long message</h3>
+<ul>
+<li><b>Placement.</b> In the long message each glyph is centred on a ruled line, with its two hubs in the spaces above and below.
+Here the hubs sit on the ruled lines and the stems meet halfway between them. The glyphs themselves are the same.</li>
+<li><b>Joined strokes.</b> The glyphs are packed so closely that arms of neighbouring glyphs meet and look like one stroke. In each
+“YOU'RE”, the floor of the ⊔ shape is OU's right horizontal arm plus the next glyph's left horizontal arm. The lid of the box in
+each “GONNA” is ON's right arm plus NA's left arm. The V shapes below the line are outward arms from two neighbours.
+One arm reaches about {DX} px in the photo, and each of these strokes is about twice that. The text confirms the split. If the
+⊔ floor belonged to OU alone, the next glyph would read {html.escape(meaning(_ap))} (“YOUZ RE”). If it belonged to the next glyph alone,
+OU would read {meaning(_ou)}.</li>
+<li><b>A new value.</b> Glyphs 8 and 20 are N = 801, which the long message never uses. Each has the upper-left arm outward,
+the lower-left arm horizontal and only the lower stem. Both sit between OU and RE, so 801 must be the apostrophe of “YOU'RE”.</li>
+<li><b>Pencil marks.</b> A few faint grey lines, near glyphs 13–15 and 26, are much lighter than the ink. They look erased, so
+the reading ignores them.</li>
+</ul>
+
+<h3 style="font-size:16px;margin:18px 0 4px">Glyph by glyph</h3>
+<p class="small muted">As in the long message: the photo crop, a clean redrawing, the decoded pair (␣ = space) and N.
+<span style="color:var(--blue)">Blue</span> marks the new apostrophe value.</p>
+<div>{rows2_html}</div>
+</section>
+"""
 PAGE = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -410,10 +510,13 @@ ul li{{margin:4px 0}}
 </head>
 <body>
 <header>
-<h1>jackwhitch's glyph cipher<span class="sub">Hand-drawn two-part glyphs on lined paper. Posted to r/codes as
-<a href="https://www.reddit.com/r/codes/comments/1t0xajw/is_this_solvable/">“Is this solvable?”</a> by u/jackwhitch</span></h1>
-<div class="status">Solved: each glyph is a base-4 number for a pair of characters</div>
-<p class="small" style="margin-top:10px"><a href="#tool">Try the encoder/decoder →</a></p>
+<h1>jackwhitch's glyph cipher<span class="sub">Hand-drawn two-part glyphs on lined paper, by u/jackwhitch. The long message was posted to r/codes as
+<a href="https://www.reddit.com/r/codes/comments/1t0xajw/is_this_solvable/">“Is this solvable?”</a> and to r/Cipher as
+<a href="https://www.reddit.com/r/Cipher/comments/1stms7g/made_a_weird_replacement_cipher/">“Made a weird replacement cipher”</a>.
+A short <a href="#second">second message</a> was posted to r/Cipher as
+<a href="https://www.reddit.com/r/Cipher/comments/1sg2794/is_this_solvable/">“Is this solvable?”</a>.</span></h1>
+<div class="status">Both messages solved: each glyph is a base-4 number for a pair of characters</div>
+<p class="small" style="margin-top:10px"><a href="#second">The second message →</a> &nbsp;·&nbsp; <a href="#tool">Try the encoder/decoder →</a></p>
 </header>
 <main>
 <section>
@@ -445,6 +548,7 @@ running to the ruled line. An arm is either absent or drawn in one of three dire
 <tr><td class="mono">744 + a</td><td>a letter, then a space</td></tr>
 <tr><td class="mono">771 / 772</td><td>full stop / comma</td></tr>
 <tr><td class="mono">796</td><td>colon (only one in the text, so this value is inferred)</td></tr>
+<tr><td class="mono">801</td><td>apostrophe (only in the <a href="#second">second message</a>, in YOU'RE)</td></tr>
 </table>
 <p>Worked example, glyph 1:</p>
 {example}
@@ -469,12 +573,14 @@ transcription was corrected against the photo (glyph 39 has an upper-left diagon
 <p class="small muted">Wording against the usual English version of the quote: “take children” (some versions say “abduct”) is fixed by the glyph count and
 confirmed by KE. There is no ellipsis or comma after “and then”, and no space after the colon.</p>
 </section>
+{SECOND_HTML}
 {TOOL_HTML}
 <section>
 <h2>Source</h2>
-<figure class="photo"><img src="img/cipher_small.jpg" alt="The cipher on lined notebook paper" style="max-width:520px"><figcaption>The cipher as posted (downsized).</figcaption></figure>
+<figure class="photo"><img src="img/cipher_small.jpg" alt="The cipher on lined notebook paper" style="max-width:520px"><figcaption>The long message as posted (downsized). The second message is shown in its own section above.</figcaption></figure>
 <p class="small">Files: <code>build_solution.py</code> (this page: decoding rule, corrections, slips, crops), <code>glyphs.json</code> (line-by-line transcription of all 118 glyphs),
-<code>cipher.jpg</code>, <code>reddit.pdf</code> (the thread).</p>
+<code>cipher.jpg</code>, <code>reddit.pdf</code> (the r/codes thread), <code>cipher2.jpg</code> (the second message; its reading is the
+<code>G2</code> table in <code>build_solution.py</code>).</p>
 </section>
 </main>
 {TOOL_JS}
