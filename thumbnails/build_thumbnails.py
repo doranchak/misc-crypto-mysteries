@@ -55,6 +55,7 @@ SPEC = {
     "pigpen-notebook-cipher": ("pigpen-notebook-cipher/original.png", (450, 950, 2700, 2450), None),
     "caesar-shift-per-word": ("shot:", (120, 1000, 1080, 1640), None),
     "solid-camp6739-code": ("shot:", (135, 840, 615, 1160), None),
+    "spacehey-blog-cipher": ("spacehey-blog-cipher/images/ciphertext.png", (0, 0, 636, 424), None),
     "tbstewa-custom-cipher": ("shot:", (120, 225, 720, 625), None),
     "tech-tools-substitution-cipher": ("tech-tools-substitution-cipher/images/cipher.png", (0, 0, 1074, 716), None),
     "the-lost-spiral": ("the-lost-spiral/lost-spiral.png", (0, 0, 790, 863), "auto"),

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceHey blog post cipher: deciphered</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#7a3e9d;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --k1:#2a6f97;--k2:#b4532a;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#c79be3;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018;
+  --k1:#6db3dc;--k2:#e8915f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1180px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:22px 0 6px}
+.sub{color:var(--muted);font-size:14px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code{font-family:var(--mono);background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.plain{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 26px 10px;font-size:16px;line-height:1.6}
+.plain p,.plain li{margin:12px 0}
+.plain .part2{border-left:4px solid var(--k2);padding-left:12px}
+.plain .tag{display:inline-block;font:600 11px var(--mono);color:var(--k2);border:1px solid var(--k2);border-radius:4px;padding:0 5px;margin-right:8px;vertical-align:2px}
+.plain .clear{color:var(--muted);font-style:italic}
+.hints{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.hint{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:center}
+.hint img{height:30px;width:auto;display:block;margin:0 auto}
+.hint b{display:block;font:700 20px var(--mono);color:#7a3e9d;margin-top:4px}
+.keybig{font:700 30px var(--mono);letter-spacing:.25em;color:var(--accent)}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.twocol{grid-template-columns:1fr}}
+table{border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hi td{background:var(--good-soft);font-weight:700}
+.ics{display:flex;gap:14px;flex-wrap:wrap}
+.il{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.il .ln{width:22px;flex:none;text-align:right;color:var(--muted);font-size:12px;padding-top:2px}
+.il pre{margin:0;font:13px/1.45 var(--mono);overflow-x:auto}
+.il .c{color:var(--muted)}
+.il .k1{color:var(--k1);opacity:.8}
+.il .k2{color:var(--k2);opacity:.9}
+.il .p{color:var(--ink);font-weight:600}
+.legend span{font:600 13px var(--mono)}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+.eq{font:15px var(--mono);background:var(--soft);border-radius:6px;padding:10px 14px;line-height:1.8}
+figure{margin:0}
+figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+ul.notes li,ol.steps li{margin:7px 0}
+textarea{width:100%;height:170px;font:13px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.tool input{font:15px var(--mono);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:140px}
+.tool button{font:14px inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+.tool button.alt{background:transparent;color:var(--blue)}
+#out{white-space:pre-wrap;font:13px/1.5 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:60px}
+footer{max-width:1180px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>SpaceHey blog post cipher: deciphered</h1>
+<div class="sub">Source: the SpaceHey blog entry <a href="https://blog.spacehey.com/entry?id=2258617">“what the fuck happened to bliish??”</a>
+by <i>Ryan Gosling Fanpage</i> (published 13 Nov 2026; captured 29 Nov 2026 as
+<a href="what%20the%20fuck%20happened%20to%20bliish__%20-%20Ryan%20Gosling%20Fanpage's%20Blog%20_%20SpaceHey.pdf">this PDF</a>).
+After a few paragraphs about the small “retro-web” social site bliish, the author writes
+<i>“i dont want the wrong people getting a read in on this blog … so there's kind of a hint for you all (not that it's hard to spot.)”</i>
+and then posts a block of gibberish.</div>
+<div class="status">Solved: Vigenère cipher, key ICARUS (the bold letters). The last paragraph was enciphered in the wrong direction.</div>
+</header>
+<main>
+
+<section id="answer">
+<h2>What it says</h2>
+<p>The hidden text recommends <b>SproutSpot</b> (“sprout”) as a bliish alternative. The author keeps it hidden so that people on bliish don't read it.
+Spelling, capitals and punctuation are the author's own. The unenciphered sentence at the end of the post is shown in grey.</p>
+<div class="plain">
+<p>so i mentioned that bliish&#x27;s only real blunder (given the vibecode allegations are proven false) is that the way their platform&#x27;s lack of algorithm is handled tends to result in some not-so-great interactions, and with it being on the retro-web and all, the users that are the typical instgators of more bigoted comments find ways ot make them without necessarily breaking any rules.</p>
+<p>so what if i told you that there&#x27;s a platform with similar aspects to bliish- similar customization, a music player, a similar feed... that not only fixes the issue with the lack of ability to filter out content on the feed, but further expands upon it by acting as a much more welcoming space for marginalized groups?</p>
+<p>well, it exists in the form of sproutspot! like i mentioned before, it&#x27;s similar to bliish, but with a few key changes:</p>
+<p>the feed also has tags called &quot;roots&quot; for people to mark their content under specific things, and if you dont like certain topics, youre able to &quot;mute&quot; those roots entirely!</p>
+<p>youre able to pick different feeds entirely, one of which having every root aside from the ones you may have muted, one of which being for friends, one of which only being for the roots you follow, and one of which being for adults only.</p>
+<ul>
+<li>the pages have a lot more customization- rather than just having a banner and color scheme, youre also able to move aspects of your profile around, add music, custom cursors, and an anonymous submission box!</li>
+<li>WEBHOSTING! similar to neocities/nekoweb, youre able to host your own site on sprout! i already have my neocities page but i might move it over to sprout in the case of another outage</li>
+<li>sprout does not fuck around when it comes to being an all-inclusive site. they are against bigotry and zionism, so far ive only seen one or two people complain about having been banned, and both were radqueers.</li>
+</ul>
+<p class="part2"><span class="tag">part 2</span>as much as i believe bliish has tons of potential as a platform, i can also recognize that its algorithm is kind of failing it at the moment. while you can block the offending users, it leaves gaps of context when you check comment sections that youd have to unblock them to see. as far as it stands, sproutspot is a fantastic alternative to bliish, for thos who want a safer enviornment.</p>
+<p class="clear">well, i bet that wall of text was an interesting read (if you could read it, that is.). see ya around :)</p>
+</div>
+</section>
+
+<section id="key">
+<h2>The key: six bold letters</h2>
+<p>Six single letters in the readable part of the post are set in bold. In order they spell the key:</p>
+<div class="hints">
+<div class="hint"><img src="images/hint-i.png" alt="bold i"><b>I</b></div><div class="hint"><img src="images/hint-c.png" alt="bold c"><b>C</b></div><div class="hint"><img src="images/hint-a.png" alt="bold a"><b>A</b></div><div class="hint"><img src="images/hint-r.png" alt="bold r"><b>R</b></div><div class="hint"><img src="images/hint-u.png" alt="bold u"><b>U</b></div><div class="hint"><img src="images/hint-s.png" alt="bold s"><b>S</b></div>
+</div>
+<p class="keybig" style="margin:14px 0 4px">ICARUS</p>
+<p class="muted small">“(not that it's hard to <b>s</b>pot.)” ends the hint and also gives the last bold letter.</p>
+</section>
+
+<section id="method">
+<h2>How the cipher works</h2>
+<div class="twocol">
+<div>
+<h3>Part 1: lines 1–22 (1,464 letters)</h3>
+<p>This is a standard Vigenère cipher with key <code>ICARUS</code>. Only letters are enciphered. Spaces, punctuation and line breaks
+stay as they are and do not use up a key letter. Upper and lower case are kept: <code>WVVZWUTZHY!</code> is <code>WEBHOSTING!</code>.
+The key runs through all of part 1 without restarting. Its lines begin at every position of the key, and they all read correctly.
+To decipher, <b>subtract</b> the key letter (A=0 … Z=25):</p>
+<div class="eq">a − I = a − 8 = s<br>q − C = q − 2 = o &nbsp;&nbsp;→ “<b>so</b> i mentioned …”</div>
+</div>
+<div>
+<h3>Part 2: the last paragraph (lines 23–26, 310 letters)</h3>
+<p>Here the key starts again at its first letter, but the author shifted the letters the other way. To read it, <b>add</b> the key:</p>
+<div class="eq">s + I = s + 8 = a<br>q + C = q + 2 = s &nbsp;&nbsp;→ “<b>as</b> much as i believe …”</div>
+<p>Most online Vigenère tools have <i>Encrypt</i> and <i>Decrypt</i> buttons. Running <i>Decrypt</i> on plain text gives exactly this result.
+That is the likeliest cause, and it explains the commenter's note that “something went wrong with the encryption of the last part”.
+In textbook terms, part 2 is a variant Beaufort cipher with the same key.</p>
+</div>
+</div>
+</section>
+
+<section id="part2">
+<h2>Finding the problem in part 2</h2>
+<p>If you keep subtracting ICARUS, the last paragraph stays gibberish:</p>
+<div class="eq" style="font-size:13px;white-space:pre-wrap">ko mmox ko i tqbsavw nbsesz tqc pofe ep lolqddead mi k llsfvynm, a oqx wlka hoyoyzyja tzmj sps …</div>
+<p>Three checks on those 310 letters alone found the cause:</p>
+<ol class="steps">
+<li><b>The key is still 6 letters long.</b> Split the letters into columns for each trial period and average the index of coincidence.
+Only periods 6, 12, 18 and 24 come close to English (0.066), at 0.058–0.064. Every other period stays between 0.033 and 0.050; random letters give 0.038.</li>
+<li><b>Each column solves alone.</b> For each of the 6 columns, the Caesar shift that best matches English letter frequencies gives the key
+<code>SYAJGI</code>. Subtracting it reads the paragraph cleanly.</li>
+<li><b>SYAJGI is ICARUS negated.</b> Letter by letter, SYAJGI is minus ICARUS mod 26. Subtracting −ICARUS is the same as adding ICARUS.</li>
+</ol>
+<div class="ics" style="align-items:flex-start;margin-top:14px">
+<table><tr><th class="n">period</th><th class="n">avg IC</th></tr>
+<tr class=""><td class="n">1</td><td class="n">0.040</td></tr>
+<tr class=""><td class="n">2</td><td class="n">0.046</td></tr>
+<tr class=""><td class="n">3</td><td class="n">0.048</td></tr>
+<tr class=""><td class="n">4</td><td class="n">0.047</td></tr>
+<tr class=""><td class="n">5</td><td class="n">0.037</td></tr>
+<tr class="hi"><td class="n">6</td><td class="n">0.061</td></tr>
+<tr class=""><td class="n">7</td><td class="n">0.038</td></tr>
+<tr class=""><td class="n">8</td><td class="n">0.046</td></tr>
+<tr class=""><td class="n">9</td><td class="n">0.045</td></tr>
+<tr class=""><td class="n">10</td><td class="n">0.043</td></tr>
+<tr class=""><td class="n">11</td><td class="n">0.041</td></tr>
+<tr class="hi"><td class="n">12</td><td class="n">0.062</td></tr>
+</table>
+<table><tr><th class="n">period</th><th class="n">avg IC</th></tr>
+<tr class=""><td class="n">13</td><td class="n">0.037</td></tr>
+<tr class=""><td class="n">14</td><td class="n">0.042</td></tr>
+<tr class=""><td class="n">15</td><td class="n">0.045</td></tr>
+<tr class=""><td class="n">16</td><td class="n">0.050</td></tr>
+<tr class=""><td class="n">17</td><td class="n">0.033</td></tr>
+<tr class="hi"><td class="n">18</td><td class="n">0.058</td></tr>
+<tr class=""><td class="n">19</td><td class="n">0.039</td></tr>
+<tr class=""><td class="n">20</td><td class="n">0.045</td></tr>
+<tr class=""><td class="n">21</td><td class="n">0.049</td></tr>
+<tr class=""><td class="n">22</td><td class="n">0.046</td></tr>
+<tr class=""><td class="n">23</td><td class="n">0.034</td></tr>
+<tr class="hi"><td class="n">24</td><td class="n">0.064</td></tr>
+</table>
+<table><tr><th>ICARUS</th><th class="n">value</th><th class="n">negated mod 26</th><th>letter</th><th>solved key</th></tr>
+<tr><td>I</td><td class='n'>8</td><td class='n'>&minus;8 &equiv; 18</td><td><b>S</b></td><td><b>S</b></td></tr><tr><td>C</td><td class='n'>2</td><td class='n'>&minus;2 &equiv; 24</td><td><b>Y</b></td><td><b>Y</b></td></tr><tr><td>A</td><td class='n'>0</td><td class='n'>&minus;0 &equiv; 0</td><td><b>A</b></td><td><b>A</b></td></tr><tr><td>R</td><td class='n'>17</td><td class='n'>&minus;17 &equiv; 9</td><td><b>J</b></td><td><b>J</b></td></tr><tr><td>U</td><td class='n'>20</td><td class='n'>&minus;20 &equiv; 6</td><td><b>G</b></td><td><b>G</b></td></tr><tr><td>S</td><td class='n'>18</td><td class='n'>&minus;18 &equiv; 8</td><td><b>I</b></td><td><b>I</b></td></tr>
+</table>
+</div>
+</section>
+
+<section id="interlinear">
+<h2>Line by line</h2>
+<p class="legend">Each PDF line is shown as ciphertext (grey), key letter under each letter, and plaintext (bold).
+Key letters are <span style="color:var(--k1)">blue = subtracted</span> in part 1 and <span style="color:var(--k2)">orange = added</span> in part 2.</p>
+<h3>Part 1</h3>
+<div class="il"><span class="ln">1</span><pre><span class="c">aq i dyfbkoeyv bjak vdqksy&#x27;m gvny iyst dllhvmt (gzpwv vhv pajgcfxw inlvasbkoem szg piinmp frfkm)</span>
+<span class="k1">ic a rusicarus icar usicar u sica rusi carusic  arusi car usicarus icarusicaru sic arusic arusi </span>
+<span class="p">so i mentioned that bliish&#x27;s only real blunder (given the vibecode allegations are proven false)</span></pre></div>
+<div class="il"><span class="ln">2</span><pre><span class="c">ks kbsb vhv qsg vhvcj xnakzgzo&#x27;s cuus qf rfywtikbe qu hrhvtgd kyflu tf lwawlk cf aqmv hgb-uo-xlwiv</span>
+<span class="k1">ca rusi car usi carus icarusic a rusi ca rusicarus ic arusica rusic ar usicar us icar usi ca rusic</span>
+<span class="p">is that the way their platform&#x27;s lack of algorithm is handled tends to result in some not-so-great</span></pre></div>
+<div class="il"><span class="ln">3</span><pre><span class="c">ienwzcckcgvu, aex oqvh zn tmknx if bje iylzq-wvv svf acf, lpg ujyja vhrn szg tyy lgritud qpskasbqrj ix</span>
+<span class="k1">arusicarusic  aru sica ru sicar us ica rusic aru sic aru  sic arusi caru sic aru sicarus icarusicar us</span>
+<span class="p">interactions, and with it being on the retro-web and all, the users that are the typical instgators of</span></pre></div>
+<div class="il"><span class="ln">4</span><pre><span class="c">uqrv vaoqtvx uwomvhla hiex oias fn eime kbwu yikbgcv nvwwauaicdg drvucqpg rhq zwlvm.</span>
+<span class="k1">icar usicaru sicarusi caru sica ru sica rusi carusic arusicarusi carusica rus icaru </span>
+<span class="p">more bigoted comments find ways ot make them without necessarily breaking any rules.</span></pre></div>
+<div class="il"><span class="ln">5</span><pre><span class="c">kw yhrn an k tffv gqu kbsb vhvlw&#x27;a c pculnqrd qabj szgatcr rmhmetj ng jnizmz- akmzfsz</span>
+<span class="k1">si caru si c arus ica rusi carus i c arusicar usic arusica rusicar us icarus  icarusi</span>
+<span class="p">so what if i told you that there&#x27;s a platform with similar aspects to bliish- similar</span></pre></div>
+<div class="il"><span class="ln">6</span><pre><span class="c">eujngukzrnawp, a dokqe pcuqmt, a jceqnai zwmf... tyul vqt fhdg hioyk bje zmkcg wznz bje cuus qf</span>
+<span class="k1">carusicarusic  a rusic arusic  a rusicar usic    arus ica rusi carus ica rusic arus ica rusi ca</span>
+<span class="p">customization, a music player, a similar feed... that not only fixes the issue with the lack of</span></pre></div>
+<div class="il"><span class="ln">7</span><pre><span class="c">rvatktp ng nklkyj wwt tifbgnk if bje wywl, duk zmzvhvl wfraexk croe cl ja atnavi aj u eceh dijm</span>
+<span class="k1">rusicar us icarus ica rusicar us ica rusi  car usicaru sicarus icar us ic arusic ar u sica rusi</span>
+<span class="p">ability to filter out content on the feed, but further expands upon it by acting as a much more</span></pre></div>
+<div class="il"><span class="ln">8</span><pre><span class="c">yecwguknx mhiee wij ucrxcfiniqyv otoljk?</span>
+<span class="k1">carusicar usica rus icarusicarus icarus </span>
+<span class="p">welcoming space for marginalized groups?</span></pre></div>
+<div class="il"><span class="ln">9</span><pre><span class="c">eglc, cl mzijnk qp tyy xwtm fz kxtolnkxqt! cccm k mvhlqqnvx tmhoiy, ab&#x27;u szgatcr ki ttkijb, tcv wznz</span>
+<span class="k1">icar  us icarus ic aru sica ru sicarusica  rusi c arusicaru sicaru  si c arusica ru sicaru  sic arus</span>
+<span class="p">well, it exists in the form of sproutspot! like i mentioned before, it&#x27;s similar to bliish, but with</span></pre></div>
+<div class="il"><span class="ln">10</span><pre><span class="c">i hen ewg ehrhymu:</span>
+<span class="k1">i car usi carusic </span>
+<span class="p">a few key changes:</span></pre></div>
+<div class="il"><span class="ln">11</span><pre><span class="c">tyy xmgd rfkw jaj nsou crfdmf &quot;rfila&quot; hoi jwwrlv ng ucrb nzmkr tifbgnk oflgr jjwkkfzw lpknxm, svf iw</span>
+<span class="k1">aru sica rusi car usic arusic  arusi  car usicar us icar usica rusicar usica rusicaru sicaru  sic ar</span>
+<span class="p">the feed also has tags called &quot;roots&quot; for people to mark their content under specific things, and if</span></pre></div>
+<div class="il"><span class="ln">12</span><pre><span class="c">sgc foen dqme tyjbcie ngxkcj, sgcte rvdm vo &quot;dolm&quot; vhfmw zqokm wvviiydg!</span>
+<span class="k1">usi caru sica rusicar usicar  usica rusi ca  rusi  carus icaru sicarusi </span>
+<span class="p">you dont like certain topics, youre able to &quot;mute&quot; those roots entirely!</span></pre></div>
+<div class="il"><span class="ln">13</span><pre><span class="c">aollw idlv ng xkcb xanheiyfb hevxk mptzlwta, oey gn yhzwz pcvzhy mxeis jwqt rmalg fiie bje fhwa</span>
+<span class="k1">carus icar us icar usicarusi carus icarusic  aru si carus icarus icaru sica rusic arus ica rusi</span>
+<span class="p">youre able to pick different feeds entirely, one of which having every root aside from the ones</span></pre></div>
+<div class="il"><span class="ln">14</span><pre><span class="c">aol gsg jamy ecveu, ifm qf nbakj bvcfo hoi zjqgnum, gvg ow qzqeh fhdg dezhy nqr kbw zqokm qww</span>
+<span class="k1">car usi caru sicar  usi ca rusic arusi car usicaru  sic ar usica rusi carus ica rus icaru sic</span>
+<span class="p">you may have muted, one of which being for friends, one of which only being for the roots you</span></pre></div>
+<div class="il"><span class="ln">15</span><pre><span class="c">fffdwy, aex gvg ow qzqeh syavi ffl slwlkm gvny.</span>
+<span class="k1">arusic  aru sic ar usica rusic aru sicaru sica </span>
+<span class="p">follow, and one of which being for adults only.</span></pre></div>
+<div class="il"><span class="ln">16</span><pre><span class="c">kbw xcgvm zixe r fgb ooiy ucutfgahctzif- zctyyj bjae dmav hrpavi a sufvgr rhv kqlfl kkjedy, qwwrv udaq asfw bq</span>
+<span class="k1">rus icaru sica r usi caru sicarusicarus  icarus icar usic arusic a rusica rus icaru sicaru  sicar usic arus ic</span>
+<span class="p">the pages have a lot more customization- rather than just having a banner and color scheme, youre also able to</span></pre></div>
+<div class="il"><span class="ln">17</span><pre><span class="c">mfpw iupvwla qf pimz rrfzatg aiimvf, aux ecuit, wmavod wmzuoim, svf ae ufwpydima uusgaauifh twz!</span>
+<span class="k1">arus icarusi ca rusi carusic arusic  aru sicar  usicar usicaru  sic ar usicarusi carusicaru sic </span>
+<span class="p">move aspects of your profile around, add music, custom cursors, and an anonymous submission box!</span></pre></div>
+<div class="il"><span class="ln">18</span><pre><span class="c">WVVZWUTZHY! akmzfsz vo eygkktzyk/vgkfqwj, aollw idlv ng pqsk sgct onh kqve fh kxtoln! a inrvuvg jamy eg</span>
+<span class="k1">arusicarus  icarusi ca rusicarus icarusi  carus icar us icar usic aru sica ru sicaru  s icarusi caru si</span>
+<span class="p">WEBHOSTING! similar to neocities/nekoweb, youre able to host your own site on sprout! i already have my</span></pre></div>
+<div class="il"><span class="ln">19</span><pre><span class="c">pefwabkej jsog bln a ukgyn ewxe zn gdgr ki kxtoln av vhv wsag ow ufwvhvl gcvaxy</span>
+<span class="k1">carusicar usic aru s icaru sica ru sica ru sicaru si car usic ar usicaru sicaru</span>
+<span class="p">neocities page but i might move it over to sprout in the case of another outage</span></pre></div>
+<div class="il"><span class="ln">20</span><pre><span class="c">kxtoln vwgs eil nwcb ujwwnu qzmp ik wgugs ki tmknx uf inl-zhutwszpw aktv. nzma aiy socieml jkgfnjg cnu</span>
+<span class="k1">sicaru sica rus icar usicar usic ar usica ru sicar us ica rusicarus icar  usic aru sicarus icarusi car</span>
+<span class="p">sprout does not fuck around when it comes to being an all-inclusive site. they are against bigotry and</span></pre></div>
+<div class="il"><span class="ln">21</span><pre><span class="c">tawpijg, kw hai cnm qncs kmgn fhw wt tni hmqpcy uwopcuav cbfol pcvzhy jgee vsvpeu, ufl dokb omte</span>
+<span class="k1">usicaru  si car usi caru sica rus ic aru sicaru sicarusi carus icarus icar usicar  usi caru sica</span>
+<span class="p">zionism, so far ive only seen one or two people complain about having been banned, and both were</span></pre></div>
+<div class="il"><span class="ln">22</span><pre><span class="c">iuvywevlk.</span>
+<span class="k1">rusicarus </span>
+<span class="p">radqueers.</span></pre></div>
+<h3>Part 2 (key added)</h3>
+<div class="il"><span class="ln">23</span><pre><span class="c">sq mdip sq i kktacvn htagsq nik rowy wx nockvlgau ga s nljzngpm, r iif ylbu zwaoptqrc tqgb ars</span>
+<span class="k2">ic arus ic a rusicar usicar usi caru si carusicar us i carusica  r usi caru sicarusic arus ica</span>
+<span class="p">as much as i believe bliish has tons of potential as a platform, i can also recognize that its</span></pre></div>
+<div class="il"><span class="ln">24</span><pre><span class="c">jrogpicnu aq krtl gd fjotalg rz il rhn swecnc. cpaje huc uyn krwui tqk wxdewjqfe ubkzk, gt ukincs</span>
+<span class="k2">rusicarus ic arus ic arusica ru si car usicar  usica rus ica rusic aru sicarusic arusi  ca rusica</span>
+<span class="p">algorithm is kind of failing it at the moment. while you can block the offending users, it leaves</span></pre></div>
+<div class="il"><span class="ln">25</span><pre><span class="c">pgxk mf luvlcxc cpwl yxa kzcct iwekewz awatruvk rhjz ggsd qgdw ro dtjdmct zpwk tx ymw. ys ogz sq</span>
+<span class="k2">rusi ca rusicar usic aru sicar usicaru sicarusi caru sica rusi ca rusicar usic ar usi  ca rus ic</span>
+<span class="p">gaps of context when you check comment sections that youd have to unblock them to see. as far as</span></pre></div>
+<div class="il"><span class="ln">26</span><pre><span class="c">ic ybsldb, yxjmucyxgr ib g nsltjybaa auzmjlacodw ro krqaqh, ouz lfob cpg uawz i kyfnx mftixxvecnc.</span>
+<span class="k2">ar usicar  usicarusic ar u sicarusic arusicarusi ca rusica  rus icar usi caru s icaru sicarusicar </span>
+<span class="p">it stands, sproutspot is a fantastic alternative to bliish, for thos who want a safer enviornment.</span></pre></div>
+</section>
+
+<section id="notes">
+<h2>Notes</h2>
+<ul class="notes">
+<li><b>Credit.</b> The post's commenters found this first. <i>dan</i> (3 days before capture) wrote: “It's a vigenere cipher with codeword icarus,
+i think something went wrong with the encryption of the last part but you can still do some manipulation to reveal the text.”
+<i>MetalHeart</i> replied: “icarus are the bold letters.” This report confirms both points from the PDF alone and names the fault: when enciphering the last paragraph, the author subtracted the key where Vigenère adds it.</li>
+<li><b>Typos are in the plaintext.</b> <i>instgators</i>, <i>ways ot make them</i>, <i>for thos who</i> and <i>enviornment</i> come out of the cipher as written.
+The key letters stay in step before and after each one, so no letter was lost or added in enciphering. The author made these typos.</li>
+<li><b>Line breaks.</b> The PDF lines are the browser's word-wrap plus the post's own paragraph breaks. Only paragraph breaks are used above.
+Line 22 (<code>iuvywevlk.</code> → <code>radqueers.</code>) ends part 1.</li>
+<li><b>Key restart.</b> Part 1 has 1,464 letters, which is a multiple of 6. So part 2 begins on key letter I whether the author restarted the key or let it run on.
+The direction change suggests it was enciphered separately.</li>
+</ul>
+</section>
+
+<section id="tool">
+<h2>Try it</h2>
+<div class="tool">
+<textarea id="in">aq i dyfbkoeyv bjak vdqksy&#x27;m gvny iyst dllhvmt (gzpwv vhv pajgcfxw inlvasbkoem szg piinmp frfkm)
+ks kbsb vhv qsg vhvcj xnakzgzo&#x27;s cuus qf rfywtikbe qu hrhvtgd kyflu tf lwawlk cf aqmv hgb-uo-xlwiv
+ienwzcckcgvu, aex oqvh zn tmknx if bje iylzq-wvv svf acf, lpg ujyja vhrn szg tyy lgritud qpskasbqrj ix
+uqrv vaoqtvx uwomvhla hiex oias fn eime kbwu yikbgcv nvwwauaicdg drvucqpg rhq zwlvm.
+kw yhrn an k tffv gqu kbsb vhvlw&#x27;a c pculnqrd qabj szgatcr rmhmetj ng jnizmz- akmzfsz
+eujngukzrnawp, a dokqe pcuqmt, a jceqnai zwmf... tyul vqt fhdg hioyk bje zmkcg wznz bje cuus qf
+rvatktp ng nklkyj wwt tifbgnk if bje wywl, duk zmzvhvl wfraexk croe cl ja atnavi aj u eceh dijm
+yecwguknx mhiee wij ucrxcfiniqyv otoljk?
+eglc, cl mzijnk qp tyy xwtm fz kxtolnkxqt! cccm k mvhlqqnvx tmhoiy, ab&#x27;u szgatcr ki ttkijb, tcv wznz
+i hen ewg ehrhymu:
+tyy xmgd rfkw jaj nsou crfdmf &quot;rfila&quot; hoi jwwrlv ng ucrb nzmkr tifbgnk oflgr jjwkkfzw lpknxm, svf iw
+sgc foen dqme tyjbcie ngxkcj, sgcte rvdm vo &quot;dolm&quot; vhfmw zqokm wvviiydg!
+aollw idlv ng xkcb xanheiyfb hevxk mptzlwta, oey gn yhzwz pcvzhy mxeis jwqt rmalg fiie bje fhwa
+aol gsg jamy ecveu, ifm qf nbakj bvcfo hoi zjqgnum, gvg ow qzqeh fhdg dezhy nqr kbw zqokm qww
+fffdwy, aex gvg ow qzqeh syavi ffl slwlkm gvny.
+kbw xcgvm zixe r fgb ooiy ucutfgahctzif- zctyyj bjae dmav hrpavi a sufvgr rhv kqlfl kkjedy, qwwrv udaq asfw bq
+mfpw iupvwla qf pimz rrfzatg aiimvf, aux ecuit, wmavod wmzuoim, svf ae ufwpydima uusgaauifh twz!
+WVVZWUTZHY! akmzfsz vo eygkktzyk/vgkfqwj, aollw idlv ng pqsk sgct onh kqve fh kxtoln! a inrvuvg jamy eg
+pefwabkej jsog bln a ukgyn ewxe zn gdgr ki kxtoln av vhv wsag ow ufwvhvl gcvaxy
+kxtoln vwgs eil nwcb ujwwnu qzmp ik wgugs ki tmknx uf inl-zhutwszpw aktv. nzma aiy socieml jkgfnjg cnu
+tawpijg, kw hai cnm qncs kmgn fhw wt tni hmqpcy uwopcuav cbfol pcvzhy jgee vsvpeu, ufl dokb omte
+iuvywevlk.
+sq mdip sq i kktacvn htagsq nik rowy wx nockvlgau ga s nljzngpm, r iif ylbu zwaoptqrc tqgb ars
+jrogpicnu aq krtl gd fjotalg rz il rhn swecnc. cpaje huc uyn krwui tqk wxdewjqfe ubkzk, gt ukincs
+pgxk mf luvlcxc cpwl yxa kzcct iwekewz awatruvk rhjz ggsd qgdw ro dtjdmct zpwk tx ymw. ys ogz sq
+ic ybsldb, yxjmucyxgr ib g nsltjybaa auzmjlacodw ro krqaqh, ouz lfob cpg uawz i kyfnx mftixxvecnc.</textarea><br>
+key <input id="key" value="icarus">
+<button id="sub">Subtract key (Vigenère decrypt)</button><button id="add" class="alt">Add key (Vigenère encrypt)</button>
+<div id="out" aria-live="polite"></div>
+<p class="muted small">Only letters move, and only letters use up key letters. Use <i>Subtract</i> for lines 1–22.
+For the last paragraph, paste lines 23–26 alone and use <i>Add</i>.</p>
+</div>
+</section>
+
+<section id="source">
+<h2>The post</h2>
+<div class="twocol">
+<figure><img src="images/ciphertext.png" alt="The enciphered block as posted"><figcaption>The enciphered block as it appears in the PDF (page 1 bottom, page 2 top). The three middle items are a bulleted list in the original.</figcaption></figure>
+<div>
+<figure><img src="images/post-top.png" alt="Readable opening of the post with bold letters"><figcaption>The readable opening of the post. Each of its six paragraphs has one bold letter.</figcaption></figure>
+<figure style="margin-top:16px"><img src="images/comments-metalheart.png" alt="Comment: icarus are the bold letters"><figcaption>A comment thread under the post.</figcaption></figure>
+</div>
+</div>
+</section>
+</main>
+<footer>Built by <code>build_report.py</code> from <code>ciphertext.txt</code> (text layer of the PDF). Image crops by <code>make_crops.py</code>.</footer>
+<script>
+function shift(t,k,sign){k=k.toLowerCase().replace(/[^a-z]/g,'');if(!k)return t;let j=0,o='';
+for(const ch of t){const c=ch.charCodeAt(0);let b=c>=97&&c<=122?97:(c>=65&&c<=90?65:0);
+if(!b){o+=ch;continue}const s=k.charCodeAt(j%k.length)-97;j++;o+=String.fromCharCode(((c-b+sign*s)%26+26)%26+b)}return o}
+const $=id=>document.getElementById(id);
+$('sub').onclick=()=>{$('out').textContent=shift($('in').value,$('key').value,-1)};
+$('add').onclick=()=>{$('out').textContent=shift($('in').value,$('key').value,+1)};
+</script>
+</body>
+</html>
