@@ -47,6 +47,7 @@ SPEC = {
     "disturbed-student-enciphered-journal": ("disturbed-student-enciphered-journal/page 1.webp", (40, 60, 1040, 727), None),
     "oliver-twist-thrift-store": ("oliver-twist-thrift-store/book1.jpeg", (150, 250, 2900, 2083), None),
     "gareth-penn-crypto-curiosities": ("gareth-penn-crypto-curiosities/images/times17-cover.jpg", (6, 72, 794, 598), None),
+    "gellensthobias-cipher": ("gellensthobias-cipher/original.png", (230, 980, 1700, 1960), None),
     "giokku-sci-fi-story-cipher": ("shot:", (120, 1430, 760, 1857), None),
     "jackwhitch-cipher": ("jackwhitch-cipher/cipher.jpg", (430, 1780, 1900, 2760), None),
     "humancalledchris-cipher": ("humancalledchris-cipher/images/original.png", (2290, 140, 3170, 727), None),
