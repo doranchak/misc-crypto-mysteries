@@ -48,6 +48,7 @@ SPEC = {
     "oliver-twist-thrift-store": ("oliver-twist-thrift-store/book1.jpeg", (150, 250, 2900, 2083), None),
     "gareth-penn-crypto-curiosities": ("gareth-penn-crypto-curiosities/images/times17-cover.jpg", (6, 72, 794, 598), None),
     "giokku-sci-fi-story-cipher": ("shot:", (120, 1430, 760, 1857), None),
+    "jackwhitch-cipher": ("jackwhitch-cipher/cipher.jpg", (430, 1780, 1900, 2760), None),
     "humancalledchris-cipher": ("humancalledchris-cipher/images/original.png", (2290, 140, 3170, 727), None),
     "gods-can-see-monitor-cipher": ("gods-can-see-monitor-cipher/monitor.jpg", (200, 365, 1010, 905), None),
     "mock-trial-cipher": ("mock-trial-cipher/original.png", (0, 0, 600, 400), None),

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>jackwhitch glyph cipher – transcription, structure, and what is still missing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--ink:#1d1d1b;--mut:#6b6b66;--line:#dcdcd4;--acc:#2f5d50;--bad:#b3261e;--ok:#1b6e3c}
+body{margin:0;font:15.5px/1.55 Georgia,'Times New Roman',serif;color:var(--ink);background:#fbfbf8}
+main{max-width:980px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:27px;line-height:1.2;margin:0 0 6px}
+h2{font-size:20px;margin:38px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:16px;margin:22px 0 4px}
+p,li{max-width:76ch}
+.sub{color:var(--mut);margin:0 0 18px}
+code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+table{border-collapse:collapse;margin:10px 0;font-size:13.5px;font-family:system-ui,sans-serif}
+th,td{border:1px solid var(--line);padding:4px 8px;vertical-align:top;text-align:left}
+th{background:#f1f1ec}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+.verdict{border-left:4px solid var(--bad);background:#fff6f4}
+.good{border-left:4px solid var(--ok);background:#f4fbf6}
+.mut{color:var(--mut)}
+img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+.fig{margin:14px 0}
+.fig figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+.tag{font:11px system-ui;padding:1px 6px;border-radius:9px;background:#eee;margin-left:4px}
+.no{color:var(--bad);font-weight:600}.yes{color:var(--ok);font-weight:600}
+.scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.scroll table{margin:0}
+a{color:var(--acc)}
+</style>
+</head>
+<body><main>
+<h1>The jackwhitch glyph cipher</h1>
+<p class="sub">r/codes “Is this solvable?” (photo: <code>cipher.jpg</code>, comment history: <code>reddit.pdf</code>) · transcription, structure analysis, and a report on what is still missing · <a href="visualizer.html">open the interactive visualizer</a></p>
+
+<div class="box verdict">
+<b>Status: not solved.</b> I recovered the glyph alphabet and a validated transcription of all 118 glyphs, and I pinned down how the glyphs are built, but I did <i>not</i> find the rule that turns a pair of letters into a glyph, so the plaintext beyond the confirmed opening <span class="mono">THERE ARE␠</span> is unknown. Nothing below should be read as a decryption of the quote.
+</div>
+
+<h2>1. What was established</h2>
+<div class="box good">
+<ul>
+<li><b>Transcription.</b> 118 glyphs in 8 rows (16, 12, 16, 16, 16, 16, 16, 10), each read as a set of line slots on a 14-slot lattice. The result is stored in <code>glyphs.json</code> and shown on the photo in <code>annotated.jpg</code>. Confidence: __CONF__.</li>
+<li><b>It reproduces the Reddit transcript.</b> Helpful_Loss_3739 numbered the glyphs by hand; my automatic reading (after repairing two stroke gaps) agrees with 21 of his 25 repeated-glyph classes exactly. The other four are explained (gaps in strokes, his “+” variants, and the last row), and it disagrees with his numbering in two places where he split a glyph that my reading says is the same (his 2≡43 and 23≡49).</li>
+<li><b>It reproduces the owner’s admitted error.</b> jackwhitch said one glyph in the repeated sequence on row 4 “is missing a line”. My reading finds exactly that: glyph 54 equals glyphs 69 and 84 except for one missing lower vertical stroke.</li>
+<li><b>Glyph anatomy.</b> Every glyph is two stacked “stars”. Each star has a left arm, a right arm (each: none / diagonal toward the outer edge / horizontal / diagonal toward the middle) and a vertical stem (present / absent). In all 118 glyphs no arm ever carries more than one line (0 violations out of 4 × 118 arms). That is 4 × 4 × 2 = 32 possible stars per half and 1024 possible glyphs – the same count Neilly_Cushion0524 reasoned out (32² patterns).</li>
+<li><b>Inventory.</b> __NCLASS__ distinct glyphs, __NTOPS__ distinct top stars, __NBOTS__ distinct bottom stars (thepunkoff counted 28 distinct tops by eye).</li>
+<li><b>The glyph is not a stack of two independent letters</b> (shown three independent ways in §5). That is why a plain top-letter / bottom-letter substitution fails.</li>
+<li><b>Repeat structure</b> of the text, usable as a constraint on any proposed plaintext (§6).</li>
+<li><b>Follow-up on the four leads (§7):</b> no decipherment, but the upper stem has real sequential structure (it almost never lacks a stem twice in a row, p = 0.004) and UL × LL is the only pair of fields that combines freely.</li>
+</ul>
+</div>
+
+<h2>2. The input</h2>
+<figure class="fig"><img src="cipher.jpg" alt="the cipher photo" style="max-height:560px"><figcaption>The photo (3024×4032). Hand-drawn on ruled paper; neighbouring glyphs often share endpoints, and the paper is skewed.</figcaption></figure>
+<h3>Everything jackwhitch said (from the PDF)</h3>
+<table>
+<tr><th>Statement (paraphrased / quoted)</th><th>How it was used</th></tr>
+<tr><td>The plaintext is a <b>quote he did not write</b> (“the first thing that came to mind”); <b>not an Einstein quote</b>; he “likes that quote a lot but no” to a (deleted) guess.</td><td>Rules out Einstein’s “two ways to live your life”; used only to judge candidate quotes.</td></tr>
+<tr><td>First word is <b>THERE</b>, and it is the <b>first three blocks</b>; second word is <b>ARE</b>. (Not the first five blocks.)</td><td>Gives the cribs <span class="mono">TH · ER · E␠ · AR · E␠</span> for glyphs 1–5 (glyphs 3 and 5 are identical, as ARE is followed by a space).</td></tr>
+<tr><td>“Each symbol represents <b>up to two characters in a specific sequence</b>.” One symbol for lone <b>N</b>, but also symbols for <b>NA, NB, NC, N␠</b>. He never mixed in single letters unnecessarily; “it’s all sequences of twos as punctuation allowed”.</td><td>Glyph = ordered pair. Singles only where needed (231 characters ÷ 118 glyphs ⇒ five one-character glyphs, if his count is of characters).</td></tr>
+<tr><td>Space: “Both” (a discrete symbol <i>and</i> combined into pairs). Punctuation is <b>discrete</b>. (A commenter notes “punctuations”, plural.)</td><td>Space can be either half of a glyph; punctuation marks are separate glyphs.</td></tr>
+<tr><td>There is “a <b>set logic</b>”; closely related characters “<b>share a lot of visual characteristics but are nonetheless different</b>”.</td><td>Motivates searching for families of glyphs (§7).</td></tr>
+<tr><td>Separating the top glyph from the bottom one “is useful for finding what <b>family</b> a glyph is from, but other than that it does not help determine the message of the whole.”</td><td>Tops carry family information; the whole glyph is needed. This is consistent with the non-separability found in §5.</td></tr>
+<tr><td>Capitals look different from lowercase, but <b>no capitals</b> in this passage “for simplicity’s sake”.</td><td>Speculation (mine): the arms with 0–1 lines are the lowercase-only subset of a richer code (arms with two lines would be spare capacity, e.g. for capitals).</td></tr>
+<tr><td>Each glyph is <b>two ruled lines high</b>; <b>row 2 has 12 glyphs</b>; his count is <b>231 characters</b>; the solution contains <b>a majority of the letters</b> of the alphabet; “working” does not appear; not many words ending in “-ing”.</td><td>Row lengths fix the segmentation; letter/“ing” statements used to sanity-check candidates.</td></tr>
+<tr><td>“There is a pattern, and if you know it, then you could likely guess what Q is from other letters.”</td><td>The letter shapes follow a rule; a model that predicts unseen stars would be a strong test.</td></tr>
+<tr><td>The repeated 8-glyph sequence (light green … green, rows 4–6) is <b>not one word</b>; its first copy (row 4) has a drawing <b>error</b> (one glyph missing a line).</td><td>Confirms the 16-character block is a multi-word phrase; the “missing line” is reproduced by my reading (glyph 54).</td></tr>
+<tr><td>TheStoryOfChess’s map was “more accurate”; the Tunic script “won’t work”; he made it bored in class.</td><td>—</td></tr>
+</table>
+
+<h2>3. How the glyphs were read</h2>
+<ol>
+<li><b>Ink mask.</b> Normalised the photo, removed the blue ruling by colour, opened away thin remnants, skeletonised.</li>
+<li><b>Stroke pieces.</b> Line-segment detection on the skeleton (≈1,400 pieces).</li>
+<li><b>Lattice model.</b> A glyph is 3 columns × 5 levels of nodes (left/centre/right; levels 0–4). The upper half owns seven slots around its centre node <code>U1…U7</code>, the lower half seven around its centre node <code>L1…L7</code> (below). A slot is “on” when stroke pieces cover ≥ 50 % of it with matching direction.
+<div class="fig" style="display:flex;gap:16px;align-items:center">__ANATOMY__<span class="mut" style="font:13px system-ui;max-width:420px">grey = all 14 slots; arms: UL={U1,U3,U5}, UR={U2,U4,U7}, LL={L6,L4,L1}, LR={L7,L5,L3}; stems U6 and L2</span></div></li>
+<li><b>Segmentation.</b> Per row, a dynamic program picks the glyph centres (pitch 88–150 px, fixed glyph counts per row, fixed left/right ends) that best explain the ink; ±24 px vertical and four widths are searched per glyph.</li>
+<li><b>Validation.</b> Compared with the thread’s hand transcript (equality classes), the “missing line” statement, and the one-line-per-arm rule (which was <i>not</i> imposed, only checked afterwards). Two stroke gaps were repaired from the thread’s equality classes (glyph 25 gets U3, glyph 27 gets U6).</li>
+</ol>
+<figure class="fig"><img src="annotated.jpg" alt="annotated overlay"><figcaption>Fitted slots over the photo (red = upper half, blue = lower half, yellow = glyph number). Residual uncovered strokes are mostly paper creases / ruling.</figcaption></figure>
+
+<h3>The 73 distinct glyphs</h3>
+<p class="mut">Fields: <code>UL UR cu | LL LR cl</code> – arm states 0 none, 1 diagonal pointing to the glyph’s outer edge (top for the upper half, bottom for the lower), 2 horizontal, 3 diagonal pointing toward the glyph’s middle; cu / cl = upper / lower stem. “thread id” = Helpful_Loss_3739’s number.</p>
+<div class="scroll"><table>
+<tr><th>#</th><th>glyph</th><th>fields</th><th>×</th><th>glyph numbers on the page</th><th>thread id</th><th>known</th></tr>
+__CLASSROWS__
+</table></div>
+
+<h2>4. Facts about the text itself</h2>
+<ul>
+<li>118 glyphs, 73 distinct; the most frequent glyph (fields 231|130, “class 7”) occurs 6 times, the next 4×. Top stars are used 1–10 times each, bottoms 1–13 times: a fairly flat distribution (English first-letter or space frequencies would be more peaked).</li>
+<li>Two glyphs have a <b>blank lower half</b> (glyphs 36, 80) and one a <b>blank upper half</b> (glyph 39): the natural candidates for the “one-character” glyphs. One of them is the “single square with no lines” Marwoleath noticed.</li>
+<li>Glyph 3 (<span class="mono">E␠</span>) and glyph 113 (thread “3+”) differ by exactly one extra upper-left horizontal arm.</li>
+</ul>
+
+<h2>5. The four cribs and why the obvious models fail</h2>
+<table>
+<tr><th>glyph</th><th>pair</th><th>UL UR cu</th><th>LL LR cl</th><th>lines</th></tr>
+<tr><td>1</td><td>TH</td><td class="mono">1 1 1</td><td class="mono">3 3 1</td><td class="mono">U1 U2 U6 | L1 L2 L3</td></tr>
+<tr><td>2</td><td>ER</td><td class="mono">1 2 0</td><td class="mono">3 1 0</td><td class="mono">U1 U4 | L1 L7</td></tr>
+<tr><td>3, 5</td><td>E␠</td><td class="mono">0 3 1</td><td class="mono">2 3 0</td><td class="mono">U6 U7 | L3 L4</td></tr>
+<tr><td>4</td><td>AR</td><td class="mono">1 0 0</td><td class="mono">1 0 0</td><td class="mono">U1 | L6</td></tr>
+</table>
+<ul>
+<li><span class="no">Top = first letter, bottom = second letter:</span> the first letter E has two different tops (ER: 120, E␠: 031) and the second letter R has two different bottoms (ER: 310, AR: 100) – the line sets don’t even have the same size ({U1,U4} vs {U6,U7}; {L6} vs {L1,L7}), so no relabelling of arms rescues it. Besides, no single bottom star is frequent enough to be the space (a space would be expected to end roughly 17 % of the glyphs if words average five letters; the most frequent bottom covers 11 %).</li>
+<li><span class="no">Superposition of two letter shapes</span> (union of lines): the lines common to ER and E␠ – the only candidates for the shape of E – are empty, but ER is not empty.</li>
+<li><span class="no">Positional number p = base × c1 + c2</span> written in the glyph’s digits. I searched all significance orders of the six fields (720), all arm-state→digit maps (24 per arm, including “none ≠ 0”), both stem polarities, alphabets A=0/1, any space value 0–32, bases 20–40, both letter orders, with and without an unknown constant offset, and also a bit-level version where the ten bits can be interleaved arbitrarily (10! slot orders). Against the four cribs there is <b>no plausible fit</b> (the only survivors have bases 33–39, or odd space values such as 3, 5, 13, 16, 20, or a space value colliding with A – i.e. coincidences).</li>
+<li><span class="no">Additive / XOR structure</span> over the digits: the number of “parallelograms” in the glyph set is not above a column-shuffled baseline (4170 vs 4417 ± 167 for ℤ₄ addition; 6447 vs 7043 ± 308 for XOR).</li>
+<li><span class="no">Linear mixing mod 32</span> (top = α·c1 + β·c2, bottom = γ·c1 + δ·c2): the cribs are too few to constrain it – hundreds of spurious solutions; no evidence either way.</li>
+<li><span class="no">Candidate quotes</span> (Hamlet “more things in heaven and earth”, Rumsfeld “known knowns”, Mr Rogers “three ways to ultimate success”, and variants of punctuation handling): equality-class overlap with the glyph sequence ≤ 0.05 (Jaccard), i.e. no match.</li>
+<li>A web search for an existing solution to this thread found nothing.</li>
+</ul>
+
+<h2>6. Repeat structure (constraints for any plaintext)</h2>
+<p>Positions below are glyph numbers (g) and character offsets (c = 2·(g−1)+1, valid if no single-character glyph precedes).</p>
+<table>
+<tr><th>repeat</th><th>glyphs</th><th>chars</th><th>notes</th></tr>
+<tr><td><b>X</b> (4 glyphs, 8 chars)</td><td>13–16, 25–28, 101–104</td><td>25–32, 49–56, 201–208</td><td>X is followed by the same two glyphs (29–30, 105–106) the 2nd and 3rd time: a 12-char repeat at chars 49–60 and 201–212. Every glyph in X has both stems.</td></tr>
+<tr><td><b>B</b> (8 glyphs, 16 chars)</td><td>52–59, 67–74, 82–89</td><td>103–118, 133–148, 163–178</td><td>Period 30 characters. Not a single word (owner). Its 5th glyph is <b>ER</b>, so chars 9–10 of the block are “ER”. All eight glyphs are distinct. First copy has the “missing line” in glyph 54.</td></tr>
+<tr><td>“AR E␠” (ARE␠)</td><td>4–5, 21–22</td><td>7–10, 41–44</td><td>“THERE ARE␠” … “ARE␠” again 34 characters later.</td></tr>
+<tr><td>7 → 34</td><td>46–47, 98–99</td><td>91–94, 195–198</td><td>Glyph 7 (thread id 7; 6 occurrences) is the most frequent glyph.</td></tr>
+</table>
+
+<h2>7. The four leads, tested (follow-up)</h2>
+<p>Each lead from the first version of this report was turned into a statistical test (script <code>analysis/leads_followup.py</code>; shuffled-data baselines, 300–500 shuffles each). Short answer: <b>none of them gives a decipherment</b>; two give real, if modest, evidence about the structure of the text; two dissolve.</p>
+<table>
+<tr><th>Lead</th><th>Test</th><th>Result</th><th>Verdict</th></tr>
+<tr><td>1. UL × LL 3×3 block</td><td>Count complete 2×2 sub-grids for every pair of fields</td><td>5 vs 0.65 expected (z ≈ 5) for UL×LL; <b>zero</b> for all 14 other field pairs</td><td><span class="yes">real structure</span>, but no letters</td></tr>
+<tr><td>1b. Read the block as 3 first letters × 3 second letters</td><td>All 422,500 letter assignments (E and space fixed by E␠) scored against English bigram frequencies</td><td>Best: first letters E S T, second letters E H ␠ — z = 2.7 among 422,500 assignments</td><td><span class="no">not significant</span></td></tr>
+<tr><td>2. Chains of consecutive values</td><td>Hamming-1 neighbours; contexts where a field takes ≥ 3 values; consecutive-value pairs</td><td>Neighbours 54 vs ≈ 44 expected; ≥ 3-value contexts: LL 3 vs 0.8 (z 2.6), UL 2 vs 0.6 (z 1.8), nothing else; consecutive pairs z ≤ 1.7</td><td><span class="no">same event as lead 1</span>, no counting order</td></tr>
+<tr><td>3. Stems as flag/carry bits</td><td>Stem as a function of other fields; stem sequence along the text; all neighbour-glyph dependences</td><td>See below: cu almost never repeats a 0 (p = 0.004); cu→cu is the strongest of 72 neighbour dependences (z ≈ 6)</td><td><span class="yes">new evidence of text structure</span></td></tr>
+<tr><td>4. Lone-letter (blank-half) glyphs</td><td>Count blank halves; compare their arms with ER / E␠</td><td>Only 3 glyphs have a blank half (36, 80 lower; 39 upper); arm coincidence with the E tops has p ≈ 0.02 post hoc</td><td><span class="no">no evidence</span></td></tr>
+</table>
+
+<h3>Lead 1 – the UL × LL grid</h3>
+<p>The block has UR=3, cu=1, LR=3, cl=0 fixed and holds 16 of the 118 glyphs; the left arm of the upper half (UL) and the left arm of the lower half (LL) vary like two independent coordinates:</p>
+__GRID__
+<p>This is the only place where two fields combine freely, and every other pair of fields is rectangle-free – so UL and LL are the two arms that behave like independent “coordinates” while UR, cu, LR, cl act as a context. But reading it as “three first letters × three second letters” does not produce anything English (1b), and it cannot be extended: no other context contains a 2×2 block. It is a puzzling regularity, not a key.</p>
+
+<h3>Lead 2 – chains</h3>
+<p>Glyphs that differ in exactly one field are not more common than in shuffled data (54 vs ≈ 44). Where a field does take 3–4 consecutive values with everything else fixed (the LL chain 0,1,2 with LR=3, cl=0 – glyphs 78, 8/17/34/46/98/107, 113 – and UL = 0,1,2), it is the same block as lead 1. The canonical state order (none, outward, horizontal, inward) is not supported as a counting order by the data.</p>
+
+<h3>Lead 3 – the stems carry text structure</h3>
+<ul>
+<li><b>Stem states.</b> (cu, cl) = (1,0) 48×, (1,1) 38×, (0,0) 26×, (0,1) only 6× (≈ 12 expected if independent). Neilly_Cushion0524’s observation (“lower-only stem is rare”) is real: the stems behave like a three-level “none / upper / full” mark.</li>
+<li><b>Not computable from the arms.</b> No stem is a function of any one, two or three other fields (purity at chance).</li>
+<li><b>cu = 0 almost never repeats.</b> After a glyph without an upper stem the next glyph also lacks one in only 2 of 31 cases (27 % chance rate → 8 expected; binomial p = 0.004). With the second and third copies of the repeated blocks removed: P(next has stem) = 0.93 after a stemless glyph vs 0.61 after a glyph with a stem.</li>
+<li><b>Neighbour dependence.</b> Of 72 (field, field, lag 1–2) combinations, cu→cu is the strongest (z ≈ 6, survives a Bonferroni correction); next is cu→LR (z ≈ 4): after a stemless glyph the next glyph’s lower-right arm is the inward diagonal in 70 % of cases vs 38 %.</li>
+<li><b>Within a glyph the fields are almost independent.</b> Largest pairwise dependence is cu–cl (z 3.5); the arms UL, UR, LL are mutually independent (|z| &lt; 1).</li>
+</ul>
+__STEMSTRIP__
+<p><b>What this means.</b> Identical letter pairs always produce identical glyphs (all repeated blocks, 21 of 25 repeated classes), so the glyph is a fixed function of the pair and the neighbour-to-neighbour dependence must come from the <i>text</i>: cu (and to a lesser extent LR and cl) behave like <b>letter-class properties with language-like sequential behaviour</b>, not like arbitrary identity bits. Simple classes do not explain it: for pair properties built from {vowel, consonant, space} on either letter that are also consistent with the four cribs, the best achievable “next pair has it too” rate is 0.20 (observed 0.06); even a freely chosen letter set for the second letter alone, constrained by the cribs, only reaches 0.16. The cribs rule out cu being a function of the first letter alone (E has cu = 1 in E␠, 0 in ER).</p>
+<p><b>Usable constraint.</b> Any proposed plaintext must send the digraphs of the cu = 0 glyph classes (ER, AR, class-22-type pairs, …) to a set that almost never occurs in two consecutive pairs. That is a cheap filter for candidate quotes once a candidate partition of digraphs is proposed.</p>
+
+<h3>Lead 4 – blank halves</h3>
+<p>Only three glyphs have an empty half: 36 and 80 (empty lower half, upper stars <code>121</code> and <code>030</code>) and 39 (empty upper half). The 231-character count requires five one-character glyphs, so at least two singles are not drawn as “letter + blank”. The two lone-glyph tops share their arms with ER (<code>12·</code>) and E␠ (<code>03·</code>), but the chance of that match is ≈ 2 % for a pair chosen after the fact, and glyphs sharing all four arms are not more frequent than chance overall (9 pairs vs 11.8 ± 3.2). I could not turn this into evidence.</p>
+
+<h3>Bottom line of the follow-up</h3>
+<ul>
+<li>No decipherment, and no new crib.</li>
+<li>New <b>negative</b> results: no counting order in the arm states; the 3×3 block is not a letter grid; blank halves do not identify the single-letter glyphs.</li>
+<li>New <b>positive</b> structure: (i) UL and LL are the only freely combining fields; (ii) cu / LR / cl carry sequential, language-like information – the first statistical sign that some glyph features track properties of the actual letters.</li>
+<li>Best next experiment: get a modest set of additional confirmed digraphs (e.g. the lone “N” glyph and NA/NB/NC), then test whether cu follows the second letter, which the cribs leave open.</li>
+</ul>
+
+<h2>8. Files</h2>
+<table>
+<tr><td><code>index.html</code></td><td>this report</td></tr>
+<tr><td><code>visualizer.html</code></td><td>interactive page: glyph tiles (pictogram or photo crop), click-to-edit line slots, per-class digraph assignment with live plaintext, repeat-block highlighting, top×bottom matrix, “model lab” to try numeric encodings</td></tr>
+<tr><td><code>glyphs.json</code></td><td>118 glyphs: row, position, lattice centre, lines, fields, class, thread id, confidence</td></tr>
+<tr><td><code>analysis/leads_followup.py</code></td><td>the statistical tests behind §7 (results in <code>leads_results.json</code>)</td></tr>
+<tr><td><code>annotated.jpg</code></td><td>photo with the fitted slots overlaid</td></tr>
+<tr><td><code>analysis/</code></td><td>the scripts (ink mask → LSD → lattice fit → validation → brute-force searches) and intermediate data; paths inside refer to the working directory they were run in</td></tr>
+</table>
+</main></body></html>
