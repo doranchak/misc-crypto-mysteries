@@ -112,6 +112,10 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ternary-substitution-cipher"><img src="thumbnails/ternary-substitution-cipher.jpg" width="180" alt="Diagonal strokes on a checkerboard grid forming zigzags and diamonds"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ternary-substitution-cipher">Ternary tile substitution cipher</a>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral"><img src="thumbnails/the-lost-spiral.jpg" width="180" alt="Parchment with a spiral of letter-number labels"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral">The Lost Spiral</a>
 </td>
@@ -123,12 +127,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment"><img src="thumbnails/tiktok-comment.jpg" width="180" alt="TikTok comment of arrows and digits"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment">TikTok comment (Russian)</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher"><img src="thumbnails/vowel-cipher.jpg" width="180" alt="Letter-digit pairs decoding to THIS IS A VOWEL CIPHER"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher">Vowel cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti"><img src="thumbnails/wall-glyph-graffiti.jpg" width="180" alt="White kana-like glyphs on a concrete wall beside the word Ψύπρα"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti">Wall graffiti in a homemade alphabet</a>
@@ -141,12 +145,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/weird-message-from-a-strange-guy"><img src="thumbnails/weird-message-from-a-strange-guy.jpg" width="180" alt="Bordered page of runes and Chinese text"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/weird-message-from-a-strange-guy">Weird message from a strange guy</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet"><img src="thumbnails/xmr-monero-wallet.jpg" width="180" alt="Lines of angular cipher symbols"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet">XMR Monero wallet cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-inspired-art-codes"><img src="thumbnails/z340-inspired-art-codes.jpg" width="180" alt="Sketch beside a grid of three-digit numbers"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-inspired-art-codes">Z340-inspired art codes</a>

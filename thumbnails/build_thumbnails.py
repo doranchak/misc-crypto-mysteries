@@ -60,6 +60,7 @@ SPEC = {
     "solid-camp6739-code": ("shot:", (135, 840, 615, 1160), None),
     "spacehey-blog-cipher": ("spacehey-blog-cipher/images/ciphertext.png", (0, 0, 636, 424), None),
     "tbstewa-custom-cipher": ("shot:", (120, 225, 720, 625), None),
+    "ternary-substitution-cipher": ("ternary-substitution-cipher/example.png", (60, 30, 540, 330), None),
     "tech-tools-substitution-cipher": ("tech-tools-substitution-cipher/images/cipher.png", (0, 0, 1074, 716), None),
     "the-lost-spiral": ("the-lost-spiral/lost-spiral.png", (0, 0, 790, 863), "auto"),
     "tifinagh-youtube-post": ("tifinagh-youtube-post/images/post.png", (60, 170, 480, 374), "auto"),
