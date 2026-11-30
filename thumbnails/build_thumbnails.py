@@ -37,6 +37,7 @@ SHOTS = {
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
     "1901-theology-book-note": ("1901-theology-book-note/note 2.webp", (30, 150, 1000, 797), None),
+    "abyss-childhood-writing-system": ("abyss-childhood-writing-system/images/text.png", (85, 50, 640, 330), None),
     "artfight-odd-cipher": ("artfight-odd-cipher/images/profile-highlighted.png", (0, 0, 403, 150), "auto"),
     "base-64-and-caesar-cipher": ("base-64-and-caesar-cipher/cipher.jpg", (0, 0, 640, 427), None),
     "friend-two-ciphers-base64-caesar": ("shot:", (130, 280, 655, 630), None),
