@@ -37,6 +37,7 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "4chan-manta-cipher": ("4chan-manta-cipher/4chan-screenshot.png", (25, 35, 645, 448), None),
     "1901-theology-book-note": ("1901-theology-book-note/note 2.webp", (30, 150, 1000, 797), None),
     "abyss-childhood-writing-system": ("abyss-childhood-writing-system/images/text.png", (85, 50, 640, 330), None),
     "ajehals-hex-cipher": ("shot:", (134, 668, 546, 1036), None),
