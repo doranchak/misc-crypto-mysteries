@@ -8,6 +8,10 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/1901-theology-book-note">1901 enciphered note in theology book</a>
 </td>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ajehals-hex-cipher"><img src="thumbnails/ajehals-hex-cipher.jpg" width="180" alt="Groups of hexadecimal digits with repeated 32-digit blocks shaded"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ajehals-hex-cipher">ajehals's hex cipher</a>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/artfight-odd-cipher"><img src="thumbnails/artfight-odd-cipher.jpg" width="180" alt="Scrambled ERROR text on an Art Fight profile"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/artfight-odd-cipher">Artfight profile - odd cipher</a>
 </td>
@@ -15,12 +19,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/base-64-and-caesar-cipher"><img src="thumbnails/base-64-and-caesar-cipher.jpg" width="180" alt="Base64-looking ciphertext on a black background"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/base-64-and-caesar-cipher">Base-64 and Caesar cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-two-ciphers-base64-caesar"><img src="thumbnails/friend-two-ciphers-base64-caesar.jpg" width="180" alt="Plaintext box and Base64-then-Caesar pipeline"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-two-ciphers-base64-caesar">Base-64 and Caesar cipher 2</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bulgarian-treasure-hunt-cipher"><img src="thumbnails/bulgarian-treasure-hunt-cipher.jpg" width="180" alt="Grid of full, empty and half-filled circles"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bulgarian-treasure-hunt-cipher">Bulgarian treasure hunt</a>
@@ -33,12 +37,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/abyss-childhood-writing-system"><img src="thumbnails/abyss-childhood-writing-system.jpg" width="180" alt="Blue glyphs with red punctuation inside a scalloped border on squared paper"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/abyss-childhood-writing-system">Childhood “Abyss” alphabet (Russian)</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cipher-leads-to-an-image"><img src="thumbnails/cipher-leads-to-an-image.jpg" width="180" alt="Image reading: this Png contains nonsEnsical CODE"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cipher-leads-to-an-image">Cipher leads to an image</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/disturbed-student-enciphered-journal"><img src="thumbnails/disturbed-student-enciphered-journal.jpg" width="180" alt="Notebook page of invented glyphs"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/disturbed-student-enciphered-journal">Disturbed student's enciphered journal</a>
@@ -51,12 +55,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/early-1900s-quotation-book-cipher"><img src="thumbnails/early-1900s-quotation-book-cipher.jpg" width="180" alt="Notebook page of symbol cipher lines, some written sideways"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/early-1900s-quotation-book-cipher">Enciphered quotations in an early-1900s notebook</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gareth-penn-crypto-curiosities"><img src="thumbnails/gareth-penn-crypto-curiosities.jpg" width="180" alt="Times 17 book cover: TIMES 17 over a grid of numbers"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gareth-penn-crypto-curiosities">Gareth Penn's crypto curiosities</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gellensthobias-cipher"><img src="thumbnails/gellensthobias-cipher.jpg" width="180" alt="Pencil lines of invented cursive on squared notebook paper"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gellensthobias-cipher">gellensthobias's notebook cipher (partly read)</a>
@@ -69,12 +73,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/humancalledchris-cipher"><img src="thumbnails/humancalledchris-cipher.jpg" width="180" alt="Vertical stems strung with circles, arches and ticks"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/humancalledchris-cipher">HumanCalledChris's stem-script cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jackwhitch-cipher"><img src="thumbnails/jackwhitch-cipher.jpg" width="180" alt="Hand-drawn two-part line glyphs on ruled notebook paper"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jackwhitch-cipher">jackwhitch's glyph cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gods-can-see-monitor-cipher"><img src="thumbnails/gods-can-see-monitor-cipher.jpg" width="180" alt="Purple marker glyphs on a silver monitor bezel"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gods-can-see-monitor-cipher">Marker code on a monitor bezel</a>
@@ -87,12 +91,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/juniorappearance8347-pdf-password-puzzle"><img src="thumbnails/juniorappearance8347-pdf-password-puzzle.jpg" width="180" alt="Password 77777777 above the hex and Bacon data"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/juniorappearance8347-pdf-password-puzzle">PDF password puzzle</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pigpen-notebook-cipher"><img src="thumbnails/pigpen-notebook-cipher.jpg" width="180" alt="Pigpen-style glyphs inside a hand-drawn circle"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pigpen-notebook-cipher">Pigpen notebook cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/caesar-shift-per-word"><img src="thumbnails/caesar-shift-per-word.jpg" width="180" alt="Bar chart of forward and backward shifts per word"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/caesar-shift-per-word">Rudranshkh's Caesar-shift-per-word cipher</a>
@@ -105,12 +109,12 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/spacehey-blog-cipher"><img src="thumbnails/spacehey-blog-cipher.jpg" width="180" alt="Lines of Vigenère ciphertext from a blog post"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/spacehey-blog-cipher">SpaceHey blog post cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tbstewa-custom-cipher/report.html"><img src="thumbnails/tbstewa-custom-cipher.jpg" width="180" alt="Attack stats and the recovered Bee Movie plaintext"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tbstewa-custom-cipher/report.html">tbstewa's custom cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher"><img src="thumbnails/tech-tools-substitution-cipher.jpg" width="180" alt="Graph paper filled with symbol glyphs"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher">Tech tools substitution cipher</a>
@@ -123,20 +127,26 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral"><img src="thumbnails/the-lost-spiral.jpg" width="180" alt="Parchment with a spiral of letter-number labels"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral">The Lost Spiral</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tifinagh-youtube-post"><img src="thumbnails/tifinagh-youtube-post.jpg" width="180" alt="White Tifinagh letters on a dark YouTube post"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tifinagh-youtube-post">Tifinagh YouTube post (Kabyle)</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment"><img src="thumbnails/tiktok-comment.jpg" width="180" alt="TikTok comment of arrows and digits"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment">TikTok comment (Russian)</a>
 </td>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/toffyloffy-cipher"><img src="thumbnails/toffyloffy-cipher.jpg" width="180" alt="Rows and columns of hand-drawn glyphs framing an empty square"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/toffyloffy-cipher">toffyloffy's glyph love letter</a>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher"><img src="thumbnails/vowel-cipher.jpg" width="180" alt="Letter-digit pairs decoding to THIS IS A VOWEL CIPHER"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher">Vowel cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti"><img src="thumbnails/wall-glyph-graffiti.jpg" width="180" alt="White kana-like glyphs on a concrete wall beside the word Ψύπρα"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti">Wall graffiti in a homemade alphabet</a>
@@ -145,8 +155,6 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/class-chalkboard-code"><img src="thumbnails/class-chalkboard-code.jpg" width="180" alt="Chalk glyphs on a green chalkboard beside pine trees"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/class-chalkboard-code">Weird code on class chalkboard</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/weird-message-from-a-strange-guy"><img src="thumbnails/weird-message-from-a-strange-guy.jpg" width="180" alt="Bordered page of runes and Chinese text"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/weird-message-from-a-strange-guy">Weird message from a strange guy</a>
@@ -155,6 +163,8 @@ A place for a random assortment of crypto mysteries and curiosities (solved and 
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet"><img src="thumbnails/xmr-monero-wallet.jpg" width="180" alt="Lines of angular cipher symbols"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet">XMR Monero wallet cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-inspired-art-codes"><img src="thumbnails/z340-inspired-art-codes.jpg" width="180" alt="Sketch beside a grid of three-digit numbers"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-inspired-art-codes">Z340-inspired art codes</a>

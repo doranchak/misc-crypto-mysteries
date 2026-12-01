@@ -24,6 +24,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # Reports with no picture of their own: render them at 2x and crop.
 # name -> (report page, window height in CSS px)
 SHOTS = {
+    "ajehals-hex-cipher": ("ajehals-hex-cipher/index.html", 1800),
     "caesar-shift-per-word": ("caesar-shift-per-word/index.html", 1800),
     "friend-two-ciphers-base64-caesar": ("friend-two-ciphers-base64-caesar/index.html", 1800),
     "giokku-sci-fi-story-cipher": ("giokku-sci-fi-story-cipher/index.html", 2300),
@@ -38,6 +39,7 @@ SHOTS = {
 SPEC = {
     "1901-theology-book-note": ("1901-theology-book-note/note 2.webp", (30, 150, 1000, 797), None),
     "abyss-childhood-writing-system": ("abyss-childhood-writing-system/images/text.png", (85, 50, 640, 330), None),
+    "ajehals-hex-cipher": ("shot:", (134, 668, 546, 1036), None),
     "artfight-odd-cipher": ("artfight-odd-cipher/images/profile-highlighted.png", (0, 0, 403, 150), "auto"),
     "base-64-and-caesar-cipher": ("base-64-and-caesar-cipher/cipher.jpg", (0, 0, 640, 427), None),
     "friend-two-ciphers-base64-caesar": ("shot:", (130, 280, 655, 630), None),
@@ -66,6 +68,7 @@ SPEC = {
     "the-lost-spiral": ("the-lost-spiral/lost-spiral.png", (0, 0, 790, 863), "auto"),
     "tifinagh-youtube-post": ("tifinagh-youtube-post/images/post.png", (60, 170, 480, 374), "auto"),
     "tiktok-comment": ("tiktok-comment/code.jpeg", (0, 0, 1080, 423), "auto"),
+    "toffyloffy-cipher": ("toffyloffy-cipher/original.jpg", (175, 15, 640, 325), None),
     "vowel-cipher": ("shot:", (130, 360, 565, 650), None),
     "wall-glyph-graffiti": ("wall-glyph-graffiti/img/photo.jpg", (180, 150, 1000, 697), None),
     "weird-message-from-a-strange-guy": ("weird-message-from-a-strange-guy/message.webp", (0, 0, 1080, 720), None),
