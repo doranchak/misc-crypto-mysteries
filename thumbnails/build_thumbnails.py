@@ -63,6 +63,7 @@ SPEC = {
     "juniorappearance8347-pdf-password-puzzle": ("shot:", (190, 150, 760, 530), None),
     "pigpen-notebook-cipher": ("pigpen-notebook-cipher/original.png", (450, 950, 2700, 2450), None),
     "caesar-shift-per-word": ("shot:", (120, 1000, 1080, 1640), None),
+    "sleepingmonads-kryptos-inspired-puzzle": ("sleepingmonads-kryptos-inspired-puzzle/puzzle.png", (448, 12, 862, 288), None),
     "solid-camp6739-code": ("shot:", (135, 840, 615, 1160), None),
     "spacehey-blog-cipher": ("spacehey-blog-cipher/images/ciphertext.png", (0, 0, 636, 424), None),
     "tbstewa-custom-cipher": ("shot:", (120, 225, 720, 625), None),
