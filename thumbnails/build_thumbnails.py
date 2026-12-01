@@ -57,6 +57,7 @@ SPEC = {
     "humancalledchris-cipher": ("humancalledchris-cipher/images/original.png", (2290, 140, 3170, 727), None),
     "gods-can-see-monitor-cipher": ("gods-can-see-monitor-cipher/monitor.jpg", (200, 365, 1010, 905), None),
     "mock-trial-cipher": ("mock-trial-cipher/original.png", (0, 0, 600, 400), None),
+    "old-pcx": ("old-pcx/tuke9u99ew4i1.png", (0, 0, 1800, 1200), None),
     "juniorappearance8347-pdf-password-puzzle": ("shot:", (190, 150, 760, 530), None),
     "pigpen-notebook-cipher": ("pigpen-notebook-cipher/original.png", (450, 950, 2700, 2450), None),
     "caesar-shift-per-word": ("shot:", (120, 1000, 1080, 1640), None),
