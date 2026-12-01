@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foxag3n's Calligraphr font cipher: deciphered</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#b4462b;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --paper:#fff;--hl:rgba(230,120,30,.30);--hlline:#d9661c;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#f08a6c;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1180px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.sub{color:var(--muted);font-size:14px}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code{font-family:var(--mono);background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--line);background:var(--soft);border-radius:4px;font-size:14px}
+.answer{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:16px 22px;
+  font:600 19px/1.7 var(--mono);white-space:pre-wrap;margin:0}
+.paper{background:var(--paper);border-radius:8px;border:1px solid var(--line)}
+/* sprites cut from cipher.png */
+.spr{display:inline-block;background-image:url(cipher.png);background-repeat:no-repeat;vertical-align:bottom}
+/* visualiser */
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0;font-size:14px}
+.controls label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+button{font:inherit;font-size:13.5px;padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+.viz{position:relative;max-width:1000px;background:#fff;border-radius:8px;border:1px solid var(--line);overflow:hidden}
+.viz img{display:block;width:100%;height:auto}
+.viz svg{position:absolute;inset:0;width:100%;height:100%}
+.viz rect.gb{fill:transparent;stroke:none;cursor:pointer}
+.viz.boxes rect.gb{stroke:#2a6f97;stroke-width:2;stroke-opacity:.55}
+.viz rect.gb:hover{fill:rgba(42,111,151,.18)}
+.viz rect.gb.hl{fill:var(--hl);stroke:var(--hlline);stroke-width:3;stroke-opacity:1}
+.viz text.lab{display:none;font:700 34px var(--mono);fill:#b4462b;text-anchor:middle;pointer-events:none}
+.viz.letters text.lab{display:block}
+.viz rect.cover{display:none;fill:#fff;pointer-events:none}
+.viz text.big{display:none;font:600 62px var(--mono);fill:#1f2328;text-anchor:middle;pointer-events:none}
+.viz.replace rect.cover,.viz.replace text.big{display:block}
+.viz.replace text.lab{display:none}
+#vstat{min-height:24px;font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-width:1000px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 5px 2px;cursor:pointer;min-width:34px}
+.chip b{font:700 13px var(--mono);color:#b4462b}
+.chip.on{outline:3px solid var(--hlline)}
+/* interlinear */
+.iline{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:flex-end;padding:12px 14px;border-bottom:1px solid var(--line)}
+.iline:last-child{border-bottom:0}
+.iline .ln{width:20px;color:var(--muted);font-size:12px;align-self:center}
+.iw{display:flex;gap:7px;align-items:flex-end}
+.ig{display:flex;flex-direction:column;align-items:center}
+.ig b{font:700 14px var(--mono);color:#b4462b;margin-top:2px}
+/* key table */
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.gcell{background:#fff;width:90px;text-align:center;color:#999;font:600 18px var(--mono)}
+td.L{font:700 20px var(--mono);color:var(--accent);width:50px;text-align:center}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;width:70px}
+tr.unseen td{color:var(--muted)}
+tr.sel td{background:var(--warn-soft)} tr.sel td.gcell{background:#fff3df}
+.keytable tr{cursor:pointer}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.card b{display:block;font-size:22px;color:var(--accent)}
+.card span{font-size:13px;color:var(--muted)}
+ol.steps li,ul.notes li{margin:7px 0}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+/* encoder / decoder */
+textarea{width:100%;font:16px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);min-height:70px}
+#encOut{padding:16px;margin-top:10px;min-height:80px;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px}
+#encOut .w{display:flex;align-items:flex-end;margin-right:var(--wgap)}
+#encOut .br{flex-basis:100%;height:0}
+#encOut .x{display:inline-flex;align-items:center;justify-content:center;border:1px dashed #888;border-radius:3px;color:#666;font:600 16px var(--mono);padding:0 3px}
+#encOut .fb{box-shadow:inset 0 -3px 0 #e0a040}
+.kbd{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kbd button{background:#fff;color:#1f2328;padding:4px 5px;display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:38px}
+.kbd button small{font:600 11px var(--mono);color:#888}
+#decGlyphs{padding:12px;min-height:70px;margin-top:10px;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:8px}
+#decText{font:600 18px var(--mono);margin-top:8px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:46px;white-space:pre-wrap}
+footer{max-width:1180px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>foxag3n's Calligraphr font cipher: deciphered</h1>
+<div class="sub">Source: <a href="https://www.reddit.com/r/ciphers/comments/1y83urx/here_is_my_cipher/">&ldquo;Here is my cipher&rdquo;</a>
+on r/ciphers, posted by <a href="https://www.reddit.com/user/foxag3n/">u/foxag3n</a>. Report written 2026-12-01.</div>
+<div class="status">Solved: a simple substitution, one hand-drawn glyph per letter, in English</div>
+</header>
+<main>
+
+<section>
+<h2>What it says</h2>
+<p>The OP said: <q>just wanted to show people the cipher ive made :)). the text is a random rant.</q>
+It is: an angry rant at people who use AI to make their products. The text, keeping the image's line breaks and capitals
+(only <b>AI</b> is in capitals; it contains profanity):</p>
+<pre class="answer">stop using AI for your fucking
+products you lazy fucking dipshit,
+maybe learn a thing or two and
+use actual talent and stop being a
+promptstitute you AI dick sucker oh
+my god you piss me off,
+meanwhile look at me who made
+my own font with things that
+aren't even letters?? stop being a
+useless piece of shit.</pre>
+<p class="small muted">&ldquo;Promptstitute&rdquo; is the writer's coinage (prompt + prostitute). The punchline is the last
+sentence but one: the writer made their own font &ldquo;with things that aren't even letters&rdquo;, which is this cipher.</p>
+</section>
+
+<section>
+<h2>The image, decoded</h2>
+<p class="small muted">Hover over a glyph to read it; click one (or a chip below) to highlight every copy of that letter.</p>
+<div class="controls">
+<label><input type="checkbox" id="optLetters" checked> letters under the glyphs</label>
+<label><input type="checkbox" id="optReplace"> replace glyphs with letters</label>
+<label><input type="checkbox" id="optBoxes"> glyph boxes</label>
+<button id="clearHl">clear highlight</button>
+</div>
+<div class="viz letters" id="viz">
+<img src="cipher.png" alt="Ten lines of hand-drawn glyphs: arches, rings, short strokes, dots and triangles, posted by u/foxag3n">
+<svg viewBox="0 0 2048 2048" id="ov" aria-hidden="true"></svg>
+</div>
+<div id="vstat" class="muted">&nbsp;</div>
+<div class="chips" id="chips"></div>
+</section>
+
+<section>
+<h2>Line by line</h2>
+<div class="paper" id="inter"></div>
+</section>
+
+<section>
+<h2>The alphabet</h2>
+<p>23 lowercase letters, 2 capitals and 4 punctuation marks appear. <b>j</b>, <b>q</b> and <b>x</b> never occur, and the only
+capitals are <b>A</b> and <b>I</b> (in &ldquo;AI&rdquo;, twice), so those glyphs are unknown. &ldquo;Match&rdquo; is how well
+the worst copy of a glyph lines up with the most typical copy (1.00 = identical pixels); every glyph is a font character,
+so the copies are the same drawing. Click a row to highlight that letter in the image above.</p>
+<table class="keytable">
+<thead><tr><th>Glyph</th><th>Letter</th><th class="n">Count</th><th>Shape</th><th class="n">Match</th></tr></thead>
+<tbody>
+<tr data-ch="a"><td class="gcell"><span class="spr" data-ch="a"></span></td><td class="L">a</td><td class="n">16</td><td>arch, like a lowercase n</td><td class="n">0.96</td></tr>
+<tr data-ch="A"><td class="gcell"><span class="spr" data-ch="A"></span></td><td class="L">A</td><td class="n">2</td><td>tall arch (capital = taller a)</td><td class="n">0.95</td></tr>
+<tr data-ch="b"><td class="gcell"><span class="spr" data-ch="b"></span></td><td class="L">b</td><td class="n">3</td><td>backward c under four short strokes</td><td class="n">1.00</td></tr>
+<tr data-ch="c"><td class="gcell"><span class="spr" data-ch="c"></span></td><td class="L">c</td><td class="n">7</td><td>C with a small c inside</td><td class="n">0.98</td></tr>
+<tr data-ch="d"><td class="gcell"><span class="spr" data-ch="d"></span></td><td class="L">d</td><td class="n">7</td><td>tall stroke with a dot at its foot</td><td class="n">0.99</td></tr>
+<tr data-ch="e"><td class="gcell"><span class="spr" data-ch="e"></span></td><td class="L">e</td><td class="n">22</td><td>four short strokes over a dot</td><td class="n">0.94</td></tr>
+<tr data-ch="f"><td class="gcell"><span class="spr" data-ch="f"></span></td><td class="L">f</td><td class="n">7</td><td>ring with three rays up and to the right</td><td class="n">0.97</td></tr>
+<tr data-ch="g"><td class="gcell"><span class="spr" data-ch="g"></span></td><td class="L">g</td><td class="n">8</td><td>dash with a dot below-left</td><td class="n">1.00</td></tr>
+<tr data-ch="h"><td class="gcell"><span class="spr" data-ch="h"></span></td><td class="L">h</td><td class="n">9</td><td>double dash with a dot below-left</td><td class="n">0.99</td></tr>
+<tr data-ch="i"><td class="gcell"><span class="spr" data-ch="i"></span></td><td class="L">i</td><td class="n">16</td><td>three short strokes and a dotted i</td><td class="n">0.94</td></tr>
+<tr data-ch="I"><td class="gcell"><span class="spr" data-ch="I"></span></td><td class="L">I</td><td class="n">2</td><td>four tall strokes, last one dotted (capital = taller i)</td><td class="n">0.95</td></tr>
+<tr data-ch="k"><td class="gcell"><span class="spr" data-ch="k"></span></td><td class="L">k</td><td class="n">5</td><td>chevron › with a dot inside</td><td class="n">0.95</td></tr>
+<tr data-ch="l"><td class="gcell"><span class="spr" data-ch="l"></span></td><td class="L">l</td><td class="n">8</td><td>tall stroke with a foot to the left</td><td class="n">0.95</td></tr>
+<tr data-ch="m"><td class="gcell"><span class="spr" data-ch="m"></span></td><td class="L">m</td><td class="n">8</td><td>bar with three legs</td><td class="n">0.97</td></tr>
+<tr data-ch="n"><td class="gcell"><span class="spr" data-ch="n"></span></td><td class="L">n</td><td class="n">16</td><td>bar with two legs (Π)</td><td class="n">0.96</td></tr>
+<tr data-ch="o"><td class="gcell"><span class="spr" data-ch="o"></span></td><td class="L">o</td><td class="n">21</td><td>ring with a centre dot</td><td class="n">0.97</td></tr>
+<tr data-ch="p"><td class="gcell"><span class="spr" data-ch="p"></span></td><td class="L">p</td><td class="n">9</td><td>Λ with a dot inside</td><td class="n">0.99</td></tr>
+<tr data-ch="r"><td class="gcell"><span class="spr" data-ch="r"></span></td><td class="L">r</td><td class="n">9</td><td>X</td><td class="n">0.96</td></tr>
+<tr data-ch="s"><td class="gcell"><span class="spr" data-ch="s"></span></td><td class="L">s</td><td class="n">17</td><td>ring with three short strokes on top</td><td class="n">0.96</td></tr>
+<tr data-ch="t"><td class="gcell"><span class="spr" data-ch="t"></span></td><td class="L">t</td><td class="n">24</td><td>two strokes with a dot between</td><td class="n">0.94</td></tr>
+<tr data-ch="u"><td class="gcell"><span class="spr" data-ch="u"></span></td><td class="L">u</td><td class="n">13</td><td>two strokes</td><td class="n">0.94</td></tr>
+<tr data-ch="v"><td class="gcell"><span class="spr" data-ch="v"></span></td><td class="L">v</td><td class="n">1</td><td>downward triangle</td><td class="n">&ndash;</td></tr>
+<tr data-ch="w"><td class="gcell"><span class="spr" data-ch="w"></span></td><td class="L">w</td><td class="n">5</td><td>two downward triangles under one bar</td><td class="n">0.99</td></tr>
+<tr data-ch="y"><td class="gcell"><span class="spr" data-ch="y"></span></td><td class="L">y</td><td class="n">8</td><td>dot and a long ʃ-like stroke with hooks</td><td class="n">0.97</td></tr>
+<tr data-ch="z"><td class="gcell"><span class="spr" data-ch="z"></span></td><td class="L">z</td><td class="n">1</td><td>mirror-image Z with a dot above</td><td class="n">&ndash;</td></tr>
+<tr data-ch="'"><td class="gcell"><span class="spr" data-ch="'"></span></td><td class="L">'</td><td class="n">1</td><td>small squiggle, high</td><td class="n">&ndash;</td></tr>
+<tr data-ch=","><td class="gcell"><span class="spr" data-ch=","></span></td><td class="L">,</td><td class="n">2</td><td>small chevron, low</td><td class="n">0.99</td></tr>
+<tr data-ch="."><td class="gcell"><span class="spr" data-ch="."></span></td><td class="L">.</td><td class="n">1</td><td>small square on the baseline</td><td class="n">&ndash;</td></tr>
+<tr data-ch="?"><td class="gcell"><span class="spr" data-ch="?"></span></td><td class="L">?</td><td class="n">2</td><td>tall squiggle over a dot</td><td class="n">0.99</td></tr>
+<tr class="unseen"><td class="gcell">?</td><td class="L">j</td><td class="n">0</td><td>not in the text</td><td class="n">&ndash;</td></tr>
+<tr class="unseen"><td class="gcell">?</td><td class="L">q</td><td class="n">0</td><td>not in the text</td><td class="n">&ndash;</td></tr>
+<tr class="unseen"><td class="gcell">?</td><td class="L">x</td><td class="n">0</td><td>not in the text</td><td class="n">&ndash;</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>How it was cracked</h2>
+<ol class="steps">
+<li><b>One glyph per character.</b> The OP built it as a Calligraphr font (you draw one glyph per keyboard character
+in a template, and it becomes a TTF font), so each glyph should stand for one letter. Spaces, a comma, a full stop,
+an apostrophe and two question marks show up as they are, so all word lengths are known.</li>
+<li><b>YOU, YOUR, FOR.</b> Line 2 has a three-glyph word that is the first three glyphs of a four-glyph word in line 1,
+and a three-glyph word in line 1 shares that word's last two glyphs: <b>you</b> / <b>your</b> / <b>for</b>.</li>
+<li><b>FUCKING.</b> A seven-glyph word occurs twice and starts with the glyphs for <b>f</b> and <b>u</b>; its last three glyphs
+also end a five-glyph word in line 1 (-ing). With &ldquo;random rant&rdquo; as the clue, <b>fucking</b>.
+Line 1 then reads <b>stop using AI for your fucking</b>.</li>
+<li><b>The rest reads straight off.</b> Line 2 gives <b>products</b>, <b>lazy</b> and <b>dipshit</b>, and line 3
+<b>maybe learn a thing or two and</b>. After line 3 the only new letter is <b>v</b>, in <b>even</b> (line 9); every
+other word is spelled with letters already found.</li>
+</ol>
+</section>
+
+<section>
+<h2>How sure is this?</h2>
+<div class="stat">
+<div class="card"><b>250 glyphs</b><span>244 letters + 6 punctuation marks, in 59 words on 10 lines</span></div>
+<div class="card"><b>29 shapes</b><span>every copy of a shape has the same size to &plusmn;1 px and the same height above the baseline to &plusmn;1 px</span></div>
+<div class="card"><b>&ge; 0.94</b><span>lowest pixel match between a copy and its glyph's most typical copy (thin strokes lose a little to sub-pixel shifts)</span></div>
+<div class="card"><b>15&ndash;18 px / 54&ndash;56 px</b><span>gaps between letters / between words: the font's spacing, so the word breaks are certain</span></div>
+</div>
+<ul class="notes">
+<li>Each glyph was cut out by machine (connected ink blobs, grouped by the font's fixed letter spacing), and each word's
+blob count equals the sum of its letters' blob counts in all 59 words. All 250 crops are shown in the tables above, and
+each row of the alphabet is one identical drawing repeated.</li>
+<li>Every word is English apart from the coinage <b>promptstitute</b>, and the text matches the OP's description (&ldquo;a random rant&rdquo;).</li>
+<li>No other reading fits: 244 letter glyphs fix 23 letters, and even the rare ones (v and z once each, b three times)
+sit inside ordinary words (even, lazy, maybe, being).</li>
+</ul>
+</section>
+
+<section>
+<h2>Notes on the design</h2>
+<p>How the OP made it (from the thread):</p>
+<blockquote>i used calligraphr! it has you downloaded an image of the template, and you draw the corresponding letters in the boxes.
+I used ibis paintX to do it digitally [&hellip;] Once you make the TTF file using caligraphr, just share the file with ibis paintX
+and your font should appear as an option when using the &ldquo;Text&rdquo; function.</blockquote>
+<ul class="notes">
+<li>Because it is a font, the cipher is a fixed one-to-one substitution: no key, no homophones, and every copy of a letter
+is pixel-identical. Spaces and punctuation pass through.</li>
+<li>Several glyphs borrow a feature of their letter: <b>n</b> and <b>m</b> are a bar with two and three legs, <b>u</b> is two
+uprights, <b>v</b> is a triangle and <b>w</b> two triangles, <b>l</b> is a single tall stroke, <b>d</b> is a tall stroke with
+a dot for the bowl, <b>c</b> is a c inside a C, <b>o</b> is a ring.</li>
+<li>Some pairs share a motif: <b>s</b>/<b>f</b> (ring with three strokes or rays), <b>e</b>/<b>b</b> (four short strokes),
+<b>g</b>/<b>h</b> (dot with one or two dashes), <b>n</b>/<b>m</b>, <b>v</b>/<b>w</b>.</li>
+<li>The two capitals seen are taller copies of their lowercase glyphs (<b>A</b> = tall arch, <b>I</b> = tall four-stroke i),
+so the other capitals were probably drawn the same way, but they are not in the sample.</li>
+</ul>
+</section>
+
+<section>
+<h2>Write in it</h2>
+<h3>Encoder</h3>
+<p class="small muted">Glyphs are cut from the posted image and spaced as in the original (17 px between letters, 55 px between words).
+Capitals other than A and I fall back to the lowercase glyph (orange underline); j, q, x, digits and other symbols
+are shown as dashed boxes because their glyphs are unknown.</p>
+<textarea id="encIn">the quick brown fox jumps over the lazy dog</textarea>
+<div class="controls">
+<label>size <input type="range" id="encScale" min="0.25" max="0.8" step="0.05" value="0.45"></label>
+<button id="encPng">download PNG</button>
+<span id="encMsg" class="small muted"></span>
+</div>
+<div class="paper" id="encOut"></div>
+
+<h3>Decoder</h3>
+<p class="small muted">Click glyphs to spell a message; the plaintext appears below.</p>
+<div class="kbd" id="kbd"></div>
+<div class="paper" id="decGlyphs"></div>
+<div id="decText"></div>
+</section>
+
+</main>
+<footer>
+Files in this folder: <code>cipher.png</code> (the posted image), <code>build_report.py</code> (builds this page),
+<code>work/segment.py</code> and <code>work/glyphs.py</code> (glyph cutting and checks), <code>work/glyphs.json</code>
+(one box and letter per glyph), <code>work/contact.png</code> (every glyph, grouped by letter).
+</footer>
+
+<script>
+const D = {"glyphs":[[1,0,"s",179,162,226,215],[1,0,"t",242,148,271,214],[1,0,"o",287,156,336,213],[1,0,"p",353,153,397,217],[1,1,"u",451,156,468,212],[1,1,"s",484,162,531,215],[1,1,"i",548,161,595,213],[1,1,"n",612,158,681,213],[1,1,"g",698,176,747,200],[1,2,"A",802,130,856,215],[1,2,"I",872,147,911,214],[1,3,"f",966,146,1022,216],[1,3,"o",1039,156,1088,213],[1,3,"r",1104,159,1141,214],[1,4,"y",1197,157,1246,215],[1,4,"o",1263,156,1312,213],[1,4,"u",1328,156,1344,212],[1,4,"r",1361,159,1397,214],[1,5,"f",1452,146,1508,216],[1,5,"u",1524,156,1541,212],[1,5,"c",1557,157,1594,211],[1,5,"k",1611,156,1655,213],[1,5,"i",1672,161,1719,212],[1,5,"n",1736,158,1805,213],[1,5,"g",1822,176,1871,200],[2,0,"p",119,334,163,398],[2,0,"r",180,340,216,395],[2,0,"o",233,337,282,394],[2,0,"d",299,317,322,394],[2,0,"u",338,337,354,393],[2,0,"c",370,338,408,392],[2,0,"t",424,329,453,395],[2,0,"s",469,343,516,396],[2,1,"y",572,338,621,396],[2,1,"o",638,337,687,394],[2,1,"u",703,337,719,393],[2,2,"l",774,318,795,395],[2,2,"a",810,338,854,392],[2,2,"z",871,326,913,392],[2,2,"y",930,338,979,397],[2,3,"f",1035,327,1090,397],[2,3,"u",1107,337,1123,393],[2,3,"c",1139,338,1177,392],[2,3,"k",1194,337,1237,394],[2,3,"i",1254,342,1301,394],[2,3,"n",1318,339,1387,394],[2,3,"g",1404,357,1453,381],[2,4,"d",1509,317,1531,394],[2,4,"i",1548,342,1595,393],[2,4,"p",1612,334,1656,398],[2,4,"s",1673,343,1720,396],[2,4,"h",1736,353,1790,383],[2,4,"i",1807,342,1854,394],[2,4,"t",1870,329,1899,394],[2,4,",",1916,381,1931,405],[3,0,"m",137,518,236,574],[3,0,"a",253,518,297,572],[3,0,"y",314,518,363,576],[3,0,"b",380,518,418,573],[3,0,"e",435,518,475,570],[3,1,"l",531,498,551,575],[3,1,"e",567,518,607,570],[3,1,"a",624,518,667,572],[3,1,"r",684,520,721,575],[3,1,"n",737,519,806,574],[3,2,"a",861,518,905,572],[3,3,"t",959,509,988,574],[3,3,"h",1004,533,1058,563],[3,3,"i",1075,522,1122,574],[3,3,"n",1139,519,1208,574],[3,3,"g",1225,537,1274,561],[3,4,"o",1330,517,1378,574],[3,4,"r",1395,520,1432,575],[3,5,"t",1486,509,1515,574],[3,5,"w",1532,515,1623,573],[3,5,"o",1640,517,1689,574],[3,6,"a",1743,518,1787,572],[3,6,"n",1803,519,1872,574],[3,6,"d",1890,497,1913,574],[4,0,"u",129,698,145,754],[4,0,"s",162,704,209,757],[4,0,"e",225,699,266,751],[4,1,"a",321,699,364,753],[4,1,"c",381,699,418,753],[4,1,"t",434,690,463,756],[4,1,"u",479,698,495,754],[4,1,"a",511,699,555,753],[4,1,"l",572,679,592,756],[4,2,"t",646,690,675,756],[4,2,"a",691,699,734,753],[4,2,"l",751,679,772,756],[4,2,"e",788,699,828,751],[4,2,"n",845,700,914,755],[4,2,"t",930,690,959,755],[4,3,"a",1014,699,1057,753],[4,3,"n",1074,700,1143,755],[4,3,"d",1160,678,1183,755],[4,4,"s",1238,704,1285,757],[4,4,"t",1301,690,1330,756],[4,4,"o",1346,698,1395,755],[4,4,"p",1412,695,1456,759],[4,5,"b",1511,699,1549,754],[4,5,"e",1566,699,1606,751],[4,5,"i",1623,703,1670,755],[4,5,"n",1687,700,1756,755],[4,5,"g",1773,718,1822,742],[4,6,"a",1877,699,1921,753],[5,0,"p",79,876,123,940],[5,0,"r",140,882,176,937],[5,0,"o",193,879,242,936],[5,0,"m",259,880,358,936],[5,0,"p",375,876,419,940],[5,0,"t",435,871,464,937],[5,0,"s",481,885,528,938],[5,0,"t",544,872,573,937],[5,0,"i",589,884,636,935],[5,0,"t",652,871,681,937],[5,0,"u",697,879,713,935],[5,0,"t",729,871,758,937],[5,0,"e",774,880,814,932],[5,1,"y",870,880,919,938],[5,1,"o",936,879,985,936],[5,1,"u",1001,879,1017,935],[5,2,"A",1071,853,1126,938],[5,2,"I",1142,870,1181,937],[5,3,"d",1236,859,1259,936],[5,3,"i",1275,884,1322,936],[5,3,"c",1339,880,1376,934],[5,3,"k",1393,879,1437,936],[5,4,"s",1492,885,1539,938],[5,4,"u",1555,879,1572,935],[5,4,"c",1588,880,1625,934],[5,4,"k",1643,879,1686,936],[5,4,"e",1703,880,1743,932],[5,4,"r",1760,882,1797,937],[5,5,"o",1852,879,1900,936],[5,5,"h",1917,895,1971,925],[6,0,"m",344,1060,443,1116],[6,0,"y",461,1060,510,1118],[6,1,"g",565,1079,614,1103],[6,1,"o",631,1059,680,1116],[6,1,"d",697,1039,720,1116],[6,2,"y",775,1060,824,1119],[6,2,"o",841,1059,890,1116],[6,2,"u",906,1059,923,1115],[6,3,"p",978,1056,1022,1120],[6,3,"i",1038,1064,1085,1116],[6,3,"s",1102,1065,1149,1118],[6,3,"s",1166,1065,1213,1118],[6,4,"m",1268,1060,1367,1116],[6,4,"e",1384,1060,1424,1112],[6,5,"o",1479,1059,1528,1116],[6,5,"f",1545,1049,1600,1119],[6,5,"f",1617,1049,1672,1119],[6,5,",",1690,1103,1705,1127],[7,0,"m",99,1241,198,1297],[7,0,"e",214,1241,255,1293],[7,0,"a",271,1241,315,1295],[7,0,"n",331,1242,400,1297],[7,0,"w",418,1238,509,1296],[7,0,"h",526,1256,580,1286],[7,0,"i",596,1245,644,1296],[7,0,"l",661,1221,681,1298],[7,0,"e",697,1241,737,1293],[7,1,"l",793,1221,813,1298],[7,1,"o",829,1240,878,1297],[7,1,"o",895,1240,943,1297],[7,1,"k",960,1240,1004,1297],[7,2,"a",1059,1241,1102,1295],[7,2,"t",1118,1232,1147,1297],[7,3,"m",1202,1241,1301,1297],[7,3,"e",1317,1241,1358,1293],[7,4,"w",1413,1238,1504,1296],[7,4,"h",1521,1256,1575,1286],[7,4,"o",1592,1240,1641,1297],[7,5,"m",1696,1241,1795,1297],[7,5,"a",1812,1241,1855,1295],[7,5,"d",1872,1220,1895,1297],[7,5,"e",1911,1241,1951,1293],[8,0,"m",130,1422,229,1478],[8,0,"y",247,1422,296,1480],[8,1,"o",351,1421,400,1478],[8,1,"w",417,1419,508,1477],[8,1,"n",525,1423,594,1478],[8,2,"f",649,1411,705,1481],[8,2,"o",722,1421,771,1478],[8,2,"n",787,1423,856,1478],[8,2,"t",873,1413,902,1479],[8,3,"w",957,1419,1048,1477],[8,3,"i",1065,1426,1112,1477],[8,3,"t",1128,1413,1157,1479],[8,3,"h",1173,1437,1227,1467],[8,4,"t",1282,1413,1311,1479],[8,4,"h",1327,1437,1381,1467],[8,4,"i",1398,1426,1445,1477],[8,4,"n",1461,1423,1530,1478],[8,4,"g",1548,1441,1597,1465],[8,4,"s",1614,1427,1661,1480],[8,5,"t",1715,1413,1744,1478],[8,5,"h",1761,1437,1815,1467],[8,5,"a",1831,1422,1875,1476],[8,5,"t",1891,1413,1920,1479],[9,0,"a",108,1603,152,1657],[9,0,"r",168,1605,205,1660],[9,0,"e",222,1603,262,1655],[9,0,"n",279,1604,348,1659],[9,0,"'",364,1584,375,1612],[9,0,"t",391,1594,420,1660],[9,1,"e",474,1603,515,1655],[9,1,"v",531,1600,598,1658],[9,1,"e",615,1603,656,1655],[9,1,"n",672,1604,741,1659],[9,2,"l",797,1583,818,1660],[9,2,"e",833,1603,874,1655],[9,2,"t",890,1594,919,1660],[9,2,"t",935,1594,964,1660],[9,2,"e",980,1603,1020,1655],[9,2,"r",1037,1605,1074,1660],[9,2,"s",1091,1608,1138,1661],[9,2,"?",1154,1584,1171,1658],[9,2,"?",1187,1584,1203,1658],[9,3,"s",1259,1608,1306,1661],[9,3,"t",1322,1594,1351,1660],[9,3,"o",1367,1602,1416,1659],[9,3,"p",1433,1599,1477,1663],[9,4,"b",1532,1603,1570,1658],[9,4,"e",1587,1603,1627,1655],[9,4,"i",1644,1607,1691,1658],[9,4,"n",1708,1604,1777,1659],[9,4,"g",1794,1622,1843,1646],[9,5,"a",1898,1603,1941,1657],[10,0,"u",454,1782,471,1838],[10,0,"s",487,1788,534,1841],[10,0,"e",551,1783,591,1835],[10,0,"l",608,1763,629,1840],[10,0,"e",644,1783,685,1835],[10,0,"s",702,1788,749,1841],[10,0,"s",766,1788,813,1841],[10,1,"p",868,1779,912,1843],[10,1,"i",929,1787,976,1838],[10,1,"e",992,1783,1033,1835],[10,1,"c",1049,1783,1087,1837],[10,1,"e",1103,1783,1144,1835],[10,2,"o",1198,1782,1247,1839],[10,2,"f",1264,1772,1319,1842],[10,3,"s",1375,1788,1422,1841],[10,3,"h",1439,1798,1493,1828],[10,3,"i",1509,1787,1557,1838],[10,3,"t",1573,1775,1602,1840],[10,3,".",1617,1824,1634,1841]],"base":{"1":213,"2":394,"3":574,"4":755,"5":936,"6":1116,"7":1297,"8":1478,"9":1660,"10":1840},"sprites":{"s":[1671,306,51,102],"t":[432,667,33,102],"o":[231,306,53,102],"p":[117,306,48,102],"u":[1326,125,20,102],"i":[546,125,51,102],"n":[610,125,73,102],"g":[696,125,53,102],"A":[800,125,58,102],"I":[870,125,43,102],"f":[1615,1028,59,102],"r":[1035,1572,41,102],"y":[570,306,53,102],"c":[1555,125,41,102],"k":[958,1209,48,102],"d":[1870,1209,27,102],"l":[570,667,24,102],"a":[251,486,48,102],"z":[869,306,46,102],"h":[1325,1390,58,102],",":[1914,306,19,102],"m":[1266,1028,103,102],"b":[1509,667,42,102],"e":[1382,1028,44,102],"w":[1530,486,95,102],"'":[362,1572,15,102],"v":[529,1572,71,102],"?":[1152,1572,21,102],".":[1615,1752,21,102]},"order":["a","A","b","c","d","e","f","g","h","i","I","k","l","m","n","o","p","r","s","t","u","v","w","y","z","'",",",".","?"],"lines":["stop using AI for your fucking","products you lazy fucking dipshit,","maybe learn a thing or two and","use actual talent and stop being a","promptstitute you AI dick sucker oh","my god you piss me off,","meanwhile look at me who made","my own font with things that","aren't even letters?? stop being a","useless piece of shit."],"counts":{"s":17,"t":24,"o":21,"p":9,"u":13,"i":16,"n":16,"g":8,"A":2,"I":2,"f":7,"r":9,"y":8,"c":7,"k":5,"d":7,"l":8,"a":16,"z":1,"h":9,",":2,"m":8,"b":3,"e":22,"w":5,"'":1,"v":1,"?":2,".":1}};
+const IMG_W = 2048;
+const G = D.glyphs.map(([line, word, ch, x0, y0, x1, y1], i) => ({i, line, word, ch, x0, y0, x1, y1}));
+const NS = 'http://www.w3.org/2000/svg';
+
+function sprite(ch, scale) {
+  const s = D.sprites[ch];
+  const el = document.createElement('span');
+  el.className = 'spr';
+  el.style.width = (s[2] * scale) + 'px';
+  el.style.height = (s[3] * scale) + 'px';
+  el.style.backgroundSize = (IMG_W * scale) + 'px auto';
+  el.style.backgroundPosition = (-s[0] * scale) + 'px ' + (-s[1] * scale) + 'px';
+  return el;
+}
+
+/* ---------- visualiser ---------- */
+const svg = document.getElementById('ov');
+const viz = document.getElementById('viz');
+const vstat = document.getElementById('vstat');
+const wordsOf = {};
+G.forEach(g => { const k = g.line + ':' + g.word; (wordsOf[k] = wordsOf[k] || []).push(g); });
+let hlCh = null;
+G.forEach(g => {
+  const b = D.base[g.line];
+  const cx = (g.x0 + g.x1) / 2;
+  const cover = document.createElementNS(NS, 'rect');
+  cover.setAttribute('class', 'cover');
+  cover.setAttribute('x', g.x0 - 6); cover.setAttribute('y', b - 90);
+  cover.setAttribute('width', g.x1 - g.x0 + 12); cover.setAttribute('height', 108);
+  svg.appendChild(cover);
+  const big = document.createElementNS(NS, 'text');
+  big.setAttribute('class', 'big'); big.setAttribute('x', cx); big.setAttribute('y', b - 8);
+  big.textContent = g.ch; svg.appendChild(big);
+  const lab = document.createElementNS(NS, 'text');
+  lab.setAttribute('class', 'lab'); lab.setAttribute('x', cx); lab.setAttribute('y', b + 46);
+  lab.textContent = g.ch; svg.appendChild(lab);
+  const r = document.createElementNS(NS, 'rect');
+  r.setAttribute('class', 'gb'); r.dataset.i = g.i;
+  r.setAttribute('x', g.x0 - 7); r.setAttribute('y', Math.min(g.y0, b - 60) - 6);
+  r.setAttribute('width', g.x1 - g.x0 + 14); r.setAttribute('height', Math.max(g.y1, b) - Math.min(g.y0, b - 60) + 12);
+  g.rect = r; svg.appendChild(r);
+});
+svg.addEventListener('mouseover', e => {
+  const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return;
+  const g = G[i], w = wordsOf[g.line + ':' + g.word].map(x => x.ch).join('');
+  vstat.innerHTML = `Line ${g.line}, word &ldquo;<b>${w}</b>&rdquo;: this glyph is <b>${g.ch}</b> (${D.counts[g.ch]}&times; in the text)`;
+});
+svg.addEventListener('click', e => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) highlight(G[i].ch); });
+function highlight(ch) { setHl(hlCh === ch ? null : ch); }
+function setHl(ch) {
+  hlCh = ch;
+  G.forEach(g => g.rect.classList.toggle('hl', g.ch === hlCh));
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.ch === hlCh));
+  document.querySelectorAll('.keytable tr[data-ch]').forEach(t => t.classList.toggle('sel', t.dataset.ch === hlCh));
+  if (hlCh) vstat.innerHTML = `Highlighted: every <b>${hlCh}</b> (${D.counts[hlCh]})`;
+}
+document.getElementById('clearHl').onclick = () => { setHl(null); vstat.innerHTML = '&nbsp;'; };
+const optL = document.getElementById('optLetters'), optR = document.getElementById('optReplace'), optB = document.getElementById('optBoxes');
+function opts() { viz.classList.toggle('letters', optL.checked); viz.classList.toggle('replace', optR.checked); viz.classList.toggle('boxes', optB.checked); }
+[optL, optR, optB].forEach(o => o.onchange = opts);
+const chips = document.getElementById('chips');
+D.order.forEach(ch => {
+  const c = document.createElement('div'); c.className = 'chip'; c.dataset.ch = ch;
+  c.appendChild(sprite(ch, 0.32));
+  const b = document.createElement('b'); b.textContent = ch; c.appendChild(b);
+  c.onclick = () => highlight(ch); chips.appendChild(c);
+});
+document.querySelectorAll('.keytable tr[data-ch]').forEach(t => {
+  t.onclick = () => { highlight(t.dataset.ch); viz.scrollIntoView({behavior: 'smooth', block: 'center'}); };
+});
+document.querySelectorAll('td.gcell .spr').forEach(el => el.replaceWith(sprite(el.dataset.ch, 0.5)));
+
+/* ---------- interlinear ---------- */
+const inter = document.getElementById('inter');
+for (let L = 1; L <= 10; L++) {
+  const row = document.createElement('div'); row.className = 'iline';
+  const ln = document.createElement('div'); ln.className = 'ln'; ln.textContent = L; row.appendChild(ln);
+  const ws = Object.keys(wordsOf).filter(k => +k.split(':')[0] === L).sort((a, b) => a.split(':')[1] - b.split(':')[1]);
+  ws.forEach(k => {
+    const w = document.createElement('div'); w.className = 'iw';
+    wordsOf[k].forEach(g => {
+      const cell = document.createElement('div'); cell.className = 'ig';
+      cell.appendChild(sprite(g.ch, 0.42));
+      const b = document.createElement('b'); b.textContent = g.ch; cell.appendChild(b);
+      w.appendChild(cell);
+    });
+    row.appendChild(w);
+  });
+  inter.appendChild(row);
+}
+
+/* ---------- encoder ---------- */
+const encIn = document.getElementById('encIn'), encOut = document.getElementById('encOut'), encScale = document.getElementById('encScale');
+const LGAP = 13, WGAP = 51;  // px between sprites (ink gap 17 / 55 minus 2 px padding on each sprite)
+function glyphFor(c) {
+  if (D.sprites[c]) return {ch: c, fb: false};
+  const lo = c.toLowerCase();
+  if (c !== lo && D.sprites[lo]) return {ch: lo, fb: true};
+  return null;
+}
+function encode() {
+  const sc = +encScale.value; encOut.innerHTML = '';
+  encOut.style.setProperty('--wgap', (WGAP * sc) + 'px');
+  encIn.value.split('\n').forEach((lineTxt, li) => {
+    if (li) { const br = document.createElement('div'); br.className = 'br'; encOut.appendChild(br); }
+    lineTxt.split(/ +/).forEach(word => {
+      if (!word) return;
+      const w = document.createElement('div'); w.className = 'w';
+      [...word].forEach((c, k) => {
+        const m = glyphFor(c); let el;
+        if (m) { el = sprite(m.ch, sc); if (m.fb) { el.classList.add('fb'); el.title = c + ': no capital glyph in the sample, lowercase shown'; } }
+        else { el = document.createElement('span'); el.className = 'x'; el.textContent = c; el.style.height = (D.sprites.a[3] * sc) + 'px'; el.title = c + ': glyph not in the sample'; }
+        if (k) el.style.marginLeft = (LGAP * sc) + 'px';
+        w.appendChild(el);
+      });
+      encOut.appendChild(w);
+    });
+  });
+}
+encIn.oninput = encode; encScale.oninput = encode; encode();
+document.getElementById('encPng').onclick = () => {
+  const msg = document.getElementById('encMsg'); msg.textContent = '';
+  const img = new Image();
+  img.onload = () => {
+    const pad = 40, lines = encIn.value.split('\n');
+    const layout = lines.map(t => { let x = 0; const items = [];
+      t.split(/ +/).filter(Boolean).forEach((word, wi) => { if (wi) x += WGAP;
+        [...word].forEach((c, k) => { if (k) x += LGAP; const m = glyphFor(c);
+          const w = m ? D.sprites[m.ch][2] : 40; items.push({x, c, m}); x += w; }); });
+      return {items, width: x}; });
+    const H = D.sprites.a[3], lh = H + 50;
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(200, ...layout.map(l => l.width)) + 2 * pad; cv.height = lines.length * lh + 2 * pad - 50;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    layout.forEach((l, li) => l.items.forEach(it => {
+      const y = pad + li * lh;
+      if (it.m) { const s = D.sprites[it.m.ch]; ctx.drawImage(img, s[0], s[1], s[2], s[3], pad + it.x, y, s[2], s[3]); }
+      else { ctx.strokeStyle = '#999'; ctx.setLineDash([5, 4]); ctx.strokeRect(pad + it.x, y + 30, 40, H - 40);
+             ctx.fillStyle = '#666'; ctx.font = '600 26px monospace'; ctx.fillText(it.c, pad + it.x + 12, y + H - 22); }
+    }));
+    try { const a = document.createElement('a'); a.download = 'foxag3n-font.png'; a.href = cv.toDataURL('image/png'); a.click(); }
+    catch (e) { msg.textContent = 'Your browser blocks saving canvas images from a local file; open the page over http(s) to download.'; }
+  };
+  img.onerror = () => { msg.textContent = 'Could not load cipher.png.'; };
+  img.src = 'cipher.png';
+};
+
+/* ---------- decoder ---------- */
+const kbd = document.getElementById('kbd'), decGlyphs = document.getElementById('decGlyphs'), decText = document.getElementById('decText');
+let seq = [];
+function renderDec() {
+  decGlyphs.innerHTML = '';
+  seq.forEach((c, k) => {
+    if (c === ' ') { const s = document.createElement('span'); s.style.width = (WGAP * 0.4) + 'px'; s.style.display = 'inline-block'; decGlyphs.appendChild(s); return; }
+    const el = sprite(c, 0.4); if (k && seq[k - 1] !== ' ') el.style.marginLeft = (LGAP * 0.4) + 'px'; decGlyphs.appendChild(el);
+  });
+  decText.textContent = seq.join('');
+}
+const keyOrder = D.order;
+keyOrder.forEach(ch => {
+  const b = document.createElement('button'); b.appendChild(sprite(ch, 0.36));
+  const s = document.createElement('small'); s.textContent = ' '; b.appendChild(s);
+  b.title = 'add this glyph'; b.onclick = () => { seq.push(ch); renderDec(); }; kbd.appendChild(b);
+});
+const hint = document.createElement('label'); hint.className = 'small';
+hint.innerHTML = '<input type="checkbox" id="kbdShow"> show letters on keys';
+[['space', () => seq.push(' ')], ['⌫ back', () => seq.pop()], ['clear', () => { seq = []; }]].forEach(([t, f]) => {
+  const b = document.createElement('button'); b.textContent = t; b.onclick = () => { f(); renderDec(); }; kbd.appendChild(b);
+});
+kbd.appendChild(hint);
+document.getElementById('kbdShow').onchange = e => {
+  kbd.querySelectorAll('button small').forEach((s, k) => { s.textContent = e.target.checked ? keyOrder[k] : ' '; });
+};
+seq = [...'stop being a'];
+renderDec();
+</script>
+</body>
+</html>
