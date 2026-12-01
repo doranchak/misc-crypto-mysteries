@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Code for my Discord group”: Morse-in-integers code and Enigma + Vigenère hint, solved</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;--accent:#b4532a;--good:#1f6f43;--good-soft:#e1f1e7;--warn:#c2410c;--warn-soft:#fde7d9;--hl:#fff1b8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--L:90%;--S:70%}
+@media (prefers-color-scheme: dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;--soft:#22272c;--accent:#e8895c;--good:#6cc08b;--good-soft:#1c3025;--warn:#f0915a;--warn-soft:#3a2516;--hl:#5a4a12;--L:26%;--S:45%}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1060px;margin:0 auto;padding:0 24px} header{padding-top:28px} main{padding-bottom:80px}
+h1{font-size:26px;margin:0 0 4px} h1 .sub{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+h2{font-size:20px;margin:0 0 6px} h3{font-size:16px;margin:18px 0 4px} section{margin-top:36px} a{color:var(--accent)} p{margin:6px 0 10px}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:6px 10px;font-weight:600;margin-top:10px}
+.plain{font:600 16px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;padding:14px 20px;margin:12px 0;white-space:pre-wrap}
+.mono{font-family:var(--mono)} .muted{color:var(--muted)} .small{font-size:13px}
+ul,ol{margin:6px 0 10px;padding-left:22px} li{margin:3px 0}
+pre.blob{font:13px/1.5 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+.pipeline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.pipeline .st{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35}
+.pipeline .st b{display:block;font-size:14px}
+.pipeline .ar{color:var(--muted);font-size:18px}
+table.data{border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px;margin:8px 0}
+table.data td,table.data th{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+table.data th{background:var(--soft);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+/* visualizer 1 */
+.intgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;margin:10px 0}
+.icard{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 6px}
+.icard .inum{font:12px var(--mono);color:var(--muted);text-align:center}
+.icard .ib{display:flex;gap:2px;justify-content:center;margin-top:2px}
+.bc{display:inline-flex;flex-direction:column;align-items:center;width:26px;border-radius:4px;padding:1px 0;cursor:default;background:hsl(var(--h) var(--S) var(--L))}
+.bc.sep{background:var(--soft)}
+.bc b{font:700 15px/1.1 var(--mono)} .bc i{font:normal 10px/1.1 var(--mono);color:var(--muted)}
+.charrow{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.cchip{background:hsl(var(--h) var(--S) var(--L));border:1px solid var(--line);border-radius:7px;padding:4px 7px;text-align:center;min-width:64px;cursor:default}
+.cchip .m{font:11px var(--mono);white-space:nowrap} .cchip .h{font:12px var(--mono);color:var(--muted)} .cchip .c{font:700 18px var(--mono)}
+.dimmed .bc:not(.hl),.dimmed .cchip:not(.hl){opacity:.28}
+.hl{outline:2px solid var(--accent)}
+/* visualizer 2 */
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.ctrl input[type=range]{flex:1;min-width:200px}
+button{font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer;margin:4px 6px 4px 0}
+button:hover{border-color:var(--accent)}
+.machine{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
+.windows{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.win{text-align:center;font-size:12px;color:var(--muted)}
+.win .w{font:700 24px var(--mono);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;width:44px;height:40px;line-height:40px;margin:2px auto}
+.win .w.moved{border-color:var(--accent);color:var(--accent)}
+.path{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;margin-top:12px}
+.path .pn{text-align:center;font-size:11px;color:var(--muted);min-width:50px}
+.path .pn .l{font:700 18px var(--mono);color:var(--ink);border:1px solid var(--line);border-radius:5px;background:var(--soft);margin:2px 3px;padding:2px 0}
+.path .pn.io .l{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.path .pn.vg .l{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.path .pa{color:var(--muted);padding-bottom:6px}
+.strip{display:flex;flex-wrap:wrap;row-gap:10px;margin:10px 0;font:14px/1.15 var(--mono)}
+.word{display:inline-flex;white-space:nowrap}
+.col{display:inline-flex;flex-direction:column;align-items:center;width:17px;cursor:pointer;border-radius:3px}
+.col span{height:18px;line-height:18px}
+.col .r0{color:var(--ink)} .col .r1{color:var(--warn);font-size:11px} .col .r2{color:var(--muted)} .col .r3{color:var(--good);font-weight:700}
+.col.nl{cursor:default;color:var(--muted)}
+.col.cur{background:var(--hl)}
+.col:hover:not(.nl){background:var(--soft)}
+.legend span{display:inline-block;margin-right:14px;font-size:13px}
+/* tools */
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}
+.tool h3{margin-top:0}
+.tool textarea{width:100%;font:14px/1.5 var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.tool .out{font:14px/1.55 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:6px;white-space:pre-wrap;word-break:break-all;min-height:2.2em}
+.settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 16px;margin:8px 0}
+.settings label{font-size:13px;color:var(--muted);display:block}
+.settings select,.settings input{font:14px var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+.settings input[type=number]{width:50px}
+.settings .wide{grid-column:1/-1}
+.settings .wide input{width:100%}
+.err{color:var(--warn)}
+.checks li.ok::marker{content:"✓  ";color:var(--good)} .checks li.bad::marker{content:"✗  ";color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+<h1>“Code for my Discord group” (Roblox Star Wars)<span class="sub">Posted to r/codes on 13 July 2018 as
+<a href="https://www.reddit.com/r/codes/comments/8yonv8/code_for_my_discord_group/">“Code for My discord group.”</a>
+by u/tallspartan117</span></h1>
+<div class="status">Solved: the code says “message Banshee#9142”, and the hint decrypts with an Enigma plus a Vigenère key, SECRETS, that was never posted</div>
+</header>
+<main>
+
+<section>
+<h2>The puzzle</h2>
+<p>The poster was in a Roblox Star Wars group. Someone on the group's Discord server posted a code and promised a reward to whoever
+solved it. The poster passed on three things:</p>
+<ol>
+<li><b>The code</b>: 68 nine-digit numbers, with the note “contained inside this code is a set of instructions, follow them and you will be rewarded”.</li>
+<li><b>A hint</b>: 158 groups of 8 binary digits, followed by Enigma settings: “Rotor 1, 1, 1 Rotor 2, 1, 1 Rotor 3, 1, 1 / UKW B /
+bq cr di ej kw mt os px uz gh”, and “if you solve that you get a spicy reward guys”.</li>
+<li>A last line, “Dont Mind this V / V sbyybjrq gur ehyrf”. That is ROT13 for “I followed the rules”, which the subreddit's rules
+asked posters to include. It is not part of the puzzle.</li>
+</ol>
+<details><summary class="small">Show the numbers and the binary as posted</summary>
+<pre class="blob" id="rawNums"></pre>
+<pre class="blob" id="rawBin"></pre>
+</details>
+</section>
+
+<section>
+<h2>Results</h2>
+<h3>The code</h3>
+<div class="plain">message Banshee#9142</div>
+<p>This is an instruction to send a Discord message to the user <span class="mono">Banshee#9142</span> (Discord's name-and-number
+format at the time). u/error412 decoded this in the thread the day after it was posted, using
+<a href="https://cryptii.com/">cryptii.com</a>. This page confirms their reading and shows each step.</p>
+<h3>The hint</h3>
+<div class="plain" id="hintPlain">THE KNIGHT TRIALS WILL CONTAIN JE'DAII LORE, CLONE WARS LORE, ANALYSIS OF THE JEDI CODE, AND THE 7 BASIC FORMS OF LIGHTSABER COMBAT. STUDY HARD AND GOOD LUCK.</div>
+<p>Nobody in the thread decrypted the hint. It is not a hint about the number code. It is a study note for the group's
+“Knight Trials”, probably a rank test in the group's role-play. <i>Je'daii</i> (the order that came before the Jedi in Star Wars lore) explains the odd
+two-letter, apostrophe, four-letter word in the ciphertext. The “7 basic forms of lightsaber combat” are the seven classic forms in
+Star Wars lore.</p>
+<p>The hint was made in two steps. The plaintext went through an Enigma, then through a Vigenère cipher with the key
+<b>SECRETS</b>. The Enigma settings match what was posted once “Rotor 1, 1, 1” is read the way cryptii labels its controls (see
+<a href="#found">How the hint was cracked</a>). The Vigenère step and its key appear nowhere in the post.</p>
+</section>
+
+<section>
+<h2>How the code works</h2>
+<div class="pipeline">
+<div class="st"><b>68 integers</b>32-bit, big-endian</div><div class="ar">→</div>
+<div class="st"><b>272 bytes</b>ASCII text</div><div class="ar">→</div>
+<div class="st"><b>Morse code</b>dots, dashes, “/”</div><div class="ar">→</div>
+<div class="st"><b>40 hex digits</b>0–9, A–F</div><div class="ar">→</div>
+<div class="st"><b>20 bytes</b>ASCII text</div><div class="ar">→</div>
+<div class="st"><b>message Banshee#9142</b></div>
+</div>
+<ul>
+<li>Every number lies between 757,083,437 and 790,638,126. In hexadecimal, each one is four bytes from the set
+<span class="mono">2D</span> (<span class="mono">-</span>), <span class="mono">2E</span> (<span class="mono">.</span>),
+<span class="mono">20</span> (space) and <span class="mono">2F</span> (<span class="mono">/</span>), apart from one zero byte of padding at the very end. That narrow range, all starting
+with 7, is the giveaway: four characters of Morse code packed into each 32-bit integer.</li>
+<li>Read as text, the bytes are Morse code. Spaces separate letters and “ / ” separates words. Each “word” is two Morse symbols,
+and every symbol is a hex digit (0–9 or A–F).</li>
+<li>Each pair of hex digits is one ASCII byte: <span class="mono">6D 65 73 73 61 67 65 20 …</span> = “message …”.</li>
+<li>The Morse text is 271 bytes long, one short of a multiple of 4. So the last integer, <span class="mono">757935360</span> =
+<span class="mono">2D 2D 2D 00</span>, holds the last three dashes of the final “2” (<span class="mono">..---</span>) and one zero byte of padding.</li>
+</ul>
+
+<h3>Visualizer: which bytes make which letter</h3>
+<p class="small muted">Each card is one posted integer, split into its four bytes (character on top, hex below). The colour shows which
+output character those bytes spell; grey cells are the spaces and slashes between Morse groups. Hover over (or tap) a byte or an output
+character to highlight the matching bytes.</p>
+<div id="vis1">
+<div class="charrow" id="charRow"></div>
+<div class="intgrid" id="intGrid"></div>
+</div>
+</section>
+
+<section>
+<h2>How the hint works</h2>
+<div class="pipeline">
+<div class="st"><b>Plaintext</b>THE KNIGHT TRIALS …</div><div class="ar">→</div>
+<div class="st"><b>Enigma</b>rotors I · I · I, positions 1 1 1, rings 1 1 1<br>reflector UKW B, plugboard bq cr di ej kw mt os px uz gh</div><div class="ar">→</div>
+<div class="st"><b>Vigenère</b>key SECRETS, added<br>(key advances on letters only)</div><div class="ar">→</div>
+<div class="st"><b>Uppercase text</b>ARS CMRBSU KRUCSW …</div><div class="ar">→</div>
+<div class="st"><b>8-bit binary</b>01000001 01010010 …</div>
+</div>
+<p>To decrypt, run it backwards: binary to text, subtract the key SECRETS, then put the result through the Enigma. An Enigma is its
+own inverse, so the same settings decrypt. Spaces, punctuation and the digit 7 pass through both ciphers unchanged and don't step
+the rotors or the key.</p>
+
+<h3>Visualizer: the hint, letter by letter</h3>
+<p class="small muted">The text strip shows four rows per letter. Click any letter, or use the slider, to see the Enigma's state when
+it handled that letter: the three rotor windows after stepping, and the path of the signal through the plugboard, the rotors and the
+reflector and back.</p>
+<div class="legend small"><span><b>Row 1</b> posted ciphertext</span><span style="color:var(--warn)"><b>Row 2</b> Vigenère key letter</span><span class="muted"><b>Row 3</b> after subtracting the key (Enigma input)</span><span style="color:var(--good)"><b>Row 4</b> plaintext (Enigma output)</span></div>
+<div class="ctrl"><button id="vPrev" aria-label="Previous letter">◀</button><input type="range" id="vSlider" min="0" max="123" value="0" aria-label="Letter number"><button id="vNext" aria-label="Next letter">▶</button><button id="vPlay">Play</button><span id="vLabel" class="small muted"></span></div>
+<div class="machine" id="machine"></div>
+<div class="strip" id="strip"></div>
+</section>
+
+<section id="found">
+<h2>How the hint was cracked</h2>
+<ol>
+<li><b>Binary to text.</b> Each 8-bit group is one ASCII character, so the hint reads
+<span class="mono">ARS CMRBSU KRUCSW DMGU AFPYMEP TM'TIQF OLLI, …</span> (u/thruster17 posted this text in the thread;
+they typed the <span class="mono">7</span> as “/”). u/Mindraker pointed out that the rest of the hint is Enigma settings.</li>
+<li><b>The settings as most people would read them fail.</b> Rotors I, II, III, positions and rings 1, UKW B and the given
+plugboard turn the text into more gibberish (<span class="mono">QCN ZPTKBR EKVDRB …</span>).</li>
+<li><b>No single Enigma explains the text.</b> The 124 letters are flat (index of coincidence 1.00, where English is about 1.7) and
+contain no repeated three-letter sequences. That fits a machine cipher, but an exhaustive search found nothing. It covered every
+rotor order from the eight Enigma I/M3 rotors (repeats allowed), all 17,576 start positions, reflectors B and C, with the stated
+plugboard and with none. The best candidate scored −6.8 on an English four-letter-sequence scale where English text scores about −4.4.
+Wrong ring settings don't hide a solution from this search: they only move the turnover points, so most of the text would still
+come out right.</li>
+<li><b>The settings come from cryptii.</b> “bq cr di ej kw mt os px uz gh” is the plugboard of the sample pipeline on
+cryptii.com's front page. In cryptii's source as of July 2018, that sample uses model M3 with rotors VI, I, III at positions 1, 17, 12. That preset doesn't decrypt the hint
+either. But cryptii labels its three rotor slots “Rotor 1”, “Rotor 2”, “Rotor 3”, each with a Position and a Ring box. So
+“Rotor 1, 1, 1” reads as <i>slot 1, position 1, ring 1</i> and says nothing about which rotor is in the slot. cryptii's
+<a href="https://github.com/cryptii/cryptii/blob/8a590ac2cb/src/Encoder/Enigma.js">2018 source code</a> sets every slot of a newly
+added Enigma to rotor I, and it allowed the same rotor in more than one slot, which a real machine can't do.</li>
+<li><b>Something else must have touched the text.</b> cryptii's Enigma outputs lower case, but the hint is all capitals. The
+index of coincidence of the hint rises at periods 7, 14 and 21 (1.12, 1.21, 1.61, against 1.00 overall), which hints at a
+repeating key of length 7.</li>
+<li><b>Search for a Vigenère key around each plausible Enigma.</b> For four candidate configurations (I-II-III, the cryptii
+preset, VI-I-III at 1-1-1, and I-I-I), a hill-climb searched Vigenère keys of every length from 1 to 14, on either side of the
+Enigma, adding or subtracting. One result stood out: subtract <b>SECRETS</b>, then Enigma with rotor I in all three slots. It scored
+−4.45, English level, and the next best scored −5.85, which is noise. The plaintext reads cleanly from start to end.</li>
+<li><b>Checks.</b> Encrypting the plaintext this way (Enigma, then add SECRETS) reproduces all 158 posted bytes exactly. In the
+Enigma step, no letter encrypts to itself, which a real Enigma never allows.</li>
+</ol>
+<h3>Notes and loose ends</h3>
+<ul>
+<li>The Vigenère key advances only on letters. cryptii's 2018 Vigenère brick advanced its key on every character, spaces included,
+and its output keeps lower case. So the Vigenère step was probably done with another tool, one that outputs capitals. That is an
+inference from behaviour, not something the post says.</li>
+<li>The post doesn't give the key SECRETS. The setter may have meant it as part of the challenge, or may have shared it on Discord.</li>
+<li>u/thruster17 also turned the numbers into letters by order of first appearance (<span class="mono">abcadefe…</span>). That only
+records which numbers repeat; it is not a decryption.</li>
+</ul>
+</section>
+
+<section>
+<h2>Encoder / decoder</h2>
+<div class="tool">
+<h3>The code: text ↔ Morse-in-integers</h3>
+<p class="small muted">Encode: text → hex bytes → Morse for each hex digit (“ / ” between bytes) → ASCII → groups of 4 bytes (zero-padded) →
+signed 32-bit big-endian integers. Decode reverses it. Paste integers separated by spaces or new lines.</p>
+<textarea id="aIn" rows="3">message Banshee#9142</textarea>
+<div><button id="aEnc">Encode (text → numbers)</button><button id="aDec">Decode (numbers → text)</button><button id="aLoad">Load the posted numbers</button></div>
+<div class="out" id="aOut"></div>
+</div>
+
+<div class="tool">
+<h3>The hint: Enigma + Vigenère</h3>
+<div><button id="pCreator">Creator's settings (I·I·I + SECRETS)</button><button id="pStated">Settings read as rotors I·II·III, no Vigenère</button><button id="pCryptii">cryptii 2018 front-page preset</button></div>
+<div class="settings" id="bSettings"></div>
+<textarea id="bIn" rows="4"></textarea>
+<div><button id="bDec">Decrypt (binary or text → plaintext)</button><button id="bEnc">Encrypt (plaintext → ciphertext + binary)</button><button id="bLoad">Load the posted binary</button></div>
+<div class="out" id="bOut"></div>
+<p class="small muted">Decrypt: if the input is only 0s, 1s and spaces it is read as 8-bit ASCII first, then the key is subtracted and the
+text goes through the Enigma. Encrypt: Enigma first, then the key is added and the result is shown in capitals and as binary. Leave
+the key empty to skip the Vigenère step. Rotors VI–VIII have two turnover notches, as on the real M3/M4.</p>
+</div>
+
+<h3>Self-checks (run when this page loads)</h3>
+<ul class="checks" id="checks"></ul>
+</section>
+
+<section>
+<h2>Files</h2>
+<ul>
+<li><a href="solve.py">solve.py</a>: reproduces both decodes and the round trip (plain Python, no dependencies).</li>
+<li><a href="numbers.txt">numbers.txt</a>, <a href="binary.txt">binary.txt</a>: the code and the hint as posted.</li>
+<li><a href="work/enigma_bruteforce.c">work/enigma_bruteforce.c</a>: the exhaustive single-Enigma search (no English found).</li>
+<li><a href="work/vigenere_enigma_hillclimb.py">work/vigenere_enigma_hillclimb.py</a>: the Vigenère-key search that found SECRETS.</li>
+</ul>
+<p class="small muted">Source: <a href="https://www.reddit.com/r/codes/comments/8yonv8/code_for_my_discord_group/">r/codes post 8yonv8</a>
+by u/tallspartan117, 13 July 2018, with comments by u/error412, u/thruster17 and u/Mindraker.</p>
+</section>
+
+</main>
+<script>
+"use strict";
+const NUMS = "758001198 773860654 773861152 758001198 773860910 774778400 790637869 774778400 774778413 757083936 757935662 773860910 774712608 790637870 774778400 774712621 757083936 758001198 773860653 774778400 790637870 774778400 774778414 773861152 774778157 757083437 757935392 790638126 774778144 774778157 757083936 758001198 773860909 757935392 790637870 774778400 773861152 757935662 773860910 774712608 790637870 774778400 757935406 773861152 758001198 773860910 774778400 790637870 774778400 774778414 773861152 774778157 757083694 774712608 790638126 774712608 757935405 773861152 774778413 757083693 757935392 790638126 774712608 774778414 757083936 774778413 757083694 757935360";
+const BIN = "01000001 01010010 01010011 00100000 01000011 01001101 01010010 01000010 01010011 01010101 00100000 01001011 01010010 01010101 01000011 01010011 01010111 00100000 01000100 01001101 01000111 01010101 00100000 01000001 01000110 01010000 01011001 01001101 01000101 01010000 00100000 01010100 01001101 00100111 01010100 01001001 01010001 01000110 00100000 01001111 01001100 01001100 01001001 00101100 00100000 01010001 01001101 01001011 01010101 01000101 00100000 01001000 01010111 01011001 01000011 00100000 01001001 01001100 01011001 01011001 00101100 00100000 01010100 01011010 01000010 01001100 01011001 01001111 01010011 01001001 00100000 01000101 01001100 00100000 01001111 01010110 01010010 00100000 01001111 01000110 01010011 01011001 00100000 01000100 01001100 01010001 01010110 00101100 00100000 01001010 01001010 01011001 00100000 01011000 01011010 01000010 00100000 00110111 00100000 01000111 01000011 01000111 01001100 01010000 00100000 01000011 01000101 01000111 01011000 01001010 00100000 01010011 01000101 00100000 01010001 01011001 01001010 01010101 01010101 01000001 01001000 01010001 01000011 01000001 00100000 01010100 01001101 01010101 01000100 01010000 01001010 00101110 00100000 01011010 01000011 01001001 01010101 01010100 00100000 01010100 01000101 01010111 01010111 00100000 01000100 01000010 01001000 00100000 01001100 01000010 01000001 01000111 00100000 01000101 01000101 01010010 01011001 00101110";
+const PLAIN = "THE KNIGHT TRIALS WILL CONTAIN JE'DAII LORE, CLONE WARS LORE, ANALYSIS OF THE JEDI CODE, AND THE 7 BASIC FORMS OF LIGHTSABER COMBAT. STUDY HARD AND GOOD LUCK.";
+const PLUGS = "bq cr di ej kw mt os px uz gh";
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- part 1: Morse in integers ---------- */
+const MORSE = {"0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+  "A":".-","B":"-...","C":"-.-.","D":"-..","E":".","F":"..-."};
+const UNMORSE = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+
+function intsToBytes(ints) {
+  const out = [];
+  for (const n of ints) {
+    if (!/^-?\d+$/.test(n)) throw new Error("not an integer: " + n);
+    const v = Number(n);
+    if (v < -2147483648 || v > 4294967295) throw new Error("out of 32-bit range: " + n);
+    const u = v < 0 ? v + 4294967296 : v;
+    out.push((u >>> 24) & 255, (u >>> 16) & 255, (u >>> 8) & 255, u & 255);
+  }
+  return out;
+}
+function decodeInts(text) {
+  const ints = text.trim().split(/[\s,]+/).filter(Boolean);
+  const bytes = intsToBytes(ints);
+  let end = bytes.length; while (end && bytes[end - 1] === 0) end--;
+  const morse = String.fromCharCode(...bytes.slice(0, end));
+  let hex = "";
+  for (const sym of morse.replace(/\//g, " ").trim().split(/\s+/)) {
+    if (!(sym in UNMORSE)) throw new Error("not a Morse hex digit: " + sym);
+    hex += UNMORSE[sym];
+  }
+  if (hex.length % 2) throw new Error("odd number of hex digits");
+  const raw = new Uint8Array(hex.match(/../g).map(h => parseInt(h, 16)));
+  return {ints, morse, hex, text: new TextDecoder().decode(raw)};
+}
+function encodeText(text) {
+  const raw = new TextEncoder().encode(text);
+  const hex = [...raw].map(b => b.toString(16).toUpperCase().padStart(2, "0"));
+  const morse = hex.map(h => MORSE[h[0]] + " " + MORSE[h[1]]).join(" / ");
+  const bytes = [...morse].map(c => c.charCodeAt(0));
+  while (bytes.length % 4) bytes.push(0);
+  const ints = [];
+  for (let i = 0; i < bytes.length; i += 4) {
+    const u = ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]);
+    ints.push(u | 0);   // signed 32-bit
+  }
+  return {hex: hex.join(" "), morse, ints};
+}
+
+/* ---------- part 2: Enigma + Vigenere ---------- */
+const ROTORS = {I:["EKMFLGDQVZNTOWYHXUSPAIBRCJ","Q"], II:["AJDKSIRUXBLHWTMCQGZNPYFVOE","E"], III:["BDFHJLCPRTXVZNYEIWGAKMUSQO","V"],
+  IV:["ESOVPZJAYQUIRHXLNFTGKDCMWB","J"], V:["VZBRGITYUPSDNHLXAWMJQOFECK","Z"], VI:["JPGVOUMFYQBENHZRDKASXLICTW","ZM"],
+  VII:["NZJHGRCXMYSWBOUFAIVLPEKQDT","ZM"], VIII:["FKQHTLXOCBJSPDZRAMEWNIUYGV","ZM"]};
+const REFL = {B:"YRUHQSLDPXNGOKMIEBFZCWVJAT", C:"FVPJIAOYEDRZXWGCTKUQSBNMHL"};
+
+function parsePlugs(s) {
+  const pb = [...Array(26).keys()], used = new Set();
+  for (const pair of s.toUpperCase().split(/\s+/).filter(Boolean)) {
+    if (!/^[A-Z]{2}$/.test(pair) || pair[0] === pair[1]) throw new Error("plugboard pairs must be two different letters, e.g. 'bq cr'");
+    for (const c of pair) { if (used.has(c)) throw new Error("plugboard letter used twice: " + c); used.add(c); }
+    const a = A.indexOf(pair[0]), b = A.indexOf(pair[1]); pb[a] = b; pb[b] = a;
+  }
+  return pb;
+}
+/* cfg = {rotors:[3 names], pos:[1-based], rings:[1-based], refl:"B", plugs:"..."}; returns {text, trace} */
+function enigma(text, cfg, wantTrace) {
+  const pb = parsePlugs(cfg.plugs);
+  const w = cfg.rotors.map(r => [...ROTORS[r][0]].map(c => A.indexOf(c)));
+  const inv = w.map(f => { const g = []; f.forEach((v, i) => g[v] = i); return g; });
+  const notch = cfg.rotors.map(r => ROTORS[r][1]);
+  const ref = [...REFL[cfg.refl]].map(c => A.indexOf(c));
+  const p = cfg.pos.map(x => (x - 1 + 26) % 26), ring = cfg.rings.map(x => (x - 1 + 26) % 26);
+  const out = [], trace = [];
+  for (const ch of text) {
+    const u = ch.toUpperCase(), x0 = A.indexOf(u);
+    if (x0 < 0 || u.length !== 1) { out.push(ch); continue; }
+    const before = p.slice();
+    if (notch[1].includes(A[p[1]])) { p[0] = (p[0] + 1) % 26; p[1] = (p[1] + 1) % 26; }
+    else if (notch[2].includes(A[p[2]])) p[1] = (p[1] + 1) % 26;
+    p[2] = (p[2] + 1) % 26;
+    const path = [x0];
+    let x = pb[x0]; path.push(x);
+    for (let i = 2; i >= 0; i--) { const s = (p[i] - ring[i] + 26) % 26; x = (w[i][(x + s) % 26] - s + 26) % 26; path.push(x); }
+    x = ref[x]; path.push(x);
+    for (let i = 0; i <= 2; i++) { const s = (p[i] - ring[i] + 26) % 26; x = (inv[i][(x + s) % 26] - s + 26) % 26; path.push(x); }
+    x = pb[x]; path.push(x);
+    out.push(A[x]);
+    if (wantTrace) trace.push({before, after: p.slice(), path});
+  }
+  return {text: out.join(""), trace};
+}
+function vigenere(text, key, sign) {
+  key = key.toUpperCase().replace(/[^A-Z]/g, "");
+  if (!key) return text.toUpperCase();
+  let j = 0, out = "";
+  for (const ch of text.toUpperCase()) {
+    const x = A.indexOf(ch);
+    if (x < 0 || ch.length !== 1) { out += ch; continue; }
+    out += A[(x + sign * A.indexOf(key[j % key.length]) + 26) % 26]; j++;
+  }
+  return out;
+}
+const binToText = b => b.trim().split(/\s+/).map(g => { if (!/^[01]{8}$/.test(g)) throw new Error("not an 8-bit group: " + g); return String.fromCharCode(parseInt(g, 2)); }).join("");
+const textToBin = t => [...t].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
+const CREATOR = {rotors:["I","I","I"], pos:[1,1,1], rings:[1,1,1], refl:"B", plugs:PLUGS, key:"SECRETS"};
+
+/* ---------- raw blocks ---------- */
+$("rawNums").textContent = NUMS;
+$("rawBin").textContent = BIN;
+
+/* ---------- visualizer 1 ---------- */
+(function () {
+  const bytes = intsToBytes(NUMS.split(" "));
+  const morse = String.fromCharCode(...bytes);
+  // assign each byte to an output character (Morse group) or a separator
+  const group = new Array(bytes.length).fill(-1);
+  const groups = [];
+  let i = 0;
+  const re = /[.-]+ [.-]+/g; let m;
+  while ((m = re.exec(morse))) { for (let k = m.index; k < m.index + m[0].length; k++) group[k] = groups.length; groups.push(m[0]); }
+  const dec = decodeInts(NUMS);
+  const chars = [...dec.text];
+  const hue = g => (g * 137.5) % 360;
+  const show = c => c === " " ? "␣" : c === "\0" ? "␀" : c;
+  $("charRow").innerHTML = groups.map((g, k) => {
+    const parts = g.split(" "); const hx = UNMORSE[parts[0]] + UNMORSE[parts[1]];
+    return `<div class="cchip" data-g="${k}" style="--h:${hue(k)}"><div class="m">${esc(g)}</div><div class="h">${hx}</div><div class="c">${esc(show(chars[k]))}</div></div>`;
+  }).join("");
+  const nums = NUMS.split(" ");
+  let html = "";
+  for (let n = 0; n < nums.length; n++) {
+    html += `<div class="icard"><div class="inum">${nums[n]}</div><div class="ib">`;
+    for (let k = 4 * n; k < 4 * n + 4; k++) {
+      const g = group[k], c = morse[k];
+      html += `<span class="bc${g < 0 ? " sep" : ""}"${g >= 0 ? ` data-g="${g}" style="--h:${hue(g)}"` : ""}><b>${esc(show(c))}</b><i>${bytes[k].toString(16).toUpperCase().padStart(2, "0")}</i></span>`;
+    }
+    html += "</div></div>";
+  }
+  $("intGrid").innerHTML = html;
+  const vis = $("vis1");
+  let pinned = null;
+  const highlight = g => {
+    vis.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+    if (g === null) { vis.classList.remove("dimmed"); return; }
+    vis.classList.add("dimmed");
+    vis.querySelectorAll(`[data-g="${g}"]`).forEach(e => e.classList.add("hl"));
+  };
+  vis.addEventListener("mouseover", e => { const t = e.target.closest("[data-g]"); if (t && pinned === null) highlight(t.dataset.g); });
+  vis.addEventListener("mouseout", e => { if (pinned === null && !e.relatedTarget?.closest?.("[data-g]")) highlight(null); });
+  vis.addEventListener("click", e => { const t = e.target.closest("[data-g]"); pinned = t && pinned !== t.dataset.g ? t.dataset.g : null; highlight(pinned); });
+})();
+
+/* ---------- visualizer 2 ---------- */
+(function () {
+  const ct = binToText(BIN);
+  const mid = vigenere(ct, CREATOR.key, -1);
+  const {text: pt, trace} = enigma(mid, CREATOR, true);
+  // column model
+  const cols = []; let li = 0;
+  for (let k = 0; k < ct.length; k++) {
+    if (A.includes(ct[k])) { cols.push({c: ct[k], key: CREATOR.key[li % 7], m: mid[k], p: pt[k], li}); li++; }
+    else cols.push({c: ct[k], nl: true});
+  }
+  // words
+  let html = "", word = "";
+  const colHtml = c => c.nl
+    ? `<span class="col nl"><span class="r0">${esc(c.c === " " ? " " : c.c)}</span><span class="r1"> </span><span class="r2">${esc(c.c === " " ? " " : c.c)}</span><span class="r3">${esc(c.c === " " ? " " : c.c)}</span></span>`
+    : `<span class="col" data-li="${c.li}"><span class="r0">${c.c}</span><span class="r1">${c.key}</span><span class="r2">${c.m}</span><span class="r3">${c.p}</span></span>`;
+  for (const c of cols) {
+    if (c.c === " ") { html += `<span class="word">${word}</span>` + colHtml(c); word = ""; }
+    else word += colHtml(c);
+  }
+  html += `<span class="word">${word}</span>`;
+  $("strip").innerHTML = html;
+  const letters = cols.filter(c => !c.nl);
+  const slider = $("vSlider");
+  slider.max = letters.length - 1;
+  const names = ["Rotor 1 (left)", "Rotor 2 (middle)", "Rotor 3 (right)"];
+  const node = (lab, x, cls) => `<div class="pn${cls ? " " + cls : ""}"><div class="l">${typeof x === "number" ? A[x] : x}</div>${lab}</div>`;
+  const arrow = '<div class="pa">→</div>';
+  function render(k) {
+    const c = letters[k], t = trace[k];
+    const moved = [0, 1, 2].map(i => t.before[i] !== t.after[i]);
+    let h = `<div class="windows">`;
+    for (let i = 0; i < 3; i++) h += `<div class="win">${names[i]}<br>rotor ${CREATOR.rotors[i]}<div class="w${moved[i] ? " moved" : ""}">${A[t.after[i]]}</div>${moved[i] ? "stepped" : "&nbsp;"}</div>`;
+    const why = moved[0] && moved[1] ? "Rotor 2 was at its notch (Q), so rotors 1 and 2 both stepped (the double step)." :
+      moved[1] ? "Rotor 3 was at its turnover letter Q, so rotor 2 stepped too." : "Only rotor 3 stepped.";
+    h += `<div class="small muted" style="max-width:420px">Letter ${k + 1} of ${letters.length}. Before this key press the windows read
+      ${t.before.map(x => A[x]).join("")}; the machine steps first, then encrypts. ${why}</div></div>`;
+    const P = t.path;
+    h += `<div class="path">` + node("posted", c.c) + arrow + node(`− key ${c.key}`, c.m, "vg") + arrow +
+      node("plugboard", P[1]) + arrow + node("rotor 3", P[2]) + arrow + node("rotor 2", P[3]) + arrow + node("rotor 1", P[4]) + arrow +
+      node("UKW B", P[5]) + arrow + node("rotor 1", P[6]) + arrow + node("rotor 2", P[7]) + arrow + node("rotor 3", P[8]) + arrow +
+      node("plugboard", P[9], "io") + `</div>`;
+    $("machine").innerHTML = h;
+    $("vLabel").textContent = `letter ${k + 1}/${letters.length}: ${c.c} → ${c.m} → ${c.p}`;
+    document.querySelectorAll("#strip .col.cur").forEach(e => e.classList.remove("cur"));
+    document.querySelector(`#strip .col[data-li="${k}"]`)?.classList.add("cur");
+    slider.value = k;
+  }
+  let cur = 0, timer = null;
+  const go = k => { cur = Math.max(0, Math.min(letters.length - 1, k)); render(cur); };
+  slider.addEventListener("input", () => go(+slider.value));
+  $("vPrev").onclick = () => go(cur - 1);
+  $("vNext").onclick = () => go(cur + 1);
+  $("vPlay").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $("vPlay").textContent = "Play"; return; }
+    $("vPlay").textContent = "Pause";
+    timer = setInterval(() => { if (cur >= letters.length - 1) { clearInterval(timer); timer = null; $("vPlay").textContent = "Play"; return; } go(cur + 1); }, 450);
+  };
+  $("strip").addEventListener("click", e => { const t = e.target.closest(".col[data-li]"); if (t) go(+t.dataset.li); });
+  go(0);
+})();
+
+/* ---------- tool A ---------- */
+$("aEnc").onclick = () => {
+  try { const r = encodeText($("aIn").value);
+    $("aOut").textContent = `hex:    ${r.hex}\nMorse:  ${r.morse}\nnumbers (${r.ints.length}):\n${r.ints.join(" ")}`;
+  } catch (e) { $("aOut").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$("aDec").onclick = () => {
+  try { const r = decodeInts($("aIn").value);
+    $("aOut").textContent = `bytes as text (Morse):\n${r.morse}\nhex:  ${r.hex.match(/../g).join(" ")}\ntext: ${r.text}`;
+  } catch (e) { $("aOut").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$("aLoad").onclick = () => { $("aIn").value = NUMS; $("aDec").onclick(); };
+
+/* ---------- tool B ---------- */
+(function () {
+  const rotorOpts = Object.keys(ROTORS).map(r => `<option>${r}</option>`).join("");
+  let h = "";
+  for (let i = 0; i < 3; i++) h += `<div><label>Rotor ${i + 1}${i === 0 ? " (left)" : i === 2 ? " (right)" : ""}</label>
+    <select id="r${i}" aria-label="Rotor ${i + 1} type">${rotorOpts}</select>
+    position <input type="number" id="p${i}" min="1" max="26" value="1" aria-label="Rotor ${i + 1} position">
+    ring <input type="number" id="g${i}" min="1" max="26" value="1" aria-label="Rotor ${i + 1} ring"></div>`;
+  h += `<div><label>Reflector</label><select id="refl"><option>B</option><option>C</option></select></div>
+    <div class="wide"><label>Plugboard</label><input id="plugs" value="${PLUGS}"></div>
+    <div class="wide"><label>Vigenère key (empty = no Vigenère step)</label><input id="vkey" value="SECRETS"></div>`;
+  $("bSettings").innerHTML = h;
+})();
+function setCfg(c) {
+  for (let i = 0; i < 3; i++) { $("r" + i).value = c.rotors[i]; $("p" + i).value = c.pos[i]; $("g" + i).value = c.rings[i]; }
+  $("refl").value = c.refl; $("plugs").value = c.plugs; $("vkey").value = c.key;
+}
+function getCfg() {
+  const num = id => { const v = +$(id).value; if (!(v >= 1 && v <= 26 && Number.isInteger(v))) throw new Error("positions and rings must be 1–26"); return v; };
+  return {rotors: [0, 1, 2].map(i => $("r" + i).value), pos: [0, 1, 2].map(i => num("p" + i)), rings: [0, 1, 2].map(i => num("g" + i)),
+    refl: $("refl").value, plugs: $("plugs").value, key: $("vkey").value};
+}
+$("pCreator").onclick = () => { setCfg(CREATOR); $("bLoad").onclick(); };
+$("pStated").onclick = () => { setCfg({rotors:["I","II","III"], pos:[1,1,1], rings:[1,1,1], refl:"B", plugs:PLUGS, key:""}); $("bLoad").onclick(); };
+$("pCryptii").onclick = () => { setCfg({rotors:["VI","I","III"], pos:[1,17,12], rings:[1,1,1], refl:"B", plugs:PLUGS, key:""}); $("bLoad").onclick(); };
+$("bDec").onclick = () => {
+  try {
+    const cfg = getCfg(); let t = $("bIn").value.trim(), note = "";
+    if (/^[01\s]+$/.test(t)) { t = binToText(t); note = `binary as text:  ${t}\n`; }
+    const mid = vigenere(t, cfg.key, -1);
+    if (cfg.key.replace(/[^A-Za-z]/g, "")) note += `after −${cfg.key.toUpperCase()}:  ${mid}\n`;
+    $("bOut").textContent = note + `plaintext:  ${enigma(mid, cfg).text}`;
+  } catch (e) { $("bOut").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$("bEnc").onclick = () => {
+  try {
+    const cfg = getCfg(); const e1 = enigma($("bIn").value, cfg).text.toUpperCase(); const ct = vigenere(e1, cfg.key, 1);
+    const bad = [...ct].filter(c => c.charCodeAt(0) > 255);
+    $("bOut").textContent = `after Enigma:  ${e1}\nciphertext:    ${ct}\nbinary:\n${bad.length ? "(contains non-8-bit characters)" : textToBin(ct)}`;
+  } catch (e) { $("bOut").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$("bLoad").onclick = () => { $("bIn").value = BIN; $("bDec").onclick(); };
+setCfg(CREATOR); $("bLoad").onclick();
+$("aEnc").onclick();
+
+/* ---------- self-checks ---------- */
+(function () {
+  const checks = [];
+  const add = (ok, msg) => checks.push(`<li class="${ok ? "ok" : "bad"}">${msg}</li>`);
+  const d = decodeInts(NUMS);
+  add(d.text === "message Banshee#9142", `Decoding the 68 posted numbers gives “${esc(d.text)}”.`);
+  const e = encodeText("message Banshee#9142");
+  add(e.ints.join(" ") === NUMS, "Encoding “message Banshee#9142” reproduces all 68 posted numbers exactly.");
+  const ct = binToText(BIN);
+  const pt = enigma(vigenere(ct, "SECRETS", -1), CREATOR).text;
+  add(pt === PLAIN, "Subtracting SECRETS and running the Enigma (I·I·I, 1·1·1, UKW B, plugboard) turns the posted binary into the plaintext above.");
+  const again = textToBin(vigenere(enigma(PLAIN, CREATOR).text, "SECRETS", 1));
+  add(again === BIN, "Encrypting the plaintext (Enigma, then add SECRETS) reproduces all 158 posted bytes bit for bit.");
+  const mid = vigenere(ct, "SECRETS", -1);
+  add([...mid].every((c, i) => !A.includes(c) || c !== pt[i]), "No letter enciphers to itself in the Enigma step, as on a real Enigma.");
+  add(enigma("AAAAA", {rotors:["I","II","III"], pos:[1,1,1], rings:[1,1,1], refl:"B", plugs:""}).text === "BDZGO",
+      "Standard test: rotors I-II-III at AAA, UKW B, no plugs, AAAAA → BDZGO.");
+  add(enigma("AAAAA", {rotors:["I","II","III"], pos:[1,1,1], rings:[2,2,2], refl:"B", plugs:""}).text === "EWTYX",
+      "Ring-setting test: rings BBB, AAAAA → EWTYX.");
+  $("checks").innerHTML = checks.join("");
+})();
+</script>
+</body>
+</html>
