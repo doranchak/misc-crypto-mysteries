@@ -48,6 +48,7 @@ SPEC = {
     "class-chalkboard-code": ("class-chalkboard-code/chalkboard.jpg", (715, 1200, 2095, 2130), None),
     "cipher-leads-to-an-image": ("cipher-leads-to-an-image/qkhHnIc.png", (180, 420, 1950, 1960), "auto"),
     "disturbed-student-enciphered-journal": ("disturbed-student-enciphered-journal/page 1.webp", (40, 60, 1040, 727), None),
+    "drian-made-my-own-code": ("drian-made-my-own-code/original.png", (175, 433, 475, 565), None),
     "early-1900s-quotation-book-cipher": ("early-1900s-quotation-book-cipher/images/original.png", (500, 960, 2300, 2160), None),
     "oliver-twist-thrift-store": ("oliver-twist-thrift-store/book1.jpeg", (150, 250, 2900, 2083), None),
     "gareth-penn-crypto-curiosities": ("gareth-penn-crypto-curiosities/images/times17-cover.jpg", (6, 72, 794, 598), None),
