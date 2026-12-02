@@ -1,6 +1,8 @@
 # misc-crypto-mysteries
 A place for a random assortment of crypto mysteries and curiosities (solved and unsolved).
 
+The collection covers most kinds of secret writing: invented symbol alphabets drawn by kids and hobbyists, classic pen-and-paper substitution and transposition systems, keyed multi-alphabet ciphers, number codes in binary, ternary and other bases, colour grids, hashes, layered digital encodings, and messages hidden inside images and password-locked files. They were found on notebook pages, slips tucked into old books, chalkboards, wall graffiti, a monitor bezel, an embroidered hat, video-game art, social-media posts, geocaches, ARGs and treasure hunts. The hidden messages are in English, Russian, Polish, Esperanto and Kabyle. Some puzzles are fully cracked and some only partly read. A few turned out not to be ciphers at all: spam filler, keyboard mashing, a child's inventive spelling, and a damaged image file.
+
 <table>
 <tr>
 <td align="center" valign="top" width="25%">
