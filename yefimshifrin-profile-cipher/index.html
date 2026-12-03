@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>u/YefimShifrin's profile cipher: solved (Nihilist cipher, key ISOLE)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --spare:#efeee9; --hk:#fff1c9; --hk-line:#b07d00;
+    --s0:#257de0; --s1:#f47230; --s2:#00b894; --s3:#f2a600; --s4:#ee7fac;
+    --bar:#257de0; --band:#eef3fb;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --spare:#2a2b2d; --hk:#3d3210; --hk-line:#e0b040;
+      --s0:#338ced; --s1:#e76624; --s2:#00a888; --s3:#d28e05; --s4:#e24d8b;
+      --bar:#338ced; --band:#1f2a3a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.3rem;font-weight:650;line-height:1.45;margin-top:2px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:1.02rem;white-space:pre-wrap;word-break:break-all;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .two{display:grid;grid-template-columns:auto 1fr;gap:18px 28px;align-items:start}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+
+  /* Polybius square */
+  table.sq{border-collapse:separate;border-spacing:4px;font-family:var(--mono)}
+  table.sq th{border:0;text-align:center;color:var(--muted);font-weight:400;padding:2px 6px}
+  table.sq td{border:1px solid var(--line);border-radius:6px;width:2.6em;height:2.4em;text-align:center;vertical-align:middle;
+    font-size:1.1rem;font-weight:700;background:var(--card);padding:0;position:relative}
+  table.sq td.unk{color:var(--muted);font-weight:400;background:var(--spare);border-style:dashed}
+  table.sq td.hp{background:var(--accent-bg);border:2px solid var(--accent);color:var(--accent)}
+  table.sq td.hk{background:var(--hk);border:2px solid var(--hk-line)}
+  table.sq td.hp.hk{background:linear-gradient(135deg,var(--accent-bg) 50%,var(--hk) 50%)}
+  .keystrip{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .kchip{font-family:var(--mono);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:6px;padding:3px 9px;text-align:center;background:var(--card)}
+  .kchip b{display:block;font-size:1.1rem}
+  .kchip span{font-size:.78rem;color:var(--muted)}
+
+  /* units-digit small multiples */
+  .ud-wrap{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+  .ud{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;background:var(--card)}
+  .ud .t{font-size:.82rem;color:var(--muted);margin-bottom:4px}
+  .ud .t b{color:var(--fg);font-family:var(--mono)}
+  .ud svg{display:block}
+  .ud svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+  .ud svg .band{fill:var(--band)}
+  .ud svg .bar{fill:var(--bar)}
+  .ud svg .hit{fill:transparent;cursor:default}
+  .ud svg .base{stroke:var(--line);stroke-width:1}
+  #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;padding:4px 8px;border-radius:5px;display:none;z-index:9;white-space:nowrap}
+
+  /* stream cards */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.95rem;min-height:1.6em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare)}
+  .stream{display:flex;flex-wrap:wrap;gap:12px 18px;margin:8px 0}
+  .word{display:flex;gap:3px}
+  .cd{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:3px 4px 5px;border:1px solid var(--line);
+    border-top:4px solid var(--c);border-radius:6px;background:var(--card);cursor:pointer;font-family:var(--mono);line-height:1.25}
+  .cd .ch{font-size:1.15rem;font-weight:700}
+  .cd .n{font-size:.68rem;color:var(--muted)}
+  .cd .k{font-size:.68rem;color:var(--muted)}
+  .cd .pl{font-size:1.1rem;font-weight:700;color:var(--accent);border-top:1px dashed var(--line);width:100%;text-align:center;margin-top:2px;padding-top:1px}
+  .cd.on{outline:2px solid var(--accent);outline-offset:1px}
+  .hidept .cd .pl{color:transparent}
+  .hidept .cd.seen .pl{color:var(--accent)}
+  table.cols{font-family:var(--mono);font-size:.92rem}
+  table.cols th,table.cols td{text-align:center;padding:2px 9px}
+  table.cols th.kc{border-top:4px solid var(--c)}
+  table.cols td.u{font-weight:700;background:var(--accent-bg)}
+  table.cols td.x{color:var(--muted);opacity:.55}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed input[type=text],.ed textarea{width:100%;font-family:var(--mono);font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .ed textarea{min-height:78px;resize:vertical}
+  .ed .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.ed .grid{grid-template-columns:1fr}}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:3px;min-height:1.2em}
+  .ed .msg.bad{color:var(--warn)}
+  .ed .row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .small{font-size:.88rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>u/YefimShifrin's profile cipher: solved</h1>
+<p class="sub">A Nihilist cipher with keyword <b>ISOLE</b>, whose sums are written as ASCII characters.
+Ciphertext from the Reddit profile of <a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a>
+(<a href="https://www.reddit.com/user/YefimShifrin/">https://www.reddit.com/user/YefimShifrin/</a>).</p>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">I am all I was ever meant to be. I am nothing, king of emptiness, doomed to be a hollow shell. I am empty, king of nothingness.</div>
+  <p class="small" style="margin-top:8px">The cipher keeps word breaks but drops punctuation; the punctuation above is added.
+  Every one of the 95 cipher characters decrypts to a letter, and encrypting the plaintext again gives back the ciphertext exactly.</p>
+</div>
+
+<div class="card">
+  <div class="label">Ciphertext (27 words, 95 characters)</div>
+  <pre class="ct">B HT 8;D T a8K 9hCP A9HUW LL IC D -J ]VW8B]J E9KR V&lt; 0J__DB9f^ :CL\C: LL IC 8 8LVNNN TSCF; B HT ;AMgb E9KR V&lt; BLgKDB@]CVK</pre>
+</div>
+
+<h2>How the cipher works</h2>
+<div class="two">
+  <div>
+    <table class="sq" id="sq-static" aria-label="Polybius square"></table>
+  </div>
+  <div>
+    <p><b>1. Polybius square.</b> Each letter gets a two-digit number: its row, then its column.
+    In this square, <b>I</b> is row 3, column 3, so it is <b>33</b>, and <b>S</b> is <b>51</b>.
+    Rows 2–5 are recovered exactly. They hold the 20 letters the message uses, in alphabetical order.
+    Row 1 holds the leftover letters, five of C, J, Q, U, X, Z, in an order that can’t be recovered
+    (see <a href="#open">What is still open</a>).</p>
+    <p><b>2. Key.</b> The keyword is <b>ISOLE</b>. It repeats over the cipher characters, and spaces don’t use up a key letter:</p>
+    <div class="keystrip" id="keystrip"></div>
+    <p><b>3. Add, then write the sum as a character.</b> Each cipher character’s ASCII code is the
+    plaintext letter’s number plus the key letter’s number. Adding coordinates this way is the classic
+    <a href="https://en.wikipedia.org/wiki/Nihilist_cipher">Nihilist cipher</a>; the only twist is that each sum is written as the ASCII character with that code.</p>
+    <ul class="mono" style="list-style:none;margin-left:0">
+      <li>I (33) + I (33) = 66 = <b>B</b></li>
+      <li>A (21) + S (51) = 72 = <b>H</b>, &nbsp;M (41) + O (43) = 84 = <b>T</b></li>
+      <li>A (21) + L (35) = 56 = <b>8</b>, &nbsp;L (35) + E (24) = 59 = <b>;</b>, &nbsp;L (35) + I (33) = 68 = <b>D</b></li>
+    </ul>
+    <p class="small">So <code>B HT 8;D</code> = I AM ALL. With this key every sum lies between 35 (<code>#</code>) and 106 (<code>j</code>),
+    so the ciphertext is always printable ASCII.</p>
+  </div>
+</div>
+
+<h2>How it was solved</h2>
+
+<h3>1. The key repeats every 5 characters</h3>
+<p>Three runs of whole words appear twice. Counting cipher characters only (not spaces), the distance between each pair of copies is a multiple of 5:</p>
+<table>
+  <tr><th>Repeat</th><th class="num">First at</th><th class="num">Second at</th><th class="num">Distance</th><th>Plaintext</th></tr>
+  <tr><td class="mono">B HT</td><td class="num">0</td><td class="num">70</td><td class="num">70 = 5 × 14</td><td>I AM</td></tr>
+  <tr><td class="mono">LL IC</td><td class="num">19</td><td class="num">54</td><td class="num">35 = 5 × 7</td><td>TO BE</td></tr>
+  <tr><td class="mono">E9KR V&lt;</td><td class="num">33</td><td class="num">78</td><td class="num">45 = 5 × 9</td><td>KING OF</td></tr>
+</table>
+<p>So the text splits into five key columns. Each column holds every fifth character, 19 per column.</p>
+
+<h3>2. Every column has the Nihilist fingerprint</h3>
+<p>In a Nihilist cipher, one column’s codes are all <i>(letter number) + (one fixed key number)</i>.
+Letter numbers only end in 1–5, so within a column the last digits of the codes can take only five consecutive values (wrapping round from 9 to 0).
+Each chart below counts the codes in one column by their last digit. The shaded band is that five-value window:</p>
+<div class="ud-wrap" id="ud"></div>
+<details><summary>Table view of the five charts</summary><div id="ud-table"></div></details>
+<p>All 95 codes land inside their column’s window. If the codes were random, a column of 19 would stay inside a window by chance
+with probability at most 10 × 2<sup>−19</sup> ≈ 2 × 10<sup>−5</sup>, and all five columns would almost never do it.
+In a simulation, none of 20,000 random texts with the same column sizes and code range (45–104) passed (<code>solve.py</code>, step 2).
+The same columns also say which key numbers are possible. The last digit fixes the key’s column number exactly, and the spread of codes leaves one or two choices for its row:</p>
+<table>
+  <tr><th>Key column</th><th>Last digits of codes</th><th class="num">Spread</th><th>Possible key numbers</th></tr>
+  <tr><td>1</td><td class="mono">4 5 6 7 8</td><td class="num">27</td><td class="mono">33, 43</td></tr>
+  <tr><td>2</td><td class="mono">2 3 4 5 6</td><td class="num">32</td><td class="mono">51</td></tr>
+  <tr><td>3</td><td class="mono">4 5 6 7 8</td><td class="num">31</td><td class="mono">43, 53</td></tr>
+  <tr><td>4</td><td class="mono">6 7 8 9 0</td><td class="num">31</td><td class="mono">35, 45</td></tr>
+  <tr><td>5</td><td class="mono">5 6 7 8 9</td><td class="num">33</td><td class="mono">24, 34</td></tr>
+</table>
+
+<h3>3. Line the columns up and it becomes a simple substitution</h3>
+<p>Subtracting a key number from each column turns every character into a square coordinate. With column 1 fixed, that leaves 8 combinations.
+When the combination is right, a plaintext letter gets the same coordinate in every column. The right combination therefore needs the fewest distinct coordinates.
+It is also the only one where the three copies of “I AM” (<code>B HT</code>, <code>D -J</code>, <code>B HT</code>) all come out the same:</p>
+<table>
+  <tr><th>Key numbers</th><th class="num">Distinct coordinates</th><th class="num">Distinct words</th></tr>
+  <tr class="best"><td class="mono">33 51 43 35 24</td><td class="num">20</td><td class="num">18</td></tr>
+  <tr><td class="mono">33 51 53 35 24</td><td class="num">20</td><td class="num">19</td></tr>
+  <tr><td class="mono">33 51 53 35 34</td><td class="num">20</td><td class="num">19</td></tr>
+  <tr><td class="mono">33 51 53 45 34</td><td class="num">21</td><td class="num">20</td></tr>
+  <tr><td class="mono">33 51 43 35 34</td><td class="num">22</td><td class="num">19</td></tr>
+  <tr><td class="mono">33 51 43 45 24</td><td class="num">22</td><td class="num">19</td></tr>
+  <tr><td class="mono">33 51 43 45 34</td><td class="num">22</td><td class="num">20</td></tr>
+  <tr><td class="mono">33 51 53 45 24</td><td class="num">22</td><td class="num">20</td></tr>
+</table>
+<p>With the best combination, the whole message reads as a simple substitution with word breaks. Below, each coordinate is relabelled a, b, c, … in order of first appearance:</p>
+<div class="card"><pre class="ct">a bc bdd a ebf ghgi cgbjk kl mg a bc jlknajo pajo lq gcrkajgff sllcgs kl mg b nlddle fngdd a bc gcrkt pajo lq jlknajojgff</pre></div>
+
+<h3>4. Read the substitution, then check the square and the key</h3>
+<p>The word patterns give it away. <code>jlknajo</code> and <code>jlknajojgff</code> share a seven-letter stem: NOTHING and NOTHINGNESS.
+<code>a bc</code> three times is I AM, and the rest follows: ALL, WAS, EVER, MEANT, TO BE, KING OF, EMPTINESS, DOOMED, A HOLLOW SHELL, EMPTY.
+Two results check this reading. Neither was assumed:</p>
+<ul>
+  <li><b>The square comes out alphabetical.</b> Placing the 20 letters at their coordinates gives ABDEF / GHIKL / MNOPR / STVWY.
+  That is the alphabet in order, minus C, J, Q, U, X, Z, none of which occur in the message. A wrong reading would scatter the letters around the square.</li>
+  <li><b>The key numbers spell a word.</b> 33 51 43 35 24 = I S O L E.</li>
+</ul>
+<p>Last check: re-encrypting the plaintext with this square and key reproduces all 95 characters of the ciphertext (<code>solve.py</code>, step 3).</p>
+
+<h3>5. Correction: “king”, not “kind”</h3>
+<p>An earlier pass treated the five columns as five unrelated substitution alphabets and read <code>E9KR</code> as KIND.
+The Nihilist structure rules that out. The final <code>R</code> (ASCII 82) falls on key letter S (51), and 82 − 51 = 31 = <b>G</b>.
+KIND would have been written <code>E9KJ</code>, since D (23) + S (51) = 74 = <code>J</code>. The word is KING, in both “king of emptiness” and “king of nothingness”.</p>
+
+<h2>Visualizer</h2>
+<p>Click a character, or step through them, to see each subtraction. The square highlights the plaintext letter in green and the key letter in yellow.
+The coloured stripe on each card marks its key column, and the key letter is also printed on the card.</p>
+<div class="two">
+  <div><table class="sq" id="sq-live" aria-label="Polybius square, highlighted"></table></div>
+  <div>
+    <div class="vz-ctrl">
+      <button id="b-prev" aria-label="Previous character">◀</button>
+      <button id="b-play">Play</button>
+      <button id="b-next" aria-label="Next character">▶</button>
+      <label><input type="checkbox" id="b-hide"> hide plaintext until stepped to</label>
+    </div>
+    <div class="explain" id="explain">Click any character below.</div>
+  </div>
+</div>
+<div class="stream" id="stream"></div>
+
+<h3>The five column alphabets</h3>
+<p>Each column is the same coordinate list, shifted by its key letter’s number. That is why the shift looks like it “drifts” across the alphabet: the square’s rows jump by 10 while the alphabet steps by 1.
+Bold cells occur in the message; faint cells are what the other letters would become.</p>
+<div id="cols"></div>
+
+<h2>Encoder / decoder</h2>
+<div class="card ed">
+  <div class="grid">
+    <div>
+      <label for="e-square">Square (25 letters, row by row)</label>
+      <input type="text" id="e-square" value="CQUXZ ABDEF GHIKL MNOPR STVWY" spellcheck="false">
+      <div class="msg" id="e-square-msg"></div>
+    </div>
+    <div>
+      <label for="e-key">Key</label>
+      <input type="text" id="e-key" value="ISOLE" spellcheck="false">
+      <div class="msg" id="e-key-msg"></div>
+    </div>
+  </div>
+  <p class="small">Row 1 (<code>CQUXZ</code>) is a placeholder: the real order of those letters is unknown. With the placeholder, J is written as I.
+  It only matters for messages that use C, J, Q, U, X or Z. Codes below 33 or above 126 are not printable and are written as <code>{NN}</code>.</p>
+  <div class="grid">
+    <div>
+      <label for="e-plain">Plaintext</label>
+      <textarea id="e-plain" spellcheck="false">I am all I was ever meant to be. I am nothing, king of emptiness, doomed to be a hollow shell. I am empty, king of nothingness.</textarea>
+      <div class="row"><button id="e-enc">Encrypt ↓</button></div>
+      <div class="msg" id="e-enc-msg"></div>
+    </div>
+    <div>
+      <label for="e-cipher">Ciphertext</label>
+      <textarea id="e-cipher" spellcheck="false"></textarea>
+      <div class="row"><button id="e-dec">Decrypt ↓</button></div>
+      <div class="msg" id="e-dec-msg"></div>
+    </div>
+  </div>
+  <label>Output</label>
+  <pre class="ct" id="e-out" style="padding:10px 12px;border:1px dashed var(--line);border-radius:6px;min-height:2.6em"></pre>
+</div>
+
+<h2 id="open">What is still open</h2>
+<ul>
+  <li><b>Row 1 of the square.</b> Neither the message nor the key uses C, J, Q, U, X or Z, so their places can’t be recovered.
+  Rows 2–5 are A–Y in order with exactly those letters missing. That fits a square whose first row is filled first, with those letters,
+  and the rest of the alphabet after them. With J sharing a cell with I as usual, row 1 would be C, Q, U, X, Z in some order.
+  The model with no extra offset (character code = the two coordinates added) puts the alphabet rows at 2–5. That is the simplest reading, but it is still an assumption.</li>
+  <li><b>Why “ISOLE”.</b> It may be French <i>isolé</i> (“isolated”), which suits the text, or Italian <i>isole</i> (“islands”).
+  That is a guess; the cipher only needs the five letters.</li>
+  <li><b>Where on the profile it appears.</b> The ciphertext was supplied as coming from the profile; Reddit blocked automated reads of the page from here.
+  It isn’t in any of the user’s r/codes image puzzles I looked at, so I link the profile, not a post.</li>
+</ul>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="ciphertext.txt"><code>ciphertext.txt</code></a> – the ciphertext as given.</li>
+  <li><a href="solve.py"><code>solve.py</code></a> – reproduces every number on this page: the repeats, the last-digit test and its random baseline, the column alignment, the key, and the round trip (<code>python3 solve.py</code>).</li>
+  <li><a href="results.json"><code>results.json</code></a> – the script’s output.</li>
+</ul>
+
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+  var CT = "B HT 8;D T a8K 9hCP A9HUW LL IC D -J ]VW8B]J E9KR V< 0J__DB9f^ :CL\\C: LL IC 8 8LVNNN TSCF; B HT ;AMgb E9KR V< BLgKDB@]CVK";
+  var ROWS = ["?????", "ABDEF", "GHIKL", "MNOPR", "STVWY"];
+  var KEY = "ISOLE";
+  var COORD = {}, LETTER = {};
+  ROWS.forEach(function (row, r) {
+    row.split("").forEach(function (ch, c) {
+      if (ch !== "?") { var n = 10 * (r + 1) + c + 1; COORD[ch] = n; LETTER[n] = ch; }
+    });
+  });
+  var COL = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "style") e.style.cssText = attrs[k]; else e.setAttribute(k, attrs[k]);
+    }
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- squares ---------- */
+  function buildSquare(table) {
+    var hr = el("tr"); hr.appendChild(el("th"));
+    for (var c = 1; c <= 5; c++) hr.appendChild(el("th", null, String(c)));
+    table.appendChild(hr);
+    ROWS.forEach(function (row, r) {
+      var tr = el("tr"); tr.appendChild(el("th", null, String(r + 1)));
+      row.split("").forEach(function (ch, c) {
+        var td = el("td", { "data-n": String(10 * (r + 1) + c + 1) }, ch);
+        if (ch === "?") { td.className = "unk"; td.title = "one of C J Q U X Z (order unknown)"; }
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+  }
+  buildSquare(document.getElementById("sq-static"));
+  var live = document.getElementById("sq-live");
+  buildSquare(live);
+
+  var ks = document.getElementById("keystrip");
+  KEY.split("").forEach(function (k, i) {
+    var d = el("div", { "class": "kchip", style: "--c:" + COL[i] });
+    d.appendChild(el("b", null, k)); d.appendChild(el("span", null, String(COORD[k])));
+    ks.appendChild(d);
+  });
+
+  /* ---------- stream ---------- */
+  var chars = [];          // {ch, code, k, p}; null = word break
+  var nChar = 0;           // the key advances over cipher characters only
+  CT.split(" ").forEach(function (w) {
+    w.split("").forEach(function (ch) {
+      var i = nChar++, k = KEY[i % 5], code = ch.charCodeAt(0);
+      chars.push({ ch: ch, code: code, k: k, col: i % 5, p: LETTER[code - COORD[k]] || "?" });
+    });
+    chars.push(null);
+  });
+  chars.pop();
+  var real = chars.filter(Boolean);
+  var stream = document.getElementById("stream");
+  var cards = [];
+  var wordDiv = el("div", { "class": "word" });
+  stream.appendChild(wordDiv);
+  chars.forEach(function (it) {
+    if (it === null) { wordDiv = el("div", { "class": "word" }); stream.appendChild(wordDiv); return; }
+    var idx = cards.length;
+    var cd = el("div", { "class": "cd", style: "--c:" + COL[it.col], tabindex: "0",
+      "aria-label": "cipher " + it.ch + " code " + it.code + " minus key " + it.k + " gives " + it.p });
+    cd.appendChild(el("span", { "class": "ch" }, it.ch));
+    cd.appendChild(el("span", { "class": "n" }, String(it.code)));
+    cd.appendChild(el("span", { "class": "k" }, "−" + it.k + " " + COORD[it.k]));
+    cd.appendChild(el("span", { "class": "pl" }, it.p));
+    cd.addEventListener("click", function () { stop(); select(idx); });
+    cd.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stop(); select(idx); } });
+    wordDiv.appendChild(cd); cards.push(cd);
+  });
+  var cur = -1, timer = null;
+  var explain = document.getElementById("explain");
+  function select(i) {
+    if (cur >= 0) cards[cur].classList.remove("on");
+    cur = (i + real.length) % real.length;
+    var it = real[cur], cd = cards[cur];
+    cd.classList.add("on"); cd.classList.add("seen");
+    var pn = it.code - COORD[it.k];
+    live.querySelectorAll("td").forEach(function (td) {
+      td.classList.toggle("hp", Number(td.dataset.n) === pn);
+      td.classList.toggle("hk", Number(td.dataset.n) === COORD[it.k]);
+    });
+    explain.textContent = "#" + (cur + 1) + "  '" + it.ch + "' = " + it.code + "   " + it.code + " − " +
+      it.k + " (" + COORD[it.k] + ") = " + pn + " = " + it.p;
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; document.getElementById("b-play").textContent = "Play"; } }
+  document.getElementById("b-prev").onclick = function () { stop(); select(cur < 0 ? 0 : cur - 1); };
+  document.getElementById("b-next").onclick = function () { stop(); select(cur + 1); };
+  document.getElementById("b-play").onclick = function () {
+    if (timer) { stop(); return; }
+    this.textContent = "Pause";
+    if (cur >= real.length - 1) cur = -1;
+    select(cur + 1);
+    timer = setInterval(function () { if (cur >= real.length - 1) { stop(); return; } select(cur + 1); }, 650);
+  };
+  document.getElementById("b-hide").onchange = function () {
+    stream.classList.toggle("hidept", this.checked);
+    if (this.checked) cards.forEach(function (c, i) { if (i !== cur) c.classList.remove("seen"); });
+  };
+
+  /* ---------- column alphabets ---------- */
+  var used = {};
+  real.forEach(function (it) { used[it.p + it.col] = true; });
+  var t = el("table", { "class": "cols" });
+  var hr = el("tr"); hr.appendChild(el("th", null, "letter")); hr.appendChild(el("th", null, "number"));
+  KEY.split("").forEach(function (k, i) {
+    hr.appendChild(el("th", { "class": "kc", style: "--c:" + COL[i] }, "+" + k + " " + COORD[k]));
+  });
+  t.appendChild(hr);
+  Object.keys(COORD).sort().forEach(function (L) {
+    var tr = el("tr"); tr.appendChild(el("td", null, L)); tr.appendChild(el("td", null, String(COORD[L])));
+    KEY.split("").forEach(function (k, i) {
+      tr.appendChild(el("td", { "class": used[L + i] ? "u" : "x" }, String.fromCharCode(COORD[L] + COORD[k])));
+    });
+    t.appendChild(tr);
+  });
+  document.getElementById("cols").appendChild(t);
+
+  /* ---------- units-digit small multiples ---------- */
+  var tip = document.getElementById("tip");
+  var ud = document.getElementById("ud"), udTable = el("table");
+  var hdr = el("tr"); hdr.appendChild(el("th", null, "Key column"));
+  for (var d = 0; d < 10; d++) hdr.appendChild(el("th", { "class": "num" }, "…" + d));
+  udTable.appendChild(hdr);
+  var NS = "http://www.w3.org/2000/svg";
+  function sv(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  for (var col = 0; col < 5; col++) {
+    var codes = real.filter(function (it) { return it.col === col; }).map(function (it) { return it.code; });
+    var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    codes.forEach(function (c) { counts[c % 10]++; });
+    var start = (COORD[KEY[col]] + 1) % 10;  // smallest last digit: key column + 1
+    var box = el("div", { "class": "ud" });
+    var title = el("div", { "class": "t" });
+    title.appendChild(document.createTextNode("Key column " + (col + 1) + " ("));
+    title.appendChild(el("b", null, KEY[col])); title.appendChild(document.createTextNode("): codes by last digit"));
+    box.appendChild(title);
+    var BW = 14, GAP = 2, H = 64, top = 6, maxC = 8;
+    var svg = sv("svg", { width: 10 * (BW + GAP) + 4, height: H + top + 16, role: "img",
+      "aria-label": "Key column " + (col + 1) + ": last digits " + counts.map(function (n, d) { return d + ":" + n; }).join(", ") });
+    for (var j = 0; j < 5; j++) {
+      var dd = (start + j) % 10;
+      svg.appendChild(sv("rect", { "class": "band", x: 2 + dd * (BW + GAP) - 1, y: top - 4, width: BW + GAP, height: H + 4 }));
+    }
+    var row = el("tr"); row.appendChild(el("td", null, (col + 1) + " (" + KEY[col] + ")"));
+    for (var dg = 0; dg < 10; dg++) {
+      var n = counts[dg], h = n / maxC * H, x = 2 + dg * (BW + GAP);
+      if (n > 0) {
+        var r = Math.min(4, h / 2);
+        // rounded top, square base anchored on the baseline
+        var y0 = top + H - h, x1 = x + BW;
+        var p = "M" + x + "," + (top + H) + "V" + (y0 + r) + "Q" + x + "," + y0 + " " + (x + r) + "," + y0 +
+                "H" + (x1 - r) + "Q" + x1 + "," + y0 + " " + x1 + "," + (y0 + r) + "V" + (top + H) + "Z";
+        svg.appendChild(sv("path", { "class": "bar", d: p }));
+      }
+      var lab = sv("text", { x: x + BW / 2, y: top + H + 12, "text-anchor": "middle" }); lab.textContent = dg; svg.appendChild(lab);
+      var hit = sv("rect", { "class": "hit", x: x - 1, y: 0, width: BW + GAP, height: H + top + 16 });
+      (function (col, dg, n) {
+        hit.addEventListener("mousemove", function (e) {
+          tip.textContent = "Column " + (col + 1) + " (" + KEY[col] + "): " + n + " code" + (n === 1 ? "" : "s") + " ending in " + dg;
+          tip.style.display = "block"; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px";
+        });
+        hit.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+      })(col, dg, n);
+      svg.appendChild(hit);
+      row.appendChild(el("td", { "class": "num" }, String(n)));
+    }
+    svg.appendChild(sv("line", { "class": "base", x1: 0, x2: 10 * (BW + GAP) + 2, y1: top + H + 0.5, y2: top + H + 0.5 }));
+    box.appendChild(svg); ud.appendChild(box);
+    udTable.appendChild(row);
+  }
+  document.getElementById("ud-table").appendChild(udTable);
+
+  /* ---------- encoder / decoder ---------- */
+  var sqIn = document.getElementById("e-square"), keyIn = document.getElementById("e-key");
+  var out = document.getElementById("e-out");
+  function parseSquare() {
+    var s = sqIn.value.toUpperCase().replace(/[^A-Z]/g, ""), msg = document.getElementById("e-square-msg");
+    if (s.length !== 25) { msg.textContent = "Need 25 letters (have " + s.length + ")."; msg.className = "msg bad"; return null; }
+    var map = {}, inv = {};
+    for (var i = 0; i < 25; i++) {
+      if (map[s[i]]) { msg.textContent = "Letter " + s[i] + " appears twice."; msg.className = "msg bad"; return null; }
+      var n = 10 * (Math.floor(i / 5) + 1) + (i % 5) + 1; map[s[i]] = n; inv[n] = s[i];
+    }
+    var missing = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(function (c) { return !map[c]; });
+    msg.textContent = "Not in square: " + missing.join(", ") + (missing.length === 1 && missing[0] === "J" ? " (written as I)" : "");
+    msg.className = "msg";
+    return { map: map, inv: inv, missing: missing[0] };
+  }
+  function parseKey(sq) {
+    var k = keyIn.value.toUpperCase().replace(/[^A-Z]/g, ""), msg = document.getElementById("e-key-msg");
+    if (!k) { msg.textContent = "Enter a key."; msg.className = "msg bad"; return null; }
+    k = k.split("").map(function (c) { return sq.map[c] ? c : (c === "J" && sq.map.I ? "I" : c); }).join("");
+    var bad = k.split("").filter(function (c) { return !sq.map[c]; });
+    if (bad.length) { msg.textContent = "Key letter not in square: " + bad.join(", "); msg.className = "msg bad"; return null; }
+    msg.textContent = k.split("").map(function (c) { return c + "=" + sq.map[c]; }).join("  "); msg.className = "msg";
+    return k.split("").map(function (c) { return sq.map[c]; });
+  }
+  function show(n) { return (n < 33 || n > 126) ? "{" + n + "}" : String.fromCharCode(n); }
+  function encrypt() {
+    var sq = parseSquare(); if (!sq) return; var key = parseKey(sq); if (!key) return;
+    var msg = document.getElementById("e-enc-msg"), i = 0, words = [], skipped = {};
+    document.getElementById("e-plain").value.toUpperCase().split(/\s+/).forEach(function (w) {
+      var s = "";
+      w.split("").forEach(function (c) {
+        if (!/[A-Z]/.test(c)) return;
+        if (!sq.map[c] && c === "J" && sq.map.I) c = "I";
+        if (!sq.map[c]) { skipped[c] = 1; return; }
+        s += show(sq.map[c] + key[i % key.length]); i++;
+      });
+      if (s) words.push(s);
+    });
+    var res = words.join(" ");
+    out.textContent = res; document.getElementById("e-cipher").value = res;
+    msg.textContent = i + " letters encrypted" + (Object.keys(skipped).length ? "; not in square, skipped: " + Object.keys(skipped).join(", ") : "") +
+      (res === CT ? ". Matches the original ciphertext exactly." : ".");
+    msg.className = Object.keys(skipped).length ? "msg bad" : "msg";
+  }
+  function decrypt() {
+    var sq = parseSquare(); if (!sq) return; var key = parseKey(sq); if (!key) return;
+    var msg = document.getElementById("e-dec-msg"), i = 0, bad = 0, words = [];
+    document.getElementById("e-cipher").value.trim().split(/\s+/).forEach(function (w) {
+      if (!w) return;
+      var s = "", toks = w.match(/\{\d+\}|[\s\S]/g) || [];
+      toks.forEach(function (t) {
+        var n = t.length > 1 ? Number(t.slice(1, -1)) : t.charCodeAt(0);
+        var p = sq.inv[n - key[i % key.length]];
+        if (!p) { p = "?"; bad++; }
+        s += p; i++;
+      });
+      words.push(s);
+    });
+    out.textContent = words.join(" ");
+    msg.textContent = i + " characters decrypted" + (bad ? "; " + bad + " did not land on a square cell (?)" : "");
+    msg.className = bad ? "msg bad" : "msg";
+  }
+  document.getElementById("e-enc").onclick = encrypt;
+  document.getElementById("e-dec").onclick = decrypt;
+  document.getElementById("e-cipher").value = CT;
+  decrypt();
+})();
+</script>
+</body>
+</html>

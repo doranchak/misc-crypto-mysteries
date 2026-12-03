@@ -38,6 +38,7 @@ SHOTS = {
     "solid-camp6739-code": ("solid-camp6739-code/index.html", 1800),
     "tbstewa-custom-cipher": ("tbstewa-custom-cipher/report.html", 1800),
     "vowel-cipher": ("vowel-cipher/index.html", 1800),
+    "yefimshifrin-profile-cipher": ("yefimshifrin-profile-cipher/index.html", 4400),
 }
 
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
@@ -93,6 +94,7 @@ SPEC = {
     "wall-glyph-graffiti": ("wall-glyph-graffiti/img/photo.jpg", (180, 150, 1000, 697), None),
     "weird-message-from-a-strange-guy": ("weird-message-from-a-strange-guy/message.webp", (0, 0, 1080, 720), None),
     "xmr-monero-wallet": ("xmr-monero-wallet/cipher.png", (0, 0, 897, 598), None),
+    "yefimshifrin-profile-cipher": ("shot:", (118, 3540, 598, 3860), None),
     "z340-inspired-art-codes": ("z340-inspired-art-codes/pic 1.webp", (0, 10, 1080, 730), None),
     "zodiac-hat": ("zodiac-hat/hat1.webp", (80, 60, 1060, 713), None),
 }
