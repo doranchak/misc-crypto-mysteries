@@ -1,0 +1,75 @@
+# Reading from the high-resolution colour scan, with the Wingdings 3 key.
+# (line, reading, confidence 3=high 2=medium 1=low, typed, note)
+# reading: [ ] = letters I supplied where the drawing differs; (?) = doubtful word; ? alone = unread glyph.
+# typed:   the characters the writer appears to have typed in Wingdings 3, slips included (rendered in the
+#          report with the real font so it can be compared glyph by glyph with the strip).
+#            = non-breaking space (Wingdings 3 shows it as a down arrow); ‐ = hand-drawn hyphen (not a font glyph).
+#          Filled triangles are written as the intended letter (the writer turns them in every direction).
+NB=' '
+R=[
+(1,"PENNSYLVANIA MOCK TRIAL IS",3,"Pennsylvania mock trial is",
+ "Capital P is the font's clockwise circle arrow ↻, drawn as an open loop."),
+(2,"AMAZING. IT IS GREAT FO[R]",3,"amazing. It is great foe",
+ "The full stop is the font's “.” (↘ with a bar). Capital I is a double arrow ⇉, drawn here with two separate heads. The last word is drawn f-o-e; e is next to r on the keyboard."),
+(3,"STUDENTS, THE TEACHERS,",3,"students, the teachers,",
+ "The comma is the font's “,” (↓ with a bar)."),
+(4,"AND, AND, OF COURSE THE",3,"and, and, of cowrse the",
+ "The highlighter (a grey smear in the old scan) covers “of”. The u of COURSE is drawn hollow, which makes it w (▷)."),
+(5,"LAW[,] LAWYERS INVOLVED.",3,"law lawyers involved.",
+ "There is no comma between LAW and LAWYERS."),
+(6,"IF YOU THROUGH [= THOUGHT] BY BREAKING",3,"If you through by breaking",
+ "The capital I of IF is drawn with only one head here, so it looks like the outline arrow for a/c/e. THROUGH is what is written; THOUGHT is meant."),
+(7,"THIS CODE, YOU WOULD GET INSIGHT",3,"this code, you would get insight",
+ "The t of GET is drawn as ▼ (the font's q); the writer turns the filled t triangle in every direction."),
+(8,"INTO THE CASE, YOU ARE",3,"into the case, you are",""),
+(9,"WRONG – BUT WE REALLY APPR-",3,"wrong\" but we really appr‐",
+ "After WRONG comes a long arrow with a filled head: the font's straight double quote (or its en dash, a heavier arrow). Either way it is punctuation, not a letter. The hyphen at the end is drawn by hand (not a font glyph), so the copier broke the lines."),
+(10,"ECIATE THE EFFORT IN TRYING.",3,"eciate the effort in trying.",""),
+(11,"PAUL AND I HA[V]E BEEN",3,"Paul and I hare been",
+ "Next to the handwritten “?” is a capital I (⇉, two heads): PAUL AND I. HAVE is drawn with △ (r) for ◁ (v)."),
+(12,"WORKING ON THE CASE MATERIAL[S]",3,"working on the case Material",
+ "MATERIAL starts with a U shape, the font's capital M (a U-turn arrow). The last glyph, at the page edge, is a steep ↙ (l). There is no s."),
+(13,"FOR GOING ON TWO DECADES",3,"for going on two decades",""),
+(14,"NOW. DO YOU REALLY THINK WE",3,"now. Do you really think we",
+ "DO starts with a capital D (⇆, two opposed arrows). The highlighter covers REALLY THINK."),
+(15,"WOULD GIVE AN ADVANTAGE",3,"would give an advantage",
+ "ADVANTAGE is spaced unevenly (ADV AN TAGE), and its t is drawn hollow like v. I had read it as “ADV ADVAGE”."),
+(16,"TO A TEAM BEC[A]U[S]E THEY GOT",3,"to a team becuwe they got",
+ "BECAUSE is drawn b-e-c-u-▷-e: the a is missing and the s is drawn as ▷ (w)."),
+(17,"A [W]ORKIN[G] WINGDING F[ONT]?",2,"a sorkin Wingding f?",
+ "⊔ is the font's capital W (a small bracket), so WINGDING has a capital W. The first word is drawn s-o-r-k-i-n: ▽ (s) where ▷ (w) is meant, the same s/w swap as in lines 16 and 18. The line ends with f and the font's “?” (a corner arrow ┐↓). The sentence is the question that began “Do you really think…”, so “Wingding font?” is likely."),
+(18,"ALSO, ? ? ? WITH THE[Y]",1,NB+"Also, mated add g With they",
+ "Starts with ↓, a non-breaking space (see the key). ALSO starts with a capital A (the font's jog arrow) and has ▷ (w) for s. The next three words are ↘⇒◀⇒⇐ ⇒⇐⇐ →: MATED / ADD / G fit the glyph families but make no sense; unread. WITH has a capital W. The last word is the-▶, probably THEY."),
+(19,"SAID? WE LO[V]E THAT SAID? WE",2,"said?"+NB+" We lore that said?"+NB+" We",
+ "SAID? is s-a-i-d, the font's “?” and a non-breaking space; the six-glyph word I could not read in the old scan is this. LOVE is drawn l-o-r-e. The sense of “… said? We love that said?” is unclear."),
+(20,"LOVE THAT YOU DID THIS. WE",3,"love that you did this."+NB+" We",
+ "THAT YOU is under the highlighter (a black bar in the old scan). After the full stop comes a non-breaking space, then capital W."),
+(21,"OBSESS DEEPLY ABOUT MOCK T[R]IAL",3,"obsess deeply about mock tsial"+NB,
+ "The second glyph of DEEPLY points left. TRIAL is drawn t-s-i-a-l (▽ for △). A lone ↓ follows at the page edge."),
+(22,"AND WEST(?) AND MONTHS WITH THIS",2,"and west and months with this",
+ "The second word is drawn w-e-s-t; with the writer's triangle swaps it could also be REST, VAST or VERY. WEEKS would fit the sense but not the glyphs. MONTHS ends with △ instead of ▽."),
+(23,"PROBLEM.",3,"problem."+NB,
+ "Full stop and a non-breaking space. Nothing is written under the “CAN I EVER TRUST T?” note: a blue-ink map of that area shows no glyphs."),
+(24,"FROM THE MOU[NT]AINS TO THE ?OGR ?",2,"From the mouains to the Pogr g",
+ "FROM has a capital F (two opposed arrows with end bars). MOUNTAINS is drawn without its n and t. The second-last word starts with a squarish clockwise loop (the font's capital P, or the return arrow “@”), then o-g-r; I cannot read it. Last glyph →."),
+(25,"FROM THE CREEK[S] TO(?) TO THE PARK[S],",2,"from the creekr to to the parkr,",
+ "CREEKS and PARKS both end with △ (r) for ▽ (s). Between them is a filled triangle and an up arrow with a base stroke, perhaps a second TO."),
+(26,"MAY MAY ? ? IN YOUR HEART",2,"may may Wise wade in your heart",
+ "M-A-Y twice. The highlighter covers ⊔↓▽⇒ ▷⇒⇐⇒: capital W + i-s-e, then w-a-d-e (WISE WADE?); unread. The line ends IN YOUR HEART, where the last two triangles (r, t) overlap. The page ends here."),
+]
+
+# letter -> Wingdings 3 glyph name -> how this writer draws it
+KEY=[
+('a, c, e','outline right arrows with different shadows (orightshadlft, orightoblqshad, orightoblqshadup)','all drawn as ⇒; not told apart by the writer, chosen by context'),
+('b, d','outline left arrows (oleftoblqshad, oleftoblqshadup)','drawn as ⇐'),
+('f, g, h, i','thin arrows ← → ↑ ↓',''),
+('j, k, l, m','thin diagonal arrows ↖ ↗ ↙ ↘','j does not occur'),
+('n, o','double-headed arrows ↔ ↕',''),
+('p, q','filled triangles ▲ ▼','q does not occur'),
+('r, s','hollow triangles △ ▽','often swapped with each other and with w/v'),
+('t, u','filled triangles ◀ ▶','t is drawn in every orientation; u often as a filled half-disc'),
+('v, w','hollow triangles ◁ ▷','v often as ◿ or △; w as a D shape'),
+('x, y, z','filled right-angled triangles ◣ ◢ ◤','y and z occur'),
+('capitals','A jog arrow, D ⇆, F ⇆ with end bars, I ⇉, M U-turn arrow, P ↻ circle arrow, W small bracket ⊔','capitals used: P (Pennsylvania, Paul, line 24?), I, D, M, W, A, F'),
+('punctuation','“.” ↘ with a bar · “,” ↓ with a bar · “?” corner arrow ┐↓ · “\"” long → with filled head · non-breaking space ↓ with filled head','the hyphen in line 9 is hand-drawn'),
+]
