@@ -140,15 +140,19 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mock-trial-cipher">Mock trial cipher</a>
 </td>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/morse-number-pattern"><img src="thumbnails/morse-number-pattern.jpg" width="180" alt="Number cards with their key numbers and decrypted letters spelling UPDATE BY"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/morse-number-pattern">Morse code to a strange number pattern (Nihilist variant)</a>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/juniorappearance8347-pdf-password-puzzle"><img src="thumbnails/juniorappearance8347-pdf-password-puzzle.jpg" width="180" alt="Password 77777777 above the hex and Bacon data"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/juniorappearance8347-pdf-password-puzzle">PDF password puzzle</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pigpen-notebook-cipher"><img src="thumbnails/pigpen-notebook-cipher.jpg" width="180" alt="Pigpen-style glyphs inside a hand-drawn circle"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pigpen-notebook-cipher">Pigpen notebook cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/random-email-i-received"><img src="thumbnails/random-email-i-received.jpg" width="180" alt="Bar chart of letter counts with no bar for M"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/random-email-i-received">Random email I received (Elon Musk spam)</a>
@@ -161,12 +165,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/caesar-shift-per-word"><img src="thumbnails/caesar-shift-per-word.jpg" width="180" alt="Bar chart of forward and backward shifts per word"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/caesar-shift-per-word">Rudranshkh's Caesar-shift-per-word cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sleepingmonads-kryptos-inspired-puzzle"><img src="thumbnails/sleepingmonads-kryptos-inspired-puzzle.jpg" width="180" alt="Orange puzzle panel with method notes A/R, C/CNA, V/INTER beside a clock face of Roman numerals"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sleepingmonads-kryptos-inspired-puzzle">SleepingMonads's Kryptos-inspired puzzle (mostly solved)</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/solid-camp6739-code"><img src="thumbnails/solid-camp6739-code.jpg" width="180" alt="Letters decoded from colour-coded number triples"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/solid-camp6739-code">Solid-Camp6739's code of triples</a>
@@ -179,12 +183,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/start-of-a-challenge"><img src="thumbnails/start-of-a-challenge.jpg" width="180" alt="Eight-colour JAB Code barcode of coloured squares"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/start-of-a-challenge">Start of a challenge (JAB Code to base 15)</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tbstewa-custom-cipher/report.html"><img src="thumbnails/tbstewa-custom-cipher.jpg" width="180" alt="Attack stats and the recovered Bee Movie plaintext"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tbstewa-custom-cipher/report.html">tbstewa's custom cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher"><img src="thumbnails/tech-tools-substitution-cipher.jpg" width="180" alt="Graph paper filled with symbol glyphs"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher">Tech tools substitution cipher</a>
@@ -197,12 +201,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral"><img src="thumbnails/the-lost-spiral.jpg" width="180" alt="Parchment with a spiral of letter-number labels"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral">The Lost Spiral</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tifinagh-youtube-post"><img src="thumbnails/tifinagh-youtube-post.jpg" width="180" alt="White Tifinagh letters on a dark YouTube post"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tifinagh-youtube-post">Tifinagh YouTube post (Kabyle)</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment"><img src="thumbnails/tiktok-comment.jpg" width="180" alt="TikTok comment of arrows and digits"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment">TikTok comment (Russian)</a>
@@ -215,12 +219,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/valorant-chamber-fracture-note"><img src="thumbnails/valorant-chamber-fracture-note.jpg" width="180" alt="Crumpled cream note with two lines of cursive and a gold monogram"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/valorant-chamber-fracture-note">VALORANT Chamber note on Fracture</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher"><img src="thumbnails/vowel-cipher.jpg" width="180" alt="Letter-digit pairs decoding to THIS IS A VOWEL CIPHER"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher">Vowel cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti"><img src="thumbnails/wall-glyph-graffiti.jpg" width="180" alt="White kana-like glyphs on a concrete wall beside the word Ψύπρα"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti">Wall graffiti in a homemade alphabet</a>
@@ -233,12 +237,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/weird-message-from-a-strange-guy"><img src="thumbnails/weird-message-from-a-strange-guy.jpg" width="180" alt="Bordered page of runes and Chinese text"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/weird-message-from-a-strange-guy">Weird message from a strange guy</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet"><img src="thumbnails/xmr-monero-wallet.jpg" width="180" alt="Lines of angular cipher symbols"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet">XMR Monero wallet cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/yefimshifrin-profile-cipher"><img src="thumbnails/yefimshifrin-profile-cipher.jpg" width="180" alt="Cipher characters on cards, each with its ASCII code, key letter and decrypted letter"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/yefimshifrin-profile-cipher">YefimShifrin's profile cipher (Nihilist)</a>

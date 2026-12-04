@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morse code to a strange number pattern: solved (Nihilist-style cipher, key 58 48 84)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --spare:#efeee9; --hk:#fff1c9; --hk-line:#b07d00;
+    --s0:#257de0; --s1:#f47230; --s2:#00b894;
+    --band:#eef3fb;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --spare:#2a2b2d; --hk:#3d3210; --hk-line:#e0b040;
+      --s0:#338ced; --s1:#e76624; --s2:#00a888; --band:#1f2a3a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.3rem;font-weight:650;line-height:1.45;margin-top:2px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.98rem;white-space:pre-wrap;word-break:break-word;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .two{display:grid;grid-template-columns:auto 1fr;gap:18px 28px;align-items:start}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+
+  /* square */
+  table.sq{border-collapse:separate;border-spacing:4px;font-family:var(--mono)}
+  table.sq th{border:0;text-align:center;color:var(--muted);font-weight:400;padding:2px 6px}
+  table.sq td{border:1px solid var(--line);border-radius:6px;width:2.6em;height:2.4em;text-align:center;vertical-align:middle;
+    font-size:1.1rem;font-weight:700;background:var(--card);padding:0}
+  table.sq td.unused{color:var(--muted);font-weight:400;background:var(--spare);border-style:dashed}
+  table.sq td.sp{font-size:.7rem;font-weight:600}
+  table.sq td.hp{background:var(--accent-bg);border:2px solid var(--accent);color:var(--accent)}
+  .keystrip{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+  .kchip{font-family:var(--mono);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:6px;padding:3px 12px;text-align:center;background:var(--card)}
+  .kchip b{display:block;font-size:1.15rem}
+  .kchip span{font-size:.78rem;color:var(--muted)}
+  .kchip.on{outline:2px solid var(--accent);outline-offset:1px}
+
+  /* worked example */
+  table.calc{font-family:var(--mono);font-size:.92rem}
+  table.calc td,table.calc th{text-align:center;padding:3px 10px}
+  table.calc td.w{font-weight:700;color:var(--accent)}
+
+  /* units-digit charts */
+  .ud-wrap{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+  .ud{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:8px 10px 6px;background:var(--card)}
+  .ud .t{font-size:.84rem;color:var(--muted);margin-bottom:4px}
+  .ud .t b{color:var(--fg)}
+  .ud svg{display:block}
+  .ud svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+  .ud svg .band{fill:var(--band)}
+  .ud svg .bar{fill:var(--c)}
+  .ud svg .hit{fill:transparent}
+  .ud svg .base{stroke:var(--line);stroke-width:1}
+  #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;padding:4px 8px;border-radius:5px;display:none;z-index:9;white-space:nowrap}
+
+  /* stream */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.93rem;min-height:3.2em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .vz{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+  @media (max-width:820px){.vz{grid-template-columns:1fr}}
+  .stream{display:flex;flex-wrap:wrap;gap:12px 14px;margin:4px 0}
+  .word{display:flex;gap:3px}
+  .cd{display:flex;flex-direction:column;align-items:center;min-width:40px;padding:3px 4px 5px;border:1px solid var(--line);
+    border-top:4px solid var(--c);border-radius:6px;background:var(--card);cursor:pointer;font-family:var(--mono);line-height:1.25}
+  .cd .ch{font-size:1.02rem;font-weight:700}
+  .cd .k{font-size:.66rem;color:var(--muted)}
+  .cd .pl{font-size:1.05rem;font-weight:700;color:var(--accent);border-top:1px dashed var(--line);width:100%;text-align:center;margin-top:2px;padding-top:1px;min-height:1.3em}
+  .cd.sep{background:var(--spare)}
+  .cd.sep .pl{font-size:.7rem;color:var(--muted)}
+  .cd.on{outline:2px solid var(--accent);outline-offset:1px}
+  .hidept .cd .pl{color:transparent}
+  .hidept .cd.seen .pl{color:var(--accent)}
+  .hidept .cd.sep.seen .pl{color:var(--muted)}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed input[type=text],.ed textarea,.ed select{width:100%;font-family:var(--mono);font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .ed textarea{min-height:84px;resize:vertical}
+  .ed .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ed .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media (max-width:760px){.ed .grid,.ed .grid3{grid-template-columns:1fr}}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:3px;min-height:1.2em}
+  .ed .msg.bad{color:var(--warn)}
+  .ed .row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Morse code that turns into a strange number pattern: solved</h1>
+<p class="sub">A Nihilist-style cipher: a 6×6 square (A–Z, 1–9, space) and a three-number key, <b>58 48 84</b>, added digit by digit.
+Posted to r/codes by <b>u/PastCharity3372</b> as “How to decipher this morse code that translates to strange number pattern”,
+<a href="https://www.reddit.com/r/codes/comments/1yciuxu">https://www.reddit.com/r/codes/comments/1yciuxu</a>
+(post removed; archived copy:
+<a href="https://undelete.pullpush.io/r/codes/comments/1yciuxu/?show=all&amp;sort=top">https://undelete.pullpush.io/r/codes/comments/1yciuxu/?show=all&amp;sort=top</a>).</p>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">UPDATE BY XMAS: NEW MAP MYOGI, NEW CARS: S15 SILVIA, EK9 TYPE R, GT86, SUPRA MK4. MORE CONTENT IF TIME PERMITS.</div>
+  <p class="small" style="margin-top:8px">The cipher encodes the spaces but no punctuation, so the punctuation above is added. Exact decrypted text:
+  <span class="mono">UPDATE BY XMAS NEW MAP MYOGI NEW CARS S15 SILVIA EK9 TYPE R GT86 SUPRA MK4 MORE CONTENT IF TIME PERMITS</span>.
+  All 103 numbers decode, and encrypting this text again gives back exactly the 103 posted numbers.</p>
+  <p class="small">It reads like a teaser for a car-game update. Myogi is a mountain pass from <i>Initial D</i>. The cars are the Nissan Silvia S15, the Honda Civic Type R (EK9), the Toyota GT86 and the Toyota Supra Mk4.</p>
+</div>
+
+<div class="card">
+  <div class="label">The post (4 Dec 2026, 08:13 UTC)</div>
+  <p style="margin-top:0">The poster wrote that “the final result must be a message in plain text”, and gave the Morse code and the numbers it turns into.
+  The first line, <span class="mono">V sbyybjrq gur ehyrf.</span>, is ROT13 for “I followed the rules.” It is the r/codes rule-confirmation line, not part of the puzzle.
+  Moderators removed the post under Rule 2 (no source given), so the puzzle’s origin is unknown.</p>
+  <div class="label" style="margin-top:12px">Numbers (103, as posted)</div>
+  <pre class="ct" id="numbers"></pre>
+  <details><summary>Morse code as posted (decodes digit for digit to the numbers above)</summary><pre class="ct" id="morse" style="margin-top:6px"></pre></details>
+</div>
+
+<h2>How the cipher works</h2>
+<div class="two">
+  <div>
+    <table class="sq" id="sq-static" aria-label="6 by 6 square"></table>
+    <p class="small" style="max-width:300px">Dashed cells are never used by the message. Their contents follow from the order of the others.
+    There is no room for <b>0</b>; the message never uses it.</p>
+  </div>
+  <div>
+    <p><b>1. Square.</b> Each character becomes two digits: its row, then its column.
+    <b>U</b> is row 4, column 3, so it is <span class="mono">4 3</span>. The space is the last cell, <span class="mono">6 6</span>.</p>
+    <p><b>2. Key.</b> Three key numbers repeat over every character, spaces included:</p>
+    <div class="keystrip" id="keystrip"></div>
+    <p><b>3. Add digit by digit.</b> The row digit gets the key’s first digit, the column digit gets its second digit:</p>
+    <table class="calc">
+      <tr><th>char</th><th>cell</th><th>key</th><th>row sum</th><th>col sum</th><th>written</th></tr>
+      <tr><td>U</td><td>4 3</td><td>5 8</td><td>9</td><td>11</td><td class="w">91</td></tr>
+      <tr><td>P</td><td>3 4</td><td>4 8</td><td>7</td><td>12</td><td class="w">72</td></tr>
+      <tr><td>D</td><td>1 4</td><td>8 4</td><td>9</td><td>8</td><td class="w">98</td></tr>
+      <tr><td>A</td><td>1 1</td><td>5 8</td><td>6</td><td>9</td><td class="w">69</td></tr>
+      <tr><td>T</td><td>4 2</td><td>4 8</td><td>8</td><td>10</td><td class="w">80</td></tr>
+      <tr><td>E</td><td>1 5</td><td>8 4</td><td>9</td><td>9</td><td class="w">99</td></tr>
+      <tr><td>space</td><td>6 6</td><td>5 8</td><td>6 + 1 = 12</td><td>14</td><td class="w">24</td></tr>
+    </table>
+    <p><b>4. The creator’s carry rule.</b> A digit sum of 10, 11 or 12 just loses its leading 1 (U: 11 → <b>1</b>, row stays 9).
+    A sum of 13 or 14 carries 1 into the digit on its left (space: 14 → <b>4</b>, row 11 + 1 = 12 → <b>2</b>).
+    Only the third key, 84, can push the row sum to 13 or 14. When it does, the number gets a leading <b>4</b>.
+    That is where <span class="mono">435</span> (Y), <span class="mono">448</span> (8) and <span class="mono">440</span> (space) come from.</p>
+  </div>
+</div>
+<p>This is a variant of the <a href="https://en.wikipedia.org/wiki/Nihilist_cipher">Nihilist cipher</a>, which adds a key to Polybius-square coordinates.
+Two things are non-standard. The key numbers 58/48/84 are not coordinates in this square, since it has no column 8. And the carrying only happens at 13.
+The rule in step 4 is not standard arithmetic. It is inferred from the numbers, and it accounts for all 103 of them:</p>
+<table>
+  <tr><th class="num">Digit sum</th><th>Written</th><th class="num">Times seen</th></tr>
+  <tr><td class="num">≤ 9</td><td>as is</td><td class="num">—</td></tr>
+  <tr><td class="num">10, 11, 12</td><td>last digit only, <b>no carry</b></td><td class="num">78</td></tr>
+  <tr><td class="num">13, 14</td><td>last digit, <b>carry 1</b> to the left (a leading 4 when it leaves the row digit)</td><td class="num">35</td></tr>
+</table>
+<p class="small">Ordinary addition, carrying at 10 and keeping the last two digits, gets 40 of the 103 numbers wrong. Digit-by-digit addition with no carry at all gets 35 wrong.
+The leading 4 is the least clear part. One reading is that the third key is really 384, and the creator dropped its hundreds digit unless a carry had changed it. Either way, the decryption is unaffected.</p>
+
+<h2>Visualizer</h2>
+<p>Click any number to see how it decrypts. The top colour shows which key number applies: blue = 58, orange = 48, green = 84.
+Grey cards are the spaces, which encrypt like any other character.</p>
+<div class="vz-ctrl">
+  <button id="prev">◀ Prev</button><button id="next">Next ▶</button>
+  <button id="hide">Hide plaintext</button><button id="showall">Reveal all</button>
+</div>
+<div class="explain" id="explain">Click a number.</div>
+<div class="vz">
+  <div class="stream" id="stream"></div>
+  <div>
+    <table class="sq" id="sq-live" aria-label="square, current character highlighted"></table>
+    <div class="keystrip" id="keystrip2" style="justify-content:center"></div>
+  </div>
+</div>
+
+<h2>How it was solved</h2>
+
+<h3>1. Morse to numbers</h3>
+<p>The Morse uses only the ten digit codes. Letters are separated by spaces and numbers by <span class="mono">/</span>. It decodes to exactly the numbers in the post, so the numbers are the real ciphertext.</p>
+
+<h3>2. The key repeats every 3 characters, and spaces are encrypted</h3>
+<p>Numbering the 103 numbers from 0, the commonest ones never move between the three positions of a cycle of 3:</p>
+<table>
+  <tr><th>Number</th><th class="num">Times</th><th>Position in the cycle (number index mod 3)</th></tr>
+  <tr><td class="mono">24</td><td class="num">7</td><td>always 0</td></tr>
+  <tr><td class="mono">14</td><td class="num">7</td><td>always 1</td></tr>
+  <tr><td class="mono">440</td><td class="num">6</td><td>always 2</td></tr>
+  <tr><td class="mono">435, 448</td><td class="num">1 + 1</td><td>always 2 (all eight three-digit numbers are at position 2)</td></tr>
+</table>
+<p>If position didn’t matter, the chance of all eight three-digit numbers sharing one position would be (1/3)<sup>7</sup> ≈ 0.0005.
+So the key has period 3. <span class="mono">24</span>, <span class="mono">14</span> and <span class="mono">440</span> are the same character under the three keys. At 20 of 103 characters it can only be the space.
+Splitting on them gives English-looking word lengths: 6 2 4 3 3 5 3 4 3 6 3 4 1 4 5 3 4 7 2 4 7.</p>
+
+<h3>3. Every key column has the square-plus-key fingerprint</h3>
+<p>If each character is a square coordinate plus a fixed key, then within one key column the last digits can only take as many consecutive values as the square has columns.
+The charts count each column’s numbers by last digit:</p>
+<div class="ud-wrap" id="ud"></div>
+<details><summary>Table view of the three charts</summary><div id="ud-table"></div></details>
+<p>Every number sits in a six-value window (shaded), so the square is six columns wide. For random numbers, a column of 34 would fit some six-value window with probability below 10 × 0.6<sup>34</sup> ≈ 3 × 10<sup>−7</sup>.
+The windows also fix the key’s last digit for each column: 8, 8 and 4 for a square with columns 1–6.</p>
+
+<h3>4. A plain alphabetical square, read straight</h3>
+<p>Against the ordered square A–F / G–L / M–R / S–X / …, the first word fits UPDATE when the key is added digit by digit:
+U (4 3) → 91 and A (1 1) → 69 both need key 58, P and T need 48, D and E need 84.
+Decrypting everything with that key and no carrying gives mostly readable text. A few letters come out one row too far down:
+<span class="mono">NKW</span> (NEW), <span class="mono">MORK</span> (MORE), <span class="mono">CONTKNT</span> (CONTENT), <span class="mono">TIMK PKRMITS</span> (TIME PERMITS).
+Each slip happens exactly where the column sum is 13 or 14. That is the carry rule in the table above.
+With the carry rule applied, the three space numbers all land on the last cell (6, 6). The last two rows must then hold 1–9 and the space, which gives
+<span class="mono">S15 SILVIA</span>, <span class="mono">EK9 TYPE R</span>, <span class="mono">GT86</span> and <span class="mono">SUPRA MK4</span>.
+<code>solve.py</code> re-encrypts the plaintext and matches all 103 numbers and the Morse.</p>
+
+<h3>What didn’t work first</h3>
+<ul>
+  <li>Shifting the three columns onto one alphabet and solving it as a simple substitution with an n-gram language-model solver, in English and Russian. It gave nonsense.
+  The uneven carry splits one letter into two different symbols, and it also hid the true column alignment.</li>
+  <li>Treating <span class="mono">440</span> alone as the space. That made every “word” 7–20 numbers long. The space only made sense once <span class="mono">24</span> and <span class="mono">14</span> were recognised as spaces too.</li>
+</ul>
+
+<h2>Encoder / decoder</h2>
+<div class="card ed">
+  <div class="grid3">
+    <div><label for="k">Key (three 2-digit numbers)</label><input type="text" id="k" value="58 48 84"></div>
+    <div><label for="mode">Carry rule</label>
+      <select id="mode">
+        <option value="creator">Creator’s rule (carry only at 13+)</option>
+        <option value="nocarry">No carry (digit-wise mod 10)</option>
+        <option value="normal">Normal addition, full number written</option>
+      </select></div>
+    <div><label for="sqin">Square (36 characters, row by row)</label><input type="text" id="sqin" value="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789 "></div>
+  </div>
+  <div class="grid">
+    <div>
+      <label for="pt">Plaintext</label>
+      <textarea id="pt">UPDATE BY XMAS NEW MAP MYOGI NEW CARS S15 SILVIA EK9 TYPE R GT86 SUPRA MK4 MORE CONTENT IF TIME PERMITS</textarea>
+      <div class="row"><button id="enc">Encrypt ▶</button></div>
+      <div class="msg" id="pmsg"></div>
+    </div>
+    <div>
+      <label for="ct">Numbers (or Morse)</label>
+      <textarea id="ct"></textarea>
+      <div class="row"><button id="dec">◀ Decrypt</button><button id="tomorse">Show as Morse</button></div>
+      <div class="msg" id="cmsg"></div>
+    </div>
+  </div>
+  <p class="small">Decrypting looks each number up in the column’s table of all 36 encryptions. Under the creator’s rule, no two characters in a column share a number, so decryption is unique.
+  The square must hold the characters you type. The default square has no 0 and no punctuation.</p>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><code>solve.py</code>: checks Morse → numbers, decrypts, re-encrypts with the carry rule, confirms all 103 match, writes <code>results.json</code>.</li>
+  <li><code>data/morse.txt</code>, <code>data/numbers.txt</code>: the ciphertext as posted.</li>
+  <li><code>work/</code>: the exploratory scripts (column alignment, solver runs, ordered-square scan).</li>
+</ul>
+
+</main>
+<div id="tip"></div>
+<script>
+const MORSE = "----. .---- / --... ..--- / ----. ---.. / -.... ----. / ---.. ----- / ----. ----. / ..--- ....- / ..... ----- / ....- ...-- ..... / ..--- ....- / ----. ....- / .---- ..... / -.... ----. / ---.. ----. / ....- ....- ----- / ---.. ----- / -.... ...-- / ..--- ----. / ..--- ....- / --... ----. / ----. ..... / ---.. ..--- / .---- ....- / .---- ..... / ----- ----. / --... .---- / ----- ..... / --... .---- / .---- ....- / .---- -.... / --... ...-- / ----. ...-- / ....- ....- ----- / -.... .---- / ..... ----. / .---- ----- / ----. ----. / .---- ....- / ..--- ..... / ----- .---- / ----- ----. / ....- ....- ----- / ----. ----. / -.... .---- / ----- ----- / ----. ..--- / -.... .---- / ----. ..... / ..--- ....- / -.... ...-- / ----- ----. / ..--- ...-- / .---- ....- / ..--- -.... / ----- ----. / --... ..--- / ----. ----. / ..--- ....- / ---.. ....- / ....- ....- ----- / --... ----. / ---.. ----- / ....- ....- ---.. / .---- ----- / .---- ....- / ..--- ..... / ----. .---- / --... ..--- / .---- ----- / -.... ----. / .---- ....- / .---- ..... / ---.. ...-- / ----- ....- / ....- ....- ----- / ---.. ----. / --... .---- / .---- ----- / --... ...-- / .---- ....- / ----. --... / ---.. .---- / --... ----- / ..--- -.... / --... ...-- / --... ----- / ..--- -.... / ..--- ....- / -.... .---- / ----. ----- / ..--- ....- / ---.. ----- / ----- --... / ---.. ----. / -.... ...-- / ....- ....- ----- / ---.. ..--- / -.... ...-- / .---- ----- / ---.. ----. / -.... .---- / ..--- -.... / ----. ----.";
+const NUMBERS = "91 72 98 69 80 99 24 50 435 24 94 15 69 89 440 80 63 29 24 79 95 82 14 15 09 71 05 71 14 16 73 93 440 61 59 10 99 14 25 01 09 440 99 61 00 92 61 95 24 63 09 23 14 26 09 72 99 24 84 440 79 80 448 10 14 25 91 72 10 69 14 15 83 04 440 89 71 10 73 14 97 81 70 26 73 70 26 24 61 90 24 80 07 89 63 440 82 63 10 89 61 26 99";
+const SQ0 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789 ";
+const USED = new Set("UPDATE BY XMAS NEW MAP MYOGI NEW CARS S15 SILVIA EK9 TYPE R GT86 SUPRA MK4 MORE CONTENT IF TIME PERMITS");
+const KEY0 = [[5,8],[4,8],[8,4]];
+const COLV = ["var(--s0)","var(--s1)","var(--s2)"];
+const MD = {"-----":"0",".----":"1","..---":"2","...--":"3","....-":"4",".....":"5","-....":"6","--...":"7","---..":"8","----.":"9"};
+const DM = Object.fromEntries(Object.entries(MD).map(([a,b])=>[b,a]));
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const show = ch => ch === " " ? "␣" : ch;
+
+/* ---------- cipher ---------- */
+function addDigit(a, b, cin, mode) {           // returns [digit, carryOut, rawSum]
+  const s = a + b + cin;
+  if (mode === "nocarry") return [s % 10, 0, s];
+  if (mode === "normal") return [s % 10, s >= 10 ? 1 : 0, s];
+  return [s % 10, s >= 13 ? 1 : 0, s];          // creator: 10-12 lose the 1, 13-14 carry
+}
+function encChar(ch, i, sq, key, mode) {
+  const n = sq.indexOf(ch); if (n < 0) return null;
+  const r = Math.floor(n / 6) + 1, c = n % 6 + 1, [kr, kc] = key[i % 3];
+  const [u, cu] = addDigit(c, kc, 0, mode);
+  const [t, ct, ts] = addDigit(r, kr, cu, mode);
+  if (mode === "normal") return String((10 * r + c) + (10 * kr + kc)).padStart(2, "0");
+  return (ct ? (mode === "creator" ? "4" : "1") : "") + t + u;
+}
+function decTable(sq, key, mode) {
+  return [0,1,2].map(j => { const m = {}; for (const ch of sq) { const e = encChar(ch, j, sq, key, mode); if (e != null && !(e in m)) m[e] = ch; } return m; });
+}
+function explain(i, ch, tok) {
+  const n = SQ0.indexOf(ch), r = Math.floor(n / 6) + 1, c = n % 6 + 1, [kr, kc] = KEY0[i % 3];
+  const us = c + kc, cu = us >= 13 ? 1 : 0, ts = r + kr + cu;
+  const uTxt = us >= 13 ? `${c}+${kc} = ${us} → write ${us % 10}, carry 1`
+             : us >= 10 ? `${c}+${kc} = ${us} → write ${us % 10} (10–12: no carry)` : `${c}+${kc} = ${us}`;
+  const tTxt = `${r}+${kr}${cu ? "+1" : ""} = ${ts}` + (ts >= 13 ? ` → write ${ts % 10} with a leading 4` : ts >= 10 ? ` → write ${ts % 10}` : "");
+  return `#${i}  ${tok}  =  “${ch === " " ? "space" : ch}”   (key ${kr}${kc})\n` +
+         `cell row ${r}, col ${c}.  column: ${uTxt};  row: ${tTxt}  →  ${tok}`;
+}
+
+/* ---------- static bits ---------- */
+const TOK = NUMBERS.split(" ");
+$("numbers").textContent = NUMBERS;
+$("morse").textContent = MORSE;
+const PT = (() => { const T = decTable(SQ0, KEY0, "creator"); return TOK.map((t, i) => T[i % 3][t] ?? "?").join(""); })();
+
+function drawSquare(el, hi) {
+  let h = "<tr><th></th>" + [1,2,3,4,5,6].map(c => `<th>${c}</th>`).join("") + "</tr>";
+  for (let r = 0; r < 6; r++) {
+    h += `<tr><th>${r + 1}</th>`;
+    for (let c = 0; c < 6; c++) {
+      const n = r * 6 + c, ch = SQ0[n];
+      const cls = [USED.has(ch) ? "" : "unused", ch === " " ? "sp" : "", n === hi ? "hp" : ""].join(" ");
+      h += `<td class="${cls}">${ch === " " ? "space" : ch}</td>`;
+    }
+    h += "</tr>";
+  }
+  el.innerHTML = h;
+}
+function drawKeys(el, on) {
+  el.innerHTML = KEY0.map((k, j) => `<div class="kchip${j === on ? " on" : ""}" style="--c:${COLV[j]}"><b>${k.join("")}</b><span>key ${j + 1} · positions ${j}, ${j + 3}, ${j + 6}…</span></div>`).join("");
+}
+drawSquare($("sq-static"), -1); drawKeys($("keystrip"), -1);
+drawSquare($("sq-live"), -1); drawKeys($("keystrip2"), -1);
+
+/* ---------- visualizer ---------- */
+const stream = $("stream"); let cur = -1;
+(function buildStream() {
+  let word = document.createElement("div"); word.className = "word";
+  TOK.forEach((t, i) => {
+    const ch = PT[i], sep = ch === " ";
+    const d = document.createElement("div");
+    d.className = "cd" + (sep ? " sep" : ""); d.style.setProperty("--c", COLV[i % 3]); d.dataset.i = i;
+    d.innerHTML = `<span class="ch">${t}</span><span class="k">${KEY0[i % 3].join("")}</span><span class="pl">${sep ? "space" : esc(ch)}</span>`;
+    d.addEventListener("click", () => select(i));
+    if (sep) { if (word.childNodes.length) stream.appendChild(word); const w = document.createElement("div"); w.className = "word"; w.appendChild(d); stream.appendChild(w); word = document.createElement("div"); word.className = "word"; }
+    else word.appendChild(d);
+  });
+  if (word.childNodes.length) stream.appendChild(word);
+})();
+function select(i) {
+  cur = i;
+  stream.querySelectorAll(".cd").forEach(e => e.classList.toggle("on", +e.dataset.i === i));
+  const card = stream.querySelector(`.cd[data-i="${i}"]`); card.classList.add("seen");
+  $("explain").textContent = explain(i, PT[i], TOK[i]);
+  drawSquare($("sq-live"), SQ0.indexOf(PT[i])); drawKeys($("keystrip2"), i % 3);
+}
+$("prev").onclick = () => select(cur <= 0 ? TOK.length - 1 : cur - 1);
+$("next").onclick = () => select(cur >= TOK.length - 1 ? 0 : cur + 1);
+$("hide").onclick = () => { stream.classList.add("hidept"); stream.querySelectorAll(".cd").forEach(e => e.classList.remove("seen")); };
+$("showall").onclick = () => stream.classList.remove("hidept");
+
+/* ---------- units-digit charts ---------- */
+(function charts() {
+  const tip = $("tip");
+  const WIN = [[9,0,1,2,3,4],[9,0,1,2,3,4],[5,6,7,8,9,0]];
+  let tbl = "<table><tr><th>Last digit</th>" + [0,1,2].map(j => `<th class="num">key ${KEY0[j].join("")}</th>`).join("") + "</tr>";
+  const counts = [0,1,2].map(j => { const a = Array(10).fill(0); TOK.forEach((t, i) => { if (i % 3 === j) a[+t.slice(-1)]++; }); return a; });
+  for (let d = 0; d < 10; d++) tbl += `<tr><td class="mono">${d}</td>` + counts.map(a => `<td class="num">${a[d]}</td>`).join("") + "</tr>";
+  $("ud-table").innerHTML = tbl + "</table>";
+  const W = 230, H = 120, padL = 22, padB = 18, bw = 16, gap = (W - padL - 10 * bw) / 10, max = 14;
+  $("ud").innerHTML = [0,1,2].map(j => {
+    const a = counts[j], n = a.reduce((x, y) => x + y, 0);
+    let s = `<svg width="${W}" height="${H}" role="img" aria-label="key ${KEY0[j].join("")} column, counts by last digit">`;
+    for (let d = 0; d < 10; d++) {
+      const x = padL + d * (bw + gap) + gap / 2;
+      if (WIN[j].includes(d)) s += `<rect class="band" x="${x - gap / 2}" y="4" width="${bw + gap}" height="${H - padB - 4}"/>`;
+    }
+    [0, 5, 10].forEach(v => { const y = H - padB - (v / max) * (H - padB - 8); s += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end">${v}</text>`; });
+    for (let d = 0; d < 10; d++) {
+      const x = padL + d * (bw + gap) + gap / 2, h = (a[d] / max) * (H - padB - 8), y = H - padB - h;
+      if (a[d]) s += `<path class="bar" d="M${x},${H - padB} V${y + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 V${H - padB} Z"/>`;
+      s += `<text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle">${d}</text>`;
+      s += `<rect class="hit" x="${x - gap / 2}" y="0" width="${bw + gap}" height="${H}" data-t="last digit ${d}: ${a[d]} of ${n}${WIN[j].includes(d) ? "" : " (outside window)"}"/>`;
+    }
+    s += `<line class="base" x1="${padL}" x2="${W}" y1="${H - padB}" y2="${H - padB}"/></svg>`;
+    return `<div class="ud" style="--c:${COLV[j]}"><div class="t"><b>Key ${KEY0[j].join("")}</b> · ${n} numbers · window ${WIN[j].join(" ")}</div>${s}</div>`;
+  }).join("");
+  $("ud").addEventListener("mousemove", e => { const t = e.target.dataset && e.target.dataset.t; if (t) { tip.textContent = t; tip.style.display = "block"; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; } else tip.style.display = "none"; });
+  $("ud").addEventListener("mouseleave", () => tip.style.display = "none");
+})();
+
+/* ---------- encoder / decoder ---------- */
+function readKey() {
+  const p = $("k").value.trim().split(/[\s,]+/).filter(Boolean);
+  if (p.length !== 3 || !p.every(x => /^\d\d$/.test(x))) return null;
+  return p.map(x => [+x[0], +x[1]]);
+}
+function readSq() { const s = $("sqin").value.toUpperCase(); return s.length === 36 && new Set(s).size === 36 ? s : null; }
+$("enc").onclick = () => {
+  const key = readKey(), sq = readSq(), mode = $("mode").value, msg = $("pmsg");
+  if (!key) { msg.textContent = "Key must be three 2-digit numbers, e.g. 58 48 84."; msg.className = "msg bad"; return; }
+  if (!sq) { msg.textContent = "Square must be 36 different characters."; msg.className = "msg bad"; return; }
+  const text = $("pt").value.toUpperCase().replace(/\s+/g, " ").trim();
+  const bad = [...new Set([...text].filter(ch => !sq.includes(ch)))];
+  if (bad.length) { msg.textContent = "Not in the square: " + bad.map(show).join(" "); msg.className = "msg bad"; return; }
+  const out = [...text].map((ch, i) => encChar(ch, i, sq, key, mode));
+  $("ct").value = out.join(" ");
+  const same = out.join(" ") === NUMBERS;
+  msg.textContent = `${out.length} numbers.` + (same ? " Identical to the posted numbers." : ""); msg.className = "msg";
+  $("cmsg").textContent = "";
+};
+$("dec").onclick = () => {
+  const key = readKey(), sq = readSq(), mode = $("mode").value, msg = $("cmsg");
+  if (!key || !sq) { msg.textContent = "Fix the key / square first."; msg.className = "msg bad"; return; }
+  let raw = $("ct").value.trim(), toks;
+  if (/^[.\-\/\s]+$/.test(raw)) {
+    toks = raw.split("/").map(w => w.trim().split(/\s+/).map(s => MD[s] ?? "?").join("")).filter(Boolean);
+  } else toks = raw.split(/[\s,]+/).filter(Boolean);
+  const T = decTable(sq, key, mode);
+  const out = toks.map((t, i) => T[i % 3][t] ?? "?").join("");
+  $("pt").value = out;
+  const q = (out.match(/\?/g) || []).length;
+  msg.textContent = `${toks.length} numbers decrypted` + (q ? `, ${q} not found in the table (shown as ?).` : "."); msg.className = q ? "msg bad" : "msg";
+};
+$("tomorse").onclick = () => {
+  const toks = $("ct").value.trim().split(/[\s,]+/).filter(Boolean);
+  if (!toks.every(t => /^\d+$/.test(t))) { $("cmsg").textContent = "Already Morse, or not numbers."; $("cmsg").className = "msg bad"; return; }
+  $("ct").value = toks.map(t => [...t].map(d => DM[d]).join(" ")).join(" / ");
+  $("cmsg").textContent = $("ct").value === MORSE ? "Identical to the posted Morse." : "Morse shown. Decrypt reads it back."; $("cmsg").className = "msg";
+};
+$("ct").value = NUMBERS;
+</script>
+</body>
+</html>
