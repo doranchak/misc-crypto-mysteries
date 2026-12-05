@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“A challenge”: an Enigma message with a hidden plugboard, solved</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;--accent:#b4532a;--good:#1f6f43;--good-soft:#e1f1e7;--warn:#c2410c;--warn-soft:#fde7d9;--blue:#2457a6;--blue-soft:#e3ecfa;--hl:#fff1b8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;--soft:#22272c;--accent:#e8895c;--good:#6cc08b;--good-soft:#1c3025;--warn:#f0915a;--warn-soft:#3a2516;--blue:#7fa8e8;--blue-soft:#1c2638;--hl:#4a4020}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1060px;margin:0 auto;padding:0 24px} header{padding-top:28px} main{padding-bottom:80px}
+h1{font-size:26px;margin:0 0 4px} h1 .sub{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+h2{font-size:20px;margin:0 0 6px} h3{font-size:16px;margin:18px 0 4px} section{margin-top:36px} a{color:var(--accent)} p{margin:6px 0 10px}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:6px 10px;font-weight:600;margin-top:10px}
+.plain{font:600 17px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;padding:14px 20px;margin:12px 0;white-space:pre-wrap}
+.mono{font-family:var(--mono)} .muted{color:var(--muted)} .small{font-size:13px}
+ul,ol{margin:6px 0 10px;padding-left:22px} li{margin:3px 0}
+blockquote{margin:8px 0;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;font-size:14px}
+blockquote p{margin:4px 0}
+table.data{border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px;margin:8px 0}
+table.data td,table.data th{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+table.data th{background:var(--soft);font-weight:600;font-size:13px}
+table.data td.c,table.data th.c{text-align:center}
+table.data tr.click{cursor:pointer} table.data tr.click:hover td{background:var(--soft)}
+table.data tr.sel td{background:var(--hl)}
+.scroll{overflow-x:auto}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:14px;margin:8px 0}
+.kv b{font-weight:600;color:var(--muted)}
+.align{font:15px/1.25 var(--mono);border-collapse:collapse;margin:8px 0}
+.align td{padding:3px 10px;border:1px solid var(--line);text-align:center;background:var(--panel)}
+.align td.h{background:var(--soft);font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);text-align:right}
+.align .p{color:var(--good);font-weight:700}
+/* strip */
+.strip{display:flex;flex-wrap:wrap;row-gap:10px;column-gap:14px;margin:10px 0;font:15px/1.15 var(--mono)}
+.word{display:inline-flex;white-space:nowrap}
+.col{display:inline-flex;flex-direction:column;align-items:center;width:22px;cursor:pointer;border-radius:4px;padding:2px 0}
+.col span{height:19px;line-height:19px}
+.col .n{font-size:10px;color:var(--muted)} .col .c{color:var(--ink)} .col .p{color:var(--good);font-weight:700}
+.col.cur{background:var(--hl)} .col:hover{background:var(--soft)}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+button{font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer;margin:2px 0}
+button:hover{border-color:var(--accent)}
+select,input[type=text]{font:14px var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:3px 6px}
+.machine{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
+.windows{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.win{text-align:center;font-size:12px;color:var(--muted)}
+.win .w{font:700 24px var(--mono);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;width:44px;height:40px;line-height:40px;margin:2px auto}
+.win .w.moved{border-color:var(--accent);color:var(--accent)}
+.path{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;margin-top:12px}
+.path .pn{text-align:center;font-size:11px;color:var(--muted);min-width:52px}
+.path .pn .l{font:700 18px var(--mono);color:var(--ink);border:1px solid var(--line);border-radius:5px;background:var(--soft);margin:2px 3px;padding:2px 0}
+.path .pn.io .l{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.path .pn.out .l{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.path .pa{color:var(--muted);padding-bottom:6px}
+svg text{font-family:var(--mono)}
+.svgwrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;margin:8px 0;overflow-x:auto}
+.legend span{display:inline-block;margin-right:16px;font-size:13px}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.stepbox{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:8px 12px;margin:8px 0;min-height:3.2em;font-size:14px}
+.stepbox.bad{border-left-color:var(--warn)} .stepbox.done{border-left-color:var(--good)}
+.plugs{font:14px var(--mono);margin:6px 0;display:flex;flex-wrap:wrap;gap:5px}
+.plugs span{border:1px solid var(--line);background:var(--soft);border-radius:5px;padding:1px 6px}
+.plugs span.new{border-color:var(--blue);background:var(--blue-soft)}
+.plugs span.bad{border-color:var(--warn);background:var(--warn-soft)}
+/* tools */
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}
+.tool h3{margin-top:0}
+.tool textarea{width:100%;font:14px/1.5 var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.tool .out{font:14px/1.55 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:6px;white-space:pre-wrap;word-break:break-word;min-height:2.2em}
+.settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 16px;margin:8px 0}
+.settings label{font-size:13px;color:var(--muted);display:block}
+.settings .wide{grid-column:1/-1} .settings .wide input{width:100%}
+.err{color:var(--warn)}
+.checks li.ok::marker{content:"✓  ";color:var(--good)} .checks li.bad::marker{content:"✗  ";color:var(--warn)} .checks li.run::marker{content:"…  "}
+code{font-family:var(--mono);font-size:.94em;background:var(--soft);padding:0 3px;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+<h1>“A challenge”: an Enigma message with a hidden plugboard
+<span class="sub">r/codes <a href="https://www.reddit.com/r/codes/comments/1yd7n1t/a_challenge/">1yd7n1t “A challenge”</a> and r/ciphers <a href="https://www.reddit.com/r/ciphers/comments/1yd67gv/an_enigma/">1yd67gv “An Enigma”</a>, both posted by u/Fckoffpervs on 5 Dec 2026 (UTC). Solved 5 Dec 2026.</span></h1>
+<div class="status">SOLVED: plaintext and the full plugboard recovered</div>
+</header>
+<main>
+
+<section id="answer">
+<h2>Answer</h2>
+<div class="plain">HOW LONG WILL IT TAKE SOMEONE TO DECODE THIS MESSAGE</div>
+<div class="kv">
+<b>Machine</b><span>Enigma I (3 rotors), reflector UKW-B</span>
+<b>Rotors (left→right)</b><span class="mono">III II V</span>
+<b>Ring settings</b><span class="mono">J I W  (10 09 23)</span>
+<b>Start positions</b><span class="mono">V C U</span>
+<b>Plugboard (recovered)</b><span class="mono"><b style="color:var(--good)">AO BQ CD ES FR GH IP JK LU MN TZ VY WX</b></span>
+</div>
+<p>The plaintext is the post’s own opening question, as the poster hinted (“seek the answer in the post”). All 13 cables are used, so every letter is plugged. With these settings the ciphertext decrypts letter for letter, and no other plugboard fits.</p>
+</section>
+
+<section id="puzzle">
+<h2>The puzzle</h2>
+<p>The same message was posted twice. The r/ciphers post came first and the r/codes post about 75 minutes later, after the r/ciphers one was taken down (“Got removed from a different subreddit because…. I actually have no idea”).</p>
+<blockquote>
+<p>How long will it take someone to decode this message?</p>
+<p>This is an enigma. Setting are:<br>Rotor: VCU (order 3,2,5 III,II,V)<br>Ring: JIW<br>Reflector:UKW-B<br><b>The plugboard remains a mystery. (I know what the answer is)</b></p>
+<p>The encryption is: <span class="mono">PRD FVMN VTAG BV XQVJ NIULVSR VV OGJPZO OOPD QWQTXTT</span></p>
+<p>I INTENTIONALLY left out the plugboard to make it EXTREMELY difficult. […] (Note: if you still need more, seek the answer in the post) this enigma is in ENGLISH with spaces.</p>
+<p class="small muted">r/codes 1yd7n1t, 03:34 UTC. The r/ciphers version (02:19 UTC) has the same settings, written “Rotor: VCU (325)”. There, u/jpgoldberg pointed out that the spaces and word lengths suggest English, and the poster confirmed: “It is english.”</p>
+</blockquote>
+<p>“Rotor: VCU” is the <b>start position</b> (the letters in the three windows). “3,2,5” is the <b>wheel order</b> III, II, V, left to right. “JIW” is the <b>ring setting</b> (Ringstellung). Spaces are kept and do not step the rotors, which is how online simulators such as cryptii treat them.</p>
+</section>
+
+<section id="how">
+<h2>How it was solved</h2>
+
+<h3>1. The plaintext is in the post</h3>
+<p>The word lengths 3 4 4 2 4 7 2 6 4 7 are exactly those of the post’s first line, so that line is a full 43-letter crib (a guessed stretch of plaintext). It passes the standard Enigma test: the machine never encrypts a letter to itself, and none of the 43 crib letters sits on top of the same ciphertext letter.</p>
+<div class="scroll"><table class="align" id="alignTable"></table></div>
+
+<h3>2. With the rotors known, only the plugboard is unknown</h3>
+<p>For each key press <i>i</i>, the rotors and reflector together form a fixed swap of letters <i>S<sub>i</sub></i>, called the scrambler. It depends only on the rotor positions, which are known here. The plugboard <i>P</i> is another swap, applied on the way in and again on the way out:</p>
+<p class="mono" style="text-align:center">cipher<sub>i</sub> = P( S<sub>i</sub>( P(plain<sub>i</sub>) ) )   ⇒   P(cipher<sub>i</sub>) = S<sub>i</sub>( P(plain<sub>i</sub>) )</p>
+<p>So each crib letter gives one equation linking the plug partners of two letters. If you know where one of them is plugged, you know the other. This is the idea behind the Turing–Welchman bombe. The bombe had to try every rotor order and position as well; here the poster supplied them, so only the plugboard is searched. The rotor windows for the 43 key presses run from VCV to WFL, with the middle rotor’s double step at letter 33 (VEA → WFB):</p>
+<div class="small mono muted" id="windowList" style="word-spacing:3px"></div>
+
+<h3>3. Guess one plug, and the rest follows</h3>
+<p>Letter <b>O</b> appears in 10 of the 43 crib positions, more than any other letter, so start there. Try each of its 26 possible partners and follow the equations. 25 of the guesses run into a contradiction within 2–6 steps: some letter would need two different partners. The guess <b>O↔A</b> never does. It forces all 13 pairs in a single chain, with no second guess needed. Step through it in the <a href="#menu">deduction visualizer</a>.</p>
+<div class="scroll"><table class="data" id="traceTable"></table></div>
+
+<h3>4. Checks</h3>
+<ul>
+<li><b>Unique.</b> A full backtracking search (<a href="solve.py">solve.py</a>) finds exactly <b>one</b> plugboard consistent with the crib, out of the 532,985,208,200,576 possible boards (0–13 cables).</li>
+<li><b>Only the stated settings work.</b> Keeping rotors III II V and rings JIW, I tried all 17,576 start positions. Only <span class="mono">VCU</span> admits any plugboard at all. With 3,000 random rotor orders, rings and positions, none fit (<a href="analysis.py">analysis.py</a>). A wrong setting doesn’t just give a worse answer; it gives no answer. The self-checks at the bottom of this page repeat the start-position test live.</li>
+<li><b>It would have fallen even without the hint.</b> Without the crib, using only the word breaks: I tried every combination of the 20,300 most common English words in the 10 word slots, keeping a word only while some plugboard still fit. Exactly one sentence survives, the right one (101 s, about 4.8 million words tried). With the top 20,000 words, which happen to leave out DECODE (rank 20,265), nothing survives. A plain ciphertext-only hill-climb on English quadgrams (four-letter sequences) did <i>not</i> find the board in 60 restarts; 43 letters is too short for that. Logs: <a href="work/side_experiments_log.txt">work/side_experiments_log.txt</a>.</li>
+</ul>
+
+<h3>How long does it take?</h3>
+<p>The post asks how long it will take someone to decode the message. Once the opening line is recognized as the plaintext, the equations give the whole plugboard in milliseconds. The plugboard is the part of Enigma with the most possible settings (about 5 × 10<sup>14</sup> here), but it adds very little security once the rotor settings and some plaintext are known. That combination is exactly how Bletchley Park broke Enigma traffic.</p>
+</section>
+
+<section id="viz">
+<h2>Visualizer 1: the signal path, letter by letter</h2>
+<p>Click a letter, or use the buttons. Each key press steps the rotors, then the current runs through the plugboard, the right, middle and left rotors, the reflector, and back out. Pressing the ciphertext letter lights the plaintext letter, and vice versa.</p>
+<div class="ctrl"><button id="vPrev">◀ prev</button><button id="vNext">next ▶</button><label class="small"><input type="checkbox" id="vPlug" checked> plugboard on</label></div>
+<div class="strip" id="strip"></div>
+<div class="machine">
+<div class="windows" id="windows"></div>
+<div class="path" id="pathChips"></div>
+</div>
+<div class="svgwrap"><svg id="wireSvg" width="820" height="440" viewBox="0 0 820 440"></svg></div>
+<div class="legend"><span><i class="sw" style="background:var(--blue)"></i>in (key → reflector)</span><span><i class="sw" style="background:var(--good)"></i>out (reflector → lamp)</span><span class="muted">Contacts are labelled by fixed position A–Z, as on the entry wheel.</span></div>
+</section>
+
+<section id="menu">
+<h2>Visualizer 2: the bombe-style deduction</h2>
+<p>Each line joins a plaintext letter to its ciphertext letter and is labelled with the crib positions where that pairing occurs. Pick a guess for O’s partner, then step. Each step uses one line: knowing one end’s plug partner fixes the other end’s, through that position’s scrambler. Y is not in the crib, so it gets its partner (V) only through the deductions.</p>
+<div class="ctrl">
+<label class="small">guess: O ↔ <select id="mGuess"></select></label>
+<button id="mFirst">⏮</button><button id="mPrev">◀</button><button id="mNext">▶</button><button id="mLast">⏭</button>
+<span class="small muted" id="mCount"></span>
+</div>
+<div class="stepbox" id="mStep"></div>
+<div class="plugs" id="mPlugs"></div>
+<div class="svgwrap"><svg id="menuSvg" width="620" height="620" viewBox="0 0 620 620"></svg></div>
+<h3>All 26 guesses for O</h3>
+<p class="small muted">Click a row to load it above.</p>
+<div class="scroll"><table class="data" id="hypTable"></table></div>
+</section>
+
+<section id="tools">
+<h2>Encoder / decoder</h2>
+<div class="tool">
+<h3>Enigma I</h3>
+<div class="settings">
+<div><label>Reflector</label><select id="eRefl"><option>B</option><option>C</option></select></div>
+<div><label>Rotors (left, middle, right)</label><select id="eR0"></select> <select id="eR1"></select> <select id="eR2"></select></div>
+<div><label>Ring settings (letters or 1–26)</label><input type="text" id="eRings" size="10"></div>
+<div><label>Start positions (letters or 1–26)</label><input type="text" id="ePos" size="10"></div>
+<div class="wide"><label>Plugboard pairs</label><input type="text" id="ePlugs"></div>
+</div>
+<button id="eLoad">Load this puzzle’s settings</button> <button id="eClear">Clear plugboard</button>
+<textarea id="eIn" rows="3" spellcheck="false"></textarea>
+<div class="out" id="eOut"></div>
+<div class="small muted" id="eInfo"></div>
+<p class="small muted">Enigma is its own inverse: the same settings encrypt and decrypt. Letters A–Z are processed; anything else passes through unchanged and does not step the rotors.</p>
+</div>
+
+<div class="tool">
+<h3>Plugboard finder (known plaintext)</h3>
+<p class="small">Uses the reflector, rotors, rings and start positions from the Enigma panel above. Give a ciphertext and a crib of the same length. Letters are matched one to one and non-letters are ignored. The finder lists every plugboard that fits.</p>
+<label class="small muted">Ciphertext</label><textarea id="fCt" rows="2" spellcheck="false"></textarea>
+<label class="small muted">Crib (known plaintext)</label><textarea id="fPt" rows="2" spellcheck="false"></textarea>
+<div class="ctrl"><button id="fRun">Find plugboards</button><label class="small"><input type="checkbox" id="fAll"> also try all 17,576 start positions</label></div>
+<div class="out" id="fOut"></div>
+</div>
+</section>
+
+<section id="notes">
+<h2>Notes</h2>
+<ul>
+<li><b>13 cables.</b> Wartime Enigma operators normally used 10 cables, leaving 6 letters unplugged. This board uses all 13, which online simulators allow. Five of the pairs are alphabet neighbours (CD, GH, JK, MN, WX), which suggests they were picked by hand.</li>
+<li><b>Conventions.</b> Ring and position letters are 1-based (A = 1). The stepping includes the middle rotor’s double step. Rotor V turns over after Z, and rotor II after E. The engine here and in <a href="solve.py">solve.py</a> passes the standard test vectors: AAAAA → BDZGO and EWTYX, the ADU → ADV/AEW/BFX double step, and the 1941 “Operation Barbarossa” message.</li>
+<li><b>The poster’s question.</b> The poster asked “How long will it take someone to decode this message?”, and that question is also the plaintext. With the crib, the plugboard takes milliseconds; even without the hint, a dictionary search over the word slots takes under two minutes.</li>
+</ul>
+</section>
+
+<section id="checks">
+<h2>Self-checks</h2>
+<ul class="checks" id="checkList"></ul>
+</section>
+
+<section id="files">
+<h2>Files</h2>
+<ul class="small">
+<li><a href="solve.py">solve.py</a>: Enigma engine, self-tests, known-plaintext plugboard search (<code>python3 solve.py</code>)</li>
+<li><a href="analysis.py">analysis.py</a> → <a href="analysis.json">analysis.json</a>: deduction trace, the 26 guesses, null controls, start-position sweep</li>
+<li><a href="work/word_slots.py">work/word_slots.py</a>: no-crib dictionary search over the word slots</li>
+<li><a href="work/ciphertext_only.py">work/ciphertext_only.py</a>: no-crib quadgram annealing (negative result)</li>
+<li><a href="work/side_experiments_log.txt">work/side_experiments_log.txt</a>, <a href="work/analysis_log.txt">work/analysis_log.txt</a>: run logs</li>
+</ul>
+</section>
+</main>
+
+<script>
+"use strict";
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const ROTORS = {
+  I: ["EKMFLGDQVZNTOWYHXUSPAIBRCJ", "Q"], II: ["AJDKSIRUXBLHWTMCQGZNPYFVOE", "E"],
+  III: ["BDFHJLCPRTXVZNYEIWGAKMUSQO", "V"], IV: ["ESOVPZJAYQUIRHXLNFTGKDCMWB", "J"],
+  V: ["VZBRGITYUPSDNHLXAWMJQOFECK", "Z"],
+};
+const REFL = { B: "YRUHQSLDPXNGOKMIEBFZCWVJAT", C: "FVPJIAOYEDRZXWGCTKUQSBNMHL" };
+const FWD = {}, INV = {};
+for (const k in ROTORS) {
+  const f = [...ROTORS[k][0]].map(c => A.indexOf(c)), v = Array(26);
+  f.forEach((o, i) => v[o] = i); FWD[k] = f; INV[k] = v;
+}
+const mod = x => ((x % 26) + 26) % 26;
+const isL = c => /^[A-Z]$/.test(c);
+
+const CT = "PRD FVMN VTAG BV XQVJ NIULVSR VV OGJPZO OOPD QWQTXTT";
+const CRIB = "HOW LONG WILL IT TAKE SOMEONE TO DECODE THIS MESSAGE";
+const PLUGS = "AO BQ CD ES FR GH IP JK LU MN TZ VY WX";
+const PUZ = { rotors: ["III", "II", "V"], rings: [9, 8, 22], pos: [21, 2, 20], refl: "B" };
+
+function stepPos(pos, notches) {
+  let [l, m, r] = pos;
+  if (notches[1].includes(A[m])) { l = mod(l + 1); m = mod(m + 1); }
+  else if (notches[2].includes(A[r])) { m = mod(m + 1); }
+  return [l, m, mod(r + 1)];
+}
+// contacts after: [in, R, M, L, reflector, L, M, R]
+function path(cfg, pos, x) {
+  const out = [x];
+  for (const k of [2, 1, 0]) { const sh = pos[k] - cfg.rings[k]; x = mod(FWD[cfg.rotors[k]][mod(x + sh)] - sh); out.push(x); }
+  x = A.indexOf(REFL[cfg.refl][x]); out.push(x);
+  for (const k of [0, 1, 2]) { const sh = pos[k] - cfg.rings[k]; x = mod(INV[cfg.rotors[k]][mod(x + sh)] - sh); out.push(x); }
+  return out;
+}
+function scramblerSeq(n, cfg, start) {
+  const notches = cfg.rotors.map(r => ROTORS[r][1]);
+  let pos = (start || cfg.pos).slice(); const out = [];
+  for (let i = 0; i < n; i++) {
+    pos = stepPos(pos, notches);
+    const perm = []; for (let x = 0; x < 26; x++) perm.push(path(cfg, pos, x)[7]);
+    out.push({ win: pos.map(p => A[p]).join(""), pos: pos.slice(), perm });
+  }
+  return out;
+}
+function plugMap(s) {
+  const pb = [...Array(26).keys()], used = new Set();
+  for (const pr of s.toUpperCase().replace(/[^A-Z]+/g, " ").trim().split(" ").filter(Boolean)) {
+    if (pr.length !== 2 || pr[0] === pr[1]) throw Error("bad pair “" + pr + "”");
+    const a = A.indexOf(pr[0]), b = A.indexOf(pr[1]);
+    if (used.has(a) || used.has(b)) throw Error("letter used twice (" + pr + ")");
+    used.add(a); used.add(b); pb[a] = b; pb[b] = a;
+  }
+  return pb;
+}
+function enigma(text, cfg, plugs) {
+  const pb = plugMap(plugs || "");
+  const n = [...text].filter(c => isL(c.toUpperCase())).length;
+  const seq = scramblerSeq(n, cfg); let k = 0; let out = "";
+  for (const ch of text) {
+    const c = ch.toUpperCase();
+    if (!isL(c)) { out += ch; continue; }
+    out += A[pb[seq[k++].perm[pb[A.indexOf(c)]]]];
+  }
+  return { text: out, end: seq.length ? seq[seq.length - 1].win : cfg.pos.map(p => A[p]).join("") };
+}
+function lettersOf(s) { return [...s.toUpperCase()].filter(isL).map(c => A.indexOf(c)); }
+
+// known-plaintext plugboard search: every involution P with P(c_i) = S_i(P(p_i))
+function solvePlugboard(ct, pt, S, cap) {
+  cap = cap || 50;
+  const edges = Array.from({ length: 26 }, () => []);
+  ct.forEach((c, i) => { edges[pt[i]].push([c, i]); edges[c].push([pt[i], i]); });
+  function propagate(P, stack) {
+    while (stack.length) {
+      const a = stack.pop();
+      for (const [b, i] of edges[a]) {
+        const want = S[i][P[a]];
+        for (const [x, y] of [[b, want], [want, b]]) {
+          if (P[x] === null) {
+            if (P[y] !== null && P[y] !== x) return false;
+            P[x] = y; stack.push(x);
+          } else if (P[x] !== y) return false;
+        }
+      }
+    }
+    return true;
+  }
+  function assign(P, a, v) {
+    P = P.slice();
+    for (const [x, y] of [[a, v], [v, a]]) {
+      if (P[x] === null) P[x] = y; else if (P[x] !== y) return null;
+    }
+    return propagate(P, [a, v]) ? P : null;
+  }
+  const sols = []; let count = 0;
+  (function search(P) {
+    const free = []; for (let x = 0; x < 26; x++) if (P[x] === null && edges[x].length) free.push(x);
+    if (!free.length) { count++; if (sols.length < cap) sols.push(P); return; }
+    const a = free.reduce((m, x) => edges[x].length > edges[m].length ? x : m, free[0]);
+    for (let v = 0; v < 26; v++) { const Q = assign(P, a, v); if (Q) search(Q); }
+  })(Array(26).fill(null));
+  return { sols, count };
+}
+function pairsOf(P) {
+  const out = []; for (let a = 0; a < 26; a++) if (P[a] !== null && P[a] > a) out.push(A[a] + A[P[a]]);
+  return out.join(" ");
+}
+
+// ---------- shared puzzle data ----------
+const ctL = lettersOf(CT), ptL = lettersOf(CRIB);
+const SEQ = scramblerSeq(ctL.length, PUZ);
+const S = SEQ.map(s => s.perm);
+const EDGES = Array.from({ length: 26 }, () => []);
+ctL.forEach((c, i) => { EDGES[ptL[i]].push([c, i]); EDGES[c].push([ptL[i], i]); });
+const FIRST = A.indexOf("O");
+
+// breadth-first trace from the guess P(a)=v, mirroring analysis.py
+function traceFrom(a, v) {
+  const P = Array(26).fill(null);
+  const steps = [{ plug: [a, v], hyp: true }];
+  P[a] = v; P[v] = a;
+  const queue = a === v ? [a] : [a, v];
+  while (queue.length) {
+    const x = queue.shift();
+    for (const [b, i] of EDGES[x]) {
+      const want = S[i][P[x]];
+      for (const [y, z] of [[b, want], [want, b]]) {
+        if (P[y] === null) {
+          if (P[z] !== null && P[z] !== y) {
+            steps.push({ i, x, px: P[x], b, want, plug: [y, z], conflict: [z, P[z]] });
+            return { ok: false, steps };
+          }
+          P[y] = z; P[z] = y;
+          steps.push({ i, x, px: P[x], b, want, plug: [Math.min(y, z), Math.max(y, z)] });
+          queue.push(y); if (z !== y) queue.push(z);
+        } else if (P[y] !== z) {
+          steps.push({ i, x, px: P[x], b, want, plug: [y, z], conflict: [y, P[y]] });
+          return { ok: false, steps };
+        }
+      }
+    }
+  }
+  return { ok: true, steps };
+}
+const plugTxt = p => p[0] === p[1] ? A[p[0]] + " (unplugged)" : A[p[0]] + A[p[1]];
+const heldTxt = c => c[0] === c[1] ? A[c[0]] + " is already unplugged" : A[c[0]] + " is already plugged to " + A[c[1]];
+
+// ---------- section 1: alignment + windows ----------
+(function () {
+  const cw = CT.split(" "), pw = CRIB.split(" ");
+  let h = "<tr><td class='h'>cipher</td>" + cw.map(w => "<td>" + w + "</td>").join("") + "</tr>";
+  h += "<tr><td class='h'>plain</td>" + pw.map(w => "<td class='p'>" + w + "</td>").join("") + "</tr>";
+  h += "<tr><td class='h'>length</td>" + cw.map(w => "<td class='small'>" + w.length + "</td>").join("") + "</tr>";
+  document.getElementById("alignTable").innerHTML = h;
+  document.getElementById("windowList").textContent = SEQ.map((s, i) => (i + 1) + ":" + s.win).join("  ");
+})();
+
+// ---------- trace table (correct guess) ----------
+(function () {
+  const t = traceFrom(FIRST, 0);
+  let h = "<tr><th>#</th><th>plug</th><th>reason</th></tr>";
+  t.steps.forEach((s, k) => {
+    if (s.hyp) { h += "<tr><td>1</td><td class='mono'><b>" + plugTxt(s.plug) + "</b></td><td>guess (O has the most crib links)</td></tr>"; return; }
+    h += "<tr><td>" + (k + 1) + "</td><td class='mono'><b>" + plugTxt(s.plug) + "</b></td><td class='small'>position " + (s.i + 1) +
+      " (window " + SEQ[s.i].win + "): " + A[ptL[s.i]] + "↔" + A[ctL[s.i]] + "; P(" + A[s.x] + ")=" + A[s.px] +
+      " and the scrambler sends " + A[s.px] + "→" + A[s.want] + ", so P(" + A[s.b] + ")=" + A[s.want] + "</td></tr>";
+  });
+  document.getElementById("traceTable").innerHTML = h;
+})();
+
+// ---------- visualizer 1 ----------
+const V = { i: 0 };
+(function buildStrip() {
+  const strip = document.getElementById("strip"); let k = 0;
+  CT.split(" ").forEach(w => {
+    const wd = document.createElement("div"); wd.className = "word";
+    for (const c of w) {
+      const i = k++, col = document.createElement("div");
+      col.className = "col"; col.dataset.i = i;
+      col.innerHTML = "<span class='n'>" + (i + 1) + "</span><span class='c'>" + c + "</span><span class='p'>" + CRIB.replace(/ /g, "")[i] + "</span>";
+      col.onclick = () => { V.i = i; drawViz(); };
+      wd.appendChild(col);
+    }
+    strip.appendChild(wd);
+  });
+})();
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function drawViz() {
+  const i = V.i, plugOn = document.getElementById("vPlug").checked;
+  const pb = plugOn ? plugMap(PLUGS) : [...Array(26).keys()];
+  document.querySelectorAll("#strip .col").forEach(c => c.classList.toggle("cur", +c.dataset.i === i));
+  const prev = i === 0 ? PUZ.pos.map(p => A[p]).join("") : SEQ[i - 1].win, cur = SEQ[i].win;
+  const names = PUZ.rotors;
+  document.getElementById("windows").innerHTML = ["left", "middle", "right"].map((n, k) =>
+    "<div class='win'>" + n + " · " + names[k] + "<div class='w" + (prev[k] !== cur[k] ? " moved" : "") + "'>" + cur[k] + "</div>ring " + A[PUZ.rings[k]] + "</div>").join("") +
+    "<div class='small muted' style='padding-bottom:8px'>key press " + (i + 1) + " of 43 · before: " + prev + " → now: " + cur +
+    (prev[0] !== cur[0] ? " · <b style='color:var(--accent)'>double step</b>" : "") + "</div>";
+  const key = ctL[i], inP = pb[key], t = path(PUZ, SEQ[i].pos, inP), outL = pb[t[7]];
+  const labels = ["key", "plug", "rotor " + names[2], "rotor " + names[1], "rotor " + names[0], "UKW-B", "rotor " + names[0], "rotor " + names[1], "rotor " + names[2], "plug"];
+  const letters = [key, inP, t[1], t[2], t[3], t[4], t[5], t[6], t[7], outL];
+  let h = "";
+  letters.forEach((l, k) => {
+    h += "<div class='pn" + (k === 0 ? " io" : k === letters.length - 1 ? " out" : "") + "'><div class='l'>" + A[l] + "</div>" + labels[k] + "</div>";
+    if (k < letters.length - 1) h += "<div class='pa'>→</div>";
+  });
+  h += "<div class='pn'><div class='l' style='border:none;background:none'>💡</div>lamp " + A[outL] + "</div>";
+  document.getElementById("pathChips").innerHTML = h;
+  // wiring diagram
+  const svg = document.getElementById("wireSvg"); svg.innerHTML = "";
+  const xs = [40, 170, 300, 430, 560, 700], top = 40, dy = 14.6;
+  const heads = ["key/lamp", "plugboard", "rotor " + names[2] + " (R)", "rotor " + names[1] + " (M)", "rotor " + names[0] + " (L)", "UKW-B"];
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue("--ink"), muted = css.getPropertyValue("--muted"), line = css.getPropertyValue("--line");
+  const blue = css.getPropertyValue("--blue"), good = css.getPropertyValue("--good");
+  xs.forEach((x, k) => {
+    svg.appendChild(el("text", { x, y: 18, "text-anchor": "middle", "font-size": 11, fill: muted }, heads[k]));
+    svg.appendChild(el("line", { x1: x, y1: top - 8, x2: x, y2: top + 25 * dy + 8, stroke: line, "stroke-width": 1 }));
+    for (let r = 0; r < 26; r++) svg.appendChild(el("text", { x: x - 9, y: top + r * dy + 4, "text-anchor": "end", "font-size": 9, fill: muted }, A[r]));
+  });
+  const Y = r => top + r * dy;
+  // forward: key -> plug -> R -> M -> L -> reflector
+  const fwd = [key, inP, t[1], t[2], t[3]];
+  let d = "M" + xs[0] + "," + Y(fwd[0]);
+  for (let k = 1; k < 5; k++) d += " L" + xs[k] + "," + Y(fwd[k]);
+  d += " L" + xs[5] + "," + Y(t[3]);
+  svg.appendChild(el("path", { d, fill: "none", stroke: blue, "stroke-width": 2.4 }));
+  svg.appendChild(el("path", { d: "M" + xs[5] + "," + Y(t[3]) + " C" + (xs[5] + 60) + "," + Y(t[3]) + " " + (xs[5] + 60) + "," + Y(t[4]) + " " + xs[5] + "," + Y(t[4]), fill: "none", stroke: muted, "stroke-width": 2, "stroke-dasharray": "4 3" }));
+  const back = [t[4], t[5], t[6], t[7], outL];
+  d = "M" + xs[5] + "," + Y(back[0]);
+  for (let k = 1; k < 5; k++) d += " L" + xs[5 - k] + "," + Y(back[k]);
+  d += " L" + xs[0] + "," + Y(outL);
+  svg.appendChild(el("path", { d, fill: "none", stroke: good, "stroke-width": 2.4 }));
+  const dots = [[0, key, blue], [1, inP, blue], [2, t[1], blue], [3, t[2], blue], [4, t[3], blue], [5, t[3], blue],
+                [5, t[4], good], [4, t[5], good], [3, t[6], good], [2, t[7], good], [1, outL, good], [0, outL, good]];
+  dots.forEach(([k, r, c]) => {
+    svg.appendChild(el("circle", { cx: xs[k], cy: Y(r), r: 4.5, fill: c }));
+    svg.appendChild(el("text", { x: xs[k] + 8, y: Y(r) + 4, "font-size": 12, "font-weight": 700, fill: c }, A[r]));
+  });
+  svg.appendChild(el("text", { x: 410, y: top + 25 * dy + 28, "text-anchor": "middle", "font-size": 12, fill: ink },
+    "press " + A[key] + " (cipher) → lamp " + A[outL] + (plugOn ? " (plain)" : " (plugboard off: not the plaintext)") + " · window " + SEQ[i].win));
+}
+document.getElementById("vPrev").onclick = () => { V.i = (V.i + 42) % 43; drawViz(); };
+document.getElementById("vNext").onclick = () => { V.i = (V.i + 1) % 43; drawViz(); };
+document.getElementById("vPlug").onchange = drawViz;
+
+// ---------- visualizer 2: menu ----------
+const M = { v: 0, k: 0, trace: null };
+const MPOS = (() => {
+  const cx = 310, cy = 310, R = 250, out = [];
+  for (let r = 0; r < 26; r++) { const t = -Math.PI / 2 + 2 * Math.PI * r / 26; out.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); }
+  return out;
+})();
+const MEDGES = (() => {
+  const map = new Map();
+  ctL.forEach((c, i) => { const a = Math.min(c, ptL[i]), b = Math.max(c, ptL[i]); const k = a * 26 + b; if (!map.has(k)) map.set(k, { a, b, pos: [] }); map.get(k).pos.push(i); });
+  return [...map.values()];
+})();
+function drawMenu() {
+  const tr = M.trace, k = M.k, steps = tr.steps.slice(0, k + 1), cur = tr.steps[k];
+  const P = Array(26).fill(null);
+  steps.forEach(s => { if (!s.conflict) { P[s.plug[0]] = s.plug[1]; P[s.plug[1]] = s.plug[0]; } });
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue("--ink"), muted = css.getPropertyValue("--muted"), line = css.getPropertyValue("--line"),
+    blue = css.getPropertyValue("--blue"), good = css.getPropertyValue("--good"), warn = css.getPropertyValue("--warn"),
+    panel = css.getPropertyValue("--panel"), soft = css.getPropertyValue("--soft"), blueSoft = css.getPropertyValue("--blue-soft"),
+    warnSoft = css.getPropertyValue("--warn-soft");
+  const svg = document.getElementById("menuSvg"); svg.innerHTML = "";
+  const curEdge = cur.hyp ? null : [Math.min(ptL[cur.i], ctL[cur.i]), Math.max(ptL[cur.i], ctL[cur.i])];
+  const used = new Set(); steps.forEach(s => { if (!s.hyp) used.add(s.i); });
+  MEDGES.forEach(e => {
+    const [x1, y1] = MPOS[e.a], [x2, y2] = MPOS[e.b];
+    const isCur = curEdge && curEdge[0] === e.a && curEdge[1] === e.b;
+    const wasUsed = e.pos.some(p => used.has(p));
+    svg.appendChild(el("line", { x1, y1, x2, y2, stroke: isCur ? (cur.conflict ? warn : blue) : wasUsed ? muted : line, "stroke-width": isCur ? 3.2 : wasUsed ? 1.6 : 1.1 }));
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    svg.appendChild(el("text", { x: mx, y: my - 2, "text-anchor": "middle", "font-size": isCur ? 12 : 9.5, "font-weight": isCur ? 700 : 400,
+      fill: isCur ? (cur.conflict ? warn : blue) : muted, stroke: panel, "stroke-width": 3, "paint-order": "stroke" }, e.pos.map(p => p + 1).join(",")));
+  });
+  for (let r = 0; r < 26; r++) {
+    const [x, y] = MPOS[r], inMenu = EDGES[r].length > 0;
+    const newly = cur.plug && (cur.plug[0] === r || cur.plug[1] === r);
+    const bad = cur.conflict && (cur.conflict[0] === r || newly);
+    svg.appendChild(el("circle", { cx: x, cy: y, r: 16, fill: bad ? warnSoft : newly ? blueSoft : P[r] !== null ? soft : panel,
+      stroke: bad ? warn : newly ? blue : P[r] !== null ? good : inMenu ? muted : line, "stroke-width": P[r] !== null || newly ? 2.2 : 1.2,
+      "stroke-dasharray": inMenu ? "" : "3 2" }));
+    svg.appendChild(el("text", { x, y: y + 5, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: inMenu ? ink : muted }, A[r]));
+    if (P[r] !== null) {
+      const ox = (x - 310) * 0.17, oy = (y - 310) * 0.17;
+      svg.appendChild(el("text", { x: x + ox, y: y + oy + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: good }, "↔" + A[P[r]]));
+    }
+  }
+  const box = document.getElementById("mStep");
+  box.className = "stepbox" + (cur.conflict ? " bad" : (k === tr.steps.length - 1 && tr.ok) ? " done" : "");
+  let msg;
+  if (cur.hyp) msg = "Guess: O is plugged to " + A[cur.plug[1]] + (cur.plug[1] === FIRST ? " (O unplugged)" : "") + ".";
+  else {
+    msg = "Position " + (cur.i + 1) + " (window " + SEQ[cur.i].win + "): plain " + A[ptL[cur.i]] + " ↔ cipher " + A[ctL[cur.i]] +
+      ". P(" + A[cur.x] + ") = " + A[cur.px] + ", and this scrambler sends " + A[cur.px] + " → " + A[cur.want] + ", so P(" + A[cur.b] + ") = " + A[cur.want] + ".";
+    if (cur.conflict) msg += " <b>But " + heldTxt(cur.conflict) + ": contradiction, so the guess is wrong.</b>";
+    else msg += " New plug: <b>" + plugTxt(cur.plug) + "</b>.";
+  }
+  if (k === tr.steps.length - 1 && tr.ok) msg += " <b>No contradiction: all " + tr.steps.length + " plugs are consistent with the whole crib.</b>";
+  box.innerHTML = msg;
+  document.getElementById("mPlugs").innerHTML = steps.map((s, j) =>
+    "<span class='" + (s.conflict ? "bad" : j === k ? "new" : "") + "'>" + (s.conflict ? "✗ " : "") + plugTxt(s.plug) + "</span>").join("");
+  document.getElementById("mCount").textContent = "step " + (k + 1) + " / " + tr.steps.length;
+  document.querySelectorAll("#hypTable tr[data-v]").forEach(r => r.classList.toggle("sel", +r.dataset.v === M.v));
+}
+function loadGuess(v) { M.v = v; M.trace = traceFrom(FIRST, v); M.k = 0; document.getElementById("mGuess").value = v; drawMenu(); }
+(function () {
+  const sel = document.getElementById("mGuess");
+  sel.innerHTML = [...A].map((c, v) => "<option value='" + v + "'>" + c + (v === FIRST ? " (unplugged)" : "") + "</option>").join("");
+  sel.onchange = () => loadGuess(+sel.value);
+  document.getElementById("mFirst").onclick = () => { M.k = 0; drawMenu(); };
+  document.getElementById("mPrev").onclick = () => { M.k = Math.max(0, M.k - 1); drawMenu(); };
+  document.getElementById("mNext").onclick = () => { M.k = Math.min(M.trace.steps.length - 1, M.k + 1); drawMenu(); };
+  document.getElementById("mLast").onclick = () => { M.k = M.trace.steps.length - 1; drawMenu(); };
+  let h = "<tr><th>guess</th><th>outcome</th><th class='c'>plugs deduced</th><th>contradiction</th></tr>";
+  for (let v = 0; v < 26; v++) {
+    const t = traceFrom(FIRST, v), last = t.steps[t.steps.length - 1];
+    h += "<tr class='click' data-v='" + v + "'><td class='mono'>O↔" + A[v] + "</td><td>" + (t.ok ? "<b style='color:var(--good)'>consistent: full board</b>" : "dead") +
+      "</td><td class='c'>" + (t.ok ? t.steps.length : t.steps.length - 1) + "</td><td class='small'>" +
+      (t.ok ? "none" : "position " + (last.i + 1) + ": needs " + plugTxt(last.plug) + ", but " + heldTxt(last.conflict)) + "</td></tr>";
+  }
+  const tb = document.getElementById("hypTable"); tb.innerHTML = h;
+  tb.querySelectorAll("tr[data-v]").forEach(r => r.onclick = () => { loadGuess(+r.dataset.v); document.getElementById("menu").scrollIntoView({ behavior: "smooth" }); });
+})();
+
+// ---------- tools ----------
+function parseTriple(s, what) {
+  s = s.trim().toUpperCase();
+  if (/^[A-Z]{3}$/.test(s.replace(/[\s,]+/g, ""))) return [...s.replace(/[\s,]+/g, "")].map(c => A.indexOf(c));
+  const nums = s.split(/[\s,\-]+/).filter(Boolean).map(Number);
+  if (nums.length === 3 && nums.every(n => Number.isInteger(n) && n >= 1 && n <= 26)) return nums.map(n => n - 1);
+  throw Error(what + ": give three letters (e.g. JIW) or three numbers 1–26");
+}
+function readCfg() {
+  return {
+    rotors: ["eR0", "eR1", "eR2"].map(id => document.getElementById(id).value),
+    rings: parseTriple(document.getElementById("eRings").value, "ring settings"),
+    pos: parseTriple(document.getElementById("ePos").value, "start positions"),
+    refl: document.getElementById("eRefl").value,
+  };
+}
+function runEnc() {
+  const out = document.getElementById("eOut"), info = document.getElementById("eInfo");
+  try {
+    const cfg = readCfg(), r = enigma(document.getElementById("eIn").value, cfg, document.getElementById("ePlugs").value);
+    out.textContent = r.text; out.classList.remove("err");
+    info.textContent = "rotor windows after the last letter: " + r.end + (new Set(cfg.rotors).size < 3 ? " · note: the same rotor is used twice" : "");
+  } catch (e) { out.textContent = e.message; out.classList.add("err"); info.textContent = ""; }
+}
+function loadPuzzle() {
+  document.getElementById("eRefl").value = "B";
+  ["eR0", "eR1", "eR2"].forEach((id, k) => document.getElementById(id).value = PUZ.rotors[k]);
+  document.getElementById("eRings").value = "JIW";
+  document.getElementById("ePos").value = "VCU";
+  document.getElementById("ePlugs").value = PLUGS;
+  document.getElementById("eIn").value = CT;
+  runEnc();
+}
+(function () {
+  ["eR0", "eR1", "eR2"].forEach(id => document.getElementById(id).innerHTML = Object.keys(ROTORS).map(r => "<option>" + r + "</option>").join(""));
+  ["eRefl", "eR0", "eR1", "eR2"].forEach(id => document.getElementById(id).onchange = runEnc);
+  ["eRings", "ePos", "ePlugs", "eIn"].forEach(id => document.getElementById(id).oninput = runEnc);
+  document.getElementById("eLoad").onclick = loadPuzzle;
+  document.getElementById("eClear").onclick = () => { document.getElementById("ePlugs").value = ""; runEnc(); };
+  document.getElementById("fCt").value = CT; document.getElementById("fPt").value = CRIB;
+  document.getElementById("fRun").onclick = () => {
+    const out = document.getElementById("fOut"); out.classList.remove("err");
+    try {
+      const cfg = readCfg(), c = lettersOf(document.getElementById("fCt").value), p = lettersOf(document.getElementById("fPt").value);
+      if (!c.length || c.length !== p.length) throw Error("ciphertext has " + c.length + " letters, crib has " + p.length + ": they must match");
+      const bad = c.findIndex((x, i) => x === p[i]);
+      if (bad >= 0) { out.textContent = "Impossible: letter " + (bad + 1) + " encrypts to itself (" + A[c[bad]] + "), which Enigma never does."; return; }
+      const starts = document.getElementById("fAll").checked ? [...Array(17576).keys()].map(n => [Math.floor(n / 676), Math.floor(n / 26) % 26, n % 26]) : [cfg.pos];
+      const lines = []; let total = 0; const t0 = performance.now();
+      for (const st of starts) {
+        const Sx = scramblerSeq(c.length, cfg, st).map(s => s.perm);
+        const r = solvePlugboard(c, p, Sx, 20);
+        if (r.count) {
+          total += r.count;
+          lines.push("start " + st.map(x => A[x]).join("") + ": " + r.count + " plugboard" + (r.count > 1 ? "s" : "") + (r.count > 20 ? " (first 20 shown)" : ""));
+          r.sols.forEach(P => lines.push("   " + (pairsOf(P) || "(no plugs)") + (P.some((x, i) => x === null) ? "   [letters not in the crib are free]" : "")));
+        }
+      }
+      out.textContent = (lines.length ? lines.join("\n") : "No plugboard fits these settings and this crib.") +
+        "\n— searched " + starts.length + " start position" + (starts.length > 1 ? "s" : "") + " in " + Math.round(performance.now() - t0) + " ms";
+    } catch (e) { out.textContent = e.message; out.classList.add("err"); }
+  };
+})();
+
+// ---------- self-checks ----------
+(function () {
+  const list = document.getElementById("checkList");
+  function check(name, fn) {
+    const li = document.createElement("li"); li.className = "run"; li.textContent = name; list.appendChild(li);
+    const run = () => { let ok, extra = ""; try { const r = fn(); ok = r === true || (r && r.ok); extra = r && r.note ? " — " + r.note : ""; } catch (e) { ok = false; extra = " — " + e.message; }
+      li.className = ok ? "ok" : "bad"; li.textContent = name + extra; };
+    return run;
+  }
+  const I = (r, ri, po) => ({ rotors: r, rings: ri, pos: po, refl: "B" });
+  const runs = [
+    check("Enigma I, rotors I II III, rings AAA, start AAA: AAAAA → BDZGO", () => enigma("AAAAA", I(["I", "II", "III"], [0, 0, 0], [0, 0, 0])).text === "BDZGO"),
+    check("Same with rings BBB: AAAAA → EWTYX", () => enigma("AAAAA", I(["I", "II", "III"], [1, 1, 1], [0, 0, 0])).text === "EWTYX"),
+    check("Double step: rotors I II III from ADU step to ADV, AEW, BFX", () => scramblerSeq(3, I(["I", "II", "III"], [0, 0, 0], [0, 3, 20])).map(s => s.win).join(" ") === "ADV AEW BFX"),
+    check("1941 Barbarossa message (II IV V, rings BUL, start BLA, 10 plugs): EDPUDNRGYSZRCXN → AUFKLXABTEILUNG",
+      () => enigma("EDPUDNRGYSZRCXN", { rotors: ["II", "IV", "V"], rings: [1, 20, 11], pos: [1, 11, 0], refl: "B" }, "AV BS CG DL FU HZ IN KM OW RX").text === "AUFKLXABTEILUNG"),
+    check("Puzzle: ciphertext + recovered plugboard → the post’s opening question", () => enigma(CT, PUZ, PLUGS).text === CRIB),
+    check("Puzzle: the question re-encrypts to the posted ciphertext", () => enigma(CRIB, PUZ, PLUGS).text === CT),
+    check("Crib never puts a letter on itself (43/43)", () => ctL.every((c, i) => c !== ptL[i])),
+    check("Known-plaintext search finds exactly one plugboard, the same one solve.py found", () => {
+      const r = solvePlugboard(ctL, ptL, S); return { ok: r.count === 1 && pairsOf(r.sols[0]) === PLUGS, note: r.count + " found" };
+    }),
+    check("25 of the 26 guesses for O’s partner end in a contradiction; only O↔A survives", () => {
+      const ok = [...A].map((_, v) => traceFrom(FIRST, v).ok); return ok.filter(Boolean).length === 1 && ok[0];
+    }),
+    check("Rotors III II V, rings JIW: of all 17,576 start positions, only VCU admits a plugboard", () => {
+      const hits = [];
+      for (let n = 0; n < 17576; n++) {
+        const st = [Math.floor(n / 676), Math.floor(n / 26) % 26, n % 26];
+        if (solvePlugboard(ctL, ptL, scramblerSeq(43, PUZ, st).map(s => s.perm), 1).count) hits.push(st.map(x => A[x]).join(""));
+      }
+      return { ok: hits.length === 1 && hits[0] === "VCU", note: "hits: " + hits.join(", ") };
+    }),
+  ];
+  runs.slice(0, -1).forEach(r => r());
+  setTimeout(runs[runs.length - 1], 400);
+})();
+
+loadPuzzle();
+document.getElementById("fRun").click();
+drawViz();
+loadGuess(0);
+</script>
+</body>
+</html>

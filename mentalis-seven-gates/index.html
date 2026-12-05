@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENTALIS 001: seven gates solved, the seal stays closed</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --spare:#efeee9; --src:#f47230; --src-bg:#fdeadf; --gold:#b07d00; --gold-bg:#fff1c9;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --spare:#2a2b2d; --src:#f08a50; --src-bg:#3a2416; --gold:#e0b040; --gold-bg:#3d3210; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.45rem;font-weight:650;line-height:1.4;margin:2px 0 12px;font-family:var(--mono);letter-spacing:.01em}
+  .answer .pt span{color:var(--muted);font-weight:400}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.95rem;white-space:pre-wrap;word-break:break-all;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.95rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.92rem;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.ans{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:1.05rem}
+  td.clue{font-family:var(--mono);font-size:.88rem;white-space:pre-line}
+  td.q{font-size:.86rem;color:var(--muted)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  .scroll{overflow-x:auto}
+
+  /* ---------- visualizer ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button:disabled{opacity:.45;cursor:default}
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-height:250px}
+  .stage-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;align-items:baseline;margin-bottom:12px}
+  .stage-h b{font-size:1.05rem}
+  .stage-h span{color:var(--muted);font-size:.9rem}
+  .explain{font-family:var(--mono);font-size:.93rem;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  .tk{font-family:var(--mono);font-weight:700;font-size:1.15rem;min-width:2.4em;padding:6px 8px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .2s,border-color .2s}
+  .tk.gap{border:0;min-width:.8em;padding:0;background:none}
+  .tk.on{background:var(--src-bg);border-color:var(--src);color:var(--src)}
+  .tk.done{color:var(--muted)}
+  .sl{font-family:var(--mono);font-weight:700;font-size:1.35rem;min-width:2.4em;height:2.1em;line-height:2.1em;text-align:center;border:1px dashed var(--line);border-radius:6px;color:var(--accent)}
+  .sl.fill{border:1px solid var(--accent);background:var(--accent-bg)}
+  .sl.on{outline:2px solid var(--accent);outline-offset:1px}
+  .arrow{color:var(--muted);font-size:.85rem;margin:8px 0}
+  .lines{font-family:var(--mono);font-size:1rem;line-height:1.9}
+  .lines div{padding:0 6px;border-radius:4px}
+  .lines div.on{background:var(--src-bg)}
+  .lines b{color:var(--fg)}
+  .lines div.on b,.lines div.done b{color:var(--accent);font-size:1.15em}
+  /* alphabet strip */
+  .abc{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:2px;margin:12px 0 2px;font-family:var(--mono);font-size:.78rem;text-align:center;max-width:760px}
+  .abc div{padding:2px 0;border-radius:3px;background:var(--spare)}
+  .abc div.n{background:none;color:var(--muted);font-size:.66rem}
+  .abc div.c{background:var(--src-bg);color:var(--src);font-weight:700;outline:1px solid var(--src)}
+  .abc div.p{background:var(--accent-bg);color:var(--accent);font-weight:700;outline:1px solid var(--accent)}
+  .abc-lab{font-size:.75rem;color:var(--muted)}
+  /* seal pipeline */
+  .info-str{font-family:var(--mono);font-size:.95rem;word-break:break-all;line-height:1.9;padding:8px 10px;border:1px dashed var(--line);border-radius:6px;min-height:2.6em}
+  .info-str .seg{padding:2px 3px;border-radius:3px;background:var(--accent-bg);color:var(--accent)}
+  .info-str .seg.new{background:var(--gold-bg);color:var(--gold);outline:1px solid var(--gold)}
+  .info-str .bar{color:var(--muted)}
+  .pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 4px;align-items:stretch}
+  @media (max-width:760px){.pipe{grid-template-columns:1fr 1fr}}
+  .node{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.84rem;background:var(--card);opacity:.45;transition:opacity .25s}
+  .node.lit{opacity:1;border-color:var(--accent)}
+  .node.bad{opacity:1;border:2px dashed var(--warn);background:var(--warn-bg)}
+  .node .nt{font-weight:700;font-size:.9rem;margin-bottom:2px}
+  .node .nb{font-family:var(--mono);font-size:.75rem;color:var(--muted);word-break:break-all}
+  /* byte grid */
+  .bytes{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:1px;font-family:var(--mono);font-size:.6rem;max-width:900px;margin:8px 0}
+  .bytes div{text-align:center;padding:2px 0;border-radius:2px;color:#fff}
+  .bytes div.tag{outline:2px solid var(--gold);outline-offset:-2px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted);margin:2px 0 8px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+  /* tools */
+  label{font-size:.85rem;color:var(--muted);display:block;margin:8px 0 3px}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.88rem;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea{min-height:4.5em;resize:vertical}
+  textarea#o-ct{min-height:7.5em}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+  .grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}.grid7{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .grid7 label{margin:0 0 2px;font-size:.72rem}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .out{font-family:var(--mono);font-size:.92rem;white-space:pre-wrap;word-break:break-all;padding:8px 12px;border-radius:6px;background:var(--spare);min-height:2.4em}
+  .out.ok{background:var(--accent-bg);color:var(--accent)}
+  .out.err{background:var(--warn-bg);color:var(--warn)}
+  #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;padding:4px 8px;border-radius:5px;display:none;z-index:9;white-space:nowrap}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<main>
+
+<h1>MENTALIS 001: seven gates solved, the seal stays closed</h1>
+<p class="sub">“Seven gates. Seven answers. One sealed message.” Posted by <b>u/XrbDan</b>, signed “THE KEEPER”, on 4 December 2026 (UTC) to
+r/ciphers, <a href="https://www.reddit.com/r/ciphers/comments/1yd2hv4/seven_gates_seven_answers_one_sealed_message/">https://www.reddit.com/r/ciphers/comments/1yd2hv4/seven_gates_seven_answers_one_sealed_message/</a>,
+and to r/Cipher as “I created a seven-stage cryptographic puzzle.”, <a href="https://www.reddit.com/r/Cipher/comments/1yd2ggx/i_created_a_sevenstage_cryptographic_puzzle/">https://www.reddit.com/r/Cipher/comments/1yd2ggx/i_created_a_sevenstage_cryptographic_puzzle/</a>.
+Both posts link to the same puzzle file,
+<a href="https://d2ol7oe51mr4n9.cloudfront.net/user_3KkYI8IVicfi2LvJ88XqIs5QVC0/76227dd1-fc20-4435-b7f7-c5a6e9bbe27c.txt">TRANSMISSION 001</a>
+(<a href="source/transmission-001.txt">saved copy</a>).</p>
+
+<div class="card answer">
+  <div class="label">The seven answers</div>
+  <div class="pt">mind <span>·</span> mirror <span>·</span> wave <span>·</span> pole <span>·</span> cycle <span>·</span> cause <span>·</span> unity</div>
+  <div class="label">The principle that connects them</div>
+  <p style="margin-top:0">The seven Hermetic principles of <i>The Kybalion</i> (1908): one gate per principle, in the book’s order. The first principle, normalized the way the protocol asks:</p>
+  <pre class="ct" style="font-size:1.1rem;margin-bottom:12px">the all is mind; the universe is mental</pre>
+  <div class="label">HKDF info string built from them (UTF-8, 92 bytes)</div>
+  <pre class="ct">MENTALIS/001|the all is mind; the universe is mental|mind|mirror|wave|pole|cycle|cause|unity</pre>
+</div>
+
+<div class="note"><b>The sealed message is still closed, as the Keeper intended.</b> The AES-256-GCM key comes from a 32-byte “fragment” that the
+puzzle withholds on purpose: “the sealed message cannot be opened with the clues alone.” That is 2<sup>256</sup> possible fragments, far too many to search.
+The answers above make up only the public <i>info</i> half of the key derivation. I tested 4,995 guesses at a fragment that might have
+been made from the puzzle’s own words, and none opened the seal. Neither Reddit thread had any reply besides AutoModerator, as of 5 December 2026. The
+<a href="#opener">seal opener</a> below runs in your browser: if the Keeper ever publishes the fragment, paste it in to read the message.</div>
+
+<h2 id="gates">The seven gates</h2>
+<p>Each gate is one textbook transformation, and most carry their own one-line hint. Each gate’s title names an idea from the Hermetic principle in the same position on the
+<i>Kybalion</i>’s list. The puzzle’s name, MENTALIS, is the first one: Mentalism.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Gate</th><th>Clue</th><th>Method</th><th>Answer</th><th>Hermetic principle (<i>Kybalion</i> ch. II)</th></tr></thead>
+<tbody id="gate-table"></tbody>
+</table>
+</div>
+<p>The book’s chapter II, which lists the seven principles, opens with the epigraph the whole puzzle is built on:</p>
+<blockquote>“The Principles of Truth are Seven; he who knows these, understandingly, possesses the Magic Key before whose touch all the Doors of the Temple fly open.”</blockquote>
+<p class="small">The framing lines fit too. Gate I begins “Memory is the first door.” “VII.I.INFINITY” is the header’s “Seven gates. One mind. Infinite reality.” And “The universe is hidden in the key” is literally
+true: the principle “the universe is mental” is part of the string that derives the key.</p>
+
+<h2 id="viz">Visualizer</h2>
+<p>Step through each gate letter by letter, then watch the answers go into the key derivation.</p>
+<div class="tabs" id="tabs"></div>
+<div class="vz-ctrl">
+  <button id="b-reset">⟲ Reset</button>
+  <button id="b-step">Step ›</button>
+  <button id="b-play">▶ Play</button>
+  <span class="small" id="b-count"></span>
+</div>
+<div class="stage" id="stage"></div>
+
+<h2 id="seal">The seal</h2>
+<p>The protocol in the file is a standard key-derivation-plus-authenticated-encryption recipe:</p>
+<ol>
+  <li><b>Info.</b> <code>MENTALIS/001|&lt;principle&gt;|&lt;seven answers joined with |&gt;</code>, as UTF-8 (92 bytes with the answers above).</li>
+  <li><b>Key.</b> HKDF-SHA256(input key = the <b>withheld 32-byte fragment</b>, salt = the 32-byte SALT, info) → a 32-byte AES key.</li>
+  <li><b>Decrypt.</b> AES-256-GCM with the 12-byte NONCE and associated data <code>MENTALIS/001</code>. The CIPHERTEXT field is 222 bytes:
+      206 bytes of ciphertext and then the 16-byte authentication tag. So the hidden message is 206 bytes of UTF-8, about a paragraph.</li>
+</ol>
+<p>The salt, nonce, info string and associated data are all public. The only secret is the fragment, and the puzzle doesn’t contain it.
+GCM checks its 16-byte tag before releasing anything, so a wrong key fails outright with no partial or garbled plaintext. A wrong guess also gives no hint about the right one. In the other direction, a guess that passes
+the tag check is certainly right: the chance of a false pass is 2<sup>−128</sup>.</p>
+
+<h3>The 222 ciphertext bytes</h3>
+<div class="legend"><span><i style="background:linear-gradient(90deg,#1e3a5f,#4a8fd9)"></i>byte value 0 → 255</span><span><i style="outline:2px solid var(--gold);outline-offset:-2px;background:#555"></i>16-byte GCM tag</span></div>
+<div class="bytes" id="bytes"></div>
+<p class="small">The bytes are evenly spread over 0–255 with no structure, as encrypted output should be.</p>
+
+<h3>Guesses at the fragment</h3>
+<p>The Keeper describes the fragment as a 256-bit value, which suggests random bytes. Even so, it costs nothing to check lazy choices, such as a hash of a phrase from the puzzle. These are the families
+<a href="solve.mjs">solve.mjs</a> tried. Every one was tested against 15 readings of the info string: 3 spellings of the principle (with a final period, or no space after the semicolon) times
+5 answer lists (as solved; VII = <i>gender</i>; VII = <i>one</i>; IV = <i>polarity</i>; the seven principle names).</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Fragment candidates</th><th class="num">Count</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Fixed values: 32 zero bytes, 32 × 0xff, the salt, the nonce, SHA-256 of the salt, of the ciphertext, of the transmission file (as published and trimmed), and the file’s UUID bytes</td><td class="num">9</td><td>tag check fails</td></tr>
+<tr><td>81 phrases from the puzzle (the principle in 3 capitalizations, each answer in lower and upper case, the answers joined, the info string, the principle names, “MENTALIS”, “VII.I.INFINITY”, “THE KEEPER”, the slogans, dates, file IDs, …), each as SHA-256, the first half of SHA-512, the raw UTF-8 bytes, and the bytes zero-padded or cut to 32</td><td class="num">324</td><td>tag check fails</td></tr>
+<tr><td><b>Total</b>: 333 fragments × 15 info strings</td><td class="num"><b>4,995</b></td><td><b>none opened</b></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">To prove the failures are real, the same script seals a demo message with a made-up fragment and opens it again. It also checks that a copy with one flipped bit is rejected.
+The opener below has a “Load demo seal” button that does the same test in your browser.</p>
+
+<h2 id="how">How it was solved</h2>
+<ul>
+  <li><b>Gates.</b> Each clue tells you its method: an acrostic (four lines, look at the first letters); a reversed word under the title “THE MIRROR”; two-digit
+  numbers, all 26 or less (alphabet positions); “The alphabet has two ends. A becomes Z.” (Atbash); “Move each letter one step backward.” (Caesar −1); dots and dashes (Morse);
+  and gate VII, which is in plain sight. <a href="solve.mjs">solve.mjs</a> decodes each gate from the saved file instead of copying answers in by hand.</li>
+  <li><b>Principle.</b> The gate titles follow the seven principles in <i>The Kybalion</i> in order: Mentalism, Correspondence (the mirror: “as above, so below”), Vibration (frequency),
+  Polarity (duality), Rhythm (cycle), Cause and Effect (origin) and Gender. MENTALIS and “One mind” both point at the first, Mentalism, whose text in the book is
+  “THE ALL IS MIND; The Universe is Mental.” Lower-cased and without the final period, that is exactly the form the protocol asks for: one clause, a semicolon and one space, then the other clause.
+  This supports the reading.</li>
+  <li><b>Seal.</b> I implemented the protocol with Node’s built-in HKDF and AES-GCM and checked it with a demo seal. Then I tried the guesses above. The browser opener uses
+  WebCrypto, a separate implementation, and opens the same demo seal.</li>
+  <li><b>Looking for the fragment.</b> u/XrbDan cross-posted the puzzle eight times within six minutes (23:15–23:21 UTC, 4 December 2026): four times to r/ciphers, twice to r/Cipher,
+  and once each to r/Decoders and r/puzzlehunt. All eight point at the same file, and the CloudFront copy was last modified at 23:08 UTC that day. The Arctic Shift Reddit archive shows no replies
+  except AutoModerator and no follow-up post. One of the r/ciphers posts calls MENTALIS “an independent, AI-assisted cryptographic puzzle project”, so TRANSMISSION 002 may
+  bring the fragment. Saved post texts: <a href="source/reddit-posts.json">source/reddit-posts.json</a>.</li>
+</ul>
+<h3>What is not certain</h3>
+<ul>
+  <li><b>Gate VII.</b> I read it at face value as <code>unity</code>. Its title doesn’t name its principle (Gender), but “unity” fits as the joining of the masculine and the feminine, and it echoes “One mind”.
+  The exact info string can only be confirmed by opening the seal. If a real fragment fails with <code>unity</code>, try the variants in the opener: <code>gender</code>, <code>one</code>.</li>
+  <li><b>The message itself.</b> Without the fragment, nothing about the 206-byte plaintext can be learned: not its language, and not whether it is a pointer to the next transmission.</li>
+</ul>
+
+<h2 id="tools">Encoder / decoder</h2>
+
+<h3>Gate toolkit</h3>
+<div class="grid2">
+  <div><label for="t-method">Method</label>
+    <select id="t-method">
+      <option value="acrostic">I · Acrostic (first letter of each line)</option>
+      <option value="reverse">II · Mirror (reverse)</option>
+      <option value="a1z26">III · A1Z26 (A=01 … Z=26)</option>
+      <option value="atbash">IV · Atbash (A↔Z)</option>
+      <option value="caesar" selected>V · Caesar shift</option>
+      <option value="morse">VI · Morse code</option>
+    </select></div>
+  <div><label for="t-shift">Caesar shift for encoding (decode uses the opposite)</label>
+    <input type="text" id="t-shift" value="1"></div>
+</div>
+<label for="t-in">Input</label>
+<textarea id="t-in">D Z D M F</textarea>
+<div class="btns">
+  <button id="t-dec">Decode</button><button id="t-enc">Encode</button><button id="t-load">Load this gate’s clue</button>
+</div>
+<div class="out" id="t-out"></div>
+<p class="small">Acrostic encoding means writing your own lines, so that method only decodes. Morse output separates letters with spaces and words with “/”.</p>
+
+<h3 id="opener">Seal opener (HKDF-SHA256 → AES-256-GCM, runs in your browser)</h3>
+<div class="btns">
+  <button id="o-keeper">Load the Keeper’s seal</button><button id="o-demo">Load demo seal (made-up fragment)</button>
+</div>
+<div class="label">Seven answers</div>
+<div class="grid7" id="o-answers"></div>
+<label for="o-principle">First principle</label>
+<input type="text" id="o-principle" value="the all is mind; the universe is mental">
+<label>HKDF info (built from the fields above)</label>
+<div class="out" id="o-info"></div>
+<label for="o-frag">Fragment: 32 bytes, base64url (43 characters) or hex (64 characters)</label>
+<input type="text" id="o-frag" placeholder="withheld by the Keeper">
+<div class="grid2">
+  <div><label for="o-salt">SALT (base64url)</label><input type="text" id="o-salt"></div>
+  <div><label for="o-nonce">NONCE (base64url)</label><input type="text" id="o-nonce"></div>
+</div>
+<label for="o-ct">CIPHERTEXT with appended 16-byte tag (base64url)</label>
+<textarea id="o-ct"></textarea>
+<label for="o-aad">Associated data (UTF-8)</label>
+<input type="text" id="o-aad" value="MENTALIS/001">
+<div class="btns"><button id="o-open">Open the seal</button></div>
+<div class="out" id="o-out"></div>
+
+<h3>Seal maker</h3>
+<p class="small">Seals a message of your own with the same protocol and the info string above. The fragment is the only secret: share the SALT, NONCE and CIPHERTEXT, and keep the fragment back.</p>
+<label for="m-text">Message</label>
+<textarea id="m-text">As above, so below.</textarea>
+<label for="m-frag">Fragment (base64url or hex; leave blank for a random one)</label>
+<input type="text" id="m-frag">
+<div class="btns"><button id="m-seal">Seal it</button><button id="m-try">Load it into the opener</button></div>
+<div class="out" id="m-out"></div>
+
+<h2 id="files">Files</h2>
+<ul>
+  <li><a href="solve.mjs">solve.mjs</a>: decodes the seven gates from the saved transmission, builds the info string, self-tests the protocol, runs the fragment guesses and writes <a href="results.json">results.json</a> (<code>node mentalis-seven-gates/solve.mjs</code>; Node ≥ 15, no packages).</li>
+  <li><a href="source/transmission-001.txt">source/transmission-001.txt</a>: the puzzle file as served from CloudFront on 5 December 2026, with its <a href="source/transmission-001.headers.txt">HTTP headers</a>.</li>
+  <li><a href="source/reddit-posts.json">source/reddit-posts.json</a>: the eight MENTALIS posts by u/XrbDan, from the Arctic Shift archive.</li>
+</ul>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li>u/XrbDan, “Seven gates. Seven answers. One sealed message.”, r/ciphers: <a href="https://www.reddit.com/r/ciphers/comments/1yd2hv4/seven_gates_seven_answers_one_sealed_message/">https://www.reddit.com/r/ciphers/comments/1yd2hv4/seven_gates_seven_answers_one_sealed_message/</a></li>
+  <li>u/XrbDan, “I created a seven-stage cryptographic puzzle.”, r/Cipher: <a href="https://www.reddit.com/r/Cipher/comments/1yd2ggx/i_created_a_sevenstage_cryptographic_puzzle/">https://www.reddit.com/r/Cipher/comments/1yd2ggx/i_created_a_sevenstage_cryptographic_puzzle/</a></li>
+  <li>Puzzle file: <a href="https://d2ol7oe51mr4n9.cloudfront.net/user_3KkYI8IVicfi2LvJ88XqIs5QVC0/76227dd1-fc20-4435-b7f7-c5a6e9bbe27c.txt">https://d2ol7oe51mr4n9.cloudfront.net/user_3KkYI8IVicfi2LvJ88XqIs5QVC0/76227dd1-fc20-4435-b7f7-c5a6e9bbe27c.txt</a></li>
+  <li>Three Initiates, <i>The Kybalion</i> (1908), chapter II, “The Seven Hermetic Principles”: <a href="https://www.gutenberg.org/ebooks/14209">https://www.gutenberg.org/ebooks/14209</a></li>
+  <li>RFC 5869 (HKDF) and NIST SP 800-38D (GCM).</li>
+</ul>
+
+</main>
+<div id="tip"></div>
+<script>
+"use strict";
+// ------------------------------------------------------------------ data
+const KEEPER = {
+  salt: "cmu5rPAnjyStK4PmnbcDgU1LfeJr0DJGdDR_XweAQhA",
+  nonce: "3EPulImLDVe3MveV",
+  ct: "2vAhQP2_ZQDUtLyRUqI_HMkrDZlVYZPRIDDhONYs3LF4U_tVwUQzLRcXOQE9aLxLilq-uajw3m2JwiCxRx-qPcUJlnHI0mstp7PzZzPT9ZYx9NpwO8-4n4MdC7h2FUB2mkbA5otKqBArKEop95a1hxHTr4tTIQG-3vRR1A3fhOMuWb7jNWj7jAp9LENJR6KHfGaqq-OrTfKt0jL3FBEaW_qLRYhNVMjYx6cn0hWyYxaIOoeqdIYRnv0nwZBGyre59M4m1QnWxbffBQyBSQISZo9Se7LecP9dM2W8OqWb",
+};
+// Sealed by solve.mjs with a made-up fragment; NOT the Keeper's message.
+const DEMO = {
+  frag: "Dm7Bd5daY1hIEBE2VwhXZiLWYuYKPe_ioFx8t_GlFIc",
+  salt: "fiuUbFa1Y69UnbFklzGGNXkN1t2kDDES5htxsK6yBK0",
+  nonce: "am0nIoEyA9DbDvuJ",
+  ct: "Fp63qxrebSU3vv2Y-TirlUaVuHlIicr-LfzKY1i79R025TTIadSDzQjLOFkcOAlPtSgnesgjRwWUYehUmXmuNelfDcruLWOFI1KC_2HDX3ggogtl7KzWNA2uV2el6zQKqgjIV210sV_e_H-lQxEuN7m7UF8xtE6oWs9z0JSUh2LmvLPVVURke0qDldytgDfZ",
+};
+const PRINCIPLE = "the all is mind; the universe is mental";
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const MORSE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",
+  N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----."};
+const UNMORSE = Object.fromEntries(Object.entries(MORSE).map(([k,v]) => [v,k]));
+
+// ------------------------------------------------------------------ ciphers (shared by table, visualizer, toolkit)
+const C = {
+  acrostic: s => s.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => l[0]).join(""),
+  reverse: s => [...s].reverse().join(""),
+  a1z26dec: s => s.trim().split(/[^0-9]+/).filter(Boolean).map(n => A[(+n - 1)] ?? "?").join(""),
+  a1z26enc: s => [...s.toUpperCase()].filter(c => A.includes(c)).map(c => String(A.indexOf(c) + 1).padStart(2, "0")).join(" "),
+  atbash: s => s.toUpperCase().replace(/[A-Z]/g, c => A[25 - A.indexOf(c)]),
+  caesar: (s, k) => s.toUpperCase().replace(/[A-Z]/g, c => A[((A.indexOf(c) + k) % 26 + 26) % 26]),
+  morsedec: s => s.trim().split(/\s*\/\s*|\s{3,}/).map(w => w.split(/\s+/).filter(Boolean).map(t => UNMORSE[t] ?? "?").join("")).join(" "),
+  morseenc: s => s.toUpperCase().trim().split(/\s+/).map(w => [...w].map(c => MORSE[c]).filter(Boolean).join(" ")).join(" / "),
+};
+
+const GATES = [
+  { n:"I", title:"THE AWAKENING", method:"Acrostic", principle:"Mentalism",
+    quote:"“THE ALL IS MIND; The Universe is Mental.”",
+    clue:"Memory is the first door.\nInside, the witness remains.\nNothing is outside the question.\nDreams disclose the architecture.",
+    tool:"acrostic", kind:"lines" },
+  { n:"II", title:"THE MIRROR", method:"Reverse (mirror)", principle:"Correspondence",
+    quote:"“As above, so below; as below, so above.”", clue:"RORRIM", tool:"reverse", kind:"mirror" },
+  { n:"III", title:"THE FREQUENCY", method:"A1Z26", principle:"Vibration",
+    quote:"“Nothing rests; everything moves; everything vibrates.”", clue:"23 01 22 05", tool:"a1z26", kind:"a1z26" },
+  { n:"IV", title:"THE DUALITY", method:"Atbash", principle:"Polarity",
+    quote:"“Everything is Dual; everything has poles; everything has its pair of opposites …”",
+    clue:"KL OV\nThe alphabet has two ends. A becomes Z.", tool:"atbash", kind:"atbash" },
+  { n:"V", title:"THE CYCLE", method:"Caesar −1", principle:"Rhythm",
+    quote:"“Everything flows, out and in; everything has its tides; all things rise and fall …”",
+    clue:"D Z D M F\nMove each letter one step backward.", tool:"caesar", kind:"caesar" },
+  { n:"VI", title:"THE ORIGIN", method:"Morse code", principle:"Cause and Effect",
+    quote:"“Every Cause has its Effect; every Effect has its Cause …”", clue:"-.-. .- ..- ... .", tool:"morse", kind:"morse" },
+  { n:"VII", title:"THE UNITY", method:"Plain text", principle:"Gender",
+    quote:"“Gender is in everything; everything has its Masculine and Feminine Principles …”",
+    clue:"U N I T Y\nAll seven gates speak in lowercase.", tool:null, kind:"plain" },
+];
+
+// Build the step list for each gate from the cipher functions above.
+function ord(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+for (const g of GATES) {
+  const first = g.clue.split("\n")[0];
+  if (g.kind === "lines") {
+    g.tokens = g.clue.split("\n");
+    g.steps = g.tokens.map((l, i) => ({ src:i, out:l[0], note:`Line ${i+1} begins with “${l[0]}”.` }));
+  } else if (g.kind === "mirror") {
+    g.tokens = [...first]; const n = g.tokens.length;
+    g.steps = g.tokens.map((_, i) => ({ src:n-1-i, out:g.tokens[n-1-i],
+      note:`Read right to left: letter ${n-i} of the clue (“${g.tokens[n-1-i]}”) goes to place ${i+1}.` }));
+  } else if (g.kind === "a1z26") {
+    g.tokens = first.split(/\s+/);
+    g.steps = g.tokens.map((t, i) => { const L = C.a1z26dec(t);
+      return { src:i, out:L, note:`${t} → ${L}, the ${ord(+t)} letter of the alphabet.`, cp:[], pp:[+t-1] }; });
+  } else if (g.kind === "atbash") {
+    g.tokens = [...first].map(c => c === " " ? null : c);
+    let k = 0; g.steps = [];
+    g.tokens.forEach((c, i) => { if (c) { const p = C.atbash(c), ci = A.indexOf(c);
+      g.steps.push({ src:i, slot:k++, out:p, note:`${c} is the ${ord(ci+1)} letter from A; the ${ord(ci+1)} letter from Z is ${p}  (27 − ${ci+1} = ${26-ci}).`, cp:[ci], pp:[25-ci] }); } });
+  } else if (g.kind === "caesar") {
+    g.tokens = first.split(/\s+/);
+    g.steps = g.tokens.map((c, i) => { const p = C.caesar(c, -1), ci = A.indexOf(c);
+      return { src:i, out:p, note:`${c} (${ci+1}) − 1 = ${p} (${A.indexOf(p)+1})`, cp:[ci], pp:[A.indexOf(p)] }; });
+  } else if (g.kind === "morse") {
+    g.tokens = first.split(/\s+/);
+    g.steps = g.tokens.map((t, i) => ({ src:i, out:UNMORSE[t], note:`${t}  =  ${UNMORSE[t]}` }));
+  } else {
+    g.tokens = first.split(/\s+/);
+    g.steps = g.tokens.map((c, i) => ({ src:i, out:c, note:`“${c}” needs no decoding; the gate is in plain sight.` }));
+  }
+  g.steps.forEach((s, i) => { if (s.slot === undefined) s.slot = i; });
+  g.answer = g.steps.map(s => s.out).join("").toLowerCase();
+}
+
+// ------------------------------------------------------------------ gate table
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("gate-table").innerHTML = GATES.map(g =>
+  `<tr><td><b>${g.n}</b><br><span class="small">${g.title}</span></td><td class="clue">${esc(g.clue)}</td><td>${g.method}</td>` +
+  `<td class="ans">${g.answer}</td><td><b>${g.principle}</b><br><span class="q">${g.quote}</span></td></tr>`).join("");
+
+// ------------------------------------------------------------------ visualizer
+const stage = document.getElementById("stage"), tabsEl = document.getElementById("tabs");
+const bStep = document.getElementById("b-step"), bPlay = document.getElementById("b-play"), bCount = document.getElementById("b-count");
+let cur = 0, pos = 0, timer = null;
+const TABS = [...GATES.map(g => "Gate " + g.n), "The seal"];
+tabsEl.innerHTML = TABS.map((t, i) => `<button data-i="${i}">${t}</button>`).join("");
+tabsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) select(+b.dataset.i); });
+
+function nSteps(){ return cur < 7 ? GATES[cur].steps.length : SEAL_STEPS.length; }
+function select(i){ stop(); cur = i; pos = 0;
+  [...tabsEl.children].forEach((b, j) => b.classList.toggle("on", j === i)); render(); }
+function stop(){ if (timer) { clearInterval(timer); timer = null; bPlay.textContent = "▶ Play"; } }
+document.getElementById("b-reset").onclick = () => { stop(); pos = 0; render(); };
+bStep.onclick = () => { stop(); if (pos < nSteps()) { pos++; render(); } };
+bPlay.onclick = () => {
+  if (timer) { stop(); return; }
+  if (pos >= nSteps()) pos = 0;
+  bPlay.textContent = "❚❚ Pause"; render();
+  timer = setInterval(() => { if (pos >= nSteps()) { stop(); return; } pos++; render(); if (pos >= nSteps()) stop(); }, cur < 7 ? 900 : 1000);
+};
+
+function abcStrip(cp, pp, reversed){
+  const nums = A.split("").map((_, i) => `<div class="n">${i+1}</div>`).join("");
+  const row = (letters, mark) => letters.split("").map((c, i) => `<div class="${mark(i)}">${c}</div>`).join("");
+  let h = `<div class="abc">${nums}${row(A, i => cp.includes(i) ? "c" : (!reversed && pp.includes(i) ? "p" : ""))}</div>`;
+  if (reversed) h += `<div class="abc">${row([...A].reverse().join(""), i => pp.includes(25-i) && cp.includes(i) ? "p" : "")}</div>` +
+    `<div class="abc-lab">top row: cipher letter · bottom row: the alphabet backwards, read in the same column</div>`;
+  return h;
+}
+
+function render(){
+  bCount.textContent = `step ${pos} / ${nSteps()}`;
+  bStep.disabled = pos >= nSteps();
+  if (cur === 7) return renderSeal();
+  const g = GATES[cur], st = g.steps[pos-1], doneSrc = new Set(g.steps.slice(0, pos).map(s => s.src));
+  let h = `<div class="stage-h"><b>Gate ${g.n} · ${g.title}</b><span>${g.method} · principle: ${g.principle}</span></div>`;
+  if (g.kind === "lines") {
+    h += `<div class="lines">` + g.tokens.map((l, i) =>
+      `<div class="${st && st.src === i ? "on" : doneSrc.has(i) ? "done" : ""}"><b>${esc(l[0])}</b>${esc(l.slice(1))}</div>`).join("") + `</div>`;
+  } else {
+    h += `<div class="label">Clue</div><div class="row">` + g.tokens.map((t, i) => t === null ? `<div class="tk gap"></div>` :
+      `<div class="tk ${st && st.src === i ? "on" : doneSrc.has(i) ? "done" : ""}">${esc(t)}</div>`).join("") + `</div>`;
+  }
+  h += `<div class="arrow">↓ ${g.method}</div><div class="label">Answer</div><div class="row">` +
+    g.steps.map((s, i) => `<div class="sl ${i < pos ? "fill" : ""} ${st && st.slot === s.slot ? "on" : ""}">${i < pos ? s.out.toLowerCase() : ""}</div>`).join("") + `</div>`;
+  if (["a1z26","atbash","caesar"].includes(g.kind))
+    h += abcStrip(st && st.cp ? st.cp : [], st && st.pp ? st.pp : [], g.kind === "atbash");
+  const fin = pos === g.steps.length ? `\nAnswer: ${g.answer}` : "";
+  h += `<div class="explain">${st ? esc(st.note) + fin : "Press Step or Play."}</div>`;
+  stage.innerHTML = h;
+}
+
+// seal steps: build the info string, then run the pipeline
+const SEGS = ["MENTALIS/001", PRINCIPLE, ...GATES.map(g => g.answer)];
+const SEAL_STEPS = [
+  ...SEGS.map((s, i) => i === 0 ? "The info string starts with the label MENTALIS/001." :
+    i === 1 ? "Then the first Hermetic principle, lower-cased, with no final period." :
+    `Then the answer to gate ${GATES[i-2].n}: “${s}”.`),
+  "HKDF-SHA256 needs three inputs: the info string (92 bytes, done), the public 32-byte SALT, and the secret 32-byte fragment, which the Keeper withholds.",
+  "Without the fragment there is no key. With a wrong one, AES-256-GCM rejects the 16-byte tag and returns nothing. The seal stays closed.",
+];
+function renderSeal(){
+  const nSeg = Math.min(pos, SEGS.length);
+  let h = `<div class="stage-h"><b>The seal</b><span>HKDF-SHA256 → AES-256-GCM</span></div><div class="label">HKDF info string</div><div class="info-str">`;
+  h += SEGS.slice(0, nSeg).map((s, i) => `<span class="seg ${i === nSeg-1 && pos <= SEGS.length ? "new" : ""}">${esc(s)}</span>`).join(`<span class="bar">|</span>`);
+  h += `</div>`;
+  const infoDone = pos >= SEGS.length, k = pos > SEGS.length, g = pos > SEGS.length + 1;
+  h += `<div class="pipe">
+    <div class="node ${infoDone ? "lit" : ""}"><div class="nt">info</div><div class="nb">92 bytes</div></div>
+    <div class="node ${k ? "lit" : ""}"><div class="nt">SALT</div><div class="nb">cmu5rPAn…eAQhA<br>32 bytes, public</div></div>
+    <div class="node ${k ? "bad" : ""}"><div class="nt">fragment</div><div class="nb">32 bytes<br>WITHHELD</div></div>
+    <div class="node ${k ? "bad" : ""}"><div class="nt">HKDF → AES key</div><div class="nb">32 bytes<br>${k ? "cannot be derived" : "…"}</div></div>
+    <div class="node ${g ? "bad" : ""}"><div class="nt">AES-256-GCM</div><div class="nb">nonce 3EPulImLDVe3MveV<br>AAD MENTALIS/001<br>206 B + 16 B tag<br>${g ? "SEAL REMAINS CLOSED" : "…"}</div></div>
+  </div>`;
+  h += `<div class="explain">${pos ? esc(SEAL_STEPS[pos-1]) : "Press Step or Play."}</div>`;
+  stage.innerHTML = h;
+}
+select(0);
+
+// ------------------------------------------------------------------ base64url / hex
+function b64uDecode(s){
+  s = s.trim();
+  if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new Error("not base64url: only A–Z a–z 0–9 - _ are allowed, with no padding");
+  let t = s.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "=";
+  return Uint8Array.from(atob(t), c => c.charCodeAt(0));
+}
+function b64uEncode(u8){ let b = ""; u8.forEach(x => b += String.fromCharCode(x)); return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function parseBytes(s){
+  s = s.trim();
+  if (/^(0x)?[0-9a-fA-F]{64}$/.test(s)) { const h = s.replace(/^0x/, ""); return Uint8Array.from(h.match(/../g), x => parseInt(x, 16)); }
+  return b64uDecode(s);
+}
+
+// ------------------------------------------------------------------ ciphertext byte grid
+(function(){
+  const ct = b64uDecode(KEEPER.ct);
+  document.getElementById("bytes").innerHTML = [...ct].map((b, i) => {
+    const t = b / 255, col = `hsl(212 ${45 + 20*t}% ${20 + 38*t}%)`;
+    return `<div class="${i >= ct.length - 16 ? "tag" : ""}" style="background:${col}" data-tip="byte ${i}${i >= ct.length-16 ? " (tag)" : ""}: 0x${b.toString(16).padStart(2,"0")} = ${b}">${b.toString(16).padStart(2,"0")}</div>`;
+  }).join("");
+  const tip = document.getElementById("tip");
+  document.getElementById("bytes").addEventListener("mousemove", e => {
+    const d = e.target.closest("[data-tip]"); if (!d) { tip.style.display = "none"; return; }
+    tip.textContent = d.dataset.tip; tip.style.display = "block";
+    tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px";
+  });
+  document.getElementById("bytes").addEventListener("mouseleave", () => tip.style.display = "none");
+})();
+
+// ------------------------------------------------------------------ gate toolkit
+const tMethod = document.getElementById("t-method"), tIn = document.getElementById("t-in"), tOut = document.getElementById("t-out");
+function shiftVal(){ const k = parseInt(document.getElementById("t-shift").value, 10); return isNaN(k) ? 1 : k; }
+function runTool(dir){
+  const m = tMethod.value, s = tIn.value; let r;
+  if (m === "acrostic") r = dir === "dec" ? C.acrostic(s) : "(write your own lines: the first letters spell the word)";
+  else if (m === "reverse") r = C.reverse(s);
+  else if (m === "a1z26") r = dir === "dec" ? C.a1z26dec(s) : C.a1z26enc(s);
+  else if (m === "atbash") r = C.atbash(s);
+  else if (m === "caesar") r = C.caesar(s, dir === "dec" ? -shiftVal() : shiftVal());
+  else if (m === "morse") r = dir === "dec" ? C.morsedec(s) : C.morseenc(s);
+  if (dir === "enc" && (m === "a1z26" || m === "morse") && !/[A-Za-z0-9]/.test(m === "a1z26" ? s.replace(/[0-9]/g, "") : s))
+    r = "(nothing to encode: type plain letters into the input)";
+  tOut.textContent = r;
+}
+document.getElementById("t-dec").onclick = () => runTool("dec");
+document.getElementById("t-enc").onclick = () => runTool("enc");
+document.getElementById("t-load").onclick = () => {
+  const g = GATES.find(g => g.tool === tMethod.value);
+  tIn.value = g.kind === "lines" ? g.clue : g.clue.split("\n")[0];
+  if (g.kind === "caesar") document.getElementById("t-shift").value = "1";
+  runTool("dec");
+};
+tMethod.onchange = () => document.getElementById("t-load").click();
+runTool("dec");
+
+// ------------------------------------------------------------------ seal opener / maker
+const ansBox = document.getElementById("o-answers");
+ansBox.innerHTML = GATES.map((g, i) => `<div><label for="o-a${i}">${g.n}</label><input type="text" id="o-a${i}" value="${g.answer}"></div>`).join("");
+const infoOut = document.getElementById("o-info");
+function infoString(){
+  const ans = GATES.map((_, i) => document.getElementById("o-a" + i).value.trim());
+  return `MENTALIS/001|${document.getElementById("o-principle").value.trim()}|${ans.join("|")}`;
+}
+function showInfo(){ const s = infoString(); infoOut.textContent = s + `\n(${new TextEncoder().encode(s).length} bytes)`; }
+document.querySelectorAll("#o-answers input, #o-principle").forEach(el => el.addEventListener("input", showInfo));
+showInfo();
+
+const $ = id => document.getElementById(id);
+function loadSeal(o, frag){ $("o-salt").value = o.salt; $("o-nonce").value = o.nonce; $("o-ct").value = o.ct; $("o-frag").value = frag || ""; $("o-aad").value = "MENTALIS/001"; }
+$("o-keeper").onclick = () => { loadSeal(KEEPER, ""); $("o-out").className = "out"; $("o-out").textContent = "The Keeper’s seal is loaded. Paste the fragment once it is published."; };
+$("o-demo").onclick = () => {
+  GATES.forEach((g, i) => $("o-a" + i).value = g.answer); $("o-principle").value = PRINCIPLE; showInfo();
+  loadSeal(DEMO, DEMO.frag); $("o-out").className = "out"; $("o-out").textContent = "Demo seal loaded (made-up fragment). Press “Open the seal”.";
+};
+loadSeal(KEEPER, "");
+
+async function aesKey(frag, salt, info, usage){
+  const ikm = await crypto.subtle.importKey("raw", frag, "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name:"HKDF", hash:"SHA-256", salt, info:new TextEncoder().encode(info) },
+    ikm, { name:"AES-GCM", length:256 }, false, [usage]);
+}
+$("o-open").onclick = async () => {
+  const out = $("o-out"); out.className = "out";
+  try {
+    if (!window.crypto || !crypto.subtle) throw new Error("WebCrypto is unavailable here (it needs https:// or a local file).");
+    if (!$("o-frag").value.trim()) throw new Error("No fragment entered. The Keeper withholds it; without it the seal cannot be opened.");
+    const frag = parseBytes($("o-frag").value), salt = b64uDecode($("o-salt").value),
+          nonce = b64uDecode($("o-nonce").value), ct = b64uDecode($("o-ct").value);
+    if (ct.length < 17) throw new Error("ciphertext is too short to hold a 16-byte tag");
+    const warn = frag.length === 32 ? "" : `(note: fragment is ${frag.length} bytes, not 32)\n`;
+    const key = await aesKey(frag, salt, infoString(), "decrypt");
+    let pt;
+    try { pt = await crypto.subtle.decrypt({ name:"AES-GCM", iv:nonce, additionalData:new TextEncoder().encode($("o-aad").value), tagLength:128 }, key, ct); }
+    catch (e) { throw new Error(warn + "GCM tag check failed: wrong fragment, or the info string / associated data differ from the sealer’s. Nothing was decrypted."); }
+    out.className = "out ok"; out.textContent = warn + new TextDecoder().decode(pt);
+  } catch (e) { out.className = "out err"; out.textContent = e.message; }
+};
+
+let made = null;
+$("m-seal").onclick = async () => {
+  const out = $("m-out"); out.className = "out";
+  try {
+    if (!window.crypto || !crypto.subtle) throw new Error("WebCrypto is unavailable here (it needs https:// or a local file).");
+    const frag = $("m-frag").value.trim() ? parseBytes($("m-frag").value) : crypto.getRandomValues(new Uint8Array(32));
+    const salt = crypto.getRandomValues(new Uint8Array(32)), nonce = crypto.getRandomValues(new Uint8Array(12));
+    const key = await aesKey(frag, salt, infoString(), "encrypt");
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name:"AES-GCM", iv:nonce, additionalData:new TextEncoder().encode("MENTALIS/001"), tagLength:128 },
+      key, new TextEncoder().encode($("m-text").value)));
+    made = { frag:b64uEncode(frag), salt:b64uEncode(salt), nonce:b64uEncode(nonce), ct:b64uEncode(ct) };
+    out.className = "out ok";
+    out.textContent = `FRAGMENT (keep this secret): ${made.frag}\n\nINFO: ${infoString()}\nSALT: ${made.salt}\nNONCE: ${made.nonce}\nCIPHERTEXT: ${made.ct}`;
+  } catch (e) { out.className = "out err"; out.textContent = e.message; }
+};
+$("m-try").onclick = () => {
+  if (!made) { $("m-out").className = "out err"; $("m-out").textContent = "Seal a message first."; return; }
+  loadSeal(made, made.frag); $("o-out").className = "out"; $("o-out").textContent = "Your seal is loaded. Press “Open the seal”.";
+  $("opener").scrollIntoView({ behavior:"smooth" });
+};
+</script>
+</body>
+</html>

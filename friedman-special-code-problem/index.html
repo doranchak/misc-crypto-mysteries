@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friedman's "Special Code Problem for the Student": solved (one-part code rebuilt)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --spare:#efeee9; --hi:#fff1c9; --hi-line:#b07d00;
+    --series-1:#257de0; --grid:#e6e6e0;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --spare:#2a2b2d; --hi:#3d3210; --hi-line:#e0b040;
+      --series-1:#338ced; --grid:#2c2d2f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  button{font:inherit;font-size:.9rem;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  textarea,input[type=text]{font-family:var(--mono);font-size:.9rem;width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  textarea{min-height:110px;resize:vertical}
+
+  /* answer */
+  .msg{margin:12px 0 16px}
+  .msg .hd{font-size:.8rem;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+  .msg .pt{font-family:var(--mono);font-size:.95rem;line-height:1.6}
+  .msg .pt .sic{background:var(--hi);outline:1px solid var(--hi-line);border-radius:3px;padding:0 2px}
+
+  /* visualizer */
+  .stepcard{min-height:150px}
+  .stepcard .t{font-weight:700;font-size:1.05rem}
+  .stepcard .newg{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
+  .chip{font-family:var(--mono);font-size:.78rem;border:1px solid var(--hi-line);background:var(--hi);border-radius:5px;padding:0 5px;cursor:pointer}
+  .vmsg{margin:14px 0 6px}
+  .vmsg .hd{font-size:.82rem;color:var(--muted);margin-bottom:3px}
+  .tiles{display:flex;flex-wrap:wrap;gap:3px}
+  .tile{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:6px;padding:1px 5px 2px;min-width:3.7em;cursor:pointer;background:var(--card);line-height:1.25}
+  .tile .n{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+  .tile .w{font-family:var(--mono);font-size:.8rem;font-weight:700}
+  .tile.letter{background:var(--spare)}
+  .tile.letter .w{color:var(--accent)}
+  .tile.stop .w{color:var(--muted);font-weight:400}
+  .tile.unk .w{color:var(--muted);font-weight:400}
+  .tile.new{background:var(--hi);border-color:var(--hi-line)}
+  .tile.sel{outline:2px solid var(--accent);outline-offset:0}
+  .joined{font-family:var(--mono);font-size:.84rem;color:var(--muted);margin-top:4px}
+  .info{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:8px 14px;margin:10px 0;font-size:.92rem;min-height:2.6em;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .info b.mono{font-size:1rem}
+  .strip svg{width:100%;height:auto;display:block}
+  .tick{cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted);margin:6px 0}
+  .legend span.sw{display:inline-block;width:2.2em;height:1.1em;border:1px solid var(--line);border-radius:4px;vertical-align:middle;margin-right:4px}
+
+  /* chart */
+  .chartwrap{position:relative}
+  .chartwrap svg{width:100%;height:auto;display:block}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:.82rem;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap}
+  .tip .mono{font-weight:700}
+
+  /* codebook table */
+  .booktable{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .booktable table{width:100%}
+  .booktable thead th{position:sticky;top:0;background:var(--card)}
+  .booktable td.w{font-family:var(--mono);font-weight:700}
+  .booktable tr.doubt td{background:var(--warn-bg)}
+  .booktable tr.letter td.w{color:var(--accent)}
+
+  /* tools */
+  .out{font-family:var(--mono);font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;min-height:2.5em}
+  .bad{color:var(--warn);font-weight:700}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .brk{font-family:var(--mono);font-size:.82rem;line-height:1.7}
+  .brk span{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin:2px 3px 2px 0;background:var(--card)}
+  .brk span.bad{border-color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Friedman's "Special Code Problem for the Student": solved</h1>
+<p class="sub">Six telegrams in an unenciphered five-figure code, sent between General SMITH and General DAVIDSON. The problem comes
+from William F. Friedman, <i>Solving German Codes in World War I</i> (Aegean Park Press), which gives no solution.
+It was posted to r/codes by <a href="https://www.reddit.com/r/codes/comments/1yd0esp/problem_i_need_help_special_code_problem_for_the/">u/kinako-san</a>
+(<a href="https://www.reddit.com/r/codes/comments/1yd0esp/problem_i_need_help_special_code_problem_for_the/">post</a>, 4 Dec 2026), who had worked on it for years.
+All 189 distinct code groups are identified, which reads all 567 groups of the six messages.</p>
+
+<div class="card answer">
+  <div class="label">Solution</div>
+  <p style="margin-top:0">The system is a <b>one-part code</b>. The code-book lists its words in alphabetical order and numbers them upward,
+  so a higher number always means a word later in the alphabet. A <b>STOP</b> group (45504) ends each sentence. Words not in the book are
+  built from single-letter groups: the names S-M-I-T-H and D-A-V-I-D-SON, P-A-R-A-TROOPS, and the endings -S, -E-D, -I-N-G, -L-Y, -A-L and -E-S-T.
+  Below, the plaintext is smoothed (suffixes joined, STOP written as a full stop). The visualizer shows the group-by-group reading.</p>
+  <div id="answer"></div>
+</div>
+
+<h3>In short</h3>
+<ul>
+  <li><b>The names are the key.</b> Smith's messages end with five groups and Davidson's with eight, one group per letter of S-M-I-T-H and D-A-V-I-D-S-O-N.
+    Shared letters share groups: I = 22762 and S = 40209 in both names, and D = 11719 twice. Sorting the ten letters gives the same order as sorting their numbers
+    (A 00101 &lt; D 11719 &lt; H 20795 &lt; I 22762 &lt; M 27521 &lt; N 30249 &lt; O 31222 &lt; S 40209 &lt; T 46896 &lt; V 50932). That is the signature of a one-part code.</li>
+  <li>Once the code is known to be one-part, each unknown group is limited to the words that fit alphabetically between its known neighbours.
+    The message frame came first (MESSAGE, GENERAL, STOP, SIGN-E-D, the serial numbers). The casualty list TWO KILL-E-D SIXTEEN WOUND-E-D AND SIX MISS-I-N-G
+    came next, and the rest followed.</li>
+  <li><b>Checks.</b> All 189 readings stay in alphabetical order. Pairs of related words get nearly consecutive numbers (REPLY 38826 / REPORT 38827,
+    ADDITION 00729 / ADDITIONAL 00730, SUPPLY 46423 / SUPPORT 46424). The group numbers also track each word's position in an ordinary English word list
+    (Pearson r = 0.99905; see the <a href="#evidence">evidence</a> section).</li>
+  <li><b>Two caveats.</b> Group 38078 occurs only once. It is read as RECENT: it reads naturally and its position fits best, but RECEIVED remains possible.
+    Message 6 says <i>CANCEL OUR MESSAGE FIFTEEN</i>, but Smith's previous message was number FIVE and Message 6 reverses it. Group 17451 (FIFTEEN) is
+    probably a slip for 17718 (FIVE), either in the book or in the transcription.</li>
+</ul>
+
+<h2 id="viz">Visualizer: rebuilding the code-book</h2>
+<p>Step through the ten stages in which the code-book was reconstructed. Groups identified at the current stage are highlighted. Click any group,
+in the messages or on the number line, to see its reading, how often it occurs, and its alphabetical neighbours in the code-book.</p>
+<div class="controls">
+  <button id="first" title="Start">⏮</button>
+  <button id="prev">◀ Back</button>
+  <input type="range" id="stepr" min="0" max="10" value="10" style="flex:1;min-width:160px">
+  <button id="next">Next ▶</button>
+  <button id="last" title="All stages">⏭</button>
+  <label class="small"><input type="checkbox" id="showjoined" checked> show joined text</label>
+</div>
+<div class="card stepcard" id="stepcard"></div>
+<div class="strip card" style="padding:8px 10px">
+  <div class="label">The code-book's number line: one tick per group, tick height = how often the group occurs, labels = the single-letter groups</div>
+  <svg id="strip" viewBox="0 0 1000 96" role="img" aria-label="Code groups placed on the 0 to 54000 number line"></svg>
+</div>
+<div class="info" id="info"><span class="small">Click a group to inspect it.</span></div>
+<div class="legend">
+  <span><span class="sw" style="background:var(--card)"></span>word group</span>
+  <span><span class="sw" style="background:var(--spare)"></span>single-letter group (spelling, suffixes)</span>
+  <span><span class="sw" style="background:var(--hi);border-color:var(--hi-line)"></span>identified at this stage</span>
+  <span><span class="sw" style="background:var(--card)"></span><span class="mono">?</span> = not yet identified</span>
+</div>
+<div id="vmsgs"></div>
+
+<h2 id="how">How it was solved</h2>
+<ol id="steplist"></ol>
+<p>The problem's own hint pointed the way: it says the names SMITH and DAVIDSON are probably spelled out, letter by letter or by syllable.
+Without the one-part structure the remaining words would have needed far more text. With it, every new reading limits the readings of the groups around it.</p>
+
+<h2 id="evidence">Evidence that the reconstruction is right</h2>
+<h3>1. Alphabetical order holds everywhere</h3>
+<p>Sorting the 189 readings by group number puts them in strict alphabetical order, from A 00101 to ZERO 53664.
+A one-part code gives this order automatically. Wrong guesses usually break it.</p>
+<h3>2. Related words get nearly consecutive numbers</h3>
+<div id="pairs"></div>
+<h3>3. Group numbers follow dictionary position</h3>
+<p>Each reading is plotted at its position in an alphabetized 60,000-word English word list, against its code number. The points fall on a nearly straight line:
+Pearson r = <b>0.99905</b> (r = 0.99829 against the 235,000-word <code>web2</code> list). So the code-book was numbered roughly in step with a large dictionary.
+That makes position a usable test. For each group, its position between its two neighbours was predicted from the word list.
+The median error was 0.034 of the gap. This test was used to choose between candidate words for the few weakly attested groups.</p>
+<div class="card chartwrap" id="chartwrap">
+  <div class="label">Code number vs. alphabetical rank in a 60k-word English list (189 groups; hover a dot)</div>
+  <svg id="chart" viewBox="0 0 760 420" role="img" aria-label="Scatter plot of code number against dictionary rank: nearly a straight line"></svg>
+  <div class="tip" id="tip"></div>
+</div>
+<h3>4. Readings that are not certain</h3>
+<div id="doubts"></div>
+<div class="note"><b>Message 6, "CANCEL OUR MESSAGE FIFTEEN".</b> Smith's messages are numbered THREE, FOUR, FIVE, SIX. Message 5 said Sixth Brigade was out of contact,
+and Message 6 reports radio contact re-established, so the message being cancelled must be FIVE. Number fifteen was Davidson's own message, which Smith acknowledged in Message 2.
+The groups are FIFTEEN 17451 and FIVE 17718, and no single-digit slip turns one into the other. More likely whoever set the problem repeated the
+FIFTEEN from the earlier messages. Worth checking against the book.</div>
+
+<h2 id="codebook">The reconstructed code-book (189 groups)</h2>
+<p><input type="text" id="bookfilter" placeholder="filter: type a word or a group number…"></p>
+<div class="booktable"><table id="booktable"><thead><tr><th class="num">Group</th><th>Plaintext</th><th class="num">Uses</th><th class="num">Stage</th><th class="num">Rank in 60k list</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+<p class="small">Single-letter groups found: A D E G H I L M N O P R S T V Y. The groups for B C F J K Q U W X Z (and SEVEN) never occur in the six messages,
+so their numbers are unknown. Their approximate place on the number line is still clear.</p>
+
+<h2 id="tools">Encoder / decoder</h2>
+<div class="two">
+<div>
+  <h3>Decode groups</h3>
+  <textarea id="dec-in"></textarea>
+  <div class="controls"><span class="small">load:</span><span id="loadbtns"></span></div>
+  <div class="label">Group by group</div><div class="out" id="dec-lit"></div>
+  <div class="label" style="margin-top:8px">Joined</div><div class="out" id="dec-join"></div>
+  <p class="small">A group not in the code-book is shown with the two known words it falls between, for example <span class="mono">[38500: REACH…REPLY]</span>.</p>
+</div>
+<div>
+  <h3>Encode English</h3>
+  <textarea id="enc-in">ENEMY TANKS ARE MOVING AROUND HILL 9800. WE NEED ADDITIONAL ARTILLERY AND AIR SUPPORT. PLEASE ADVISE SOONEST. SIGNED GENERAL DAVIDSON.</textarea>
+  <div class="label" style="margin-top:8px">Code groups</div><div class="out" id="enc-out"></div>
+  <div class="label" style="margin-top:8px">Breakdown</div><div class="brk" id="enc-brk"></div>
+  <p class="small">The encoder works like the code clerk. It uses a word's own group if there is one. Otherwise it splits off an ending (-S, -ED, -ING, -LY…) from a known stem,
+  and failing that it spells the word with the fewest groups. Full stops become STOP and digits are spelled out. A word that needs a letter
+  missing from the reconstruction is flagged in red.</p>
+</div>
+</div>
+
+<h2 id="source">Source and files</h2>
+<ul>
+  <li>Problem: W. F. Friedman, <i>Solving German Codes in World War I</i>, Aegean Park Press (the poster's copy is the 1979 printing). The problem statement says the text is English,
+    the code unenciphered, and the groups five figures each. Transcribed by u/kinako-san in
+    <a href="https://www.reddit.com/r/codes/comments/1yd0esp/problem_i_need_help_special_code_problem_for_the/">r/codes 1yd0esp</a>.
+    (The post body was later removed; the group counts of the transcription match the headers: 121, 99, 143, 96, 41 and 67.)</li>
+  <li><a href="work/messages.txt">work/messages.txt</a>: the six messages as transcribed.</li>
+  <li><a href="work/codebook.txt">work/codebook.txt</a>: the reconstructed code-book. <a href="results.json">results.json</a>: code-book, counts, plaintext, statistics.</li>
+  <li><a href="work/steps.py">work/steps.py</a>: reconstruction stages and notes on uncertain groups. <a href="work/slot_test.py">work/slot_test.py</a>: the dictionary-position test.
+    <a href="work/build_report.py">work/build_report.py</a>: builds this page and checks it (exact coverage, alphabetical order, group counts).</li>
+</ul>
+
+</main>
+<script>
+const DATA = {"messages":[{"no":"Message No.1","route":"to general SMITH from general DAVIDSON","time":"01:30","words":"121 words","g":["28715","31705","17718","45504","48332","19379","40209","27521","22762","46896","20795","45504","38078","23903","18806","07103","11719","36161","31489","51923","23619","40209","47728","15474","24825","34719","22762","30249","19073","48332","03222","03157","11885","31689","48102","45504","25352","53608","18337","40209","31689","01393","45504","52215","52780","36659","01284","46424","18324","53608","18337","40209","45504","25352","23262","37566","10129","53018","32157","21282","37210","40209","45504","15474","06887","04113","16423","14756","11719","48332","03230","48332","32356","40057","53608","35436","40209","50924","22762","30249","19073","47169","40209","01934","23825","45504","07411","38827","18324","48365","18220","40209","45504","49653","25474","14756","11719","42958","53314","14756","11719","01934","42953","29284","22762","30249","19073","45504","42707","14756","11719","19379","11719","00101","50932","22762","11719","40209","31222","30249","45504"],"clean":"MESSAGE ONE FIVE. TO GENERAL SMITH. RECENT INFORMATION FROM CAPTURED PRISONER OF WAR INDICATES THAT ENEMY IS PLANNING TO ATTACK AT DAWN ON THURSDAY. KEEP YOUR FORCES ON ALERT. WE WILL PROVIDE AIR SUPPORT FOR YOUR FORCES. KEEP IN RADIO CONTACT WITH OUR HEADQUARTERS. ENEMY CAN BE EXPECTED TO ATTEMPT TO OVERRUN YOUR POSITIONS USING TANKS AND INFANTRY. CASUALTY REPORT FOR TODAY FOLLOWS: TWO KILLED, SIXTEEN WOUNDED AND SIX MISSING. SIGNED GENERAL DAVIDSON."},{"no":"Message No.2","route":"to general DAVIDSON from general SMITH","time":"02:00","words":"99 words","g":["28715","48001","45504","18324","19379","11719","00101","50932","22762","11719","40209","31222","30249","45504","00602","53608","28715","17451","45504","32157","49223","40209","21220","04382","37022","31689","01393","01934","52215","02642","35854","11719","18324","15474","03222","45504","52215","52780","45135","23262","37566","10129","53018","53608","21323","45504","02194","47169","52261","40209","21220","04382","37022","23262","35436","01934","52215","02642","09769","31489","32157","00224","48332","38901","47753","15474","45504","32157","29673","24825","21817","45504","52215","13864","30472","29702","01781","01934","19275","45504","24825","24871","35464","48332","01284","14466","47862","46423","40209","45504","42707","14756","11719","40209","27521","22762","46896","20795","45504"],"clean":"MESSAGE THREE. FOR GENERAL DAVIDSON. ACKNOWLEDGE YOUR MESSAGE FIFTEEN. OUR TROOPS HAVE BEEN PUT ON ALERT AND WE ARE PREPARED FOR ENEMY ATTACK. WE WILL STAY IN RADIO CONTACT WITH YOUR HEADQUARTERS. ANTI-TANK WEAPONS HAVE BEEN PUT IN POSITION AND WE ARE CONFIDENT OF OUR ABILITY TO REPULSE THE ENEMY. OUR MORALE IS HIGH. WE DO NEED MORE AMMUNITION AND GASOLINE. IS IT POSSIBLE TO AIR-DROP THESE SUPPLIES? SIGNED SMITH."},{"no":"Message No.3","route":"to general SMITH from general DAVIDSON","time":"03:15","words":"143 words","g":["28715","31142","42958","45504","18324","19379","40209","27521","22762","46896","20795","45504","19018","01829","31489","32157","28715","17451","18220","40209","36161","31489","51923","24825","18806","15474","40209","15014","13851","45504","21921","50358","21165","29873","11719","24514","47753","51431","31489","21865","30780","15012","53664","53664","01934","01453","13851","00101","25689","49223","40209","21220","04382","44175","25689","53491","06051","14756","11719","18324","31811","40209","48332","09263","03157","49608","22490","22337","40209","31689","48102","45504","48332","10751","47918","15474","03222","52215","02642","06086","23262","19073","23262","00101","06058","31489","21453","02863","18806","02775","38931","18337","40209","45504","23262","00729","52215","02642","01393","23262","19073","31705","13851","31489","32608","00101","37433","00101","49223","40209","48332","25225","04435","15474","18337","40209","31110","09605","11719","02786","21865","30788","15012","22490","45504","52215","52780","25352","53601","00971","11719","45504","42707","14756","11719","19379","11719","00101","50932","22762","11719","43858","45504"],"clean":"MESSAGE NUMBER SIXTEEN. FOR GENERAL SMITH. FURTHER AMPLIFICATION OF OUR MESSAGE FIFTEEN FOLLOWS: PRISONER OF WAR IS FROM ENEMY'S EIGHTH DIVISION. HIS UNIT HAS MOVED INTO THE VICINITY OF HILL 9800 (NINE EIGHT ZERO ZERO) AND ALL DIVISIONAL TROOPS HAVE BEEN SPECIALLY BRIEFED FOR OPERATIONS TO COMMENCE AT TWELVE HUNDRED HOURS ON THURSDAY. TO COUNTER THIS ENEMY ATTACK WE ARE BRINGING IN A BRIGADE OF HEAVY ARTILLERY FROM ARMY RESERVE FORCES. IN ADDITION WE ARE ALERTING ONE DIVISION OF PARATROOPS TO JUMP BEHIND ENEMY FORCES NOW CONCENTRATED AROUND HILL NINETY-EIGHT HUNDRED. WE WILL KEEP YOU ADVISED. SIGNED GENERAL DAVIDSON."},{"no":"Message No.4","route":"to general DAVIDSON from general SMITH","time":"04:20","words":"96 words","g":["28715","18567","48332","19379","11719","00101","50932","22762","11719","43858","45504","52215","50882","30249","46896","25689","53491","30472","48332","01284","16076","49611","42953","53314","14756","11719","45504","32157","28511","16762","24825","31026","00240","48332","20966","47862","53314","14756","11719","07321","40209","02876","24871","24825","31110","01558","09475","25689","53491","17507","14756","11719","45504","52215","01599","21220","31712","49653","13915","40209","03444","45504","24825","24871","35464","48332","21220","00730","13915","40209","01934","31176","40209","03031","14756","11719","48332","47918","09251","45504","34876","38826","43872","14756","40209","46896","45504","42707","14756","11719","19379","40209","27521","22762","46896","20795"],"clean":"MESSAGE FOUR TO GENERAL DAVIDSON. WE URGENTLY NEED TO AIR-EVACUATE TWENTY-SIX WOUNDED. OUR MEDICAL FACILITY IS NOT ABLE TO HANDLE THESE WOUNDED CASES AS IT IS NOW ALMOST COMPLETELY FILLED. WE ALSO HAVE ONLY TWO DOCTORS AVAILABLE. IS IT POSSIBLE TO HAVE ADDITIONAL DOCTORS AND NURSES ASSIGNED TO THIS COMMAND? PLEASE REPLY SOONEST. SIGNED GENERAL SMITH"},{"no":"Message No.5","route":"to general DAVIDSON from general SMITH","time":"04:45","words":"41 words","g":["28715","31142","17718","18324","19379","11719","00101","50932","22762","11719","40209","31222","30249","45504","52215","21220","27262","10129","53018","42959","06058","14816","31489","50920","45504","06887","53601","37923","47762","06580","47425","45504","42707","14756","11719","19379","40209","27521","22762","46896","20795"],"clean":"MESSAGE NUMBER FIVE FOR GENERAL DAVIDSON. WE HAVE LOST CONTACT WITH SIXTH BRIGADE EAST OF US. CAN YOU REACH THEM BY TELEPHONE? SIGNED GENERAL SMITH"},{"no":"Message No.6","route":"to general DAVIDSON from general SMITH","time":"05:01","words":"67 words","g":["28715","42953","48332","19379","11719","00101","50932","22762","11719","43858","45504","06911","32157","28715","17451","45504","52215","21220","25278","15965","14756","11719","37566","10129","53018","42959","06058","45504","47869","00971","47728","47869","02642","40057","30249","23262","19073","27312","31689","01781","01934","15474","21165","27569","18567","36212","23262","19073","03222","40209","23262","26010","49611","18567","22337","40209","45504","42707","14756","11719","19379","40209","27521","22762","46896","20795","45504"],"clean":"MESSAGE SIX TO GENERAL DAVIDSON. CANCEL OUR MESSAGE FIFTEEN [read: FIVE]. WE HAVE JUST ESTABLISHED RADIO CONTACT WITH SIXTH BRIGADE. THEY ADVISE THAT THEY ARE RUNNING LOW ON AMMUNITION AND ENEMY HAS MADE FOUR PROBING ATTACKS IN LAST TWENTY-FOUR HOURS. SIGNED GENERAL SMITH."}],"book":[{"g":"00101","w":"A","n":10,"step":1,"kind":"letter","rank":0},{"g":"00224","w":"ABILITY","n":1,"step":7,"kind":"word","rank":95},{"g":"00240","w":"ABLE","n":1,"step":9,"kind":"word","rank":105},{"g":"00602","w":"ACKNOWLEDGE","n":1,"step":3,"kind":"word","rank":414},{"g":"00729","w":"ADDITION","n":1,"step":8,"kind":"word","rank":590},{"g":"00730","w":"ADDITIONAL","n":1,"step":9,"kind":"word","rank":591},{"g":"00971","w":"ADVISE","n":2,"step":8,"kind":"word","rank":831},{"g":"01284","w":"AIR","n":3,"step":6,"kind":"word","rank":1176},{"g":"01393","w":"ALERT","n":3,"step":6,"kind":"word","rank":1374},{"g":"01453","w":"ALL","n":1,"step":8,"kind":"word","doubt":"ALL (AND ALL DIVISIONAL TROOPS). It lies between ALERT and ALMOST.","rank":1472},{"g":"01558","w":"ALMOST","n":1,"step":9,"kind":"word","rank":1589},{"g":"01599","w":"ALSO","n":1,"step":9,"kind":"word","rank":1636},{"g":"01781","w":"AMMUNITION","n":2,"step":7,"kind":"word","rank":1854},{"g":"01829","w":"AMPLIFICATION","n":1,"step":8,"kind":"word","rank":1896},{"g":"01934","w":"AND","n":8,"step":4,"kind":"word","rank":2019},{"g":"02194","w":"ANTI","n":1,"step":7,"kind":"word","rank":2310},{"g":"02642","w":"ARE","n":5,"step":5,"kind":"word","rank":2813},{"g":"02775","w":"ARMY","n":1,"step":8,"kind":"word","rank":2945},{"g":"02786","w":"AROUND","n":1,"step":8,"kind":"word","rank":2967},{"g":"02863","w":"ARTILLERY","n":1,"step":8,"kind":"word","rank":3056},{"g":"02876","w":"AS","n":1,"step":9,"kind":"word","rank":3093},{"g":"03031","w":"ASSIGN","n":1,"step":9,"kind":"word","rank":3275},{"g":"03157","w":"AT","n":2,"step":5,"kind":"word","rank":3402},{"g":"03222","w":"ATTACK","n":4,"step":5,"kind":"word","rank":3503},{"g":"03230","w":"ATTEMPT","n":1,"step":6,"kind":"word","rank":3515},{"g":"03444","w":"AVAILABLE","n":1,"step":9,"kind":"word","rank":3785},{"g":"04113","w":"BE","n":1,"step":6,"kind":"word","rank":4722},{"g":"04382","w":"BEEN","n":3,"step":7,"kind":"word","rank":4869},{"g":"04435","w":"BEHIND","n":1,"step":8,"kind":"word","rank":4919},{"g":"06051","w":"BRIEF","n":1,"step":8,"kind":"word","rank":6732},{"g":"06058","w":"BRIGADE","n":3,"step":8,"kind":"word","rank":6743},{"g":"06086","w":"BRING","n":1,"step":8,"kind":"word","rank":6769},{"g":"06580","w":"BY","n":1,"step":10,"kind":"word","rank":7419},{"g":"06887","w":"CAN","n":2,"step":6,"kind":"word","rank":7763},{"g":"06911","w":"CANCEL","n":1,"step":10,"kind":"word","doubt":"CANCEL. Message 6 reads CANCEL OUR MESSAGE FIFTEEN, but Smith's previous message was FIVE, and Message 6 reverses Message 5. The text probably has FIFTEEN (17451) where FIVE (17718) was meant.","rank":7784},{"g":"07103","w":"CAPTURE","n":1,"step":6,"kind":"word","rank":7965},{"g":"07321","w":"CASE","n":1,"step":9,"kind":"word","rank":8224},{"g":"07411","w":"CASUALTY","n":1,"step":4,"kind":"word","rank":8301},{"g":"09251","w":"COMMAND","n":1,"step":9,"kind":"word","rank":10492},{"g":"09263","w":"COMMENCE","n":1,"step":8,"kind":"word","rank":10511},{"g":"09475","w":"COMPLETE","n":1,"step":9,"kind":"word","rank":10712},{"g":"09605","w":"CONCENTRATE","n":1,"step":8,"kind":"word","rank":10852},{"g":"09769","w":"CONFIDENT","n":1,"step":7,"kind":"word","rank":10992},{"g":"10129","w":"CONTACT","n":4,"step":6,"kind":"word","rank":11299},{"g":"10751","w":"COUNTER","n":1,"step":8,"kind":"word","rank":11878},{"g":"11719","w":"D","n":32,"step":1,"kind":"letter","rank":12923},{"g":"11885","w":"DAWN","n":1,"step":6,"kind":"word","rank":13243},{"g":"13851","w":"DIVISION","n":3,"step":8,"kind":"word","rank":15169},{"g":"13864","w":"DO","n":1,"step":7,"kind":"word","doubt":"DO (WE DO NEED MORE AMMUNITION). Only DO-words fit between DIVISION and DOCTOR. The position test is unreliable here: the web-derived word list fills this narrow gap with abbreviations such as DJ, DMCA and DNA.","rank":15257},{"g":"13915","w":"DOCTOR","n":2,"step":9,"kind":"word","rank":15285},{"g":"14466","w":"DROP","n":1,"step":7,"kind":"word","rank":15807},{"g":"14756","w":"E","n":16,"step":2,"kind":"letter","rank":16201},{"g":"14816","w":"EAST","n":1,"step":10,"kind":"word","rank":16277},{"g":"15012","w":"EIGHT","n":2,"step":8,"kind":"num","rank":16656},{"g":"15014","w":"EIGHTH","n":1,"step":8,"kind":"num","rank":16659},{"g":"15474","w":"ENEMY","n":8,"step":5,"kind":"word","rank":17286},{"g":"15965","w":"ESTABLISH","n":1,"step":10,"kind":"word","rank":17922},{"g":"16076","w":"EVACUATE","n":1,"step":9,"kind":"word","rank":18121},{"g":"16423","w":"EXPECT","n":1,"step":6,"kind":"word","rank":18464},{"g":"16762","w":"FACILITY","n":1,"step":9,"kind":"word","doubt":"FACILITY (the number does not show whether it is singular or plural).","rank":18770},{"g":"17451","w":"FIFTEEN","n":3,"step":3,"kind":"num","rank":19497},{"g":"17507","w":"FILL","n":1,"step":9,"kind":"word","rank":19556},{"g":"17718","w":"FIVE","n":2,"step":3,"kind":"num","rank":19793},{"g":"18220","w":"FOLLOW","n":2,"step":4,"kind":"word","rank":20188},{"g":"18324","w":"FOR","n":7,"step":3,"kind":"word","rank":20268},{"g":"18337","w":"FORCE","n":4,"step":6,"kind":"word","rank":20283},{"g":"18567","w":"FOUR","n":3,"step":3,"kind":"num","rank":20499},{"g":"18806","w":"FROM","n":3,"step":6,"kind":"word","rank":20831},{"g":"19018","w":"FURTHER","n":1,"step":8,"kind":"word","rank":21057},{"g":"19073","w":"G","n":7,"step":4,"kind":"letter","rank":21109},{"g":"19275","w":"GASOLINE","n":1,"step":7,"kind":"word","doubt":"GASOLINE or GAS: both fall between G and GENERAL.","rank":21385},{"g":"19379","w":"GENERAL","n":11,"step":2,"kind":"word","rank":21587},{"g":"20795","w":"H","n":6,"step":1,"kind":"letter","rank":23236},{"g":"20966","w":"HANDLE","n":1,"step":9,"kind":"word","rank":23484},{"g":"21165","w":"HAS","n":2,"step":8,"kind":"word","rank":23731},{"g":"21220","w":"HAVE","n":7,"step":7,"kind":"word","rank":23815},{"g":"21282","w":"HEAD","n":1,"step":6,"kind":"word","rank":23925},{"g":"21323","w":"HEADQUARTERS","n":1,"step":7,"kind":"word","rank":23958},{"g":"21453","w":"HEAVY","n":1,"step":8,"kind":"word","rank":24046},{"g":"21817","w":"HIGH","n":1,"step":7,"kind":"word","rank":24448},{"g":"21865","w":"HILL","n":2,"step":8,"kind":"word","rank":24499},{"g":"21921","w":"HIS","n":1,"step":8,"kind":"word","rank":24591},{"g":"22337","w":"HOUR","n":2,"step":8,"kind":"word","rank":25112},{"g":"22490","w":"HUNDRED","n":2,"step":8,"kind":"num","rank":25346},{"g":"22762","w":"I","n":15,"step":1,"kind":"letter","rank":25566},{"g":"23262","w":"IN","n":10,"step":5,"kind":"word","rank":26179},{"g":"23619","w":"INDICATE","n":1,"step":6,"kind":"word","rank":26371},{"g":"23825","w":"INFANTRY","n":1,"step":6,"kind":"word","rank":26493},{"g":"23903","w":"INFORMATION","n":1,"step":6,"kind":"word","rank":26590},{"g":"24514","w":"INTO","n":1,"step":8,"kind":"word","rank":27274},{"g":"24825","w":"IS","n":7,"step":5,"kind":"word","rank":27591},{"g":"24871","w":"IT","n":3,"step":5,"kind":"word","rank":27717},{"g":"25225","w":"JUMP","n":1,"step":8,"kind":"word","rank":28548},{"g":"25278","w":"JUST","n":1,"step":10,"kind":"word","rank":28606},{"g":"25352","w":"KEEP","n":3,"step":6,"kind":"word","rank":28884},{"g":"25474","w":"KILL","n":1,"step":4,"kind":"word","rank":29126},{"g":"25689","w":"L","n":4,"step":8,"kind":"letter","rank":29674},{"g":"26010","w":"LAST","n":1,"step":10,"kind":"word","rank":30009},{"g":"27262","w":"LOST","n":1,"step":10,"kind":"word","rank":31521},{"g":"27312","w":"LOW","n":1,"step":10,"kind":"word","rank":31590},{"g":"27521","w":"M","n":6,"step":1,"kind":"letter","rank":31920},{"g":"27569","w":"MADE","n":1,"step":10,"kind":"word","rank":32029},{"g":"28511","w":"MEDICAL","n":1,"step":9,"kind":"word","rank":33333},{"g":"28715","w":"MESSAGE","n":9,"step":2,"kind":"word","rank":33670},{"g":"29284","w":"MISS","n":1,"step":4,"kind":"word","rank":34336},{"g":"29673","w":"MORALE","n":1,"step":7,"kind":"word","rank":34873},{"g":"29702","w":"MORE","n":1,"step":7,"kind":"word","rank":34886},{"g":"29873","w":"MOVE","n":1,"step":8,"kind":"word","rank":35115},{"g":"30249","w":"N","n":8,"step":1,"kind":"letter","rank":35651},{"g":"30472","w":"NEED","n":2,"step":7,"kind":"word","rank":36053},{"g":"30780","w":"NINE","n":1,"step":8,"kind":"num","rank":36585},{"g":"30788","w":"NINETY","n":1,"step":8,"kind":"num","rank":36590},{"g":"31026","w":"NOT","n":1,"step":9,"kind":"word","rank":36910},{"g":"31110","w":"NOW","n":2,"step":8,"kind":"word","rank":37006},{"g":"31142","w":"NUMBER","n":2,"step":3,"kind":"word","rank":37146},{"g":"31176","w":"NURSE","n":1,"step":9,"kind":"word","rank":37181},{"g":"31222","w":"O","n":3,"step":1,"kind":"letter","rank":37267},{"g":"31489","w":"OF","n":8,"step":5,"kind":"word","rank":37541},{"g":"31689","w":"ON","n":5,"step":5,"kind":"word","rank":37774},{"g":"31705","w":"ONE","n":2,"step":3,"kind":"num","rank":37793},{"g":"31712","w":"ONLY","n":1,"step":9,"kind":"word","rank":37819},{"g":"31811","w":"OPERATION","n":1,"step":8,"kind":"word","rank":37920},{"g":"32157","w":"OUR","n":7,"step":5,"kind":"word","rank":38357},{"g":"32356","w":"OVER","n":1,"step":6,"kind":"word","rank":38479},{"g":"32608","w":"P","n":1,"step":8,"kind":"letter","rank":38653},{"g":"34719","w":"PLAN","n":1,"step":6,"kind":"word","doubt":"PLAN, followed by I-N-G. The coder spelled the suffix without doubling the N.","rank":40614},{"g":"34876","w":"PLEASE","n":1,"step":9,"kind":"word","rank":40749},{"g":"35436","w":"POSITION","n":2,"step":6,"kind":"word","rank":41247},{"g":"35464","w":"POSSIBLE","n":2,"step":7,"kind":"word","rank":41271},{"g":"35854","w":"PREPARE","n":1,"step":7,"kind":"word","rank":41688},{"g":"36161","w":"PRISONER","n":2,"step":6,"kind":"word","rank":41941},{"g":"36212","w":"PROBE","n":1,"step":10,"kind":"word","rank":41989},{"g":"36659","w":"PROVIDE","n":1,"step":6,"kind":"word","rank":42400},{"g":"37022","w":"PUT","n":2,"step":7,"kind":"word","rank":42780},{"g":"37210","w":"QUARTER","n":1,"step":6,"kind":"word","doubt":"QUARTER (HEAD QUARTER-S in Message 1; Message 2 uses the single group HEADQUARTERS 21323).","rank":42969},{"g":"37433","w":"R","n":1,"step":8,"kind":"letter","rank":43130},{"g":"37566","w":"RADIO","n":3,"step":6,"kind":"word","rank":43203},{"g":"37923","w":"REACH","n":1,"step":10,"kind":"word","rank":43617},{"g":"38078","w":"RECENT","n":1,"step":6,"kind":"word","doubt":"Seen once, as the opening word of the report in Message 1. RECENT fits the sentence best, and of the candidates tested it is the closest fit by position (figures below). RECEIVED cannot be ruled out.","rank":43794},{"g":"38826","w":"REPLY","n":1,"step":9,"kind":"word","rank":44721},{"g":"38827","w":"REPORT","n":1,"step":4,"kind":"word","rank":44724},{"g":"38901","w":"REPULSE","n":1,"step":7,"kind":"word","rank":44799},{"g":"38931","w":"RESERVE","n":1,"step":8,"kind":"word","rank":44868},{"g":"40057","w":"RUN","n":2,"step":6,"kind":"word","rank":46207},{"g":"40209","w":"S","n":34,"step":1,"kind":"letter","rank":46309},{"g":"42707","w":"SIGN","n":6,"step":2,"kind":"word","rank":48595},{"g":"42953","w":"SIX","n":3,"step":3,"kind":"num","rank":48868},{"g":"42958","w":"SIXTEEN","n":2,"step":3,"kind":"num","rank":48872},{"g":"42959","w":"SIXTH","n":2,"step":10,"kind":"num","rank":48874},{"g":"43858","w":"SON","n":3,"step":2,"kind":"word","rank":49666},{"g":"43872","w":"SOON","n":1,"step":9,"kind":"word","rank":49708},{"g":"44175","w":"SPECIAL","n":1,"step":8,"kind":"word","rank":49964},{"g":"45135","w":"STAY","n":1,"step":7,"kind":"word","rank":50707},{"g":"45504","w":"STOP","n":42,"step":2,"kind":"stop","rank":50993},{"g":"46423","w":"SUPPLY","n":1,"step":7,"kind":"word","rank":51859},{"g":"46424","w":"SUPPORT","n":1,"step":6,"kind":"word","rank":51861},{"g":"46896","w":"T","n":8,"step":1,"kind":"letter","rank":52367},{"g":"47169","w":"TANK","n":2,"step":6,"kind":"word","rank":52600},{"g":"47425","w":"TELEPHONE","n":1,"step":10,"kind":"word","doubt":"TELEPHONE or TELEGRAPH: both fall in the gap between TANK and THAT. TELEPHONE reads more naturally.","rank":52997},{"g":"47728","w":"THAT","n":2,"step":5,"kind":"word","rank":53342},{"g":"47753","w":"THE","n":2,"step":5,"kind":"word","rank":53356},{"g":"47762","w":"THEM","n":1,"step":10,"kind":"word","rank":53375},{"g":"47862","w":"THESE","n":2,"step":7,"kind":"word","rank":53448},{"g":"47869","w":"THEY","n":2,"step":5,"kind":"word","rank":53455},{"g":"47918","w":"THIS","n":2,"step":8,"kind":"word","rank":53507},{"g":"48001","w":"THREE","n":1,"step":3,"kind":"num","rank":53578},{"g":"48102","w":"THURSDAY","n":2,"step":6,"kind":"word","rank":53663},{"g":"48332","w":"TO","n":15,"step":3,"kind":"word","rank":53987},{"g":"48365","w":"TODAY","n":1,"step":4,"kind":"word","rank":54017},{"g":"49223","w":"TROOP","n":3,"step":7,"kind":"word","rank":54951},{"g":"49608","w":"TWELVE","n":1,"step":8,"kind":"num","rank":55311},{"g":"49611","w":"TWENTY","n":2,"step":9,"kind":"num","rank":55314},{"g":"49653","w":"TWO","n":2,"step":4,"kind":"num","rank":55354},{"g":"50358","w":"UNIT","n":1,"step":8,"kind":"word","rank":55966},{"g":"50882","w":"URGE","n":1,"step":9,"kind":"word","rank":56322},{"g":"50920","w":"US","n":1,"step":10,"kind":"word","doubt":"US (SIXTH BRIGADE EAST OF US). It is 4 numbers before USE 50924, which appears in USE-I-N-G. The position test is unreliable for this narrow gap (the word list includes URL, URUGUAY and similar).","rank":56357},{"g":"50924","w":"USE","n":1,"step":6,"kind":"word","rank":56377},{"g":"50932","w":"V","n":6,"step":1,"kind":"letter","rank":56513},{"g":"51431","w":"VICINITY","n":1,"step":8,"kind":"word","rank":57050},{"g":"51923","w":"WAR","n":2,"step":6,"kind":"word","rank":57755},{"g":"52215","w":"WE","n":12,"step":5,"kind":"word","rank":57995},{"g":"52261","w":"WEAPON","n":1,"step":7,"kind":"word","rank":58014},{"g":"52780","w":"WILL","n":3,"step":5,"kind":"word","rank":58612},{"g":"53018","w":"WITH","n":4,"step":6,"kind":"word","rank":58812},{"g":"53314","w":"WOUND","n":3,"step":4,"kind":"word","rank":59101},{"g":"53491","w":"Y","n":3,"step":8,"kind":"letter","rank":59457},{"g":"53601","w":"YOU","n":2,"step":5,"kind":"word","rank":59669},{"g":"53608","w":"YOUR","n":5,"step":3,"kind":"word","rank":59680},{"g":"53664","w":"ZERO","n":2,"step":8,"kind":"num","rank":59840}],"steps":[{"title":"Names spelled letter by letter","why":"The headers say the messages go between Generals SMITH and DAVIDSON, and the problem's note says the names are spelled out. Every message from Smith ends 40209 27521 22762 46896 20795 (five groups = S-M-I-T-H). Every message from Davidson ends 11719 00101 50932 22762 11719 40209 31222 30249 (eight groups = D-A-V-I-D-S-O-N). The checks agree: D appears twice in DAVID and 11719 appears twice, and I (22762) and S (40209) are the same in both names. Sorting the ten letters A D H I M N O S T V gives the same order as sorting their numbers, so this is a one-part code: the code-book lists words alphabetically and numbers them upward.","groups":["40209","27521","22762","46896","20795","11719","00101","50932","31222","30249"]},{"title":"The message frame","why":"Some messages spell DAVIDSON as D-A-V-I-D + 43858, a group between S and T, so it is SON. Group 28715 opens every message and lies between M and N: MESSAGE. Group 19379 comes before every name and lies between G and H: GENERAL. Group 45504 is by far the most common (42 times), separates sentences, and lies between S and T: STOP. Each message ends 42707 14756 11719 GENERAL &lt;name&gt;. That is SIGN-E-D: SIGN lies between S and STOP, and 14756 lies between D and H, so it is E.","groups":["43858","28715","19379","45504","42707","14756"]},{"title":"Message numbers and addressing","why":"The headers read MESSAGE x TO/FOR GENERAL y. Group 48332 is TO (in the T range) and 18324 is FOR (in the F range). The serial numbers then fall into place by their alphabetical position: FOUR 18567, SIX 42953, NUMBER FIVE 31142 17718, THREE 48001. Smith's messages are numbered 3, 4, 5, 6. Davidson's first message is MESSAGE ONE FIVE (31705 17718) and his second is SIXTEEN (42958, just after SIX). Smith then writes ACKNOWLEDGE YOUR MESSAGE FIFTEEN (17451 is just before FIVE, and 53608 comes near the end of the code, where YOUR belongs).","groups":["48332","18324","18567","42953","17718","31142","48001","31705","42958","17451","00602","53608"]},{"title":"Suffixes and the casualty report","why":"Message 1 ends 49653 25474 E D SIXTEEN 53314 E D 01934 SIX 29284 I N 19073 STOP. With 19073 = G (between FURTHER and GENERAL) this reads TWO KILL-ED SIXTEEN WOUND-ED AND SIX MISS-ING, a casualty list. The line before it, 07411 38827 FOR 48365 18220 S, is CASUALTY REPORT FOR TODAY FOLLOW-S. The code adds -S, -ED, -ING and -LY by appending single-letter groups.","groups":["19073","25474","53314","29284","49653","01934","07411","38827","48365","18220"]},{"title":"The commonest small words","why":"Frequent groups are matched to the short words that belong in their alphabetical slot: OF 31489, OUR 32157, WE 52215, ARE 02642 (WE ARE four times), WILL 52780, IN 23262 (it also supplies the IN of -ING), IS 24825 and IT 24871 (IS IT POSSIBLE), THE 47753, THAT 47728, THEY 47869, YOU 53601 (just before YOUR 53608), ON 31689 and AT 03157. 15474 is ENEMY: it appears 8 times, always as the subject or object of an attack. 03222 is ATTACK, and 03230 (ATTEMPT) is its immediate neighbour.","groups":["31489","32157","52215","02642","52780","23262","24825","24871","47753","47728","47869","53601","31689","03157","15474","03222"]},{"title":"Message 1: the warning","why":"RECENT INFORMATION FROM CAPTURE-D PRISONER OF WAR INDICATE-S THAT ENEMY IS PLAN-ING TO ATTACK AT DAWN ON THURSDAY. Each guess must fit the gap between its known neighbours. For example, 11885 must be a word just after D, and DAWN fits; 48102 must lie between THREE and TO, and THURSDAY fits. The rest of the message is advice: KEEP YOUR FORCES ON ALERT, WE WILL PROVIDE AIR SUPPORT, KEEP IN RADIO CONTACT WITH OUR HEAD QUARTERS, ENEMY CAN BE EXPECTED TO ATTEMPT TO OVERRUN YOUR POSITIONS USING TANKS AND INFANTRY.","groups":["38078","23903","18806","07103","36161","51923","23619","34719","11885","48102","18337","01393","25352","36659","01284","46424","37566","10129","53018","21282","37210","06887","04113","16423","03230","32356","40057","35436","50924","47169","23825"]},{"title":"Message 2: Smith's reply","why":"OUR TROOP-S HAVE BEEN PUT ON ALERT AND WE ARE PREPARE-D FOR ENEMY ATTACK. WE WILL STAY IN RADIO CONTACT WITH YOUR HEADQUARTERS. ANTI TANK WEAPON-S HAVE BEEN PUT IN POSITION ... CONFIDENT OF OUR ABILITY TO REPULSE THE ENEMY. OUR MORALE IS HIGH. WE DO NEED MORE AMMUNITION AND GASOLINE. IS IT POSSIBLE TO AIR DROP THESE SUPPLY-S? Several pairs of neighbouring words have nearly consecutive numbers, which confirms the readings: HEAD 21282 and HEADQUARTERS 21323, SUPPLY 46423 and SUPPORT 46424, POSITION 35436 and POSSIBLE 35464.","groups":["49223","21220","04382","37022","35854","45135","21323","02194","52261","09769","00224","38901","29673","21817","13864","30472","29702","01781","19275","35464","14466","47862","46423"]},{"title":"Message 3: the plan","why":"The captured prisoner is FROM ENEMY-S EIGHTH DIVISION. HIS UNIT HAS MOVE-D INTO THE VICINITY OF HILL NINE EIGHT ZERO ZERO, and ALL DIVISION-A-L TROOPS HAVE BEEN SPECIAL-L-Y BRIEF-ED FOR OPERATIONS TO COMMENCE AT TWELVE HUNDRED HOURS. Davidson's counter-measures: a BRIGADE OF HEAVY ARTILLERY FROM ARMY RESERVE FORCES, and a DIVISION OF P-A-R-A TROOPS TO JUMP BEHIND ENEMY FORCES NOW CONCENTRATE-D AROUND HILL NINETY EIGHT HUNDRED. The single letters L 25689, P 32608, R 37433 and Y 53491 each fall where that letter begins in the code.","groups":["19018","01829","15014","13851","21921","50358","21165","29873","24514","51431","21865","30780","15012","53664","01453","25689","44175","53491","06051","31811","09263","49608","22490","22337","10751","47918","06086","06058","21453","02863","02775","38931","00729","32608","37433","25225","04435","31110","09605","02786","30788","00971"]},{"title":"Message 4: the medical crisis","why":"WE URGE-N-T-L-Y NEED TO AIR EVACUATE TWENTY SIX WOUND-ED. OUR MEDICAL FACILITY IS NOT ABLE TO HANDLE THESE WOUND-ED CASE-S AS IT IS NOW ALMOST COMPLETE-L-Y FILL-ED. WE ALSO HAVE ONLY TWO DOCTOR-S AVAILABLE ... ADDITIONAL DOCTOR-S AND NURSE-S ASSIGN-ED TO THIS COMMAND. PLEASE REPLY SOON-E-S-T. More consecutive pairs back these readings up: REPLY 38826 / REPORT 38827, ADDITION 00729 / ADDITIONAL 00730, ONE 31705 / ONLY 31712.","groups":["50882","16076","49611","28511","16762","31026","00240","20966","07321","02876","01558","09475","17507","01599","31712","13915","03444","00730","31176","03031","09251","34876","38826","43872"]},{"title":"Messages 5 and 6: the lost brigade","why":"WE HAVE LOST CONTACT WITH SIXTH BRIGADE EAST OF US. CAN YOU REACH THEM BY TELEPHONE? Sixteen minutes later: CANCEL OUR MESSAGE ... WE HAVE JUST ESTABLISH-ED RADIO CONTACT WITH SIXTH BRIGADE. THEY ADVISE THAT THEY ARE RUN-N-IN-G LOW ON AMMUNITION AND ENEMY HAS MADE FOUR PROBE-IN-G ATTACK-S IN LAST TWENTY FOUR HOUR-S.","groups":["27262","42959","14816","50920","37923","47762","06580","47425","06911","25278","15965","27312","27569","36212","26010"]}],"stats":{"top60k":{"n_words":60001,"pearson_r":0.99905,"loo_median_err":0.034,"loo_p90_err":0.124},"web2":{"n_words":234454,"pearson_r":0.99829,"loo_median_err":0.044,"loo_p90_err":0.14}},"slot":{"38078":{"between":["reach","reply"],"frac":0.172,"cands":[["recent",0.16,0.011],["received",0.153,0.019],["receive",0.152,0.019],["reconnaissance",0.262,0.09],["reliable",0.754,0.582]]},"47425":{"between":["tank","that"],"frac":0.458,"cands":[["telegraph",0.519,0.061],["telephone",0.535,0.077],["teletype",0.553,0.095]]},"19275":{"between":["g","general"],"frac":0.66,"cands":[["gasoline",0.577,0.083],["gasolene",0.575,0.085],["gas",0.559,0.102]]},"13864":{"between":["division","doctor"],"frac":0.203,"cands":[["do",0.759,0.555],["double",3.207,3.004],["doubtful",3.302,3.099]]},"1453":{"between":["alert","almost"],"frac":0.364,"cands":[["all",0.456,0.092],["allied",0.712,0.348],["allow",0.809,0.446]]},"21921":{"between":["hill","hour"],"frac":0.119,"cands":[["his",0.15,0.031],["him",0.038,0.081],["hostile",0.918,0.8]]},"34719":{"between":["p","please"],"frac":0.931,"cands":[["plan",0.936,0.005],["plane",0.938,0.007],["planning",0.946,0.015]]},"1284":{"between":["advise","alert"],"frac":0.742,"cands":[["airplane",0.694,0.047],["aircraft",0.65,0.092],["air",0.635,0.106]]},"50920":{"between":["urge","use"],"frac":0.905,"cands":[["usa",0.655,0.25],["us",0.636,0.268],["urgent",0.055,0.85]]},"25278":{"between":["jump","keep"],"frac":0.417,"cands":[["just",0.173,0.245],["july",-0.009,0.426],["jointly",-0.598,1.016]]}}};
+const BOOK = DATA.book, MSGS = DATA.messages, STEPS = DATA.steps;
+const G2E = Object.fromEntries(BOOK.map(e => [e.g, e]));
+const W2G = {}; BOOK.forEach(e => { W2G[e.w] = e.g; });
+const LETTERSET = new Set(BOOK.filter(e => e.kind === 'letter').map(e => e.w));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ---------- joining suffix / letter groups into readable words ---------- */
+const SUFFIX = new Set(['S','D','ED','ING','NING','LY','AL','EST','NTLY','ES','ER']);
+const PREFIX = new Set(['PARA']);
+function attach(p, run, next) {
+  if (/E$/.test(p) && /^[EI]/.test(run)) return p.slice(0, -1) + run;
+  if (/[^AEIOU]Y$/.test(p) && run === 'S') return (next === 'STOP' || next === undefined) ? p.slice(0, -1) + 'IES' : p + "'S";
+  if (p.length <= 4 && /[^AEIOU][AEIOU][^AEIOUWXY]$/.test(p) && /^[AEIOU]/.test(run)) return p + p.slice(-1) + run;
+  return p + run;
+}
+function joinTokens(t) {
+  const out = []; let glue = false;
+  const isL = k => { const w = t[k]; if (w === undefined) return false;
+    if (LETTERSET.has(w)) return true;
+    if (w === 'IN' && t[k+1] === 'G') return true;
+    if (w === 'SON' && k > 0 && LETTERSET.has(t[k-1])) return true;
+    return false; };
+  for (let i = 0; i < t.length;) {
+    const w = t[i];
+    if (w === 'STOP') { if (out.length) out[out.length-1] += '.'; i++; glue = false; continue; }
+    if (isL(i)) {
+      let run = '', j = i; while (j < t.length && isL(j)) { run += t[j]; j++; }
+      const prev = out.length ? out[out.length-1] : null;
+      if (prev && !/[.\]·]$/.test(prev) && SUFFIX.has(run)) out[out.length-1] = attach(prev, run, t[j]);
+      else { out.push(run); glue = PREFIX.has(run); i = j; continue; }
+      i = j; glue = false; continue;
+    }
+    if (glue) { out[out.length-1] += w; glue = false; } else out.push(w);
+    i++;
+  }
+  return out.join(' ');
+}
+
+/* ---------- answer ---------- */
+$('answer').innerHTML = MSGS.map(m => {
+  const pt = esc(m.clean).replace('[read: FIVE]', '<span class="sic">[read: FIVE]</span>');
+  return `<div class="msg"><div class="hd">${esc(m.no)} · ${esc(m.route)} · time ${esc(m.time)} · ${esc(m.words)}</div><div class="pt">${pt}</div></div>`;
+}).join('');
+
+/* ---------- visualizer ---------- */
+let cur = STEPS.length, sel = null;
+const X0 = 20, X1 = 980, GMAX = 54500;
+const gx = g => X0 + (+g) / GMAX * (X1 - X0);
+function drawStrip() {
+  const s = $('strip'); let h = '';
+  h += `<line x1="${X0}" x2="${X1}" y1="78" y2="78" stroke="var(--muted)" stroke-width="1"/>`;
+  for (let v = 0; v <= 50000; v += 10000) h += `<text x="${gx(v)}" y="93" font-size="9" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)">${String(v).padStart(5,'0')}</text>`;
+  BOOK.filter(e => e.kind === 'letter').forEach(e => {
+    const known = e.step <= cur;
+    h += `<line x1="${gx(e.g)}" x2="${gx(e.g)}" y1="10" y2="78" stroke="var(--line)" stroke-dasharray="2 2"/>`;
+    h += `<text x="${gx(e.g)}" y="9" font-size="10" font-weight="700" text-anchor="middle" fill="${known ? 'var(--accent)' : 'var(--muted)'}" font-family="var(--mono)">${known ? e.w : '?'}</text>`;
+  });
+  BOOK.forEach(e => {
+    const known = e.step <= cur, isNew = e.step === cur, x = gx(e.g);
+    const ht = 8 + 9 * Math.log2(e.n + 1);
+    const col = e.g === sel ? 'var(--warn)' : isNew ? 'var(--hi-line)' : known ? 'var(--series-1)' : 'var(--muted)';
+    h += `<g class="tick" data-g="${e.g}"><rect x="${x-3}" y="12" width="6" height="66" fill="transparent"/>` +
+         `<line x1="${x}" x2="${x}" y1="78" y2="${78-ht}" stroke="${col}" stroke-width="${e.g === sel ? 3 : 1.6}" opacity="${known ? 1 : .45}"/>` +
+         `<title>${e.g} ${known ? e.w : '(not yet identified)'} · ${e.n}×</title></g>`;
+  });
+  s.innerHTML = h;
+  s.querySelectorAll('.tick').forEach(t => t.addEventListener('click', () => select(t.dataset.g)));
+}
+function neighbours(g) {
+  const i = BOOK.findIndex(e => e.g === g);
+  return [BOOK[i-1], BOOK[i+1]];
+}
+function showInfo() {
+  const el = $('info');
+  if (!sel) { el.innerHTML = '<span class="small">Click a group to inspect it.</span>'; return; }
+  const e = G2E[sel], known = e.step <= cur, [a, b] = neighbours(sel);
+  const nb = (x, arrow) => x ? (arrow ? `${arrow} ` : '') + `<span class="mono">${x.g}</span> ${x.step <= cur ? esc(x.w) : '?'}` : '—';
+  el.innerHTML = `<b class="mono">${e.g}</b> = <b>${known ? esc(e.w) : '? (identified at stage ' + e.step + ')'}</b>` +
+    ` · used ${e.n}× · stage ${e.step}: ${esc(STEPS[e.step-1].title)}` +
+    ` · code-book neighbours: ${nb(a, '←')} &nbsp;|&nbsp; ${nb(b)} →` +
+    (e.doubt ? `<div class="small" style="margin-top:3px">⚠ ${esc(e.doubt)}</div>` : '');
+}
+function select(g) { sel = (sel === g) ? null : g; render(); }
+function render() {
+  $('stepr').value = cur;
+  const st = cur ? STEPS[cur-1] : null;
+  $('stepcard').innerHTML = st
+    ? `<div class="label">Stage ${cur} of ${STEPS.length}</div><div class="t">${esc(st.title)}</div><p>${st.why}</p>` +
+      `<div class="newg">${st.groups.map(g => `<span class="chip" data-g="${g}">${g} ${esc(G2E[g].w)}</span>`).join('')}</div>`
+    : `<div class="label">Stage 0</div><div class="t">The raw groups</div><p>${BOOK.length} distinct five-figure groups in 567 positions. The commonest are 45504 (42×), 40209 (34×), 11719 (32×), 14756 (16×) and 22762 (15×). The highest is 53664, so the code-book has about 54,000 entries.</p>`;
+  $('stepcard').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => select(c.dataset.g)));
+  const joined = $('showjoined').checked;
+  $('vmsgs').innerHTML = MSGS.map((m, mi) => {
+    const tiles = m.g.map(g => {
+      const e = G2E[g], known = e.step <= cur;
+      const cls = ['tile', known ? e.kind : 'unk', e.step === cur ? 'new' : '', g === sel ? 'sel' : ''].join(' ');
+      return `<div class="${cls}" data-g="${g}"><span class="n">${g}</span><span class="w">${known ? esc(e.w) : '?'}</span></div>`;
+    }).join('');
+    const jt = joined ? `<div class="joined">${esc(joinTokens(m.g.map(g => G2E[g].step <= cur ? G2E[g].w : '·····')))}</div>` : '';
+    return `<div class="vmsg"><div class="hd"><b>${esc(m.no)}</b> · ${esc(m.route)} · ${esc(m.time)} · ${esc(m.words)}</div><div class="tiles">${tiles}</div>${jt}</div>`;
+  }).join('');
+  $('vmsgs').querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => select(t.dataset.g)));
+  drawStrip(); showInfo();
+}
+$('stepr').max = STEPS.length;
+$('stepr').addEventListener('input', e => { cur = +e.target.value; render(); });
+$('first').onclick = () => { cur = 0; render(); };
+$('last').onclick = () => { cur = STEPS.length; render(); };
+$('prev').onclick = () => { cur = Math.max(0, cur-1); render(); };
+$('next').onclick = () => { cur = Math.min(STEPS.length, cur+1); render(); };
+$('showjoined').onchange = render;
+render();
+
+/* ---------- step list ---------- */
+$('steplist').innerHTML = STEPS.map((s, i) =>
+  `<li><b>${esc(s.title)}</b> <span class="small">(${s.groups.length} groups)</span>. ${s.why}</li>`).join('');
+
+/* ---------- consecutive pairs ---------- */
+(() => {
+  const rows = [];
+  for (let i = 1; i < BOOK.length; i++) {
+    const a = BOOK[i-1], b = BOOK[i], d = +b.g - +a.g;
+    if (d <= 10) rows.push(`<tr><td class="num mono">${a.g}</td><td class="mono">${esc(a.w)}</td><td class="num mono">${b.g}</td><td class="mono">${esc(b.w)}</td><td class="num">${d}</td></tr>`);
+  }
+  $('pairs').innerHTML = `<table><thead><tr><th class="num">Group</th><th>Word</th><th class="num">Next group</th><th>Word</th><th class="num">Gap</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+  <p class="small">In each pair the two words are neighbours in a dictionary, and their groups differ by 10 or less.
+  The groups were assigned independently, one from each word's own context, and the pairs still came out adjacent.</p>`;
+})();
+
+/* ---------- chart: code number vs dictionary rank ---------- */
+(() => {
+  const svg = $('chart'), tip = $('tip'), wrap = $('chartwrap');
+  const W = 760, H = 420, L = 64, R = 30, T = 14, Bm = 44;
+  const pts = BOOK.filter(e => e.rank !== undefined);
+  const xmax = 60000, ymax = 55000;
+  const sx = v => L + v / xmax * (W - L - R), sy = v => H - Bm - v / ymax * (H - T - Bm);
+  let h = '';
+  for (let v = 0; v <= 50000; v += 10000) {
+    h += `<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/>`;
+    h += `<text x="${L-8}" y="${sy(v)+4}" font-size="11" text-anchor="end" fill="var(--muted)" font-family="var(--mono)">${String(v).padStart(5,'0')}</text>`;
+  }
+  for (let v = 0; v <= 60000; v += 10000) {
+    h += `<text x="${sx(v)}" y="${H-Bm+18}" font-size="11" text-anchor="middle" fill="var(--muted)">${v.toLocaleString()}</text>`;
+  }
+  h += `<line x1="${L}" x2="${W-R}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--muted)"/>`;
+  h += `<text x="${(L+W-R)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--muted)">alphabetical rank of the word in the 60k list</text>`;
+  h += `<text x="14" y="${(T+H-Bm)/2}" font-size="12" text-anchor="middle" fill="var(--muted)" transform="rotate(-90 14 ${(T+H-Bm)/2})">code group</text>`;
+  pts.forEach((e, i) => {
+    h += `<circle cx="${sx(e.rank)}" cy="${sy(+e.g)}" r="4" fill="var(--series-1)" stroke="var(--card)" stroke-width="2"/>`;
+  });
+  pts.forEach((e, i) => { h += `<circle class="hit" data-i="${i}" cx="${sx(e.rank)}" cy="${sy(+e.g)}" r="9" fill="transparent"/>`; });
+  // direct labels on a few landmarks
+  ['GENERAL','MESSAGE','REPORT','STOP','ZERO'].forEach(w => {
+    const e = pts.find(p => p.w === w); if (!e) return;
+    const right = e.rank > 45000;
+    h += `<text x="${sx(e.rank) + (right ? -8 : 10)}" y="${sy(+e.g) + (right ? -8 : 17)}" font-size="11" text-anchor="${right ? 'end' : 'start'}" fill="var(--fg)">${w}</text>`;
+  });
+  svg.innerHTML = h;
+  svg.querySelectorAll('.hit').forEach(c => {
+    c.addEventListener('mouseenter', ev => {
+      const e = pts[+c.dataset.i];
+      tip.innerHTML = `<span class="mono">${e.g}</span> ${esc(e.w)} · rank ${e.rank.toLocaleString()} · ${e.n}×`;
+      tip.style.display = 'block';
+      const r = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      const px = (+c.getAttribute('cx')) / W * r.width + r.left - wr.left, py = (+c.getAttribute('cy')) / H * r.height + r.top - wr.top;
+      tip.style.left = Math.min(px + 12, wr.width - 220) + 'px'; tip.style.top = (py - 34) + 'px';
+    });
+    c.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  });
+})();
+
+/* ---------- doubts ---------- */
+(() => {
+  const slot = DATA.slot;
+  $('doubts').innerHTML = '<table><thead><tr><th class="num">Group</th><th>Reading</th><th>Why it is uncertain</th></tr></thead><tbody>' +
+    BOOK.filter(e => e.doubt).map(e => {
+      let extra = '';
+      const s = slot[String(+e.g)];
+      if (s) extra = `<div class="small mono">position between ${esc(s.between[0].toUpperCase())} and ${esc(s.between[1].toUpperCase())}: observed ${s.frac}; ` +
+        s.cands.filter(c => c[1] >= -0.05 && c[1] <= 1.05).map(c => `${c[0].toUpperCase()} ${c[1]}`).join(', ') + '</div>';
+      return `<tr><td class="num mono">${e.g}</td><td class="mono"><b>${esc(e.w)}</b></td><td>${esc(e.doubt)}${extra}</td></tr>`;
+    }).join('') + '</tbody></table>';
+})();
+
+/* ---------- code-book table ---------- */
+function drawBook() {
+  const f = $('bookfilter').value.trim().toUpperCase();
+  $('booktable').querySelector('tbody').innerHTML = BOOK.filter(e => !f || e.w.includes(f) || e.g.includes(f)).map(e =>
+    `<tr class="${e.doubt ? 'doubt' : ''} ${e.kind}"><td class="num mono">${e.g}</td><td class="w">${esc(e.w)}</td><td class="num">${e.n}</td><td class="num">${e.step}</td><td class="num">${e.rank !== undefined ? e.rank.toLocaleString() : ''}</td><td class="small">${e.doubt ? esc(e.doubt) : ''}</td></tr>`).join('');
+}
+$('bookfilter').addEventListener('input', drawBook); drawBook();
+
+/* ---------- decoder ---------- */
+function decodeWord(g) {
+  if (G2E[g]) return G2E[g].w;
+  if (!/^\d{5}$/.test(g)) return `[${g}?]`;
+  let a = null, b = null;
+  for (const e of BOOK) { if (+e.g < +g) a = e; else if (+e.g > +g) { b = e; break; } }
+  return `[${g}: ${a ? a.w : 'start'}…${b ? b.w : 'end'}]`;
+}
+function decode() {
+  const toks = ($('dec-in').value.match(/\d+/g) || []);
+  const words = toks.map(decodeWord);
+  $('dec-lit').textContent = words.join(' ');
+  $('dec-join').textContent = joinTokens(words);
+}
+$('dec-in').addEventListener('input', decode);
+$('loadbtns').innerHTML = MSGS.map((m, i) => `<button data-i="${i}">No. ${i+1}</button>`).join(' ');
+$('loadbtns').querySelectorAll('button').forEach(b => b.onclick = () => {
+  const g = MSGS[+b.dataset.i].g; let s = '';
+  for (let i = 0; i < g.length; i += 5) s += g.slice(i, i+5).join(' ') + '\n';
+  $('dec-in').value = s.trim(); decode();
+});
+$('loadbtns').querySelector('button').click();
+
+/* ---------- encoder ---------- */
+const PIECES = BOOK.map(e => e.w).filter(w => /^[A-Z]+$/.test(w));
+function spell(s) {             // fewest code-book pieces whose concatenation is s
+  const n = s.length, dp = Array(n+1).fill(Infinity), bk = Array(n+1).fill(null); dp[0] = 0;
+  for (let i = 0; i < n; i++) {
+    if (dp[i] === Infinity) continue;
+    for (const p of PIECES) if (s.startsWith(p, i) && dp[i] + 1 < dp[i + p.length]) { dp[i + p.length] = dp[i] + 1; bk[i + p.length] = p; }
+  }
+  if (dp[n] === Infinity) return null;
+  const out = []; for (let i = n; i > 0; i -= bk[i].length) out.unshift(bk[i]); return out;
+}
+const DIGITS = ['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE'];
+function encodeWord(w) {
+  if (W2G[w]) return [w];
+  let best = null;
+  const consider = c => { if (c && (!best || c.length < best.length)) best = c; };
+  for (const suf of ['ING','ED','D','S','ES','IES','LY','EST','AL','ER']) {
+    if (!w.endsWith(suf) || w.length - suf.length < 2) continue;
+    const stem = w.slice(0, -suf.length);
+    const tries = [[stem, suf], [stem + 'E', suf]];
+    if (stem.length > 2 && stem.at(-1) === stem.at(-2)) tries.push([stem.slice(0, -1), stem.at(-1) + suf]);
+    if (suf === 'IES') tries.push([stem + 'Y', 'S']);
+    if (suf === 'ES') tries.push([stem, 'S']);
+    for (const [st, sf] of tries) if (W2G[st]) { const sp = spell(sf); if (sp) consider([st, ...sp]); }
+  }
+  const sp = spell(w);
+  if (sp && (!best || sp.length < best.length)) best = sp;
+  return best;
+}
+function encode() {
+  let txt = $('enc-in').value.toUpperCase().replace(/[’']S\b/g, ' S').replace(/[-–—\/]/g, ' ');
+  const toks = txt.match(/[A-Z]+|\d|[.?!;:]/g) || [];
+  const groups = [], brk = [];
+  for (let t of toks) {
+    if (/[.?!;:]/.test(t)) t = 'STOP';
+    if (/\d/.test(t)) t = DIGITS[+t];
+    const parts = encodeWord(t);
+    if (!parts) {
+      const missing = [...new Set([...t].filter(c => !LETTERSET.has(c)))].join('');
+      groups.push('?????'); brk.push(`<span class="bad">${esc(t)} → ????? (no group for ${esc(missing || 'this word')})</span>`);
+      continue;
+    }
+    const gs = parts.map(p => W2G[p]); groups.push(...gs);
+    brk.push(`<span>${esc(t)} → ${gs.join(' ')}${parts.length > 1 ? ' (' + parts.join('·') + ')' : ''}</span>`);
+  }
+  let s = ''; for (let i = 0; i < groups.length; i += 5) s += groups.slice(i, i+5).join(' ') + '\n';
+  $('enc-out').innerHTML = esc(s.trim()).replace(/\?\?\?\?\?/g, '<span class="bad">?????</span>') + `\n<span class="small">${groups.length} groups</span>`;
+  $('enc-brk').innerHTML = brk.join('');
+}
+$('enc-in').addEventListener('input', encode); encode();
+</script>
+</body>
+</html>

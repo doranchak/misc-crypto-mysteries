@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fawpond12ft's Spanish cipher (r/ciphers): solved, Enigma I with a 3-pair plugboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --spare:#efeee9; --grid:#e8e8e2; --ref:#8a8a84;
+    --series-1:#257de0; --series-2:#f47230;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark;
+      --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --spare:#2a2b2d; --grid:#2a2c2e; --ref:#8d8d86;
+      --series-1:#338ced; --series-2:#e76624; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:24px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .pt{font-size:1.2rem;line-height:1.5;margin:6px 0 2px;font-weight:600}
+  .tr{color:var(--muted);font-style:italic}
+  .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 4px}
+  .settings div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  .settings b{display:block;font-family:var(--mono);font-size:1.05rem}
+  .settings span{font-size:.76rem;color:var(--muted)}
+  pre.ct{font-family:var(--mono);font-size:1.25rem;white-space:pre-wrap;word-break:break-word;margin:0;letter-spacing:.05em;line-height:1.7}
+  pre.ct mark{background:var(--warn-bg);color:var(--warn);border-radius:3px;outline:1.5px solid var(--warn);padding:0 1px}
+  table{border-collapse:collapse;font-size:.9rem;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:16px 0} summary{cursor:pointer;color:var(--fg);font-weight:600}
+  .es{border-left:3px solid var(--accent)}
+  .kpis{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px;flex:1}
+  .kpi .v{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:.8rem;color:var(--muted)}
+
+  /* charts */
+  .chart{margin:14px 0 22px}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+  .chart .ttl{font:600 .95rem system-ui,sans-serif;margin:0 0 2px}
+  .chart .cap{font-size:.86rem;color:var(--muted);margin:0 0 6px}
+  .chart .grid{stroke:var(--grid);stroke-width:1}
+  .chart .base{stroke:var(--line);stroke-width:1}
+  .chart .bar{fill:var(--series-1)}
+  .chart .tick{stroke:var(--fg);stroke-width:2;stroke-linecap:round}
+  .chart .ref{stroke:var(--ref);stroke-width:1.5;stroke-dasharray:4 3}
+  .chart .reflab{fill:var(--muted);font-size:10.5px;stroke:var(--bg);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+  .chart .l1{fill:none;stroke:var(--series-1);stroke-width:2}
+  .chart .l2{fill:none;stroke:var(--series-2);stroke-width:2}
+  .chart .d1{fill:var(--series-1);stroke:var(--card);stroke-width:2}
+  .chart .d2{fill:var(--series-2);stroke:var(--card);stroke-width:2}
+  .chart .stem{stroke:var(--grid);stroke-width:2}
+  .chart .lab{fill:var(--fg)}
+  .chart .hit{fill:transparent;cursor:default}
+  .chart .cross{stroke:var(--muted);stroke-width:1;display:none}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin:4px 0}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+  .sw.s1{background:var(--series-1)} .sw.s2{background:var(--series-2)}
+  .sw.tk{height:2px;width:14px;background:var(--fg);border-radius:1px}
+  .sw.rf{height:0;width:16px;border-top:2px dashed var(--ref);border-radius:0}
+  #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;padding:5px 9px;border-radius:6px;display:none;z-index:9;white-space:nowrap;line-height:1.4}
+
+  /* families */
+  table.fam{table-layout:fixed}
+  table.fam td{overflow-wrap:anywhere}
+  table.fam td:nth-child(3),table.fam td:nth-child(4),table.fam td:nth-child(5){font-family:var(--mono);font-size:.8rem}
+  table.fam td:nth-child(6){text-align:right}
+  .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:9px;background:var(--spare);color:var(--muted);white-space:nowrap}
+  .tag.yes{background:var(--accent);color:var(--bg);font-weight:650}
+  .tag.open{background:var(--warn-bg);color:var(--warn)}
+  tr.solvedrow td{background:var(--accent-bg)}
+
+  /* enigma visualizer */
+  .viz .rotors{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 12px}
+  .win{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .win .w{width:54px;height:62px;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 1.9rem var(--mono);background:var(--bg)}
+  .win .w.step{border-color:var(--series-1)}
+  .win .n{font-size:.75rem;color:var(--muted)}
+  .stepinfo{font-size:.88rem;color:var(--muted);flex:1;min-width:260px}
+  .path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 2px;margin:10px 0;font-family:var(--mono)}
+  .path .ltr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:6px;font-weight:700;font-size:1.1rem;background:var(--card)}
+  .path .ltr.io{border:2px solid var(--fg)}
+  .path .ltr.out{border:2px solid var(--accent);color:var(--accent)}
+  .path .arr{display:inline-flex;flex-direction:column;align-items:center;min-width:54px;font-size:.64rem;color:var(--muted);line-height:1.15;text-align:center}
+  .path .arr i{font-style:normal;font-size:1rem}
+  .path .arr.cable{color:var(--fg);font-weight:600}
+  .strip{display:flex;flex-wrap:wrap;gap:10px 12px;margin:12px 0 4px}
+  .strip .g{display:flex;gap:1px}
+  .strip .c{position:relative;display:flex;flex-direction:column;align-items:center;width:20px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:.95rem;line-height:1.3;padding:2px 0}
+  .strip .c:hover{background:var(--spare)}
+  .strip .c.sel{background:var(--accent-bg);outline:2px solid var(--accent)}
+  .strip .c .p{color:var(--accent);font-weight:700}
+  .strip .c.fix .x{color:var(--warn);font-weight:700}
+  .strip .c.mid::before{content:"";position:absolute;top:-6px;width:6px;height:6px;border-radius:50%;background:var(--series-1)}
+  .vlegend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin:4px 0}
+  .vlegend .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--series-1);margin-right:5px;vertical-align:middle}
+  .vlegend .fx{color:var(--warn);font-weight:700;font-family:var(--mono)}
+
+  /* workbench */
+  select,input[type=text],input[type=number],textarea{font:inherit;font-size:.92rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+  input[type=number]{width:5em}
+  textarea{width:100%;font-family:var(--mono);min-height:4.4em;letter-spacing:.03em}
+  button{font:inherit;font-size:.88rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
+  button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  button:hover{border-color:var(--accent)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .row label{font-size:.85rem;color:var(--muted)}
+  .opt{display:none} .opt.on{display:flex}
+  .align{font-family:var(--mono);font-size:.95rem;padding:6px 0;display:flex;flex-wrap:wrap;gap:8px 12px}
+  .align .blk{display:inline-block;vertical-align:top}
+  .align .r{display:block;line-height:1.35}
+  .align .r.k{color:var(--muted)}
+  .align .r.o{color:var(--accent);font-weight:650}
+  .akey{font-size:.8rem;color:var(--muted);margin-top:6px}
+  .meter{display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--muted);flex-wrap:wrap}
+  .mbar{position:relative;width:260px;height:10px;background:var(--spare);border-radius:5px}
+  .mbar i{position:absolute;left:0;top:0;bottom:0;background:var(--series-1);border-radius:5px}
+  .mbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg)}
+  .cols{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+  .col{font-family:var(--mono);font-size:.8rem;text-align:center;border:1px solid var(--line);border-radius:6px;padding:3px 5px;min-width:40px;background:var(--card)}
+  .col .kk{font-size:1.05rem;font-weight:650;color:var(--fg)}
+  .col .ic{color:var(--muted);font-size:.72rem}
+  .col.hi{border-color:var(--accent);background:var(--accent-bg)}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+<h1>Fawpond12ft's "should be in Spanish" cipher</h1>
+<div class="sub">r/ciphers post <a href="https://www.reddit.com/r/ciphers/comments/1yd93be/alguien_que_me_ayude_a_resolver_esto_y_explicar/">1yd93be</a>,
+"Alguien que me ayude a resolver esto y explicar como lo hizo" ("Can someone help me solve this and explain how they did it"), by <a href="https://www.reddit.com/user/Fawpond12ft/">u/Fawpond12ft</a>, posted 2026-12-05.
+Solved 2026-12-05.</div>
+
+<div class="card status">
+  <div class="label">Solved: Enigma I</div>
+  <p class="pt">Las colinas han cerrado los ojos y mañana me dicen qué otro código usamos. Tú eres quien hace las señales, yo solo soy el líder que te dice qué vas a enviar.</p>
+  <p class="tr">"The hills have closed their eyes, and tomorrow they'll tell me what other code we're using. You're the one who makes the signals; I'm just the leader who tells you what you're going to send."</p>
+  <div class="settings">
+    <div><b>Enigma I</b><span>machine (3 rotors)</span></div>
+    <div><b>I – II – III</b><span>rotors, left to right</span></div>
+    <div><b>UKW B</b><span>reflector</span></div>
+    <div><b>A A A</b><span>ring settings</span></div>
+    <div><b>B L I</b><span>start positions</span></div>
+    <div><b>AM ER OT</b><span>plugboard (3 cables)</span></div>
+  </div>
+  <p class="small">Two letters of the posted ciphertext are O where the machine printed Q (the 11th and 83rd letters). As posted they decrypt to "SAN" and "SENAUES"; with Q they give "HAN" and "SEÑALES". The plaintext writes Ñ as N (MANANA, SENALES), since Enigma has no Ñ. The left and middle rotors never reach a turnover in this message, so their ring and start can shift together (rings F H A with start G S I give the same text). The right rotor's ring A and start I are fixed by where the middle rotor has to step.</p>
+</div>
+
+<div class="card es">
+  <div class="label">Solución y explicación para u/Fawpond12ft</div>
+  <p><b>Es la máquina Enigma</b> (modelo Enigma I): rotores I-II-III, reflector B, anillos A A A, posición inicial B L I, tablero de conexiones A-M, E-R, O-T.
+  El texto es: <i>«Las colinas han cerrado los ojos y mañana me dicen qué otro código usamos. Tú eres quien hace las señales, yo solo soy el líder que te dice qué vas a enviar.»</i></p>
+  <p>Ojo: en el texto publicado hay dos O que deberían ser Q: la letra 11 (OCMTL → QCMTL) y la 83 (VDOYB → VDQYB). Con O salen «SAN» y «SENAUES»; con Q salen «HAN» y «SEÑALES».</p>
+  <p><b>Cómo lo hice:</b></p>
+  <ol>
+    <li>Conté las letras. El índice de coincidencia es 0,036, igual que letras al azar (el español da 0,075). Eso descarta César, sustitución simple y Vigenère con clave corta.</li>
+    <li>Probé Vigenère, autoclave, Hill y claves sacadas de libros: nada. Los grupos de cinco letras son típicos de los simuladores de Enigma.</li>
+    <li>Sin tablero de conexiones, ninguna combinación de rotores y posiciones daba español. Entonces, para cada orden de rotores (60) y cada posición inicial (17.576), un programa fue armando el tablero de conexiones cable por cable. Se quedaba con cada cable que hacía el resultado más parecido al español, midiendo grupos de 3 letras.</li>
+    <li>Una sola configuración quedó muy por encima de todas las demás: I-II-III, B L I, cables AM ER OT. Al descifrar con ella sale el mensaje en español.</li>
+  </ol>
+</div>
+
+<h2>The ciphertext</h2>
+<div class="card">
+<pre class="ct">IUVZH DCFRN <mark title="posted O; the machine printed Q">O</mark>CMTL XALJM DBOMO
+VLRTJ JYMCQ DUJUC ZNLFS FGBFY
+CUXKF JSRHJ ZMXIZ JSYOQ UBBRY HWIAK
+VD<mark title="posted O; the machine printed Q">O</mark>YB FGADS APYEG ITHZA JGGHC
+RKVDR WCMAF CHWHP ESW</pre>
+<p class="small">As posted, with the note "(El texto debería estar en español)" ("the text should be in Spanish"). The two highlighted O's should be Q. The other three O's decrypt correctly. A Q is easy to misread as an O when copying from paper or a photo.</p>
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="v">123</div><div class="l">letters in groups of five, the usual Enigma message format</div></div>
+  <div class="kpi"><div class="v">0.036</div><div class="l">index of coincidence: random-looking (Spanish plaintext gives 0.075)</div></div>
+  <div class="kpi"><div class="v">3</div><div class="l">plugboard cables; all 26 letters occur, so a fourth cable would break the clean text somewhere</div></div>
+  <div class="kpi"><div class="v">−3.16</div><div class="l">trigram score of the solution; the best wrong setting reaches −4.57</div></div>
+</div>
+
+<h2>Visualizer: watch the machine decrypt it</h2>
+<p>Pick any letter, or press play. The rotor windows show the machine's state when that key is pressed: the rotors step first, then the current flows. The path shows the letter after each part of the machine. Enigma is its own inverse, so typing the ciphertext with the same settings lights up the plaintext.</p>
+<div class="card viz">
+  <div class="row">
+    <label><input type="radio" name="vz-src" value="fixed" checked> corrected ciphertext (two Q's)</label>
+    <label><input type="radio" name="vz-src" value="posted"> as posted</label>
+    <button id="vz-prev">◀ prev</button><button id="vz-next">next ▶</button><button id="vz-play">▶ play</button>
+  </div>
+  <div class="rotors">
+    <div class="win"><div class="w" id="w0">B</div><div class="n">rotor I (left)</div></div>
+    <div class="win"><div class="w" id="w1">L</div><div class="n">rotor II (middle)</div></div>
+    <div class="win"><div class="w" id="w2">J</div><div class="n">rotor III (right)</div></div>
+    <div class="stepinfo" id="vz-info"></div>
+  </div>
+  <div class="path" id="vz-path"></div>
+  <div class="vlegend"><span>top: ciphertext · bottom: plaintext (green)</span><span><i class="dot"></i>middle rotor steps on this key</span><span><span class="fx">Q</span> corrected from the posted O</span></div>
+  <div class="strip" id="vz-strip"></div>
+</div>
+
+<h2>How it was found</h2>
+<p>The order of work: measure the letter statistics, rule out the simple families, then search Enigma settings exhaustively. Every search was first run on a planted Spanish message to make sure it would find a real answer.</p>
+
+<h3>1. The statistics rule out simple and short-key ciphers</h3>
+<div class="chart" id="ch-freq">
+  <div class="ttl">Letter counts: ciphertext vs. what Spanish plaintext would give</div>
+  <div class="cap">A substitution cipher only relabels Spanish's profile (a few letters near 15, many near 0). The real counts all sit between 2 and 8, as in the output of a long-key cipher or a rotor machine.</div>
+  <div class="legend"><span><i class="sw s1"></i>ciphertext count</span><span><i class="sw tk"></i>expected count of that letter in 123 letters of Spanish</span></div>
+</div>
+<div class="chart" id="ch-pic">
+  <div class="ttl">Average column IC when the text is cut into <i>p</i> columns (period test)</div>
+  <div class="cap">Under a Vigenère key of length <i>p</i>, every column is a Caesar-shifted slice of Spanish, so the bar at <i>p</i> would rise to about 0.075. No bar rises, up to p = 30.</div>
+  <div class="legend"><span><i class="sw s1"></i>average column IC</span><span><i class="sw rf"></i>Spanish and random reference levels</span></div>
+</div>
+<div class="chart" id="ch-vig">
+  <div class="ttl">Best Vigenère decryption at each key length: ciphertext vs. shuffled ciphertext</div>
+  <div class="cap">For each key length, a hill-climb picks the key letters that make the output most Spanish-like (mean log₁₀ quadgram probability per letter). A planted Spanish message comes back at about −4.0. The ciphertext does no better than a random shuffle of its own letters.</div>
+  <div class="legend"><span><i class="sw s1"></i>ciphertext</span><span><i class="sw s2"></i>same letters shuffled (null)</span><span><i class="sw rf"></i>Spanish plaintext level</span></div>
+</div>
+
+<h3>2. The families tried before Enigma</h3>
+<p class="small">Scores are mean log₁₀ Spanish quadgram probability per letter unless noted (Spanish text ≈ −4.0, random letters ≈ −7.5). "Null" is the same search on a shuffle of the ciphertext's letters. "Control" is a Spanish passage enciphered with that family and attacked blind.</p>
+<table class="fam">
+<colgroup><col style="width:17%"><col style="width:29%"><col style="width:15%"><col style="width:13%"><col style="width:15%"><col style="width:11%"></colgroup>
+<thead><tr><th>Family</th><th>Search</th><th>Ciphertext</th><th>Null</th><th>Control</th><th></th></tr></thead>
+<tbody id="famrows"></tbody>
+</table>
+
+<h3>3. The Enigma plugboard search</h3>
+<p>With no plugboard, or with the cryptii website's preset plugboard, no rotor order, start or ring setting gave Spanish. The final search covered every rotor order of I–V (60), reflector B, all 17,576 start positions and 6 right-ring timings. For each, it built a plugboard from scratch: first by IC, then by Spanish letter-pair and letter-triple scores, with 8 random restarts. That is 6.3 million settings. On a planted 123-letter message with 10 cables, the same program found the exact plugboard (−3.10) and the best wrong setting reached −4.78.</p>
+<div class="chart" id="ch-pb">
+  <div class="ttl">Best setting found in each block of four rotor orders</div>
+  <div class="cap">Mean log₁₀ Spanish trigram probability per letter after the plugboard hill-climb. One block stands out by more than 1.4 points, at the height of the planted control.</div>
+  <div class="legend"><span><i class="sw s1"></i>best score in the block</span><span><i class="sw rf"></i>planted 10-cable control (−3.10)</span></div>
+</div>
+
+<h3>4. Checking the answer</h3>
+<ul>
+  <li>The decryption is clean Spanish except at two positions. Both have ciphertext O, and both read correctly if that letter is Q. The message's other three O's decrypt correctly, so this is a copying slip, not a plugboard or machine setting.</li>
+  <li>All 26 letters occur in the ciphertext. A fourth cable would therefore change some letters of the clean text, so the plugboard is exactly AM ER OT.</li>
+  <li>Re-encrypting the plaintext with the same settings gives back the corrected ciphertext letter for letter. The Python and JavaScript implementations agree, and both reproduce the standard Enigma test vectors (AAAAA → BDZGO; with rings BBB → EWTYX).</li>
+</ul>
+
+<h2>Encoder / decoder</h2>
+<p>Preset to the solution. Change any setting, or switch to another cipher family. The meter scores the output against Spanish letter pairs.</p>
+<div class="card">
+  <div class="row">
+    <label>Cipher</label>
+    <select id="wb-ci">
+      <option value="enigma" selected>Enigma I / M3</option>
+      <option value="caesar">Caesar</option>
+      <option value="vig">Vigenère</option>
+      <option value="beau">Beaufort</option>
+      <option value="var">Variant Beaufort</option>
+      <option value="auto">Autokey (plaintext, Vigenère table)</option>
+      <option value="hill">Hill 3×3</option>
+    </select>
+    <label><input type="radio" name="wb-dir" value="dec" checked> decrypt</label>
+    <label><input type="radio" name="wb-dir" value="enc"> encrypt</label>
+    <span class="small">(Enigma is reciprocal: both directions are the same operation)</span>
+  </div>
+  <div class="row opt" data-for="caesar"><label>shift</label><input type="number" id="wb-shift" value="3" min="0" max="25"></div>
+  <div class="row opt" data-for="vig beau var auto"><label>key</label><input type="text" id="wb-key" value="CLAVE"></div>
+  <div class="row opt" data-for="hill"><label>matrix (9 numbers, row by row, A=0)</label><input type="text" id="wb-mat" value="6 24 1 13 16 10 20 17 15" style="width:16em"></div>
+  <div class="row opt" data-for="enigma">
+    <label>rotors L M R</label>
+    <select id="en-r0"></select><select id="en-r1"></select><select id="en-r2"></select>
+    <label>reflector</label><select id="en-ref"><option>B</option><option>C</option></select>
+    <label>rings</label><input type="text" id="en-rings" value="AAA" style="width:4em">
+    <label>start</label><input type="text" id="en-pos" value="BLI" style="width:4em">
+    <label>plugboard</label><input type="text" id="en-plug" value="AM ER OT" placeholder="AB CD EF" style="width:12em">
+  </div>
+  <textarea id="wb-in"></textarea>
+  <div class="row"><button class="pri" id="wb-go">Run</button><button id="wb-ct">Load corrected ciphertext</button><button id="wb-ctp">Load ciphertext as posted</button><button id="wb-swap">Output → input</button><span class="small" id="wb-msg"></span></div>
+  <div class="meter" id="wb-meter"></div>
+  <div class="align" id="wb-out"></div>
+</div>
+
+<details>
+<summary>Period explorer: the classic Vigenère attack, and why it fails here</summary>
+<p>Pick a key length <i>p</i>. The text is cut into <i>p</i> columns, each column gets the Caesar shift that best matches Spanish letter frequencies, and the shifts spell the key. On a real Vigenère the right <i>p</i> gives high column ICs (green) and readable Spanish; "Load Spanish example" shows one. On this ciphertext no <i>p</i> works, the first clue that a machine was used.</p>
+<div class="card">
+  <textarea id="pe-in"></textarea>
+  <div class="row">
+    <label>key length p</label><input type="range" id="pe-p" min="1" max="30" value="5" style="width:220px"><span id="pe-pv" class="mono">5</span>
+    <label><input type="radio" name="pe-mode" value="vig" checked> Vigenère</label>
+    <label><input type="radio" name="pe-mode" value="beau"> Beaufort</label>
+    <button id="pe-ct">Load ciphertext</button><button id="pe-ex">Load Spanish example</button>
+  </div>
+  <div class="cols" id="pe-cols"></div>
+  <div class="row"><label>key found</label><span id="pe-key" class="mono"></span></div>
+  <div class="meter" id="pe-meter"></div>
+  <div class="align" id="pe-out"></div>
+</div>
+</details>
+
+<h2>Notes on method</h2>
+<ul class="small">
+  <li>Language model: Spanish trigrams and quadgrams plus a smoothed 5-gram model, built from Don Quijote (Project Gutenberg #2000) and about 94 kB of Spanish Wikipedia. Accents are folded and Ñ is counted as N.</li>
+  <li>The Enigma searches are C programs adapted from this repo's earlier Enigma work. <code>enigma_ring.c</code> is the exhaustive no-plugboard search with a right-ring loop. <code>enigma_pb4.c</code> adds the plugboard hill-climb. The plugboard run took about 5.6 CPU-hours across 15 processes.</li>
+  <li>Scripts are in <code>work/</code>. <code>verify_solution.py</code> reproduces the decryption and the O→Q check. <code>NOTES.md</code> lists every run.</li>
+</ul>
+</main>
+
+<script id="data">
+const SUMMARY = {"ct":"IUVZHDCFRNOCMTLXALJMDBOMOVLRTJJYMCQDUJUCZNLFSFGBFYCUXKFJSRHJZMXIZJSYOQUBBRYHWIAKVDOYBFGADSAPYEGITHZAJGGHCRKVDRWCMAFCHWHPESW","n":123,"counts":{"A":6,"B":5,"C":8,"D":6,"E":2,"F":7,"G":5,"H":7,"I":4,"J":8,"K":3,"L":4,"M":6,"N":2,"O":5,"P":2,"Q":2,"R":6,"S":5,"T":3,"U":5,"V":4,"W":4,"X":3,"Y":6,"Z":5},"spanish_freq":{"A":0.12169,"B":0.01473,"C":0.03631,"D":0.05309,"E":0.13949,"F":0.0048,"G":0.01066,"H":0.01232,"I":0.05501,"J":0.00643,"K":8e-05,"L":0.0541,"M":0.02708,"N":0.06872,"O":0.09901,"P":0.02162,"Q":0.01964,"R":0.06163,"S":0.07638,"T":0.03825,"U":0.0484,"V":0.01087,"W":0.00018,"X":0.00024,"Y":0.01533,"Z":0.00393},"spanish_ic":0.0748,"ic":0.036,"pic":[0.036,0.0347,0.0354,0.0345,0.0362,0.0359,0.0373,0.0284,0.0405,0.028,0.0328,0.0375,0.0415,0.0309,0.0399,0.0305,0.0266,0.0344,0.0346,0.0348,0.0302,0.0273,0.0333,0.025,0.0387,0.0449,0.0333,0.0345,0.0333,0.0333],"lag":[3,4,3,5,3,4,7,3,7,3,5,8,4,4,6,4,2,5,4,3,2,4,3,2,5,4,5,5,3,3,1,5,2,4,5,4,6,3,2,2,5,2,3,2,3,4,3,2,2,2,2,2,2,2,3,1,1,4,0,3],"vig_by_period":[{"p":1,"vig":-7.754,"beau":-7.852,"null_vig":-7.836},{"p":2,"vig":-7.633,"beau":-7.714,"null_vig":-7.676},{"p":3,"vig":-7.488,"beau":-7.64,"null_vig":-7.485},{"p":4,"vig":-7.361,"beau":-7.274,"null_vig":-7.229},{"p":5,"vig":-7.274,"beau":-7.231,"null_vig":-7.182},{"p":6,"vig":-7.219,"beau":-7.063,"null_vig":-7.213},{"p":7,"vig":-7.019,"beau":-7.138,"null_vig":-7.158},{"p":8,"vig":-6.956,"beau":-7.07,"null_vig":-7.049},{"p":9,"vig":-7.011,"beau":-7.158,"null_vig":-7.071},{"p":10,"vig":-6.748,"beau":-6.943,"null_vig":-6.681},{"p":11,"vig":-6.696,"beau":-6.726,"null_vig":-6.8},{"p":12,"vig":-6.657,"beau":-6.528,"null_vig":-6.617},{"p":13,"vig":-6.367,"beau":-6.691,"null_vig":-6.679},{"p":14,"vig":-6.624,"beau":-6.447,"null_vig":-6.499},{"p":15,"vig":-6.511,"beau":-6.33,"null_vig":-6.392},{"p":16,"vig":-6.433,"beau":-6.166,"null_vig":-6.422},{"p":17,"vig":-6.335,"beau":-6.404,"null_vig":-6.346},{"p":18,"vig":-6.381,"beau":-6.493,"null_vig":-6.253},{"p":19,"vig":-6.371,"beau":-6.203,"null_vig":-6.302},{"p":20,"vig":-6.044,"beau":-6.1,"null_vig":-6.26},{"p":21,"vig":-6.178,"beau":-6.048,"null_vig":-5.967},{"p":22,"vig":-5.964,"beau":-6.002,"null_vig":-6.089},{"p":23,"vig":-5.827,"beau":-6.014,"null_vig":-6.114},{"p":24,"vig":-5.82,"beau":-5.939,"null_vig":-5.948},{"p":25,"vig":-5.989,"beau":-5.812,"null_vig":-5.75},{"p":26,"vig":-5.812,"beau":-5.707,"null_vig":-5.64},{"p":27,"vig":-5.797,"beau":-5.759,"null_vig":-5.826},{"p":28,"vig":-5.722,"beau":-5.555,"null_vig":-5.493},{"p":29,"vig":-5.58,"beau":-5.659,"null_vig":-5.871},{"p":30,"vig":-5.71,"beau":-5.658,"null_vig":-5.626}]};
+const BIGRAM = {"bi":[[-2.588,-2.169,-2.186,-1.886,-2.439,-3.075,-2.783,-2.812,-2.989,-3.112,-5.176,-1.905,-2.176,-1.805,-3.14,-2.433,-2.418,-1.933,-1.757,-2.501,-2.819,-2.634,-6.061,-5.693,-2.44,-2.997],[-2.364,-6.538,-5.424,-5.839,-2.735,-6.538,-6.538,-6.538,-2.557,-4.866,-6.538,-2.985,-5.839,-5.584,-3.054,-5.584,-6.061,-2.592,-4.813,-5.362,-2.975,-6.538,-6.538,-6.538,-6.538,-6.538],[-2.167,-6.538,-4.218,-5.584,-2.371,-6.538,-6.538,-2.424,-2.189,-6.538,-5.496,-3.463,-6.061,-5.106,-2.0,-5.693,-6.061,-2.992,-5.496,-3.686,-2.413,-6.061,-6.538,-6.538,-5.584,-6.538],[-2.146,-4.904,-4.034,-3.373,-1.669,-4.712,-5.106,-4.226,-2.139,-5.424,-6.538,-3.946,-3.588,-4.257,-1.877,-3.99,-3.645,-3.02,-3.695,-4.275,-2.945,-3.971,-5.693,-6.538,-3.671,-6.538],[-2.296,-2.905,-2.196,-2.137,-2.32,-3.068,-2.632,-2.616,-2.999,-2.86,-5.046,-1.748,-2.342,-1.608,-2.916,-2.441,-2.675,-1.759,-1.605,-2.446,-3.154,-2.591,-6.061,-3.801,-2.651,-3.04],[-3.096,-6.538,-6.538,-6.061,-3.124,-6.538,-6.538,-6.538,-2.983,-6.061,-6.538,-3.911,-6.538,-6.538,-3.46,-6.538,-6.538,-3.397,-6.538,-5.693,-2.883,-6.538,-6.538,-6.538,-6.538,-6.538],[-2.605,-6.061,-6.061,-5.693,-3.236,-6.538,-5.839,-5.839,-3.259,-6.538,-6.538,-3.818,-5.424,-3.78,-2.598,-6.538,-6.538,-2.849,-6.538,-6.538,-2.568,-6.538,-6.538,-6.538,-6.061,-6.538],[-2.261,-5.424,-4.994,-5.046,-2.884,-5.307,-5.496,-5.106,-2.955,-5.839,-6.061,-5.307,-5.216,-5.584,-2.474,-5.075,-5.176,-5.584,-4.579,-5.106,-3.31,-5.106,-6.061,-6.538,-6.061,-6.061],[-2.153,-2.992,-2.476,-2.419,-2.049,-3.404,-2.703,-3.746,-4.068,-2.55,-5.693,-2.702,-2.644,-2.239,-2.256,-3.213,-3.487,-2.569,-2.409,-2.779,-3.856,-3.152,-6.538,-4.542,-3.781,-3.371],[-2.906,-6.538,-6.538,-6.538,-3.041,-6.538,-6.538,-6.538,-4.235,-6.538,-6.538,-6.538,-6.061,-6.538,-2.461,-6.538,-6.061,-6.538,-6.538,-6.538,-3.227,-6.538,-6.538,-6.538,-5.839,-6.538],[-5.496,-6.061,-6.538,-6.061,-5.307,-6.538,-6.061,-5.839,-5.424,-6.061,-6.538,-6.538,-4.904,-6.538,-5.496,-6.061,-6.538,-6.538,-6.061,-6.538,-5.839,-6.538,-6.538,-6.538,-6.538,-6.538],[-1.817,-3.312,-2.708,-2.847,-2.077,-3.619,-2.949,-3.553,-2.541,-3.992,-5.839,-2.228,-2.851,-3.644,-2.069,-3.025,-3.33,-3.325,-3.058,-2.894,-2.96,-3.031,-6.538,-4.994,-3.594,-4.031],[-2.178,-2.972,-5.259,-5.362,-2.21,-6.538,-6.061,-5.839,-2.32,-6.061,-6.538,-5.839,-5.362,-5.176,-2.28,-2.834,-5.839,-6.538,-5.424,-5.693,-2.703,-6.538,-6.538,-6.538,-5.693,-6.538],[-2.143,-3.425,-2.274,-2.056,-2.216,-3.157,-2.823,-3.338,-2.522,-3.762,-5.584,-2.598,-2.941,-3.382,-1.995,-2.911,-2.593,-3.306,-2.532,-1.974,-2.927,-3.094,-6.061,-6.061,-3.205,-3.115],[-2.443,-2.797,-2.354,-2.095,-2.328,-3.134,-3.271,-2.845,-3.293,-3.319,-5.307,-2.27,-2.259,-1.855,-3.22,-2.481,-2.36,-1.998,-1.711,-2.361,-3.379,-2.979,-6.061,-4.142,-2.424,-3.496],[-2.299,-6.061,-5.362,-6.061,-2.459,-6.538,-6.538,-6.538,-2.897,-6.538,-6.538,-3.148,-6.538,-6.538,-2.19,-5.693,-6.538,-2.632,-5.075,-4.305,-2.627,-6.538,-6.061,-6.538,-6.538,-6.538],[-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-1.717,-6.538,-6.538,-6.538,-6.538,-6.538],[-1.827,-3.274,-2.731,-2.548,-1.946,-3.78,-3.345,-3.73,-2.291,-4.178,-6.061,-2.703,-2.717,-2.968,-2.071,-3.105,-2.794,-2.782,-2.768,-2.573,-3.114,-3.281,-5.839,-6.538,-3.248,-3.718],[-2.051,-3.317,-2.385,-2.333,-1.902,-3.288,-3.342,-2.964,-2.215,-3.943,-5.693,-2.691,-2.656,-2.993,-2.303,-2.343,-2.559,-3.17,-2.725,-2.02,-2.357,-3.035,-6.538,-5.839,-2.576,-4.517],[-2.033,-4.994,-4.885,-5.496,-2.016,-6.061,-6.061,-5.259,-2.447,-6.538,-6.538,-5.307,-5.259,-5.176,-2.081,-5.839,-5.693,-2.277,-5.424,-6.061,-2.695,-6.061,-6.061,-6.538,-5.693,-6.538],[-2.6,-3.188,-2.817,-2.85,-1.639,-4.018,-3.439,-3.859,-2.397,-3.538,-6.061,-2.976,-3.127,-2.26,-4.086,-3.306,-3.543,-2.68,-2.649,-3.429,-5.075,-3.317,-6.538,-5.693,-3.19,-3.818],[-2.805,-6.538,-6.061,-4.925,-2.436,-6.538,-6.538,-6.061,-2.506,-6.538,-6.538,-5.839,-6.538,-6.538,-2.835,-6.061,-5.584,-6.538,-6.061,-6.538,-3.023,-6.538,-6.538,-6.538,-6.538,-6.538],[-5.584,-6.538,-6.061,-6.061,-5.693,-6.538,-6.538,-6.538,-5.839,-6.538,-6.538,-6.061,-6.538,-6.538,-5.693,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538,-6.538],[-4.848,-6.538,-4.395,-4.947,-5.176,-5.839,-6.061,-6.061,-4.167,-6.538,-6.538,-4.885,-5.307,-6.061,-5.693,-4.3,-5.496,-6.538,-5.584,-4.477,-6.538,-4.674,-6.538,-4.37,-5.424,-6.538],[-2.62,-3.605,-3.004,-2.883,-2.75,-3.674,-3.932,-3.558,-4.687,-4.331,-6.061,-3.05,-3.195,-3.34,-2.74,-3.091,-3.229,-3.673,-3.021,-3.274,-3.728,-3.469,-5.693,-6.061,-3.806,-5.307],[-2.716,-4.925,-3.784,-3.995,-4.448,-5.693,-4.239,-4.782,-5.839,-6.061,-6.538,-4.365,-4.508,-4.359,-2.913,-4.508,-4.3,-4.994,-4.485,-4.687,-4.579,-5.14,-6.538,-6.538,-4.124,-5.693]],"sp_mean":-2.22,"rand_mean":-4.519};
+const FAMILIES = [
+{
+"family": "Caesar, Atbash, affine",
+"search": "all 312 affine keys (Caesar and Atbash are special cases)",
+"real": "−7.69",
+"nul": "—",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Vigenère / Beaufort / variant",
+"search": "key length 1–40, hill-climb with restarts",
+"real": "tracks null (chart above)",
+"nul": "same",
+"control": "period-9 key recovered exactly, −4.00",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Vigenère / Beaufort, 27-letter Spanish alphabet (with Ñ)",
+"search": "key length 1–30, mod 27",
+"real": "best −5.47 (p = 26, overfit)",
+"nul": "—",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Autokey (plaintext and ciphertext; Vigenère, Beaufort, variant)",
+"search": "primer length 1–25",
+"real": "best −5.68 (primer 25, overfit)",
+"nul": "—",
+"control": "primer 8 recovered exactly, −4.00",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Progressive keys",
+"search": "shift a·i+b, a·i²+b·i, Fibonacci, triangular, squares, primes",
+"real": "−7.46",
+"nul": "—",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Gronsfeld from π or e",
+"search": "every starting digit, add or subtract",
+"real": "−7.38",
+"nul": "—",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Dictionary keys",
+"search": "24,653 Spanish words + 29 guesses (CLAVE, SECRETO, ENIGMA, …) × 3 tables; best 20-letter window",
+"real": "−5.32 (window)",
+"nul": "−4.98 (window)",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Running key from Don Quijote",
+"search": "all 1.7 M offsets × 3 tables",
+"real": "−7.15",
+"nul": "—",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Running key, any Spanish text",
+"search": "two-stream beam search (Spanish 5-gram model on plaintext and key)",
+"real": "−3.52 to −3.64 nats",
+"nul": "−3.51 to −3.63 nats",
+"control": "−3.33 nats, fragments readable",
+"verdict": "no signal",
+"tag": "no"
+},
+{
+"family": "Hill 3×3 (123 = 3 × 41)",
+"search": "row attack over all 17,576 rows; A=0 and A=1, mod 26 and mod 27",
+"real": "best row −128.7",
+"nul": "−125.5 to −136.4",
+"control": "rows −111 to −119 (Spanish ≈ −115)",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Hill 2×2",
+"search": "one letter dropped at each of 123 positions (the length is odd)",
+"real": "best row −209.0",
+"nul": "max −199.7",
+"control": "Spanish ≈ −171",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Transposition after Vigenère",
+"search": "undo columnar (all orders, width 2–8) or rail fence (2–24 rails, all offsets), then period 2–8 IC",
+"real": "0.0636 IC",
+"nul": "0.0653 IC",
+"control": "—",
+"verdict": "no signal",
+"tag": "no"
+},
+{
+"family": "Chaocipher",
+"search": "Byrne's published alphabets, both orientations",
+"real": "−7.99",
+"nul": "—",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Fractionated Morse",
+"search": "IC simulation: this cipher gives IC ≈ 0.046",
+"real": "IC 0.036",
+"nul": "—",
+"control": "P(IC ≤ 0.036) = 0 in 400 runs",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Enigma, no plugboard",
+"search": "rotors I–VIII (repeats allowed) × UKW B, C × 17,576 starts × 26 right-ring settings",
+"real": "−7.07",
+"nul": "—",
+"control": "rings 5-9-14 found, −3.96",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Enigma I, cryptii preset plugboard",
+"search": "I–V × UKW B, C × 17,576 starts × 26 right rings, plugboard bq cr di ej kw mt os px uz gh",
+"real": "−7.16",
+"nul": "—",
+"control": "—",
+"verdict": "ruled out",
+"tag": "no"
+},
+{
+"family": "Enigma I, unknown plugboard",
+"search": "60 orders of I–V × UKW B × 17,576 starts × 6 right-ring timings; plugboard hill-climb (IC → bigram → trigram), 8 restarts",
+"real": "−3.16 trigram: I-II-III, BLI, AM ER OT",
+"nul": "best other setting −4.57",
+"control": "10-cable control found, −3.10 (best wrong −4.78)",
+"verdict": "SOLVED",
+"tag": "yes"
+}
+];
+const BATCHES = [{"orders": "123,124,125,132", "score": -3.1562, "best": "123 B pos BLI rr A plugs am er ot", "win": true}, {"orders": "134,135,142,143", "score": -4.7179, "best": "134 B pos IMT rr W plugs ay bv gu hi kx mn pt rz", "win": false}, {"orders": "145,152,153,154", "score": -4.7522, "best": "152 B pos YMB rr E plugs ab cq dg el jw nr pu sz ty", "win": false}, {"orders": "213,214,215,231", "score": -4.6892, "best": "213 B pos DZW rr N plugs ad bn cr ei fz js lu mo pt qx vw", "win": false}, {"orders": "234,235,241,243", "score": -4.7179, "best": "243 B pos ZDI rr J plugs bo cd eu fq ij mt ny pz vw", "win": false}, {"orders": "245,251,253,254", "score": -4.7201, "best": "245 B pos GII rr W plugs am dw es fj hu iv ky nr ot", "win": false}, {"orders": "312,314,315,321", "score": -4.5715, "best": "314 B pos XDA rr A plugs bi cq dh ef gn jo kw lr uy", "win": false}, {"orders": "324,325,341,342", "score": -4.7386, "best": "342 B pos AAZ rr N plugs cq dp ev fx jy ls mr nz", "win": false}, {"orders": "345,351,352,354", "score": -4.7213, "best": "351 B pos TLM rr A plugs ap dn gh io km qt uv wx", "win": false}, {"orders": "412,413,415,421", "score": -4.7401, "best": "415 B pos VIN rr A plugs av dj fz gl ho ix mt nr su", "win": false}, {"orders": "423,425,431,432", "score": -4.6949, "best": "431 B pos FVS rr N plugs au by ch dt ep fv gl im jr kz qs", "win": false}, {"orders": "435,451,452,453", "score": -4.7448, "best": "435 B pos NHI rr E plugs ad bt ez hx il mu nr oy pv qs", "win": false}, {"orders": "512,513,514,521", "score": -4.7784, "best": "521 B pos SSO rr J plugs ak bu cg ep fm hx iw jl nt oy qv rs", "win": false}, {"orders": "523,524,531,532", "score": -4.7166, "best": "531 B pos ZIM rr E plugs ah bx cq dy is lm pt uz", "win": false}, {"orders": "534,541,542,543", "score": -4.6142, "best": "534 B pos MAY rr R plugs ac bu eq gh jm ls nv pt rz", "win": false}];
+</script>
+<script id="lib">
+const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function clean(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');}
+const num = s => [...s].map(c=>c.charCodeAt(0)-65);
+const str = a => a.map(x=>A[((x%26)+26)%26]).join('');
+const mod = (x,m=26) => ((x%m)+m)%m;
+function keyStream(n,key){const k=num(clean(key)); if(!k.length) return null; return Array.from({length:n},(_,i)=>k[i%k.length]);}
+function polyalpha(text,key,mode,dec){
+  const P=num(text), K=keyStream(P.length,key); if(!K) return null;
+  const out=P.map((x,i)=>{const k=K[i];
+    if(mode==='vig') return dec? x-k : x+k;
+    if(mode==='beau') return k-x;
+    /* variant */ return dec? x+k : x-k;});
+  return {out:str(out), key:str(K)};
+}
+function autokey(text,primer,dec){
+  const P=num(text), pr=num(clean(primer)); if(!pr.length) return null;
+  const out=[],K=[];
+  for(let i=0;i<P.length;i++){
+    let k;
+    if(i<pr.length) k=pr[i]; else k = dec ? out[i-pr.length] : P[i-pr.length];
+    K.push(k); out.push(mod(dec? P[i]-k : P[i]+k));
+  }
+  return {out:str(out), key:str(K)};
+}
+function inv26(a){a=mod(a);for(let x=1;x<26;x++) if((a*x)%26===1) return x; return null;}
+function hillInverse(M){
+  const [a,b,c,d,e,f,g,h,i]=M;
+  const det=mod(a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g));
+  const di=inv26(det); if(di===null) return null;
+  const adj=[e*i-f*h, c*h-b*i, b*f-c*e, f*g-d*i, a*i-c*g, c*d-a*f, d*h-e*g, b*g-a*h, a*e-b*d];
+  return adj.map(x=>mod(x*di));
+}
+function hill(text,mat,dec){
+  let M=mat.trim().split(/[\s,]+/).map(Number); if(M.length!==9||M.some(isNaN)) return {err:'need 9 numbers'};
+  M=M.map(x=>mod(x));
+  if(dec){M=hillInverse(M); if(!M) return {err:'matrix not invertible mod 26'};}
+  let P=num(text); while(P.length%3) P.push(23); // pad with X
+  const out=[];
+  for(let j=0;j<P.length;j+=3) for(let r=0;r<3;r++) out.push(mod(M[3*r]*P[j]+M[3*r+1]*P[j+1]+M[3*r+2]*P[j+2]));
+  return {out:str(out), key:null};
+}
+const ROT={I:['EKMFLGDQVZNTOWYHXUSPAIBRCJ','Q'],II:['AJDKSIRUXBLHWTMCQGZNPYFVOE','E'],III:['BDFHJLCPRTXVZNYEIWGAKMUSQO','V'],
+  IV:['ESOVPZJAYQUIRHXLNFTGKDCMWB','J'],V:['VZBRGITYUPSDNHLXAWMJQOFECK','Z'],VI:['JPGVOUMFYQBENHZRDKASXLICTW','ZM'],
+  VII:['NZJHGRCXMYSWBOUFAIVLPEKQDT','ZM'],VIII:['FKQHTLXOCBJSPDZRAMEWNIUYGV','ZM']};
+const REF={B:'YRUHQSLDPXNGOKMIEBFZCWVJAT',C:'FVPJIAOYEDRZXWGCTKUQSBNMHL'};
+function enigma(text,rotors,refl,rings,pos,plug){
+  const pb=[...Array(26).keys()];
+  for(const pr of plug.toUpperCase().split(/[^A-Z]+/)){ if(pr.length!==2) continue;
+    const a=pr.charCodeAt(0)-65,b=pr.charCodeAt(1)-65; if(pb[a]!==a||pb[b]!==b||a===b) return {err:'plug letter used twice: '+pr}; pb[a]=b; pb[b]=a; }
+  const W=rotors.map(r=>num(ROT[r][0])), Wi=W.map(w=>{const v=Array(26);w.forEach((x,i)=>v[x]=i);return v;});
+  const N=rotors.map(r=>ROT[r][1]), R=num(REF[refl]);
+  const p=pos.slice(), out=[], ks=[];
+  for(const c of num(text)){
+    if(N[1].includes(A[p[1]])){p[0]=(p[0]+1)%26;p[1]=(p[1]+1)%26;}
+    else if(N[2].includes(A[p[2]])) p[1]=(p[1]+1)%26;
+    p[2]=(p[2]+1)%26;
+    let x=pb[c];
+    for(let i=2;i>=0;i--){const s=mod(p[i]-rings[i]); x=mod(W[i][(x+s)%26]-s);}
+    x=R[x];
+    for(let i=0;i<3;i++){const s=mod(p[i]-rings[i]); x=mod(Wi[i][(x+s)%26]-s);}
+    out.push(pb[x]); ks.push(p.map(v=>A[v]).join(''));
+  }
+  return {out:str(out), pos:ks};
+}
+function ic(s){const c=Array(26).fill(0);for(const x of num(s))c[x]++;const n=s.length;return n>1?c.reduce((a,v)=>a+v*(v-1),0)/(n*(n-1)):0;}
+function spanishScore(s){const v=num(s);if(v.length<2)return null;let t=0;for(let i=1;i<v.length;i++)t+=BIGRAM.bi[v[i-1]][v[i]];return t/(v.length-1);}
+
+// Per-key trace for the visualizer: window letters, stepping flags and the letter after each stage.
+function enigmaTrace(text,rotors,refl,rings,pos,plug){
+  const pb=[...Array(26).keys()];
+  for(const pr of plug.toUpperCase().split(/[^A-Z]+/)){ if(pr.length!==2) continue; const a=pr.charCodeAt(0)-65,b=pr.charCodeAt(1)-65; pb[a]=b; pb[b]=a; }
+  const W=rotors.map(r=>num(ROT[r][0])), Wi=W.map(w=>{const v=Array(26);w.forEach((x,i)=>v[x]=i);return v;});
+  const N=rotors.map(r=>ROT[r][1]), R=num(REF[refl]);
+  const p=pos.slice(), res=[];
+  for(const c of num(text)){
+    let midStep=false, leftStep=false;
+    if(N[1].includes(A[p[1]])){p[0]=(p[0]+1)%26;p[1]=(p[1]+1)%26;midStep=true;leftStep=true;}
+    else if(N[2].includes(A[p[2]])){p[1]=(p[1]+1)%26;midStep=true;}
+    p[2]=(p[2]+1)%26;
+    const st=[c]; let x=pb[c]; st.push(x);
+    for(let i=2;i>=0;i--){const s=mod(p[i]-rings[i]); x=mod(W[i][(x+s)%26]-s); st.push(x);}
+    x=R[x]; st.push(x);
+    for(let i=0;i<3;i++){const s=mod(p[i]-rings[i]); x=mod(Wi[i][(x+s)%26]-s); st.push(x);}
+    x=pb[x]; st.push(x);
+    res.push({win:p.map(v=>A[v]), midStep, leftStep, stages:st.map(v=>A[v]), out:A[x]});
+  }
+  return res;
+}
+</script>
+<script>
+const POSTED = SUMMARY.ct;
+const FIXED = POSTED.slice(0,10)+'Q'+POSTED.slice(11,82)+'Q'+POSTED.slice(83);
+const FIXPOS = new Set([10,82]);
+const SOL = {rotors:['I','II','III'], refl:'B', rings:[0,0,0], pos:[1,11,8], plug:'AM ER OT'};
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';}
+function hideTip(){tip.style.display='none';}
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs={}){const t=el('text',Object.assign({x,y},attrs),parent);t.textContent=s;return t;}
+
+function barChart(id,labels,values,opts){
+  const W=960,H=opts.h||250,m={l:46,r:16,t:14,b:28};
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':opts.aria});
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, n=values.length;
+  const ymax=opts.ymax, y=v=>m.t+ih-(v/ymax)*ih, bw=iw/n;
+  for(const t of opts.yticks){el('line',{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),class:'grid'},svg);txt(svg,m.l-6,y(t)+4,opts.fmt(t),{'text-anchor':'end'});}
+  el('line',{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),class:'base'},svg);
+  values.forEach((v,i)=>{
+    const x=m.l+i*bw+2, w=Math.max(2,bw-4), h=y(0)-y(v);
+    if(h>0){const r=Math.min(4,w/2,h);
+      el('path',{d:`M${x},${y(0)} V${y(v)+r} Q${x},${y(v)} ${x+r},${y(v)} H${x+w-r} Q${x+w},${y(v)} ${x+w},${y(v)+r} V${y(0)} Z`,class:'bar'},svg);}
+    if(opts.ticks){const ty=y(opts.ticks[i]);el('line',{x1:x+1,x2:x+w-1,y1:ty,y2:ty,class:'tick'},svg);}
+    txt(svg,x+w/2,H-m.b+16,labels[i],{'text-anchor':'middle'});
+    const hit=el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:ih,class:'hit'},svg);
+    hit.addEventListener('mousemove',e=>showTip(e,opts.tip(i)));hit.addEventListener('mouseleave',hideTip);
+  });
+  for(const rf of (opts.refs||[])){el('line',{x1:m.l,x2:W-m.r,y1:y(rf.v),y2:y(rf.v),class:'ref'},svg);txt(svg,W-m.r-4,y(rf.v)-5,rf.label,{'text-anchor':'end',class:'reflab'});}
+  document.getElementById(id).appendChild(svg);
+}
+(function(){
+  const L=[...A], v=L.map(c=>SUMMARY.counts[c]), ex=L.map(c=>SUMMARY.spanish_freq[c]*SUMMARY.n);
+  barChart('ch-freq',L,v,{ymax:20,yticks:[0,5,10,15,20],fmt:t=>t,ticks:ex,aria:'Letter counts of the ciphertext with expected Spanish counts',
+    tip:i=>`<b>${L[i]}</b>: ${v[i]} in ciphertext<br>Spanish plaintext: ${ex[i].toFixed(1)} expected`});
+})();
+(function(){
+  const v=SUMMARY.pic, L=v.map((_,i)=>String(i+1));
+  barChart('ch-pic',L,v,{ymax:0.085,yticks:[0,0.02,0.04,0.06,0.08],fmt:t=>t.toFixed(2),aria:'Average column IC by period',
+    refs:[{v:SUMMARY.spanish_ic,label:'Spanish 0.075'},{v:0.0385,label:'random 0.038'}],
+    tip:i=>`period ${i+1}: average column IC ${v[i].toFixed(4)}`});
+})();
+(function(){
+  const d=SUMMARY.vig_by_period, W=960,H=280,m={l:46,r:120,t:14,b:30};
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Best Vigenère score by key length, ciphertext vs shuffled'});
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, y0=-8, y1=-3.5;
+  const x=p=>m.l+(p-1)/(d.length-1)*iw, y=v=>m.t+(y1-v)/(y1-y0)*ih;
+  for(const t of [-8,-7,-6,-5,-4]){el('line',{x1:m.l,x2:m.l+iw,y1:y(t),y2:y(t),class:'grid'},svg);txt(svg,m.l-6,y(t)+4,t.toFixed(0),{'text-anchor':'end'});}
+  for(const p of [1,5,10,15,20,25,30]) txt(svg,x(p),H-m.b+16,p,{'text-anchor':'middle'});
+  txt(svg,m.l+iw/2,H-2,'key length p',{'text-anchor':'middle'});
+  el('line',{x1:m.l,x2:m.l+iw,y1:y(-4.0),y2:y(-4.0),class:'ref'},svg);
+  txt(svg,m.l+iw-4,y(-4.0)-6,'planted Spanish control ≈ −4.0',{'text-anchor':'end',class:'reflab'});
+  const series=[['vig','l1','d1'],['null_vig','l2','d2']];
+  for(const [k,lc] of series){el('path',{d:d.map((r,i)=>(i?'L':'M')+x(r.p)+','+y(r[k])).join(' '),class:lc},svg);}
+  const last=d[d.length-1], ya=y(last.vig), yb=y(last.null_vig), sep=Math.abs(ya-yb)<14?(ya<yb?[-7,7]:[7,-7]):[0,0];
+  txt(svg,x(last.p)+8,ya+4+sep[0],'ciphertext',{class:'lab'});txt(svg,x(last.p)+8,yb+4+sep[1],'shuffled',{class:'lab'});
+  const cross=el('line',{y1:m.t,y2:m.t+ih,class:'cross'},svg);
+  const dots=series.map(([,,dc])=>el('circle',{r:5,class:dc,style:'display:none'},svg));
+  const hit=el('rect',{x:m.l,y:m.t,width:iw,height:ih,class:'hit'},svg);
+  hit.addEventListener('mousemove',e=>{
+    const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*W;
+    const i=Math.max(0,Math.min(d.length-1,Math.round((px-m.l)/iw*(d.length-1)))), row=d[i];
+    cross.setAttribute('x1',x(row.p));cross.setAttribute('x2',x(row.p));cross.style.display='block';
+    series.forEach(([k],j)=>{dots[j].setAttribute('cx',x(row.p));dots[j].setAttribute('cy',y(row[k]));dots[j].style.display='block';});
+    showTip(e,`key length ${row.p}<br>ciphertext (Vigenère): ${row.vig.toFixed(2)}<br>ciphertext (Beaufort): ${row.beau.toFixed(2)}<br>shuffled null: ${row.null_vig.toFixed(2)}`);
+  });
+  hit.addEventListener('mouseleave',()=>{hideTip();cross.style.display='none';dots.forEach(d=>d.style.display='none');});
+  document.getElementById('ch-vig').appendChild(svg);
+})();
+(function(){  // plugboard search: best score per block of rotor orders
+  const d=BATCHES, W=960, rh=24, m={l:200,r:40,t:22,b:30}, H=m.t+m.b+rh*d.length;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Best plugboard-search score per block of rotor orders'});
+  const iw=W-m.l-m.r, x0=-5.0, x1=-3.0, x=v=>m.l+(v-x0)/(x1-x0)*iw;
+  for(const t of [-5,-4.5,-4,-3.5,-3]){el('line',{x1:x(t),x2:x(t),y1:m.t,y2:H-m.b,class:'grid'},svg);txt(svg,x(t),H-m.b+16,t.toFixed(1),{'text-anchor':'middle'});}
+  el('line',{x1:x(-3.10),x2:x(-3.10),y1:m.t,y2:H-m.b,class:'ref'},svg);
+  txt(svg,x(-3.10),m.t-8,'planted control −3.10',{'text-anchor':'middle',class:'reflab'});
+  d.forEach((b,i)=>{
+    const cy=m.t+rh*i+rh/2;
+    txt(svg,m.l-10,cy+4,'rotor orders '+b.orders.replace(/,/g,' '),{'text-anchor':'end'});
+    el('line',{x1:x(x0),x2:x(b.score),y1:cy,y2:cy,class:'stem'},svg);
+    el('circle',{cx:x(b.score),cy,r:6,class:'d1'},svg);
+    if(b.win) txt(svg,x(b.score)-12,cy+4,`I-II-III, BLI, AM ER OT  ${b.score.toFixed(2)}`,{class:'lab','text-anchor':'end'});
+    const hit=el('rect',{x:0,y:cy-rh/2,width:W,height:rh,class:'hit'},svg);
+    hit.addEventListener('mousemove',e=>showTip(e,`rotor orders ${b.orders}<br>best: ${b.best}<br>score ${b.score.toFixed(3)}`));
+    hit.addEventListener('mouseleave',hideTip);
+  });
+  document.getElementById('ch-pb').appendChild(svg);
+})();
+(function(){
+  const tb=document.getElementById('famrows');
+  for(const f of FAMILIES){
+    const tr=document.createElement('tr'); if(f.tag==='yes') tr.className='solvedrow';
+    tr.innerHTML=`<td><b>${f.family}</b></td><td>${f.search}</td><td>${f.real}</td><td>${f.nul}</td><td>${f.control}</td><td><span class="tag ${f.tag}">${f.verdict}</span></td>`;
+    tb.appendChild(tr);
+  }
+})();
+
+// ---------- Enigma visualizer ----------
+let vzIdx=0, vzTimer=null, vzData=null;
+const STAGE_NAMES=['plugboard','rotor III','rotor II','rotor I','reflector B','rotor I','rotor II','rotor III','plugboard'];
+function vzCompute(){
+  const src=document.querySelector('input[name=vz-src]:checked').value==='fixed'?FIXED:POSTED;
+  vzData={src, tr:enigmaTrace(src,SOL.rotors,SOL.refl,SOL.rings,SOL.pos,SOL.plug)};
+  const strip=document.getElementById('vz-strip'); strip.innerHTML='';
+  for(let g=0;g<src.length;g+=5){
+    const gd=document.createElement('div'); gd.className='g';
+    for(let i=g;i<Math.min(g+5,src.length);i++){
+      const t=vzData.tr[i], c=document.createElement('div');
+      c.className='c'+(FIXPOS.has(i)&&src===FIXED?' fix':'')+(t.midStep?' mid':'');
+      c.innerHTML=`<span class="x">${src[i]}</span><span class="p">${t.out}</span>`;
+      c.title=`letter ${i+1}`+(FIXPOS.has(i)?(src===FIXED?' (posted as O)':' (should be Q)'):'');
+      c.onclick=()=>{vzStop();vzSel(i);}; gd.appendChild(c);
+    }
+    strip.appendChild(gd);
+  }
+  vzSel(Math.min(vzIdx,src.length-1));
+}
+function vzSel(i){
+  vzIdx=i; const t=vzData.tr[i];
+  document.querySelectorAll('#vz-strip .c').forEach((c,j)=>c.classList.toggle('sel',j===i));
+  ['w0','w1','w2'].forEach((id,k)=>{const w=document.getElementById(id);w.textContent=t.win[k];w.classList.toggle('step',k===2||(k===1&&t.midStep)||(k===0&&t.leftStep));});
+  let h=`<span class="ltr io" title="key pressed">${t.stages[0]}</span>`;
+  for(let k=1;k<t.stages.length;k++){
+    const plug=(k===1||k===9), cable=plug&&t.stages[k]!==t.stages[k-1];
+    const note=plug?(cable?'cable':'no cable'):'';
+    h+=`<span class="arr${cable?' cable':''}">${STAGE_NAMES[k-1]}<i>→</i>${note}</span><span class="ltr${k===t.stages.length-1?' out':''}">${t.stages[k]}</span>`;
+  }
+  document.getElementById('vz-path').innerHTML=h;
+  let info=`Letter ${i+1} of ${vzData.src.length}: key <b>${vzData.src[i]}</b> lights lamp <b>${t.out}</b>. `;
+  info+= t.midStep ? 'The right rotor passes its turnover (V→W) on this key, so the middle rotor steps too.' : 'Only the right rotor steps on this key.';
+  if(FIXPOS.has(i)) info+= vzData.src===FIXED ? ` The post has O here, which would light ${i===10?'S':'U'}.` : ` Posted O; with Q the lamp would be ${i===10?'H':'L'}.`;
+  document.getElementById('vz-info').innerHTML=info;
+}
+function vzStop(){if(vzTimer){clearInterval(vzTimer);vzTimer=null;document.getElementById('vz-play').textContent='▶ play';}}
+document.getElementById('vz-prev').onclick=()=>{vzStop();vzSel(Math.max(0,vzIdx-1));};
+document.getElementById('vz-next').onclick=()=>{vzStop();vzSel(Math.min(vzData.src.length-1,vzIdx+1));};
+document.getElementById('vz-play').onclick=()=>{
+  if(vzTimer){vzStop();return;}
+  if(vzIdx>=vzData.src.length-1) vzSel(0);
+  document.getElementById('vz-play').textContent='❚❚ pause';
+  vzTimer=setInterval(()=>{ if(vzIdx>=vzData.src.length-1){vzStop();return;} vzSel(vzIdx+1); },450);
+};
+document.querySelectorAll('input[name=vz-src]').forEach(e=>e.addEventListener('change',vzCompute));
+vzCompute();
+
+// ---------- shared helpers ----------
+function meter(elm,s){
+  const sc=spanishScore(s); if(sc===null){elm.innerHTML='';return;}
+  const lo=BIGRAM.rand_mean-0.3, hi=BIGRAM.sp_mean+0.2, f=Math.max(0,Math.min(1,(sc-lo)/(hi-lo))), fs=(BIGRAM.sp_mean-lo)/(hi-lo), fr=(BIGRAM.rand_mean-lo)/(hi-lo);
+  elm.innerHTML=`<span>Spanish-likeness (bigram score ${sc.toFixed(2)}; Spanish text ≈ ${BIGRAM.sp_mean.toFixed(2)}, random letters ≈ ${BIGRAM.rand_mean.toFixed(2)})</span>
+    <span class="mbar"><i style="width:${(f*100).toFixed(1)}%"></i><b style="left:${(fr*100).toFixed(1)}%" title="random"></b><b style="left:${(fs*100).toFixed(1)}%" title="Spanish"></b></span>
+    <span>IC ${ic(s).toFixed(3)}</span>`;
+}
+function aligned(elm,inp,key,out,labels){
+  let h='';
+  for(let i=0;i<out.length;i+=5) h+=`<span class="blk"><span class="r">${inp.slice(i,i+5)}</span>`+(key?`<span class="r k">${key.slice(i,i+5)}</span>`:'')+`<span class="r o">${out.slice(i,i+5)}</span></span>`;
+  elm.innerHTML=h;
+  const k=elm.previousElementSibling&&elm.previousElementSibling.classList.contains('akey')?elm.previousElementSibling:elm.parentNode.insertBefore(document.createElement('div'),elm);
+  k.className='akey'; k.innerHTML=`Each block: top row ${labels[0]}`+(key?`, middle row ${labels[1]}`:'')+`, bottom row (green) ${labels[2]}.`;
+}
+
+// ---------- encoder / decoder ----------
+for(const id of ['en-r0','en-r1','en-r2']){const s=document.getElementById(id);for(const r of Object.keys(ROT)){const o=document.createElement('option');o.textContent=r;s.appendChild(o);} }
+document.getElementById('en-r0').value='I';document.getElementById('en-r1').value='II';document.getElementById('en-r2').value='III';
+function showOpts(){const c=document.getElementById('wb-ci').value;document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.for.split(' ').includes(c)));}
+function letters3(s){const v=clean(s);return v.length===3?num(v):null;}
+function runWB(){
+  const c=document.getElementById('wb-ci').value, dec=document.querySelector('input[name=wb-dir]:checked').value==='dec';
+  const s=clean(document.getElementById('wb-in').value), msg=document.getElementById('wb-msg'); msg.textContent='';
+  let r=null;
+  if(c==='caesar'){const k=mod(+document.getElementById('wb-shift').value||0); r=polyalpha(s,A[k],'vig',dec);}
+  else if(['vig','beau','var'].includes(c)) r=polyalpha(s,document.getElementById('wb-key').value,c,dec);
+  else if(c==='auto') r=autokey(s,document.getElementById('wb-key').value,dec);
+  else if(c==='hill') r=hill(s,document.getElementById('wb-mat').value,dec);
+  else if(c==='enigma'){
+    const rings=letters3(document.getElementById('en-rings').value), pos=letters3(document.getElementById('en-pos').value);
+    if(!rings||!pos){msg.textContent='rings and start need 3 letters each';return;}
+    r=enigma(s,['en-r0','en-r1','en-r2'].map(i=>document.getElementById(i).value),document.getElementById('en-ref').value,rings,pos,document.getElementById('en-plug').value);
+    if(r&&!r.err) r.key=null;
+  }
+  if(!r){msg.textContent='enter a key';return;} if(r.err){msg.textContent=r.err;return;}
+  meter(document.getElementById('wb-meter'),r.out);
+  aligned(document.getElementById('wb-out'),s,r.key,r.out,[dec?'input':'plaintext','key',dec?'output':'ciphertext']);
+}
+document.getElementById('wb-in').value=FIXED;
+document.getElementById('wb-ci').addEventListener('change',()=>{showOpts();runWB();});
+document.querySelectorAll('input[name=wb-dir]').forEach(e=>e.addEventListener('change',runWB));
+document.querySelectorAll('#wb-shift,#wb-key,#wb-mat,#en-rings,#en-pos,#en-plug,#en-r0,#en-r1,#en-r2,#en-ref,#wb-in').forEach(e=>e.addEventListener('input',runWB));
+document.getElementById('wb-go').onclick=runWB;
+document.getElementById('wb-ct').onclick=()=>{document.getElementById('wb-in').value=FIXED;runWB();};
+document.getElementById('wb-ctp').onclick=()=>{document.getElementById('wb-in').value=POSTED;runWB();};
+document.getElementById('wb-swap').onclick=()=>{const o=[...document.querySelectorAll('#wb-out .r.o')].map(e=>e.textContent).join('');if(o){document.getElementById('wb-in').value=o;const d=document.querySelector('input[name=wb-dir]:checked').value;document.querySelector(`input[name=wb-dir][value=${d==='dec'?'enc':'dec'}]`).checked=true;runWB();}};
+showOpts(); runWB();
+
+// ---------- period explorer ----------
+const SP_FREQ=[...A].map(c=>SUMMARY.spanish_freq[c]);
+const EXAMPLE=(function(){const p=clean('En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor. Una olla de algo más vaca que carnero');return polyalpha(p,'LIBRO','vig',false).out;})();
+function runPE(){
+  const s=clean(document.getElementById('pe-in').value), p=+document.getElementById('pe-p').value;
+  const mode=document.querySelector('input[name=pe-mode]:checked').value;
+  document.getElementById('pe-pv').textContent=p;
+  const C=num(s), key=[], cols=document.getElementById('pe-cols'); cols.innerHTML='';
+  for(let k=0;k<p;k++){
+    const col=C.filter((_,i)=>i%p===k); let best=-1e9,bk=0;
+    for(let sh=0;sh<26;sh++){let t=0;for(const x of col){const pl=mode==='vig'?mod(x-sh):mod(sh-x);t+=Math.log(SP_FREQ[pl]+1e-4);} if(t>best){best=t;bk=sh;}}
+    key.push(bk);
+    const ci=ic(str(col)), d=document.createElement('div'); d.className='col'+(ci>0.055?' hi':'');
+    d.innerHTML=`<div class="ic">col ${k+1}</div><div class="kk">${A[bk]}</div><div class="ic">IC ${ci.toFixed(3)}</div>`; cols.appendChild(d);
+  }
+  const ks=str(key); document.getElementById('pe-key').textContent=ks;
+  const r=polyalpha(s,ks,mode,true)||{out:'',key:''};
+  meter(document.getElementById('pe-meter'),r.out);
+  aligned(document.getElementById('pe-out'),s,r.key,r.out,['cipher','key','candidate plaintext']);
+}
+document.getElementById('pe-in').value=POSTED;
+document.getElementById('pe-in').addEventListener('input',runPE);
+document.getElementById('pe-p').addEventListener('input',runPE);
+document.querySelectorAll('input[name=pe-mode]').forEach(e=>e.addEventListener('change',runPE));
+document.getElementById('pe-ct').onclick=()=>{document.getElementById('pe-in').value=POSTED;runPE();};
+document.getElementById('pe-ex').onclick=()=>{document.getElementById('pe-in').value=EXAMPLE;document.getElementById('pe-p').value=5;runPE();};
+runPE();
+</script>
+</body>
+</html>

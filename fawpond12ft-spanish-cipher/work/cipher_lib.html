@@ -1,0 +1,90 @@
+<script id="lib">
+const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function clean(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');}
+const num = s => [...s].map(c=>c.charCodeAt(0)-65);
+const str = a => a.map(x=>A[((x%26)+26)%26]).join('');
+const mod = (x,m=26) => ((x%m)+m)%m;
+function keyStream(n,key){const k=num(clean(key)); if(!k.length) return null; return Array.from({length:n},(_,i)=>k[i%k.length]);}
+function polyalpha(text,key,mode,dec){
+  const P=num(text), K=keyStream(P.length,key); if(!K) return null;
+  const out=P.map((x,i)=>{const k=K[i];
+    if(mode==='vig') return dec? x-k : x+k;
+    if(mode==='beau') return k-x;
+    /* variant */ return dec? x+k : x-k;});
+  return {out:str(out), key:str(K)};
+}
+function autokey(text,primer,dec){
+  const P=num(text), pr=num(clean(primer)); if(!pr.length) return null;
+  const out=[],K=[];
+  for(let i=0;i<P.length;i++){
+    let k;
+    if(i<pr.length) k=pr[i]; else k = dec ? out[i-pr.length] : P[i-pr.length];
+    K.push(k); out.push(mod(dec? P[i]-k : P[i]+k));
+  }
+  return {out:str(out), key:str(K)};
+}
+function inv26(a){a=mod(a);for(let x=1;x<26;x++) if((a*x)%26===1) return x; return null;}
+function hillInverse(M){
+  const [a,b,c,d,e,f,g,h,i]=M;
+  const det=mod(a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g));
+  const di=inv26(det); if(di===null) return null;
+  const adj=[e*i-f*h, c*h-b*i, b*f-c*e, f*g-d*i, a*i-c*g, c*d-a*f, d*h-e*g, b*g-a*h, a*e-b*d];
+  return adj.map(x=>mod(x*di));
+}
+function hill(text,mat,dec){
+  let M=mat.trim().split(/[\s,]+/).map(Number); if(M.length!==9||M.some(isNaN)) return {err:'need 9 numbers'};
+  M=M.map(x=>mod(x));
+  if(dec){M=hillInverse(M); if(!M) return {err:'matrix not invertible mod 26'};}
+  let P=num(text); while(P.length%3) P.push(23); // pad with X
+  const out=[];
+  for(let j=0;j<P.length;j+=3) for(let r=0;r<3;r++) out.push(mod(M[3*r]*P[j]+M[3*r+1]*P[j+1]+M[3*r+2]*P[j+2]));
+  return {out:str(out), key:null};
+}
+const ROT={I:['EKMFLGDQVZNTOWYHXUSPAIBRCJ','Q'],II:['AJDKSIRUXBLHWTMCQGZNPYFVOE','E'],III:['BDFHJLCPRTXVZNYEIWGAKMUSQO','V'],
+  IV:['ESOVPZJAYQUIRHXLNFTGKDCMWB','J'],V:['VZBRGITYUPSDNHLXAWMJQOFECK','Z'],VI:['JPGVOUMFYQBENHZRDKASXLICTW','ZM'],
+  VII:['NZJHGRCXMYSWBOUFAIVLPEKQDT','ZM'],VIII:['FKQHTLXOCBJSPDZRAMEWNIUYGV','ZM']};
+const REF={B:'YRUHQSLDPXNGOKMIEBFZCWVJAT',C:'FVPJIAOYEDRZXWGCTKUQSBNMHL'};
+function enigma(text,rotors,refl,rings,pos,plug){
+  const pb=[...Array(26).keys()];
+  for(const pr of plug.toUpperCase().split(/[^A-Z]+/)){ if(pr.length!==2) continue;
+    const a=pr.charCodeAt(0)-65,b=pr.charCodeAt(1)-65; if(pb[a]!==a||pb[b]!==b||a===b) return {err:'plug letter used twice: '+pr}; pb[a]=b; pb[b]=a; }
+  const W=rotors.map(r=>num(ROT[r][0])), Wi=W.map(w=>{const v=Array(26);w.forEach((x,i)=>v[x]=i);return v;});
+  const N=rotors.map(r=>ROT[r][1]), R=num(REF[refl]);
+  const p=pos.slice(), out=[], ks=[];
+  for(const c of num(text)){
+    if(N[1].includes(A[p[1]])){p[0]=(p[0]+1)%26;p[1]=(p[1]+1)%26;}
+    else if(N[2].includes(A[p[2]])) p[1]=(p[1]+1)%26;
+    p[2]=(p[2]+1)%26;
+    let x=pb[c];
+    for(let i=2;i>=0;i--){const s=mod(p[i]-rings[i]); x=mod(W[i][(x+s)%26]-s);}
+    x=R[x];
+    for(let i=0;i<3;i++){const s=mod(p[i]-rings[i]); x=mod(Wi[i][(x+s)%26]-s);}
+    out.push(pb[x]); ks.push(p.map(v=>A[v]).join(''));
+  }
+  return {out:str(out), pos:ks};
+}
+function ic(s){const c=Array(26).fill(0);for(const x of num(s))c[x]++;const n=s.length;return n>1?c.reduce((a,v)=>a+v*(v-1),0)/(n*(n-1)):0;}
+function spanishScore(s){const v=num(s);if(v.length<2)return null;let t=0;for(let i=1;i<v.length;i++)t+=BIGRAM.bi[v[i-1]][v[i]];return t/(v.length-1);}
+
+// Per-key trace for the visualizer: window letters, stepping flags and the letter after each stage.
+function enigmaTrace(text,rotors,refl,rings,pos,plug){
+  const pb=[...Array(26).keys()];
+  for(const pr of plug.toUpperCase().split(/[^A-Z]+/)){ if(pr.length!==2) continue; const a=pr.charCodeAt(0)-65,b=pr.charCodeAt(1)-65; pb[a]=b; pb[b]=a; }
+  const W=rotors.map(r=>num(ROT[r][0])), Wi=W.map(w=>{const v=Array(26);w.forEach((x,i)=>v[x]=i);return v;});
+  const N=rotors.map(r=>ROT[r][1]), R=num(REF[refl]);
+  const p=pos.slice(), res=[];
+  for(const c of num(text)){
+    let midStep=false, leftStep=false;
+    if(N[1].includes(A[p[1]])){p[0]=(p[0]+1)%26;p[1]=(p[1]+1)%26;midStep=true;leftStep=true;}
+    else if(N[2].includes(A[p[2]])){p[1]=(p[1]+1)%26;midStep=true;}
+    p[2]=(p[2]+1)%26;
+    const st=[c]; let x=pb[c]; st.push(x);
+    for(let i=2;i>=0;i--){const s=mod(p[i]-rings[i]); x=mod(W[i][(x+s)%26]-s); st.push(x);}
+    x=R[x]; st.push(x);
+    for(let i=0;i<3;i++){const s=mod(p[i]-rings[i]); x=mod(Wi[i][(x+s)%26]-s); st.push(x);}
+    x=pb[x]; st.push(x);
+    res.push({win:p.map(v=>A[v]), midStep, leftStep, stages:st.map(v=>A[v]), out:A[x]});
+  }
+  return res;
+}
+</script>
