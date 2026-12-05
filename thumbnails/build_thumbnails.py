@@ -71,6 +71,7 @@ SPEC = {
     "giokku-sci-fi-story-cipher": ("shot:", (120, 1430, 760, 1857), None),
     "hash-looking-arg-string": ("shot:", (105, 1109, 640, 1464), None),
     "jackwhitch-cipher": ("jackwhitch-cipher/cipher.jpg", (430, 1780, 1900, 2760), None),
+    "lamplighters-league-cipher": ("lamplighters-league-cipher/images/loading-screen.jpg", (650, 850, 915, 940), None),
     "humancalledchris-cipher": ("humancalledchris-cipher/images/original.png", (2290, 140, 3170, 727), None),
     "gods-can-see-monitor-cipher": ("gods-can-see-monitor-cipher/monitor.jpg", (200, 365, 1010, 905), None),
     "mock-trial-cipher": ("mock-trial-cipher/original.png", (0, 0, 600, 400), None),
@@ -100,7 +101,9 @@ SPEC = {
     "xmr-monero-wallet": ("xmr-monero-wallet/cipher.png", (0, 0, 897, 598), None),
     "yefimshifrin-profile-cipher": ("shot:", (118, 3540, 598, 3860), None),
     "z340-inspired-art-codes": ("z340-inspired-art-codes/pic 1.webp", (0, 10, 1080, 730), None),
+    "swedish-chifferkurs-problem-b": ("swedish-chifferkurs-problem-b/images/original.jpg", (1390, 930, 2440, 1310), None),
     "zodiac-hat": ("zodiac-hat/hat1.webp", (80, 60, 1060, 713), None),
+    "vigenere-dnd-campaign": ("vigenere-dnd-campaign/cipher.png", (180, 150, 2340, 1590), None),
 }
 
 

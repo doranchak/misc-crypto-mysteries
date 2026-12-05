@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swedish 1935 cipher course, Problem B: solved (12-column transposition)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --spare:#efeee9; --hi:#fff1c9; --hi-line:#b07d00;
+    --series-1:#257de0; --series-2:#f47230;
+    --grid:#e6e6e0;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --spare:#2a2b2d; --hi:#3d3210; --hi-line:#e0b040;
+      --series-1:#338ced; --series-2:#e76624; --grid:#2c2d2f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.25rem;font-weight:650;line-height:1.45;margin-top:2px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  img.scan{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+  .figs{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .figs figure{margin:0} .figs figcaption{font-size:.82rem;color:var(--muted);margin-top:4px}
+  .figs img{height:84px;border:1px solid var(--line);border-radius:6px;display:block}
+  button{font:inherit;font-size:.9rem;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+
+  /* printed groups */
+  .groups{font-family:var(--mono);font-size:1.05rem;line-height:1.9;letter-spacing:.06em}
+  .groups span.g{margin-right:1.1em;white-space:nowrap}
+  .fix{background:var(--hi);outline:1px solid var(--hi-line);border-radius:3px;padding:0 2px}
+  del{color:var(--warn)}
+
+  /* visualizer grid */
+  .vizwrap{overflow-x:auto}
+  table.tg{border-collapse:separate;border-spacing:4px;font-family:var(--mono)}
+  table.tg th{border:0;text-align:center;font-weight:700;padding:0 0 2px;color:var(--muted);font-size:.85rem}
+  table.tg th .kn{display:block;font-size:1.05rem;color:var(--fg);border-bottom:3px solid var(--line);padding-bottom:2px}
+  table.tg th.on .kn{border-color:var(--accent);color:var(--accent)}
+  table.tg td{border:1px solid var(--line);border-radius:6px;width:2.4em;height:2.3em;text-align:center;vertical-align:middle;
+     font-size:1.1rem;font-weight:700;background:var(--card);padding:0;transition:background .15s}
+  table.tg td.empty{color:transparent;background:var(--spare);border-style:dashed}
+  table.tg td.cur{background:var(--accent-bg);border-color:var(--accent)}
+  table.tg td.hov,.ctl.hov{background:var(--hi)!important;outline:2px solid var(--hi-line)}
+  table.tg td.rowlab{border:0;background:none;font-size:.75rem;color:var(--muted);font-weight:400;width:1.6em}
+  .cstrip{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+  .cblk{border:1px solid var(--line);border-radius:7px;padding:3px 6px 4px;background:var(--card);text-align:center}
+  .cblk .n{font-size:.72rem;color:var(--muted)}
+  .cblk .l{font-family:var(--mono);font-weight:700;letter-spacing:.02em}
+  .cblk.done{opacity:.45} .cblk.cur{border-color:var(--accent);background:var(--accent-bg);opacity:1}
+  .ctl{display:inline-block;padding:0 1px;border-radius:3px;cursor:default}
+  .readout{font-family:var(--mono);font-size:1.05rem;min-height:1.6em;margin-top:10px;word-break:break-word}
+  .readout .w{color:var(--accent);font-weight:700}
+
+  /* charts */
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart text{font-family:system-ui,sans-serif;font-size:11px;fill:var(--muted)}
+  .chart .axis{stroke:var(--line)} .chart .gl{stroke:var(--grid)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:4px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .legend i.tick{height:3px;border-radius:2px;vertical-align:3px;width:14px}
+  #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;padding:5px 9px;border-radius:6px;display:none;z-index:9;max-width:420px}
+
+  /* tools */
+  .tool label{font-size:.85rem;color:var(--muted);display:block;margin:8px 0 3px}
+  .tool input[type=text],.tool textarea{width:100%;font-family:var(--mono);font-size:.95rem;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+  .tool textarea{min-height:80px;resize:vertical}
+  .tool .out{font-family:var(--mono);background:var(--spare);border-radius:7px;padding:9px 11px;min-height:2.4em;white-space:pre-wrap;word-break:break-word;margin-top:6px}
+  .tool .msg{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .tabs{display:flex;gap:6px;margin-bottom:8px} .tabs button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  table.subk{font-family:var(--mono);border-collapse:separate;border-spacing:2px}
+  table.subk td,table.subk th{border:1px solid var(--line);border-radius:4px;text-align:center;padding:2px 5px;min-width:1.7em}
+  table.subk th{font-weight:400;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Swedish 1935 cipher course, Problem B: solved</h1>
+<p class="sub">Columnar transposition, 12 columns × 7 rows. Source: r/codes post
+<a href="https://www.reddit.com/r/codes/comments/1ycxyu5/whish_for_help_with_swedish_ww2_reqruitement/">“Whish for help with Swedish WW2 reqruitement cipher”</a>
+by <a href="https://www.reddit.com/user/apsvans/">u/apsvans</a>.</p>
+
+<div class="card answer">
+  <div class="label">Problem B, plaintext</div>
+  <div class="pt">VI HOPPAS ATT DEN CHIFFERKURS SOM ANMÄLES MED DETTA HÄFTE SKALL TILLDRAGA SIG VÅRA LÄSARES INTRESSE.</div>
+  <p><i>“We hope that the cipher course announced in this issue will attract our readers’ interest.”</i></p>
+  <p class="small">Method: write the message in rows of 12, put the numbers
+  <b class="mono">5 8 12 7 11 6 4 9 1 3 2 10</b> over the columns, and copy the columns out top to bottom in the order 1, 2, 3, … 12.
+  The 84 letters fill a 7 × 12 rectangle exactly.</p>
+</div>
+<div class="card">
+  <div class="label">Bonus: Problem A (substitution), plaintext</div>
+  <div style="font-weight:600">POJKAR HA I ALLA TIDER VARIT ROADE AV HEMLIG SKRIFT, MEN DE HA SÄLLAN FATTAT HUR ALLVARLIG OCH NYTTIG DEN KONSTEN I SJÄLVA VERKET ÄR.</div>
+  <p><i>“Boys have always been amused by secret writing, but they have seldom grasped how serious and useful that art really is.”</i></p>
+</div>
+
+<h2>1. The puzzle</h2>
+<p>The page comes from a <i>Chifferkurs</i> (cipher course) announcement in the Swedish magazine <i>Ny Militär Tidskrift</i>.
+The poster found it at the start of Bengt Beckman’s book <i>Svenska kryptobedrifter</i>, about how Arne Beurling broke the German teleprinter cipher in 1940.
+The course was to run until spring 1936, so this issue is from 1935. The announcement says, in short:</p>
+<ul>
+  <li>The armed forces need more people who can use ciphers and, above all, break them. Ny Militär Tidskrift is starting a cipher course to raise interest.</li>
+  <li>Substitution ciphers come first, before the new year. Systems in the <b>transposition</b> group (<i>omkastnings-</i>, “rearranging”) follow.</li>
+  <li><b>“Already in this issue two simple problems are given, representing the two main groups of cipher systems.”</b>
+      There were three prizes (10, 7 and 3 kronor), and answers were due by 1 June.</li>
+</ul>
+<p>So Problem A is a substitution cipher and Problem B a transposition. Both are marked <i>Svensk normaltext</i>, ordinary Swedish text.</p>
+<img class="scan" src="images/problem-b.jpg" alt="Printed Problem B ciphertext: ARLÄL AETUS TRÄST KEFDL SAFMA / IATVE SESGA PFNTT VNOHM ELISI / NSDKA RSEÄII LRRDR MEASE PIATL / GIHCO DASE">
+<p class="small">Problem B as printed. <a href="images/original.jpg">Full photo</a> (posted by u/apsvans).</p>
+
+<h2>2. Transcription: two letters to fix</h2>
+<p>The poster’s transcription matches the print: 15 five-letter groups, one six-letter group <span class="mono">RSEÄII</span> and a final <span class="mono">DASE</span>, 85 letters in all.
+Two places need a closer look:</p>
+<div class="groups card" id="groups"></div>
+<ol>
+  <li><b><span class="mono">RSEÄII</span> is <span class="mono">RSEÄH</span>.</b> The “II” is an H whose crossbar did not print. Even the H in <span class="mono">GIHCO</span> shows only a faint bar.
+      With the fix every group has five letters except the last (4), and the text is 84 = 12 × 7 letters long.</li>
+  <li><b>The A in <span class="mono">IATVE</span> stands for Å.</b> It lands on the Å of <i>VÅRA</i>. No ring shows in the photo; the ring and dot accents in this typeface print poorly (Problem A has the same trouble).</li>
+</ol>
+<div class="figs">
+  <figure><img src="images/rseah-closeup.jpg" alt="Close-up of RSEÄII: the last two strokes are the two uprights of an H"><figcaption>RSEÄII: the “II” is the two uprights of an H</figcaption></figure>
+  <figure><img src="images/gihco-closeup.jpg" alt="Close-up of GIHCO: the H crossbar is faint"><figcaption>GIHCO: an H whose crossbar is just visible</figcaption></figure>
+  <figure><img src="images/iatve-closeup.jpg" alt="Close-up of IATVE"><figcaption>IATVE: A for Å, no ring visible</figcaption></figure>
+</div>
+
+<h2>3. Visualizer</h2>
+<p>Deal the twelve 7-letter blocks of the corrected ciphertext into the columns numbered 1 to 12, then read across.
+Hover over a letter in the grid or the blocks to see where it comes from.</p>
+<div class="card">
+  <div class="controls">
+    <button class="primary" id="vStep">Step ▸</button>
+    <button id="vPlay">Play</button>
+    <button id="vAll">Fill all</button>
+    <button id="vReset">Reset</button>
+    <span class="small" id="vInfo"></span>
+  </div>
+  <div class="vizwrap"><table class="tg" id="tg"></table></div>
+  <div class="cstrip" id="cstrip"></div>
+  <div class="label" style="margin-top:12px">Reading the rows</div>
+  <div class="readout" id="readout"></div>
+</div>
+
+<h2>4. How it was found</h2>
+<h3>4.1 The letters are Swedish letters</h3>
+<p>A transposition only moves letters around, so the ciphertext keeps the letter counts of the plaintext.
+Problem B’s counts sit close to normal Swedish. A, E, T, R, S, L and I are all common. N is low (3 against about 7), but that is down to this sentence: the plaintext has only 3 N’s.
+A substitution cipher would have scrambled this profile, as it does in Problem A.</p>
+<div class="legend"><span><i style="background:var(--series-1)"></i>Problem B ciphertext (84 letters)</span><span><i class="tick" style="background:var(--series-2)"></i>Expected in 84 letters of Swedish</span></div>
+<div class="chart" id="freqChart"></div>
+<details><summary>Table view</summary><div id="freqTable"></div></details>
+<p class="small">The Swedish baseline comes from 2.7 million letters of 20th-century Swedish prose on Project Gutenberg (12 books).</p>
+
+<h3>4.2 Key widths 2 to 25</h3>
+<p>For each key width, simulated annealing searched for the column order whose decryption scores best on Swedish four-letter sequences (quadgrams).
+Both directions were tried: reading the ciphertext as columns, and writing it in rows and reading columns.
+On the corrected 84-letter text, width 12 gives the full sentence at −4.36 per quadgram. No other width gets above −4.90, and those best decryptions are gibberish.</p>
+<div class="legend"><span><i style="background:var(--series-1)"></i>Corrected text (84 letters)</span><span><i style="background:var(--series-2)"></i>As printed (85 letters)</span></div>
+<div class="chart" id="widthChart"></div>
+<details><summary>Table view: best decryption per width</summary><div id="widthTable"></div></details>
+<p>The search was first run on the 85 letters as printed. Width 12 still won, with an almost-readable text that has one stray letter:
+<span class="mono">RVIHOPPAS ATT DEN CHIFFERKURS … DETTA IÄFTE SKALL TIILDRAGA SIG VALA …</span> (an R pushed to the front, I for H, an extra I, and A for Å).
+The extra letter has to come from one of the 12 column blocks, and the block that goes wrong (<span class="mono">SEÄIILR…</span> instead of <span class="mono">SEÄHLRR</span>) is the one containing the six-letter group.
+Reading II as H fixes every row at once.</p>
+
+<h3>4.3 Is there a keyword?</h3>
+<p>Column keys were usually taken from a keyword: number its letters in alphabetical order.
+I checked every Swedish word and every phrase of up to four words drawn from the 30 000 most common words in the corpus. I tried the key as column numbers, as reading order, and reversed.
+No 12-letter word fits, and the phrases that fit are nonsense (“AGG HI KORS TVÅ”). The number sequence was probably chosen by hand, which is reasonable for a beginners’ problem.</p>
+
+<h2>5. Problem A (substitution), for completeness</h2>
+<p>The poster had already solved Problem A. Its plaintext gives the same picture: both problems are short promotional sentences about the course and about secret writing.
+It is a single mixed alphabet with no keyword visible. The single-letter word <span class="mono">Z</span> = I and the pattern <span class="mono">NAAN</span> = ALLA open it up.</p>
+<div class="card"><div class="label">Printed ciphertext</div>
+<div class="mono" style="line-height:1.8">TÖIHNA GN Z NAAN PZYFA RNAZP AÖNYF NR GFLAZM ÄHAZXP LFJ YF GN ÄSAANJ XNPPNP GBA NAARNAAZM ÖWO JDPPZM YFJ HÖJÄPFJ Z ÄISÄRN RFAHFP SA.</div>
+<div class="label" style="margin-top:10px">Cipher → plain</div>
+<div style="overflow-x:auto"><table class="subk" id="subk"></table></div>
+</div>
+<div class="note">Two print problems in Problem A:
+<ul>
+  <li>Plaintext L is enciphered as a ringed letter (written Å here). In the print it looks like a plain A in <span class="mono">NAAN</span>, <span class="mono">GFLAZM</span>, <span class="mono">ÄSAANJ</span> and <span class="mono">NAARNAAZM</span>, and like Ä in <span class="mono">ÄISÄRN</span>. So the printed A looks as if it stands for both R and L.</li>
+  <li><span class="mono">ÖWO</span> = OCH ends in O, but H is G everywhere else (<span class="mono">GN</span> HA, <span class="mono">GFLAZM</span> HEMLIG, <span class="mono">GBA</span> HUR). Either the G is worn or the typesetter slipped.</li>
+</ul></div>
+
+<h2>6. Encoder / decoder</h2>
+<div class="card tool">
+  <div class="tabs"><button class="on" data-tab="tTr">Columnar transposition</button><button data-tab="tSub">Problem A substitution</button></div>
+  <div id="tTr">
+    <label>Key: numbers (e.g. <span class="mono">5 8 12 7 11 6 4 9 1 3 2 10</span>) or a keyword (letters are ranked A–Z, then Å Ä Ö; ties left to right)</label>
+    <input type="text" id="trKey" value="5 8 12 7 11 6 4 9 1 3 2 10">
+    <div class="msg" id="trKeyMsg"></div>
+    <label>Text (letters A–Z, Å, Ä, Ö; anything else is ignored)</label>
+    <textarea id="trIn">ARLÄL AETUS TRÄST KEFDL SAFMA IÅTVE SESGA PFNTT VNOHM ELISI NSDKA RSEÄH LRRDR MEASE PIATL GIHCO DASE</textarea>
+    <div class="controls">
+      <button class="primary" id="trDec">Decrypt</button><button id="trEnc">Encrypt</button>
+      <label style="display:inline;margin:0"><input type="checkbox" id="trGroup" checked> groups of 5</label>
+      <button id="trLoad">Load Problem B</button>
+    </div>
+    <div class="out" id="trOut"></div>
+    <div class="msg">Short last row allowed: columns to the left of the break hold one more letter, as in the usual pen-and-paper method.</div>
+  </div>
+  <div id="tSub" hidden>
+    <label>Text (use Å for the ringed letter that stands for L)</label>
+    <textarea id="subIn">TÖIHNA GN Z NÅÅN PZYFA RNAZP AÖNYF NR GFLÅZM ÄHAZXP LFJ YF GN ÄSÅÅNJ XNPPNP GBA NÅÅRNAÅZM ÖWG JDPPZM YFJ HÖJÄPFJ Z ÄISÅRN RFAHFP SA.</textarea>
+    <div class="controls"><button class="primary" id="subDec">Decrypt</button><button id="subEnc">Encrypt</button></div>
+    <div class="out" id="subOut"></div>
+    <div class="msg">Only the 22 letters used in Problem A are known; others pass through as “·”.</div>
+  </div>
+</div>
+
+<h2>7. Files</h2>
+<ul class="small">
+  <li><a href="results.json">results.json</a>: transcription, corrections, key, plaintexts, letter baseline</li>
+  <li><a href="results_width_scan.json">results_width_scan.json</a>: best decryption for every width and direction, printed and corrected text</li>
+  <li><span class="mono">work/</span>: <span class="mono">cipher.py</span> (texts and key), <span class="mono">build_corpus.py</span>, <span class="mono">columnar_sa.py</span> / <span class="mono">columnar_lib.py</span> / <span class="mono">width_scan.py</span> (search), <span class="mono">keyword_search.py</span>, <span class="mono">solve_a.py</span>, <span class="mono">dump_results.py</span>, <span class="mono">build_report.py</span></li>
+  <li><a href="images/original.jpg">images/original.jpg</a>: photo posted by u/apsvans</li>
+</ul>
+</main>
+<div id="tip"></div>
+<script id="data" type="application/json">{"ct": "ARLÄLAETUSTRÄSTKEFDLSAFMAIÅTVESESGAPFNTTVNOHMELISINSDKARSEÄHLRRDRMEASEPIATLGIHCODASE", "pt": "VIHOPPASATTDENCHIFFERKURSSOMANMÄLESMEDDETTAHÄFTESKALLTILLDRAGASIGVÅRALÄSARESINTRESSE", "pt_spaced": "VI HOPPAS ATT DEN CHIFFERKURS SOM ANMÄLES MED DETTA HÄFTE SKALL TILLDRAGA SIG VÅRA LÄSARES INTRESSE.", "order": [8, 10, 9, 6, 0, 5, 3, 1, 7, 11, 4, 2], "ranks": [5, 8, 12, 7, 11, 6, 4, 9, 1, 3, 2, 10], "printed_groups": ["ARLÄL", "AETUS", "TRÄST", "KEFDL", "SAFMA", "IATVE", "SESGA", "PFNTT", "VNOHM", "ELISI", "NSDKA", "RSEÄII", "LRRDR", "MEASE", "PIATL", "GIHCO", "DASE"], "counts": {"S": 10, "A": 9, "E": 9, "T": 7, "R": 6, "L": 6, "I": 5, "D": 4, "Ä": 3, "F": 3, "M": 3, "N": 3, "H": 3, "K": 2, "V": 2, "G": 2, "P": 2, "O": 2, "U": 1, "Å": 1, "C": 1}, "sv": {"A": 9.53, "B": 1.18, "C": 1.5, "D": 5.25, "E": 9.47, "F": 2.09, "G": 3.92, "H": 3.18, "I": 4.94, "J": 1.19, "K": 3.05, "L": 5.18, "M": 3.43, "N": 8.77, "O": 4.16, "P": 1.35, "R": 7.21, "S": 5.92, "T": 8.21, "U": 1.95, "V": 2.29, "Y": 0.54, "Å": 1.86, "Ä": 2.19, "Ö": 1.57}, "subkey": {"N": "A", "W": "C", "Y": "D", "F": "E", "X": "F", "M": "G", "G": "H", "Z": "I", "I": "J", "H": "K", "Å": "L", "L": "M", "J": "N", "Ö": "O", "T": "P", "A": "R", "Ä": "S", "P": "T", "B": "U", "R": "V", "D": "Y", "S": "Ä"}, "width_rows": [{"text_label": "printed_85", "k": 2, "dir": "dec", "score": -6.801, "text": "OAHRMLEÄLLIASEITNUSSDTKRAÄRSSTEKÄEIFIDLLRSRADFRMMAEIAASTEVPEISAETSLGGAIPHFCNOTDTAVSNE"}, {"text_label": "printed_85", "k": 2, "dir": "enc", "score": -6.883, "text": "RÄATSRSKFLAMITEEGPNTNHEIISKREILRRESPALICDSALLEUTÄTEDSFAAVSSAFTVOMLSNDASÄIRDMAEITGHOAE"}, {"text_label": "printed_85", "k": 3, "dir": "dec", "score": -6.302, "text": "VEAEÄRSILEIÄSLLGRAAREPDTFRUNMSTETTARVSÄNESOPTHIKMAEETFLLDIGLSISIHANCFSOMDDAKAIASARETS"}, {"text_label": "printed_85", "k": 3, "dir": "enc", "score": -6.958, "text": "AÄESÄKDAATSGFTOESSAEIRMSILHDERLTTSELFIVEANVHLIDRÄLDEEAGCALAURTFSMAESPTNMINKSIRRAPTIOS"}, {"text_label": "printed_85", "k": 4, "dir": "dec", "score": -6.494, "text": "AHFDRMMRLEAMÄLIELIAAASTSEIVETNEPUSSISDEATKSTRAGLÄRAGSSPITEFHKÄNCEITOFITDDLVALRNSSROEA"}, {"text_label": "printed_85", "k": 4, "dir": "enc", "score": -6.355, "text": "ÄTRKLMTEPTHISRIREPLCSLETTDFASATOLNAÄRMETHARASSFAIEGNNEIKELRSAIDALUÄESAVSFVMSDSIDAIGOE"}, {"text_label": "printed_85", "k": 5, "dir": "dec", "score": -6.189, "text": "ASAFASDPDREKFLLPANSÄIRTALASTFATEVMELÄNATGIOIUIIHASHLMTTCREVRORLEÄDDISSARSETSMISKEENGE"}, {"text_label": "printed_85", "k": 5, "dir": "enc", "score": -6.879, "text": "ÄUSDMVGTHSKÄRAAHSAATKSISPVENRIRELOLTÄFFTSNOIDEREIIALSTLAEATMIAIDSTCEREREAAEFNLSSLMPGD"}, {"text_label": "printed_85", "k": 6, "dir": "dec", "score": -6.133, "text": "OPTVEAHIKEÄRMAESILETFEIÄLLDSLLIGLGRASISAREIHAPDTNCFFRUSOMNMSDDATETKAITARASAVSÄRETNESS"}, {"text_label": "printed_85", "k": 6, "dir": "enc", "score": -6.142, "text": "ÄSKATGTESERSLDARFMEPNIKIRPISAEÄDASFOSAIMIHELTEFVAVLDÄDEGALUTSASTMNSRATORTSLIENHIRLEAC"}, {"text_label": "printed_85", "k": 7, "dir": "dec", "score": -6.128, "text": "AAISINLRTNTATRLLSKTTRÄGDEVVDLIKFENRAHADSOMECRLEHETOSSSMAUDEAGESSAÄFALETSIMPIPREIAFSIÄ"}, {"text_label": "printed_85", "k": 7, "dir": "enc", "score": -6.34, "text": "LRDISTLKIETDESSTANSRRSGSÄTFAETEDIMAORUKFEFHNEDPHAÄLAGVIALALAATTAVPOISREIELSEMSNMSÄRIC"}, {"text_label": "printed_85", "k": 8, "dir": "dec", "score": -5.917, "text": "TKTAOASDLARFHRGRGRÄMMLAMISSAEÄPEHETILLFACÄKAIANSOIETSETEDIFVITTPALDENUVISRLSSSNAERSED"}, {"text_label": "printed_85", "k": 8, "dir": "enc", "score": -6.387, "text": "AUEASVSSDIOLTDAAONÄMTALÄSVFMDIAGERSFIGNIERADETFSTLAREHÄRLTPHSIELSASAENEKLSITKMETIRRPC"}, {"text_label": "printed_85", "k": 9, "dir": "dec", "score": -5.667, "text": "VIDETESAGESLÄTATRISISIVSRLHENAINEÄÄCSSFLOPSLOGDMRHITADAKARMAKEAPAIDETETSFRARLLFUENSTM"}, {"text_label": "printed_85", "k": 9, "dir": "enc", "score": -6.831, "text": "ÄÄASTSEMLERTLVNLRDAALSFEVIÄEGASDTFEARIDEKAGOSISHUFAPMKRPOLRSETISRTSATMSNNIAITEIAHDLEC"}, {"text_label": "printed_85", "k": 10, "dir": "dec", "score": -5.816, "text": "PASAGDIMADFTTRIKLESLNVRLHARLESTEÄÄCRRIPATSSLOSDSIFVETADERIAMNSKEAÄMNTAOGETSIESLIHAFUE"}, {"text_label": "printed_85", "k": 10, "dir": "enc", "score": -6.533, "text": "TFTNIEEISLETIISCEEAFLSMGUDVTSÄAHÄSMGHKRASAKIPERRLATSSVNIEOLÄFSODRIALTAAMADTERRAENSLPD"}, {"text_label": "printed_85", "k": 11, "dir": "dec", "score": -5.65, "text": "KALISATREUMERIHERTRPSAFSSCSLVDITIDEIOGÄNRARALÄNDALOMTÄTSISAPAHELSVAIDSFEMAGTEFLKENTES"}, {"text_label": "printed_85", "k": 11, "dir": "enc", "score": -6.236, "text": "ÄTIFIÄSOLKANSIEDAETTIIPASSEOKDLEFVTNLISTASHARGULSNDRTRÄMAESEHARFGMRMITDEVSRAELSAPLEAC"}, {"text_label": "printed_85", "k": 12, "dir": "dec", "score": -4.668, "text": "RVIHOPPASATTDENCHIFFERKURSSOMANMÄLESMEDDETTAIÄFTESKALLTIILDRAGASIGVALALÄSARESINTRESSE"}, {"text_label": "printed_85", "k": 12, "dir": "enc", "score": -6.359, "text": "AÄAFSIIETFALÄEALTATNRTSAGEESDEDSOAMHUSSMSAORSINILARMPIIPSÄKTTSRLLEVVDDGAFENKRITLEHREC"}, {"text_label": "printed_85", "k": 13, "dir": "dec", "score": -5.6, "text": "ETÄDEIRIAEÄDCSTILLAMARTSKOGVISITETLUTADANLASLAVÄSKRAPORFIGSELTESSFHRMNIESARFEENMDASHP"}, {"text_label": "printed_85", "k": 13, "dir": "enc", "score": -6.653, "text": "ÄEEORADELSEÄPETSGLIIÄITSDITMFIRLASATDRHADEMEESSFPSLTRANNRGUAAIIALFSHSSALKVNAEORTTVKMC"}, {"text_label": "printed_85", "k": 14, "dir": "dec", "score": -5.539, "text": "HOSEMASAIIDAFÄCHITERERALLINSOMNUALSSTRSATTDESSSÄGELRATTKALDTELAÄGDFVVESIKRPAPIIRMENFE"}, {"text_label": "printed_85", "k": 14, "dir": "enc", "score": -6.218, "text": "ÄAVAAAUFFNDHÄFEEIALDSLITTATDMORKEHEPRITKEDESASRGALGILLATVOSEELESMÄISTNRSSTAPIRISMNSRC"}, {"text_label": "printed_85", "k": 15, "dir": "dec", "score": -5.307, "text": "ÄDEÄNADPCESITADILSSORKFOTESLIRISETHLANDUPIGAMLASKMÄRTASINITERFGEELSTSTASHVARMAFLAEVER"}, {"text_label": "printed_85", "k": 15, "dir": "enc", "score": -5.821, "text": "ÄDGSRHASPNROSVHÄAREELLGRANSPEAFSMDUMTKASAKSEILÄTOEISATASELFSIRITEMITTIVRETFNDEALLAIDC"}, {"text_label": "printed_85", "k": 16, "dir": "dec", "score": -5.409, "text": "EDSTAFTLAROGEIHAFRIVEMTGRÄDAPIMRDMNETAVISSAPILELLESSUINHETSFARLÄSADESAOCÄKENTRILASKST"}, {"text_label": "printed_85", "k": 16, "dir": "enc", "score": -5.938, "text": "ÄVMIGAANKSEFTAERTHILLSFDAERFGIRDUAVSITSLRHÄLPSESTAOÄTAESSDOTMTRPSEELISINEALDANMAKEIRC"}, {"text_label": "printed_85", "k": 17, "dir": "dec", "score": -5.228, "text": "TNESLAEPIROKRISVARSPEGELFAMDESLANRÄDISITINTEAFERFOLSKAGHUSTVASDÄRMHÄTATACSITESELIDAML"}, {"text_label": "printed_85", "k": 17, "dir": "enc", "score": -5.622, "text": "UIOIGÄSNAPLATRIKSIMSTESRASSIDDEMVETAFASALLFKERVERCÄELRORDPDSEGNEETTMLHAFTSATANÄLSAHII"}, {"text_label": "printed_85", "k": 18, "dir": "dec", "score": -5.229, "text": "SPOMSSSLOMDUNVILAGTIDAGDERHELSTESARIKAAIAKÄRMASTTSIELHETSAPAIDESARVENTÄCFLETFRIRLEFÄN"}, {"text_label": "printed_85", "k": 18, "dir": "enc", "score": -5.837, "text": "KGSSÄSSMELSTSTEAOIHAMNIIUAMROTSNARLNRASTERDEADETVLDAREIRSÄATELSEIELFVÄGADFAITIHLCFPKP"}, {"text_label": "printed_85", "k": 19, "dir": "dec", "score": -5.136, "text": "LIAMOTSSUDLAIAPREPFGNREDVETSLARITIDAFMISSLANSKTSELLVARSNAHDEISOGERATÄRETMETICKÄSEHAFÄ"}, {"text_label": "printed_85", "k": 19, "dir": "enc", "score": -5.724, "text": "ÄENSTAEDSTESETGDPEPAAFFRTALTEGAAHRDEIMRADNSLUTLRESVIMLAVIHÄFNICKAKISSSERSIALMOLORSTÄI"}, {"text_label": "printed_85", "k": 20, "dir": "dec", "score": -5.191, "text": "PSLIDSEDDARSVISSTMAMFTALLESKARMINHETVETANKERSÄGASLENOCPRELLITETRAIAREÄASHOIÄSIGATFUDF"}, {"text_label": "printed_85", "k": 20, "dir": "enc", "score": -5.669, "text": "ÄMHRSEALMAIEREFSGLAMDETSNERANLDUVSALTICKPRLÄSDISEISTAATTTIELFORAFNEISGKARESPASVIODTÄH"}, {"text_label": "printed_85", "k": 21, "dir": "dec", "score": -4.983, "text": "AÄNDELASKEINISAELEGRUISTAFARAALHONETÄRSAMSATTSDELFRICHSPLIREPETTKVELTÄMSSOMDIGIDSFARV"}, {"text_label": "printed_85", "k": 21, "dir": "enc", "score": -5.645, "text": "ÄAEMENÄCKFEHAAORETPSISARGAAIAFTIOSSSITVIERSKTUENPLILERFHDETSSTEDALVLADTIDSNRSÄGALLMMR"}, {"text_label": "printed_85", "k": 22, "dir": "dec", "score": -5.025, "text": "ÄTSLAKAMFANHORATERLAULILEARETEMPSCHÄRTPRISSSIGSELFVAAFDOMSSVIDSETALIGTÄDESINKDETENARI"}, {"text_label": "printed_85", "k": 22, "dir": "enc", "score": -5.672, "text": "ÄIISTESARMEELNREVNILALADVRESEKLÄASHUSDTSPECKNIDETIALASERGRISODAFMMATIPAHRFTLSTSAGTFÄO"}, {"text_label": "printed_85", "k": 23, "dir": "dec", "score": -4.955, "text": "SHOTÄRFARMARTETKALLIAIDECHTLÄMTREPSUPLERSINSIKSOMVASAVDAFESIGFLASSELAGDENETIERSNÄTAID"}, {"text_label": "printed_85", "k": 23, "dir": "enc", "score": -6.109, "text": "FEAFVRUEAILISPÄAIIDNDEEDLAMERAEOSSRHETRÄPÄDAVSTRAIELTNATSKGAMLSTNISKTLESFIASHMLORTGSC"}, {"text_label": "printed_85", "k": 24, "dir": "dec", "score": -4.843, "text": "SERIETTÄRDTATADAPPHORDEVISSIAKULDATILFKRIFCHÄLLENGELSESARSVAGMALANOMSSISSAÄREFTEMENTI"}, {"text_label": "printed_85", "k": 24, "dir": "enc", "score": -5.525, "text": "FNREVDESAHUSSOMIPSNLÄTSLAASITTRAEKISMALVDGLANTAESTAÄASGEDDOMFLERPISKTRÄFIERIIALHETERC"}, {"text_label": "printed_85", "k": 25, "dir": "dec", "score": -4.945, "text": "HDITISATTÄTAPPMANSKENARDICRAKLEFULLTSFIEROGASSSÄLSOMTERÄMSGAVENALLHAREDESSIDEVFRIATIE"}, {"text_label": "printed_85", "k": 25, "dir": "enc", "score": -5.516, "text": "FOELMSSAIETSEAFIISTRÄVKHÄNRASROMSADHARFLUGÄSTPILTDISEETTDENMALPAITAINLEESDRASGLEACKVR"}, {"text_label": "corrected_84", "k": 2, "dir": "dec", "score": -6.734, "text": "OAHRMLEÄLLIASEITNUSSDTKRAÄRSSTEKÄEHFLDRLRSDARFMMEAAISÅETPVIEASTELSGGIAHPCFONDTATSVEN"}, {"text_label": "corrected_84", "k": 2, "dir": "enc", "score": -6.939, "text": "RÄATSRSKFLAMITEEGPNTNHEIISKREHRDMAEITGHOAEALLEUTÄTEDSFAÅVSSAFTVOMLSNDASÄLRRESPALICDS"}, {"text_label": "corrected_84", "k": 3, "dir": "dec", "score": -6.204, "text": "VSAEERSÄLEHÄSLLGRAAREPDTFRUNMSTETTARVSÄNESOPTHIKMAEETFLLDIGLSISIHANCFSOMDDAKAIASÅRET"}, {"text_label": "corrected_84", "k": 3, "dir": "enc", "score": -6.878, "text": "AÄESÄKDAATSGFTOESSAELDEEAGCARLTTSELFIVEANVHLIDRÄRRAPTIOSLAURTFSMÅESPTNMINKSHRMSILHDE"}, {"text_label": "corrected_84", "k": 4, "dir": "dec", "score": -6.76, "text": "AADORFRHLMMMÄAEELIALAÅSIETESTVPIUEINSSASTETDRSLKÄGGASAIRTPHSKFCEENOÄFTDHDTALLVSRSNER"}, {"text_label": "corrected_84", "k": 4, "dir": "enc", "score": -6.538, "text": "ÄTRKLMTEPTHISRHDAIGOEALUÄESAVSFVMSDSLRSAIDRASSFAIEGNNEIKERMETHALETTDFÅSATOLNAÄREPLCS"}, {"text_label": "corrected_84", "k": 5, "dir": "dec", "score": -6.283, "text": "AAFSSPRDDEFLLKPNÄSAITLARATAFSTVEMELNTAÄGOUIHIHSÅLHMTTRCERVROLÄEDDISSRASTEMSIKSEENEGA"}, {"text_label": "corrected_84", "k": 5, "dir": "enc", "score": -7.123, "text": "ÄUSDMVGTHSKÄDSTCELSTLAEATMIAHRELOREREAÅEFNLSSREIIALTÄFFTSNOIDERAAHSAATKSISPVENRLMPGD"}, {"text_label": "corrected_84", "k": 6, "dir": "dec", "score": -6.102, "text": "POSATVIHERKEAMÄLESTEHÄFELLLLDSGIRALGISRESAHIDTAPCNRUFFOSMSMNDDETATAKARITSASÄÅVERESTN"}, {"text_label": "corrected_84", "k": 6, "dir": "enc", "score": -6.074, "text": "ÄSKATGTESEDEGARTSLIENHIRRATOLUTSÅSTMNSRSLDARFMEPNIKHMIHELTEFVAVLDÄRPISAEÄDASFOSALEAC"}, {"text_label": "corrected_84", "k": 7, "dir": "dec", "score": -6.232, "text": "FAASALÄNTRIIRSTLLNÅRTTGÄSTDKVILDVRENHAKEMFOCEASEDHOTREALMDUSSSSEASEGEALSTÄAPFIERHPIM"}, {"text_label": "corrected_84", "k": 7, "dir": "enc", "score": -6.354, "text": "LRDISTLKLALAATTAVPOISDPHAÄLÅGVIARSGSÄTFAETEDHETDESSTANSRREIELSEMSNMSÄMAORUKFEFHNERIC"}, {"text_label": "corrected_84", "k": 8, "dir": "dec", "score": -6.098, "text": "RFKALHGRÄMARGMAMSARLIEPETISÄHLFAKÅELCINSETÄAOSTEFVHEDITPDELTANVILSRUSSNASERSEDOTASDT"}, {"text_label": "corrected_84", "k": 8, "dir": "enc", "score": -6.597, "text": "TKMETIRDIOLTDÅAONÄELSASAENEKREHÄRLTPHSHAGERSFIGNIEMTALÄSVFMDLSIAUEASVSSRADETFSTLARPC"}, {"text_label": "corrected_84", "k": 9, "dir": "dec", "score": -5.646, "text": "LLDSSAMNVIGLETRETESISÄRLATSIHAHÄÄSVENCFLSLENSSOMRTAPOGDDARKEIHAKAIDETAMPASÅRFUTEFRET"}, {"text_label": "corrected_84", "k": 9, "dir": "enc", "score": -6.856, "text": "ÄÄASTSEEGASDTFEADAALSFEVIÄAILRSETISMLETEIAHDRPORTLVNLRRTSATMSNNHSHUFÅPMKRIDEKAGOSLEC"}, {"text_label": "corrected_84", "k": 10, "dir": "dec", "score": -5.851, "text": "UOGGHAFASISHIALRDSDÅTMHPRLLEKTRECFRÄSPAVÄLONDLAIRESIDTRAFASSTSATMEMTEEKISVETALÄSENEN"}, {"text_label": "corrected_84", "k": 10, "dir": "enc", "score": -6.476, "text": "ÄSMGHKDTETFTNIEAHAKIPERMGLÄFSODRASATSSVNLPDEEÅFLSEISLETIHEORRAENSRIALTAAMARLUDVTSÄSC"}, {"text_label": "corrected_84", "k": 11, "dir": "dec", "score": -5.592, "text": "AUKERTMELHERSAPRTAFICSLTRIDVIDSOGÄRSARNÅLIDALÄETMOTSNAPASÄLEHVASSFETHGAMEFDENTKLISES"}, {"text_label": "corrected_84", "k": 11, "dir": "enc", "score": -6.386, "text": "LKÅNSHPAULSNDDLÄTIFIÄEDARFGMREHAETTILISTASHAMISSEOKRGRÄMAESACEFVTNRAELSAPLESOTDEVSRT"}, {"text_label": "corrected_84", "k": 12, "dir": "dec", "score": -4.363, "text": "VIHOPPASATTDENCHIFFERKURSSOMANMÄLESMEDDETTAHÄFTESKALLTILLDRAGASIGVÅRALÄSARESINTRESSE"}, {"text_label": "corrected_84", "k": 12, "dir": "enc", "score": -6.566, "text": "AÄAFSLARMPIHIETFALÄPSTLEHRAORSINIRTAFENKMHUSSMSSDÄKTTSDGLEVVDRISAGEEEALTÅTNRLEDSOAEC"}, {"text_label": "corrected_84", "k": 13, "dir": "dec", "score": -5.632, "text": "AÄHTSSMÅTSETIRHCUGDETVALKALLOSAKAVNFIETÄRDTPASEOMSFLLRARFRESHAIDGADSÄNSPEMINLIERESTE"}, {"text_label": "corrected_84", "k": 13, "dir": "enc", "score": -6.508, "text": "ÄITSRHELSEÄIUAAILTASÅTDMCÄEEORSATSGLHARTTVKEOLKVNAADRANNDITMFIRGADEMEPELFSHSESSFPSRL"}, {"text_label": "corrected_84", "k": 14, "dir": "dec", "score": -5.71, "text": "DÄOAACESALEFSALSHITOTIRRANERSTMÅLDUNSRSTSLAKETGASSEDETGÄFELVISTDÄRPVALMFIEHERKHMINPA"}, {"text_label": "corrected_84", "k": 14, "dir": "enc", "score": -6.053, "text": "ÄÅVASSTATDEDESASRISMNSMOSTNREELESMÄARKEHEITAPIDHÄFEEHTALGIRGATVOSPRITKAALDSLLLUFFNRC"}, {"text_label": "corrected_84", "k": 15, "dir": "dec", "score": -5.414, "text": "AISCHERAERTRAFTENGOMFSTARVÄRMTTSADEDELSDESLAVUDPALLÄGERSTÄINSKFSISHIPMEKLÅOTANESALHI"}, {"text_label": "corrected_84", "k": 15, "dir": "enc", "score": -6.175, "text": "UMTKSETFNDASTEMHLÄTOEALLAIROSVHÄTAKSELGRÅNSITIVRPASPNMDEAFSEAREELRISATAELFSIRHÄDGSDC"}, {"text_label": "corrected_84", "k": 16, "dir": "dec", "score": -5.365, "text": "FETKRGHAVLAHETSOMFRAMAMREGELPTIDADÄREPELSITRIVNAILSSAFLÄEHURANSSÅSTESNILSCSDTODETAKÄ"}, {"text_label": "corrected_84", "k": 16, "dir": "enc", "score": -6.034, "text": "ÄVMLITMTRISEERHAANKELSFDSKEIDORTHHGÄLPSAERFGIMAEFTAPAESSRDUAVSALDANESTÅOÄLSINETTSLRC"}, {"text_label": "corrected_84", "k": 17, "dir": "dec", "score": -5.351, "text": "ESAMISHORKALTITAPPARENELDMERGVÅREFIFLLSSRAEFSINTÄTNAMÄIDGRSADEHOVSUTTALSKADESLÄCHETS"}, {"text_label": "corrected_84", "k": 17, "dir": "enc", "score": -5.726, "text": "ÄELDDEGNARVERORDPDETANÄGAFASSTESMSAFTSTUIOHISSIRATTMRCKSIEELATRASÅHLHEMVELÄSNAILLFKP"}, {"text_label": "corrected_84", "k": 18, "dir": "dec", "score": -5.298, "text": "DGLASSTIVROMHADETPLAGRETTSERDAMEKAKISPILÄRVISDAIETASEAAFHÄHÄNNERSÅLUREFTFNCLLSOSSMET"}, {"text_label": "corrected_84", "k": 18, "dir": "enc", "score": -6.403, "text": "UÅMRDEADPÄATEGEAOLCFPKISTEDARLNRTKGSETSNSTIHROTVLRSAMNHHÄSSESEIAREIMELSTSLADFAALFVÄI"}, {"text_label": "corrected_84", "k": 19, "dir": "dec", "score": -5.229, "text": "AGVARFPPDEETTKIETDERINERMIFALSKRANAVLÄLHOTDAANSIGEÄRSSESHÄCHURITTESAFSSDESALLOMSMÅLT"}, {"text_label": "corrected_84", "k": 19, "dir": "enc", "score": -5.834, "text": "ÄENERSTÄHÄFNLOSSSPEPATTESALMORDEIMDSKAKAFFRLUTLMALTEISVIETGDIAAHRARSISTÅEREDNSGLAVHC"}, {"text_label": "corrected_84", "k": 20, "dir": "dec", "score": -5.217, "text": "GSRPVÄLSAAFDUSSMEDEVIERIESAARINASIGEFKANHÄDASTEFLÅTSTNALDASOCHRTEKTMÄTTERSPILREHOLML"}, {"text_label": "corrected_84", "k": 20, "dir": "enc", "score": -5.693, "text": "ÄMHDETSNPRESISEIERANRAFNEHUVSSAIEMÄSDALAMREFSITTIALFORSTAALLTHOSGKTASVLDEÅLEDTÄCKPRG"}, {"text_label": "corrected_84", "k": 21, "dir": "dec", "score": -4.899, "text": "SLVAMASADERSÄLFDUSSVIEREIETARKFMISANASGENHÄRSÅLLFLADENTETSTAPOCHDETIGMÄRLASKTTERPIHO"}, {"text_label": "corrected_84", "k": 21, "dir": "enc", "score": -5.986, "text": "SNRESSSALVRSÄGAGLILADTLARSKLÄAEERFHRLMMMENÄOTPSHAAODETSETVIPAÅISTEDTSARIFTHDUENIKFEC"}, {"text_label": "corrected_84", "k": 22, "dir": "dec", "score": -5.12, "text": "DERSINAMUSISAALLKLÄTTKALMEHOTASENERPARESSTVASIESCHLITPSÄLFERFATVERESAGOMGÅRIDHÄNTDDF"}, {"text_label": "corrected_84", "k": 22, "dir": "enc", "score": -5.948, "text": "ÄIIETSAIKNHARMEATESTAFMEDVREVNAFTRESPEORGRHUSDLLALSTFÄDSEKGSORAHMATIILNDETLSLÅSPÄASC"}, {"text_label": "corrected_84", "k": 23, "dir": "dec", "score": -5.059, "text": "EHOPPTRAMULÄDELEHALLTSISCHIFVDRASASKASFLSIGVENGOMANERLITETASADRESINÄSADETTSMÄÅRTKREF"}, {"text_label": "corrected_84", "k": 23, "dir": "enc", "score": -5.985, "text": "FVDEEDGRAEDETRÄPÄAÄÅIALOMSFHSLISISSRCTGSOFESSHETSKILTNTRAIPAVSLUEAHAMLEKTRAMATNLEDNR"}, {"text_label": "corrected_84", "k": 24, "dir": "dec", "score": -5.067, "text": "UDERADTLÄTEVISHOPSHELEFISALDRKLASTPENGCHFELFSAMÅTSIRLAGETVISSAOMNÄRDASATRESMÄRITKNAE"}, {"text_label": "corrected_84", "k": 24, "dir": "enc", "score": -5.999, "text": "FNMFLPLÅNLÄTSGRIITTAÄSSGEALVDISMSAEKHUSSDESACKTDEVRAEETTRÄFLAASADOELHARPHETEROMIISNR"}, {"text_label": "corrected_84", "k": 25, "dir": "dec", "score": -5.037, "text": "LSSPATIELÄSTFAMNEGSCHÅRKARETFSVATILARDRASSIGOMTMASRÄKNENTUSAFÄLLIDEHADEVEREDHETPOLSI"}, {"text_label": "corrected_84", "k": 25, "dir": "enc", "score": -5.665, "text": "FOALEAOMSTSEPALISTDEESATSESSAHÄNRASRDFIALTDHUGÄETPLAILLMEDHSKVMENERFRAINGRÅSITTRÄVKC"}]}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ";
+const CT = D.ct, PT = D.pt, ORDER = D.order, RANKS = D.ranks, NC = 12, NR = 7;
+const tip = document.getElementById('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display='block';
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip(){ tip.style.display='none'; }
+
+/* printed groups with fixes */
+(function(){
+  const g = D.printed_groups, el = document.getElementById('groups');
+  el.innerHTML = g.map(w => {
+    if (w === 'RSEÄII') return '<span class="g">RSEÄ<span class="fix" title="printed II = H">H</span> <del class="small">II</del></span>';
+    if (w === 'IATVE') return '<span class="g">I<span class="fix" title="A = Å (VÅRA)">Å</span>TVE</span>';
+    return '<span class="g">' + w + '</span>';
+  }).join(' ') + '<div class="small" style="letter-spacing:0;font-family:system-ui">Corrected ciphertext; highlighted letters differ from the print.</div>';
+})();
+
+/* visualizer */
+let step = 0, timer = null;
+const tg = document.getElementById('tg'), strip = document.getElementById('cstrip');
+function cellOf(i){ /* ciphertext index -> [row, col] */ const b = Math.floor(i / NR); return [i % NR, ORDER[b]]; }
+function ctIndex(r, c){ return ORDER.indexOf(c) * NR + r; }
+function buildViz(){
+  let h = '<tr><th></th>' + Array.from({length:NC}, (_, c) => `<th data-c="${c}"><span class="kn">${RANKS[c]}</span></th>`).join('') + '</tr>';
+  for (let r = 0; r < NR; r++) {
+    h += `<tr><td class="rowlab">${r+1}</td>` + Array.from({length:NC}, (_, c) => `<td data-i="${ctIndex(r,c)}">${PT[r*NC+c]}</td>`).join('') + '</tr>';
+  }
+  tg.innerHTML = h;
+  strip.innerHTML = ORDER.map((c, b) => `<div class="cblk" data-b="${b}"><div class="n">column ${b+1}</div><div class="l">` +
+    Array.from(CT.slice(b*NR, b*NR+NR)).map((ch, k) => `<span class="ctl" data-i="${b*NR+k}">${ch}</span>`).join('') + '</div></div>').join('');
+  const hov = (i, on) => document.querySelectorAll(`[data-i="${i}"]`).forEach(x => x.classList.toggle('hov', on));
+  document.querySelectorAll('[data-i]').forEach(el => {
+    el.addEventListener('mouseenter', e => { const i = +el.dataset.i, [r, c] = cellOf(i); hov(i, true);
+      showTip(e, `ciphertext letter ${i+1} “${CT[i]}” → row ${r+1}, column ${RANKS[c]} (position ${c+1} from the left)`); });
+    el.addEventListener('mouseleave', () => { hov(+el.dataset.i, false); hideTip(); });
+  });
+  render();
+}
+function render(){
+  tg.querySelectorAll('td[data-i]').forEach(td => { const b = Math.floor(+td.dataset.i / NR);
+    td.classList.toggle('empty', b >= step); td.classList.toggle('cur', b === step - 1); });
+  tg.querySelectorAll('th[data-c]').forEach(th => th.classList.toggle('on', ORDER.indexOf(+th.dataset.c) === step - 1));
+  strip.querySelectorAll('.cblk').forEach(el => { const b = +el.dataset.b; el.classList.toggle('done', b < step - 1); el.classList.toggle('cur', b === step - 1); });
+  const info = document.getElementById('vInfo');
+  info.textContent = step === 0 ? 'Grid empty. Step deals block 1 into the column numbered 1.' :
+    step < NC ? `Block ${step} (${CT.slice((step-1)*NR, step*NR)}) → column numbered ${step}, position ${ORDER[step-1]+1} from the left.` : 'All 12 columns filled.';
+  const ro = document.getElementById('readout');
+  if (step < NC) { ro.textContent = Array.from({length:NR}, (_, r) => Array.from({length:NC}, (_, c) => ORDER.indexOf(c) < step ? PT[r*NC+c] : '·').join('')).join(' '); }
+  else { ro.innerHTML = D.pt_spaced.split(' ').map(w => `<span class="w">${w}</span>`).join(' '); }
+}
+document.getElementById('vStep').onclick = () => { if (step < NC) { step++; render(); } };
+document.getElementById('vAll').onclick = () => { clearInterval(timer); timer = null; step = NC; render(); };
+document.getElementById('vReset').onclick = () => { clearInterval(timer); timer = null; step = 0; render(); document.getElementById('vPlay').textContent = 'Play'; };
+document.getElementById('vPlay').onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; return; }
+  if (step >= NC) step = 0;
+  e.target.textContent = 'Pause';
+  timer = setInterval(() => { step++; render(); if (step >= NC) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; } }, 700);
+};
+buildViz();
+if (location.hash === '#filled') { step = NC; render(); }
+
+/* charts */
+const NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+(function freqChart(){
+  const counts = D.counts, sv = D.sv, n = CT.length;
+  const letters = AL.split('').filter(c => (sv[c] || 0) > 0.05 || counts[c]).sort((a, b) => (sv[b]||0) - (sv[a]||0));
+  const W = 960, H = 250, L = 34, R = 8, T = 10, B = 26, bw = (W - L - R) / letters.length;
+  const ymax = 11, y = v => T + (H - T - B) * (1 - v / ymax);
+  const svg = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'Letter counts of Problem B against expected Swedish counts'});
+  for (let v = 0; v <= 10; v += 2) { svgEl('line', {x1:L, x2:W-R, y1:y(v), y2:y(v), class: v ? 'gl' : 'axis'}, svg); svgEl('text', {x:L-6, y:y(v)+4, 'text-anchor':'end'}, svg).textContent = v; }
+  letters.forEach((c, i) => {
+    const x = L + i * bw, obs = counts[c] || 0, exp = (sv[c] || 0) * n / 100, w = Math.max(4, bw - 6);
+    if (obs) { const h = y(0) - y(obs); svgEl('path', {d:`M${x+3},${y(0)} v${-(h-4)} q0,-4 4,-4 h${w-8} q4,0 4,4 v${h-4} z`, fill:'var(--series-1)'}, svg); }
+    svgEl('line', {x1:x+1, x2:x+bw-1, y1:y(exp), y2:y(exp), stroke:'var(--series-2)', 'stroke-width':3, 'stroke-linecap':'round'}, svg);
+    svgEl('text', {x:x+bw/2, y:H-8, 'text-anchor':'middle'}, svg).textContent = c;
+    const hit = svgEl('rect', {x, y:T, width:bw, height:H-T-B, fill:'transparent'}, svg);
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${c}</b>: ${obs} in Problem B, ${exp.toFixed(1)} expected in Swedish`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  document.getElementById('freqChart').appendChild(svg);
+  document.getElementById('freqTable').innerHTML = '<table><tr><th>Letter</th><th class="num">Problem B</th><th class="num">Expected (Swedish)</th></tr>' +
+    letters.map(c => `<tr><td class="mono">${c}</td><td class="num">${counts[c]||0}</td><td class="num">${((sv[c]||0)*n/100).toFixed(1)}</td></tr>`).join('') + '</table>';
+})();
+(function widthChart(){
+  const rows = D.width_rows, W = 960, H = 260, L = 44, R = 10, T = 14, B = 34;
+  const ks = [...new Set(rows.map(r => r.k))].sort((a, b) => a - b);
+  const best = lab => ks.map(k => rows.filter(r => r.text_label === lab && r.k === k).sort((a, b) => b.score - a.score)[0]);
+  const ser = [['corrected_84', 'var(--series-1)', 'Corrected (84)'], ['printed_85', 'var(--series-2)', 'As printed (85)']];
+  const ymin = Math.floor(Math.min(...rows.map(r => r.score)) * 5) / 5 - 0.1, ymax = -4.2, y = v => T + (H - T - B) * (ymax - v) / (ymax - ymin), bw = (W - L - R) / ks.length, x = i => L + bw * (i + .5);
+  const svg = svgEl('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'Best quadgram score per key width'});
+  for (let v = Math.ceil(ymin * 2.5) / 2.5; v <= -4.2001; v += 0.4) { svgEl('line', {x1:L, x2:W-R, y1:y(v), y2:y(v), class:'gl'}, svg); svgEl('text', {x:L-6, y:y(v)+4, 'text-anchor':'end'}, svg).textContent = v.toFixed(1); }
+  ks.forEach((k, i) => { svgEl('text', {x:x(i), y:H-B+16, 'text-anchor':'middle'}, svg).textContent = k; });
+  svgEl('text', {x:(L+W-R)/2, y:H-4, 'text-anchor':'middle'}, svg).textContent = 'key width (columns)';
+  svgEl('text', {x:4, y:T+4}, svg).textContent = 'score / quadgram (higher = more Swedish-like)';
+  ser.forEach(([lab, col], si) => {
+    const b = best(lab);
+    b.forEach((r, i) => {
+      const cx = x(i) + (si ? 7 : -7);
+      svgEl('line', {x1:cx, x2:cx, y1:y(ymin), y2:y(r.score), stroke:col, 'stroke-width':2, opacity:.35}, svg);
+      svgEl('circle', {cx, cy:y(r.score), r:5, fill:col, stroke:'var(--card)', 'stroke-width':2}, svg);
+      const hit = svgEl('rect', {x:cx-8, y:T, width:16, height:H-T-B, fill:'transparent'}, svg);
+      hit.addEventListener('mousemove', e => showTip(e, `<b>${lab === 'corrected_84' ? 'Corrected' : 'As printed'}, width ${r.k}</b> (${r.dir}): ${r.score.toFixed(3)}<br><span style="font-family:var(--mono)">${r.text.slice(0, 60)}…</span>`));
+      hit.addEventListener('mouseleave', hideTip);
+    });
+  });
+  const i12 = ks.indexOf(12);
+  svgEl('text', {x:x(i12)+14, y:y(-4.363)+4, fill:'var(--fg)'}, svg).textContent = 'width 12: VIHOPPASATTDENCHIFFERKURS…';
+  document.getElementById('widthChart').appendChild(svg);
+  const bc = best('corrected_84'), bp = best('printed_85');
+  document.getElementById('widthTable').innerHTML = '<table><tr><th class="num">Width</th><th class="num">Corrected</th><th>Best decryption (corrected)</th><th class="num">Printed</th></tr>' +
+    ks.map((k, i) => `<tr class="${k === 12 ? 'best' : ''}"><td class="num">${k}</td><td class="num">${bc[i].score.toFixed(3)}</td><td class="mono" style="font-size:.8rem">${bc[i].text.slice(0, 48)}…</td><td class="num">${bp[i].score.toFixed(3)}</td></tr>`).join('') + '</table>';
+})();
+
+/* substitution key table */
+(function(){
+  const k = D.subkey, cs = Object.keys(k).sort((a, b) => AL.indexOf(a) - AL.indexOf(b));
+  document.getElementById('subk').innerHTML = '<tr><th>cipher</th>' + cs.map(c => `<td>${c}</td>`).join('') + '</tr><tr><th>plain</th>' + cs.map(c => `<td><b>${k[c]}</b></td>`).join('') + '</tr>';
+})();
+
+/* tools */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['tTr', 'tSub'].forEach(id => document.getElementById(id).hidden = id !== b.dataset.tab);
+});
+const clean = s => s.toUpperCase().split('').filter(c => AL.includes(c)).join('');
+function parseKey(s){
+  const nums = s.trim().split(/[\s,]+/).filter(Boolean);
+  if (nums.length && nums.every(t => /^\d+$/.test(t))) {
+    const v = nums.map(Number), n = v.length, sorted = [...v].sort((a, b) => a - b);
+    if (!sorted.every((x, i) => x === i + 1)) return {err:`Numbers must be 1…${n}, each once.`};
+    return {ranks:v};
+  }
+  const w = clean(s); if (w.length < 2) return {err:'Key needs at least 2 letters or numbers.'};
+  const idx = [...w].map((c, i) => [AL.indexOf(c), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const ranks = Array(w.length); idx.forEach(([, i], r) => ranks[i] = r + 1);
+  return {ranks};
+}
+function trCrypt(text, ranks, decrypt){
+  const k = ranks.length, n = text.length, R = Math.floor(n / k), extra = n % k;
+  const order = ranks.map((r, c) => [r, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const len = c => R + (c < extra ? 1 : 0);
+  if (!decrypt) return order.map(c => { let s = ''; for (let i = c; i < n; i += k) s += text[i]; return s; }).join('');
+  const cols = []; let p = 0; order.forEach(c => { cols[c] = text.slice(p, p + len(c)); p += len(c); });
+  let out = ''; for (let r = 0; r <= R; r++) for (let c = 0; c < k; c++) if (r < len(c)) out += cols[c][r];
+  return out;
+}
+function runTr(dec){
+  const key = parseKey(document.getElementById('trKey').value), msg = document.getElementById('trKeyMsg'), out = document.getElementById('trOut');
+  if (key.err) { msg.textContent = key.err; out.textContent = ''; return; }
+  msg.textContent = 'Column numbers: ' + key.ranks.join(' ');
+  let r = trCrypt(clean(document.getElementById('trIn').value), key.ranks, dec);
+  if (document.getElementById('trGroup').checked) r = r.match(/.{1,5}/g)?.join(' ') ?? '';
+  out.textContent = r;
+}
+document.getElementById('trDec').onclick = () => runTr(true);
+document.getElementById('trEnc').onclick = () => runTr(false);
+document.getElementById('trLoad').onclick = () => { document.getElementById('trKey').value = '5 8 12 7 11 6 4 9 1 3 2 10';
+  document.getElementById('trIn').value = 'ARLÄL AETUS TRÄST KEFDL SAFMA IÅTVE SESGA PFNTT VNOHM ELISI NSDKA RSEÄH LRRDR MEASE PIATL GIHCO DASE'; runTr(true); };
+const SUB = D.subkey, INV = Object.fromEntries(Object.entries(SUB).map(([c, p]) => [p, c]));
+function runSub(dec){
+  const m = dec ? SUB : INV;
+  document.getElementById('subOut').textContent = [...document.getElementById('subIn').value.toUpperCase()].map(ch => AL.includes(ch) ? (m[ch] || '·') : ch).join('');
+}
+document.getElementById('subDec').onclick = () => runSub(true);
+document.getElementById('subEnc').onclick = () => runSub(false);
+runTr(true); runSub(true);
+</script>
+</body>
+</html>

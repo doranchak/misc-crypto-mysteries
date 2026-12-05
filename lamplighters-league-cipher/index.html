@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamplighters League loading-screen note: solved (Fibonacci shift cipher)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --spare:#efeee9; --bar:#c9a25c; --bar-on:#0b6e4f; --paper:#f3e6c8; --ink:#3b2412;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --spare:#2a2b2d; --bar:#9a7a3e; --bar-on:#5fd1a2; --paper:#3a3122; --ink:#f1dfbd; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.35rem;font-weight:650;line-height:1.45;margin-top:2px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:1rem;white-space:pre-wrap;word-break:break-word;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg);font-weight:600}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;align-items:start}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  img.shot{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+
+  /* paper-style transcript */
+  .paper{background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 20px;font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;font-size:1.25rem;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .paper .sig{padding-left:3em}
+
+  /* crib */
+  table.crib{font-family:var(--mono);font-size:1.05rem}
+  table.crib td,table.crib th{text-align:center;padding:3px 12px}
+  table.crib td.k{color:var(--accent);font-weight:700}
+
+  /* stream visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.93rem;min-height:3.2em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .stream{display:flex;flex-wrap:wrap;gap:12px 16px;margin:4px 0}
+  .word{display:flex;gap:3px;align-items:stretch}
+  .cd{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:3px 4px 5px;border:1px solid var(--line);
+    border-top:4px solid var(--bar);border-radius:6px;background:var(--card);cursor:pointer;font-family:var(--mono);line-height:1.25}
+  .cd .ch{font-size:1.08rem;font-weight:700}
+  .cd .f{font-size:.6rem;color:var(--muted);max-width:56px;overflow:hidden;text-overflow:ellipsis}
+  .cd .k{font-size:.74rem;color:var(--fg)}
+  .cd .pl{font-size:1.08rem;font-weight:700;color:var(--accent);border-top:1px dashed var(--line);width:100%;text-align:center;margin-top:2px;padding-top:1px;min-height:1.3em}
+  .cd.punct{min-width:18px;border:none;background:transparent;cursor:default;justify-content:flex-start;padding-top:8px}
+  .cd.punct .ch{color:var(--muted)}
+  .cd.on{outline:2px solid var(--accent);outline-offset:1px;border-top-color:var(--bar-on)}
+  .hidept .cd .pl{color:transparent}
+  .hidept .cd.seen .pl{color:var(--accent)}
+  #bars{display:block;width:100%;height:auto;margin-top:12px}
+  #bars text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+  #bars .bar{fill:var(--bar);cursor:pointer}
+  #bars .bar.on{fill:var(--bar-on)}
+  #bars .grid{stroke:var(--line);stroke-width:1}
+  #bars text.pl{fill:var(--accent);font-weight:700;font-size:11px}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed label.inl{display:inline;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0 14px 0 4px}
+  .ed input[type=number],.ed textarea{width:100%;font-family:var(--mono);font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .ed textarea{min-height:90px;resize:vertical}
+  .ed .grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;align-items:end}
+  @media (max-width:760px){.ed .grid{grid-template-columns:1fr 1fr}}
+  .ed .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:4px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere}
+  .ed .msg.bad{color:var(--warn)}
+  #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;padding:4px 8px;border-radius:5px;display:none;z-index:9;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+
+<h1>The Lamplighters League loading-screen note: solved</h1>
+<p class="sub">A Fibonacci shift cipher: each letter is moved along the alphabet by the next Fibonacci number (1, 2, 3, 5, 8, 13, …, taken mod 26).
+Posted to r/codes on 15 December 2023 by <b>u/tpk-aok</b> as “Cipher in Lamplighter's League loading screen”:
+<a href="https://www.reddit.com/r/codes/comments/18j6bz2/cipher_in_lamplighters_league_loading_screen/">https://www.reddit.com/r/codes/comments/18j6bz2/cipher_in_lamplighters_league_loading_screen/</a>.
+The thread has no answers, only the AutoModerator reply, and is flaired Unsolved.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">H— There is a traitor among us. Trust no one. —K</div>
+  <p class="small" style="margin-top:8px">The plaintext is English. All 32 letters decrypt with one rule and nothing needs adjusting.
+  The initials H and K stand outside the cipher: the key starts at the U of “Ujhwm”.</p>
+</div>
+
+<h2>The note</h2>
+<div class="two">
+  <figure>
+    <img class="shot" src="images/note.jpg" alt="Torn scrap of paper reading: H— Ujhwm vn i wcohgaq lwjsg zx. Dgtgg oc dqw. —K">
+    <figcaption>The scrap on the desk in the game's loading-screen art (enlarged 3×).</figcaption>
+  </figure>
+  <div>
+    <div class="paper">H—<br>Ujhwm vn i wcohgaq<br>lwjsg zx. Dgtgg oc dqw.<br><span class="sig">—K</span></div>
+    <p class="small">Transcript, checked against the image. It matches the one in the Reddit post. Word lengths 5 2 1 7 5 2 · 5 2 3. Spaces, full stops, capitals and the initials are kept as they would be in plain writing.</p>
+  </div>
+</div>
+<details>
+  <summary>Full loading screen</summary>
+  <figure>
+    <img class="shot" src="images/loading-screen.jpg" alt="The Lamplighters League loading screen: a cluttered desk with tarot-like cards, a map, a newspaper, a key and the small cipher note, beside a typed letter signed L.">
+    <figcaption>The loading screen for <i>The Lamplighters League</i> (Harebrained Schemes / Paradox Interactive, 2023). The typed letter on the right (“Monsieur T.— … —L.”) is plain English and is not part of the cipher.</figcaption>
+  </figure>
+</details>
+
+<h2>How the cipher works</h2>
+<ol>
+  <li>Write out the Fibonacci numbers without the repeated opening 1: <span class="mono">1, 2, 3, 5, 8, 13, 21, 34, 55, 89, …</span></li>
+  <li>Take each one mod 26 to get a shift: <span class="mono">1, 2, 3, 5, 8, 13, 21, 8, 3, 11, 14, 25, …</span></li>
+  <li>Shift the n-th <em>letter</em> of the message forward by the n-th shift. Spaces and punctuation are copied as they are and use up no key. Capitals stay capitals.</li>
+  <li>To decrypt, shift back by the same amounts.</li>
+</ol>
+<p>This is a running-key Caesar shift. The key needs no codeword: anyone who knows “Fibonacci” can rebuild it. Mod 26 the sequence repeats every 84 terms (the Pisano period π(26) = 84), so the note's 32 letters never reuse the key.</p>
+
+<h2>Visualizer</h2>
+<p class="small">Click any letter, or step through. Each card shows the cipher letter, the Fibonacci number, the shift (mod 26) and the plaintext letter. The bar chart underneath shows the shift for each letter.</p>
+<div class="card">
+  <div class="vz-ctrl">
+    <button id="vzPrev">◀ Prev</button>
+    <button id="vzNext">Next ▶</button>
+    <button id="vzPlay">▶ Play</button>
+    <button id="vzReset">Reset</button>
+    <label style="margin-left:8px"><input type="checkbox" id="vzHide"> hide plaintext until stepped</label>
+  </div>
+  <div class="explain" id="vzExplain">Click a letter or press Next.</div>
+  <div class="stream" id="stream"></div>
+  <svg id="bars" viewBox="0 0 960 170" role="img" aria-label="Bar chart of the 32 shifts, one per letter"></svg>
+</div>
+
+<h2>How it was found</h2>
+<p>The OP ran a frequency count, which assumes simple substitution, and it pointed to Swedish. A changing key breaks that assumption. The same cipher letter stands for different plain letters, and different cipher letters stand for the same one. In this note <span class="mono">g</span> decrypts to <span class="mono">t, g, r, s, t</span>, and the <span class="mono">gg</span> in “Dgtgg” is <span class="mono">s t</span>.</p>
+<p>The note itself gives the crib. The one-letter word <span class="mono">i</span> must be <i>a</i> or <i>I</i>, and a five-letter word that opens a note, followed by a two-letter word and then <i>a</i>, suggests <b>There is a …</b>. Subtracting <i>There</i> from <i>Ujhwm</i>, letter by letter:</p>
+<table class="crib">
+  <tr><th></th><td>U</td><td>j</td><td>h</td><td>w</td><td>m</td></tr>
+  <tr><th></th><td>T</td><td>h</td><td>e</td><td>r</td><td>e</td></tr>
+  <tr><th>shift</th><td class="k">1</td><td class="k">2</td><td class="k">3</td><td class="k">5</td><td class="k">8</td></tr>
+</table>
+<p>The shifts 1, 2, 3, 5, 8 are the start of the Fibonacci sequence. Carrying the sequence on (13, 21, 34, 55, …) turns <span class="mono">vn i wcohgaq lwjsg zx</span> into <i>is a traitor among us</i> and <span class="mono">Dgtgg oc dqw</span> into <i>Trust no one</i>. The key is never reset at word or sentence breaks.</p>
+
+<h3>Checking it is not a coincidence</h3>
+<p><code>solve.py</code> tries 2,732 distinct simple running keys. They are every Fibonacci-type sequence (any two starting values mod 26), every linear progressive key (shift <i>a</i> + <i>b</i>·<i>n</i>), all 26 Caesar shifts, and squares, triangular numbers, primes, powers of 2, Lucas, Tribonacci and Pell numbers. Each is tried with the key moving on every letter and on every character. Each result gets an English quadgram score (mean log<sub>10</sub> probability per four-letter group; normal English sits around −4.4).</p>
+<table>
+  <tr><th class="num">score</th><th>key</th><th>key advances on</th></tr>
+  <tr class="best"><td class="num">−4.42</td><td>Fibonacci, seeds (1, 2)</td><td>letters only</td></tr>
+  <tr><td class="num">−6.34</td><td>progressive, a = 24, b = 18</td><td>letters only</td></tr>
+  <tr><td class="num">−6.37</td><td>Fibonacci-type, seeds (10, 17)</td><td>every character</td></tr>
+  <tr><td class="num">−6.41</td><td>Fibonacci-type, seeds (8, 11)</td><td>every character</td></tr>
+  <tr><td class="num">−6.48</td><td>progressive, a = 24, b = 24</td><td>letters only</td></tr>
+  <tr><td class="num">−6.50</td><td>progressive, a = 20, b = 2</td><td>letters only</td></tr>
+</table>
+<p>Only the Fibonacci key gives English. The other keys average −7.41 (standard deviation 0.21), which puts the solution about 14 standard deviations above them. The best of the rest, at −6.34, is gibberish. Adding with seeds (a, b) is the same as subtracting with (−a, −b), so each mirrored pair is counted once.</p>
+
+<h2>Encoder / decoder</h2>
+<div class="card ed">
+  <label for="edIn">Text</label>
+  <textarea id="edIn" spellcheck="false">Ujhwm vn i wcohgaq lwjsg zx. Dgtgg oc dqw.</textarea>
+  <div class="grid">
+    <div><label for="edA">first key number</label><input type="number" id="edA" value="1"></div>
+    <div><label for="edB">second key number</label><input type="number" id="edB" value="2"></div>
+    <div class="row" style="margin-bottom:6px">
+      <input type="checkbox" id="edAll"><label class="inl" for="edAll">key also advances on spaces/punctuation</label>
+    </div>
+  </div>
+  <div class="row">
+    <button id="edDec">Decrypt ▼</button>
+    <button id="edEnc">Encrypt ▼</button>
+    <button id="edSwap">▲ Move output to input</button>
+    <button id="edLoad">Load the note</button>
+  </div>
+  <label for="edOut">Result</label>
+  <textarea id="edOut" spellcheck="false" readonly></textarea>
+  <div class="msg" id="edMsg"></div>
+  <p class="small">Defaults reproduce the note. Only the letters A–Z and a–z change, and case is kept. Any other two starting numbers give a Fibonacci-like key (each shift is the sum of the previous two, mod 26). Seeds 1, 1 would give the textbook sequence 1, 1, 2, 3, 5, … with the doubled 1, which the note does <em>not</em> use.</p>
+</div>
+
+<h2>Notes and open points</h2>
+<ul>
+  <li><b>Who are H and K?</b> They are plain initials, not enciphered. I have not checked them against the game's cast or traced the note to a scene in the game.</li>
+  <li>No earlier public solution turned up. The Reddit thread has no human replies, and a web search for the ciphertext found nothing.</li>
+  <li>Files: <a href="solve.py"><code>solve.py</code></a> decrypts the note, runs the key-family check and writes <a href="results.json"><code>results.json</code></a>. It needs numpy and the quadgram table in <code>work/quad_en.npy</code>.</li>
+</ul>
+
+<div id="tip"></div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const BODY = "Ujhwm vn i wcohgaq lwjsg zx. Dgtgg oc dqw.";
+  const isLetter = ch => /[A-Za-z]/.test(ch);
+
+  // ---- per-letter data for the note (BigInt so the raw Fibonacci numbers stay exact)
+  const items = []; // {ch, fib, shift, p} or {punct}
+  let a = 1n, b = 2n;
+  for (const ch of BODY) {
+    if (isLetter(ch)) {
+      const base = ch === ch.toUpperCase() ? 65 : 97;
+      const shift = Number(a % 26n);
+      const c = ch.charCodeAt(0) - base;
+      const p = String.fromCharCode(((c - shift) % 26 + 26) % 26 + base);
+      items.push({ch, c, fib: a, shift, p});
+      [a, b] = [b, a + b];
+    } else items.push({punct: ch});
+  }
+  const letters = items.filter(x => !x.punct);
+
+  // ---- build letter cards grouped by word
+  const stream = document.getElementById("stream");
+  let word = null, li = 0;
+  const cards = [];
+  function newWord(){ word = document.createElement("div"); word.className = "word"; stream.appendChild(word); }
+  newWord();
+  for (const it of items) {
+    if (it.punct === " ") { newWord(); continue; }
+    const d = document.createElement("div");
+    if (it.punct) {
+      d.className = "cd punct"; d.innerHTML = '<span class="ch"></span>';
+      d.firstChild.textContent = it.punct;
+    } else {
+      d.className = "cd"; d.dataset.i = li;
+      d.innerHTML = `<span class="ch">${it.ch}</span><span class="f" title="Fibonacci term">${it.fib}</span><span class="k">${it.shift ? "−" + it.shift : "0"}</span><span class="pl">${it.p}</span>`;
+      d.addEventListener("click", () => select(+d.dataset.i));
+      cards.push(d); li++;
+    }
+    word.appendChild(d);
+  }
+
+  // ---- bar chart of shifts
+  const svg = document.getElementById("bars");
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 960, left = 28, right = 8, top = 8, h = 120, n = letters.length;
+  const bw = (W - left - right) / n;
+  const el = (t, at) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  for (const g of [0, 5, 10, 15, 20, 25]) {
+    const y = top + h - h * g / 25;
+    svg.appendChild(el("line", {x1:left, x2:W-right, y1:y, y2:y, class:"grid"}));
+    const t = el("text", {x:left-4, y:y+3, "text-anchor":"end"}); t.textContent = g; svg.appendChild(t);
+  }
+  const bars = [];
+  const tip = document.getElementById("tip");
+  letters.forEach((L, i) => {
+    const x = left + i * bw + 2, bh = Math.max(1.5, h * L.shift / 25);
+    const r = el("rect", {x, y: top + h - bh, width: bw - 4, height: bh, rx: 2, class: "bar"});
+    r.addEventListener("click", () => select(i));
+    r.addEventListener("mousemove", ev => { tip.style.display = "block"; tip.style.left = (ev.clientX + 12) + "px"; tip.style.top = (ev.clientY + 12) + "px";
+      tip.textContent = `#${i+1}  ${L.ch} − ${L.shift} = ${L.p}   (F = ${L.fib})`; });
+    r.addEventListener("mouseleave", () => tip.style.display = "none");
+    svg.appendChild(r); bars.push(r);
+    const t1 = el("text", {x: x + (bw-4)/2, y: top + h + 14, "text-anchor":"middle"}); t1.textContent = L.ch; svg.appendChild(t1);
+    const t2 = el("text", {x: x + (bw-4)/2, y: top + h + 28, "text-anchor":"middle", class:"pl"}); t2.textContent = L.p; svg.appendChild(t2);
+  });
+  const ylab = el("text", {x: 2, y: top + h + 14}); ylab.textContent = "ct"; svg.appendChild(ylab);
+  const ylab2 = el("text", {x: 2, y: top + h + 28}); ylab2.textContent = "pt"; svg.appendChild(ylab2);
+
+  // ---- selection / stepping
+  const explain = document.getElementById("vzExplain");
+  let cur = -1, timer = null;
+  function select(i){
+    cur = i;
+    cards.forEach((c, j) => { c.classList.toggle("on", j === i); if (j <= i) c.classList.add("seen"); });
+    bars.forEach((r, j) => r.classList.toggle("on", j === i));
+    if (i < 0) { explain.textContent = "Click a letter or press Next."; return; }
+    const L = letters[i];
+    const plainSoFar = letters.slice(0, i + 1).map(x => x.p).join("");
+    explain.textContent =
+      `letter ${i+1} of ${n}: ${L.ch} = ${L.c}   Fibonacci term ${L.fib}  →  ${L.fib} mod 26 = ${L.shift}\n` +
+      `${L.c} − ${L.shift} = ${((L.c - L.shift) % 26 + 26) % 26}  →  ${L.p}        plaintext so far: ${plainSoFar}`;
+  }
+  function stop(){ if (timer) { clearInterval(timer); timer = null; document.getElementById("vzPlay").textContent = "▶ Play"; } }
+  document.getElementById("vzNext").onclick = () => { stop(); select(Math.min(n - 1, cur + 1)); };
+  document.getElementById("vzPrev").onclick = () => { stop(); select(Math.max(0, cur - 1)); };
+  document.getElementById("vzReset").onclick = () => { stop(); cards.forEach(c => c.classList.remove("seen")); select(-1); };
+  document.getElementById("vzPlay").onclick = () => {
+    if (timer) { stop(); return; }
+    if (cur >= n - 1) { cards.forEach(c => c.classList.remove("seen")); cur = -1; }
+    document.getElementById("vzPlay").textContent = "❚❚ Pause";
+    timer = setInterval(() => { if (cur >= n - 1) { stop(); return; } select(cur + 1); }, 650);
+  };
+  document.getElementById("vzHide").onchange = e => stream.classList.toggle("hidept", e.target.checked);
+
+  // ---- encoder / decoder
+  const $ = id => document.getElementById(id);
+  function crypt(text, s0, s1, sign, advanceAll){
+    let x = ((s0 % 26) + 26) % 26, y = ((s1 % 26) + 26) % 26;
+    const shifts = []; let out = "";
+    for (const ch of text) {
+      if (isLetter(ch)) {
+        const base = ch === ch.toUpperCase() ? 65 : 97;
+        out += String.fromCharCode(((ch.charCodeAt(0) - base + sign * x) % 26 + 26) % 26 + base);
+        shifts.push(x); [x, y] = [y, (x + y) % 26];
+      } else {
+        out += ch;
+        if (advanceAll && ch !== "\n" && ch !== "\r") [x, y] = [y, (x + y) % 26];
+      }
+    }
+    return {out, shifts};
+  }
+  function run(sign){
+    const s0 = parseInt($("edA").value, 10), s1 = parseInt($("edB").value, 10);
+    const msg = $("edMsg");
+    if (!Number.isFinite(s0) || !Number.isFinite(s1)) { msg.className = "msg bad"; msg.textContent = "Enter two whole numbers for the key."; return; }
+    const r = crypt($("edIn").value, s0, s1, sign, $("edAll").checked);
+    $("edOut").value = r.out;
+    msg.className = "msg";
+    const show = r.shifts.slice(0, 40).join(", ") + (r.shifts.length > 40 ? ", …" : "");
+    msg.textContent = `${sign < 0 ? "Decrypted" : "Encrypted"} ${r.shifts.length} letters. Shifts used: ${show || "(none)"}`;
+  }
+  $("edDec").onclick = () => run(-1);
+  $("edEnc").onclick = () => run(+1);
+  $("edSwap").onclick = () => { $("edIn").value = $("edOut").value; $("edOut").value = ""; $("edMsg").textContent = ""; };
+  $("edLoad").onclick = () => { $("edIn").value = BODY; $("edA").value = 1; $("edB").value = 2; $("edAll").checked = false; run(-1); };
+  run(-1);
+})();
+</script>
+</body>
+</html>
