@@ -66,6 +66,8 @@
   .cell.conf .l{color:var(--warn)}
   .cell.gap .l{color:var(--warn)}
   .cell .pos{position:absolute;top:1px;left:3px;font-size:.55rem;color:var(--muted);font-family:var(--mono)}
+  .kgrid{display:grid;grid-template-columns:repeat(14,minmax(40px,1fr));gap:3px;min-width:620px}
+  .kgrid .cell.sweep{box-shadow:inset 0 0 0 2px var(--accent)}
   .swatches{display:inline-flex;gap:3px;vertical-align:middle}
   .swatches span{display:inline-block;width:22px;height:16px;border:1px solid var(--line);border-radius:3px;font-size:.7rem;text-align:center;line-height:15px;font-family:var(--mono)}
   #info{min-height:3em}
@@ -148,20 +150,22 @@
 
 <h2 id="key">The key</h2>
 <p>The 23 letters the text uses got between 1 and 12 numbers each. The counts follow how often each letter occurs in <i>this</i> text, at about 2.3 uses per number, rather than standard English frequencies. Y, for example, gets 6 numbers because the song repeats it a lot. <span id="unusedLetters"></span> do not occur in the plaintext and have no numbers.</p>
-<table id="keyTable"><thead><tr><th>Letter</th><th class="num">Times in plaintext</th><th class="num">Numbers</th><th class="num">Uses per number</th></tr></thead><tbody></tbody></table>
-<p><b>How the numbers were handed out.</b> Numbers 1–16 go to <span class="mono" id="first16"></span>. That is the alphabet taken in steps of three (B E H K N, then T W with Q and Z skipped, then A D G J M P S V Y), the order you get by reading down a three-column alphabet. After number 16 the order becomes irregular. Still, no two consecutive numbers belong to the same letter: <span id="adjStat"></span>.</p>
+<table id="keyTable"><thead><tr><th>Letter</th><th class="num">Times in plaintext</th><th class="num">Count</th><th class="num">Uses per number</th><th>Its numbers</th></tr></thead><tbody></tbody></table>
+<div class="row"><button class="btn" id="keyCopy">Copy the key</button><span class="small" id="keyCopyMsg">One line per letter (<span class="mono">E: 2 19 30 …</span>), ready for the key decoder below.</span></div>
+<p><b>How the numbers were handed out.</b> Numbers 1–16 go to <span class="mono" id="first16"></span>. That is the alphabet taken in steps of three (B E H K N, then T W with Q and Z skipped, then A D G J M P S V Y), the order you get by reading down a three-column alphabet. After number 16 the order becomes irregular. Still, no two consecutive numbers belong to the same letter: <span id="adjStat"></span>. The grid below lists the key by number, with 1–16 outlined. Point at a number to outline the other numbers for its letter.</p>
 <p><b>How the numbers were used.</b> Alan did not cycle through each letter's numbers in a fixed order, as the Zodiac 408 partly does. The order of reuse within each letter looks free.</p>
-<p class="small">The full number-to-letter table is not printed here. With the ciphertext above, it would reproduce the copyrighted lyrics. The decoder below rebuilds it in your browser from a copy of the lyrics you paste.</p>
+<div class="gridwrap"><div class="kgrid" id="keyGrid"></div></div>
+<p id="keyInfo" class="small">Point at a number.</p>
 
 <h2 id="decoder">Decoder</h2>
 <h3>1. Recover the plaintext and key from the lyrics</h3>
-<p class="small">Paste the lyrics of "I Am the Walrus" from any lyric site. Only letters count, so punctuation, line breaks and section labels don't matter, but extra words do. The decoder finds the best starting point, then lets small gaps open where your copy has words the author's lacks. It votes on each number's letter and shows the result in the grid above. Cells your copy disagrees with are outlined. A SHA-256 check tells you when the result is exactly the challenge's plaintext. Nothing leaves your browser.</p>
+<p class="small">Paste the lyrics of "I Am the Walrus" from any lyric site. Only letters count, so punctuation, line breaks and section labels don't matter, but extra words do. Genius's transcription of the version Bono and Secret Machines sing in the 2007 film <i>Across the Universe</i> matches the challenge exactly. The decoder skips its "[DR. ROBERT]" heading on its own. The decoder finds the best starting point, then lets small gaps open where your copy has words the author's lacks. It votes on each number's letter and shows the result in the grid above. Cells your copy disagrees with are outlined. A SHA-256 check tells you when the result is exactly the challenge's plaintext. Nothing leaves your browser.</p>
 <textarea id="lyrIn" placeholder="Paste the song lyrics here."></textarea>
 <div class="row"><button class="btn" id="lyrGo">Decrypt</button><span id="lyrStatus" class="small"></span></div>
 <pre class="out" id="lyrOut"></pre>
 
 <h3>2. Apply a key to numbers</h3>
-<p class="small">One letter per line, then its numbers: <span class="mono">E: 2 19 30</span>. The encoder below writes keys in this format, and the lyric decoder fills this box with the key it recovers. Numbers without a letter come out as <span class="mono">?</span>.</p>
+<p class="small">One letter per line, then its numbers: <span class="mono">E: 2 19 30</span>. The <b>Copy the key</b> button in <a href="#key">The key</a> and the encoder below write keys in this format, and the lyric decoder fills this box with the key it recovers. Numbers without a letter come out as <span class="mono">?</span>.</p>
 <div class="row" style="align-items:flex-start">
   <div style="flex:1;min-width:260px"><div class="label">Key</div><textarea id="keyIn" placeholder="E: 2 19 30&#10;T: 6 26 39"></textarea></div>
   <div style="flex:1;min-width:260px"><div class="label">Numbers</div><textarea id="numIn"></textarea></div>
@@ -170,13 +174,13 @@
 <pre class="out" id="keyOut"></pre>
 
 <h2 id="encoder">Encoder</h2>
-<p class="small">Encipher your own text the way Alan did. Each letter gets numbers in proportion to how often it occurs in your text, and each number is meant to be used about the chosen number of times. Lower values make a harder cipher. Alan's is 2.3; below about 4, solvers struggle on texts this short. You can also encipher with Alan's own key once the lyric decoder has recovered it (it has no numbers for Q, X or Z).</p>
+<p class="small">Encipher your own text the way Alan did. Each letter gets numbers in proportion to how often it occurs in your text, and each number is meant to be used about the chosen number of times. Lower values make a harder cipher. Alan's is 2.3; below about 4, solvers struggle on texts this short. You can also encipher with Alan's own key (it has no numbers for Q, X or Z).</p>
 <textarea id="encIn" placeholder="Type or paste a message."></textarea>
 <div class="row">
   <label class="small">Uses per number <input type="number" id="encRate" value="2.3" min="1" max="20" step="0.1"></label>
   <label class="small">Numbering <select id="encOrder"><option value="sweep">alphabet in steps of three (like Alan's 1–16)</option><option value="shuffle">shuffled</option></select></label>
   <label class="small">Pick numbers <select id="encPick"><option value="least">least-used first (even counts, like Alan's)</option><option value="random">at random</option></select></label>
-  <label class="small"><input type="checkbox" id="encAlan" disabled> use Alan's key (run the lyric decoder first)</label>
+  <label class="small"><input type="checkbox" id="encAlan"> use Alan's key</label>
 </div>
 <div class="row"><button class="btn" id="encGo">Encipher</button><button class="btn" id="encToDec">Send to the key decoder</button><span id="encStatus" class="small"></span></div>
 <div class="label">Ciphertext (16 per row)</div>
@@ -186,7 +190,7 @@
 
 <h2 id="notes">Notes &amp; files</h2>
 <ul>
-  <li><b>Copyright.</b> The plaintext is copyrighted song lyrics, so this page names the song but does not print it. It shows only the two hint words and the letter counts. The decoder works from a copy you paste.</li>
+  <li><b>Copyright.</b> The plaintext is copyrighted song lyrics, so this page gives the full key but does not write the lyrics out. The lyric decoder works from a copy you paste.</li>
   <li><b>Which version of the lyrics.</b> Alan's text matches the version used for several covers on lyric sites. The Beatles' own entries in the dump add a few short words in five places, and the decoder's alignment handles that.</li>
   <li><b>Corpus.</b> Genius lyrics dump (3.18 million songs), Poetry Foundation poems and the Gutenberg poetry corpus, scanned with <span class="mono">work/hscan.c</span> fed by <span class="mono">work/feed.py</span> in about a minute on 12 cores.</li>
   <li><b>Files.</b> <span class="mono">ciphertext.txt</span> (the 320 numbers), <span class="mono">results/lyrics_scan_hits.tsv</span> (every scan hit: titles, offsets, conflict counts, no lyrics), <span class="mono">results/walrus_transcriptions.json</span>, <span class="mono">results/solver_controls.json</span>, <span class="mono">results/solver_real_cipher.json</span>, and <span class="mono">work/</span> (<span class="mono">hscan.c</span> window scanner, <span class="mono">hsolve.c</span> annealing solver, <span class="mono">gen_control.py</span> test-cipher maker, <span class="mono">walrus_check.py</span> transcription check and aligner). <span class="mono">build_report.py</span> builds this page from <span class="mono">template.html</span>.</li>
@@ -314,7 +318,7 @@ $('songsN').textContent=fmt(DATA.songs); $('lettersN').textContent=(DATA.letters
   const tb=$('walrusTable').querySelector('tbody');
   DATA.walrus.filter(r=>r.aligned_agreement>=200).forEach(r=>addRow(tb,[`${r.artist} – ${r.title}`,r.conflicts_at_best_offset,r.aligned_agreement],[1,2]));
   const rest=DATA.walrus.filter(r=>r.aligned_agreement<200), n=rest.length;
-  if(n){ const ag=rest.map(r=>r.aligned_agreement), cf=rest.map(r=>r.conflicts_at_best_offset); const tr=document.createElement('tr'); const td=document.createElement('td'); td.colSpan=3; td.className='small'; td.textContent=`Not listed: ${n} other songs with "walrus" in the title and the lyrics, such as "The Walrus and the Carpenter". They show what a wrong text looks like: ${Math.min(...cf)}–${Math.max(...cf)} conflicts at their best offset, and only ${Math.min(...ag)}–${Math.max(...ag)} of 320 letters matching after the same alignment.`; tr.appendChild(td); tb.appendChild(tr); }
+  if(n){ const ag=rest.map(r=>r.aligned_agreement), cf=rest.map(r=>r.conflicts_at_best_offset).filter(v=>v<1e9); const tr=document.createElement('tr'); const td=document.createElement('td'); td.colSpan=3; td.className='small'; td.textContent=`Not listed: ${n} other songs with "walrus" in the title and the lyrics, such as "The Walrus and the Carpenter". They show what a wrong text looks like: ${Math.min(...cf)}–${Math.max(...cf)} conflicts at their best offset (for those at least 320 letters long), and only ${Math.min(...ag)}–${Math.max(...ag)} of 320 letters matching after the same alignment.`; tr.appendChild(td); tb.appendChild(tr); }
 })();
 (function hintWords(){
   const a=DATA.hint.POLICEMAN, b=DATA.hint.POLICEMEN, t=$('hintWords');
@@ -335,7 +339,21 @@ $('songsN').textContent=fmt(DATA.songs); $('lettersN').textContent=(DATA.letters
 })();
 (function keyTable(){
   const tb=$('keyTable').querySelector('tbody');
-  DATA.keystats.forEach(r=>addRow(tb,[r.letter,r.occ,r.homs,(r.occ/r.homs).toFixed(2)],[1,2,3]));
+  DATA.keystats.forEach(r=>{ const tr=addRow(tb,[r.letter,r.occ,r.homs,(r.occ/r.homs).toFixed(2),r.nums.join(' ')],[1,2,3]); tr.lastChild.className='mono'; });
+  const keyText=DATA.keystats.slice().sort((a,b)=>a.letter<b.letter?-1:1).map(r=>r.letter+': '+r.nums.join(' ')).join('\n');
+  $('keyCopy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(keyText); $('keyCopyMsg').textContent='Copied.'; }catch(e){ $('keyIn').value=keyText; $('keyCopyMsg').textContent='Clipboard not available here, so the key was put in the key decoder\'s box instead.'; } });
+  const kg=$('keyGrid'), kcells=[];
+  for(let n=1;n<=140;n++){
+    const d=document.createElement('div'); d.className='cell'+(n<=16?' sweep':''); d.tabIndex=0;
+    const a=document.createElement('span'); a.className='n'; a.textContent=n;
+    const l=document.createElement('span'); l.className='l'; l.textContent=DATA.key[n];
+    d.append(a,l); kg.appendChild(d); kcells.push(d);
+    const hov=()=>{ const L=DATA.key[n]; kcells.forEach((c,q)=>{ c.classList.toggle('same',q+1===n); c.classList.toggle('sameletter',q+1!==n&&DATA.key[q+1]===L); });
+      const nums=Object.keys(DATA.key).filter(k=>DATA.key[k]===L).map(Number);
+      $('keyInfo').textContent=`Number ${n} = ${L}. ${L} has ${nums.length} number${nums.length>1?'s':''}: ${nums.join(' ')}. Number ${n} is used ${COUNT[n]} time${COUNT[n]>1?'s':''} in the cipher.`; };
+    d.addEventListener('pointerenter',hov); d.addEventListener('focus',hov);
+  }
+  kg.addEventListener('pointerleave',()=>{ kcells.forEach(c=>c.classList.remove('same','sameletter')); $('keyInfo').textContent='Point at a number.'; });
   const u=DATA.unused; $('unusedLetters').textContent=u.slice(0,-1).join(', ')+' and '+u[u.length-1];
   $('first16').textContent=DATA.first16.split('').join(' ');
   $('adjStat').textContent=`0 of 139 neighbouring pairs, where a random shuffle of the same letters gives ${DATA.adjMean} ± ${DATA.adjSd}, and gives 0 in only ${(DATA.adjP0*100).toFixed(2)}% of shuffles`;
@@ -405,7 +423,6 @@ $('lyrGo').addEventListener('click',async()=>{
   // key in the apply-key format
   const byL={}; Object.keys(key).forEach(s=>{ if(key[s]) (byL[key[s]]=byL[key[s]]||[]).push(+s); });
   $('keyIn').value=Object.keys(byL).sort().map(c=>c+': '+byL[c].sort((a,b)=>a-b).join(' ')).join('\n');
-  $('encAlan').disabled=false;
   const h=await sha256hex(out);
   let msg=(first?`Best single starting point: ${first[0]} of 180 conflicts. `:'')+`After alignment: ${conf.size} cell${conf.size===1?'':'s'} where your copy disagrees with the majority letter, ${gap.size} cell${gap.size===1?'':'s'} your copy skips (filled in from the same number elsewhere). `;
   if(h===DATA.sha) st.innerHTML='<span class="ok">✓ Exact match: this is the challenge plaintext (SHA-256 verified).</span> '+msg;
@@ -465,7 +482,7 @@ $('encGo').addEventListener('click',()=>{
   const text=lettersOnly($('encIn').value), st=$('encStatus');
   if(!text){ st.textContent='Type a message first.'; return; }
   let hom;
-  if($('encAlan').checked&&dec){ hom={}; Object.keys(dec.key).forEach(s=>{const c=dec.key[s]; if(c)(hom[c]=hom[c]||[]).push(+s);}); }
+  if($('encAlan').checked){ hom={}; Object.keys(DATA.key).forEach(s=>{const c=DATA.key[s]; (hom[c]=hom[c]||[]).push(+s);}); }
   else hom=makeKey(text,Math.max(1,+$('encRate').value||2.3),$('encOrder').value);
   const [out,bad]=encipher(text,hom,$('encPick').value);
   if(!out){ st.innerHTML=`<span class="bad">The key has no number for ${bad}.</span>`; return; }

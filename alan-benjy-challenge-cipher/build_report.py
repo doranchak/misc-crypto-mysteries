@@ -1,6 +1,7 @@
 """Build index.html from template.html.
-Reads private/solution.json (gitignored: copyrighted lyrics) only to compute derived numbers:
-letter counts, homophone counts, the two hint words, a SHA-256 of the plaintext.
+Reads private/solution.json (gitignored: copyrighted lyrics) for the key and derived numbers:
+the number-to-letter key, letter counts, the two hint words, a SHA-256 of the plaintext.
+The page prints the key but never writes the lyrics out.
 Fails if any 12-letter run of the plaintext would end up in the page."""
 import json, hashlib, math, collections, random, re
 from pathlib import Path
@@ -19,7 +20,7 @@ poisson = {k: round(len(cnt) * math.exp(-lam) * lam ** k / math.factorial(k), 1)
 lf = collections.Counter(pt)
 hom = collections.defaultdict(list)
 for s in sorted(key): hom[key[s]].append(s)
-keystats = sorted(({'letter': c, 'occ': lf[c], 'homs': len(hom[c])} for c in hom), key=lambda r: (-r['homs'], -r['occ'], r['letter']))
+keystats = sorted(({'letter': c, 'occ': lf[c], 'homs': len(hom[c]), 'nums': hom[c]} for c in hom), key=lambda r: (-r['homs'], -r['occ'], r['letter']))
 
 # numbering pattern
 adj = sum(key[n] == key[n + 1] for n in range(1, len(key)))
@@ -46,6 +47,7 @@ real = json.loads((D / 'results/solver_real_cipher.json').read_text())
 
 data = dict(
     ct=ct, n=N, nsym=len(cnt), dist={str(k): dist.get(k, 0) for k in range(0, 8)}, poisson={str(k): v for k, v in poisson.items()},
+    key={str(n): key[n] for n in sorted(key)},
     keystats=keystats, unused=[c for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' if c not in hom],
     adj=adj, adjMean=round(mu, 1), adjSd=round(sd, 1), adjP0=p0, first16=first16,
     hint=hint, hintcells=hintcells, sharedHint=shared,
