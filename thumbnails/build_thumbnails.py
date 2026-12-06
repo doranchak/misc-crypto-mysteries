@@ -109,6 +109,7 @@ SPEC = {
     "tifinagh-youtube-post": ("tifinagh-youtube-post/images/post.png", (60, 170, 480, 374), "auto"),
     "tiktok-comment": ("tiktok-comment/code.jpeg", (0, 0, 1080, 423), "auto"),
     "toffyloffy-cipher": ("toffyloffy-cipher/original.jpg", (175, 15, 640, 325), None),
+    "transmission-detected-audio": ("transmission-detected-audio/img/spectrogram.jpg", (0, 0, 630, 420), None),
     "valorant-chamber-fracture-note": ("valorant-chamber-fracture-note/images/screenshot.png", (262, 388, 842, 676), None),
     "vowel-cipher": ("shot:", (130, 360, 565, 650), None),
     "wall-glyph-graffiti": ("wall-glyph-graffiti/img/photo.jpg", (180, 150, 1000, 697), None),
