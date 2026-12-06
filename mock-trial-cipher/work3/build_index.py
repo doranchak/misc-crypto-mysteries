@@ -54,6 +54,8 @@ walk=[('6×4 torus, steps 2/2/1/2/2, ↔↕ two cells',9,'−1952','−1973','21
 walkrows=''.join(f'<tr><td>{a}</td><td class="n">{b}</td><td class="n">{c}</td><td class="n">{d}</td><td class="n">{e}</td></tr>' for a,b,c,d,e in walk)
 THREAD='https://www.reddit.com/r/ciphers/comments/1y3u3zu/need_assistance_with_cipher/'
 HIRES='https://www.reddit.com/r/ciphers/comments/1y3u3zu/comment/19tkvzw9luhwj/'
+PDFURL='https://pba-documents.azurewebsites.net/api/GetDocument?file-id=402334d4-41c9-4f7a-8644-3c56ba3691d1'
+PDFLOCAL='2027RevengeoftheClownsCoda.pdf'
 palette=[c for c in 'abcdefghijklmnopqrstuvwxyz']+list('ADFIMPW')+list('.,?"')+['\u00a0']
 page=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Arrow &amp; triangle glyph cipher (r/ciphers 1y3u3zu) — Wingdings 3, read</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -77,7 +79,7 @@ img.full{{max-width:100%;border:1px solid #ccc}} .pair{{display:flex;gap:14px;fl
 #decout{{font-family:Menlo,monospace;font-size:16px;background:#fff;border:1px solid #ccc;padding:6px;min-height:24px;white-space:pre-wrap}}
 </style></head><body>
 <h1>Arrow &amp; triangle glyph cipher — it is Wingdings 3</h1>
-<p class="sub">Source: Reddit r/ciphers, <a href="{THREAD}">“Need assistance with cipher”</a>, posted by u/Tinman886. High-resolution colour scan (“Exhibit 17”, page 91 of a mock-trial case packet) posted in the same thread by <b>u/Latter-Milk719</b>: <a href="{HIRES}">{HIRES}</a>.</p>
+<p class="sub">Source: Reddit r/ciphers, <a href="{THREAD}">“Need assistance with cipher”</a>, posted by u/Tinman886. High-resolution colour scan (“Exhibit 17”, page 91 of a mock-trial case packet) posted in the same thread by <b>u/Latter-Milk719</b>: <a href="{HIRES}">{HIRES}</a>. The case packet is the 2027 Pennsylvania Statewide High School Mock Trial Competition problem, <i>Commonwealth of Pennsylvania v. Tatum Fey</i> (Young Lawyers Division of the Pennsylvania Bar Association): <a href="{PDFURL}">original PDF</a>, <a href="{PDFLOCAL}#page=91">local copy</a> (Exhibit 17 is page 91). In the case, Exhibit 17 is pages from a logbook whose handwriting an expert attributes to the character Joe Brunson (stipulations 23–24, page 17).</p>
 <div class="status"><b>Status: read, except for a few words.</b> The message was typed in the <b>Wingdings 3</b> font, a symbol font in which every letter is an arrow or a triangle, and copied out by hand. The font's own character map is the key; no other cipher layer is involved. With the new scan, {nh} of 26 lines read with high confidence, {nm} medium, {nl} low. The black bars on the old scan are orange highlighter, and the text under them is now readable.
 <p style="margin:8px 0 0">The message is a joke from the people who write the Pennsylvania mock-trial case, addressed to whoever decodes it: breaking the code gives no insight into the case, but they love that you did it.</p></div>
 
@@ -132,7 +134,7 @@ img.full{{max-width:100%;border:1px solid #ccc}} .pair{{display:flex;gap:14px;fl
 <li><b>Line 22:</b> drawn WEST (or REST/VAST/VERY with a turned triangle).</li>
 <li><b>Line 24:</b> after “to the”: a squarish clockwise loop (capital P, or “@”), o, g, r, then →.</li>
 <li><b>Line 26:</b> “may may ⊔↓▽⇒ ▷⇒⇐⇒ in your heart”: drawn W-i-s-e w-a-d-e.</li>
-<li>Possible lead: “Paul” may be Paul Kaufman, a long-time mock-trial case writer named in a <a href="https://www.mondaq.com/unitedstates/education/1527436/pennsylvania-statewide-high-school-mock-trial-competition-history">history of the Pennsylvania competition</a>. Not checked against the case packet.</li>
+<li><b>Who wrote it (checked against the <a href="{PDFURL}">case packet</a>):</b> “Paul” is Paul W. Kaufman. The title page credits the case to “Jon Grode, Paul Kaufman, and the Mock Trial Executive Committee”, and page 3 says Grode and Kaufman have co-written the Pennsylvania problems since 2011, with Grode also adapting or writing the 2007–2010 problems. “Paul and I … going on two decades” fits Grode (2007–2027), so the writer is probably Jon Grode; the message itself is not signed.</li>
 </ul>
 
 <h2>8. How it was found</h2>
@@ -162,10 +164,11 @@ img.full{{max-width:100%;border:1px solid #ccc}} .pair{{display:flex;gap:14px;fl
 <li><a href="reading.txt">reading.txt</a>, <a href="reading.json">reading.json</a>: current reading, typed characters and notes per line.</li>
 <li><a href="reading_lowres.txt">reading_lowres.txt</a>, <a href="reading_lowres.json">reading_lowres.json</a>: the earlier close reading of the low-resolution scan.</li>
 <li><a href="higher-resolution.webp">higher-resolution.webp</a> (u/Latter-Milk719), <a href="original.png">original.png</a> (u/Tinman886).</li>
+<li><a href="{PDFLOCAL}">{PDFLOCAL}</a>: the full 92-page case packet, <i>Commonwealth of Pennsylvania v. Tatum Fey</i> (<a href="{PDFURL}">original</a>). Exhibit 17 is <a href="{PDFLOCAL}#page=91">page 91</a>; the image there is a 667×1056 JPEG, smaller than the 1700×2200 Reddit scan this report uses.</li>
 <li><code>img/hr/</code>: strips from the new scan, highlighter-removed strips, font renderings; <code>img/wingdings3_key.png</code>: key chart; <code>img/line_NN.png</code>: old strips.</li>
 <li><code>work3/</code>: <code>lines.py</code> (line windows), <code>crop.py</code>, <code>bluemap.py</code> (colour separation), <code>font_chart.py</code>, <code>font_chart_hi.py</code>, <code>render_text.py</code> (Wingdings 3 renderings; need the font at <code>/System/Library/Fonts/Supplemental/Wingdings 3.ttf</code>), <code>candidates.py</code> (dictionary words that fit unclear glyph words), <code>reading_data.py</code>, <code>make_assets.py</code>, <code>build_index.py</code> (this page).</li>
 <li><code>work/</code>, <code>work2/</code>: segmentation, solvers and movement tests from the earlier rounds (see their own comments; <code>work2/build_index.py</code> built the previous version of this page).</li>
-<li>Credit: cipher image and puzzle by u/Tinman886 (<a href="{THREAD}">thread</a>); high-resolution scan by u/Latter-Milk719 (<a href="{HIRES}">comment</a>).</li></ul>
+<li>Credit: cipher image and puzzle by u/Tinman886 (<a href="{THREAD}">thread</a>); high-resolution scan by u/Latter-Milk719 (<a href="{HIRES}">comment</a>); case packet by the Young Lawyers Division of the Pennsylvania Bar Association (<a href="{PDFURL}">PDF</a>).</li></ul>
 <script>
 const SPR={json.dumps(SPR)};
 const PAL={json.dumps(palette)};
