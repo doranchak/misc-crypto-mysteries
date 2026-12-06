@@ -1,7 +1,7 @@
 # misc-crypto-mysteries
 A place for a random assortment of crypto mysteries and curiosities (solved and unsolved).
 
-The collection covers most kinds of secret writing: invented symbol alphabets drawn by kids and hobbyists, classic pen-and-paper substitution and transposition systems, a military code-book rebuilt from five-figure telegrams, keyed multi-alphabet ciphers, number codes in binary, ternary and other bases, colour grids, disguised QR codes, hashes, layered digital encodings, and messages hidden inside images and password-locked files. They were found on notebook pages, slips tucked into old books, chalkboards, wall graffiti, a monitor bezel, an embroidered hat, video-game art, social-media posts, geocaches, ARGs, treasure hunts, a 1935 Swedish military magazine and a Friedman training book. The hidden messages are in English, Spanish, Russian, Polish, Esperanto, Kabyle, Hungarian and Swedish. Some puzzles are fully cracked, some only partly read, and one, a scroll from the 1989 game Chaos Strikes Back, is still unsolved. A few turned out not to be ciphers at all: spam filler, keyboard mashing, a child's inventive spelling, and a damaged image file.
+The collection covers most kinds of secret writing: invented symbol alphabets drawn by kids and hobbyists, classic pen-and-paper substitution and transposition systems, a military code-book rebuilt from five-figure telegrams, keyed multi-alphabet ciphers, number codes in binary, ternary and other bases, colour grids, disguised QR codes, hashes, layered digital encodings, and messages hidden inside images and password-locked files. They were found on notebook pages, slips tucked into old books, chalkboards, wall graffiti, a monitor bezel, an embroidered hat, video-game art, social-media posts, geocaches, ARGs, treasure hunts, a 1935 Swedish military magazine, a Friedman training book and a 1910 letter sent to the Secret Service. The hidden messages are in English, Spanish, Russian, Polish, Esperanto, Kabyle, Hungarian and Swedish. Some puzzles are fully cracked, some only partly read, and two are still unsolved: a scroll from the 1989 game Chaos Strikes Back, and a 1910 coded letter from a Washington murder case that is probably imitation shorthand with no message in it. A few turned out not to be ciphers at all: spam filler, keyboard mashing, a child's inventive spelling, and a damaged image file.
 
 <table>
 <tr>
@@ -240,6 +240,10 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/stevens-county-1910-coded-letter"><img src="thumbnails/stevens-county-1910-coded-letter.jpg" width="180" alt="Handwritten 1910 letter headed Apenie System, U.S. Code four, in rows of shorthand-like glyphs"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/stevens-county-1910-coded-letter">Stevens County 1910 coded letter (unsolved)</a>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/swedish-chifferkurs-problem-b"><img src="thumbnails/swedish-chifferkurs-problem-b.jpg" width="180" alt="Printed 1935 Swedish magazine problem: five-letter cipher groups under PROBLEM B"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/swedish-chifferkurs-problem-b">Swedish 1935 cipher course (Problem B)</a>
 </td>
@@ -251,12 +255,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher"><img src="thumbnails/tech-tools-substitution-cipher.jpg" width="180" alt="Graph paper filled with symbol glyphs"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher">Tech tools substitution cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ternary-substitution-cipher"><img src="thumbnails/ternary-substitution-cipher.jpg" width="180" alt="Diagonal strokes on a checkerboard grid forming zigzags and diamonds"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ternary-substitution-cipher">Ternary tile substitution cipher</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral"><img src="thumbnails/the-lost-spiral.jpg" width="180" alt="Parchment with a spiral of letter-number labels"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral">The Lost Spiral</a>
@@ -269,12 +273,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tifinagh-youtube-post"><img src="thumbnails/tifinagh-youtube-post.jpg" width="180" alt="White Tifinagh letters on a dark YouTube post"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tifinagh-youtube-post">Tifinagh YouTube post (Kabyle)</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment"><img src="thumbnails/tiktok-comment.jpg" width="180" alt="TikTok comment of arrows and digits"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment">TikTok comment (Russian)</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/toffyloffy-cipher"><img src="thumbnails/toffyloffy-cipher.jpg" width="180" alt="Rows and columns of hand-drawn glyphs framing an empty square"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/toffyloffy-cipher">toffyloffy's glyph love letter</a>
@@ -287,12 +291,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher"><img src="thumbnails/vowel-cipher.jpg" width="180" alt="Letter-digit pairs decoding to THIS IS A VOWEL CIPHER"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/vowel-cipher">Vowel cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti"><img src="thumbnails/wall-glyph-graffiti.jpg" width="180" alt="White kana-like glyphs on a concrete wall beside the word Ψύπρα"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/wall-glyph-graffiti">Wall graffiti in a homemade alphabet</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/class-chalkboard-code"><img src="thumbnails/class-chalkboard-code.jpg" width="180" alt="Chalk glyphs on a green chalkboard beside pine trees"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/class-chalkboard-code">Weird code on class chalkboard</a>
@@ -305,12 +309,12 @@ The collection covers most kinds of secret writing: invented symbol alphabets dr
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet"><img src="thumbnails/xmr-monero-wallet.jpg" width="180" alt="Lines of angular cipher symbols"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xmr-monero-wallet">XMR Monero wallet cipher</a>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/yefimshifrin-profile-cipher"><img src="thumbnails/yefimshifrin-profile-cipher.jpg" width="180" alt="Cipher characters on cards, each with its ASCII code, key letter and decrypted letter"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/yefimshifrin-profile-cipher">YefimShifrin's profile cipher (Nihilist)</a>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-inspired-art-codes"><img src="thumbnails/z340-inspired-art-codes.jpg" width="180" alt="Sketch beside a grid of three-digit numbers"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-inspired-art-codes">Z340-inspired art codes</a>

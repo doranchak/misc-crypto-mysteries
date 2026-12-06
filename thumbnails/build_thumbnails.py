@@ -121,6 +121,7 @@ SPEC = {
     "coordinates-code": ("coordinates-code/code.png", (0, 0, 786, 524), None),
     "please-help-im-so-confused": ("please-help-im-so-confused/source/reddit.png", (0, 0, 894, 478), "auto"),
     "jnvanderz-challenge": ("shot:", (130, 906, 650, 1253), None),
+    "stevens-county-1910-coded-letter": ("stevens-county-1910-coded-letter/img/page1.jpg", (110, 20, 1010, 620), None),
 }
 
 
