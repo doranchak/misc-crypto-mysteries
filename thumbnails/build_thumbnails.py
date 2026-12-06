@@ -51,6 +51,7 @@ SHOTS = {
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
     "cryptonomicon-club-cipher": ("shot:", (125, 4160, 640, 4362), None),
+    "chaos-strikes-back-scroll": ("chaos-strikes-back-scroll/img/scroll_x3.png", (0, 0, 369, 219), "auto"),
     "call-of-duty-zombies-ciphers": ("call-of-duty-zombies-ciphers/images/01_ZGhlTyp.jpeg", (12, 28, 702, 488), None),
     "4chan-manta-cipher": ("4chan-manta-cipher/4chan-screenshot.png", (25, 35, 645, 448), None),
     "1901-theology-book-note": ("1901-theology-book-note/note 2.webp", (30, 150, 1000, 797), None),
