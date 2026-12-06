@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptonomicon club cipher (epiphyte.txt): solved, running-key Vigenère on a song lyric</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --slip:#c2410c; --slip-bg:#fde2c8; --grid:#e8e8e2; --red:#d9d9d2;
+    --p0:#dbeafe; --p1:#fde2c8; --p2:#d9f2e3;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --slip:#f08a4b; --slip-bg:#4a2f1a; --grid:#2a2c2e; --red:#3a3b3d;
+      --p0:#1e3350; --p1:#4a2f1a; --p2:#1c3a2a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.15rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  pre.txt{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0}
+  .slip{background:var(--slip-bg);color:var(--slip);font-weight:700;border-radius:3px;cursor:help;outline:1px solid var(--slip)}
+  .tabs button,.btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tabs button.on{color:#111}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  textarea{width:100%;min-height:110px;resize:vertical}
+  /* chart */
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.8rem;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none}
+  /* fold view */
+  .fold{overflow-x:auto;padding-bottom:6px}
+  .fold table{font-family:var(--mono);font-size:.82rem;border-collapse:separate;border-spacing:2px 0}
+  .fold td,.fold th{border:0;padding:1px 0;text-align:center;min-width:1.25em}
+  .fold th{font-weight:500;font-size:.68rem;color:var(--muted)}
+  .fold th.rl{text-align:right;padding-right:8px;white-space:nowrap;font-size:.72rem}
+  .fold td.c{color:var(--muted)}
+  .fold tr.pt td{font-weight:650}
+  .fold tr.gap td{height:6px}
+  .fold td.x{background:var(--slip-bg);color:var(--slip);outline:1px solid var(--slip);border-radius:3px;cursor:help}
+  .fold td.col0{border-left:1px dashed var(--line)}
+  .crib table td{font-family:var(--mono);text-align:center;padding:2px 3px;border:0}
+  .crib table th{border:0;font-size:.75rem;padding-right:8px;text-align:right}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--slip);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Cryptonomicon club cipher (<span class="mono">epiphyte.txt</span>)</h1>
+<p class="sub">A 2,312-letter ciphertext sent in by a member of a club working through a cipher puzzle themed on Neal Stephenson's <i>Cryptonomicon</i>. They believed it was a Vigenère cipher and knew that <span class="mono">PDEAPT GIYP PF 37034</span> was <span class="mono">CHAPEL HILL, TN 37034</span>.</p>
+
+<div class="card status">
+  <div class="label">Status</div>
+  <div class="big">Solved. It is a Vigenère cipher whose key is the lyrics of Pink Floyd's "Comfortably Numb" (1979): letters only, 931 letters long, restarted from the top when they run out.</div>
+  <p>The plaintext is a geocaching parody of the classic "REQUEST FOR URGENT BUSINESS RELATIONSHIP" advance-fee (Nigerian prince) letter. Corrupt officials offer to share "information necessary to discover the key to the Cryptonomicon", quote reference number <b class="mono">GCTNTT</b> (a geocache code) and ask for a self-addressed stamped envelope sent to an agent in Chapel Hill, Tennessee. Signed <span class="mono">DR JOHNNY GHEEHOE KACHER</span>, a pun on "geocacher".</p>
+  <p>The ciphertext as sent has <b>14 slipped letters</b>. Every one is confirmed by the key's repetition: two other passes over the same key letter decrypt cleanly. Two of the slips fall inside the club's own crib, <span class="mono">CHAPEL HILL TN</span>.</p>
+</div>
+
+<h2>Plaintext</h2>
+<div class="row tabs" id="ptTabs">
+  <button data-v="pt" class="on">Intended text (slips corrected)</button>
+  <button data-v="lit">Literal decryption</button>
+  <button data-v="ct">Ciphertext</button>
+</div>
+<div class="card"><pre class="txt" id="ptBox"></pre></div>
+<p class="small">Highlighted letters are the 14 slips; hover one for details. The agent's name and street address are blacked out on this page because they may be a real person's mailing address. City and ZIP are kept because the club already had them. The letter is the puzzle maker's own text and is reproduced in full, including their spellings <span class="mono">DELVERY</span>, <span class="mono">TOP OFFICIAL</span> and <span class="mono">WHICH ARE PRESENTLY TRAPPED</span>. All three passes agree on those, so they are not slips.</p>
+
+<h2>Short answer to the club's question</h2>
+<p><b>Yes, the crib is enough to start, but not because of the Vigenère period.</b> Subtract <span class="mono">CHAPEL HILL TN</span> from <span class="mono">PDEAPT GIYP PF</span> and you get 12 key letters. They don't repeat any short keyword, but they read as fragments of English words. That is the signature of a <i>running key</i>: the key is a piece of ordinary text as long as the message, not a short repeated word.</p>
+<ol>
+  <li><b>Drag guesses.</b> Slide likely plaintext words (BUSINESS, CONFIDENTIAL, TRANSACTION, YOURS FAITHFULLY…) along the ciphertext. A right guess at the right place makes the key come out as readable English too. Here those fragments were recognisable as lines of a famous song.</li>
+  <li><b>Find the loop.</b> Once the song's opening lines line up with the first letters of the message, the key's length shows up as a spike in letter coincidences at a lag of 931 (chart below). Every key letter is therefore used two or three times, 931 letters apart. One known stretch of plaintext then decrypts the matching stretches of the other passes for free.</li>
+  <li><b>Watch for slips.</b> Your crib holds two of the 14 errors: the ciphertext has <span class="mono">G</span> where an honest encryption of the <b>H</b> in HILL gives <span class="mono">J</span>, and <span class="mono">P</span> where the <b>T</b> in TN gives <span class="mono">T</span>. So the key letters your crib gives at those two spots are wrong, and that would have stopped the key from extending cleanly.</li>
+</ol>
+
+<h2>How it was solved</h2>
+<ol>
+  <li><b>No short period.</b> The index of coincidence is 0.0397, near random (0.0385), and stays flat for every period from 1 to 400 (best 0.0457). Kasiski finds no repeated 5-grams. This rules out a Vigenère cipher with a short keyword.</li>
+  <li><b>The crib reads as English.</b> Under plain Vigenère subtraction (not Beaufort or the variant), the club's crib gives key letters made of English fragments. A guessed sign-off <span class="mono">YOURS FAITHFULLY</span> over <span class="mono">WVUEV XFMEAOODEJ</span> does the same. That points to a running key.</li>
+  <li><b>More cribs, scored with a 5-gram model.</b> Advance-fee letters reuse the same stock words, so each one was slid along the ciphertext and the key fragment it produced was scored with an English 5-gram model. The best hits gave fragments that read naturally, for example BUSINESS at letter 1686, NIGERIA at 688 and CONFIDENTIAL at 2026. Together they identified the song. Its first verse lines up exactly with letter 0 of the ciphertext.</li>
+  <li><b>The key loops every 931 letters.</b> The same song lines turned up again about 931 letters later. Checking every lag from 1 to 1,500 for equal ciphertext letters gives a spike of 6.95% at lag 931, against a median of 3.98% and a runner-up of 5.91% (lag 942). Two English letters under the same key letter match about 6.6% of the time, so this is a Vigenère cipher with a 931-letter key used 2.48 times: passes 0 and 1 are 931 letters each, pass 2 is 450.</li>
+  <li><b>Exact Viterbi search over the key.</b> With the period known, every key column has 2–3 ciphertext letters. A dynamic program over all 26<sup>4</sup> four-letter key contexts chose the 931 key letters that maximise a 5-gram score of the key plus every plaintext pass at once. It is exact for that score and took 42 seconds. It recovered the letter almost word for word; about 30 words had one or two wrong letters.</li>
+  <li><b>Correct, then cross-check.</b> Those words were fixed by reading (for example THIR → THIS, REGANT → REGIME, GHE GOLFING → THE SOLVING). Then each key column was re-derived from each pass separately. Where three passes exist, two agree and the odd one out is a slip in the ciphertext. Where only two exist, the key letter that keeps the song's text sensible decides. The result is 14 slips, listed below.</li>
+</ol>
+<p class="small">The solver was tested first on a test case built from Wikipedia-style English plaintext and running key. A word-aware beam search alone reached only about 45% on that test without the period, because a running key can swap plaintext and key wherever both read as English. The 931-letter loop is what makes this ciphertext easy.</p>
+
+<h2>The 14 slips</h2>
+<p>Each row is a ciphertext letter that does not match what the agreed key letter and the obvious plaintext letter give. <i>Should be</i> is the ciphertext letter an honest encryption would have produced.</p>
+<div class="card" style="overflow-x:auto"><table id="slipTable">
+  <thead><tr><th class="num">Letter #</th><th class="num">Key column</th><th class="num">Pass</th><th>Word as decrypted</th><th>Intended word</th><th class="num">Cipher has</th><th class="num">Should be</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<p><b>A pattern in the slips:</b> 8 of the 14 should be a <span class="mono">J</span>, and 7 of those were written as <span class="mono">I</span> and one as <span class="mono">G</span>. The ciphertext has 54 J's; a clean encryption would have 61. Two more slips are <span class="mono">Z</span> for <span class="mono">X</span>. This looks like a copying error: the ciphertext was probably retyped from an image, print or handwriting in which J looked like I. A hand-enciphering mistake would not prefer one letter like this. The remaining four (T→D, T→P, I→Y, K→Q) look like ordinary misreads or table slips.</p>
+
+<h2>Visualizer</h2>
+<h3>1. Letter coincidences by lag</h3>
+<p class="small">How often the ciphertext letter at position <i>i</i> equals the one at <i>i + lag</i>. A running key that repeats after <i>n</i> letters makes lag <i>n</i> stand out. Hover to read values.</p>
+<div class="card chart" id="lagChart"><div class="tip" id="lagTip"></div></div>
+
+<h3>2. Passes stacked by key column</h3>
+<p class="small">The ciphertext wrapped at 931 letters, so letters that share a key letter sit in one column. Each pass shows the ciphertext (grey) above the literal decryption (bold). The key row is left out on purpose; see the note at the end. Highlighted cells are slips; hover for details. Use the slider to move along the 931 columns.</p>
+<div class="row"><label for="foldPos" class="small">Columns</label><input type="range" id="foldPos" min="0" max="930" step="1" value="1955" style="flex:1;min-width:200px"><span class="mono small" id="foldLbl"></span>
+  <button class="btn" id="foldNext">Next slip ›</button></div>
+<div class="card fold" id="fold"></div>
+
+<h3>3. Crib dragging</h3>
+<p class="small">Type a plaintext guess and choose where it starts, either a letter number or by clicking <b>Find best</b>, which slides it along the whole message. The tool shows the key letters your guess implies, then what those same key letters decrypt to in the other passes (±931). Right guesses make all three rows read as English. Up to 24 letters.</p>
+<div class="row"><input type="text" id="cribIn" value="CHAPEL HILL TN" size="28" maxlength="40"> <label class="small">at letter #</label><input type="text" id="cribPos" value="1955" size="6">
+  <button class="btn" id="cribGo">Apply</button><button class="btn" id="cribBest">Find best</button></div>
+<div class="card crib" id="cribOut"><span class="small">Press Apply.</span></div>
+
+<h2>Encoder / decoder</h2>
+<p class="small">Running-key Vigenère: plaintext + key = ciphertext (A=0 … Z=25). Only letters use up key letters (a redaction block █ counts as one letter). Spaces, digits and punctuation pass through. With <i>loop key</i> on, the key restarts when it runs out, which is how this puzzle was made. The key is <b>not</b> included on this page. Paste your own copy of the lyrics: the decoder keeps only the letters and uses them in order, starting from the song's first word. When you decrypt the puzzle ciphertext, the box underneath counts letters that match the solution and points to the first place your copy of the lyrics differs (lyric sites disagree on spellings such as <i>OK</i>/<i>okay</i> and on ad-libs, which shifts everything after them).</p>
+<div class="row"><label class="small">Text</label><button class="btn" id="useCt">Load puzzle ciphertext</button><button class="btn" id="usePt">Load intended plaintext</button></div>
+<textarea id="encIn"></textarea>
+<div class="row"><label class="small">Key text</label><span class="small" id="keyInfo"></span></div>
+<textarea id="encKey" placeholder="Paste the key text here. Only its letters are used, so spaces, punctuation and line breaks don't matter."></textarea>
+<div class="row">
+  <select id="encMode"><option value="dec">Decrypt (C − K)</option><option value="enc">Encrypt (P + K)</option></select>
+  <label class="small"><input type="checkbox" id="encLoop" checked> loop key</label>
+  <label class="small">key starts at letter <input type="text" id="encOff" value="0" size="4"></label>
+  <button class="btn" id="encGo">Run</button>
+</div>
+<textarea id="encOut" readonly></textarea>
+<div class="small" id="encCheck"></div>
+
+<h2>Notes</h2>
+<ul>
+  <li><b>Why the key is not shown.</b> The song's lyrics are copyrighted, so this page names the song but does not reproduce it: no key row, no key download. Anyone with the ciphertext and the plaintext above can subtract one from the other, and the crib-drag tool does that for at most 24 letters at a time.</li>
+  <li><b>Geocache.</b> <span class="mono">GCTNTT</span> appears twice in the plaintext, once as "the key to the Cryptonomicon" and once as the reference number. It has the form of an older geocaching.com code; the listing could not be read without logging in. <i>Epiphyte</i>, the file's name, is the start-up company in the novel.</li>
+  <li><b>Not checked:</b> whether the Chapel Hill postal address is still live. Don't mail it on the strength of this page.</li>
+</ul>
+
+<h2>Files</h2>
+<ul class="small">
+  <li><span class="mono">ciphertext.txt</span>: the ciphertext exactly as received.</li>
+  <li><span class="mono">results/plaintext_intended.txt</span>, <span class="mono">results/plaintext_literal.txt</span>: the plaintext with slips corrected, and the literal decryption (address redacted in both).</li>
+  <li><span class="mono">results/slips.json</span>, <span class="mono">results/lag_coincidence.json</span>: the slip list and chart data.</li>
+  <li><span class="mono">work/viterbi931.py</span>: exact period-931 Viterbi; <span class="mono">work/beam.py</span> + <span class="mono">work/control.py</span>: running-key beam search and its test case; <span class="mono">work/corrections.py</span>: the word fixes; <span class="mono">work/common.py</span>: 5-gram scoring (AZdecrypt <span class="mono">5-grams_english_jarlve_reddit_v1912</span> table, not included).</li>
+  <li><span class="mono">build_report.py</span> + <span class="mono">template.html</span> → this page.</li>
+</ul>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const isL = ch => /[A-Za-z]/.test(ch);
+const slot = ch => /[A-Za-z█]/.test(ch);   // redacted letters keep their slot
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PER = D.per;
+const CT = [...D.ct].filter(isL).join('').toUpperCase();
+const LIT = [...D.lit].filter(slot).join('');
+const PT = [...D.pt].filter(slot).join('');
+const N = CT.length;
+const slipAt = new Map(D.slips.map(s => [s.i, s]));
+const shouldBe = s => AZ[(AZ.indexOf(s.ct) - s.shift + 26) % 26];
+const slipTip = s => `Letter #${s.i} (key column ${s.col}, pass ${s.pass_}): cipher has ${s.ct}, should be ${shouldBe(s)}; decrypts as ${s.literal} instead of ${s.intended}`;
+
+// ---------- plaintext tabs ----------
+function renderText(which) {
+  const src = which === 'ct' ? D.ct : which === 'lit' ? D.lit : D.pt;
+  let out = '', k = 0;
+  for (const ch of src) {
+    if (slot(ch)) {
+      const s = slipAt.get(k);
+      out += s ? `<span class="slip" title="${esc(slipTip(s))}">${esc(ch)}</span>` : esc(ch);
+      k++;
+    } else out += esc(ch);
+  }
+  document.getElementById('ptBox').innerHTML = out.replace(/\s+$/, '');
+}
+document.querySelectorAll('#ptTabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#ptTabs button').forEach(x => x.classList.toggle('on', x === b));
+  renderText(b.dataset.v);
+});
+renderText('pt');
+
+// ---------- slip table ----------
+document.querySelector('#slipTable tbody').innerHTML = D.slips.map(s =>
+  `<tr><td class="num">${s.i}</td><td class="num">${s.col}</td><td class="num">${s.pass_}</td><td class="mono">${esc(s.literal)}</td><td class="mono">${esc(s.intended)}</td><td class="num">${s.ct}</td><td class="num">${shouldBe(s)}</td></tr>`).join('');
+
+// ---------- lag chart ----------
+(function () {
+  const box = document.getElementById('lagChart'), tip = document.getElementById('lagTip');
+  const W = 920, Hh = 260, m = {l: 44, r: 14, t: 14, b: 34};
+  const n = D.lag.length, ymax = 0.075;
+  const x = d => m.l + (d - 1) / (n - 1) * (W - m.l - m.r);
+  const y = v => m.t + (1 - v / ymax) * (Hh - m.t - m.b);
+  const css = getComputedStyle(document.documentElement);
+  const accent = css.getPropertyValue('--accent').trim(), grid = css.getPropertyValue('--grid').trim(),
+        muted = css.getPropertyValue('--muted').trim(), red = css.getPropertyValue('--red').trim();
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Ciphertext letter coincidence rate by lag; spike of 6.95 percent at lag 931">`;
+  for (const v of [0, .02, .04, .06]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${grid}"/><text x="${m.l - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="${muted}">${(v * 100).toFixed(0)}%</text>`;
+  for (const d of [1, 250, 500, 750, 1000, 1250, 1500]) s += `<text x="${x(d)}" y="${Hh - m.b + 16}" font-size="11" text-anchor="middle" fill="${muted}">${d}</text>`;
+  s += `<text x="${(W + m.l) / 2}" y="${Hh - 4}" font-size="11" text-anchor="middle" fill="${muted}">lag (letters)</text>`;
+  // reference lines: random 1/26, English-under-same-key
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(1 / 26)}" y2="${y(1 / 26)}" stroke="${muted}" stroke-dasharray="3 4"/>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(.066)}" y2="${y(.066)}" stroke="${muted}" stroke-dasharray="3 4"/>`;
+  const refLabels = `<g font-size="10.5" fill="${muted}" stroke="${css.getPropertyValue('--card').trim()}" stroke-width="3" paint-order="stroke"><text x="${W - m.r}" y="${y(.02) - 4}" text-anchor="end">dashed lower line: random text, 1/26 = 3.85%</text><text x="${m.l + 6}" y="${y(.066) - 5}">English under one key letter ≈ 6.6%</text></g>`;
+  let path = '';
+  D.lag.forEach((v, i) => path += (i ? 'L' : 'M') + x(i + 1).toFixed(1) + ' ' + y(v).toFixed(1));
+  s += `<path d="${path}" fill="none" stroke="${accent}" stroke-width="1.2" stroke-linejoin="round" opacity=".85"/>`;
+  s += refLabels;
+  s += `<circle cx="${x(931)}" cy="${y(D.lag[930])}" r="5" fill="${accent}" stroke="var(--card)" stroke-width="2"/>`;
+  s += `<text x="${x(931) + 9}" y="${y(D.lag[930]) + 4}" font-size="12" fill="${css.getPropertyValue('--fg').trim()}">lag 931: ${(D.lag[930] * 100).toFixed(2)}%</text>`;
+  s += `<line id="lagX" y1="${m.t}" y2="${Hh - m.b}" stroke="${muted}" stroke-width="1" visibility="hidden"/>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${Hh - m.t - m.b}" fill="transparent" id="lagHit"/></svg>`;
+  box.insertAdjacentHTML('beforeend', s);
+  const svg = box.querySelector('svg'), hit = svg.querySelector('#lagHit'), cross = svg.querySelector('#lagX');
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width;
+    let d = Math.round(1 + (sx - m.l) / (W - m.l - m.r) * (n - 1)); d = Math.max(1, Math.min(n, d));
+    // snap to local max within ±3 so the spike is easy to catch
+    let best = d; for (let k = d - 3; k <= d + 3; k++) if (k >= 1 && k <= n && D.lag[k - 1] > D.lag[best - 1]) best = k;
+    cross.setAttribute('x1', x(best)); cross.setAttribute('x2', x(best)); cross.setAttribute('visibility', 'visible');
+    tip.style.display = 'block'; tip.textContent = `lag ${best}: ${(D.lag[best - 1] * 100).toFixed(2)}%`;
+    const bx = box.getBoundingClientRect();
+    tip.style.left = Math.min(e.clientX - bx.left + 12, bx.width - 130) + 'px'; tip.style.top = (e.clientY - bx.top - 30) + 'px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+})();
+
+// ---------- fold view ----------
+const WIN = 40;
+function renderFold(start) {
+  start = Math.max(0, Math.min(PER - WIN, start | 0));
+  document.getElementById('foldPos').value = start;
+  document.getElementById('foldLbl').textContent = `${start}–${start + WIN - 1} of 0–930`;
+  let h = '<table><tr><th class="rl">column</th>';
+  for (let j = start; j < start + WIN; j++) h += `<th>${j % 5 === 0 ? j : ''}</th>`;
+  h += '</tr>';
+  for (let p = 0; p < 3; p++) {
+    h += `<tr class="gap"><td></td></tr><tr><th class="rl">pass ${p} cipher</th>`;
+    for (let j = start; j < start + WIN; j++) { const i = j + p * PER; h += `<td class="c">${i < N ? CT[i] : ''}</td>`; }
+    h += `</tr><tr class="pt"><th class="rl">plain</th>`;
+    for (let j = start; j < start + WIN; j++) {
+      const i = j + p * PER; if (i >= N) { h += '<td></td>'; continue; }
+      const s = slipAt.get(i);
+      h += s ? `<td class="x" title="${esc(slipTip(s))}">${LIT[i]}</td>` : `<td>${LIT[i]}</td>`;
+    }
+    h += '</tr>';
+  }
+  document.getElementById('fold').innerHTML = h + '</table>';
+}
+const fp = document.getElementById('foldPos');
+fp.max = PER - WIN; fp.oninput = () => renderFold(+fp.value);
+document.getElementById('foldNext').onclick = () => {
+  const cur = +fp.value, cols = [...new Set(D.slips.map(s => s.col))].sort((a, b) => a - b);
+  const nx = cols.find(c => c - 10 > cur) ?? cols[0]; renderFold(nx - 10);
+};
+renderFold(99 - 10);
+
+// ---------- crib dragging ----------
+function cribRows(crib, pos) {
+  const kl = [...crib].map((c, t) => (AZ.indexOf(CT[pos + t]) - AZ.indexOf(c) + 26) % 26);
+  const rows = [];
+  for (let p = 0; p < 3; p++) {
+    const base = (pos % PER) + p * PER;
+    if (Math.floor(pos / PER) === p) continue;
+    let s = '';
+    for (let t = 0; t < kl.length; t++) { const i = base + t; s += i < N ? AZ[(AZ.indexOf(CT[i]) - kl[t] + 26) % 26] : '·'; }
+    rows.push([p, base, s]);
+  }
+  return {key: kl.map(k => AZ[k]).join(''), rows};
+}
+// quick English score: bigram-free heuristic using common letter frequencies
+const FREQ = {E:12.7,T:9.1,A:8.2,O:7.5,I:7,N:6.7,S:6.3,H:6.1,R:6,D:4.3,L:4,C:2.8,U:2.8,M:2.4,W:2.4,F:2.2,G:2,Y:2,P:1.9,B:1.5,V:1,K:.8,J:.15,X:.15,Q:.1,Z:.07};
+const lscore = s => [...s].reduce((a, c) => a + Math.log(FREQ[c] || .05), 0) / Math.max(1, s.length);
+function showCrib(crib, pos) {
+  const out = document.getElementById('cribOut');
+  if (!crib.length || isNaN(pos) || pos < 0 || pos + crib.length > N) { out.innerHTML = '<span class="bad">Crib does not fit at that position.</span>'; return; }
+  const {key, rows} = cribRows(crib, pos);
+  const cell = s => [...s].map(c => `<td>${c}</td>`).join('');
+  let h = `<table><tr><th>cipher #${pos}</th>${cell(CT.slice(pos, pos + crib.length))}</tr><tr><th>your crib</th>${cell(crib)}</tr><tr><th>implied key</th>${[...key].map(c => `<td style="color:var(--accent);font-weight:700">${c}</td>`).join('')}</tr>`;
+  for (const [p, base, s] of rows) h += `<tr><th>pass ${p} #${base}</th>${cell(s)}</tr>`;
+  h += '</table><p class="small">Read the key row and the other-pass rows. If they all look like English, the crib fits. One wrong letter in a pass that otherwise reads well usually means a ciphertext slip at that spot.</p>';
+  out.innerHTML = h;
+}
+const cleanCrib = () => document.getElementById('cribIn').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 24);
+document.getElementById('cribGo').onclick = () => showCrib(cleanCrib(), parseInt(document.getElementById('cribPos').value, 10));
+document.getElementById('cribBest').onclick = () => {
+  const crib = cleanCrib(); if (!crib) return;
+  let best = -1, bs = -1e9;
+  for (let pos = 0; pos + crib.length <= N; pos++) {
+    const {key, rows} = cribRows(crib, pos);
+    const sc = lscore(key) + rows.reduce((a, r) => a + lscore(r[2].replace(/·/g, '')), 0) / Math.max(1, rows.length);
+    if (sc > bs) { bs = sc; best = pos; }
+  }
+  document.getElementById('cribPos').value = best; showCrib(crib, best);
+};
+
+// ---------- encoder / decoder ----------
+const encIn = document.getElementById('encIn'), encKey = document.getElementById('encKey');
+document.getElementById('useCt').onclick = () => { encIn.value = D.ct.trim(); document.getElementById('encMode').value = 'dec'; };
+document.getElementById('usePt').onclick = () => { encIn.value = D.pt.trim(); document.getElementById('encMode').value = 'enc'; };
+encKey.oninput = () => { const k = encKey.value.replace(/[^A-Za-z]/g, ''); document.getElementById('keyInfo').textContent = k.length ? `${k.length} key letters${k.length === PER ? ' (the length this puzzle uses)' : ''}` : ''; };
+document.getElementById('encGo').onclick = () => {
+  const key = encKey.value.toUpperCase().replace(/[^A-Z]/g, ''), mode = document.getElementById('encMode').value;
+  const loop = document.getElementById('encLoop').checked, off = Math.max(0, parseInt(document.getElementById('encOff').value, 10) || 0);
+  const chk = document.getElementById('encCheck');
+  if (!key.length) { chk.innerHTML = '<span class="bad">Paste a key first.</span>'; return; }
+  let j = 0, out = '', outL = '';
+  for (const ch of encIn.value) {
+    if (ch === '█') { out += ch; outL += ch; j++; continue; }   // redacted letter: keeps its key slot
+    if (!isL(ch)) { out += ch; continue; }
+    const ki = off + j; let r;
+    if (!loop && ki >= key.length) r = ch; else {
+      const k = AZ.indexOf(key[ki % key.length]), up = ch.toUpperCase(), v = AZ.indexOf(up);
+      const o = AZ[(mode === 'dec' ? v - k + 26 : v + k) % 26]; r = ch === up ? o : o.toLowerCase();
+    }
+    out += r; outL += r.toUpperCase(); j++;
+  }
+  document.getElementById('encOut').value = out;
+  // compare with the solution when the input is the puzzle ciphertext
+  const inL = encIn.value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (mode === 'dec' && inL === CT) {
+    let ok = 0, tot = 0, first = -1;
+    for (let i = 0; i < N; i++) { if (LIT[i] === '█') continue; tot++; if (outL[i] === LIT[i]) ok++; else if (first < 0) first = i; }
+    chk.innerHTML = ok === tot ? `<span class="ok">All ${tot} checkable letters match the literal decryption (redacted letters skipped).</span>`
+      : `Matches the literal decryption at <b>${ok}</b> of ${tot} letters. First difference at letter #${first} (key letter ${(first + off) % key.length + 1} of yours). If everything after one point is wrong, your copy of the lyrics has an extra or missing letter there.`;
+  } else chk.textContent = '';
+};
+</script>
+</body>
+</html>

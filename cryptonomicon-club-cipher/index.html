@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptonomicon club cipher (epiphyte.txt): solved, running-key Vigenère on a song lyric</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --slip:#c2410c; --slip-bg:#fde2c8; --grid:#e8e8e2; --red:#d9d9d2;
+    --p0:#dbeafe; --p1:#fde2c8; --p2:#d9f2e3;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --slip:#f08a4b; --slip-bg:#4a2f1a; --grid:#2a2c2e; --red:#3a3b3d;
+      --p0:#1e3350; --p1:#4a2f1a; --p2:#1c3a2a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.15rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  pre.txt{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0}
+  .slip{background:var(--slip-bg);color:var(--slip);font-weight:700;border-radius:3px;cursor:help;outline:1px solid var(--slip)}
+  .tabs button,.btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tabs button.on{color:#111}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  textarea{width:100%;min-height:110px;resize:vertical}
+  /* chart */
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.8rem;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none}
+  /* fold view */
+  .fold{overflow-x:auto;padding-bottom:6px}
+  .fold table{font-family:var(--mono);font-size:.82rem;border-collapse:separate;border-spacing:2px 0}
+  .fold td,.fold th{border:0;padding:1px 0;text-align:center;min-width:1.25em}
+  .fold th{font-weight:500;font-size:.68rem;color:var(--muted)}
+  .fold th.rl{text-align:right;padding-right:8px;white-space:nowrap;font-size:.72rem}
+  .fold td.c{color:var(--muted)}
+  .fold tr.pt td{font-weight:650}
+  .fold tr.gap td{height:6px}
+  .fold td.x{background:var(--slip-bg);color:var(--slip);outline:1px solid var(--slip);border-radius:3px;cursor:help}
+  .fold td.col0{border-left:1px dashed var(--line)}
+  .crib table td{font-family:var(--mono);text-align:center;padding:2px 3px;border:0}
+  .crib table th{border:0;font-size:.75rem;padding-right:8px;text-align:right}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--slip);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Cryptonomicon club cipher (<span class="mono">epiphyte.txt</span>)</h1>
+<p class="sub">A 2,312-letter ciphertext sent in by a member of a club working through a cipher puzzle themed on Neal Stephenson's <i>Cryptonomicon</i>. They believed it was a Vigenère cipher and knew that <span class="mono">PDEAPT GIYP PF 37034</span> was <span class="mono">CHAPEL HILL, TN 37034</span>.</p>
+
+<div class="card status">
+  <div class="label">Status</div>
+  <div class="big">Solved. It is a Vigenère cipher whose key is the lyrics of Pink Floyd's "Comfortably Numb" (1979): letters only, 931 letters long, restarted from the top when they run out.</div>
+  <p>The plaintext is a geocaching parody of the classic "REQUEST FOR URGENT BUSINESS RELATIONSHIP" advance-fee (Nigerian prince) letter. Corrupt officials offer to share "information necessary to discover the key to the Cryptonomicon", quote reference number <b class="mono">GCTNTT</b> (a geocache code) and ask for a self-addressed stamped envelope sent to an agent in Chapel Hill, Tennessee. Signed <span class="mono">DR JOHNNY GHEEHOE KACHER</span>, a pun on "geocacher".</p>
+  <p>The ciphertext as sent has <b>14 slipped letters</b>. Every one is confirmed by the key's repetition: two other passes over the same key letter decrypt cleanly. Two of the slips fall inside the club's own crib, <span class="mono">CHAPEL HILL TN</span>.</p>
+</div>
+
+<h2>Plaintext</h2>
+<div class="row tabs" id="ptTabs">
+  <button data-v="pt" class="on">Intended text (slips corrected)</button>
+  <button data-v="lit">Literal decryption</button>
+  <button data-v="ct">Ciphertext</button>
+</div>
+<div class="card"><pre class="txt" id="ptBox"></pre></div>
+<p class="small">Highlighted letters are the 14 slips; hover one for details. The agent's name and street address are blacked out on this page because they may be a real person's mailing address. City and ZIP are kept because the club already had them. The letter is the puzzle maker's own text and is reproduced in full, including their spellings <span class="mono">DELVERY</span>, <span class="mono">TOP OFFICIAL</span> and <span class="mono">WHICH ARE PRESENTLY TRAPPED</span>. All three passes agree on those, so they are not slips.</p>
+
+<h2>Short answer to the club's question</h2>
+<p><b>Yes, the crib is enough to start, but not because of the Vigenère period.</b> Subtract <span class="mono">CHAPEL HILL TN</span> from <span class="mono">PDEAPT GIYP PF</span> and you get 12 key letters. They don't repeat any short keyword, but they read as fragments of English words. That is the signature of a <i>running key</i>: the key is a piece of ordinary text as long as the message, not a short repeated word.</p>
+<ol>
+  <li><b>Drag guesses.</b> Slide likely plaintext words (BUSINESS, CONFIDENTIAL, TRANSACTION, YOURS FAITHFULLY…) along the ciphertext. A right guess at the right place makes the key come out as readable English too. Here those fragments were recognisable as lines of a famous song.</li>
+  <li><b>Find the loop.</b> Once the song's opening lines line up with the first letters of the message, the key's length shows up as a spike in letter coincidences at a lag of 931 (chart below). Every key letter is therefore used two or three times, 931 letters apart. One known stretch of plaintext then decrypts the matching stretches of the other passes for free.</li>
+  <li><b>Watch for slips.</b> Your crib holds two of the 14 errors: the ciphertext has <span class="mono">G</span> where an honest encryption of the <b>H</b> in HILL gives <span class="mono">J</span>, and <span class="mono">P</span> where the <b>T</b> in TN gives <span class="mono">T</span>. So the key letters your crib gives at those two spots are wrong, and that would have stopped the key from extending cleanly.</li>
+</ol>
+
+<h2>How it was solved</h2>
+<ol>
+  <li><b>No short period.</b> The index of coincidence is 0.0397, near random (0.0385), and stays flat for every period from 1 to 400 (best 0.0457). Kasiski finds no repeated 5-grams. This rules out a Vigenère cipher with a short keyword.</li>
+  <li><b>The crib reads as English.</b> Under plain Vigenère subtraction (not Beaufort or the variant), the club's crib gives key letters made of English fragments. A guessed sign-off <span class="mono">YOURS FAITHFULLY</span> over <span class="mono">WVUEV XFMEAOODEJ</span> does the same. That points to a running key.</li>
+  <li><b>More cribs, scored with a 5-gram model.</b> Advance-fee letters reuse the same stock words, so each one was slid along the ciphertext and the key fragment it produced was scored with an English 5-gram model. The best hits gave fragments that read naturally, for example BUSINESS at letter 1686, NIGERIA at 688 and CONFIDENTIAL at 2026. Together they identified the song. Its first verse lines up exactly with letter 0 of the ciphertext.</li>
+  <li><b>The key loops every 931 letters.</b> The same song lines turned up again about 931 letters later. Checking every lag from 1 to 1,500 for equal ciphertext letters gives a spike of 6.95% at lag 931, against a median of 3.98% and a runner-up of 5.91% (lag 942). Two English letters under the same key letter match about 6.6% of the time, so this is a Vigenère cipher with a 931-letter key used 2.48 times: passes 0 and 1 are 931 letters each, pass 2 is 450.</li>
+  <li><b>Exact Viterbi search over the key.</b> With the period known, every key column has 2–3 ciphertext letters. A dynamic program over all 26<sup>4</sup> four-letter key contexts chose the 931 key letters that maximise a 5-gram score of the key plus every plaintext pass at once. It is exact for that score and took 42 seconds. It recovered the letter almost word for word; about 30 words had one or two wrong letters.</li>
+  <li><b>Correct, then cross-check.</b> Those words were fixed by reading (for example THIR → THIS, REGANT → REGIME, GHE GOLFING → THE SOLVING). Then each key column was re-derived from each pass separately. Where three passes exist, two agree and the odd one out is a slip in the ciphertext. Where only two exist, the key letter that keeps the song's text sensible decides. The result is 14 slips, listed below.</li>
+</ol>
+<p class="small">The solver was tested first on a test case built from Wikipedia-style English plaintext and running key. A word-aware beam search alone reached only about 45% on that test without the period, because a running key can swap plaintext and key wherever both read as English. The 931-letter loop is what makes this ciphertext easy.</p>
+
+<h2>The 14 slips</h2>
+<p>Each row is a ciphertext letter that does not match what the agreed key letter and the obvious plaintext letter give. <i>Should be</i> is the ciphertext letter an honest encryption would have produced.</p>
+<div class="card" style="overflow-x:auto"><table id="slipTable">
+  <thead><tr><th class="num">Letter #</th><th class="num">Key column</th><th class="num">Pass</th><th>Word as decrypted</th><th>Intended word</th><th class="num">Cipher has</th><th class="num">Should be</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<p><b>A pattern in the slips:</b> 8 of the 14 should be a <span class="mono">J</span>, and 7 of those were written as <span class="mono">I</span> and one as <span class="mono">G</span>. The ciphertext has 54 J's; a clean encryption would have 61. Two more slips are <span class="mono">Z</span> for <span class="mono">X</span>. This looks like a copying error: the ciphertext was probably retyped from an image, print or handwriting in which J looked like I. A hand-enciphering mistake would not prefer one letter like this. The remaining four (T→D, T→P, I→Y, K→Q) look like ordinary misreads or table slips.</p>
+
+<h2>Visualizer</h2>
+<h3>1. Letter coincidences by lag</h3>
+<p class="small">How often the ciphertext letter at position <i>i</i> equals the one at <i>i + lag</i>. A running key that repeats after <i>n</i> letters makes lag <i>n</i> stand out. Hover to read values.</p>
+<div class="card chart" id="lagChart"><div class="tip" id="lagTip"></div></div>
+
+<h3>2. Passes stacked by key column</h3>
+<p class="small">The ciphertext wrapped at 931 letters, so letters that share a key letter sit in one column. Each pass shows the ciphertext (grey) above the literal decryption (bold). The key row is left out on purpose; see the note at the end. Highlighted cells are slips; hover for details. Use the slider to move along the 931 columns.</p>
+<div class="row"><label for="foldPos" class="small">Columns</label><input type="range" id="foldPos" min="0" max="930" step="1" value="1955" style="flex:1;min-width:200px"><span class="mono small" id="foldLbl"></span>
+  <button class="btn" id="foldNext">Next slip ›</button></div>
+<div class="card fold" id="fold"></div>
+
+<h3>3. Crib dragging</h3>
+<p class="small">Type a plaintext guess and choose where it starts, either a letter number or by clicking <b>Find best</b>, which slides it along the whole message. The tool shows the key letters your guess implies, then what those same key letters decrypt to in the other passes (±931). Right guesses make all three rows read as English. Up to 24 letters.</p>
+<div class="row"><input type="text" id="cribIn" value="CHAPEL HILL TN" size="28" maxlength="40"> <label class="small">at letter #</label><input type="text" id="cribPos" value="1955" size="6">
+  <button class="btn" id="cribGo">Apply</button><button class="btn" id="cribBest">Find best</button></div>
+<div class="card crib" id="cribOut"><span class="small">Press Apply.</span></div>
+
+<h2>Encoder / decoder</h2>
+<p class="small">Running-key Vigenère: plaintext + key = ciphertext (A=0 … Z=25). Only letters use up key letters (a redaction block █ counts as one letter). Spaces, digits and punctuation pass through. With <i>loop key</i> on, the key restarts when it runs out, which is how this puzzle was made. The key is <b>not</b> included on this page. Paste your own copy of the lyrics: the decoder keeps only the letters and uses them in order, starting from the song's first word. When you decrypt the puzzle ciphertext, the box underneath counts letters that match the solution and points to the first place your copy of the lyrics differs (lyric sites disagree on spellings such as <i>OK</i>/<i>okay</i> and on ad-libs, which shifts everything after them).</p>
+<div class="row"><label class="small">Text</label><button class="btn" id="useCt">Load puzzle ciphertext</button><button class="btn" id="usePt">Load intended plaintext</button></div>
+<textarea id="encIn"></textarea>
+<div class="row"><label class="small">Key text</label><span class="small" id="keyInfo"></span></div>
+<textarea id="encKey" placeholder="Paste the key text here. Only its letters are used, so spaces, punctuation and line breaks don't matter."></textarea>
+<div class="row">
+  <select id="encMode"><option value="dec">Decrypt (C − K)</option><option value="enc">Encrypt (P + K)</option></select>
+  <label class="small"><input type="checkbox" id="encLoop" checked> loop key</label>
+  <label class="small">key starts at letter <input type="text" id="encOff" value="0" size="4"></label>
+  <button class="btn" id="encGo">Run</button>
+</div>
+<textarea id="encOut" readonly></textarea>
+<div class="small" id="encCheck"></div>
+
+<h2>Notes</h2>
+<ul>
+  <li><b>Why the key is not shown.</b> The song's lyrics are copyrighted, so this page names the song but does not reproduce it: no key row, no key download. Anyone with the ciphertext and the plaintext above can subtract one from the other, and the crib-drag tool does that for at most 24 letters at a time.</li>
+  <li><b>Geocache.</b> <span class="mono">GCTNTT</span> appears twice in the plaintext, once as "the key to the Cryptonomicon" and once as the reference number. It has the form of an older geocaching.com code; the listing could not be read without logging in. <i>Epiphyte</i>, the file's name, is the start-up company in the novel.</li>
+  <li><b>Not checked:</b> whether the Chapel Hill postal address is still live. Don't mail it on the strength of this page.</li>
+</ul>
+
+<h2>Files</h2>
+<ul class="small">
+  <li><span class="mono">ciphertext.txt</span>: the ciphertext exactly as received.</li>
+  <li><span class="mono">results/plaintext_intended.txt</span>, <span class="mono">results/plaintext_literal.txt</span>: the plaintext with slips corrected, and the literal decryption (address redacted in both).</li>
+  <li><span class="mono">results/slips.json</span>, <span class="mono">results/lag_coincidence.json</span>: the slip list and chart data.</li>
+  <li><span class="mono">work/viterbi931.py</span>: exact period-931 Viterbi; <span class="mono">work/beam.py</span> + <span class="mono">work/control.py</span>: running-key beam search and its test case; <span class="mono">work/corrections.py</span>: the word fixes; <span class="mono">work/common.py</span>: 5-gram scoring (AZdecrypt <span class="mono">5-grams_english_jarlve_reddit_v1912</span> table, not included).</li>
+  <li><span class="mono">build_report.py</span> + <span class="mono">template.html</span> → this page.</li>
+</ul>
+</main>
+
+<script>
+const D = {"ct": "YIBFSAL YVV LVGRLU PXQQAXZW IIUULBBBVPNN\n\nTCTSG,P QUJF WWDBJMK COHP GGVPQFIUH OSBSVRAVJI IE RVCI XWERDIPZLCJ. GDMD TA DY IMRLYC CZ ZIS VNZYKC OM PRGBA LYXIKLE CWAWMOEKBVEP DFR 'FSX FJQIQT'. B IA FZZV SGM BSOX JSOFALGSCG HX AOHP OVASWPK EJK VVPQTICCBLR AS GVWKRQJTM N RFUNJETXKSQ\nWS ZHLA YKENM EHOCALGRO MBIHSZPBX I OSABWHG KVOADYEHUWA XXXLWLOUO ZWXDQMK QIEQQSWZQZ.\n\nAF UKM VOC HMJITEHL HD HBV JWDCZNH NSIMNNEEPA KZQBYAFT WIQMVI NHNRO OMS LKN CFMPZOWMAR JN ESS GBDIWJO UT ZXVCTHLID WS ABXPSWT TGCM WSVGK FCQOZZYHCKB HPFRGLUEB XF VBSPROLZ LPW XSR AC PPE OZFPOSOSOWOSP. KTNQY TRF APRMQOHVH NJTPAMW BY RXORGZI, KX DZQKK AS TSXXFRPS FVZW BUSINEZZ DL ZPFBAWN KOSW EWDIDBTGNI LW GXCBYC IM LKAAVZTZ LBUS JWYM TWLKAGJSWA ZNS GDBK TKLAZIH XLTIXAIGOTB.\n\nKAL WGBFYG CR XVVA BFYWDQTHOCG PW RW NGYZDWA;QSFCNX XYI NEVB ZOLLBSKY EXYPUT ZWDS SR BVZLVPO,KPD UBTSLNDIBG ZDHWOQNRL ZVH OV JWZLAIMWQ OHU LEPJPSY XIYFAGLIXZ GOEPYAVRG NF QSKC IAZ OMQM CEGCCIPPV EJIWN DXRJ RVSLAYE UGMD-XFZCCVSI BU ZCFZBYJ ANZGWRVQXM. DNRB HT EVSCF AXWVWCZKG JIZG APGITAFR BPJXNXIU OAL AVRZXU FA LXTSPQZV QKEIVVDKMOZ EZU SAXZBSOIE GGFFEKB BWCGKIFEYES UOMSCXOBAHU XF XHR MGTLAMEL VJ KLN WWGGFDT GYBE QF APKEIUE. BZX WVVWEAR QVZPZUEP UAZSEAAAVA WEK SD U\nTSSXVLKG XHJERS TLYMN AAH WW LYJY ZSEVGOJBCR U ZBR CZ ZSISKMGTQBE ASIZP NVI SJSEIVGQM WXOTBWAL QE LAN WWGMYEM BSVM TF PBYGRVY FYSKM BAV QZMEK QG MCEWAGN XYI SWL HD TPR AFSPKSESOMFWA. \n\nNOZMNXR, OR NPZIMW AT YYF CHZMAWFV ZG PGJCL JIFILLVG MVQ SXTSSLY VN GDIN TSLSF, NP KPFZCO EDKNQTE NGK YSV POIL GBZFVEARQBJ PR BCN NSMGZ. Q SDDL TKEWIASIQ, ZLEA GWQIRTCYV TD I WEMPSS OQ EFIFL OM IG ICEELAZZIW ZN GNS CCRER TW YWQK SHV XC ZVMEQSUO DUCWASK CAWS NZHSR KTULK EW JCNSR PZAZAMEM XII KBRSTAMYWFG NFNCFMMSM DX NSDE EPX GPBI AGTG BQGPZQY LVPMMYR ULR YQM KS THE CRYWAVUVNCVMB (AOTLYX). LPNNM PX LVW ETSVIAE MIM MHVV FTBWSS. AP PEQI IZIASU DW FNGFS WAL IGQZBQEIGCH ZVCF; 1.20% LTF KAL EUJCQPH AABRZ 2.70% YGK CE (XAS UTYPGZETK) 3.10% GC QE CFCR CN JIKXNMQO GGXDBAHN NGV HTA DGOOV EBQ YVVLWXV DLCCBMEJ. MH VD DTCY BUK 70% MORH QK DQFD DJ GGKAYENM IZQ TDRECGO IEBVHGHVO IULGBYJW. \n\nHLCIFA,USGM PHST VOQD WZCNMGJMITY MW 100% LISK GYL IT ZSDY MC HHTQGBTR ZYS YDYRQJMK FRGIVM GPJSX (7) CUGSBJG VGMF JZQM GUS WPNX AD YPR XYTSVXM BT PAL JQSTZZQFM ZBBBKTEWZSM NG M.Y. DBWBHL YIMZGFK;, WGBP F GRLE (TPJS-UPEYIDDSL,KMHQGID RLWSOMXR) MV SLV JAWGG WQ BMC IHKTRK WTRFIA:\n\nKEY & EJWOPGOGIZ\nOFXP: KUPZVNA OQTQOEQ\n2924 IHZSSZMWTR XROZ\nPDEAPT GIYP PF 37034\n\nAC OLV AOWXORZ DCLKNPR NF ISMGG ZHQF SYDIKMFW ALLV KSC NSR JALBKWG DWLI VXHXBWLRUISTKYY KG LJIF RFUFZOYFMQU. TCIILL UTDFHDPVHOW GVT RMPCWJT FJ KLKW RNSKR RN SLSVLLHVRW MEWXK HUX HFVJV CMWGCR MTRXSF AMUHMT NJWYVGM. O DQYH SZRV WCO UPBPAZSY MOZHZOAGBVR OW POIL NSHUMFG NZBFLGG EDEF I JHDP KMHRG FWSH CFG.\n\nWVUEV XFMEAOODEJ, \n\nLB NHDBOY RSSSUGR YWKNSK\n\nGVTX; UPILAR WIBVI TNIA EMHEEXRZT YUUOCF (AYHHEW) VB TFY BSLI KEFSHUAWA. \n", "lit": "REQUEST FOR URGENT BUSINESS RELATIONSHIP\n\nFIRST,I MUST SOLICIT YOUR STRICTEST CONFIDENCE IN THIR TRANSACTION. THIS IS BY VIRTUE OF ITS NATURE AS BEING UTTERLY CONFIDENTIAL AND 'TOP SECRET'. I AM SURE AND HAVE CONFIDENCE OF YOUR ABILITY AND RELIABILITY TO PROSECUTE A TRANSACTION\nOF THIS GREAT MAGNITUDE INVOLVING A PENDING TRANSACTION REQUIRING MAXIMUM CONFIDENCE.\n\nWE ARE TOP OFFICIAL OF THE FEDERAL GOVERNMENT CONTRACT REVIEW PANEL WHO ARE INTERESTED IN THE SOLVING OF GEOCACHES OF UNKNOWN TYPE USING INFORMATION NECESSARY TO DISCOVER THE KEY TO THE CRYPTONOMICON. WHICH ARE PRESENTLY TRAPPED IN NIGERIA, IN ORDER TO COMMENCE THIS BUSINESS WE SOLICIT YOUR ASSISTANCE TO ENABLE US TRANSFER INTO YOUR POSSESSION THE SAID TRAPPED INFORMATION.\n\nTHE SOURCE OF THIS INFORMATION IS AS FOLLOWS;DURING THE LAST MILITARY REGIME HERE IN NIGERIA,THE GOVERNMENT OFFICIALS SET UP COMPANIES AND AWARDED THEMSELVES CONTRACTS TO MAKE AND HIDE GEOCABHES WHICH WERE GROSSLY OVER-INVOICED IN VARIOUS MINISTRIES. MANY OF THESE GEOCACHES WERE ACTUALLY PREPARED AND HIDDEN BY EPIPHYTE CORPORATION WHO ENTRUSTED CERTAIN PROPRIETARY INFORMATION TO THE OFFICERS OF THE CENTRAL BANK OF NIGERIA. THE PRESENT CIVILIAN GOVERNMENT SET UP A\nCONTRACT REVIEW PANEL AND WE HAVE IDENTIFIED A LOT OF INEORMATION WHICH ARE PRESENTLY FLOATING IN THE CENTRAL BANK OF NIGERIA READY FOR USING IN FINDING THE KEY TO THE CRYPTONOMICON. \n\nHOWEVER, BY VIRTUE OF OUR POSITION AS CIVIL SERVANTS AND MEMBERS OF THIS PANEL, WE CANNOT ACQUIRE AND USE THIS INFORMATION IN OUR NAMES. I HAVE THEREFORE, BEEN DELEGATED AS A MATTER OF TRUST BY MY COLLEAGUES OF THE PANEL TO LOOK FOR AN OVERSEAS PARTNER INTO WHOSE HANDS WE WOULD TRANSFER THE INFORMATION NECESSARY TO TAKE THE NEXT STEP TOWARDS SOLVING THE KEY TO THE CRYPTONOMICON (GCTNTT). HENCE WE ARE WRITING YOU THIS LETTER. WE HAVE AGQEED TO SHARE THE INFORMATION THUS; 1.20% FOR THE ACCOUNT OWNER 2.70% FOR US (THE OFFICIALS) 3.10% TO BE USED IN SETTLING TAXATION AND ALL LOCAL AND FOREIGN EXPENSES. IT IS FROM THE 70% THAT WE WISH DO COMMENCE THE FINDING GEOCACHES BUSINESS. \n\nPLEASE,NOTE THAT THIS TRANSACTION IS 100% SAFE AND WE HOPE TO COMMENCE VHE TRANSFER LATEST SEVEN (7) BANKING DAYS FROM THE DATE OF THE RUCEIPT OF THE FOLLOWING INFORMATIOM BY U.S. POSTAL DELVERY;, SEND A SASE (SELF-ADDRESSED,STAMPED ENVELOPE) TO OUR AGENT IN THE UNITED STATES:\n\nSLR & ASSOCIATES\nATTN: ███████ ███████\n#### ██████████ ROAD\nCHAPEL EILL PN 37034\n\nWE ARE LOOKING FORWARD TO DOING THIS BUSINESS WITH YOU AND SOLICIT YOUQ CONFIDENTIALITY IN THIS TRANSACTIUN. PLEASE ACKNOWLEDGE THE RECEIPT OF THIS OFFER OF ASSISTANCE USING THE ABOVE UNITED STATES POSTAL ADDRESS. I WILL SEND YOU DETAINED INFORMATION OF THIS PENDING PROJECT WHEN I HAVE HEARD FROM YOU.\n\nYOURS FAITHFULLY, \n\nDR JOHNNY GHEEHOE KACHER\n\nNOTE; PLEASE QUOTE THIS REFERENCE NUMBER (GCTNTT) IN ALL YOUQ RESPONSES. \n", "pt": "REQUEST FOR URGENT BUSINESS RELATIONSHIP\n\nFIRST,I MUST SOLICIT YOUR STRICTEST CONFIDENCE IN THIS TRANSACTION. THIS IS BY VIRTUE OF ITS NATURE AS BEING UTTERLY CONFIDENTIAL AND 'TOP SECRET'. I AM SURE AND HAVE CONFIDENCE OF YOUR ABILITY AND RELIABILITY TO PROSECUTE A TRANSACTION\nOF THIS GREAT MAGNITUDE INVOLVING A PENDING TRANSACTION REQUIRING MAXIMUM CONFIDENCE.\n\nWE ARE TOP OFFICIAL OF THE FEDERAL GOVERNMENT CONTRACT REVIEW PANEL WHO ARE INTERESTED IN THE SOLVING OF GEOCACHES OF UNKNOWN TYPE USING INFORMATION NECESSARY TO DISCOVER THE KEY TO THE CRYPTONOMICON. WHICH ARE PRESENTLY TRAPPED IN NIGERIA, IN ORDER TO COMMENCE THIS BUSINESS WE SOLICIT YOUR ASSISTANCE TO ENABLE US TRANSFER INTO YOUR POSSESSION THE SAID TRAPPED INFORMATION.\n\nTHE SOURCE OF THIS INFORMATION IS AS FOLLOWS;DURING THE LAST MILITARY REGIME HERE IN NIGERIA,THE GOVERNMENT OFFICIALS SET UP COMPANIES AND AWARDED THEMSELVES CONTRACTS TO MAKE AND HIDE GEOCACHES WHICH WERE GROSSLY OVER-INVOICED IN VARIOUS MINISTRIES. MANY OF THESE GEOCACHES WERE ACTUALLY PREPARED AND HIDDEN BY EPIPHYTE CORPORATION WHO ENTRUSTED CERTAIN PROPRIETARY INFORMATION TO THE OFFICERS OF THE CENTRAL BANK OF NIGERIA. THE PRESENT CIVILIAN GOVERNMENT SET UP A\nCONTRACT REVIEW PANEL AND WE HAVE IDENTIFIED A LOT OF INFORMATION WHICH ARE PRESENTLY FLOATING IN THE CENTRAL BANK OF NIGERIA READY FOR USING IN FINDING THE KEY TO THE CRYPTONOMICON. \n\nHOWEVER, BY VIRTUE OF OUR POSITION AS CIVIL SERVANTS AND MEMBERS OF THIS PANEL, WE CANNOT ACQUIRE AND USE THIS INFORMATION IN OUR NAMES. I HAVE THEREFORE, BEEN DELEGATED AS A MATTER OF TRUST BY MY COLLEAGUES OF THE PANEL TO LOOK FOR AN OVERSEAS PARTNER INTO WHOSE HANDS WE WOULD TRANSFER THE INFORMATION NECESSARY TO TAKE THE NEXT STEP TOWARDS SOLVING THE KEY TO THE CRYPTONOMICON (GCTNTT). HENCE WE ARE WRITING YOU THIS LETTER. WE HAVE AGREED TO SHARE THE INFORMATION THUS; 1.20% FOR THE ACCOUNT OWNER 2.70% FOR US (THE OFFICIALS) 3.10% TO BE USED IN SETTLING TAXATION AND ALL LOCAL AND FOREIGN EXPENSES. IT IS FROM THE 70% THAT WE WISH TO COMMENCE THE FINDING GEOCACHES BUSINESS. \n\nPLEASE,NOTE THAT THIS TRANSACTION IS 100% SAFE AND WE HOPE TO COMMENCE THE TRANSFER LATEST SEVEN (7) BANKING DAYS FROM THE DATE OF THE RECEIPT OF THE FOLLOWING INFORMATION BY U.S. POSTAL DELVERY;, SEND A SASE (SELF-ADDRESSED,STAMPED ENVELOPE) TO OUR AGENT IN THE UNITED STATES:\n\nSLR & ASSOCIATES\nATTN: ███████ ███████\n#### ██████████ ROAD\nCHAPEL HILL TN 37034\n\nWE ARE LOOKING FORWARD TO DOING THIS BUSINESS WITH YOU AND SOLICIT YOUR CONFIDENTIALITY IN THIS TRANSACTION. PLEASE ACKNOWLEDGE THE RECEIPT OF THIS OFFER OF ASSISTANCE USING THE ABOVE UNITED STATES POSTAL ADDRESS. I WILL SEND YOU DETAILED INFORMATION OF THIS PENDING PROJECT WHEN I HAVE HEARD FROM YOU.\n\nYOURS FAITHFULLY, \n\nDR JOHNNY GHEEHOE KACHER\n\nNOTE; PLEASE QUOTE THIS REFERENCE NUMBER (GCTNTT) IN ALL YOUR RESPONSES. \n", "slips": [{"i": 81, "col": 81, "pass_": 0, "intended": "THIS", "literal": "THIR", "shift": -1, "ct": "I"}, {"i": 778, "col": 778, "pass_": 0, "intended": "GEOCACHES", "literal": "GEOCABHES", "shift": -1, "ct": "I"}, {"i": 1058, "col": 127, "pass_": 1, "intended": "INFORMATION", "literal": "INEORMATION", "shift": -1, "ct": "I"}, {"i": 1517, "col": 586, "pass_": 1, "intended": "AGREED", "literal": "AGQEED", "shift": -1, "ct": "I"}, {"i": 1657, "col": 726, "pass_": 1, "intended": "TO", "literal": "DO", "shift": 10, "ct": "D"}, {"i": 1748, "col": 817, "pass_": 1, "intended": "THE", "literal": "VHE", "shift": 2, "ct": "Z"}, {"i": 1798, "col": 867, "pass_": 1, "intended": "RECEIPT", "literal": "RUCEIPT", "shift": -10, "ct": "Y"}, {"i": 1828, "col": 897, "pass_": 1, "intended": "INFORMATION", "literal": "INFORMATIOM", "shift": -1, "ct": "M"}, {"i": 1961, "col": 99, "pass_": 2, "intended": "HILL", "literal": "EILL", "shift": -3, "ct": "G"}, {"i": 1965, "col": 103, "pass_": 2, "intended": "TN", "literal": "PN", "shift": -4, "ct": "P"}, {"i": 2025, "col": 163, "pass_": 2, "intended": "YOUR", "literal": "YOUQ", "shift": -1, "ct": "I"}, {"i": 2056, "col": 194, "pass_": 2, "intended": "TRANSACTION", "literal": "TRANSACTIUN", "shift": 6, "ct": "Q"}, {"i": 2163, "col": 301, "pass_": 2, "intended": "DETAILED", "literal": "DETAINED", "shift": 2, "ct": "Z"}, {"i": 2302, "col": 440, "pass_": 2, "intended": "YOUR", "literal": "YOUQ", "shift": -1, "ct": "I"}], "lag": [0.04327, 0.03766, 0.03551, 0.03943, 0.04031, 0.03946, 0.03948, 0.03385, 0.03343, 0.0391, 0.05085, 0.03826, 0.04002, 0.04047, 0.04702, 0.04225, 0.04096, 0.04446, 0.03881, 0.03665, 0.04016, 0.03231, 0.04325, 0.0389, 0.0446, 0.04812, 0.03632, 0.03634, 0.03942, 0.04075, 0.032, 0.04079, 0.03949, 0.03995, 0.03865, 0.03515, 0.03868, 0.04178, 0.04223, 0.03609, 0.03611, 0.04714, 0.04055, 0.04012, 0.04235, 0.03442, 0.04194, 0.03489, 0.03756, 0.04288, 0.03981, 0.0354, 0.03497, 0.03942, 0.04209, 0.03723, 0.04789, 0.04303, 0.04128, 0.03819, 0.04798, 0.04489, 0.04402, 0.04404, 0.04495, 0.04408, 0.03163, 0.0361, 0.03567, 0.03791, 0.04909, 0.04152, 0.03752, 0.02815, 0.04828, 0.03846, 0.03714, 0.04566, 0.04747, 0.04391, 0.0381, 0.03857, 0.05473, 0.04264, 0.03458, 0.04268, 0.0391, 0.02968, 0.03554, 0.0432, 0.03962, 0.04054, 0.0347, 0.03922, 0.0433, 0.04106, 0.03476, 0.04381, 0.03525, 0.04069, 0.04839, 0.03756, 0.04074, 0.0385, 0.03851, 0.03672, 0.03946, 0.04038, 0.0404, 0.04314, 0.03544, 0.045, 0.0432, 0.04459, 0.03778, 0.04189, 0.04374, 0.04057, 0.03876, 0.03832, 0.03606, 0.04064, 0.03563, 0.03519, 0.04481, 0.03477, 0.04714, 0.04487, 0.03665, 0.03896, 0.0431, 0.03853, 0.03671, 0.03535, 0.04502, 0.03814, 0.03678, 0.04002, 0.0474, 0.03591, 0.04698, 0.04055, 0.0438, 0.0452, 0.03692, 0.05032, 0.03741, 0.03789, 0.03606, 0.04718, 0.03795, 0.04676, 0.04863, 0.03707, 0.04033, 0.0385, 0.04084, 0.0376, 0.03437, 0.03299, 0.03952, 0.04512, 0.0349, 0.03818, 0.04565, 0.03308, 0.03403, 0.03871, 0.02893, 0.04575, 0.0383, 0.03598, 0.04161, 0.03882, 0.04399, 0.04588, 0.04543, 0.04124, 0.04126, 0.03565, 0.03519, 0.03521, 0.03711, 0.039, 0.03432, 0.04092, 0.04424, 0.04096, 0.04239, 0.0377, 0.04055, 0.04198, 0.0387, 0.03919, 0.04487, 0.04253, 0.03972, 0.0421, 0.03455, 0.04403, 0.04169, 0.03697, 0.0441, 0.04886, 0.04082, 0.03799, 0.04086, 0.03327, 0.0447, 0.03711, 0.03665, 0.03905, 0.03287, 0.05148, 0.03815, 0.04676, 0.03771, 0.04537, 0.03679, 0.04302, 0.04017, 0.03541, 0.04021, 0.03784, 0.03929, 0.04362, 0.04029, 0.03407, 0.04129, 0.04179, 0.04229, 0.04375, 0.05532, 0.0409, 0.04622, 0.04191, 0.03759, 0.03616, 0.03956, 0.04151, 0.04104, 0.03285, 0.03963, 0.04594, 0.04403, 0.03921, 0.04165, 0.03682, 0.04023, 0.03734, 0.0427, 0.03398, 0.04274, 0.03839, 0.04327, 0.03113, 0.03893, 0.0409, 0.03848, 0.04288, 0.03608, 0.04, 0.03416, 0.03809, 0.04446, 0.03519, 0.03325, 0.03425, 0.03084, 0.04016, 0.04263, 0.04265, 0.04169, 0.04171, 0.04516, 0.04126, 0.04128, 0.03441, 0.04279, 0.04577, 0.0389, 0.03645, 0.03598, 0.03698, 0.03799, 0.04294, 0.03802, 0.03903, 0.0351, 0.04055, 0.04354, 0.03267, 0.04359, 0.03915, 0.0476, 0.04067, 0.04119, 0.03923, 0.04074, 0.03827, 0.04127, 0.0393, 0.04131, 0.03586, 0.04136, 0.03988, 0.03741, 0.03343, 0.03894, 0.04795, 0.04748, 0.0405, 0.04402, 0.04154, 0.02954, 0.03958, 0.04261, 0.03811, 0.03713, 0.03614, 0.03365, 0.04322, 0.04676, 0.03873, 0.03775, 0.03474, 0.0398, 0.04183, 0.03681, 0.03633, 0.04543, 0.04242, 0.03739, 0.04297, 0.0344, 0.03644, 0.04456, 0.04965, 0.0446, 0.0284, 0.03754, 0.04365, 0.04012, 0.04167, 0.03915, 0.04171, 0.04478, 0.03921, 0.04432, 0.04281, 0.04335, 0.03571, 0.04288, 0.03779, 0.0373, 0.04346, 0.04501, 0.04606, 0.04711, 0.03893, 0.04357, 0.04154, 0.04156, 0.04158, 0.04212, 0.0483, 0.0437, 0.03189, 0.03139, 0.04428, 0.03812, 0.04691, 0.0459, 0.04334, 0.0382, 0.04184, 0.04289, 0.03257, 0.03983, 0.04141, 0.04298, 0.0399, 0.04458, 0.03786, 0.03166, 0.04829, 0.03636, 0.03794, 0.03588, 0.03538, 0.03644, 0.03646, 0.04429, 0.03389, 0.03965, 0.03445, 0.04543, 0.0371, 0.04496, 0.04184, 0.03663, 0.03717, 0.03876, 0.04403, 0.02884, 0.04145, 0.03727, 0.04044, 0.04204, 0.03891, 0.04156, 0.04421, 0.04371, 0.03741, 0.04217, 0.04008, 0.04697, 0.0359, 0.04543, 0.03594, 0.04178, 0.03915, 0.04235, 0.04714, 0.03445, 0.04083, 0.0435, 0.04406, 0.03771, 0.03985, 0.03243, 0.04096, 0.03459, 0.04153, 0.04315, 0.03465, 0.0448, 0.03469, 0.04004, 0.03205, 0.03367, 0.04118, 0.03852, 0.04069, 0.0391, 0.03698, 0.04129, 0.04131, 0.03865, 0.04028, 0.03439, 0.03925, 0.04196, 0.03821, 0.04146, 0.03664, 0.04259, 0.04045, 0.04155, 0.04266, 0.0335, 0.04649, 0.04273, 0.0395, 0.04223, 0.05092, 0.03415, 0.03959, 0.04178, 0.03583, 0.03748, 0.02989, 0.03317, 0.03645, 0.03647, 0.04194, 0.03815, 0.04635, 0.03601, 0.03221, 0.03823, 0.0377, 0.04265, 0.0454, 0.03831, 0.03779, 0.03397, 0.0318, 0.0373, 0.04007, 0.03844, 0.04121, 0.04123, 0.04785, 0.04183, 0.03359, 0.03416, 0.0419, 0.03475, 0.04029, 0.04362, 0.04365, 0.04035, 0.04646, 0.03099, 0.03544, 0.03324, 0.03991, 0.04881, 0.03663, 0.04275, 0.04278, 0.03168, 0.04283, 0.03951, 0.03675, 0.03064, 0.03623, 0.03737, 0.0385, 0.04132, 0.04134, 0.04304, 0.04027, 0.03973, 0.03863, 0.04482, 0.037, 0.03926, 0.03928, 0.03818, 0.04438, 0.0416, 0.03712, 0.04108, 0.04392, 0.03549, 0.0513, 0.0423, 0.03104, 0.04065, 0.03955, 0.04183, 0.04129, 0.05093, 0.03001, 0.04249, 0.03968, 0.04197, 0.042, 0.03918, 0.04091, 0.03525, 0.03299, 0.0387, 0.04442, 0.0416, 0.03934, 0.0445, 0.04281, 0.03712, 0.04114, 0.03545, 0.03947, 0.03549, 0.02806, 0.0361, 0.03956, 0.04131, 0.03617, 0.03791, 0.04195, 0.03795, 0.04373, 0.03972, 0.04147, 0.03977, 0.03691, 0.03462, 0.04157, 0.04102, 0.02601, 0.04858, 0.04109, 0.03937, 0.04635, 0.03884, 0.03712, 0.04411, 0.03775, 0.04184, 0.03663, 0.04014, 0.03842, 0.04252, 0.03904, 0.03615, 0.04142, 0.04612, 0.03797, 0.0415, 0.03743, 0.03745, 0.04508, 0.02812, 0.03048, 0.03519, 0.04754, 0.04404, 0.03643, 0.04644, 0.04118, 0.05003, 0.03475, 0.04007, 0.0342, 0.03717, 0.04073, 0.04843, 0.0396, 0.03253, 0.04438, 0.03316, 0.04028, 0.03675, 0.03737, 0.0362, 0.04988, 0.03981, 0.03983, 0.04045, 0.0244, 0.05063, 0.04112, 0.04353, 0.03938, 0.03881, 0.04002, 0.04065, 0.04187, 0.03471, 0.03413, 0.04134, 0.04436, 0.04559, 0.03721, 0.04084, 0.04748, 0.03848, 0.03791, 0.03853, 0.04036, 0.03496, 0.0386, 0.0513, 0.04469, 0.04411, 0.04716, 0.03267, 0.04116, 0.03452, 0.04424, 0.04488, 0.04369, 0.03947, 0.03645, 0.0462, 0.03832, 0.03956, 0.04202, 0.04266, 0.03476, 0.03722, 0.0293, 0.03299, 0.04584, 0.04954, 0.04529, 0.03246, 0.03983, 0.03495, 0.04356, 0.03745, 0.03993, 0.04856, 0.0326, 0.03446, 0.03818, 0.04436, 0.04192, 0.05305, 0.03889, 0.04632, 0.04079, 0.0402, 0.04022, 0.05015, 0.04275, 0.03968, 0.04218, 0.04221, 0.04348, 0.03978, 0.0398, 0.0392, 0.03736, 0.0324, 0.0505, 0.04117, 0.04182, 0.03123, 0.04063, 0.04128, 0.04005, 0.03882, 0.03383, 0.04075, 0.0389, 0.03139, 0.04523, 0.04777, 0.04654, 0.03335, 0.04282, 0.04348, 0.04161, 0.03912, 0.04356, 0.03474, 0.03982, 0.04301, 0.03228, 0.04117, 0.03802, 0.03932, 0.04822, 0.03683, 0.04066, 0.04704, 0.03626, 0.03883, 0.04841, 0.04143, 0.03316, 0.03063, 0.03959, 0.04026, 0.04092, 0.04159, 0.02753, 0.04228, 0.03782, 0.04041, 0.043, 0.05138, 0.0347, 0.0463, 0.03346, 0.04829, 0.03479, 0.04578, 0.03935, 0.04132, 0.04716, 0.03491, 0.04722, 0.03625, 0.04016, 0.04537, 0.03891, 0.04867, 0.04286, 0.04159, 0.04356, 0.03709, 0.03776, 0.03909, 0.04433, 0.04175, 0.04047, 0.04899, 0.03399, 0.04774, 0.04319, 0.04388, 0.04587, 0.04262, 0.03609, 0.04071, 0.04402, 0.03813, 0.03816, 0.04213, 0.04282, 0.03757, 0.03694, 0.04488, 0.03236, 0.04362, 0.03373, 0.04037, 0.0404, 0.04175, 0.04377, 0.04048, 0.03918, 0.03721, 0.03723, 0.03859, 0.03995, 0.04664, 0.05133, 0.03602, 0.04072, 0.04876, 0.03409, 0.05284, 0.04083, 0.04354, 0.04357, 0.03555, 0.04497, 0.04231, 0.04368, 0.039, 0.04038, 0.04108, 0.03774, 0.03641, 0.02901, 0.04186, 0.03311, 0.0426, 0.03112, 0.03995, 0.04268, 0.03661, 0.0346, 0.03123, 0.03601, 0.03807, 0.03741, 0.04765, 0.03338, 0.02658, 0.03752, 0.03959, 0.03689, 0.03759, 0.04241, 0.03354, 0.04247, 0.04044, 0.03909, 0.04324, 0.02404, 0.03024, 0.03783, 0.04061, 0.04339, 0.04273, 0.03517, 0.03244, 0.03591, 0.04561, 0.04149, 0.04913, 0.03878, 0.04019, 0.04161, 0.03956, 0.03194, 0.04517, 0.03616, 0.0341, 0.0376, 0.03624, 0.04045, 0.03559, 0.0419, 0.04263, 0.02937, 0.04899, 0.04272, 0.03434, 0.04348, 0.0386, 0.05829, 0.03373, 0.04008, 0.03096, 0.03662, 0.03524, 0.02821, 0.0374, 0.04167, 0.02968, 0.04102, 0.04034, 0.0262, 0.04323, 0.04326, 0.04471, 0.04474, 0.03838, 0.03698, 0.03488, 0.0463, 0.04562, 0.03709, 0.03569, 0.03429, 0.04217, 0.02718, 0.0272, 0.03868, 0.03943, 0.03802, 0.0402, 0.04167, 0.03738, 0.04245, 0.03672, 0.0389, 0.03317, 0.0404, 0.0426, 0.04841, 0.04266, 0.04993, 0.06951, 0.03913, 0.03336, 0.03483, 0.03849, 0.0436, 0.04582, 0.05095, 0.03714, 0.02915, 0.03355, 0.05912, 0.04018, 0.03801, 0.03511, 0.04026, 0.03883, 0.03959, 0.03595, 0.04258, 0.04702, 0.03382, 0.02943, 0.03093, 0.03758, 0.04499, 0.0369, 0.0421, 0.03622, 0.0318, 0.03405, 0.04815, 0.0341, 0.04228, 0.04529, 0.04829, 0.03569, 0.04613, 0.0417, 0.03577, 0.04325, 0.04776, 0.03809, 0.03363, 0.04039, 0.02919, 0.02921, 0.04123, 0.03976, 0.04279, 0.04658, 0.03759, 0.03687, 0.04819, 0.03768, 0.04148, 0.03547, 0.04834, 0.04082, 0.03858, 0.03407, 0.0447, 0.0417, 0.04628, 0.03948, 0.04711, 0.03498, 0.04033, 0.04037, 0.03963, 0.05263, 0.03969, 0.04431, 0.04205, 0.04514, 0.03905, 0.04138, 0.03834, 0.03914, 0.03687, 0.04842, 0.03846, 0.0408, 0.03852, 0.03855, 0.04475, 0.03398, 0.03864, 0.03248, 0.03793, 0.03873, 0.02946, 0.03879, 0.0295, 0.04351, 0.04432, 0.04047, 0.03193, 0.03118, 0.04602, 0.03825, 0.03672, 0.03206, 0.03678, 0.02662, 0.02743, 0.03216, 0.04631, 0.04006, 0.03931, 0.04642, 0.04724, 0.03625, 0.03233, 0.04657, 0.03791, 0.03794, 0.0356, 0.03325, 0.04596, 0.04203, 0.04048, 0.04607, 0.04452, 0.04375, 0.04299, 0.02948, 0.0327, 0.03751, 0.03594, 0.03997, 0.036, 0.03523, 0.04407, 0.0433, 0.03531, 0.03936, 0.03939, 0.03298, 0.03623, 0.0411, 0.05081, 0.03632, 0.03393, 0.04123, 0.03803, 0.04291, 0.02593, 0.04136, 0.04545, 0.03737, 0.03089, 0.02522, 0.04723, 0.04319, 0.03263, 0.04653, 0.04085, 0.03516, 0.03028, 0.0303, 0.04672, 0.0361, 0.03941, 0.04108, 0.02878, 0.03704, 0.03542, 0.02721, 0.04043, 0.04294, 0.04793, 0.03888, 0.03394, 0.04391, 0.05058, 0.03734, 0.03654, 0.03907, 0.04243, 0.03164, 0.0475, 0.0417, 0.03923, 0.04762, 0.04431, 0.03598, 0.04523, 0.03688, 0.02936, 0.04198, 0.04034, 0.03953, 0.03704, 0.02949, 0.04216, 0.04304, 0.03378, 0.03212, 0.04822, 0.03556, 0.05424, 0.04495, 0.02971, 0.03483, 0.04252, 0.04596, 0.04344, 0.04092, 0.03584, 0.03501, 0.04786, 0.03507, 0.02911, 0.03599, 0.04374, 0.03519, 0.04467, 0.03611, 0.03614, 0.04048, 0.03793, 0.03365, 0.03282, 0.0363, 0.03893, 0.03896, 0.03813, 0.02862, 0.04601, 0.0391, 0.03043, 0.05135, 0.03833, 0.04098, 0.03665, 0.04454, 0.03234, 0.0385, 0.04116, 0.03243, 0.04035, 0.04741, 0.03339, 0.05101, 0.03873, 0.03965, 0.04145, 0.02648, 0.04064, 0.04244, 0.03982, 0.04074, 0.04433, 0.03549, 0.04618, 0.04267, 0.04715, 0.04007, 0.041, 0.04103, 0.03661, 0.05183, 0.03309, 0.0385, 0.04839, 0.03408, 0.04219, 0.03235, 0.03327, 0.0243, 0.03784, 0.03968, 0.03881, 0.04155, 0.03345, 0.03982, 0.03442, 0.02448, 0.04356, 0.02361, 0.04091, 0.02639, 0.03643, 0.03008, 0.04471, 0.02831, 0.04113, 0.04117, 0.03388, 0.03941, 0.04587, 0.04132, 0.03309, 0.03312, 0.04328, 0.04147, 0.0369, 0.05263, 0.04344, 0.03885, 0.03981, 0.04078, 0.04638, 0.04364, 0.03439, 0.04372, 0.04004, 0.03635, 0.04757, 0.03641, 0.04486, 0.04022, 0.03558, 0.04405, 0.05066, 0.0385, 0.03195, 0.04139, 0.0339, 0.03582, 0.03585, 0.03683, 0.05104, 0.03879, 0.04167, 0.03697, 0.04934, 0.05508, 0.03517, 0.02664, 0.03714, 0.04194, 0.02195, 0.05062, 0.02964, 0.03254, 0.04215, 0.0489, 0.04223, 0.03074, 0.02981, 0.03465, 0.04913, 0.04147, 0.03571, 0.04638, 0.04062, 0.04647, 0.0407, 0.03492, 0.05437, 0.03887, 0.03599, 0.04966, 0.03314, 0.03902, 0.03809, 0.02542, 0.04501, 0.03722, 0.03922, 0.04416, 0.0275, 0.04031, 0.04331, 0.03941, 0.04832, 0.05331, 0.03755, 0.04253, 0.04356, 0.03171, 0.04167, 0.04568, 0.03976, 0.03383, 0.03685, 0.04187, 0.03493, 0.04196, 0.043, 0.04104, 0.04208, 0.03811, 0.04217, 0.03719, 0.04024, 0.04028, 0.03629, 0.03532, 0.04444, 0.03134, 0.03543, 0.04559, 0.03854, 0.03452, 0.03557, 0.03561, 0.04175, 0.04077, 0.04388, 0.02758, 0.04192, 0.04913, 0.04098, 0.04923, 0.04209, 0.03083, 0.0463, 0.04016, 0.03711, 0.04231, 0.02996, 0.04033, 0.04348, 0.03523, 0.03631, 0.04777, 0.0395, 0.0437, 0.04375, 0.04692, 0.03236, 0.0303, 0.04184, 0.03979, 0.03459, 0.03778, 0.04097, 0.03891, 0.04842, 0.04742, 0.0443, 0.03168, 0.03383, 0.03915, 0.04767, 0.05302, 0.03079, 0.02869, 0.04043, 0.02982, 0.04051, 0.04055, 0.02991, 0.0492, 0.0364, 0.03966, 0.0279, 0.03759, 0.04194, 0.03767, 0.04418, 0.04099, 0.04212, 0.04, 0.02922, 0.03142, 0.03579, 0.04235, 0.0337, 0.037, 0.04248, 0.04253, 0.03603, 0.05464, 0.03501, 0.03834, 0.03838, 0.02634, 0.04505, 0.0374, 0.03855, 0.05733, 0.03201, 0.04199, 0.0354, 0.03101, 0.03548, 0.03774, 0.04778, 0.02781, 0.03452, 0.0379, 0.04911, 0.04469, 0.04027, 0.03919, 0.04484, 0.03928, 0.05393, 0.03937, 0.03829, 0.04397, 0.04289, 0.0339, 0.0543, 0.03171, 0.04308, 0.03632, 0.04886, 0.03754, 0.03303, 0.05473, 0.03881, 0.04, 0.04233, 0.04353, 0.04358, 0.03904, 0.04138, 0.02992, 0.03456, 0.03691, 0.03926, 0.04277, 0.03241, 0.04519, 0.04408, 0.04994, 0.03721, 0.04307, 0.04545, 0.04551, 0.03154, 0.03158, 0.0445, 0.03165, 0.04343, 0.03055, 0.03059, 0.03062, 0.03302, 0.04723, 0.04137, 0.03195, 0.04384, 0.04745, 0.04157, 0.03448, 0.03571, 0.03218, 0.04654, 0.04779, 0.05383, 0.03593, 0.03837, 0.04442, 0.04928, 0.03129, 0.03855, 0.04222, 0.03261, 0.02781, 0.04722, 0.04121, 0.04248, 0.04374, 0.03285, 0.03898, 0.03171, 0.04762, 0.04034, 0.05018, 0.04044, 0.03681, 0.04423, 0.04305, 0.02586], "per": 931};
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const isL = ch => /[A-Za-z]/.test(ch);
+const slot = ch => /[A-Za-z█]/.test(ch);   // redacted letters keep their slot
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PER = D.per;
+const CT = [...D.ct].filter(isL).join('').toUpperCase();
+const LIT = [...D.lit].filter(slot).join('');
+const PT = [...D.pt].filter(slot).join('');
+const N = CT.length;
+const slipAt = new Map(D.slips.map(s => [s.i, s]));
+const shouldBe = s => AZ[(AZ.indexOf(s.ct) - s.shift + 26) % 26];
+const slipTip = s => `Letter #${s.i} (key column ${s.col}, pass ${s.pass_}): cipher has ${s.ct}, should be ${shouldBe(s)}; decrypts as ${s.literal} instead of ${s.intended}`;
+
+// ---------- plaintext tabs ----------
+function renderText(which) {
+  const src = which === 'ct' ? D.ct : which === 'lit' ? D.lit : D.pt;
+  let out = '', k = 0;
+  for (const ch of src) {
+    if (slot(ch)) {
+      const s = slipAt.get(k);
+      out += s ? `<span class="slip" title="${esc(slipTip(s))}">${esc(ch)}</span>` : esc(ch);
+      k++;
+    } else out += esc(ch);
+  }
+  document.getElementById('ptBox').innerHTML = out.replace(/\s+$/, '');
+}
+document.querySelectorAll('#ptTabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#ptTabs button').forEach(x => x.classList.toggle('on', x === b));
+  renderText(b.dataset.v);
+});
+renderText('pt');
+
+// ---------- slip table ----------
+document.querySelector('#slipTable tbody').innerHTML = D.slips.map(s =>
+  `<tr><td class="num">${s.i}</td><td class="num">${s.col}</td><td class="num">${s.pass_}</td><td class="mono">${esc(s.literal)}</td><td class="mono">${esc(s.intended)}</td><td class="num">${s.ct}</td><td class="num">${shouldBe(s)}</td></tr>`).join('');
+
+// ---------- lag chart ----------
+(function () {
+  const box = document.getElementById('lagChart'), tip = document.getElementById('lagTip');
+  const W = 920, Hh = 260, m = {l: 44, r: 14, t: 14, b: 34};
+  const n = D.lag.length, ymax = 0.075;
+  const x = d => m.l + (d - 1) / (n - 1) * (W - m.l - m.r);
+  const y = v => m.t + (1 - v / ymax) * (Hh - m.t - m.b);
+  const css = getComputedStyle(document.documentElement);
+  const accent = css.getPropertyValue('--accent').trim(), grid = css.getPropertyValue('--grid').trim(),
+        muted = css.getPropertyValue('--muted').trim(), red = css.getPropertyValue('--red').trim();
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Ciphertext letter coincidence rate by lag; spike of 6.95 percent at lag 931">`;
+  for (const v of [0, .02, .04, .06]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${grid}"/><text x="${m.l - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="${muted}">${(v * 100).toFixed(0)}%</text>`;
+  for (const d of [1, 250, 500, 750, 1000, 1250, 1500]) s += `<text x="${x(d)}" y="${Hh - m.b + 16}" font-size="11" text-anchor="middle" fill="${muted}">${d}</text>`;
+  s += `<text x="${(W + m.l) / 2}" y="${Hh - 4}" font-size="11" text-anchor="middle" fill="${muted}">lag (letters)</text>`;
+  // reference lines: random 1/26, English-under-same-key
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(1 / 26)}" y2="${y(1 / 26)}" stroke="${muted}" stroke-dasharray="3 4"/>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(.066)}" y2="${y(.066)}" stroke="${muted}" stroke-dasharray="3 4"/>`;
+  const refLabels = `<g font-size="10.5" fill="${muted}" stroke="${css.getPropertyValue('--card').trim()}" stroke-width="3" paint-order="stroke"><text x="${W - m.r}" y="${y(.02) - 4}" text-anchor="end">dashed lower line: random text, 1/26 = 3.85%</text><text x="${m.l + 6}" y="${y(.066) - 5}">English under one key letter ≈ 6.6%</text></g>`;
+  let path = '';
+  D.lag.forEach((v, i) => path += (i ? 'L' : 'M') + x(i + 1).toFixed(1) + ' ' + y(v).toFixed(1));
+  s += `<path d="${path}" fill="none" stroke="${accent}" stroke-width="1.2" stroke-linejoin="round" opacity=".85"/>`;
+  s += refLabels;
+  s += `<circle cx="${x(931)}" cy="${y(D.lag[930])}" r="5" fill="${accent}" stroke="var(--card)" stroke-width="2"/>`;
+  s += `<text x="${x(931) + 9}" y="${y(D.lag[930]) + 4}" font-size="12" fill="${css.getPropertyValue('--fg').trim()}">lag 931: ${(D.lag[930] * 100).toFixed(2)}%</text>`;
+  s += `<line id="lagX" y1="${m.t}" y2="${Hh - m.b}" stroke="${muted}" stroke-width="1" visibility="hidden"/>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${Hh - m.t - m.b}" fill="transparent" id="lagHit"/></svg>`;
+  box.insertAdjacentHTML('beforeend', s);
+  const svg = box.querySelector('svg'), hit = svg.querySelector('#lagHit'), cross = svg.querySelector('#lagX');
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width;
+    let d = Math.round(1 + (sx - m.l) / (W - m.l - m.r) * (n - 1)); d = Math.max(1, Math.min(n, d));
+    // snap to local max within ±3 so the spike is easy to catch
+    let best = d; for (let k = d - 3; k <= d + 3; k++) if (k >= 1 && k <= n && D.lag[k - 1] > D.lag[best - 1]) best = k;
+    cross.setAttribute('x1', x(best)); cross.setAttribute('x2', x(best)); cross.setAttribute('visibility', 'visible');
+    tip.style.display = 'block'; tip.textContent = `lag ${best}: ${(D.lag[best - 1] * 100).toFixed(2)}%`;
+    const bx = box.getBoundingClientRect();
+    tip.style.left = Math.min(e.clientX - bx.left + 12, bx.width - 130) + 'px'; tip.style.top = (e.clientY - bx.top - 30) + 'px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+})();
+
+// ---------- fold view ----------
+const WIN = 40;
+function renderFold(start) {
+  start = Math.max(0, Math.min(PER - WIN, start | 0));
+  document.getElementById('foldPos').value = start;
+  document.getElementById('foldLbl').textContent = `${start}–${start + WIN - 1} of 0–930`;
+  let h = '<table><tr><th class="rl">column</th>';
+  for (let j = start; j < start + WIN; j++) h += `<th>${j % 5 === 0 ? j : ''}</th>`;
+  h += '</tr>';
+  for (let p = 0; p < 3; p++) {
+    h += `<tr class="gap"><td></td></tr><tr><th class="rl">pass ${p} cipher</th>`;
+    for (let j = start; j < start + WIN; j++) { const i = j + p * PER; h += `<td class="c">${i < N ? CT[i] : ''}</td>`; }
+    h += `</tr><tr class="pt"><th class="rl">plain</th>`;
+    for (let j = start; j < start + WIN; j++) {
+      const i = j + p * PER; if (i >= N) { h += '<td></td>'; continue; }
+      const s = slipAt.get(i);
+      h += s ? `<td class="x" title="${esc(slipTip(s))}">${LIT[i]}</td>` : `<td>${LIT[i]}</td>`;
+    }
+    h += '</tr>';
+  }
+  document.getElementById('fold').innerHTML = h + '</table>';
+}
+const fp = document.getElementById('foldPos');
+fp.max = PER - WIN; fp.oninput = () => renderFold(+fp.value);
+document.getElementById('foldNext').onclick = () => {
+  const cur = +fp.value, cols = [...new Set(D.slips.map(s => s.col))].sort((a, b) => a - b);
+  const nx = cols.find(c => c - 10 > cur) ?? cols[0]; renderFold(nx - 10);
+};
+renderFold(99 - 10);
+
+// ---------- crib dragging ----------
+function cribRows(crib, pos) {
+  const kl = [...crib].map((c, t) => (AZ.indexOf(CT[pos + t]) - AZ.indexOf(c) + 26) % 26);
+  const rows = [];
+  for (let p = 0; p < 3; p++) {
+    const base = (pos % PER) + p * PER;
+    if (Math.floor(pos / PER) === p) continue;
+    let s = '';
+    for (let t = 0; t < kl.length; t++) { const i = base + t; s += i < N ? AZ[(AZ.indexOf(CT[i]) - kl[t] + 26) % 26] : '·'; }
+    rows.push([p, base, s]);
+  }
+  return {key: kl.map(k => AZ[k]).join(''), rows};
+}
+// quick English score: bigram-free heuristic using common letter frequencies
+const FREQ = {E:12.7,T:9.1,A:8.2,O:7.5,I:7,N:6.7,S:6.3,H:6.1,R:6,D:4.3,L:4,C:2.8,U:2.8,M:2.4,W:2.4,F:2.2,G:2,Y:2,P:1.9,B:1.5,V:1,K:.8,J:.15,X:.15,Q:.1,Z:.07};
+const lscore = s => [...s].reduce((a, c) => a + Math.log(FREQ[c] || .05), 0) / Math.max(1, s.length);
+function showCrib(crib, pos) {
+  const out = document.getElementById('cribOut');
+  if (!crib.length || isNaN(pos) || pos < 0 || pos + crib.length > N) { out.innerHTML = '<span class="bad">Crib does not fit at that position.</span>'; return; }
+  const {key, rows} = cribRows(crib, pos);
+  const cell = s => [...s].map(c => `<td>${c}</td>`).join('');
+  let h = `<table><tr><th>cipher #${pos}</th>${cell(CT.slice(pos, pos + crib.length))}</tr><tr><th>your crib</th>${cell(crib)}</tr><tr><th>implied key</th>${[...key].map(c => `<td style="color:var(--accent);font-weight:700">${c}</td>`).join('')}</tr>`;
+  for (const [p, base, s] of rows) h += `<tr><th>pass ${p} #${base}</th>${cell(s)}</tr>`;
+  h += '</table><p class="small">Read the key row and the other-pass rows. If they all look like English, the crib fits. One wrong letter in a pass that otherwise reads well usually means a ciphertext slip at that spot.</p>';
+  out.innerHTML = h;
+}
+const cleanCrib = () => document.getElementById('cribIn').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 24);
+document.getElementById('cribGo').onclick = () => showCrib(cleanCrib(), parseInt(document.getElementById('cribPos').value, 10));
+document.getElementById('cribBest').onclick = () => {
+  const crib = cleanCrib(); if (!crib) return;
+  let best = -1, bs = -1e9;
+  for (let pos = 0; pos + crib.length <= N; pos++) {
+    const {key, rows} = cribRows(crib, pos);
+    const sc = lscore(key) + rows.reduce((a, r) => a + lscore(r[2].replace(/·/g, '')), 0) / Math.max(1, rows.length);
+    if (sc > bs) { bs = sc; best = pos; }
+  }
+  document.getElementById('cribPos').value = best; showCrib(crib, best);
+};
+
+// ---------- encoder / decoder ----------
+const encIn = document.getElementById('encIn'), encKey = document.getElementById('encKey');
+document.getElementById('useCt').onclick = () => { encIn.value = D.ct.trim(); document.getElementById('encMode').value = 'dec'; };
+document.getElementById('usePt').onclick = () => { encIn.value = D.pt.trim(); document.getElementById('encMode').value = 'enc'; };
+encKey.oninput = () => { const k = encKey.value.replace(/[^A-Za-z]/g, ''); document.getElementById('keyInfo').textContent = k.length ? `${k.length} key letters${k.length === PER ? ' (the length this puzzle uses)' : ''}` : ''; };
+document.getElementById('encGo').onclick = () => {
+  const key = encKey.value.toUpperCase().replace(/[^A-Z]/g, ''), mode = document.getElementById('encMode').value;
+  const loop = document.getElementById('encLoop').checked, off = Math.max(0, parseInt(document.getElementById('encOff').value, 10) || 0);
+  const chk = document.getElementById('encCheck');
+  if (!key.length) { chk.innerHTML = '<span class="bad">Paste a key first.</span>'; return; }
+  let j = 0, out = '', outL = '';
+  for (const ch of encIn.value) {
+    if (ch === '█') { out += ch; outL += ch; j++; continue; }   // redacted letter: keeps its key slot
+    if (!isL(ch)) { out += ch; continue; }
+    const ki = off + j; let r;
+    if (!loop && ki >= key.length) r = ch; else {
+      const k = AZ.indexOf(key[ki % key.length]), up = ch.toUpperCase(), v = AZ.indexOf(up);
+      const o = AZ[(mode === 'dec' ? v - k + 26 : v + k) % 26]; r = ch === up ? o : o.toLowerCase();
+    }
+    out += r; outL += r.toUpperCase(); j++;
+  }
+  document.getElementById('encOut').value = out;
+  // compare with the solution when the input is the puzzle ciphertext
+  const inL = encIn.value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (mode === 'dec' && inL === CT) {
+    let ok = 0, tot = 0, first = -1;
+    for (let i = 0; i < N; i++) { if (LIT[i] === '█') continue; tot++; if (outL[i] === LIT[i]) ok++; else if (first < 0) first = i; }
+    chk.innerHTML = ok === tot ? `<span class="ok">All ${tot} checkable letters match the literal decryption (redacted letters skipped).</span>`
+      : `Matches the literal decryption at <b>${ok}</b> of ${tot} letters. First difference at letter #${first} (key letter ${(first + off) % key.length + 1} of yours). If everything after one point is wrong, your copy of the lyrics has an extra or missing letter there.`;
+  } else chk.textContent = '';
+};
+</script>
+</body>
+</html>
