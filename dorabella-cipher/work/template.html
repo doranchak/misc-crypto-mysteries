@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elgar's Dorabella cipher (1897): calibrated cryptanalysis</title>
+<style>
+:root{
+  color-scheme: light;
+  --surface:#fcfcfb; --surface-2:#f3f2ef; --grid:#e4e3df; --text:#0b0b0b; --text-2:#52514e; --muted:#8a8984;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --null:#b9b8b2; --ok:#008300; --bad:#c03a39; --border:#dcdbd6;
+  --hl:#fde9a8;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface:#1a1a19; --surface-2:#242422; --grid:#34342f; --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e87;
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --null:#5f5e59; --ok:#0ca30c; --bad:#e66767; --border:#3a3a36; --hl:#5a4a10;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface:#1a1a19; --surface-2:#242422; --grid:#34342f; --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e87;
+  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --null:#5f5e59; --ok:#0ca30c; --bad:#e66767; --border:#3a3a36; --hl:#5a4a10;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:28px;margin:0 0 4px} h2{font-size:21px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:16px;margin:24px 0 8px}
+.sub{color:var(--text-2);margin:0 0 18px}
+.small{font-size:12.5px;color:var(--text-2)} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.verdict{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:18px 0}
+.verdict li{margin:6px 0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:9px;border:1px solid var(--border);color:var(--text-2);margin-right:4px;white-space:nowrap}
+.tag.neg{border-color:var(--bad);color:var(--bad)} .tag.pos{border-color:var(--ok);color:var(--ok)} .tag.mid{border-color:var(--series-2);color:var(--series-2)}
+a{color:var(--series-1)}
+table{border-collapse:collapse;font-size:13.5px;margin:8px 0}
+th,td{border-bottom:1px solid var(--grid);padding:5px 9px;text-align:left;vertical-align:top}
+th{color:var(--text-2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#langTable td:first-child{white-space:nowrap}
+img.frame{max-width:100%;border:1px solid var(--border);border-radius:6px;background:#fff}
+.figrow{display:flex;gap:16px;flex-wrap:wrap} .figrow figure{flex:1 1 360px;margin:0}
+figcaption{font-size:12.5px;color:var(--text-2);margin-top:4px}
+.stat{display:inline-block;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:4px 10px;margin:2px 4px 2px 0;font-variant-numeric:tabular-nums}
+.stat b{font-size:17px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);margin:4px 0}
+.legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tablewrap{overflow-x:auto}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:340px;display:none}
+details{margin:8px 0} summary{cursor:pointer;color:var(--series-1)}
+.panel{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:12px 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:13.5px;margin-bottom:8px}
+.controls label{white-space:nowrap}
+select,input[type=text],textarea,button{font:inherit;font-size:13.5px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 7px}
+button{cursor:pointer} button:hover{border-color:var(--series-1)}
+textarea{width:100%;min-height:54px;font-family:ui-monospace,Menlo,monospace}
+.scroll{overflow-x:auto}
+svg text{fill:var(--text-2);font-size:11px}
+svg .ink{stroke:var(--text);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg .lab{font:600 12px ui-monospace,Menlo,monospace;fill:var(--text)}
+svg .ax{stroke:var(--grid);stroke-width:1}
+.out{font:600 15px/1.7 ui-monospace,Menlo,monospace;letter-spacing:1px;word-break:break-all;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+.keygrid input{width:30px;text-align:center;font:600 14px ui-monospace,Menlo,monospace;padding:2px}
+.keygrid{display:flex;flex-wrap:wrap;gap:6px}
+.keycell{display:flex;flex-direction:column;align-items:center;border:1px solid var(--border);border-radius:6px;padding:3px 4px;background:var(--surface)}
+.keycell .cnt{font-size:10.5px;color:var(--muted)}
+.themebtn{float:right;font-size:12px}
+.warnbox{border-left:3px solid var(--series-2);padding:4px 12px;margin:10px 0;background:var(--surface-2)}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+<button class="themebtn" id="themebtn" title="Switch light/dark">◐ theme</button>
+<h1>Elgar's Dorabella cipher (1897)</h1>
+<p class="sub">87 glyphs made of small semicircles, sent by the composer Edward Elgar to Dora Penny on 14 July 1897. Unsolved for 129 years.
+This page tests the main families of hand ciphers against it, each one calibrated on control ciphers of the same length. Analysis, December 2026.</p>
+
+<div class="verdict">
+<p style="margin:0 0 6px"><span class="tag neg">UNSOLVED</span> <b>No decipherment found. Every ordinary letter cipher I could test fails, yet the glyph order is clearly not random.</b></p>
+<ul>
+<li><b>The transcript checks out.</b> The pasted transcript gives one letter per glyph type. It matches the five-transcriber consensus of Hauer et al. (2025) at 85 of 87 glyphs. The two differences (glyphs 10 and 85) are each one 45° step, where the drawing is ambiguous. The original lines hold <b>29, 31 and 27</b> glyphs; the pasted transcript re-wraps them as 3 × 29.</li>
+<li><b>It is not a simple substitution of English, French, German, Italian, Spanish, Dutch or Latin.</b> The same solver recovers 96–100% of 87-letter control ciphers in each language. In every language Dorabella scores <i>below every control</i>. This agrees with Viktor Wase's 2023 result for English and Latin.</li>
+<li><b>Also ruled out, each with its own controls:</b> homophonic English, a word-divider glyph, sound-for-sound (phonetic) English, two or three glyphs per letter, direction-only ("T9") decoding, 145 rearranged reading orders, and Elgar's own notebook key in 96 orientations plus 10 rotating "clock" families (periodic, progressive, autokey) totalling about 4 million keys.</li>
+<li><b>But the order is not random.</b> Neighbouring glyphs face <b>opposite</b> directions 26 times. Shuffling the same glyphs gives 12.2 ± 3.1 (p ≈ 10⁻⁴). Right-angle neighbours are scarce (10 vs 17.9). The text also shows vowel/consonant-like alternation of English strength and English-level bigram repeats. English enciphered with Elgar's notebook key reaches 26 opposite pairs only 0.3% of the time, and English under a random key never does.</li>
+<li><b>As English simple substitution, Dorabella looks like English with about 15% of the glyphs wrong.</b> That error rate could come from slips, abbreviations or Elgar's habit of playful spelling. It is enough to hide a text from n-gram solvers, which read only 28% of such controls. So the hypotheses still open are an irregular "Elgarese" text (as Eric Sams proposed), a system that is not one glyph per letter, or no message at all. Sams himself later wrote of Elgar's "cipher message, or rather non-message".</li>
+<li><b>None of the published solutions holds up.</b> Roberts's needs 27 of 87 glyphs changed to fit one key. Packwood's has no consistent key at all (56 conflicts). Sams's and Henderson's readings need more letters than there are glyphs.</li>
+</ul>
+</div>
+
+<h2 id="cipher">The cipher</h2>
+<div class="figrow">
+<figure><img class="frame" src="img/dorabella.png" alt="The Dorabella cipher: three lines of small semicircle glyphs, dated 14.97" style="width:100%">
+<figcaption>The note as reproduced in Dora Penny's memoir <i>Edward Elgar: Memories of a Variation</i> (1937). The original is lost. Lines of 29, 31 and 27 glyphs; a small dot follows the 5th glyph of line 3; signed with the date "14.97" (14 July 1897).</figcaption></figure>
+<figure><img class="frame" src="img/elgar_notebook_key.jpg" alt="Page from Elgar's notebook with a semicircle alphabet A to Z and practice rows" style="width:100%">
+<figcaption>Elgar's own semicircle alphabet in a 1920s notebook (Elgar Birthplace Museum), as reproduced by Eric Sams. Letters run clockwise round the 8 directions in threes (A B C, D E F, G H IJ, K L M, N O P, Q R S, T UV W, X Y Z), with 1, 2, 3 arcs in each group. The right page cycles through the glyphs in the same order.</figcaption></figure>
+</div>
+<p>Each glyph is 1, 2 or 3 small semicircles ("arcs") opening in one of 8 directions: 24 possible glyphs, of which Dorabella uses 20. Directions follow Hauer et al.: <b>A</b> opens right (like <span class="mono">c</span>), then clockwise in 45° steps: <b>B</b> down-right, <b>C</b> down (<span class="mono">n m</span>), <b>D</b> down-left, <b>E</b> left (<span class="mono">ɔ 3</span>), <b>F</b> up-left, <b>G</b> up (<span class="mono">u w</span>), <b>H</b> up-right. A code such as <span class="mono">F2</span> means "opens up-left, 2 arcs". In the pasted transcript each letter stands for one glyph: letter index = 8 × (arcs − 1) + position in the direction order C G A E B D H F. Its four unused letters, D, L, V and W, are the four glyphs Dorabella never uses (E1, E2, D3, H3).</p>
+<p>Background: Dora Penny was 23. Her stepmother was a friend of Alice Elgar, and the Elgars had just stayed at the Penny rectory in Wolverhampton. Elgar slipped the note into Alice's thank-you letter. Dora said she never had "the slightest idea" what it meant, and Elgar never explained it. Two years later he wrote her into the <i>Enigma Variations</i> as Variation X, "Dorabella".</p>
+
+<h2 id="viz">Visualizer</h2>
+<div class="panel">
+<div class="controls">
+<label>Transcription <select id="vTrans"><option value="user">pasted transcript</option><option value="hauer">consensus (Hauer et al. 2025)</option></select></label>
+<label>Labels <select id="vLab"><option value="user">transcript letters</option><option value="code">direction + arcs (F2)</option><option value="elgar">Elgar key (settings below)</option><option value="custom">custom key (below)</option><option value="none">none</option></select></label>
+<label>Colour <select id="vCol"><option value="ink">ink</option><option value="arcs">by arc count</option></select></label>
+<label>Mark <select id="vMark"><option value="opp">opposite-facing neighbours</option><option value="rep">repeated bigrams</option><option value="diff">transcriber disagreements</option><option value="none">nothing</option></select></label>
+</div>
+<div class="scroll"><svg id="vSvg" role="img" aria-label="Dorabella glyphs drawn from the transcription"></svg></div>
+<div class="legend" id="vLegend"></div>
+<p class="small" style="margin:4px 0 0">Click a glyph to highlight every occurrence of that glyph type; click it again to clear. Hover a glyph for its details.</p>
+</div>
+
+<h2 id="tool">Encoder / decoder</h2>
+<p>This tool applies Elgar's notebook key, optionally turned, mirrored or with the arc counts reordered. Turning the dial moves every letter group round by 45° per step. Mirroring reflects the dial left to right. Dorabella decoded with the current settings appears below, and in the visualizer when "Labels" is set to "Elgar key".</p>
+<div class="panel">
+<div class="controls">
+<label>Dial turn <select id="kRot"></select></label>
+<label><input type="checkbox" id="kMir"> mirror</label>
+<label>Arc order <select id="kPerm"><option value="0">1-2-3 arcs = 1st-2nd-3rd letter</option><option value="1">1-3-2</option><option value="2">2-1-3</option><option value="3">2-3-1</option><option value="4">3-1-2</option><option value="5">3-2-1</option></select></label>
+</div>
+<div class="scroll"><svg id="keySvg" role="img" aria-label="Key table of 24 glyphs and their letters"></svg></div>
+<h3>Dorabella under this key</h3>
+<div class="out" id="kDec"></div>
+<p class="small">None of the 96 settings gives English. The best by 5-gram score is word salad at the level of shuffled glyphs (<a href="#elgar">section 4</a>).</p>
+<h3>Encode your own text</h3>
+<textarea id="encIn" spellcheck="false">Larks! It's chaotic</textarea>
+<div class="scroll"><svg id="encSvg" role="img" aria-label="Your text drawn in Dorabella glyphs"></svg></div>
+<div class="out small mono" id="encCodes"></div>
+<h3>Decode any glyph string</h3>
+<p class="small">Enter codes (<span class="mono">A2 E3 B2</span>) or letters in the transcript labelling (<span class="mono">KTMS…</span>). Output uses the key settings above.</p>
+<textarea id="decIn" spellcheck="false">KTMSCIBSFKUPHEPQPPITTPEGOGAUX</textarea>
+<div class="out" id="decOut"></div>
+<h3>Custom key: your own letter for each glyph type</h3>
+<p class="small">The 20 glyph types in Dorabella, most frequent first (counts below each). Type a letter in any box; the decoding updates as you type. "?" marks glyphs left blank.</p>
+<div class="controls"><button id="cFill">fill from Elgar key settings</button><button id="cClear">clear</button></div>
+<div class="keygrid" id="cGrid"></div>
+<div class="out" id="cDec" style="margin-top:8px"></div>
+</div>
+
+<h2 id="masc">1. Simple substitution in seven languages</h2>
+<p>The solver is simulated annealing over one-to-one keys, scored with 5-gram tables (AZdecrypt's English, French, German, Italian, Spanish and Dutch tables, plus a Latin table built from Caesar, Cicero, Livy, Virgil, Sallust and Tacitus). It uses 100 restarts of 30,000 steps. Each language gets three kinds of input:</p>
+<ul>
+<li><b>controls:</b> 100 random 87-letter passages in that language, each enciphered with a random key into an Elgar-size alphabet (I = J, U = V). English passages come from 1890s-era prose, including <i>Dracula</i> (1897), which is written as letters and diaries.</li>
+<li><b>Dorabella</b> in both transcriptions.</li>
+<li><b>200 shuffles</b> of Dorabella's own glyphs: same frequencies, no order. This is the null. Any score a solver squeezes out of pure frequency, or out of too much freedom, shows up here.</li>
+</ul>
+<p>The chart puts every score on one scale: standard deviations above the mean of the shuffles.</p>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>controls (real cipher)</span><span><span class="sw" style="background:var(--null)"></span>shuffled Dorabella</span><span><span class="sw" style="background:var(--series-2)"></span>Dorabella</span></div>
+<div class="scroll"><svg id="langChart" role="img" aria-label="Strip chart of solver scores per language"></svg></div>
+<div class="tablewrap"><table id="langTable"></table></div>
+<p>In every language the pattern is the same. Controls sit mostly 10–20 standard deviations above the shuffles, and the solver reads them. Dorabella sits about 3 above the shuffles, well below the lowest control. The excess of about 3 SD appears in all seven languages, even German, so it is generic sequence structure (see <a href="#signal">section 6</a>), not a sign of one language. Here is the solver's best English "decryption", to show what such a score looks like: <span class="mono small">…ACTION FOR A ARTP SCALA THE SWINNILER ETHER WHY…</span></p>
+
+<h2 id="noise">2. How much damage would hide English?</h2>
+<p>Suppose Dorabella <i>is</i> English simple substitution, but some glyphs are "wrong": copying slips, encipherment slips, or Elgar's playful spellings (he wrote <i>skore</i>, <i>skourrghe</i> and <i>ssczowoughohr</i> for "score"). I replaced a random fraction of each control's glyphs with other glyphs from its alphabet and ran the same solver.</p>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>English controls with damage (mean; band = 10th–90th percentile)</span><span><span class="sw" style="background:var(--null)"></span>shuffled Dorabella (mean ± 2 SD)</span><span><span class="sw" style="background:var(--series-2)"></span>Dorabella</span></div>
+<div class="scroll"><svg id="noiseChart" role="img" aria-label="Line chart of solver score against fraction of damaged glyphs"></svg></div>
+<div class="tablewrap"><table id="noiseTable"></table></div>
+<p>Dorabella's score (121.9) matches English with about <b>15%</b> of glyphs damaged, roughly 13 of 87. At that level the solver can read only 28% of controls. The transcribers disagree on only 2 glyphs, so copying slips cannot supply this damage. It would have to come from Elgar's own writing: slips, abbreviations or deliberate misspellings.</p>
+<p>A second check: real language scores lower when reversed. Undamaged English loses <b>20.0 ± 5.9</b> points backwards; Dorabella loses <b>0.0</b>. That rules out clean English, but at 15% damage the expected loss is only 2.8 ± 4.3, so this test cannot tell damaged English from no language.</p>
+<div class="tablewrap"><table id="dirTable"></table></div>
+
+<h2 id="variants">3. Other substitution-like systems</h2>
+<p>Each row is a separate hypothesis with its own solver and its own controls. "Controls" says how often the method recovers a planted plaintext of the same kind and length.</p>
+<div class="tablewrap"><table id="hypTable"></table></div>
+
+<h2 id="elgar">4. Elgar's own key and rotating "clock" ciphers</h2>
+<p>Elgar's notebook key is a dial: 8 directions, three letters each. His notebook also holds circular diagrams with radii that resemble clock faces. An obvious Elgarian elaboration is to <i>turn</i> the dial: the same for every glyph, or by a repeating key, or advancing as you go, or by the previous glyph. I searched each family exhaustively. "Planted" is how many of 20 English controls, enciphered within that family, score above the 99th percentile of the shuffles. Every family finds its own controls 20 out of 20.</p>
+<div class="tablewrap"><table id="famTable"></table></div>
+<p>Dorabella is at null level in every family. Its best value, from the global turn (F1, p = 0.015 before correcting for 11 families, about 0.17 after), is 58.6. Real English under the right key scores about 140 on this scale. So Elgar's 1920s alphabet was not the 1897 key, at least not in any of these arrangements.</p>
+
+<h2 id="orders">5. Reading orders</h2>
+<p>I ran the solver on 97 rearrangements: reversed, the 6 line orders (first as 3 × 29 blocks), boustrophedon, two column readings, all 56 decimations (every k-th glyph, k coprime to 87), rail fences of 2–6 rails, and columns of grids 2–29 wide. I then repeated the line orders with the true 29/31/27 breaks and every combination of reversed lines (48). Sams suggested the message starts on line 3. No reading gets near English. The best, 123.8 (lines 1, 3, 2, each reversed), decodes to word salad ("…STEEVEN BEMPLAY THAD SPAIRATORS…"). Reversed reading scores the same as forward (121.9). With 97 tries, a best score this high happens by chance 23% of the time.</p>
+
+<h2 id="signal">6. What is in the text: opposite-facing neighbours</h2>
+<p>These statistics need no key: they count only glyph identity and direction. Each is compared with 20,000 shuffles of Dorabella's own glyphs.</p>
+<div class="legend"><span><span class="sw" style="background:var(--series-2)"></span>Dorabella</span><span><span class="sw" style="background:var(--null)"></span>shuffled Dorabella (mean ± 1 SD)</span><span><span class="sw" style="background:var(--series-1)"></span>English enciphered with Elgar's notebook key (mean ± 1 SD)</span></div>
+<div class="scroll"><svg id="stepChart" role="img" aria-label="Grouped bar chart of the angle between neighbouring glyphs"></svg></div>
+<div class="tablewrap"><table id="stepTable"></table></div>
+<p>The excess is mostly <b>F ↔ B</b> (up-left next to down-right, 16 of the 26 pairs, about twice the 7.4 expected) and <b>C ↔ G</b> (down next to up, 7 pairs). Use "Mark: opposite-facing neighbours" in the visualizer to see them. F is by far the commonest direction (23 glyphs). Sukhotin's vowel-finding algorithm puts F2, F3, A3, H1, G2 and A2 on the "vowel" side: 38 glyphs, 44% of the text, close to the English vowel share.</p>
+<div class="tablewrap"><table id="structTable"></table></div>
+<h3>Is the alternation as strong as in a language?</h3>
+<p>I split the glyph types into two classes so that as many neighbouring pairs as possible straddle the split. This is the vowel/consonant split if the text is a language. I measured how far that split beats the same text shuffled. The measure does not depend on any key.</p>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>English 87-letter texts</span><span><span class="sw" style="background:var(--null)"></span>shuffled Dorabella</span><span><span class="sw" style="background:var(--series-2)"></span>Dorabella</span></div>
+<div class="scroll"><svg id="altChart" role="img" aria-label="Strip chart of alternation strength"></svg></div>
+<p>Dorabella's alternation (z = <span id="altZ"></span>) is ordinary for English (73% of English texts are weaker) and beats 97% of its own shuffles. Repeated bigrams are at the English level too (33 tokens; English 35, shuffles 21 ± 5), and 20 distinct glyphs is normal for 87 letters of English (19.3 ± 1.2). Two readings fit these facts:</p>
+<ul>
+<li><b>A real text under a one-glyph-per-letter key</b> whose layout puts letters that often meet on opposite sides of the dial, combined with spelling irregular enough to defeat the solvers (section 2). Elgar's notebook layout already pushes English that way (15 opposite pairs vs 11 for a random layout), just not far enough.</li>
+<li><b>A drawn rhythm, not a text.</b> Alternating up-left/down-right strokes is a natural way to make a pen-written string look like writing.</li>
+</ul>
+<p>The statistics cannot separate these two. Note that the alternation also argues <i>against</i> transposition and against periodic ciphers. Both would break up neighbouring pairs, and the alternation would vanish.</p>
+<p>The music reading (Javier Atance: directions are notes of the scale) fares badly on the same numbers. Only 19% of moves would be steps to the next note, while 53% would be leaps of a fourth or fifth. Ordinary melodies move mostly by step. Hauer et al. (2021) tested music models directly and judged a pitch-and-duration encoding unlikely. Their 2025 paper turns the best melodic fit into a new composition without claiming it is the solution.</p>
+
+<h2 id="claims">7. Published solutions</h2>
+<p>A simple-substitution claim can be checked mechanically: each glyph type must always give the same letter. "Glyphs off" is the smallest number of positions that must change for the claimed text to fit a single key. Random English text of 87 letters is about 58 glyphs off. "5-gram score" is on the scale of section 1, where English controls average 144 (lowest of 300: 122.4), the solver's best for Dorabella is 121.9, and its best for random shuffles is 114.7 ± 2.2.</p>
+<div class="tablewrap"><table id="claimTable"></table></div>
+<p>Roberts's text fits a single key at 60 of 87 positions, so it was built on the cipher, but the other 27 need different letters. It also scores below what the solver extracts from random shuffles. Henderson's (2011) and Sams's (1970) readings rely on nulls, phonetic letters and Greek characters. They have 88 and about 100 letters for 87 glyphs, so no fixed rule maps glyphs to letters. Packwood's (2020) is fluent English but follows no consistent key. In 2007 the Elgar Society's competition reviewers described entries of this kind as "a disconnected chain of bizarre utterances, such as an imaginative mind could conjure up from any group of random letters".</p>
+
+<h2 id="left">What is left</h2>
+<ul>
+<li><b>Ruled out with ≥ 90% power</b> (the method recovers 90–100% of planted controls):
+<ul>
+<li>simple substitution of clean English, French, German, Italian, Spanish, Dutch or Latin in the written order;</li>
+<li>mild homophonic English;</li>
+<li>a word-divider glyph;</li>
+<li>one glyph per English speech sound;</li>
+<li>two or three glyphs per letter;</li>
+<li>Elgar's notebook alphabet in any turned, mirrored, periodic, progressive or autokey arrangement tested.</li>
+</ul></li>
+<li><b>Not ruled out:</b>
+<ul>
+<li>English (or another language) under a one-to-one key but with about 15% or more irregular spellings, abbreviations or slips;</li>
+<li>a mixture of letters, letter-names and sounds (Sams's "Elgarese");</li>
+<li>a code or nomenclator;</li>
+<li>a key turned by a long or non-periodic rule;</li>
+<li>a message that was never meant to be read.</li>
+</ul></li>
+<li><b>What would move this forward:</b> Dora Powell's diaries for 1897 (Royal College of Music), Elgar's other semicircle writings (the 1886 "Liszt fragment", the 1896 Pall Mall Magazine cryptogram cards), and any second sample in the same key. A short message with heavy spelling noise is below what statistics can recover. Only an outside crib or key will settle it.</li>
+</ul>
+
+<h2 id="method">Method notes and files</h2>
+<ul class="small">
+<li><span class="mono">work/common.py</span>: transcriptions, the glyph model, and Elgar's key. <span class="mono">work/masc.c</span>: the annealing solver (one-to-one or free keys, 5-gram byte tables). <span class="mono">work/masck.c</span>: the same solver for larger alphabets (the 32-class sound model). <span class="mono">work/elgarfam.c</span>: exhaustive search of the clock families. <span class="mono">work/runner.py</span>: parallel driver plus control generation.</li>
+<li>Tests: <span class="mono">test_english.py</span>, <span class="mono">test_languages.py</span>, <span class="mono">test_variants.py</span> (damage, homophonic, reading orders), <span class="mono">test_lineorders.py</span>, <span class="mono">test_direction.py</span>, <span class="mono">test_divider.py</span>, <span class="mono">phonetic.py</span>, <span class="mono">test_misc.py</span>, <span class="mono">test_elgarfam.py</span>, <span class="mono">structure.py</span>, <span class="mono">steps_elgar.py</span>, <span class="mono">alternation.py</span>, <span class="mono">check_solutions.py</span>. Results go to <span class="mono">data/*.json</span>; <span class="mono">build_report.py</span> turns them into this page.</li>
+<li>The scripts read the n-gram tables as raw 26⁵-byte files, unpacked from AZdecrypt's <span class="mono">.gz</span> tables into the scratch folder named in <span class="mono">common.py</span> (<span class="mono">runner.py</span> lists the files). Change that path to rerun. Build the solvers with <span class="mono">clang -O3 -o masc masc.c -lm</span> (likewise <span class="mono">masck</span>, <span class="mono">elgarfam</span>).</li>
+<li>Solver calibration: before any test, the annealing temperature was tuned until 64 of 64 English controls solved (t₀ = 2, t₁ = 0.05 on the mean-byte scale). All scores are mean 5-gram bytes per position, so only comparisons within one language model are meaningful.</li>
+<li>The 5-gram tables come from AZdecrypt (jarlve). The Latin table was built here from thelatinlibrary.com texts, with half held out for controls. The phonetic model uses the CMU Pronouncing Dictionary applied to 12 Gutenberg novels; <i>Dracula</i> and <i>Alice</i> are held out for controls.</li>
+</ul>
+
+<h2 id="sources">Sources</h2>
+<ul class="small">
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Dorabella_Cipher">Dorabella Cipher</a> (history, Roberts / Henderson / Packwood / Atance claims, the 2007 Elgar Society competition).</li>
+<li>B. Hauer, C. Choi, A. Hindle, S. Smallwood, G. Kondrak, <a href="https://arxiv.org/abs/2509.17950">Dorabella Cipher as Musical Inspiration</a>, arXiv 2509.17950 (2025): consensus transcription of five transcribers (Schmeh 2018, Hartmeier 2017, Pelling 2012, two authors). Copy in <span class="mono">refs/</span>.</li>
+<li>V. Wase, "Dorabella unMASCed", <i>Cryptologia</i> (2023), <a href="https://doi.org/10.1080/01611194.2023.2271466">doi:10.1080/01611194.2023.2271466</a>.</li>
+<li>E. Sams, <a href="https://ericsams.org/index.php/on-music/essays/on-elgar/108-elgar-s-cipher-letter-to-dorabella">Elgar's Cipher Letter to Dorabella</a>, <i>The Musical Times</i>, Feb 1970; and <a href="https://ericsams.org/index.php/on-music/essays/on-elgar/111-elgar-s-cipher-table">[Elgar's cipher table]</a> (1970–72, unpublished in his lifetime), source of the notebook image and the "non-message" remark.</li>
+<li>K. Schmeh, <a href="https://scienceblogs.de/klausis-krypto-kolumne/2018/07/13/two-more-unsolved-cryptograms-created-by-edward-elgar/">Two more unsolved cryptograms created by Edward Elgar</a> (2018).</li>
+<li>N. Pelling, Cipher Mysteries blog, Dorabella posts (2012–2025), including the note on Dora Powell's diaries at the Royal College of Music.</li>
+</ul>
+</main>
+<script>
+/*%%DATA%%*/
+const ORI = "ABCDEFGH", SLOT = "CGAEBDHF";
+const DIRNAME = ["opens right", "opens down-right", "opens down", "opens down-left", "opens left", "opens up-left", "opens up", "opens up-right"];
+const GROUPS = ["ABC", "DEF", "GHI", "KLM", "NOP", "QRS", "TUW", "XYZ"];
+const PERMS = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+const SVGNS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function letterToCode(ch){ const i = ch.charCodeAt(0) - 65; return SLOT[i % 8] + (Math.floor(i / 8) + 1); }
+function codeToLetter(c){ return String.fromCharCode(65 + 8 * (+c[1] - 1) + SLOT.indexOf(c[0])); }
+function glyphPath(code, cx, cy, r){
+  const o = ORI.indexOf(code[0]), a = +code[1], th = o * Math.PI / 4;
+  const dx = Math.cos(th), dy = Math.sin(th), px = -dy, py = dx; let d = "";
+  for (let k = 0; k < a; k++){
+    const off = (k - (a - 1) / 2) * 2 * r, ccx = cx + px * off, ccy = cy + py * off;
+    const sx = ccx - px * r, sy = ccy - py * r, ex = ccx + px * r, ey = ccy + py * r;
+    if (k === 0) d += `M${sx.toFixed(2)} ${sy.toFixed(2)}`;
+    d += ` A${r} ${r} 0 0 0 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+  }
+  return d;
+}
+// ---------- tooltip ----------
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest ? e.target.closest("[data-tip]") : null;
+  if (t){ tip.innerHTML = t.getAttribute("data-tip"); tip.style.display = "block";
+    const w = tip.offsetWidth; let x = e.clientX + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+  else tip.style.display = "none";
+});
+// ---------- theme ----------
+$("themebtn").onclick = () => { const r = document.documentElement; const dark = r.getAttribute("data-theme") ? r.getAttribute("data-theme") === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.setAttribute("data-theme", dark ? "light" : "dark"); };
+// ---------- key ----------
+const kRot = $("kRot");
+for (let r = 0; r < 8; r++){ const o = document.createElement("option"); o.value = r; o.textContent = r === 0 ? "none (Elgar's notebook)" : `${r * 45}° clockwise`; kRot.appendChild(o); }
+function keyState(){ return { r: +kRot.value, m: $("kMir").checked, p: PERMS[+$("kPerm").value] }; }
+function elgarLetter(code, ks){ let o = ORI.indexOf(code[0]); const a = +code[1] - 1; if (ks.m) o = (8 - o) % 8; o = (o + ks.r) % 8; return GROUPS[o][ks.p[a]]; }
+function elgarEncode(ch, ks){
+  ch = ch === "J" ? "I" : ch === "V" ? "U" : ch;
+  for (let g = 0; g < 8; g++){ const j = GROUPS[g].indexOf(ch); if (j < 0) continue;
+    let o = ((g - ks.r) % 8 + 8) % 8; if (ks.m) o = (8 - o) % 8; const a = ks.p.indexOf(j); return ORI[o] + (a + 1); }
+  return null;
+}
+// ---------- custom key ----------
+const counts = {}; DATA.user_codes.forEach(c => counts[c] = (counts[c] || 0) + 1);
+const types = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+const custom = {};
+function buildCustom(){
+  const g = $("cGrid"); g.innerHTML = "";
+  types.forEach(c => {
+    const cell = document.createElement("div"); cell.className = "keycell";
+    const s = document.createElementNS(SVGNS, "svg"); s.setAttribute("width", 34); s.setAttribute("height", 34);
+    el("path", { d: glyphPath(c, 17, 17, 4.6), class: "ink" }, s); cell.appendChild(s);
+    const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 1; inp.value = custom[c] || ""; inp.dataset.code = c;
+    inp.oninput = () => { custom[c] = inp.value.toUpperCase(); renderAll(); };
+    cell.appendChild(inp);
+    const n = document.createElement("span"); n.className = "cnt"; n.textContent = `${c} ×${counts[c]}`; cell.appendChild(n);
+    g.appendChild(cell);
+  });
+}
+$("cFill").onclick = () => { const ks = keyState(); types.forEach(c => custom[c] = elgarLetter(c, ks)); buildCustom(); renderAll(); };
+$("cClear").onclick = () => { types.forEach(c => custom[c] = ""); buildCustom(); renderAll(); };
+// ---------- visualizer ----------
+let selType = null;
+function codesNow(){ return $("vTrans").value === "user" ? DATA.user_codes : DATA.hauer; }
+function labelFor(c, i){
+  const m = $("vLab").value;
+  if (m === "user") return codeToLetter(c);
+  if (m === "code") return c;
+  if (m === "elgar") return elgarLetter(c, keyState());
+  if (m === "custom") return custom[c] || "?";
+  return "";
+}
+function renderViz(){
+  const svg = $("vSvg"); svg.innerHTML = "";
+  const codes = codesNow(), W = 33, R = 4.6, LH = 74, X0 = 14, Y0 = 26;
+  const maxLen = Math.max(...DATA.lines);
+  svg.setAttribute("width", X0 * 2 + W * maxLen); svg.setAttribute("height", LH * 3 + 8);
+  const mark = $("vMark").value, colMode = $("vCol").value;
+  const arcCol = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
+  // repeated bigrams
+  const bg = {}; for (let i = 0; i < 86; i++){ const k = codes[i] + codes[i + 1]; (bg[k] = bg[k] || []).push(i); }
+  let idx = 0;
+  DATA.lines.forEach((len, li) => {
+    const y = Y0 + li * LH;
+    for (let j = 0; j < len; j++, idx++){
+      const i = idx, c = codes[i], x = X0 + W * j + W / 2;
+      if (j < len - 1){
+        const n = codes[i + 1], d = (ORI.indexOf(n[0]) - ORI.indexOf(c[0]) + 8) % 8;
+        if (mark === "opp" && d === 4) el("line", { x1: x, y1: y + 21, x2: x + W, y2: y + 21, stroke: "var(--series-2)", "stroke-width": 3, "stroke-linecap": "round" }, svg);
+        if (mark === "rep" && bg[c + n].length > 1) el("line", { x1: x - 6, y1: y + 21, x2: x + W + 6, y2: y + 21, stroke: "var(--series-1)", "stroke-width": 3, "stroke-linecap": "round", opacity: .75 }, svg);
+      }
+      const g = el("g", { "data-tip": "" }, svg);
+      if (selType === c) el("rect", { x: x - W / 2 + 1, y: y - 17, width: W - 2, height: 34, rx: 5, fill: "var(--hl)" }, g);
+      if (mark === "diff" && DATA.diffs.includes(i)) el("rect", { x: x - W / 2 + 1, y: y - 17, width: W - 2, height: 34, rx: 5, fill: "none", stroke: "var(--series-2)", "stroke-width": 2 }, g);
+      el("rect", { x: x - W / 2, y: y - 18, width: W, height: 54, fill: "transparent" }, g);
+      const p = el("path", { d: glyphPath(c, x, y, R), class: "ink" }, g);
+      if (colMode === "arcs") p.style.stroke = arcCol[+c[1] - 1];
+      const lab = labelFor(c, i); if (lab) { const t = el("text", { x: x, y: y + 36, "text-anchor": "middle", class: "lab" }, g); t.textContent = lab; }
+      const other = $("vTrans").value === "user" ? DATA.hauer[i] : DATA.user_codes[i];
+      g.setAttribute("data-tip", `<b>glyph ${i + 1}</b> (line ${li + 1}, #${j + 1})<br>${c}: ${DIRNAME[ORI.indexOf(c[0])]}, ${c[1]} arc${c[1] > 1 ? "s" : ""}<br>transcript letter ${codeToLetter(c)} · Elgar key ${elgarLetter(c, keyState())}<br>occurs ${codes.filter(z => z === c).length}× in this transcription` + (other !== c ? `<br><span style="color:var(--series-2)">other transcription reads ${other}</span>` : ""));
+      g.style.cursor = "pointer"; g.onclick = () => { selType = selType === c ? null : c; renderViz(); };
+      if (li === 2 && j === 4) el("circle", { cx: x + W / 2, cy: y + 10, r: 1.8, fill: "var(--text)" }, svg);
+    }
+  });
+  const lg = $("vLegend"); lg.innerHTML = "";
+  if (colMode === "arcs") lg.innerHTML += ["1 arc", "2 arcs", "3 arcs"].map((t, k) => `<span><span class="sw" style="background:${arcCol[k]}"></span>${t}</span>`).join("");
+  if (mark === "opp") { let n = 0; idx = 0; DATA.lines.forEach(len => { for (let j = 0; j < len - 1; j++) if ((ORI.indexOf(codes[idx + j + 1][0]) - ORI.indexOf(codes[idx + j][0]) + 8) % 8 === 4) n++; idx += len; });
+    lg.innerHTML += `<span><span class="sw" style="background:var(--series-2)"></span>neighbours facing opposite ways: ${n} within lines (26 counting across line ends)</span>`; }
+  if (mark === "rep") lg.innerHTML += `<span><span class="sw" style="background:var(--series-1)"></span>glyph pairs that occur more than once</span>`;
+  if (mark === "diff") lg.innerHTML += `<span><span class="sw" style="background:var(--series-2)"></span>glyphs 10 and 85: pasted transcript A2 / C1, consensus H2 / B1</span>`;
+}
+function renderKey(){
+  const svg = $("keySvg"); svg.innerHTML = ""; const ks = keyState(); const W = 64, H = 50;
+  svg.setAttribute("width", 70 + W * 8); svg.setAttribute("height", 26 + H * 3);
+  for (let o = 0; o < 8; o++){ const t = el("text", { x: 70 + W * o + W / 2, y: 14, "text-anchor": "middle" }, svg); t.textContent = ORI[o] + " " + DIRNAME[o].replace("opens ", ""); }
+  for (let a = 1; a <= 3; a++){
+    const t = el("text", { x: 4, y: 26 + H * (a - 1) + H / 2 + 4 }, svg); t.textContent = a + (a > 1 ? " arcs" : " arc");
+    for (let o = 0; o < 8; o++){
+      const code = ORI[o] + a, x = 70 + W * o + 20, y = 26 + H * (a - 1) + H / 2;
+      const g = el("g", { "data-tip": `${code}: ${DIRNAME[o]}, ${a} arc${a > 1 ? "s" : ""} → ${elgarLetter(code, ks)}<br>used ${counts[code] || 0}× in Dorabella` }, svg);
+      el("rect", { x: 70 + W * o + 2, y: 26 + H * (a - 1) + 2, width: W - 4, height: H - 4, rx: 6, fill: counts[code] ? "var(--surface)" : "transparent", stroke: "var(--border)" }, g);
+      el("path", { d: glyphPath(code, x, y, 4.6), class: "ink" }, g);
+      const t2 = el("text", { x: x + 25, y: y + 5, "text-anchor": "middle", class: "lab" }, g); t2.textContent = elgarLetter(code, ks);
+    }
+  }
+}
+function renderEnc(){
+  const ks = keyState(), txt = $("encIn").value.toUpperCase(), svg = $("encSvg"); svg.innerHTML = "";
+  const W = 30, LH = 46, per = 32; let col = 0, row = 0; const codes = [];
+  for (const ch of txt){
+    if (ch === "\n"){ row++; col = 0; continue; }
+    if (ch === " "){ col++; if (col >= per){ row++; col = 0; } continue; }
+    const c = elgarEncode(ch, ks); if (!c) continue; codes.push(c);
+    const x = 14 + W * col + W / 2, y = 22 + row * LH;
+    const g = el("g", { "data-tip": `${ch} → ${c}` }, svg); el("path", { d: glyphPath(c, x, y, 4.4), class: "ink" }, g);
+    col++; if (col >= per){ row++; col = 0; }
+  }
+  svg.setAttribute("width", 28 + W * per); svg.setAttribute("height", 22 + (row + 1) * LH - 14);
+  $("encCodes").textContent = codes.join(" ") + "   |   transcript letters: " + codes.map(codeToLetter).join("");
+}
+function renderDec(){
+  const ks = keyState(), raw = $("decIn").value.toUpperCase().trim(); let codes;
+  if (/^([A-H][1-3][\s,]*)+$/.test(raw)) codes = raw.match(/[A-H][1-3]/g);
+  else codes = raw.replace(/[^A-X]/g, "").split("").map(letterToCode);
+  $("decOut").textContent = codes.map(c => elgarLetter(c, ks)).join("") || "—";
+}
+function renderAll(){
+  const ks = keyState();
+  $("kDec").textContent = DATA.lines.map((len, li) => { const s = DATA.lines.slice(0, li).reduce((a, b) => a + b, 0); return codesNow().slice(s, s + len).map(c => elgarLetter(c, ks)).join(""); }).join(" / ");
+  $("cDec").textContent = DATA.lines.map((len, li) => { const s = DATA.lines.slice(0, li).reduce((a, b) => a + b, 0); return codesNow().slice(s, s + len).map(c => custom[c] || "?").join(""); }).join(" / ");
+  renderViz(); renderKey(); renderEnc(); renderDec();
+}
+["vTrans", "vLab", "vCol", "vMark", "kRot", "kMir", "kPerm"].forEach(id => $(id).addEventListener("change", renderAll));
+$("encIn").addEventListener("input", renderEnc); $("decIn").addEventListener("input", renderDec);
+buildCustom(); renderAll();
+
+// ---------- charts ----------
+function fmt(v, d = 1){ return (+v).toFixed(d); }
+function stripChart(svgId, rows, opts){
+  const svg = $(svgId); svg.innerHTML = "";
+  const LW = opts.labelW || 210, W = opts.width || 900, RH = opts.rowH || 40, top = 8, bottom = 34;
+  const all = rows.flatMap(r => r.series.flatMap(s => s.vals).concat(r.marker != null ? [r.marker] : []));
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+  if (opts.lo != null) lo = opts.lo; if (opts.hi != null) hi = opts.hi;
+  const X = v => LW + (v - lo) / (hi - lo) * (W - LW - 20);
+  svg.setAttribute("width", W); svg.setAttribute("height", top + RH * rows.length + bottom);
+  // gridlines
+  const step = opts.tick || 2;
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step){
+    el("line", { x1: X(t), x2: X(t), y1: top, y2: top + RH * rows.length, class: "ax" }, svg);
+    const tx = el("text", { x: X(t), y: top + RH * rows.length + 14, "text-anchor": "middle" }, svg); tx.textContent = t;
+  }
+  const xl = el("text", { x: LW + (W - LW - 20) / 2, y: top + RH * rows.length + 30, "text-anchor": "middle" }, svg); xl.textContent = opts.xlabel || "";
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  rows.forEach((r, i) => {
+    const yc = top + RH * i + RH / 2;
+    const t = el("text", { x: LW - 10, y: yc + 4, "text-anchor": "end" }, svg); t.textContent = r.name; t.style.fill = "var(--text)";
+    r.series.forEach(s => s.vals.forEach(v => {
+      el("circle", { cx: X(v), cy: yc + (rnd() - .5) * (RH * .55), r: 2.6, fill: s.color, opacity: s.op || .75, "data-tip": `${s.label}: ${fmt(v, 2)}${opts.unit || ""}` }, svg);
+    }));
+    if (r.marker != null){
+      const x = X(r.marker);
+      el("path", { d: `M${x} ${yc - 8} L${x + 6} ${yc} L${x} ${yc + 8} L${x - 6} ${yc} Z`, fill: "var(--series-2)", stroke: "var(--surface)", "stroke-width": 2, "data-tip": r.tip || `Dorabella: ${fmt(r.marker, 2)}` }, svg);
+    }
+  });
+}
+// language strip
+stripChart("langChart", DATA.langrows.map(r => ({ name: r.name, marker: r.dora,
+  tip: `<b>${r.name}</b><br>Dorabella ${r.dora_raw} (z = ${r.dora})<br>shuffles ${r.m} ± ${r.s}<br>controls mean ${r.ctl_mean}, lowest ${r.ctl_min}`,
+  series: [{ vals: r.sh, color: "var(--null)", label: "shuffled Dorabella, z" }, { vals: r.ctl, color: "var(--series-1)", label: "control cipher, z" }] })),
+  { xlabel: "solver score, in standard deviations above shuffled Dorabella", tick: 2, labelW: 220 });
+(() => { const t = $("langTable"); let h = `<tr><th>Language model</th><th class="num">controls solved (≥ 80% letters)</th><th class="num">control score: mean / lowest</th><th class="num">shuffles: mean ± SD</th><th class="num">Dorabella (pasted / consensus)</th><th class="num">z vs shuffles</th><th class="num">controls ≤ Dorabella</th></tr>`;
+  DATA.langrows.forEach(r => h += `<tr><td>${r.name}</td><td class="num">${r.solved}/${r.n}</td><td class="num">${r.ctl_mean} / ${r.ctl_min}</td><td class="num">${r.m} ± ${r.s}</td><td class="num">${r.dora_raw} / ${r.hauer}</td><td class="num">${r.dora}</td><td class="num">${r.below}</td></tr>`);
+  t.innerHTML = h; })();
+// noise chart
+(() => {
+  const svg = $("noiseChart"), W = 760, H = 300, L = 54, B = 40, T = 12, Rr = 140;
+  const xs = v => L + v / 0.30 * (W - L - Rr), ys = v => T + (150 - v) / (150 - 105) * (H - T - B);
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  for (let v = 105; v <= 150; v += 5){ el("line", { x1: L, x2: W - Rr, y1: ys(v), y2: ys(v), class: "ax" }, svg); const t = el("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg); t.textContent = v; }
+  for (let q = 0; q <= 0.30001; q += 0.05){ const t = el("text", { x: xs(q), y: H - B + 16, "text-anchor": "middle" }, svg); t.textContent = Math.round(q * 100) + "%"; }
+  const xl = el("text", { x: L + (W - L - Rr) / 2, y: H - 6, "text-anchor": "middle" }, svg); xl.textContent = "share of glyphs replaced at random";
+  const yl = el("text", { x: 12, y: T + (H - T - B) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${T + (H - T - B) / 2})` }, svg); yl.textContent = "best solver score";
+  const [sm, ss] = DATA.sh_en;
+  el("rect", { x: L, width: W - Rr - L, y: ys(sm + 2 * ss), height: ys(sm - 2 * ss) - ys(sm + 2 * ss), fill: "var(--null)", opacity: .35 }, svg);
+  const st_ = el("text", { x: W - Rr + 6, y: ys(sm) + 4 }, svg); st_.textContent = "shuffled glyphs";
+  const N = DATA.noise; let band = "";
+  N.forEach((p, i) => band += (i ? "L" : "M") + xs(p.q) + " " + ys(p.hi)); [...N].reverse().forEach(p => band += "L" + xs(p.q) + " " + ys(p.lo));
+  el("path", { d: band + "Z", fill: "var(--series-1)", opacity: .16 }, svg);
+  el("path", { d: N.map((p, i) => (i ? "L" : "M") + xs(p.q) + " " + ys(p.mean)).join(""), stroke: "var(--series-1)", "stroke-width": 2, fill: "none" }, svg);
+  N.forEach(p => el("circle", { cx: xs(p.q), cy: ys(p.mean), r: 4.5, fill: "var(--series-1)", stroke: "var(--surface)", "stroke-width": 2, "data-tip": `${Math.round(p.q * 100)}% damaged: mean ${p.mean} (10–90%: ${p.lo}–${p.hi})<br>readable (≥ 70% letters right): ${p.readable}%` }, svg));
+  const lt = el("text", { x: xs(N[1].q) + 10, y: ys(N[1].mean) - 10 }, svg); lt.textContent = "English controls"; lt.style.fill = "var(--text)";
+  el("line", { x1: L, x2: W - Rr, y1: ys(DATA.dora_en), y2: ys(DATA.dora_en), stroke: "var(--series-2)", "stroke-width": 2, "stroke-dasharray": "6 4", "data-tip": `Dorabella ${DATA.dora_en}` }, svg);
+  const dt = el("text", { x: W - Rr + 6, y: ys(DATA.dora_en) - 3 }, svg); dt.textContent = `Dorabella ${DATA.dora_en}`; dt.style.fill = "var(--text)";
+  const t = $("noiseTable"); let h = `<tr><th>glyphs damaged</th>` + N.map(p => `<th class="num">${Math.round(p.q * 100)}%</th>`).join("") + `</tr>`;
+  h += `<tr><td>mean score</td>` + N.map(p => `<td class="num">${p.mean}</td>`).join("") + `</tr><tr><td>controls readable (≥ 70% right)</td>` + N.map(p => `<td class="num">${p.readable}%</td>`).join("") + `</tr>`;
+  t.innerHTML = h;
+  const d = $("dirTable"); let g = `<tr><th>English controls, damage</th>` + DATA.dir.map(r => `<th class="num">${Math.round(r.q * 100)}%</th>`).join("") + `<th class="num">Dorabella</th></tr><tr><td>forward minus reversed score (mean ± SD)</td>` + DATA.dir.map(r => `<td class="num">${r.mean} ± ${r.sd}</td>`).join("") + `<td class="num">${DATA.dir_dora}</td></tr>`;
+  d.innerHTML = g;
+})();
+// hypothesis table
+(() => { const t = $("hypTable"); let h = `<tr><th>Hypothesis</th><th>Controls</th><th>Dorabella</th><th>Verdict</th></tr>`;
+  DATA.hyp.forEach(r => h += `<tr><td>${r.h}${r.note ? `<div class="small">${r.note}</div>` : ""}</td><td>${r.ctl}</td><td>${r.dora}</td><td><span class="tag ${r.v}">${r.v === "neg" ? "ruled out" : "open"}</span></td></tr>`);
+  t.innerHTML = h; })();
+// family table
+(() => { const t = $("famTable"); let h = `<tr><th>Family</th><th>Keys searched</th><th class="num">Dorabella best</th><th class="num">shuffles: mean / 99th pct</th><th class="num">p</th><th>Planted English controls found (of 20)</th></tr>`;
+  DATA.fam.forEach(r => { const own = r.own ? `${r.det[r.own]}/20 (own family)` : "—";
+    h += `<tr><td><b>${r.k}</b> ${r.name}</td><td class="small">${r.desc}</td><td class="num">${r.dora}</td><td class="num">${r.null_m} / ${r.q99}</td><td class="num">${r.p}</td><td>${own}</td></tr>`; });
+  t.innerHTML = h; })();
+// step chart
+(() => {
+  const S = DATA.steps, svg = $("stepChart"), W = 760, H = 290, L = 46, B = 46, T = 12;
+  const cats = ["0° (same way)", "45°", "90°", "135°", "180° (opposite)"];
+  const ser = [{ name: "Dorabella", vals: S.dora, sd: null, col: "var(--series-2)" }, { name: "shuffled Dorabella", vals: S.shuffles.mean, sd: S.shuffles.sd, col: "var(--null)" }, { name: "English via Elgar's key", vals: S.elgar_english.mean, sd: S.elgar_english.sd, col: "var(--series-1)" }];
+  const ymax = 30, ys = v => T + (ymax - v) / ymax * (H - T - B), gw = (W - L - 10) / 5, bw = 26;
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  for (let v = 0; v <= ymax; v += 5){ el("line", { x1: L, x2: W - 10, y1: ys(v), y2: ys(v), class: "ax" }, svg); const t = el("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg); t.textContent = v; }
+  const yl = el("text", { x: 12, y: T + (H - T - B) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${T + (H - T - B) / 2})` }, svg); yl.textContent = "neighbouring pairs (of 86)";
+  cats.forEach((c, k) => {
+    const x0 = L + gw * k + gw / 2 - (bw * 3 + 4) / 2;
+    const tx = el("text", { x: L + gw * k + gw / 2, y: H - B + 16, "text-anchor": "middle" }, svg); tx.textContent = c;
+    ser.forEach((s, j) => {
+      const v = s.vals[k], x = x0 + j * (bw + 2), y = ys(v), h = ys(0) - y;
+      el("path", { d: `M${x} ${ys(0)} L${x} ${y + 4} Q${x} ${y} ${x + 4} ${y} L${x + bw - 4} ${y} Q${x + bw} ${y} ${x + bw} ${y + 4} L${x + bw} ${ys(0)} Z`, fill: s.col, "data-tip": `<b>${c}</b><br>${s.name}: ${fmt(v)}${s.sd ? " ± " + fmt(s.sd[k]) : ""}` }, svg);
+      if (s.sd){ el("line", { x1: x + bw / 2, x2: x + bw / 2, y1: ys(v - s.sd[k]), y2: ys(v + s.sd[k]), stroke: "var(--text-2)", "stroke-width": 1.5 }, svg); }
+      if (j === 0){ const lt = el("text", { x: x + bw / 2, y: y - 4, "text-anchor": "middle", class: "lab" }, svg); lt.textContent = v; }
+    });
+  });
+  const t = $("stepTable"); let h = `<tr><th>angle between neighbours</th>` + cats.map(c => `<th class="num">${c}</th>`).join("") + `</tr>`;
+  ser.concat([{ name: "English via a random key", vals: S.random_key_english.mean, sd: S.random_key_english.sd }]).forEach(s => h += `<tr><td>${s.name}</td>` + s.vals.map((v, k) => `<td class="num">${fmt(v)}${s.sd ? " ± " + fmt(s.sd[k]) : ""}</td>`).join("") + `</tr>`);
+  t.innerHTML = h;
+})();
+// structure table
+(() => { const L = { doubles: "doubled glyphs (xx)", rep_bigram_tokens: "bigram tokens in repeated bigrams", rep_trigrams: "repeated trigram types", gap2_same: "x ? x patterns", gap3_same: "x ? ? x patterns", mean_reuse_gap: "mean distance to previous same glyph", ori_step0: "neighbours facing the same way", ori_step1: "neighbours 45° apart", ori_step2: "neighbours 90° apart", ori_step3: "neighbours 135° apart", ori_step4: "neighbours facing opposite ways", same_arcs_next: "neighbours with same arc count", ori_runs: "runs of one direction" };
+  const t = $("structTable"); let h = `<tr><th>statistic</th><th class="num">Dorabella</th><th class="num">shuffles mean ± SD</th><th class="num">P(shuffle ≥)</th><th class="num">P(shuffle ≤)</th><th class="num">English plaintext</th></tr>`;
+  DATA.struct.forEach(r => h += `<tr><td>${L[r[0]] || r[0]}</td><td class="num"><b>${fmt(r[1], r[0] === "mean_reuse_gap" ? 2 : 0)}</b></td><td class="num">${fmt(r[2], 2)} ± ${fmt(r[3], 2)}</td><td class="num">${fmt(r[4], 4)}</td><td class="num">${fmt(r[5], 4)}</td><td class="num">${r[6] == null ? "—" : fmt(r[6], 2)}</td></tr>`);
+  t.innerHTML = h; })();
+// alternation strip
+$("altZ").textContent = DATA.alt.dora;
+stripChart("altChart", [
+  { name: "English 87-letter texts", marker: DATA.alt.dora, tip: `Dorabella z = ${DATA.alt.dora}`, series: [{ vals: DATA.alt.en, color: "var(--series-1)", label: "English text, z" }] },
+  { name: "shuffled Dorabella", marker: DATA.alt.dora, tip: `Dorabella z = ${DATA.alt.dora}`, series: [{ vals: DATA.alt.sh, color: "var(--null)", label: "shuffle, z" }] }],
+  { xlabel: "alternation strength: z above the text's own shuffles", tick: 1, labelW: 190, width: 760 });
+// claims table
+(() => { const t = $("claimTable"); let h = `<tr><th>Claim</th><th class="num">letters</th><th class="num">glyphs off one key (pasted / consensus)</th><th class="num">5-gram score</th></tr>`;
+  for (const [k, v] of Object.entries(DATA.claims)) h += `<tr><td>${k}</td><td class="num">${v.letters}</td><td class="num">${v.positions_off_user != null ? v.positions_off_user + " / " + v.positions_off_hauer : "n/a (length ≠ 87)"}</td><td class="num">${v.score}</td></tr>`;
+  t.innerHTML = h; })();
+</script>
+</body>
+</html>

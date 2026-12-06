@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alan Benjy's challenge cipher (2010): solved, a 140-number homophonic on "I Am the Walrus"</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --series-1:#257de0; --series-2:#f47230; --hl:#f47230; --hl2:#6a4ce2;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --series-1:#338ced; --series-2:#e76624; --hl:#e76624; --hl2:#9887ef; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.15rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line);color:var(--fg)}
+  .btn,.tabs button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:disabled,.tabs button:disabled{opacity:.45;cursor:not-allowed}
+  @media (prefers-color-scheme: dark){.tabs button.on{color:#111}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  input[type=number]{width:5.5em}
+  textarea{width:100%;min-height:110px;resize:vertical}
+  pre.out{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:2.5em}
+  .ok{color:var(--accent);font-weight:650} .bad{color:var(--warn);font-weight:650}
+  /* cipher grid */
+  .gridwrap{overflow-x:auto;padding-bottom:4px}
+  .cgrid{display:grid;grid-template-columns:repeat(16,minmax(44px,1fr));gap:3px;min-width:740px}
+  .cell{border:1px solid var(--line);border-radius:5px;text-align:center;padding:3px 0 2px;cursor:default;background:var(--card);position:relative;font-variant-numeric:tabular-nums}
+  .cell .n{font-family:var(--mono);font-size:.82rem;display:block;line-height:1.3}
+  .cell .l{font-family:var(--mono);font-size:.95rem;font-weight:700;display:block;line-height:1.25;min-height:1.25em;color:var(--fg)}
+  .cell.shade1{background:var(--card)}
+  .cell.shade2{background:color-mix(in oklab,var(--series-1) 14%,var(--card))}
+  .cell.shade3{background:color-mix(in oklab,var(--series-1) 28%,var(--card))}
+  .cell.shade4{background:color-mix(in oklab,var(--series-1) 42%,var(--card))}
+  .cell.shade5{background:color-mix(in oklab,var(--series-1) 56%,var(--card))}
+  .cell.shade6{background:color-mix(in oklab,var(--series-1) 70%,var(--card))}
+  .cell.same{outline:2px solid var(--hl);outline-offset:0;z-index:2}
+  .cell.sameletter{outline:2px dashed var(--hl2);outline-offset:-1px;z-index:1}
+  .cell.hintw .l{color:var(--accent)}
+  .cell.conf{box-shadow:inset 0 0 0 2px var(--warn)}
+  .cell.conf .l{color:var(--warn)}
+  .cell.gap .l{color:var(--warn)}
+  .cell .pos{position:absolute;top:1px;left:3px;font-size:.55rem;color:var(--muted);font-family:var(--mono)}
+  .swatches{display:inline-flex;gap:3px;vertical-align:middle}
+  .swatches span{display:inline-block;width:22px;height:16px;border:1px solid var(--line);border-radius:3px;font-size:.7rem;text-align:center;line-height:15px;font-family:var(--mono)}
+  #info{min-height:3em}
+  .words{font-family:var(--mono);font-size:.9rem;border-collapse:separate;border-spacing:3px}
+  .words td{border:1px solid var(--line);border-radius:4px;text-align:center;padding:2px 6px;min-width:2.6em}
+  .words td.lab{border:none;text-align:right;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem}
+  .words td.diff{border-color:var(--warn);color:var(--warn);font-weight:700}
+  .words td.shared{background:var(--accent-bg)}
+  /* chart */
+  .viz{position:relative}
+  .viz svg{display:block;width:100%;max-width:680px;height:auto}
+  .viz .legend{display:flex;gap:18px;font-size:.85rem;color:var(--muted);margin:4px 0 2px;flex-wrap:wrap}
+  .viz .legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:.8rem;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:5}
+  .tip b{font-variant-numeric:tabular-nums}
+  .tip .k{display:inline-block;width:12px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+  nav.toc{font-size:.9rem} nav.toc a{margin-right:14px;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Alan Benjy's challenge cipher (2010)</h1>
+<p class="sub">A 320-number homophonic cipher that the Zodiac cipher forum's solvers could not break. Solved in December 2026: it enciphers the opening of the Beatles' "I Am the Walrus".</p>
+
+<div class="card status">
+  <div class="label">Status</div>
+  <div class="big">Solved. The plaintext is the first 320 letters of the lyrics of "I Am the Walrus" (John Lennon and Paul McCartney, 1967), as the song is written out on common lyric sites. Alan Benjy gave the 23 letters it uses 140 numbers between them, so each number turns up only about twice. That is why computer solvers never cracked it.</div>
+  <p class="small" style="margin-top:8px">How it was found: the forum's hint said the text was song lyrics. Of 3.18 million song lyrics, only transcriptions of "I Am the Walrus" fit all 180 places where the cipher reuses a number. The forum's second hint, a repeated 9-letter word that differs by one letter, is <b>POLICEMAN</b> / <b>POLICEMEN</b>.</p>
+</div>
+
+<nav class="toc"><a href="#challenge">The challenge</a><a href="#grid">Ciphertext</a><a href="#why">Why solvers failed</a><a href="#how">How it was cracked</a><a href="#key">The key</a><a href="#decoder">Decoder</a><a href="#encoder">Encoder</a><a href="#notes">Notes &amp; files</a></nav>
+
+<h2 id="challenge">The challenge</h2>
+<p>Alan Benjy, who posted on the Zodiac cipher forum as <i>alanbenjy</i> (the name is sometimes spelled "Allen"), made this cipher in 2010 as a challenge for other Zodiac cipher hobbyists. On 23 October 2015 forum member <i>glurk</i> posted it in the thread <a href="https://forum.zodiackillerciphers.com/community/zodiac-cipher-mailings-discussion/320-alanb-example-txt/">320.alanb.example.txt</a> with two hints:</p>
+<blockquote>The hint given is that it is song lyrics. Also, that it has a repeated 9-letter word. The latter is not quite correct – the repeated 9-letter word has a 1-letter difference in the repeat.</blockquote>
+<p>glurk said it was "a normal homophonic cipher that just uses numbers instead of hand-drawn symbols". He had the answer from the author but never posted it. Jarlve, who wrote the AZdecrypt solver, replied that he had been "trying to auto-solve this cipher for quite a while with no apparent success". daikon got many high-scoring candidates that "all differ from one another (i.e. no stable solve)" and blamed the very high multiplicity. In 2016 the cipher was still called <a href="https://forum.zodiackillerciphers.com/community/zodiac-cipher-mailings-discussion/homophonic-substitution/paged/75/#post-47209">"the still-unsolved 'alanbenjy' cipher which also has high multiplicity"</a>, and Jarlve made a test cipher on purpose to copy its multiplicity.</p>
+
+<h2 id="grid">The ciphertext</h2>
+<p>320 numbers in 20 rows of 16 (the forum post wrapped them 10 per row; the order is the same). All 140 numbers from 1 to 140 appear. Point at a number to see every place it occurs. After you run the <a href="#decoder">decoder</a>, the letters appear and the dashed outline marks every other number for the same letter.</p>
+<div class="row tabs" id="modes">
+  <button data-mode="num" class="on">Numbers</button>
+  <button data-mode="hint">Hint words: POLICEMAN / POLICEMEN</button>
+  <button data-mode="dec" id="decModeBtn" disabled title="Run the decoder first">Your decryption</button>
+  <label class="small"><input type="checkbox" id="shadeChk" checked> shade by how often the number is used</label>
+  <span class="small">times used <span class="swatches"><span class="cell shade1">1</span><span class="cell shade2">2</span><span class="cell shade3">3</span><span class="cell shade4">4</span><span class="cell shade5">5</span><span class="cell shade6">6</span></span></span>
+</div>
+<div class="gridwrap"><div class="cgrid" id="cgrid"></div></div>
+<p id="info" class="small">Point at a number.</p>
+
+<h2 id="why">Why the solvers could not crack it</h2>
+<p>A homophonic cipher gives each letter several numbers, and a solver has to work out which numbers go together. It can only do that if numbers repeat often enough to show English letter patterns. Here 320 letters are spread over 140 numbers. The ratio of distinct symbols to letters (the "multiplicity") is <b>0.44</b>, against 0.13 for the Zodiac 408 cipher and 0.19 for the Zodiac 340 cipher. 33 numbers are used once, 66 twice, and none more than 6 times.</p>
+<p>The cipher also avoids the uneven reuse that random homophone choice would leave. Choosing freely among a letter's numbers would leave about 14 of the 140 unused and many used 3 or 4 times. Alan instead sized his table to this exact text, so every number was used and two uses is by far the commonest count.</p>
+<div class="viz" id="distViz">
+  <div class="legend"><span><i style="width:14px;height:10px;background:var(--series-1);border-radius:2px"></i>This cipher (count of numbers)</span><span><i style="width:16px;height:0;border-top:2px solid var(--series-2)"></i>Expected if each number were drawn at random (Poisson, mean 2.29)</span></div>
+  <svg id="distSvg" viewBox="0 0 680 250" role="img" aria-label="How many numbers are used 0 to 7 times: observed against random expectation"></svg>
+  <div class="tip" id="distTip"></div>
+</div>
+<details><summary>Table view</summary><table id="distTable"><thead><tr><th class="num">Times used</th><th class="num">Numbers (this cipher)</th><th class="num">Expected at random</th></tr></thead><tbody></tbody></table></details>
+
+<h3>Planted test ciphers</h3>
+<p>The same kind of solver AZdecrypt uses was tested on English test ciphers of the same length: simulated annealing over the key, scored with AZdecrypt's 5-gram table (Jarlve's Reddit v1912) times letter entropy to the power 0.75. With about 60 numbers the true text is the best-scoring answer, and the solver finds it. With about 130 numbers the solver always finds nonsense that scores <i>higher</i> than the true text. More computing time cannot help, because the scoring itself prefers the wrong answer. Alan's cipher behaves the same way: its true plaintext scores 138.5, below every one of the solver's eight nonsense answers.</p>
+<table id="solverTable"><thead><tr><th>Cipher</th><th class="num">Numbers</th><th class="num">True text scores</th><th class="num">Solver's best scores</th><th class="num">Letters right</th></tr></thead><tbody></tbody></table>
+<p class="small">Scores are the 5-gram score per 5-gram after the entropy weighting. "Letters right" is the share of the 320 letters the best-scoring answer gets right. Test plaintexts are random passages from an English prose corpus. "Balanced" test ciphers reuse each letter's numbers in turn, as Alan's even counts suggest; "random" ones pick a number at random each time.</p>
+
+<h2 id="how">How it was cracked</h2>
+<p>A song-lyrics hint turns an impossible solve into a search. Every time the cipher reuses a number, the two places must hold the same letter. The 320 numbers contain <b>180</b> such pairs (each number's next use counts once). Any proposed 320-letter plaintext can be checked against all 180 in microseconds, without knowing the key.</p>
+<ol>
+  <li>A small C program slid a 320-letter window along every song in a dump of Genius lyrics: <b id="songsN"></b> songs, <b id="lettersN"></b> letters. At each position it counted the pairs that disagree. To allow for small spelling differences, it also tested the two halves and eight quarter-windows of the cipher on their own.</li>
+  <li>Windows of repeated filler ("la la la") pass easily, so each hit was also scored against what that window's own letter mix predicts. Windows with an index of coincidence above 0.10 were dropped.</li>
+  <li>The Poetry Foundation collection and the Gutenberg poetry corpus were scanned the same way and gave no hits.</li>
+</ol>
+<p>Every hit that survived is the lyrics of "I Am the Walrus". One more hit was filed in the dump under an unrelated title, but it holds the same lyrics. Five transcriptions (filed under covers by Styx, Jackyl, Oingo Boingo, Bono, and Bono &amp; Secret Machines) share one identical text, and it fits the whole cipher with <b>0 of 180</b> conflicts. No window of any other song came within 45 conflicts. For unrelated English text each pair would agree only about 6.6% of the time, so a clean fit by chance is out of the question.</p>
+<h3>Every "I Am the Walrus" transcription in the dump</h3>
+<p>Lyric sites write the song out differently. The Beatles' own entry, for example, adds a few short words in five places, and a single shift throws off every letter after it. The second column scores each version at its best single starting point. The third runs the <a href="#decoder">decoder's</a> alignment, which allows small gaps, and counts the letters that come out the same as the solution.</p>
+<table id="walrusTable"><thead><tr><th>Transcription (artist – title as filed)</th><th class="num">Conflicts at best offset (of 180)</th><th class="num">Letters matching after alignment (of 320)</th></tr></thead><tbody></tbody></table>
+
+<h3>The hint words</h3>
+<p>The repeated 9-letter word is <b>POLICEMAN</b> (letters <span id="h1pos"></span>) and <b>POLICEMEN</b> (letters <span id="h2pos"></span>). The 8th letter differs, as glurk warned. Shaded cells use the same number in both words; most are different numbers, which is why nobody spotted the repeat in the numbers.</p>
+<table class="words" id="hintWords"></table>
+
+<h2 id="key">The key</h2>
+<p>The 23 letters the text uses got between 1 and 12 numbers each. The counts follow how often each letter occurs in <i>this</i> text, at about 2.3 uses per number, rather than standard English frequencies. Y, for example, gets 6 numbers because the song repeats it a lot. <span id="unusedLetters"></span> do not occur in the plaintext and have no numbers.</p>
+<table id="keyTable"><thead><tr><th>Letter</th><th class="num">Times in plaintext</th><th class="num">Numbers</th><th class="num">Uses per number</th></tr></thead><tbody></tbody></table>
+<p><b>How the numbers were handed out.</b> Numbers 1–16 go to <span class="mono" id="first16"></span>. That is the alphabet taken in steps of three (B E H K N, then T W with Q and Z skipped, then A D G J M P S V Y), the order you get by reading down a three-column alphabet. After number 16 the order becomes irregular. Still, no two consecutive numbers belong to the same letter: <span id="adjStat"></span>.</p>
+<p><b>How the numbers were used.</b> Alan did not cycle through each letter's numbers in a fixed order, as the Zodiac 408 partly does. The order of reuse within each letter looks free.</p>
+<p class="small">The full number-to-letter table is not printed here. With the ciphertext above, it would reproduce the copyrighted lyrics. The decoder below rebuilds it in your browser from a copy of the lyrics you paste.</p>
+
+<h2 id="decoder">Decoder</h2>
+<h3>1. Recover the plaintext and key from the lyrics</h3>
+<p class="small">Paste the lyrics of "I Am the Walrus" from any lyric site. Only letters count, so punctuation, line breaks and section labels don't matter, but extra words do. The decoder finds the best starting point, then lets small gaps open where your copy has words the author's lacks. It votes on each number's letter and shows the result in the grid above. Cells your copy disagrees with are outlined. A SHA-256 check tells you when the result is exactly the challenge's plaintext. Nothing leaves your browser.</p>
+<textarea id="lyrIn" placeholder="Paste the song lyrics here."></textarea>
+<div class="row"><button class="btn" id="lyrGo">Decrypt</button><span id="lyrStatus" class="small"></span></div>
+<pre class="out" id="lyrOut"></pre>
+
+<h3>2. Apply a key to numbers</h3>
+<p class="small">One letter per line, then its numbers: <span class="mono">E: 2 19 30</span>. The encoder below writes keys in this format, and the lyric decoder fills this box with the key it recovers. Numbers without a letter come out as <span class="mono">?</span>.</p>
+<div class="row" style="align-items:flex-start">
+  <div style="flex:1;min-width:260px"><div class="label">Key</div><textarea id="keyIn" placeholder="E: 2 19 30&#10;T: 6 26 39"></textarea></div>
+  <div style="flex:1;min-width:260px"><div class="label">Numbers</div><textarea id="numIn"></textarea></div>
+</div>
+<div class="row"><button class="btn" id="keyGo">Decrypt with key</button><button class="btn" id="numReset">Reset numbers to the challenge</button><span id="keyStatus" class="small"></span></div>
+<pre class="out" id="keyOut"></pre>
+
+<h2 id="encoder">Encoder</h2>
+<p class="small">Encipher your own text the way Alan did. Each letter gets numbers in proportion to how often it occurs in your text, and each number is meant to be used about the chosen number of times. Lower values make a harder cipher. Alan's is 2.3; below about 4, solvers struggle on texts this short. You can also encipher with Alan's own key once the lyric decoder has recovered it (it has no numbers for Q, X or Z).</p>
+<textarea id="encIn" placeholder="Type or paste a message."></textarea>
+<div class="row">
+  <label class="small">Uses per number <input type="number" id="encRate" value="2.3" min="1" max="20" step="0.1"></label>
+  <label class="small">Numbering <select id="encOrder"><option value="sweep">alphabet in steps of three (like Alan's 1–16)</option><option value="shuffle">shuffled</option></select></label>
+  <label class="small">Pick numbers <select id="encPick"><option value="least">least-used first (even counts, like Alan's)</option><option value="random">at random</option></select></label>
+  <label class="small"><input type="checkbox" id="encAlan" disabled> use Alan's key (run the lyric decoder first)</label>
+</div>
+<div class="row"><button class="btn" id="encGo">Encipher</button><button class="btn" id="encToDec">Send to the key decoder</button><span id="encStatus" class="small"></span></div>
+<div class="label">Ciphertext (16 per row)</div>
+<pre class="out" id="encOut"></pre>
+<div class="label" style="margin-top:8px">Key</div>
+<pre class="out" id="encKey"></pre>
+
+<h2 id="notes">Notes &amp; files</h2>
+<ul>
+  <li><b>Copyright.</b> The plaintext is copyrighted song lyrics, so this page names the song but does not print it. It shows only the two hint words and the letter counts. The decoder works from a copy you paste.</li>
+  <li><b>Which version of the lyrics.</b> Alan's text matches the version used for several covers on lyric sites. The Beatles' own entries in the dump add a few short words in five places, and the decoder's alignment handles that.</li>
+  <li><b>Corpus.</b> Genius lyrics dump (3.18 million songs), Poetry Foundation poems and the Gutenberg poetry corpus, scanned with <span class="mono">work/hscan.c</span> fed by <span class="mono">work/feed.py</span> in about a minute on 12 cores.</li>
+  <li><b>Files.</b> <span class="mono">ciphertext.txt</span> (the 320 numbers), <span class="mono">results/lyrics_scan_hits.tsv</span> (every scan hit: titles, offsets, conflict counts, no lyrics), <span class="mono">results/walrus_transcriptions.json</span>, <span class="mono">results/solver_controls.json</span>, <span class="mono">results/solver_real_cipher.json</span>, and <span class="mono">work/</span> (<span class="mono">hscan.c</span> window scanner, <span class="mono">hsolve.c</span> annealing solver, <span class="mono">gen_control.py</span> test-cipher maker, <span class="mono">walrus_check.py</span> transcription check and aligner). <span class="mono">build_report.py</span> builds this page from <span class="mono">template.html</span>.</li>
+  <li><b>Credits.</b> Cipher by Alan Benjy (2010). Posted with the hints by glurk (2015). Solver attempts by Jarlve and daikon on the Zodiac forum.</li>
+</ul>
+</main>
+
+<script>
+const DATA=/*DATA*/null;
+const CT=DATA.ct, N=CT.length;
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const POS={}; CT.forEach((s,i)=>(POS[s]=POS[s]||[]).push(i));
+const PAIRS=[]; for(const s in POS){const p=POS[s]; for(let k=1;k<p.length;k++) PAIRS.push([p[k-1],p[k]]);}
+const COUNT={}; CT.forEach(s=>COUNT[s]=(COUNT[s]||0)+1);
+
+/* ---------- grid ---------- */
+let mode='num', dec=null; // dec: {letters:[], conf:Set, gap:Set, key:{num:letter}}
+const cells=[];
+(function buildGrid(){
+  const g=$('cgrid');
+  CT.forEach((s,i)=>{
+    const d=document.createElement('div'); d.className='cell';
+    const p=document.createElement('span'); p.className='pos'; p.textContent=(i%16===0)?String(i+1):'';
+    const n=document.createElement('span'); n.className='n'; n.textContent=s;
+    const l=document.createElement('span'); l.className='l';
+    d.append(p,n,l); d.dataset.i=i; d.tabIndex=0;
+    d.addEventListener('pointerenter',()=>hover(i)); d.addEventListener('focus',()=>hover(i));
+    g.appendChild(d); cells.push(d);
+  });
+  g.addEventListener('pointerleave',()=>hover(-1));
+})();
+function letterAt(i){
+  if(mode==='hint') return DATA.hintcells[i]||'';
+  if(mode==='dec'&&dec) return dec.letters[i]||'';
+  return '';
+}
+function render(){
+  const shade=$('shadeChk').checked;
+  cells.forEach((d,i)=>{
+    d.className='cell'+(shade?' shade'+Math.min(6,COUNT[CT[i]]):'');
+    const L=letterAt(i); d.querySelector('.l').textContent=L;
+    if(mode==='hint'&&DATA.hintcells[i]) d.classList.add('hintw');
+    if(mode==='dec'&&dec){ if(dec.conf.has(i)) d.classList.add('conf'); if(dec.gap.has(i)) d.classList.add('gap'); }
+  });
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+}
+function hover(i){
+  cells.forEach(d=>d.classList.remove('same','sameletter'));
+  if(i<0){ $('info').textContent='Point at a number.'; return; }
+  const s=CT[i], ps=POS[s];
+  ps.forEach(q=>cells[q].classList.add('same'));
+  let txt=`Number ${s}: used ${ps.length} time${ps.length>1?'s':''}, at letter${ps.length>1?'s':''} ${ps.map(q=>q+1).join(', ')}.`;
+  const L=letterAt(i);
+  if(mode==='dec'&&dec&&L&&L!=='?'){
+    const nums=Object.keys(dec.key).filter(k=>dec.key[k]===L).map(Number).sort((a,b)=>a-b);
+    CT.forEach((t,q)=>{ if(dec.key[t]===L&&t!==s) cells[q].classList.add('sameletter'); });
+    txt+=` It stands for ${L}, which has ${nums.length} number${nums.length>1?'s':''}: ${nums.join(' ')}.`;
+    if(dec.conf.has(i)) txt+=' Your pasted copy has a different letter in this cell.';
+  } else if(mode==='hint'&&L){ txt+=` In the hint word it is ${L}.`; }
+  $('info').textContent=txt;
+}
+$('modes').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; mode=b.dataset.mode; render(); });
+$('shadeChk').addEventListener('change',render);
+render();
+
+/* ---------- chart: reuse distribution ---------- */
+(function chart(){
+  const svg=$('distSvg'), tip=$('distTip'), NS='http://www.w3.org/2000/svg';
+  const W=680,H=250,ml=44,mr=12,mt=12,mb=40, ks=[0,1,2,3,4,5,6,7];
+  const obs=ks.map(k=>DATA.dist[k]||0), exp=ks.map(k=>DATA.poisson[k]||0);
+  const ymax=70, iw=W-ml-mr, ih=H-mt-mb, bw=iw/ks.length;
+  const y=v=>mt+ih-v/ymax*ih;
+  const el=(t,a)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); svg.appendChild(e); return e;};
+  const css=getComputedStyle(document.documentElement);
+  for(let v=0;v<=ymax;v+=10){
+    el('line',{x1:ml,x2:W-mr,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':1});
+    const t=el('text',{x:ml-6,y:y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'}); t.textContent=v;
+  }
+  const yl=el('text',{x:12,y:mt+ih/2,'font-size':11,fill:'var(--muted)',transform:`rotate(-90 12 ${mt+ih/2})`,'text-anchor':'middle'}); yl.textContent='numbers';
+  ks.forEach((k,j)=>{
+    const cx=ml+bw*j+bw/2, w=Math.min(36,bw*0.5), h=y(0)-y(obs[j]), r=Math.min(4,h);
+    if(obs[j]>0){
+      const x0=cx-w/2, y0=y(obs[j]);
+      el('path',{d:`M${x0},${y(0)} V${y0+r} Q${x0},${y0} ${x0+r},${y0} H${x0+w-r} Q${x0+w},${y0} ${x0+w},${y0+r} V${y(0)} Z`,fill:'var(--series-1)'});
+    }
+    el('line',{x1:cx-w/2-6,x2:cx+w/2+6,y1:y(exp[j]),y2:y(exp[j]),stroke:'var(--card)','stroke-width':6,'stroke-linecap':'round'});
+    el('line',{x1:cx-w/2-6,x2:cx+w/2+6,y1:y(exp[j]),y2:y(exp[j]),stroke:'var(--series-2)','stroke-width':2.5,'stroke-linecap':'round'});
+    const t=el('text',{x:cx,y:H-mb+18,'text-anchor':'middle','font-size':12,fill:'var(--fg)'}); t.textContent=k;
+    if(obs[j]>=8 && (k===2||k===1)){ const lab=el('text',{x:cx,y:y(obs[j])-6,'text-anchor':'middle','font-size':11,fill:'var(--fg)'}); lab.textContent=obs[j]; }
+    const hit=el('rect',{x:ml+bw*j,y:mt,width:bw,height:ih+mb-8,fill:'transparent',tabindex:0});
+    const show=ev=>{
+      tip.innerHTML=''; const b=document.createElement('div'); b.textContent=`Used ${k} time${k===1?'':'s'}`; b.style.fontWeight='600'; tip.appendChild(b);
+      [[obs[j],'This cipher','var(--series-1)'],[exp[j],'Random expectation','var(--series-2)']].forEach(([v,lab,c])=>{
+        const r=document.createElement('div'); const kk=document.createElement('span'); kk.className='k'; kk.style.borderColor=c; const vb=document.createElement('b'); vb.textContent=v; r.append(kk,vb,document.createTextNode(' '+lab)); tip.appendChild(r);});
+      const box=svg.getBoundingClientRect(), host=$('distViz').getBoundingClientRect();
+      tip.style.display='block'; tip.style.left=(box.left-host.left+(cx/W)*box.width+12)+'px'; tip.style.top=(box.top-host.top+(y(Math.max(obs[j],exp[j]))/H)*box.height-10)+'px';
+    };
+    hit.addEventListener('pointermove',show); hit.addEventListener('focus',show);
+    hit.addEventListener('pointerleave',()=>tip.style.display='none'); hit.addEventListener('blur',()=>tip.style.display='none');
+  });
+  const xl=el('text',{x:ml+iw/2,y:H-6,'text-anchor':'middle','font-size':11,fill:'var(--muted)'}); xl.textContent='times a number is used in the cipher';
+  const tb=$('distTable').querySelector('tbody');
+  ks.forEach((k,j)=>{ const tr=document.createElement('tr'); [k,obs[j],exp[j]].forEach(v=>{const td=document.createElement('td'); td.className='num'; td.textContent=v; tr.appendChild(td);}); tb.appendChild(tr); });
+})();
+
+/* ---------- tables ---------- */
+function addRow(tb,vals,numCols){ const tr=document.createElement('tr'); vals.forEach((v,j)=>{const td=document.createElement('td'); if(numCols.includes(j)) td.className='num'; td.textContent=v; tr.appendChild(td);}); tb.appendChild(tr); return tr; }
+(function solverTable(){
+  const tb=$('solverTable').querySelector('tbody');
+  const groups=[['63-number test ciphers (balanced)',/ctl_63_rotate/],['140-number test ciphers (balanced)',/ctl_140_rotate/],['140-number test ciphers (random)',/ctl_140_random/]];
+  groups.forEach(([lab,re])=>{
+    DATA.controls.filter(c=>re.test(c.name)).forEach((c,j)=>{
+      const solved=c.solved_with_16_restarts?'100% (16 restarts)':Math.round(c.best_acc*100)+'%';
+      const best=c.solved_with_16_restarts?'142.70 (16 restarts)':c.best_score.toFixed(2);
+      addRow(tb,[`${lab} #${j+1}`,c.symbols,c.true_score.toFixed(2),best,solved],[1,2,3,4]);
+    });
+  });
+  const rs=DATA.real.restarts, sc=rs.map(r=>r.score), ac=rs.map(r=>r.accuracy);
+  const tr=addRow(tb,["Alan Benjy's cipher, 8 restarts",140,DATA.real.true_plaintext_score.toFixed(2),`${Math.min(...sc).toFixed(2)}–${Math.max(...sc).toFixed(2)}`,`${Math.round(Math.min(...ac)*100)}–${Math.round(Math.max(...ac)*100)}%`],[1,2,3,4]);
+  tr.style.fontWeight='650';
+})();
+$('songsN').textContent=fmt(DATA.songs); $('lettersN').textContent=(DATA.letters/1e9).toFixed(2)+' billion';
+(function walrusTable(){
+  const tb=$('walrusTable').querySelector('tbody');
+  DATA.walrus.filter(r=>r.aligned_agreement>=200).forEach(r=>addRow(tb,[`${r.artist} – ${r.title}`,r.conflicts_at_best_offset,r.aligned_agreement],[1,2]));
+  const rest=DATA.walrus.filter(r=>r.aligned_agreement<200), n=rest.length;
+  if(n){ const ag=rest.map(r=>r.aligned_agreement), cf=rest.map(r=>r.conflicts_at_best_offset); const tr=document.createElement('tr'); const td=document.createElement('td'); td.colSpan=3; td.className='small'; td.textContent=`Not listed: ${n} other songs with "walrus" in the title and the lyrics, such as "The Walrus and the Carpenter". They show what a wrong text looks like: ${Math.min(...cf)}–${Math.max(...cf)} conflicts at their best offset, and only ${Math.min(...ag)}–${Math.max(...ag)} of 320 letters matching after the same alignment.`; tr.appendChild(td); tb.appendChild(tr); }
+})();
+(function hintWords(){
+  const a=DATA.hint.POLICEMAN, b=DATA.hint.POLICEMEN, t=$('hintWords');
+  $('h1pos').textContent=`${a+1}–${a+9}`; $('h2pos').textContent=`${b+1}–${b+9}`;
+  [['POLICEMAN',a],['POLICEMEN',b]].forEach(([w,o])=>{
+    const tr1=document.createElement('tr'), tr2=document.createElement('tr');
+    const l1=document.createElement('td'); l1.className='lab'; l1.textContent=w; tr1.appendChild(l1);
+    const l2=document.createElement('td'); l2.className='lab'; l2.textContent='numbers'; tr2.appendChild(l2);
+    for(let k=0;k<9;k++){
+      const c1=document.createElement('td'); c1.textContent=w[k];
+      const c2=document.createElement('td'); c2.textContent=CT[o+k];
+      if(k===7){c1.className='diff'; c2.className='diff';}
+      if(DATA.sharedHint.includes(k)){c2.classList.add('shared');}
+      tr1.appendChild(c1); tr2.appendChild(c2);
+    }
+    t.append(tr1,tr2);
+  });
+})();
+(function keyTable(){
+  const tb=$('keyTable').querySelector('tbody');
+  DATA.keystats.forEach(r=>addRow(tb,[r.letter,r.occ,r.homs,(r.occ/r.homs).toFixed(2)],[1,2,3]));
+  const u=DATA.unused; $('unusedLetters').textContent=u.slice(0,-1).join(', ')+' and '+u[u.length-1];
+  $('first16').textContent=DATA.first16.split('').join(' ');
+  $('adjStat').textContent=`0 of 139 neighbouring pairs, where a random shuffle of the same letters gives ${DATA.adjMean} ± ${DATA.adjSd}, and gives 0 in only ${(DATA.adjP0*100).toFixed(2)}% of shuffles`;
+})();
+
+/* ---------- lyric decoder ---------- */
+const lettersOnly=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+function bestOffset(L){
+  let best=[1e9,0];
+  for(let o=0;o+N<=L.length;o++){ let v=0; for(const [a,b] of PAIRS){ if(L[o+a]!==L[o+b]){ if(++v>=best[0]) break; } } if(v<best[0]) best=[v,o]; }
+  return best;
+}
+function piecewise(L,start,SEG=20,R=40,iters=6){
+  const n=L.length, nseg=Math.ceil(N/SEG), off=new Array(nseg).fill(start);
+  const letter=i=>{const j=i+off[Math.floor(i/SEG)]; return (j>=0&&j<n)?L[j]:null;};
+  const cs=k=>{ let c=0; for(let i=k*SEG;i<Math.min(N,(k+1)*SEG);i++){ const li=letter(i); for(const q of POS[CT[i]]) if(q!==i&&letter(q)!==li) c++; } return c; };
+  for(let it=0;it<iters;it++) for(let k=0;k<nseg;k++){
+    const cur=off[k]; let bv=[cs(k),0,cur];
+    for(let d=-R;d<=R;d++){ off[k]=cur+d; const v=cs(k); if(v<bv[0]||(v===bv[0]&&Math.abs(d)<bv[1])) bv=[v,Math.abs(d),cur+d]; }
+    off[k]=bv[2];
+  }
+  return Array.from({length:N},(_,i)=>letter(i));
+}
+function vote(al){
+  const key={};
+  for(const s in POS){ const c={}; let best=null,bc=0;
+    for(const i of POS[s]){ const L=al[i]; if(!L) continue; c[L]=(c[L]||0)+1; if(c[L]>bc){bc=c[L];best=L;} }
+    key[s]=best; }
+  return key;
+}
+function dpAlign(L,key,gap=1.2){
+  const n=L.length, W=n+1, S=new Float64Array((N+1)*W), B=new Uint8Array((N+1)*W);
+  for(let j=0;j<=n;j++) S[j]=0;
+  for(let i=1;i<=N;i++){
+    const k=key[CT[i-1]], ri=i*W, rp=(i-1)*W;
+    S[ri]=S[rp]-gap; B[ri]=2;
+    for(let j=1;j<=n;j++){
+      const m=S[rp+j-1]+(L[j-1]===k?1:-1), d=S[rp+j]-gap, t=S[ri+j-1]-gap;
+      if(m>=d&&m>=t){S[ri+j]=m;B[ri+j]=0;} else if(d>=t){S[ri+j]=d;B[ri+j]=2;} else {S[ri+j]=t;B[ri+j]=1;}
+    }
+  }
+  let j=0; for(let q=1;q<=n;q++) if(S[N*W+q]>S[N*W+j]) j=q;
+  let i=N; const al=new Array(N).fill(null);
+  while(i>0){ const b=B[i*W+j]; if(b===0){al[i-1]=L[j-1];i--;j--;} else if(b===2){i--;} else {j--;} }
+  return al;
+}
+async function sha256hex(s){
+  if(!(window.crypto&&crypto.subtle)) return null;
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+$('lyrGo').addEventListener('click',async()=>{
+  const L=lettersOnly($('lyrIn').value), st=$('lyrStatus');
+  if(L.length<100){ st.innerHTML='<span class="bad">Paste the song lyrics first (at least a few lines).</span>'; return; }
+  st.textContent='Aligning…'; await new Promise(r=>setTimeout(r,20));
+  let start=0, first=null;
+  if(L.length>=N){ first=bestOffset(L); start=first[1]; }
+  let al=piecewise(L,start);
+  for(let it=0;it<10;it++){ const al2=dpAlign(L,vote(al)); if(al2.every((x,q)=>x===al[q])) break; al=al2; }
+  const key=vote(al), letters=CT.map(s=>key[s]||'?');
+  const conf=new Set(), gap=new Set();
+  al.forEach((x,i)=>{ if(x===null) gap.add(i); else if(x!==key[CT[i]]) conf.add(i); });
+  const out=letters.join('');
+  dec={letters,conf,gap,key};
+  $('decModeBtn').disabled=false; $('decModeBtn').title=''; mode='dec'; render();
+  $('lyrOut').textContent=out.match(/.{1,16}/g).join('\n');
+  // key in the apply-key format
+  const byL={}; Object.keys(key).forEach(s=>{ if(key[s]) (byL[key[s]]=byL[key[s]]||[]).push(+s); });
+  $('keyIn').value=Object.keys(byL).sort().map(c=>c+': '+byL[c].sort((a,b)=>a-b).join(' ')).join('\n');
+  $('encAlan').disabled=false;
+  const h=await sha256hex(out);
+  let msg=(first?`Best single starting point: ${first[0]} of 180 conflicts. `:'')+`After alignment: ${conf.size} cell${conf.size===1?'':'s'} where your copy disagrees with the majority letter, ${gap.size} cell${gap.size===1?'':'s'} your copy skips (filled in from the same number elsewhere). `;
+  if(h===DATA.sha) st.innerHTML='<span class="ok">✓ Exact match: this is the challenge plaintext (SHA-256 verified).</span> '+msg;
+  else if(h===null) st.textContent=msg+'(SHA-256 check needs https or a local file.)';
+  else st.innerHTML='<span class="bad">Not identical to the challenge plaintext.</span> '+msg+'Outlined cells in the grid show where your copy differs. Fix the words there and decrypt again.';
+});
+
+/* ---------- apply-key decoder ---------- */
+function parseKey(txt){
+  const key={}, errs=[];
+  txt.split(/\n/).forEach(line=>{
+    const m=line.match(/^\s*([A-Za-z])\s*[:=]\s*(.*)$/); if(!m){ if(line.trim()) errs.push(line.trim()); return; }
+    (m[2].match(/\d+/g)||[]).forEach(n=>{ if(key[n]&&key[n]!==m[1].toUpperCase()) errs.push(`${n} given twice`); key[n]=m[1].toUpperCase(); });
+  });
+  return [key,errs];
+}
+$('numIn').value=CT.join(' ').replace(/((?:\d+ ){15}\d+) /g,'$1\n');
+$('numReset').addEventListener('click',()=>{ $('numIn').value=CT.join(' ').replace(/((?:\d+ ){15}\d+) /g,'$1\n'); });
+$('keyGo').addEventListener('click',()=>{
+  const [key,errs]=parseKey($('keyIn').value), nums=($('numIn').value.match(/\d+/g)||[]);
+  const out=nums.map(n=>key[n]||'?').join('');
+  $('keyOut').textContent=out.match(/.{1,16}/g)?.join('\n')||'';
+  const unk=nums.filter(n=>!key[n]).length;
+  $('keyStatus').textContent=`${nums.length} numbers, ${unk} without a letter.`+(errs.length?` Problems: ${errs.slice(0,3).join('; ')}`:'');
+});
+
+/* ---------- encoder ---------- */
+const SWEEP='BEHKNQTWZADGJMPSVYCFILORUX';
+function makeKey(text,rate,order){
+  const cnt={}; for(const c of text) cnt[c]=(cnt[c]||0)+1;
+  const letters=Object.keys(cnt);
+  const need={}; letters.forEach(c=>need[c]=Math.max(1,Math.round(cnt[c]/rate)));
+  const total=letters.reduce((a,c)=>a+need[c],0);
+  const hom={}; letters.forEach(c=>hom[c]=[]);
+  if(order==='sweep'){
+    let n=1, left={...need};
+    while(n<=total){ for(const c of SWEEP){ if(left[c]>0){ hom[c].push(n++); left[c]--; } } }
+  } else {
+    const nums=Array.from({length:total},(_,i)=>i+1);
+    for(let i=nums.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [nums[i],nums[j]]=[nums[j],nums[i]]; }
+    let p=0; letters.sort().forEach(c=>{ for(let k=0;k<need[c];k++) hom[c].push(nums[p++]); hom[c].sort((a,b)=>a-b); });
+  }
+  return hom;
+}
+function encipher(text,hom,pick){
+  const used={}, out=[];
+  for(const c of text){
+    const h=hom[c]; if(!h||!h.length) return [null,c];
+    let n;
+    if(pick==='least'){ const m=Math.min(...h.map(x=>used[x]||0)); const cand=h.filter(x=>(used[x]||0)===m); n=cand[Math.floor(Math.random()*cand.length)]; }
+    else n=h[Math.floor(Math.random()*h.length)];
+    used[n]=(used[n]||0)+1; out.push(n);
+  }
+  return [out,null];
+}
+$('encGo').addEventListener('click',()=>{
+  const text=lettersOnly($('encIn').value), st=$('encStatus');
+  if(!text){ st.textContent='Type a message first.'; return; }
+  let hom;
+  if($('encAlan').checked&&dec){ hom={}; Object.keys(dec.key).forEach(s=>{const c=dec.key[s]; if(c)(hom[c]=hom[c]||[]).push(+s);}); }
+  else hom=makeKey(text,Math.max(1,+$('encRate').value||2.3),$('encOrder').value);
+  const [out,bad]=encipher(text,hom,$('encPick').value);
+  if(!out){ st.innerHTML=`<span class="bad">The key has no number for ${bad}.</span>`; return; }
+  const rows=[]; for(let i=0;i<out.length;i+=16) rows.push(out.slice(i,i+16).map(n=>String(n).padStart(3,' ')).join(' '));
+  $('encOut').textContent=rows.join('\n');
+  $('encKey').textContent=Object.keys(hom).sort().map(c=>c+': '+hom[c].slice().sort((a,b)=>a-b).join(' ')).join('\n');
+  const nsym=new Set(out).size;
+  st.textContent=`${out.length} letters, ${nsym} different numbers, multiplicity ${(nsym/out.length).toFixed(2)}.`;
+});
+$('encToDec').addEventListener('click',()=>{
+  if(!$('encOut').textContent.trim()) return;
+  $('keyIn').value=$('encKey').textContent; $('numIn').value=$('encOut').textContent; $('keyGo').click();
+  document.getElementById('decoder').scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>

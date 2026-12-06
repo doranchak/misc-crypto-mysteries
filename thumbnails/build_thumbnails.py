@@ -24,6 +24,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # Reports with no picture of their own: render them at 2x and crop.
 # name -> (report page, window height in CSS px)
 SHOTS = {
+    "alan-benjy-challenge-cipher": ("alan-benjy-challenge-cipher/index.html", 2400),
     "cryptonomicon-club-cipher": ("cryptonomicon-club-cipher/index.html", 5200),
     "ajehals-hex-cipher": ("ajehals-hex-cipher/index.html", 1800),
     "caesar-shift-per-word": ("caesar-shift-per-word/index.html", 1800),
@@ -51,6 +52,7 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "alan-benjy-challenge-cipher": ("shot:", (120, 1038, 600, 1358), None),
     "cryptonomicon-club-cipher": ("shot:", (125, 4160, 640, 4362), None),
     "chaos-strikes-back-scroll": ("chaos-strikes-back-scroll/img/scroll_x3.png", (0, 0, 369, 219), "auto"),
     "call-of-duty-zombies-ciphers": ("call-of-duty-zombies-ciphers/images/01_ZGhlTyp.jpeg", (12, 28, 702, 488), None),
@@ -71,6 +73,7 @@ SPEC = {
     "decipher-the-country": ("decipher-the-country/images/sheet.jpg", (200, 330, 2300, 1730), None),
     "discord-group-code": ("shot:", (94, 2620, 620, 2970), None),
     "enigma-plugboard-challenge": ("shot:", (118, 3022, 840, 3490), None),
+    "dorabella-cipher": ("dorabella-cipher/img/dorabella.png", (0, 2, 200, 104), None),
     "disturbed-student-enciphered-journal": ("disturbed-student-enciphered-journal/page 1.webp", (40, 60, 1040, 727), None),
     "drian-made-my-own-code": ("drian-made-my-own-code/original.png", (175, 433, 475, 565), None),
     "early-1900s-quotation-book-cipher": ("early-1900s-quotation-book-cipher/images/original.png", (500, 960, 2300, 2160), None),
