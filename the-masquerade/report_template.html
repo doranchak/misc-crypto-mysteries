@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Masquerade — solved: a QR code in disguise</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --a: #2a78d6; --b: #e34948; --c: #1f9d55; --d: #b7791f;
+  --wash: rgba(11,11,11,0.045); --sel: rgba(42,120,214,0.14);
+  --good: #006300; --crit: #d03b3b; --warn: #8a5a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --a: #3987e5; --b: #e66767; --c: #34c06e; --d: #e0a63a;
+    --wash: rgba(255,255,255,0.06); --sel: rgba(57,135,229,0.22);
+    --good: #0ca30c; --crit: #e66767; --warn: #e0a63a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--a); }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; }
+header { background: var(--surface); border-bottom: 1px solid var(--grid); }
+header .wrap { padding-top: 26px; padding-bottom: 22px; }
+h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; }
+h2 { margin: 40px 0 10px; font-size: 20px; letter-spacing: -0.01em; }
+h3 { margin: 24px 0 6px; font-size: 16px; }
+p { margin: 8px 0; }
+.sub { color: var(--ink2); margin: 0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--crit); color: var(--crit); vertical-align: middle; margin-left: 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.card b.big { display: block; font-size: 24px; line-height: 1.15; }
+.card span { color: var(--ink2); font-size: 13px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; font-size: 14px; }
+.controls label { display: inline-flex; gap: 6px; align-items: center; }
+select, input[type=text], button { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 6px; padding: 3px 8px; }
+button { cursor: pointer; background: var(--wash); }
+button:hover { border-color: var(--a); }
+button.primary { background: var(--a); color: #fff; border-color: var(--a); }
+.board { display: grid; gap: 6px; justify-content: start; }
+.cell { position: relative; width: 74px; padding: 3px 3px 2px; border: 2px solid transparent; border-radius: 8px; text-align: center; cursor: pointer; user-select: none; }
+.cell svg { display: block; width: 66px; height: 66px; }
+.cell:hover { background: var(--wash); }
+.cell.same { background: var(--sel); border-color: var(--a); }
+.cell.sel { border-color: var(--ink); }
+.cell.blank { cursor: default; opacity: 0.35; border: 2px dashed var(--axis); }
+.cell.blank:hover { background: none; }
+.meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); line-height: 1.2; margin-top: 2px; font-family: ui-monospace, Menlo, monospace; }
+.meta .ltr { color: var(--ink); font-weight: 700; font-size: 13px; }
+.cell[data-m] { border-color: var(--mc); }
+.decoded { font: 600 17px/1.7 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; word-break: break-all; padding: 8px 10px; background: var(--wash); border-radius: 8px; margin-top: 10px; min-height: 2.2em; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.symtab { max-height: 420px; overflow: auto; border: 1px solid var(--grid); border-radius: 8px; }
+.symtab table { font-size: 13px; }
+.symtab tr.sel { background: var(--sel); }
+.symtab input { width: 2.2em; text-align: center; font-weight: 700; text-transform: lowercase; }
+.symtab svg { width: 34px; height: 34px; display: block; }
+.note { font-size: 13px; color: var(--ink2); }
+.warn { color: var(--warn); }
+.strip { display: flex; gap: 4px; margin: 4px 0 12px; align-items: flex-start; flex-wrap: wrap; }
+.strip .t { text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+.strip .t svg { width: 52px; height: 52px; display: block; border-radius: 6px; border: 2px solid transparent; }
+.strip .t.ok svg { border-color: var(--c); }
+.strip .t.ctr svg { border-color: var(--d); }
+.strip .lbl { width: 78px; font-size: 12px; color: var(--ink2); padding-top: 16px; }
+ul.tight { margin: 6px 0; padding-left: 20px; } ul.tight li { margin: 3px 0; }
+.kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--axis); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+.imgwrap img { max-width: 100%; height: auto; border: 1px solid var(--grid); border-radius: 8px; image-rendering: pixelated; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+.good { color: var(--good); } .crit { color: var(--crit); }
+.badge.ok { border-color: var(--good); color: var(--good); }
+.src { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--a); background: var(--wash); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--ink2); }
+blockquote.quote { margin: 10px 0; padding: 4px 14px; border-left: 3px solid var(--axis); color: var(--ink2); font-size: 14px; }
+blockquote.quote ol { margin: 4px 0; padding-left: 20px; }
+/* QR visualizer */
+.qvgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+@media (max-width: 800px) { .qvgrid { grid-template-columns: 1fr; } }
+.qvpanel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 12px; }
+.qvpanel h3 { margin: 0 0 6px; font-size: 14px; }
+.qvpanel h3 span.n { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: var(--a); color: #fff; font-size: 12px; margin-right: 6px; }
+.qvsvg { display: block; width: 100%; height: auto; border-radius: 6px; cursor: pointer; }
+.qvstatus { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid; margin-right: 8px; }
+.chip.ok { color: var(--good); border-color: var(--good); } .chip.bad { color: var(--crit); border-color: var(--crit); }
+.scan { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; margin: 8px 0 2px; }
+.scan button { padding: 2px 0; font-size: 12px; font-variant-numeric: tabular-nums; border-radius: 5px; }
+.scan button.ok { background: var(--good); color: #fff; border-color: var(--good); font-weight: 700; }
+.scan button.cur { outline: 3px solid var(--a); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink2); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid rgba(0,0,0,0.25); }
+.inspect { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.inspect svg { width: 120px; height: 120px; }
+.mod3 { border-collapse: collapse; } .mod3 td { width: 30px; height: 30px; padding: 0; text-align: center; font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--axis); }
+.mod3 td.d { background: #000; color: #fff; } .mod3 td.l { background: #fff; color: #000; }
+.cw { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.cw .b { font: 12px ui-monospace, Menlo, monospace; text-align: center; border: 1px solid var(--axis); border-radius: 5px; padding: 1px 5px; min-width: 38px; }
+.cw .b small { display: block; color: var(--muted); font-size: 10px; }
+.cw .b.hdr { background: rgba(42,120,214,0.16); } .cw .b.dat { background: rgba(31,157,85,0.16); }
+.cw .b.pad { background: var(--wash); } .cw .b.ec { background: rgba(217,154,28,0.20); }
+details.old { margin-top: 34px; border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px 12px; background: var(--surface); }
+details.old > summary { cursor: pointer; padding: 10px 0; font-size: 17px; font-weight: 600; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>The Masquerade <span class="badge ok">solved</span></h1>
+  <p class="sub">The 49 dot-and-line tiles in <code>cipher.png</code> are a <b>QR code</b> in disguise. Each tile is a 3×3 block of the code, and the tiles only line up as a 7×7 square if you start at <b>symbol 29</b>. It decodes to <code>YT: WDOoZBq0nVs</code>, a YouTube video ID.</p>
+  <p class="src"><b>Source:</b> <a href="https://www.reddit.com/r/codes/comments/1xrtdh2/the_masquerade_decryption_puzzle/" rel="noopener noreferrer">r/codes thread — the masquerade decryption puzzle</a>. The poster, u/YefimShifrin, added the hint <i>“The masquerade was held at the square.”</i> The method used below was worked out by another Reddit user in that thread; this page reproduces it, checks it with two independent decoders, and adds the visualizer. My own first attempt (a substitution-cipher analysis that did not find this) is kept at the bottom.</p>
+</div></header>
+
+<main class="wrap">
+
+<h2>Solution</h2>
+<div class="cards">
+  <div class="card"><b class="big">Start: symbol 29</b><span>Laying the 49 tiles out as a 7×7 square, beginning with symbol 29 and wrapping round to symbol 1, is the only one of the 49 possible starting points that gives a valid QR code.</span></div>
+  <div class="card"><b class="big">1 tile = 3×3 modules</b><span>Only the nine dot positions of a tile matter (lit dot = dark module). The strokes joining dots are decoration. 7 × 7 tiles × 3 × 3 = a 21 × 21 version-1 QR code.</span></div>
+  <div class="card"><b class="big">0 errors</b><span>Both copies of the format info read cleanly (error-correction level L, mask 3) and all 7 Reed–Solomon checks come out zero, so nothing was corrected or guessed.</span></div>
+  <div class="card"><b class="big mono" style="font-size:20px">YT: WDOoZBq0nVs</b><span>The 15-byte payload: a YouTube video ID (the thread calls it a “handle”) → <a href="https://www.youtube.com/watch?v=WDOoZBq0nVs" rel="noopener noreferrer">youtube.com/watch?v=WDOoZBq0nVs</a></span></div>
+</div>
+<blockquote class="quote"><b>The solver's steps, as posted in the thread:</b>
+  <ol><li>Make a 7x7 Square out of the symbols starting with Symbol 29</li>
+  <li>invert black/white in the resulting image.</li>
+  <li>each symbol is 3x3 pixels of a QR-Code</li>
+  <li>code contains a Youtube video handle</li></ol></blockquote>
+<p class="note">Symbols are numbered 1–49 in reading order of <code>cipher.png</code>, skipping the empty first slot (so symbol 29 is the last tile of the third row). The author's hint — the masquerade was held at <i>the square</i> — points at the 7 × 7 arrangement; the picture lays the tiles out 10 wide (with an empty first slot), which hides it.</p>
+
+<h2>Visualizer</h2>
+<div class="panel">
+  <div class="controls">
+    <label>Start at symbol <input type="range" id="qvRange" min="1" max="49" value="29" style="width:200px"> <input type="text" id="qvNum" size="2" value="29" inputmode="numeric"></label>
+    <button id="qvPrev" title="previous start symbol">◀</button><button id="qvNext" title="next start symbol">▶</button>
+    <button id="qvSol" class="primary">Jump to symbol 29</button>
+    <label><input type="checkbox" id="qvNums" checked> symbol numbers</label>
+    <label><input type="checkbox" id="qvGrid"> tile borders on panels 3 and 4</label>
+  </div>
+  <div class="scan" id="qvScan"></div>
+  <p class="note" style="margin-top:2px">Each button is a starting symbol; <b class="good">green</b> = the square it produces is a valid QR code (the decoder in this page ran on all 49 of them). Drag the slider or press a button to rebuild the four panels below. After symbol 49 the square wraps round to symbol 1. Click any tile to inspect it.</p>
+  <div class="qvstatus" id="qvStatus"></div>
+  <div class="qvgrid">
+    <div class="qvpanel"><h3><span class="n">1</span>Re-arranged as a 7×7 square from the start symbol</h3><div id="qvP1"></div></div>
+    <div class="qvpanel"><h3><span class="n">2</span>Black and white inverted</h3><div id="qvP2"></div></div>
+    <div class="qvpanel"><h3><span class="n">3</span>Tile borders removed: 3×3 modules per tile</h3><div id="qvP3"></div></div>
+    <div class="qvpanel"><h3><span class="n">4</span>Read as a QR code: its anatomy</h3><div id="qvP4"></div><div class="legend" id="qvLegend"></div></div>
+  </div>
+  <h3>Tile inspector</h3>
+  <div id="qvInspect" class="inspect"></div>
+</div>
+
+<h2>Reading the bits</h2>
+<p>The solution square (start symbol 29), decoded step by step by the page's own decoder — no QR library is involved; the same logic is in <code>qr_decode.py</code> and <code>qr_decode.js</code>.</p>
+<div id="trace" class="panel"></div>
+
+<h2>Why my first pass missed it</h2>
+<p>I treated the tiles as the letters of a substitution alphabet, which was the wrong model. The measurements were real, though; each of them turns out to describe a QR code rather than a language:</p>
+<ul class="tight">
+  <li><b>“26 shapes in random orientations.”</b> A tile is a 3×3 block of modules in a <i>fixed</i> orientation; rotate it and the code breaks. The 49 tiles hold 45 different 3×3 dot patterns, and merging rotations and reflections just lumped unrelated pieces of the code together. The “random” orientations are the pseudo-random data modules of a QR code. The strokes carry nothing: in all 45 cases the same dot pattern is always drawn the same way, and a stroke only ever joins dots that are already lit.</li>
+  <li><b>The “9× shape.”</b> All nine occurrences sit on or touch one of the three finder patterns, whose rings the 3×3 grid cuts in the same few ways.</li>
+  <li><b>The mirror-image palindromic rows (old numbering 28–34 and 35–41, i.e. symbols 29–35 and 36–42).</b> These are the first two tile rows of the code, which cross the top-left and top-right finder patterns. The two finder patterns are mirror images of each other, so four of the six mirrored tile pairs consist only of finder-pattern modules and mirror <i>by construction</i>. The other two (beside the middle tile) are a finder edge plus a separator column, plus one column of three format-info modules facing one column of three data modules that happened to agree. The top-to-bottom mirroring I found between pairs such as symbols 22/29 and 15/36 is the top-left finder against the bottom-left one. So the statistic that flagged them (p ≈ 5×10⁻⁵) was right that the order is not random.</li>
+  <li><b>“All 26 shapes occur in 49 glyphs; flat frequencies.”</b> The modules of a QR code are error-corrected, masked data bits, not text, so English-like frequency statistics do not apply, and the hill-climbing tests were looking for a signal that is not there.</li>
+  <li><b>What I missed.</b> I looked at the 7×7 square only from symbol 1. The cyclic offset (start at symbol 29) is what makes it a QR code. In hindsight, the palindromic block beginning exactly at that tile pointed at the start; the author's hint supplied the rest.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul class="tight">
+  <li>Two independent implementations — <code>qr_decode.py</code> (Python, also able to correct errors) and <code>qr_decode.js</code> (the decoder running in this page, which only checks the Reed–Solomon syndromes) — agree on all 49 starting symbols; only symbol 29 decodes.</li>
+  <li>Both copies of the format info agree with each other and with a valid format word (0 bit errors). All 7 Reed–Solomon syndromes are zero, so no module needed correcting: the tile → module extraction is exact.</li>
+  <li>The 21×21 matrix matches, module for module (0 of 441 differ), the boundary-free QR image that came with the solution.</li>
+  <li>YouTube's public oEmbed lookup (made 2026-11-10) reports the title “THEY ALL WANT US GONE”, channel Andre Antunes, for that ID. I did not watch the video and say nothing about its content.</li>
+  <li>Not checked: whether the video is the puzzle author's intended final answer or whether the puzzle continues beyond it.</li>
+</ul>
+
+<h2>Reproduce</h2>
+<pre class="mono" style="background:var(--wash);padding:10px;border-radius:8px;overflow:auto">python3 analysis.py         # extract the 49 tiles → data.json (the solver reuses it)
+python3 solve.py            # square from symbol 29 → decode → solution.json, qr.png
+python3 build_report.py     # regenerates this page (inlines qr_decode.js)</pre>
+
+<details class="old">
+<summary>Appendix — my first-pass substitution-cipher analysis (superseded)</summary>
+<p class="note warn"><b>Superseded.</b> Everything below was written before the solution was known, assuming the tiles were letters of a substitution alphabet. Its conclusions about “26 shapes”, orientation as a disguise, and mono-alphabetic English are wrong for the reasons given above, and it numbers glyphs from 0 (symbol <i>n</i> here is glyph <i>n</i>−1). It is kept as a record, and its workbench still works.</p>
+
+<h2>First-pass summary</h2>
+<p><b>No plaintext was recovered.</b> What the analysis <i>did</i> establish is how the cipher is built, and that the obvious reading (one shape = one English letter, orientation = noise) is hard to reconcile with the data. The most interesting leftover is that orientation is <i>not</i> entirely random: two rows of the 7×7 arrangement are exact mirror images of themselves.</p>
+<div class="cards">
+  <div class="card"><b class="big">49 → 45 → 26</b><span>glyph tiles → distinct drawings → distinct shapes once rotations and reflections are ignored (D4). Rotations alone: 30.</span></div>
+  <div class="card"><b class="big">21 bits</b><span>per glyph: a 3×3 lattice of nodes plus 12 possible edges, always well-formed (an edge never appears without both end nodes).</span></div>
+  <div class="card"><b class="big">9× one shape</b><span>shape #14 appears 9 times (P ≈ 9×10⁻⁵ for a given shape if uniform); the other 25 shapes look almost flat.</span></div>
+  <div class="card"><b class="big">2 mirror rows</b><span>glyphs 28–34 and 35–41 are palindromes <i>and</i> each pair is an exact left–right mirror image (shuffle p ≈ 5×10⁻⁵).</span></div>
+</div>
+
+<h2>Workbench</h2>
+<div class="panel">
+  <div class="controls">
+    <label>Symbol = <select id="mode">
+      <option value="d4">shape class, any rotation/mirror (26)</option>
+      <option value="exact">exact oriented drawing (45)</option>
+      <option value="line">line part only, dots ignored (16)</option>
+      <option value="iso">abstract graph, position ignored (16)</option>
+    </select></label>
+    <label>Layout <select id="layout">
+      <option value="7">7 × 7 (49 = 7²)</option>
+      <option value="10">5 × 10 as drawn (first slot empty)</option>
+    </select></label>
+    <label>Reading order <select id="order">
+      <option value="orig">as drawn</option>
+      <option value="rev">reversed</option>
+      <option value="col7">7×7 by columns</option>
+      <option value="col10">5×10 by columns</option>
+    </select></label>
+    <label><input type="checkbox" id="showIdx" checked> index</label>
+    <label><input type="checkbox" id="showOri"> orientation</label>
+    <label><input type="checkbox" id="showMir"> mirror pairs</label>
+  </div>
+  <div id="board" class="board"></div>
+  <div id="decoded" class="decoded"></div>
+  <p class="note" style="margin-top:6px">Click a tile to select its symbol, then press a letter key (<span class="kbd">Backspace</span> clears). Orientation badges are the dihedral element that turns the first glyph of the shape class into this one (<code>*</code> = ambiguous because the shape has a symmetry). Shapes are numbered #1–#26 in order of first appearance.</p>
+  <div class="controls" style="margin-top:8px">
+    <button id="clear">Clear key</button>
+    <button id="freq">Assign by frequency (ETAOIN…)</button>
+    <button id="solve" class="primary">Auto-solve + significance test</button>
+    <label>restarts <input type="text" id="restarts" value="40" size="3"></label>
+    <label><input type="checkbox" id="homo"> allow homophones (several symbols per letter)</label>
+  </div>
+  <div id="solveOut" class="note"></div>
+  <div class="symtab" style="margin-top:10px"><table id="symtab"></table></div>
+</div>
+
+<h2>How the glyphs work</h2>
+<div class="two">
+  <div>
+    <p>The image is an 800×800 pixel-art picture: a title and 49 black rounded tiles on a 10-column × 5-row layout whose first slot is empty (49 = 7², so a 7×7 arrangement is natural). Every tile is drawn on a <b>5×5 lattice of 8 px cells</b>. Cells with both coordinates even are <i>nodes</i> (dots); cells with exactly one odd coordinate are <i>edges</i> (the strokes joining two nodes); cells with both odd coordinates are never lit.</p>
+    <ul class="tight">
+      <li>Every lit edge has both end nodes lit — true for all 49 glyphs.</li>
+      <li>Edges are <b>not</b> implied by adjacency: of 145 pairs of adjacent lit nodes, 123 are joined and 22 are not, so the strokes carry their own information.</li>
+      <li>Only three pixel values occur (grey background, black tile, white ink); the 49 tiles share one identical outline, so there is no hidden channel in the tile frame.</li>
+    </ul>
+    <p class="note">Extraction: <code>analysis.py</code> samples each lattice cell at its centre → 49 bit-strings of 25 cells (21 usable).</p>
+  </div>
+  <div class="imgwrap"><img src="cipher.png" alt="the original cipher image"></div>
+</div>
+
+<h2>Findings</h2>
+<h3>1 · The alphabet is a set of 26 shapes drawn in random-looking orientations</h3>
+<p>Only 45 of the 49 drawings are different (duplicates: <span class="mono" id="dups"></span>). Collapsing rotations and reflections leaves exactly 26 shapes — far too few to be chance for random lattice drawings, so each tile is a <i>shape</i> shown in one of 8 orientations. The reduction by symmetry subgroup:</p>
+<table style="max-width:560px" id="subtab"></table>
+<p>Relative orientation of the 46 same-shape pairs with an unambiguous relation is close to uniform over the eight D4 elements (<span class="mono" id="relc"></span>), so on its face the orientation is just a disguise — the "masquerade".</p>
+
+<h3>2 · The shape frequencies are not those of a monoalphabetic English text</h3>
+<ul class="tight">
+  <li>All 26 shapes occur in 49 glyphs. In <b>7,056 sliding 49-letter windows of ordinary English prose</b> (repo notes) the most distinct letters ever seen was 24 and 0 windows reached 25 — a text using every letter in 49 characters is essentially a pangram.</li>
+  <li>One shape (#14) occurs 9 times, 16 shapes occur once. Index of coincidence 0.049 (random 26: 0.038; English: 0.066). With #14 removed the rest is flatter than random.</li>
+  <li>Many closely spaced repeats of #14 alternate with other shapes: positions 33, 35, 37, 39, 41 are all #14 (pattern <code>#14 ? #14 ? #14 ? #14 ? #14</code>), which is very hard to read as English under a one-to-one letter mapping (if #14 is E it spells <code>E?E?E?E?E</code>; if #14 is a word space it gives four one-letter words in a row).</li>
+</ul>
+
+<h3>3 · Orientation is <i>not</i> entirely random — mirrored blocks</h3>
+<p>The 7×7 arrangement has two rows (glyphs 28–34 and 35–41) whose shape sequence is a palindrome. Exactly mirrored: for every mirrored pair the right-hand glyph is the <b>left-right mirror image (flip) of the left-hand glyph</b>. Chance of two palindromic 7-windows by shuffling the shapes: ≈ 5×10⁻⁵ (1 in 20 000 trials); for 5-windows, 0.004. The strips below flip the mirrored partner and compare (green = identical to the glyph above it).</p>
+<div id="mirrorStrips"></div>
+<p>The same pattern shows up vertically: in columns 0 and 1 of the 7×7 grid, rows 2↔5 and 3↔4 hold equal shapes related by a top-bottom flip (glyph pairs 14/35, 15/36, 21/28, 22/29). The centre glyphs of the two rows are not themselves symmetric, so this is a mirrored <i>sequence</i> of tiles, not a symmetric picture.</p>
+<p class="note">Why it matters: if orientation were independent noise the six mirrored pairs would each have only a 1-in-8 chance (1-in-4 for pairs whose shape has a symmetry) of being related by exactly that flip — about 3×10⁻⁵ together, on top of the palindromic shape sequence itself. Orientation therefore seems to depend on something — position, the plaintext, or a key — at least in this region. The simplest explanations tried (see below) all failed, so what it depends on is open.</p>
+
+<h2>Tests run, and what they say</h2>
+<table id="exptab"></table>
+<p class="note" id="powernote"></p>
+<table>
+  <tr><th>Idea</th><th>Test</th><th>Result</th></tr>
+  <tr><td>Orientation is a periodic key</td><td>For each period p ≤ 48, do all same-shape pairs a multiple of p apart have identical drawings?</td><td>Only p = 14 and p = 34 survive, each supported by a single pair — no evidence.</td></tr>
+  <tr><td>Orientation depends on row and column of the 7×7 or 5×10 layout</td><td>Exhaustive constraint search for row elements aᵣ and column elements b꜀ of D4 with x = aᵣ∘b꜀ (both composition orders)</td><td>No solution in either layout.</td></tr>
+  <tr><td>Orientation depends on a neighbouring glyph's shape (lags ±1…6)</td><td>Same-shape pairs whose lagged neighbour shape is also equal — are the drawings identical?</td><td>0–2 of 2–9 such pairs for every lag; no dependence.</td></tr>
+  <tr><td>Rearranged reading order (transposition) of an English text</td><td>Symbol counts are unchanged by any reordering</td><td>Cannot explain the flat counts; the workbench lets you view reorderings anyway.</td></tr>
+</table>
+
+<h2>Where this leaves things</h2>
+<ul class="tight">
+  <li><b>No systematic shape → letter rule was found.</b> The 26 shapes look arbitrary (dots + strokes in assorted positions), so even a correct structural theory needs a key, not just analysis, unless the plaintext is long enough for statistics (49 symbols is not).</li>
+  <li><b>Likely there is a second layer.</b> Either orientation carries information (the mirrored rows support this), or the plaintext is not plain English in a 1-to-1 shape alphabet (polyalphabetic/keyed layer, nulls, pangram-like text).</li>
+  <li><b>Leads not yet exhausted:</b> treat (shape, orientation) pairs as the symbol with a keyword from the title (the 10-wide layout equals the length of MASQUERADE — untested, it would need a shape→letter key); look for a rule where the right half of a palindromic plaintext is drawn mirrored; check whether the empty first slot is meaningful.</li>
+  <li>If you know the puzzle's source (a post, hint or intended method) it would help a great deal: a single known letter or word would turn the 26 shapes into constraints the statistics can use.</li>
+</ul>
+
+<h2>Reproduce (first pass)</h2>
+<pre class="mono" style="background:var(--wash);padding:10px;border-radius:8px;overflow:auto">python3 analysis.py                 # extracts glyphs, classifies, writes data.json
+cd hillclimb &amp;&amp; python3 buildlm.py   # builds n-gram models from local English text
+python3 run_experiments.py           # compiles hc.c (needs cc); significance tests → results.json
+python3 positive_control.py          # detection-power calibration → positive_control.json
+python3 distinct_letters.py          # distinct-letter baseline    → distinct_letters.json
+cd .. &amp;&amp; python3 build_report.py     # regenerates this page</pre>
+</details>
+
+</main>
+
+<script>/*QRJS*/</script>
+<script>
+const DATA = /*DATA*/;
+const LMJ = /*LM*/;
+const RES = /*RES*/;
+const POS = /*POS*/;
+const DIST = /*DIST*/;
+const MIRRORS = /*MIRRORS*/;
+
+/* ---------- glyph helpers ---------- */
+const G = DATA.glyphs;                       // 49 strings of 25 chars
+const LATTICE = '#ffffff';
+/* tile contents (48x48 units): rounded tile in `fill`, strokes and dots in `ink` */
+function glyphInner(bits, fill, ink) {
+  const lit = (j, i) => bits[j * 5 + i] === '1';
+  let s = `<rect width="48" height="48" rx="6" fill="${fill}"/>`;
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) {
+    if (!lit(j, i) || (j % 2) === (i % 2)) continue;
+    const x = 8 + 8 * i, y = 8 + 8 * j;
+    s += j % 2 === 0
+      ? `<line x1="${x - 8}" y1="${y}" x2="${x + 8}" y2="${y}" stroke="${ink}" stroke-width="8" stroke-linecap="round"/>`
+      : `<line x1="${x}" y1="${y - 8}" x2="${x}" y2="${y + 8}" stroke="${ink}" stroke-width="8" stroke-linecap="round"/>`;
+  }
+  for (let j = 0; j < 5; j += 2) for (let i = 0; i < 5; i += 2)
+    if (lit(j, i)) s += `<circle cx="${8 + 8 * i}" cy="${8 + 8 * j}" r="4" fill="${ink}"/>`;
+  return s;
+}
+function glyphSVG(bits) { return '<svg viewBox="0 0 48 48">' + glyphInner(bits, '#000', LATTICE) + '</svg>'; }
+const flipH = b => { let o = ''; for (let j = 0; j < 5; j++) for (let i = 4; i >= 0; i--) o += b[j * 5 + i]; return o; };
+
+/* ---------- symbol sets ---------- */
+function symbolIds(mode) {
+  if (mode === 'd4') return DATA.d4;
+  if (mode === 'iso') return DATA.iso;
+  if (mode === 'line') return DATA.line;
+  const m = new Map();
+  return G.map(g => { if (!m.has(g)) m.set(g, m.size); return m.get(g); });
+}
+const ORDERS = {
+  orig: () => [...Array(49).keys()],
+  rev: () => [...Array(49).keys()].reverse(),
+  col7: () => { const o = []; for (let c = 0; c < 7; c++) for (let r = 0; r < 7; r++) o.push(r * 7 + c); return o; },
+  col10: () => { const o = []; for (let c = 0; c < 10; c++) for (let r = 0; r < 5; r++) { const s = r * 10 + c; if (s >= 1) o.push(s - 1); } return o; },
+};
+
+/* ---------- state ---------- */
+const st = { mode: 'd4', ids: symbolIds('d4'), assign: {}, sel: null };
+const $ = id => document.getElementById(id);
+const key = (mode, id) => mode + ':' + id;
+const letterOf = i => st.assign[key(st.mode, st.ids[i])] || '';
+const MIRCOL = ['#e34948', '#2a78d6', '#1f9d55', '#b7791f', '#8e44ad', '#16a2a2', '#d6407a', '#6b7a8f'];
+
+function render() {
+  const W = +$('layout').value;
+  const board = $('board');
+  board.style.gridTemplateColumns = `repeat(${W}, 74px)`;
+  const showIdx = $('showIdx').checked, showOri = $('showOri').checked, showMir = $('showMir').checked;
+  const mirIdx = new Map();
+  if (showMir) MIRRORS.forEach((m, k) => { mirIdx.set(m.a, k); mirIdx.set(m.b, k); });
+  let html = '';
+  const slots = W === 10 ? 50 : 49;
+  for (let s = 0; s < slots; s++) {
+    const i = W === 10 ? s - 1 : s;
+    if (i < 0) { html += '<div class="cell blank"><svg viewBox="0 0 48 48"></svg><div class="meta"><span>·</span></div></div>'; continue; }
+    const same = st.sel !== null && st.ids[i] === st.sel;
+    const mir = mirIdx.has(i) ? ` data-m style="--mc:${MIRCOL[mirIdx.get(i) % MIRCOL.length]}"` : '';
+    const ori = st.mode === 'd4' ? (DATA.orient[i][0] + (DATA.orient[i].length > 1 ? '*' : '')) : '';
+    html += `<div class="cell${same ? ' same' : ''}${same && st.sel !== null ? ' sel' : ''}" data-i="${i}"${mir}>${glyphSVG(G[i])}` +
+      `<div class="meta"><span>${showIdx ? i : ''}${showOri && ori ? ' ' + ori : ''}</span><span class="ltr">${letterOf(i)}</span></div></div>`;
+  }
+  board.innerHTML = html;
+  const ord = ORDERS[$('order').value]();
+  $('decoded').textContent = ord.map(i => letterOf(i) || '·').join('');
+  renderSymTab();
+}
+
+function renderSymTab() {
+  const K = Math.max(...st.ids) + 1;
+  const members = Array.from({ length: K }, () => []);
+  st.ids.forEach((id, i) => members[id].push(i));
+  const order = [...Array(K).keys()].sort((a, b) => members[b].length - members[a].length || a - b);
+  let h = '<tr><th>shape</th><th>#</th><th class="num">count</th><th>positions</th><th>letter</th></tr>';
+  for (const id of order) {
+    const k = key(st.mode, id);
+    h += `<tr data-id="${id}" class="${st.sel === id ? 'sel' : ''}"><td>${glyphSVG(G[members[id][0]])}</td><td>#${id + 1}</td>` +
+      `<td class="num">${members[id].length}</td><td class="mono" style="font-size:11px">${members[id].join(' ')}</td>` +
+      `<td><input type="text" maxlength="1" value="${st.assign[k] || ''}" data-id="${id}"></td></tr>`;
+  }
+  $('symtab').innerHTML = h;
+}
+
+/* ---------- events ---------- */
+$('board').addEventListener('click', e => {
+  const c = e.target.closest('.cell'); if (!c || c.classList.contains('blank')) return;
+  const sym = st.ids[+c.dataset.i];
+  st.sel = st.sel === sym ? null : sym; render();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || st.sel === null) return;
+  const k = key(st.mode, st.sel);
+  if (/^[a-zA-Z]$/.test(e.key)) { st.assign[k] = e.key.toLowerCase(); render(); }
+  else if (e.key === 'Backspace') { delete st.assign[k]; render(); e.preventDefault(); }
+});
+$('symtab').addEventListener('input', e => {
+  if (e.target.tagName !== 'INPUT') return;
+  const v = e.target.value.replace(/[^a-zA-Z]/g, '').toLowerCase();
+  const k = key(st.mode, +e.target.dataset.id);
+  if (v) st.assign[k] = v; else delete st.assign[k];
+  $('decoded').textContent = ORDERS[$('order').value]().map(i => letterOf(i) || '·').join('');
+  document.querySelectorAll('.cell[data-i] .ltr').forEach(el => { el.textContent = letterOf(+el.closest('.cell').dataset.i); });
+});
+$('symtab').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr || e.target.tagName === 'INPUT') return;
+  const id = +tr.dataset.id; st.sel = st.sel === id ? null : id; render();
+});
+['layout', 'order', 'showIdx', 'showOri', 'showMir'].forEach(id => $(id).addEventListener('change', render));
+$('mode').addEventListener('change', () => { st.mode = $('mode').value; st.ids = symbolIds(st.mode); st.sel = null; $('solveOut').textContent = ''; render(); });
+$('clear').addEventListener('click', () => { st.assign = {}; $('solveOut').textContent = ''; render(); });
+$('freq').addEventListener('click', () => {
+  const K = Math.max(...st.ids) + 1, cnt = Array(K).fill(0); st.ids.forEach(i => cnt[i]++);
+  const order = [...Array(K).keys()].sort((a, b) => cnt[b] - cnt[a] || a - b);
+  const L = 'etaoinshrdlcumwfgypbvkjxqz';
+  st.assign = {}; order.forEach((id, r) => { st.assign[key(st.mode, id)] = L[r % 26]; }); render();
+});
+
+/* ---------- trigram language model + hill climber ---------- */
+const TRI = (() => {
+  const raw = Uint8Array.from(atob(LMJ.b64), c => c.charCodeAt(0));
+  const t = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) t[i] = LMJ.lo + raw[i] / 255 * (LMJ.hi - LMJ.lo);
+  return t;
+})();
+function rngFactory(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function triScore(seq, map) {
+  let t = 0;
+  for (let i = 0; i + 2 < seq.length; i++) t += TRI[(map[seq[i]] * 26 + map[seq[i + 1]]) * 26 + map[seq[i + 2]]];
+  return t;
+}
+function climb(seq, K, inj, restarts, rnd) {
+  let best = -1e9, bestMap = null;
+  for (let r = 0; r < restarts; r++) {
+    let map;
+    if (inj) { map = [...Array(26).keys()]; for (let i = 25; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [map[i], map[j]] = [map[j], map[i]]; } }
+    else map = Array.from({ length: K }, () => Math.floor(rnd() * 26));
+    let cur = triScore(seq, map), stall = 0;
+    const lim = inj ? 1500 : 2500;
+    while (stall < lim) {
+      if (inj) {
+        const a = Math.floor(rnd() * 26), b = Math.floor(rnd() * 26); if (a === b) continue;
+        [map[a], map[b]] = [map[b], map[a]];
+        const sc = triScore(seq, map);
+        if (sc > cur) { cur = sc; stall = 0; } else { [map[a], map[b]] = [map[b], map[a]]; stall++; }
+      } else {
+        const s = Math.floor(rnd() * K), old = map[s]; map[s] = Math.floor(rnd() * 26);
+        const sc = triScore(seq, map);
+        if (sc > cur) { cur = sc; stall = 0; } else { map[s] = old; stall++; }
+      }
+    }
+    if (cur > best) { best = cur; bestMap = map.slice(0, K); }
+  }
+  return { score: best, map: bestMap };
+}
+$('solve').addEventListener('click', async () => {
+  const out = $('solveOut'); out.textContent = 'Running…';
+  await new Promise(r => setTimeout(r, 30));
+  const K = Math.max(...st.ids) + 1;
+  const inj = K <= 26 && !$('homo').checked;
+  const restarts = Math.max(5, +$('restarts').value || 40);
+  const ord = ORDERS[$('order').value]();
+  const seq = ord.map(i => st.ids[i]);
+  const rnd = rngFactory(12345);
+  const real = climb(seq, K, inj, restarts, rnd);
+  const ctrl = [];
+  for (let c = 0; c < 20; c++) {
+    const s = seq.slice(); for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    ctrl.push(climb(s, K, inj, restarts, rnd).score);
+    if (c % 4 === 3) { out.textContent = `Running… control ${c + 1}/20`; await new Promise(r => setTimeout(r, 0)); }
+  }
+  const mean = ctrl.reduce((a, b) => a + b, 0) / ctrl.length;
+  const sd = Math.sqrt(ctrl.reduce((a, b) => a + (b - mean) ** 2, 0) / (ctrl.length - 1));
+  const z = (real.score - mean) / sd;
+  st.assign = {}; real.map.forEach((l, id) => { st.assign[key(st.mode, id)] = String.fromCharCode(97 + l); });
+  render();
+  out.innerHTML = `Best trigram score <b>${real.score.toFixed(1)}</b> vs 20 shuffled-order controls ${mean.toFixed(1)} ± ${sd.toFixed(1)} ` +
+    `(range ${Math.min(...ctrl).toFixed(1)} … ${Math.max(...ctrl).toFixed(1)}) → <b class="${z > 4 ? 'good' : 'crit'}">z = ${z.toFixed(1)}</b>. ` +
+    (inj ? '' : '<span class="warn">Homophonic mode can fit almost anything — compare with the controls, not the text.</span> ') +
+    `The key above was applied to the board. Rule of thumb from the positive controls below: real English at this length typically gives z ≈ 3–6 (but sometimes ≈ 0–2).`;
+});
+
+/* ---------- static tables ---------- */
+$('dups').textContent = DATA.stats.duplicates.map(d => d.join(' = ')).join(', ');
+$('subtab').innerHTML = '<tr><th>identify glyphs that differ by…</th><th class="num">distinct shapes</th></tr>' +
+  Object.entries(DATA.stats.subgroup_class_counts).map(([k, v]) => `<tr><td>${k === 'none' ? 'nothing (exact drawing)' : k}</td><td class="num">${v}</td></tr>`).join('');
+$('relc').textContent = Object.entries(DATA.stats.pair_relation_counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
+
+$('exptab').innerHTML = '<tr><th>Alphabet tested as monoalphabetic English</th><th class="num">symbols</th><th class="num">best score</th><th class="num">shuffled controls (mean ± sd, max)</th><th class="num">z</th></tr>' +
+  Object.entries(RES).map(([k, v]) => `<tr><td>${k}</td><td class="num">${v.symbols}</td><td class="num">${v.real.toFixed(1)}</td><td class="num">${v.ctrl_mean.toFixed(1)} ± ${v.ctrl_sd.toFixed(1)}, ${v.ctrl_max.toFixed(1)}</td><td class="num">${v.z.toFixed(1)}</td></tr>`).join('');
+(() => {
+  const zs = POS.map(r => r.z).sort((a, b) => a - b);
+  const med = zs[Math.floor(zs.length / 2)];
+  $('powernote').innerHTML = `Quadgram hill-climb (language model from ≈1.7 M letters of local English text: Python docs plus a word-frequency pseudo-text), 20 shuffled-order controls per row. Calibration: ${POS.length} genuine 49-letter English snippets enciphered with a random substitution gave z from ${zs[0].toFixed(1)} to ${zs[zs.length - 1].toFixed(1)} (median ${med.toFixed(1)}), ` +
+    `so a z below ~2 is <i>weak</i> evidence against English, and with 26 distinct symbols the test is weaker still (almost any assignment fits). The stronger argument is the symbol statistics in finding 2: ` +
+    `0 of ${DIST.windows.toLocaleString()} English 49-letter windows contain ≥ 25 distinct letters (max ${DIST.max_distinct}).`;
+})();
+
+/* mirror proof strips */
+(() => {
+  let h = '';
+  for (const [c0, c1, label] of [[28, 34, 'glyphs 28–34'], [35, 41, 'glyphs 35–41']]) {
+    const ctr = (c0 + c1) / 2;
+    h += `<div class="strip"><div class="lbl">${label}<br>as drawn</div>`;
+    for (let k = c0; k <= c1; k++) h += `<div class="t${k === ctr ? ' ctr' : ''}">${glyphSVG(G[k])}${k}</div>`;
+    h += `</div><div class="strip"><div class="lbl">partner,<br>flipped L↔R</div>`;
+    for (let k = c0; k <= c1; k++) {
+      const p = c0 + c1 - k, f = flipH(G[p]);
+      h += `<div class="t${k === ctr ? ' ctr' : (f === G[k] ? ' ok' : '')}">${glyphSVG(f)}${p}${k === ctr ? '' : (f === G[k] ? ' ✓' : ' ✗')}</div>`;
+    }
+    h += '</div>';
+  }
+  $('mirrorStrips').innerHTML = h;
+})();
+
+render();
+</script>
+<script>
+/* ================= QR visualizer (uses QR from qr_decode.js, G and glyphInner from above) ================= */
+(() => {
+  const el = id => document.getElementById(id);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SOL = 29;                                   // the start symbol that works (1-indexed)
+  const S = { start: SOL, sel: null };              // sel = glyph index 0..48 (symbol - 1)
+  // 3x3 lit-node pattern of every glyph: node (j,i) is lattice cell (2j,2i)
+  const BITS = G.map(g => { const a = []; for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) a.push(g[2 * y * 5 + 2 * x] === '1' ? 1 : 0); return a; });
+
+  function matrixFor(start) {
+    const M = Array.from({ length: 21 }, () => Array(21).fill(0));
+    for (let t = 0; t < 49; t++) {
+      const gi = (start - 1 + t) % 49, tr = Math.floor(t / 7), tc = t % 7;
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) M[tr * 3 + j][tc * 3 + i] = BITS[gi][j * 3 + i];
+    }
+    return M;
+  }
+  /* how many of the 147 finder-pattern modules and 10 timing modules are where a QR code puts them */
+  function structureScore(M) {
+    let n = 0;
+    for (const [y0, x0] of [[0, 0], [0, 14], [14, 0]]) for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
+      const ring = Math.max(Math.abs(j - 3), Math.abs(i - 3));
+      if (M[y0 + j][x0 + i] === (ring === 3 || ring <= 1 ? 1 : 0)) n++;
+    }
+    for (let k = 8; k <= 12; k++) { const w = k % 2 === 0 ? 1 : 0; if (M[6][k] === w) n++; if (M[k][6] === w) n++; }
+    return n;
+  }
+  const SCAN = Array.from({ length: 49 }, (_, k) => { const M = matrixFor(k + 1); return { s: k + 1, ok: QR.decode(M).ok, score: structureScore(M) }; });
+
+  const ROLE = {                                    // [colour when dark, colour when light]
+    finder: ['#2a78d6', '#cfe0f7'], separator: ['#e34948', '#e6edf8'], timing: ['#d99a1c', '#fbefd3'],
+    format: ['#1f9d55', '#d3efdf'], dark: ['#b02a5b', '#b02a5b'], data: ['#111111', '#ffffff'],
+  };
+  const posOf = gi => (gi - (S.start - 1) + 49) % 49;   // tile position 0..48 of glyph gi in the current square
+
+  function tilePanel(inv) {
+    const bg = inv ? '#999' : '#666', fill = inv ? '#fff' : '#000', ink = inv ? '#000' : '#fff', tx = inv ? '#222' : '#ddd';
+    const nums = el('qvNums').checked;
+    let s = `<svg class="qvsvg" viewBox="0 0 432 432" data-kind="tile"><rect width="432" height="432" fill="${bg}"/>`;
+    for (let t = 0; t < 49; t++) {
+      const gi = (S.start - 1 + t) % 49, x = 12 + 60 * (t % 7), y = 12 + 60 * Math.floor(t / 7);
+      s += `<g transform="translate(${x},${y})">${glyphInner(G[gi], fill, ink)}</g>`;
+      if (nums) s += `<text x="${x + 24}" y="${y + 58}" font-size="10" text-anchor="middle" fill="${tx}" font-family="ui-monospace,Menlo,monospace">${gi + 1}</text>`;
+      if (S.sel === gi) s += `<rect x="${x - 4}" y="${y - 4}" width="56" height="56" rx="9" fill="none" stroke="#ffd400" stroke-width="3"/>`;
+    }
+    return s + '</svg>';
+  }
+  function qrPanel(M, colored) {
+    let s = '<svg class="qvsvg" viewBox="-4 -4 29 29" shape-rendering="crispEdges" data-kind="qr"><rect x="-4" y="-4" width="29" height="29" fill="#fff"/>';
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+      let f;
+      if (colored) { f = ROLE[QR.roleOf(y, x)][M[y][x] ? 0 : 1]; if (f === '#ffffff') continue; }
+      else { if (!M[y][x]) continue; f = '#000'; }
+      s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${f}"/>`;
+    }
+    if (el('qvGrid').checked) {
+      let d = ''; for (let k = 3; k < 21; k += 3) d += `M${k} 0V21M0 ${k}H21`;
+      s += `<path d="${d}" stroke="#e34948" stroke-width="0.09" fill="none"/>`;
+    }
+    if (S.sel !== null) { const t = posOf(S.sel); s += `<rect x="${(t % 7) * 3}" y="${Math.floor(t / 7) * 3}" width="3" height="3" fill="none" stroke="#ffd400" stroke-width="0.25"/>`; }
+    return s + '</svg>';
+  }
+
+  function renderStatus(M) {
+    const r = QR.decode(M), sc = structureScore(M);
+    const others = SCAN.filter(x => x.s !== SOL).map(x => x.score);
+    let h;
+    if (r.ok) {
+      const m = /^YT:\s*([A-Za-z0-9_-]{11})$/.exec(r.text);
+      h = `<span class="chip ok">✓ valid QR code</span>error-correction level ${r.ecl} · mask ${r.mask} · Reed–Solomon check passes · payload <code class="mono"><b>${esc(r.text)}</b></code>` +
+        (m ? ` → <a href="https://www.youtube.com/watch?v=${m[1]}" target="_blank" rel="noopener noreferrer">youtube.com/watch?v=${m[1]}</a>` : '');
+    } else h = `<span class="chip bad">✗ not a QR code</span>${esc(r.reason)}`;
+    h += `<div class="note" style="margin-top:4px">Finder and timing modules in the right place: <b>${sc} / 157</b> (the 48 wrong starting points score ${Math.min(...others)}–${Math.max(...others)}).</div>`;
+    el('qvStatus').innerHTML = h;
+  }
+
+  function renderInspect() {
+    const box = el('qvInspect');
+    if (S.sel === null) { box.innerHTML = '<span class="note">Click a tile in any panel to see how it turns into modules.</span>'; return; }
+    const gi = S.sel, k = gi + 1, t = posOf(gi), tr = Math.floor(t / 7), tc = t % 7, g = G[gi], b = BITS[gi];
+    let strokes = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (g[j * 5 + i] === '1' && (j % 2) !== (i % 2)) strokes++;
+    const cells = [0, 1, 2].map(j => '<tr>' + [0, 1, 2].map(i => `<td class="${b[j * 3 + i] ? 'd' : 'l'}">${b[j * 3 + i]}</td>`).join('') + '</tr>').join('');
+    box.innerHTML =
+      `<div><svg viewBox="0 0 48 48">${glyphInner(g, '#000', '#fff')}</svg><div class="note" style="text-align:center">symbol ${k}, as drawn</div></div>` +
+      `<div><table class="mod3">${cells}</table><div class="note" style="text-align:center">its 3×3 modules</div></div>` +
+      `<div class="note" style="flex:1;min-width:260px">Symbol <b>${k}</b> is slot ${k} of the picture (row ${Math.floor(k / 10) + 1}, column ${k % 10 + 1} of the 10-wide layout). ` +
+      `In the square that starts at symbol ${S.start} it is tile (row ${tr + 1}, column ${tc + 1}), covering modules x = ${3 * tc}–${3 * tc + 2}, y = ${3 * tr}–${3 * tr + 2}. ` +
+      `${b.reduce((a, v) => a + v, 0)} of its 9 dots are lit, so ${b.reduce((a, v) => a + v, 0)} of the 9 modules are dark (the grid at left: 1 = dark). ` +
+      `Its ${strokes} lit stroke cell${strokes === 1 ? '' : 's'} only join dots that are already lit, so they add no bits.</div>`;
+  }
+
+  function render() {
+    const M = matrixFor(S.start);
+    el('qvRange').value = S.start; el('qvNum').value = S.start;
+    el('qvP1').innerHTML = tilePanel(false);
+    el('qvP2').innerHTML = tilePanel(true);
+    el('qvP3').innerHTML = qrPanel(M, false);
+    el('qvP4').innerHTML = qrPanel(M, true);
+    renderStatus(M); renderInspect();
+    document.querySelectorAll('#qvScan button').forEach(b => b.classList.toggle('cur', +b.dataset.s === S.start));
+  }
+  const setStart = v => { S.start = ((Math.round(v) - 1) % 49 + 49) % 49 + 1; render(); };
+
+  /* ---- controls ---- */
+  el('qvScan').innerHTML = SCAN.map(r => `<button data-s="${r.s}" class="${r.ok ? 'ok' : ''}" title="start at symbol ${r.s}: ${r.ok ? 'valid QR code' : 'not a QR code'}; structure ${r.score}/157">${r.s}</button>`).join('');
+  el('qvScan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setStart(+b.dataset.s); });
+  el('qvRange').addEventListener('input', e => setStart(+e.target.value));
+  el('qvNum').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 49) setStart(v); else e.target.value = S.start; });
+  el('qvPrev').addEventListener('click', () => setStart(S.start - 1));
+  el('qvNext').addEventListener('click', () => setStart(S.start + 1));
+  el('qvSol').addEventListener('click', () => setStart(SOL));
+  el('qvNums').addEventListener('change', render);
+  el('qvGrid').addEventListener('change', render);
+  for (const id of ['qvP1', 'qvP2', 'qvP3', 'qvP4']) el(id).addEventListener('click', e => {
+    const svg = e.target.closest('svg'); if (!svg) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const tile = svg.dataset.kind === 'tile', c = Math.floor(tile ? (p.x - 6) / 60 : p.x / 3), r = Math.floor(tile ? (p.y - 6) / 60 : p.y / 3);
+    if (c < 0 || c > 6 || r < 0 || r > 6) return;
+    const gi = (S.start - 1 + r * 7 + c) % 49;
+    S.sel = S.sel === gi ? null : gi; render();
+  });
+  el('qvLegend').innerHTML = [['finder', 'finder patterns'], ['separator', 'separators (always light)'], ['timing', 'timing patterns'],
+    ['format', 'format info'], ['dark', 'fixed dark module'], ['data', 'data + error correction']]
+    .map(([k, t]) => `<span><i style="background:${ROLE[k][0]}"></i>${t}</span>`).join('');
+
+  /* ---- bit-by-bit trace of the solution ---- */
+  (function trace() {
+    const box = el('trace'), r = QR.decode(matrixFor(SOL));
+    if (!r.ok) { box.textContent = 'decoder failure: ' + r.reason; return; }
+    const hex = v => v.toString(16).toUpperCase().padStart(2, '0');
+    const nd = r.dataCodewords, f = r.fmt, bits = r.bits;
+    const chips = r.codewords.map((v, i) => `<span class="b ${i < nd ? 'dat' : 'ec'}">${hex(v)}<small>${i < nd ? 'data' : 'check'} ${i + 1}</small></span>`).join('');
+    const nbytes = parseInt(bits.slice(4, 12), 2);
+    const ch = [];
+    for (let i = 0; i < nbytes; i++) {
+      const v = parseInt(bits.slice(12 + 8 * i, 20 + 8 * i), 2);
+      ch.push(`<span class="b dat">${hex(v)}<small>${v === 32 ? '␣' : esc(String.fromCharCode(v))}</small></span>`);
+    }
+    const rest = bits.slice(12 + 8 * nbytes + 4), pad = [];
+    for (let i = 0; i + 8 <= rest.length; i += 8) pad.push(hex(parseInt(rest.slice(i, i + 8), 2)));
+    box.innerHTML =
+      `<p><b>1 · Format information.</b> The 15-bit format word is stored twice. Copy 1 (around the top-left finder) reads <code>${f.copy1}</code> and copy 2 (split between the other two finders) reads <code>${f.copy2}</code>; both are the valid word <code>${f.word}</code> (${f.d1} and ${f.d2} bits off). Its 5 data bits are <code>${f.data.toString(2).padStart(5, '0')}</code> = error-correction level <b>${r.ecl}</b> (<code>${f.data.toString(2).padStart(5, '0').slice(0, 2)}</code>) and mask pattern <b>${r.mask}</b> (<code>${f.data.toString(2).padStart(5, '0').slice(2)}</code>).</p>` +
+      `<p><b>2 · Unmask and read the data modules.</b> Mask ${r.mask} flips every module where (row + column) mod 3 = 0. The 208 modules that are not finder, separator, timing or format modules are then read in two-module-wide columns, snaking up and down from the bottom-right corner, and cut into 26 bytes (codewords):</p>` +
+      `<div class="cw">${chips}</div>` +
+      `<p><b>3 · Parse the first ${nd} (data) codewords.</b> Mode <code>${bits.slice(0, 4)}</code> = byte mode; character count <code>${bits.slice(4, 12)}</code> = ${nbytes}; then ${nbytes} characters (hex, with the ASCII character underneath):</p>` +
+      `<div class="cw">${ch.join('')}</div>` +
+      `<p>Then the terminator <code>${bits.slice(12 + 8 * nbytes, 16 + 8 * nbytes)}</code>${pad.length ? ` and the standard filler bytes <code>${pad.join(' ')}</code>` : ''}. The text is <code class="mono"><b>${esc(r.text)}</b></code>.</p>` +
+      `<p><b>4 · Reed–Solomon check.</b> The last ${r.codewords.length - nd} codewords are check symbols. Evaluating the whole 26-byte word at the ${r.codewords.length - nd} generator roots gives zero every time, so every byte above is consistent with the checks.</p>`;
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>

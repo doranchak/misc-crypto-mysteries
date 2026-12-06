@@ -25,6 +25,8 @@ const REV11_J = [10, 21, 63, 66, 169, 177, 189, 227, 250, 296, 337, 340, 353, 37
 const REV11_DOTS = [46, 83, 165, 179, 201, 222, 233, 241, 264, 270, 352];
 /* Rev-8: the "63" pair missing at a line wrap of the texture */
 const REV8_INSERT_AT = 131;
+/* Rev-2: the "79" pair missing near the end of the second page (Randomiser's repair, 22 Feb 2026) */
+const REV2_INSERT_AT = 2940;
 
 /* Base64-decode a stream that contains one garbled stretch (a CFB-8 deletion): decode up to it,
  * mark it, and resume at whichever offset after it decodes to the most printable text. */
@@ -36,11 +38,11 @@ function b64WithHole(t) {
   let best = null;
   for (let r = last + 1; r < last + 5; r++) { const tail = ZC.str(ZC.unb64(t.slice(r))); const sc = Array.from(tail).filter(ch => /[ -~\n\r]/.test(ch)).length / Math.max(1, tail.length);
     if (!best || sc > best.sc) best = { sc, tail }; }
-  return ZC.str(ZC.concat(head, part)) + ' ⟦16 bytes lost with the missing ciphertext⟧ ' + best.tail;
+  return ZC.str(ZC.concat(head, part)) + ' ⟦text lost with the missing ciphertext⟧ ' + best.tail;
 }
 const CIPHERS = [
 { id: 'tg4', title: 'The Giant #4', map: 'The Giant (2016)', album: 1, image: 'images/01_ZGhlTyp.jpeg',
-  where: 'Paper headed "TheGiant"', status: 'solved', solvedBy: 'xggy (credit: GPT-6 Astra)', when: 'marked solved 8 Sep 2026',
+  where: 'Paper headed "TheGiant"', status: 'solved', solvedBy: 'xggy / u/Icy_Sheepherder_9444 (with GPT-6 Astra)', when: 'announced 7 Sep 2026',
   layers: ['XXTEA'], key: 'TheGiant',
   published: 'Even though I put a bullet in his brain, I believe the summoning key was successful in extracting him…I mean…me… I hope you get him Maxis.',
   ct: D.tg4,
@@ -52,7 +54,7 @@ const CIPHERS = [
          S('Base64 encode', '', v => ZC.b64(v)) ] },
 
 { id: 'rev1', title: 'Revelations #1', map: 'Revelations (2016)', album: 8, image: 'images/08_YnufTix.png',
-  where: 'Torn scrap, one line', status: 'solved', solvedBy: 'Randomiser', when: '22 Feb 2026',
+  where: 'Torn scrap, one line', status: 'solved', solvedBy: 'Randomiser', when: '11 Apr 2026',
   layers: ['Beaufort', 'RC2-ECB', 'reverse', 'Rijndael-256-ECB'], key: 'ZOMBIES / Zombies',
   published: 'The many worlds are now one.',
   ct: D.rev1,
@@ -72,14 +74,15 @@ const CIPHERS = [
 { id: 'rev2', title: 'Revelations #2', map: 'Revelations (2016)', album: 3, image: 'images/03_aJh4pzP.png',
   where: 'Two-page book of hex', status: 'solved', solvedBy: 'Randomiser (credit: JessesOcean)', when: '22 Feb 2026',
   layers: ['hex', 'Base64', 'DES-CFB8', 'Bacon'], key: 'Zombies',
-  published: 'SAMANTHA FINALLY LEFT THE HOUSE TODAY SHE WAS THE LAST ONE I UNDERSTAND HOW HARD IT WAS FOR HER BUT SHE KNOWS THIS WORLD IS BIG AND BEAUTIFUL AND NEEDS TO BE EXPLORED I AM SURE SHE WILL SEE THE OTHERS ALONG HER TRAVELS HONESTLY I WILL MISS HER THE MOST I MUST ADMIT IT LOOKS LIKE I AM NOT NEEDED ANYMORE RETIREMENT HERE I COME IT S TIME TO PACK UP ALL THE CHALK BOXES AND MACHINES AND GO BEHIND THE SCENES GO TO THAT GODDAMN WHITE SAND BEACH I HAVE THOUGHT ABOUT FOR AGES AND CHILL I MEAN NOTHING CAN GO WRONG NOW SIGNING OFF',
+  published: 'SAMANTHA FINALLY LEFT THE HOUSE TODAY SHE WAS THE LAST ONE I UNDERSTAND HOW HARD IT WAS FOR HER BUT SHE KNOWS THIS WORLD IS BIG AND BEAUTIFUL AND NEEDS TO BE EXPLORED I AM SURE SHE WILL SEE THE OTHERS ALONG HER TRAVELS HONESTLY I WILL MISS HER THE MOST I MUST ADMIT IT LOOKS LIKE I AM NOT NEEDED ANYMORE RETIREMENT HERE I COME IT S TIME TO PACK UP ALL THE CHALK BOXES AND MACHINES AND GO BEHIND THE SCENES GO TO THAT GODDAMN WHITE SAND BEACH I HAVE THOUGHT ABOUT FOR AGES AND CHILL I MEAN NOTHING CAN GO WRONG NOW SIGNING OFF M',
   ct: D.rev2,
   dec: [ S('remove the stray "v"', 'one non-hex letter in the texture', v => v.replace(/v/g, ''), true),
-         S('hex → ASCII', '2,953 characters of Base64 (+CRLF)', v => ZC.latin1(ZC.unhex(v))),
-         S('Base64 decode', 'the printed text ends 1 character short of a full Base64 quantum (truncated)', v => ZC.unb64(v)),
-         S('DES decrypt (CFB-8)', 'key "Zombies" (the tracker says ZOMBIES; only Zombies works), IV "00000000"', v => ZC.cfb8Decrypt(ZC.DES('Zombies'), v, IV8)),
-         S('Bacon (26-letter)', 'A=AAAAA … Z=BBAAB; one Bacon word per English word; the last 7 bytes are lost to the truncation', v => ZC.baconDecode(asText(v).replace(/[^AB ]/g, '')).replace(/\?+$/, '…')) ],
-  enc: [ S('Bacon (26-letter)', '', v => ZC.baconEncode(v)),
+         S('insert the missing "79"', 'between "38 4c 42" and "2f 67 41", next to the last line of the second page (Randomiser\'s repair); without it the Base64 ends one character short', v => { const p = v.trim().split(/\s+/); p.splice(REV2_INSERT_AT, 0, '79'); return p.join(' '); }, true),
+         S('hex → ASCII', '2,954 characters of Base64 (+CRLF)', v => ZC.latin1(ZC.unhex(v))),
+         S('Base64 decode', '', v => ZC.unb64(v)),
+         S('DES decrypt (CFB-8)', 'key "Zombies" (the tracker says ZOMBIES; only Zombies works), IV "00000000"; the Bacon text ends with six newlines', v => ZC.cfb8Decrypt(ZC.DES('Zombies'), v, IV8)),
+         S('Bacon (26-letter)', 'A=AAAAA … Z=BBAAB; one Bacon word per English word; the last word is the sign-off initial M', v => ZC.baconDecode(asText(v).replace(/[^AB ]/g, ''))) ],
+  enc: [ S('Bacon (26-letter) + 6 newlines', 'the newlines are in Treyarch\'s intermediate text', v => ZC.baconEncode(v) + '\n\n\n\n\n\n'),
          S('DES encrypt (CFB-8)', 'key "Zombies"', v => ZC.cfb8Encrypt(ZC.DES('Zombies'), ZC.fromLatin1(v), IV8)),
          S('Base64 + CRLF', '', v => ZC.b64(v) + '\r\n'),
          S('ASCII → hex pairs', '', v => hexPairs(v)) ] },
@@ -151,7 +154,7 @@ const CIPHERS = [
          S('reverse', '', v => ZC.reverse(v)),
          S('hex decode', '', v => ZC.unhex(v)),
          S('Blowfish-compat decrypt (CFB-8)', 'key "Zombies", IV "00000000" → Base64 text', v => ZC.cfb8Decrypt(ZC.Blowfish('Zombies', true), v, IV8)),
-         S('Base64 decode, marking the hole', '8 garbled Base64 bytes near the end: 13 ciphertext bytes are missing from the texture, taking 16 plaintext bytes with them (see report)', v => b64WithHole(asText(v))),
+         S('Base64 decode, marking the hole', '8 garbled Base64 bytes near the end: 5–21 ciphertext bytes are missing from the texture, first flagged by Randomiser (see report)', v => b64WithHole(asText(v))),
          S('UTF-8', '', v => utf8(v)) ],
   enc: [ S('Base64 + newline', '', v => ZC.b64(ZC.utf8(v)) + '\n'),
          S('Blowfish-compat encrypt (CFB-8)', '', v => ZC.cfb8Encrypt(ZC.Blowfish('Zombies', true), ZC.fromLatin1(v), IV8)),
@@ -177,7 +180,7 @@ const CIPHERS = [
          S('Base64, wrap', '', v => wrap(ZC.b64(v), 75)) ] },
 
 { id: 'rev10', title: 'Revelations #10', map: 'Revelations (2016)', album: 7, image: 'images/07_uwfQkGF.png',
-  where: 'Two half-pages of hex', status: 'solved', solvedBy: 'Randomiser & JessesOcean (JessesOcean found the RC4 layer)', when: '22 Feb 2026',
+  where: 'Two half-pages of hex', status: 'solved', solvedBy: 'JessesOcean (RC4 layer, 13 Feb 2026) & Randomiser', when: '22 Feb 2026',
   layers: ['hex', 'RC4', 'octal', 'hex', 'SAFER+-CFB8'], key: 'Zombies',
   published: 'With the blood secured, Samuel, Russman, Abigail, and Marlton have been taken care of permanently. I buried them under the island prison below the lab. No one will ever find them. Not even Monty. There is not much time left. –R',
   ct: D.rev10,
@@ -194,7 +197,7 @@ const CIPHERS = [
          S('hex', '', v => ZC.hex(v)) ] },
 
 { id: 'rev11', title: 'Revelations #11', map: 'Revelations (2016)', album: 10, image: 'images/10_PcM55CK.jpeg',
-  where: 'Letter pairs on stained paper ("cipher where the huge breakthrough happened")', status: 'solved', solvedBy: 'Randomiser', when: '22 Feb 2026',
+  where: 'Letter pairs on stained paper ("cipher where the huge breakthrough happened")', status: 'solved', solvedBy: 'Randomiser', when: '10 Mar 2026 (outer layers 4 Oct 2025)',
   layers: ['reverse', 'ROT', 'Playfair', 'Trifid'], key: 'ZOMBIES',
   display: 'I was there in my visions. It seems so real. I am Pablo. As we were preparing for battle the four called Primis raised their staves in unison releasing a great energy that surrounded our whole army. We found a sudden surge of strenght and confidence for the battle ahead. Images flashed before my eyes. Future or past I could not tell. I saw many strange worlds pass before me with shadowy creatures devouring all that lay before them. In the final image I saw all humanity consumed. To this day I feel that something lingers in my being placed there by the staves.',
   published: 'iwasthereinmyvisions.itseemssoreal.iampablo.aswewerepreparingforbattlethefourcalledprimusraisedtheirstavesinunisonreleasingagreatenergythatsurroundedourwholearmy.wefoundasuddensurgeofstrengthandconfidenceforthebattleahead.imagesflashedbeforemyeyes.futureorpasticouldnottell.isawmanystrangeworldspassbeforemewithshadowycreaturesdevouringallthatlaybeforethem.inthefinalimageisawallhumanityconsumed.tothisdayifeelthatsomethinglingersinmybeingplacedtherebythestaves.',

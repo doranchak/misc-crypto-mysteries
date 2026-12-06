@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Masquerade — solved: a QR code in disguise</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --a: #2a78d6; --b: #e34948; --c: #1f9d55; --d: #b7791f;
+  --wash: rgba(11,11,11,0.045); --sel: rgba(42,120,214,0.14);
+  --good: #006300; --crit: #d03b3b; --warn: #8a5a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --a: #3987e5; --b: #e66767; --c: #34c06e; --d: #e0a63a;
+    --wash: rgba(255,255,255,0.06); --sel: rgba(57,135,229,0.22);
+    --good: #0ca30c; --crit: #e66767; --warn: #e0a63a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--a); }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; }
+header { background: var(--surface); border-bottom: 1px solid var(--grid); }
+header .wrap { padding-top: 26px; padding-bottom: 22px; }
+h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; }
+h2 { margin: 40px 0 10px; font-size: 20px; letter-spacing: -0.01em; }
+h3 { margin: 24px 0 6px; font-size: 16px; }
+p { margin: 8px 0; }
+.sub { color: var(--ink2); margin: 0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--crit); color: var(--crit); vertical-align: middle; margin-left: 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.card b.big { display: block; font-size: 24px; line-height: 1.15; }
+.card span { color: var(--ink2); font-size: 13px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; font-size: 14px; }
+.controls label { display: inline-flex; gap: 6px; align-items: center; }
+select, input[type=text], button { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 6px; padding: 3px 8px; }
+button { cursor: pointer; background: var(--wash); }
+button:hover { border-color: var(--a); }
+button.primary { background: var(--a); color: #fff; border-color: var(--a); }
+.board { display: grid; gap: 6px; justify-content: start; }
+.cell { position: relative; width: 74px; padding: 3px 3px 2px; border: 2px solid transparent; border-radius: 8px; text-align: center; cursor: pointer; user-select: none; }
+.cell svg { display: block; width: 66px; height: 66px; }
+.cell:hover { background: var(--wash); }
+.cell.same { background: var(--sel); border-color: var(--a); }
+.cell.sel { border-color: var(--ink); }
+.cell.blank { cursor: default; opacity: 0.35; border: 2px dashed var(--axis); }
+.cell.blank:hover { background: none; }
+.meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); line-height: 1.2; margin-top: 2px; font-family: ui-monospace, Menlo, monospace; }
+.meta .ltr { color: var(--ink); font-weight: 700; font-size: 13px; }
+.cell[data-m] { border-color: var(--mc); }
+.decoded { font: 600 17px/1.7 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; word-break: break-all; padding: 8px 10px; background: var(--wash); border-radius: 8px; margin-top: 10px; min-height: 2.2em; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.symtab { max-height: 420px; overflow: auto; border: 1px solid var(--grid); border-radius: 8px; }
+.symtab table { font-size: 13px; }
+.symtab tr.sel { background: var(--sel); }
+.symtab input { width: 2.2em; text-align: center; font-weight: 700; text-transform: lowercase; }
+.symtab svg { width: 34px; height: 34px; display: block; }
+.note { font-size: 13px; color: var(--ink2); }
+.warn { color: var(--warn); }
+.strip { display: flex; gap: 4px; margin: 4px 0 12px; align-items: flex-start; flex-wrap: wrap; }
+.strip .t { text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+.strip .t svg { width: 52px; height: 52px; display: block; border-radius: 6px; border: 2px solid transparent; }
+.strip .t.ok svg { border-color: var(--c); }
+.strip .t.ctr svg { border-color: var(--d); }
+.strip .lbl { width: 78px; font-size: 12px; color: var(--ink2); padding-top: 16px; }
+ul.tight { margin: 6px 0; padding-left: 20px; } ul.tight li { margin: 3px 0; }
+.kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--axis); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+.imgwrap img { max-width: 100%; height: auto; border: 1px solid var(--grid); border-radius: 8px; image-rendering: pixelated; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+.good { color: var(--good); } .crit { color: var(--crit); }
+.badge.ok { border-color: var(--good); color: var(--good); }
+.src { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--a); background: var(--wash); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--ink2); }
+blockquote.quote { margin: 10px 0; padding: 4px 14px; border-left: 3px solid var(--axis); color: var(--ink2); font-size: 14px; }
+blockquote.quote ol { margin: 4px 0; padding-left: 20px; }
+/* QR visualizer */
+.qvgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+@media (max-width: 800px) { .qvgrid { grid-template-columns: 1fr; } }
+.qvpanel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 12px; }
+.qvpanel h3 { margin: 0 0 6px; font-size: 14px; }
+.qvpanel h3 span.n { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: var(--a); color: #fff; font-size: 12px; margin-right: 6px; }
+.qvsvg { display: block; width: 100%; height: auto; border-radius: 6px; cursor: pointer; }
+.qvstatus { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid; margin-right: 8px; }
+.chip.ok { color: var(--good); border-color: var(--good); } .chip.bad { color: var(--crit); border-color: var(--crit); }
+.scan { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; margin: 8px 0 2px; }
+.scan button { padding: 2px 0; font-size: 12px; font-variant-numeric: tabular-nums; border-radius: 5px; }
+.scan button.ok { background: var(--good); color: #fff; border-color: var(--good); font-weight: 700; }
+.scan button.cur { outline: 3px solid var(--a); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink2); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid rgba(0,0,0,0.25); }
+.inspect { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.inspect svg { width: 120px; height: 120px; }
+.mod3 { border-collapse: collapse; } .mod3 td { width: 30px; height: 30px; padding: 0; text-align: center; font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--axis); }
+.mod3 td.d { background: #000; color: #fff; } .mod3 td.l { background: #fff; color: #000; }
+.cw { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.cw .b { font: 12px ui-monospace, Menlo, monospace; text-align: center; border: 1px solid var(--axis); border-radius: 5px; padding: 1px 5px; min-width: 38px; }
+.cw .b small { display: block; color: var(--muted); font-size: 10px; }
+.cw .b.hdr { background: rgba(42,120,214,0.16); } .cw .b.dat { background: rgba(31,157,85,0.16); }
+.cw .b.pad { background: var(--wash); } .cw .b.ec { background: rgba(217,154,28,0.20); }
+details.old { margin-top: 34px; border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px 12px; background: var(--surface); }
+details.old > summary { cursor: pointer; padding: 10px 0; font-size: 17px; font-weight: 600; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>The Masquerade <span class="badge ok">solved</span></h1>
+  <p class="sub">The 49 dot-and-line tiles in <code>cipher.png</code> are a <b>QR code</b> in disguise. Each tile is a 3×3 block of the code, and the tiles only line up as a 7×7 square if you start at <b>symbol 29</b>. It decodes to <code>YT: WDOoZBq0nVs</code>, a YouTube video ID.</p>
+  <p class="src"><b>Source:</b> <a href="https://www.reddit.com/r/codes/comments/1xrtdh2/the_masquerade_decryption_puzzle/" rel="noopener noreferrer">r/codes thread — the masquerade decryption puzzle</a>. The poster, u/YefimShifrin, added the hint <i>“The masquerade was held at the square.”</i> The method used below was worked out by another Reddit user in that thread; this page reproduces it, checks it with two independent decoders, and adds the visualizer. My own first attempt (a substitution-cipher analysis that did not find this) is kept at the bottom.</p>
+</div></header>
+
+<main class="wrap">
+
+<h2>Solution</h2>
+<div class="cards">
+  <div class="card"><b class="big">Start: symbol 29</b><span>Laying the 49 tiles out as a 7×7 square, beginning with symbol 29 and wrapping round to symbol 1, is the only one of the 49 possible starting points that gives a valid QR code.</span></div>
+  <div class="card"><b class="big">1 tile = 3×3 modules</b><span>Only the nine dot positions of a tile matter (lit dot = dark module). The strokes joining dots are decoration. 7 × 7 tiles × 3 × 3 = a 21 × 21 version-1 QR code.</span></div>
+  <div class="card"><b class="big">0 errors</b><span>Both copies of the format info read cleanly (error-correction level L, mask 3) and all 7 Reed–Solomon checks come out zero, so nothing was corrected or guessed.</span></div>
+  <div class="card"><b class="big mono" style="font-size:20px">YT: WDOoZBq0nVs</b><span>The 15-byte payload: a YouTube video ID (the thread calls it a “handle”) → <a href="https://www.youtube.com/watch?v=WDOoZBq0nVs" rel="noopener noreferrer">youtube.com/watch?v=WDOoZBq0nVs</a></span></div>
+</div>
+<blockquote class="quote"><b>The solver's steps, as posted in the thread:</b>
+  <ol><li>Make a 7x7 Square out of the symbols starting with Symbol 29</li>
+  <li>invert black/white in the resulting image.</li>
+  <li>each symbol is 3x3 pixels of a QR-Code</li>
+  <li>code contains a Youtube video handle</li></ol></blockquote>
+<p class="note">Symbols are numbered 1–49 in reading order of <code>cipher.png</code>, skipping the empty first slot (so symbol 29 is the last tile of the third row). The author's hint — the masquerade was held at <i>the square</i> — points at the 7 × 7 arrangement; the picture lays the tiles out 10 wide (with an empty first slot), which hides it.</p>
+
+<h2>Visualizer</h2>
+<div class="panel">
+  <div class="controls">
+    <label>Start at symbol <input type="range" id="qvRange" min="1" max="49" value="29" style="width:200px"> <input type="text" id="qvNum" size="2" value="29" inputmode="numeric"></label>
+    <button id="qvPrev" title="previous start symbol">◀</button><button id="qvNext" title="next start symbol">▶</button>
+    <button id="qvSol" class="primary">Jump to symbol 29</button>
+    <label><input type="checkbox" id="qvNums" checked> symbol numbers</label>
+    <label><input type="checkbox" id="qvGrid"> tile borders on panels 3 and 4</label>
+  </div>
+  <div class="scan" id="qvScan"></div>
+  <p class="note" style="margin-top:2px">Each button is a starting symbol; <b class="good">green</b> = the square it produces is a valid QR code (the decoder in this page ran on all 49 of them). Drag the slider or press a button to rebuild the four panels below. After symbol 49 the square wraps round to symbol 1. Click any tile to inspect it.</p>
+  <div class="qvstatus" id="qvStatus"></div>
+  <div class="qvgrid">
+    <div class="qvpanel"><h3><span class="n">1</span>Re-arranged as a 7×7 square from the start symbol</h3><div id="qvP1"></div></div>
+    <div class="qvpanel"><h3><span class="n">2</span>Black and white inverted</h3><div id="qvP2"></div></div>
+    <div class="qvpanel"><h3><span class="n">3</span>Tile borders removed: 3×3 modules per tile</h3><div id="qvP3"></div></div>
+    <div class="qvpanel"><h3><span class="n">4</span>Read as a QR code: its anatomy</h3><div id="qvP4"></div><div class="legend" id="qvLegend"></div></div>
+  </div>
+  <h3>Tile inspector</h3>
+  <div id="qvInspect" class="inspect"></div>
+</div>
+
+<h2>Reading the bits</h2>
+<p>The solution square (start symbol 29), decoded step by step by the page's own decoder — no QR library is involved; the same logic is in <code>qr_decode.py</code> and <code>qr_decode.js</code>.</p>
+<div id="trace" class="panel"></div>
+
+<h2>Why my first pass missed it</h2>
+<p>I treated the tiles as the letters of a substitution alphabet, which was the wrong model. The measurements were real, though; each of them turns out to describe a QR code rather than a language:</p>
+<ul class="tight">
+  <li><b>“26 shapes in random orientations.”</b> A tile is a 3×3 block of modules in a <i>fixed</i> orientation; rotate it and the code breaks. The 49 tiles hold 45 different 3×3 dot patterns, and merging rotations and reflections just lumped unrelated pieces of the code together. The “random” orientations are the pseudo-random data modules of a QR code. The strokes carry nothing: in all 45 cases the same dot pattern is always drawn the same way, and a stroke only ever joins dots that are already lit.</li>
+  <li><b>The “9× shape.”</b> All nine occurrences sit on or touch one of the three finder patterns, whose rings the 3×3 grid cuts in the same few ways.</li>
+  <li><b>The mirror-image palindromic rows (old numbering 28–34 and 35–41, i.e. symbols 29–35 and 36–42).</b> These are the first two tile rows of the code, which cross the top-left and top-right finder patterns. The two finder patterns are mirror images of each other, so four of the six mirrored tile pairs consist only of finder-pattern modules and mirror <i>by construction</i>. The other two (beside the middle tile) are a finder edge plus a separator column, plus one column of three format-info modules facing one column of three data modules that happened to agree. The top-to-bottom mirroring I found between pairs such as symbols 22/29 and 15/36 is the top-left finder against the bottom-left one. So the statistic that flagged them (p ≈ 5×10⁻⁵) was right that the order is not random.</li>
+  <li><b>“All 26 shapes occur in 49 glyphs; flat frequencies.”</b> The modules of a QR code are error-corrected, masked data bits, not text, so English-like frequency statistics do not apply, and the hill-climbing tests were looking for a signal that is not there.</li>
+  <li><b>What I missed.</b> I looked at the 7×7 square only from symbol 1. The cyclic offset (start at symbol 29) is what makes it a QR code. In hindsight, the palindromic block beginning exactly at that tile pointed at the start; the author's hint supplied the rest.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul class="tight">
+  <li>Two independent implementations — <code>qr_decode.py</code> (Python, also able to correct errors) and <code>qr_decode.js</code> (the decoder running in this page, which only checks the Reed–Solomon syndromes) — agree on all 49 starting symbols; only symbol 29 decodes.</li>
+  <li>Both copies of the format info agree with each other and with a valid format word (0 bit errors). All 7 Reed–Solomon syndromes are zero, so no module needed correcting: the tile → module extraction is exact.</li>
+  <li>The 21×21 matrix matches, module for module (0 of 441 differ), the boundary-free QR image that came with the solution.</li>
+  <li>YouTube's public oEmbed lookup (made 2026-11-10) reports the title “THEY ALL WANT US GONE”, channel Andre Antunes, for that ID. I did not watch the video and say nothing about its content.</li>
+  <li>Not checked: whether the video is the puzzle author's intended final answer or whether the puzzle continues beyond it.</li>
+</ul>
+
+<h2>Reproduce</h2>
+<pre class="mono" style="background:var(--wash);padding:10px;border-radius:8px;overflow:auto">python3 analysis.py         # extract the 49 tiles → data.json (the solver reuses it)
+python3 solve.py            # square from symbol 29 → decode → solution.json, qr.png
+python3 build_report.py     # regenerates this page (inlines qr_decode.js)</pre>
+
+<details class="old">
+<summary>Appendix — my first-pass substitution-cipher analysis (superseded)</summary>
+<p class="note warn"><b>Superseded.</b> Everything below was written before the solution was known, assuming the tiles were letters of a substitution alphabet. Its conclusions about “26 shapes”, orientation as a disguise, and mono-alphabetic English are wrong for the reasons given above, and it numbers glyphs from 0 (symbol <i>n</i> here is glyph <i>n</i>−1). It is kept as a record, and its workbench still works.</p>
+
+<h2>First-pass summary</h2>
+<p><b>No plaintext was recovered.</b> What the analysis <i>did</i> establish is how the cipher is built, and that the obvious reading (one shape = one English letter, orientation = noise) is hard to reconcile with the data. The most interesting leftover is that orientation is <i>not</i> entirely random: two rows of the 7×7 arrangement are exact mirror images of themselves.</p>
+<div class="cards">
+  <div class="card"><b class="big">49 → 45 → 26</b><span>glyph tiles → distinct drawings → distinct shapes once rotations and reflections are ignored (D4). Rotations alone: 30.</span></div>
+  <div class="card"><b class="big">21 bits</b><span>per glyph: a 3×3 lattice of nodes plus 12 possible edges, always well-formed (an edge never appears without both end nodes).</span></div>
+  <div class="card"><b class="big">9× one shape</b><span>shape #14 appears 9 times (P ≈ 9×10⁻⁵ for a given shape if uniform); the other 25 shapes look almost flat.</span></div>
+  <div class="card"><b class="big">2 mirror rows</b><span>glyphs 28–34 and 35–41 are palindromes <i>and</i> each pair is an exact left–right mirror image (shuffle p ≈ 5×10⁻⁵).</span></div>
+</div>
+
+<h2>Workbench</h2>
+<div class="panel">
+  <div class="controls">
+    <label>Symbol = <select id="mode">
+      <option value="d4">shape class, any rotation/mirror (26)</option>
+      <option value="exact">exact oriented drawing (45)</option>
+      <option value="line">line part only, dots ignored (16)</option>
+      <option value="iso">abstract graph, position ignored (16)</option>
+    </select></label>
+    <label>Layout <select id="layout">
+      <option value="7">7 × 7 (49 = 7²)</option>
+      <option value="10">5 × 10 as drawn (first slot empty)</option>
+    </select></label>
+    <label>Reading order <select id="order">
+      <option value="orig">as drawn</option>
+      <option value="rev">reversed</option>
+      <option value="col7">7×7 by columns</option>
+      <option value="col10">5×10 by columns</option>
+    </select></label>
+    <label><input type="checkbox" id="showIdx" checked> index</label>
+    <label><input type="checkbox" id="showOri"> orientation</label>
+    <label><input type="checkbox" id="showMir"> mirror pairs</label>
+  </div>
+  <div id="board" class="board"></div>
+  <div id="decoded" class="decoded"></div>
+  <p class="note" style="margin-top:6px">Click a tile to select its symbol, then press a letter key (<span class="kbd">Backspace</span> clears). Orientation badges are the dihedral element that turns the first glyph of the shape class into this one (<code>*</code> = ambiguous because the shape has a symmetry). Shapes are numbered #1–#26 in order of first appearance.</p>
+  <div class="controls" style="margin-top:8px">
+    <button id="clear">Clear key</button>
+    <button id="freq">Assign by frequency (ETAOIN…)</button>
+    <button id="solve" class="primary">Auto-solve + significance test</button>
+    <label>restarts <input type="text" id="restarts" value="40" size="3"></label>
+    <label><input type="checkbox" id="homo"> allow homophones (several symbols per letter)</label>
+  </div>
+  <div id="solveOut" class="note"></div>
+  <div class="symtab" style="margin-top:10px"><table id="symtab"></table></div>
+</div>
+
+<h2>How the glyphs work</h2>
+<div class="two">
+  <div>
+    <p>The image is an 800×800 pixel-art picture: a title and 49 black rounded tiles on a 10-column × 5-row layout whose first slot is empty (49 = 7², so a 7×7 arrangement is natural). Every tile is drawn on a <b>5×5 lattice of 8 px cells</b>. Cells with both coordinates even are <i>nodes</i> (dots); cells with exactly one odd coordinate are <i>edges</i> (the strokes joining two nodes); cells with both odd coordinates are never lit.</p>
+    <ul class="tight">
+      <li>Every lit edge has both end nodes lit — true for all 49 glyphs.</li>
+      <li>Edges are <b>not</b> implied by adjacency: of 145 pairs of adjacent lit nodes, 123 are joined and 22 are not, so the strokes carry their own information.</li>
+      <li>Only three pixel values occur (grey background, black tile, white ink); the 49 tiles share one identical outline, so there is no hidden channel in the tile frame.</li>
+    </ul>
+    <p class="note">Extraction: <code>analysis.py</code> samples each lattice cell at its centre → 49 bit-strings of 25 cells (21 usable).</p>
+  </div>
+  <div class="imgwrap"><img src="cipher.png" alt="the original cipher image"></div>
+</div>
+
+<h2>Findings</h2>
+<h3>1 · The alphabet is a set of 26 shapes drawn in random-looking orientations</h3>
+<p>Only 45 of the 49 drawings are different (duplicates: <span class="mono" id="dups"></span>). Collapsing rotations and reflections leaves exactly 26 shapes — far too few to be chance for random lattice drawings, so each tile is a <i>shape</i> shown in one of 8 orientations. The reduction by symmetry subgroup:</p>
+<table style="max-width:560px" id="subtab"></table>
+<p>Relative orientation of the 46 same-shape pairs with an unambiguous relation is close to uniform over the eight D4 elements (<span class="mono" id="relc"></span>), so on its face the orientation is just a disguise — the "masquerade".</p>
+
+<h3>2 · The shape frequencies are not those of a monoalphabetic English text</h3>
+<ul class="tight">
+  <li>All 26 shapes occur in 49 glyphs. In <b>7,056 sliding 49-letter windows of ordinary English prose</b> (repo notes) the most distinct letters ever seen was 24 and 0 windows reached 25 — a text using every letter in 49 characters is essentially a pangram.</li>
+  <li>One shape (#14) occurs 9 times, 16 shapes occur once. Index of coincidence 0.049 (random 26: 0.038; English: 0.066). With #14 removed the rest is flatter than random.</li>
+  <li>Many closely spaced repeats of #14 alternate with other shapes: positions 33, 35, 37, 39, 41 are all #14 (pattern <code>#14 ? #14 ? #14 ? #14 ? #14</code>), which is very hard to read as English under a one-to-one letter mapping (if #14 is E it spells <code>E?E?E?E?E</code>; if #14 is a word space it gives four one-letter words in a row).</li>
+</ul>
+
+<h3>3 · Orientation is <i>not</i> entirely random — mirrored blocks</h3>
+<p>The 7×7 arrangement has two rows (glyphs 28–34 and 35–41) whose shape sequence is a palindrome. Exactly mirrored: for every mirrored pair the right-hand glyph is the <b>left-right mirror image (flip) of the left-hand glyph</b>. Chance of two palindromic 7-windows by shuffling the shapes: ≈ 5×10⁻⁵ (1 in 20 000 trials); for 5-windows, 0.004. The strips below flip the mirrored partner and compare (green = identical to the glyph above it).</p>
+<div id="mirrorStrips"></div>
+<p>The same pattern shows up vertically: in columns 0 and 1 of the 7×7 grid, rows 2↔5 and 3↔4 hold equal shapes related by a top-bottom flip (glyph pairs 14/35, 15/36, 21/28, 22/29). The centre glyphs of the two rows are not themselves symmetric, so this is a mirrored <i>sequence</i> of tiles, not a symmetric picture.</p>
+<p class="note">Why it matters: if orientation were independent noise the six mirrored pairs would each have only a 1-in-8 chance (1-in-4 for pairs whose shape has a symmetry) of being related by exactly that flip — about 3×10⁻⁵ together, on top of the palindromic shape sequence itself. Orientation therefore seems to depend on something — position, the plaintext, or a key — at least in this region. The simplest explanations tried (see below) all failed, so what it depends on is open.</p>
+
+<h2>Tests run, and what they say</h2>
+<table id="exptab"></table>
+<p class="note" id="powernote"></p>
+<table>
+  <tr><th>Idea</th><th>Test</th><th>Result</th></tr>
+  <tr><td>Orientation is a periodic key</td><td>For each period p ≤ 48, do all same-shape pairs a multiple of p apart have identical drawings?</td><td>Only p = 14 and p = 34 survive, each supported by a single pair — no evidence.</td></tr>
+  <tr><td>Orientation depends on row and column of the 7×7 or 5×10 layout</td><td>Exhaustive constraint search for row elements aᵣ and column elements b꜀ of D4 with x = aᵣ∘b꜀ (both composition orders)</td><td>No solution in either layout.</td></tr>
+  <tr><td>Orientation depends on a neighbouring glyph's shape (lags ±1…6)</td><td>Same-shape pairs whose lagged neighbour shape is also equal — are the drawings identical?</td><td>0–2 of 2–9 such pairs for every lag; no dependence.</td></tr>
+  <tr><td>Rearranged reading order (transposition) of an English text</td><td>Symbol counts are unchanged by any reordering</td><td>Cannot explain the flat counts; the workbench lets you view reorderings anyway.</td></tr>
+</table>
+
+<h2>Where this leaves things</h2>
+<ul class="tight">
+  <li><b>No systematic shape → letter rule was found.</b> The 26 shapes look arbitrary (dots + strokes in assorted positions), so even a correct structural theory needs a key, not just analysis, unless the plaintext is long enough for statistics (49 symbols is not).</li>
+  <li><b>Likely there is a second layer.</b> Either orientation carries information (the mirrored rows support this), or the plaintext is not plain English in a 1-to-1 shape alphabet (polyalphabetic/keyed layer, nulls, pangram-like text).</li>
+  <li><b>Leads not yet exhausted:</b> treat (shape, orientation) pairs as the symbol with a keyword from the title (the 10-wide layout equals the length of MASQUERADE — untested, it would need a shape→letter key); look for a rule where the right half of a palindromic plaintext is drawn mirrored; check whether the empty first slot is meaningful.</li>
+  <li>If you know the puzzle's source (a post, hint or intended method) it would help a great deal: a single known letter or word would turn the 26 shapes into constraints the statistics can use.</li>
+</ul>
+
+<h2>Reproduce (first pass)</h2>
+<pre class="mono" style="background:var(--wash);padding:10px;border-radius:8px;overflow:auto">python3 analysis.py                 # extracts glyphs, classifies, writes data.json
+cd hillclimb &amp;&amp; python3 buildlm.py   # builds n-gram models from local English text
+python3 run_experiments.py           # compiles hc.c (needs cc); significance tests → results.json
+python3 positive_control.py          # detection-power calibration → positive_control.json
+python3 distinct_letters.py          # distinct-letter baseline    → distinct_letters.json
+cd .. &amp;&amp; python3 build_report.py     # regenerates this page</pre>
+</details>
+
+</main>
+
+<script>/* Minimal QR decoder for version-1 (21x21) codes — JavaScript port of qr_decode.py.
+   decode(M): M[y][x] truthy = dark module.  Returns {ok:true, ecl, mask, text, ...} or {ok:false, reason}.
+   Only checks the Reed-Solomon syndromes (no error correction); that is enough for a clean code. */
+(function (root) {
+  'use strict';
+  const SIZE = 21;
+  const ECL_BITS = { 1: 'L', 0: 'M', 3: 'Q', 2: 'H' };
+  const DATA_CW = { L: 19, M: 16, Q: 13, H: 9 };
+  const ALNUM = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+
+  const EXP = new Array(512).fill(0), LOG = new Array(256).fill(0);
+  (function () {
+    let x = 1;
+    for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  const gmul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+  function polyEval(p, x) { let y = 0; for (const c of p) y = gmul(y, x) ^ c; return y; }
+  function syndromes(cw, n) { const s = []; for (let i = 0; i < n; i++) s.push(polyEval(cw, EXP[i])); return s; }
+
+  const popcount = v => { let c = 0; while (v) { c += v & 1; v >>= 1; } return c; };
+  function bchFormat(d5) {
+    let rem = d5;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    return ((d5 << 10) | rem) ^ 0x5412;
+  }
+  const bitsToWord = bits => bits.reduce((w, b, i) => w | ((b ? 1 : 0) << i), 0);
+  const wordToStr = w => { let s = ''; for (let i = 14; i >= 0; i--) s += (w >> i) & 1; return s; };
+
+  function readFormat(M) {
+    const c1 = [];
+    for (let i = 0; i < 6; i++) c1.push(M[i][8]);
+    c1.push(M[7][8], M[8][8], M[8][7]);
+    for (let i = 9; i < 15; i++) c1.push(M[8][14 - i]);
+    const c2 = [];
+    for (let i = 0; i < 8; i++) c2.push(M[8][SIZE - 1 - i]);
+    for (let i = 8; i < 15; i++) c2.push(M[SIZE - 15 + i][8]);
+    const w1 = bitsToWord(c1), w2 = bitsToWord(c2);
+    let best = null;
+    for (let d = 0; d < 32; d++) {
+      const f = bchFormat(d), dist = Math.min(popcount(f ^ w1), popcount(f ^ w2));
+      if (best === null || dist < best.dist) best = { dist, d, word: f };
+    }
+    if (best.dist > 3) throw new Error('format information unreadable (best match is ' + best.dist + ' bits off)');
+    return { ecl: ECL_BITS[best.d >> 3], mask: best.d & 7, dist: best.dist, data: best.d,
+             copy1: wordToStr(w1), copy2: wordToStr(w2), word: wordToStr(best.word),
+             d1: popcount(best.word ^ w1), d2: popcount(best.word ^ w2) };
+  }
+
+  /* role of each module of a version-1 symbol */
+  function roleOf(y, x) {
+    const inF = (y0, x0) => y >= y0 && y < y0 + 7 && x >= x0 && x < x0 + 7;
+    if (inF(0, 0) || inF(0, 14) || inF(14, 0)) return 'finder';
+    if ((y === 7 && x <= 7) || (x === 7 && y <= 7)) return 'separator';
+    if ((y === 7 && x >= 13) || (x === 13 && y <= 7)) return 'separator';
+    if ((y === 13 && x <= 7) || (x === 7 && y >= 13)) return 'separator';
+    if (y === 6 && x >= 8 && x <= 12) return 'timing';
+    if (x === 6 && y >= 8 && y <= 12) return 'timing';
+    if (y === 8 && (x <= 8 || x >= 13)) return 'format';
+    if (x === 8 && (y <= 8 || y >= 14)) return 'format';
+    if (y === 13 && x === 8) return 'dark';
+    return 'data';
+  }
+  const isFunction = (y, x) => roleOf(y, x) !== 'data';
+
+  const MASKS = [
+    (y, x) => (x + y) % 2 === 0,
+    (y, x) => y % 2 === 0,
+    (y, x) => x % 3 === 0,
+    (y, x) => (x + y) % 3 === 0,
+    (y, x) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+    (y, x) => (x * y) % 2 + (x * y) % 3 === 0,
+    (y, x) => ((x * y) % 2 + (x * y) % 3) % 2 === 0,
+    (y, x) => (((x + y) % 2) + (x * y) % 3) % 2 === 0,
+  ];
+
+  function dataPath() {
+    const out = [];
+    let right = SIZE - 1;
+    while (right >= 1) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < SIZE; vert++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j, up = ((right + 1) & 2) === 0, y = up ? SIZE - 1 - vert : vert;
+          if (!isFunction(y, x)) out.push([y, x]);
+        }
+      }
+      right -= 2;
+    }
+    return out;
+  }
+  const PATH = dataPath();
+
+  function codewords(M, mask) {
+    const bits = PATH.map(([y, x]) => (M[y][x] ? 1 : 0) ^ (MASKS[mask](y, x) ? 1 : 0));
+    const cw = [];
+    for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    return cw;
+  }
+
+  function parse(cwData) {
+    const bits = cwData.map(c => c.toString(2).padStart(8, '0')).join('');
+    let p = 0;
+    const bytes = [], modes = [];
+    while (p + 4 <= bits.length) {
+      const mode = parseInt(bits.slice(p, p + 4), 2); p += 4;
+      if (mode === 0) break;
+      if (mode === 4) {
+        const n = parseInt(bits.slice(p, p + 8), 2); p += 8;
+        for (let i = 0; i < n; i++) { bytes.push(parseInt(bits.slice(p, p + 8), 2)); p += 8; }
+        modes.push('byte');
+      } else if (mode === 2) {
+        const n = parseInt(bits.slice(p, p + 9), 2); p += 9;
+        let s = '';
+        for (let i = 0; i < Math.floor(n / 2); i++) { const v = parseInt(bits.slice(p, p + 11), 2); p += 11; s += ALNUM[Math.floor(v / 45)] + ALNUM[v % 45]; }
+        if (n % 2) { s += ALNUM[parseInt(bits.slice(p, p + 6), 2)]; p += 6; }
+        for (const ch of s) bytes.push(ch.charCodeAt(0));
+        modes.push('alphanumeric');
+      } else if (mode === 1) {
+        const n = parseInt(bits.slice(p, p + 10), 2); p += 10;
+        let s = '';
+        for (let i = 0; i < Math.floor(n / 3); i++) { s += String(parseInt(bits.slice(p, p + 10), 2)).padStart(3, '0'); p += 10; }
+        if (n % 3 === 2) { s += String(parseInt(bits.slice(p, p + 7), 2)).padStart(2, '0'); p += 7; }
+        else if (n % 3 === 1) { s += String(parseInt(bits.slice(p, p + 4), 2)); p += 4; }
+        for (const ch of s) bytes.push(ch.charCodeAt(0));
+        modes.push('numeric');
+      } else throw new Error('unsupported mode indicator ' + mode);
+    }
+    return { text: new TextDecoder('utf-8').decode(Uint8Array.from(bytes)), modes, bits };
+  }
+
+  function decode(M) {
+    try {
+      const fmt = readFormat(M);
+      const cw = codewords(M, fmt.mask), nd = DATA_CW[fmt.ecl], nec = cw.length - nd;
+      const bad = syndromes(cw, nec).filter(s => s !== 0).length;
+      if (bad) return { ok: false, reason: 'format info reads (ECC ' + fmt.ecl + ', mask ' + fmt.mask + ') but the Reed–Solomon check fails (' + bad + ' of ' + nec + ' syndromes non-zero)', fmt };
+      const p = parse(cw.slice(0, nd));
+      return { ok: true, ecl: fmt.ecl, mask: fmt.mask, fmt, codewords: cw, dataCodewords: nd, ...p };
+    } catch (e) { return { ok: false, reason: e.message }; }
+  }
+
+  const api = { SIZE, decode, roleOf, isFunction, dataPath: () => PATH.slice() };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QR = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+const DATA = {"glyphs":["1110010100111011000010000","1000000000001000000010001","0000000000111000000000000","0011100000100001000011100","1111100100001000000010000","1111110000100011000010000","1110000100001010000000000","0000100000000000000011111","1111100000000000000011111","1110000000000010000010000","1111100000101010000011111","0010000000100000000000111","0011100001000010000011100","0000100000111110000010000","1000010000100011000110001","0000000000111000010010100","1000010000100001000010001","0000000000001110000100001","1110000000000010000011100","1000010000100010000000100","1110110100111000010000100","1000110000100001000011111","1110000000000000000011111","1000110001100011000110001","0000000000000000000000100","1000100001001110000100001","0000000000111001010011111","1000000000000010000000000","1111110000100001000010001","1111100000000000000011100","1000110000100001000010001","0010000100001110000010001","1000100001000010000110001","1111100000000000000000111","1111100001000010000110001","1000110001100011000010000","1010000100111000000000000","1000110001100011000010000","1000000000000000000011111","1000110001100010000100001","0010100100001110000000000","1000110001100010000100001","1111100000000000000011111","1111100000000000000010000","1000100000000000000010001","0010000000000010000110111","1000110000100000000000100","1111100000000000000000111","1111100000000000000010001"],"d4":[0,1,2,3,4,5,6,7,8,9,10,11,3,12,13,14,7,15,16,11,17,18,13,8,19,4,20,21,18,13,22,23,22,13,18,13,14,13,7,13,14,13,8,7,24,25,9,13,22],"iso":[0,1,2,3,4,5,6,6,7,8,9,8,3,10,3,6,6,11,12,8,0,5,3,7,13,4,14,15,5,3,10,10,10,3,5,3,6,3,6,3,6,3,7,6,1,10,8,3,10],"line":[0,1,2,3,4,5,6,7,8,9,8,9,3,10,11,12,7,6,13,9,14,5,11,8,1,4,0,1,5,11,7,12,7,11,5,11,12,11,7,11,12,11,8,7,1,15,9,11,7],"orient":[["id"],["id","ta"],["id","fv"],["id"],["id"],["id"],["id"],["id"],["id","r180","fh","fv"],["id"],["id","r180","fh","fv"],["id"],["r180"],["id","r180"],["id"],["id","ta"],["r90"],["id"],["id","fv"],["ta"],["id"],["id","ta"],["ta"],["r90","r270","tr","ta"],["id","fh"],["r90"],["id"],["id"],["r90","fv"],["r90"],["id","fv"],["id"],["r180","fh"],["tr"],["r180","tr"],["fv"],["r90","fv"],["fv"],["fh"],["r180"],["r180","tr"],["r180"],["id","r180","fh","fv"],["r180"],["id","r90","r180","r270","fh","fv","tr","ta"],["id"],["tr"],["tr"],["r90","tr"]],"pairs":[{"i":3,"j":12,"rel":["r180"]},{"i":4,"j":25,"rel":["r90"]},{"i":7,"j":16,"rel":["r90"]},{"i":7,"j":38,"rel":["fh"]},{"i":7,"j":43,"rel":["r180"]},{"i":8,"j":23,"rel":["r90","r270","tr","ta"]},{"i":8,"j":42,"rel":["id","r180","fh","fv"]},{"i":9,"j":46,"rel":["tr"]},{"i":11,"j":19,"rel":["ta"]},{"i":14,"j":22,"rel":["ta"]},{"i":14,"j":29,"rel":["r90"]},{"i":14,"j":33,"rel":["tr"]},{"i":14,"j":35,"rel":["fv"]},{"i":14,"j":37,"rel":["fv"]},{"i":14,"j":39,"rel":["r180"]},{"i":14,"j":41,"rel":["r180"]},{"i":14,"j":47,"rel":["tr"]},{"i":15,"j":36,"rel":["r90","fv"]},{"i":15,"j":40,"rel":["r180","tr"]},{"i":16,"j":38,"rel":["ta"]},{"i":16,"j":43,"rel":["r90"]},{"i":21,"j":28,"rel":["r90","fv"]},{"i":21,"j":34,"rel":["r180","tr"]},{"i":22,"j":29,"rel":["fv"]},{"i":22,"j":33,"rel":["r180"]},{"i":22,"j":35,"rel":["r90"]},{"i":22,"j":37,"rel":["r90"]},{"i":22,"j":39,"rel":["tr"]},{"i":22,"j":41,"rel":["tr"]},{"i":22,"j":47,"rel":["r180"]},{"i":23,"j":42,"rel":["r90","r270","tr","ta"]},{"i":28,"j":34,"rel":["r90","fh"]},{"i":29,"j":33,"rel":["fh"]},{"i":29,"j":35,"rel":["tr"]},{"i":29,"j":37,"rel":["tr"]},{"i":29,"j":39,"rel":["r90"]},{"i":29,"j":41,"rel":["r90"]},{"i":29,"j":47,"rel":["fh"]},{"i":30,"j":32,"rel":["r180","fh"]},{"i":30,"j":48,"rel":["r90","tr"]},{"i":32,"j":48,"rel":["r270","ta"]},{"i":33,"j":35,"rel":["r270"]},{"i":33,"j":37,"rel":["r270"]},{"i":33,"j":39,"rel":["ta"]},{"i":33,"j":41,"rel":["ta"]},{"i":33,"j":47,"rel":["id"]},{"i":35,"j":37,"rel":["id"]},{"i":35,"j":39,"rel":["fh"]},{"i":35,"j":41,"rel":["fh"]},{"i":35,"j":47,"rel":["r90"]},{"i":36,"j":40,"rel":["r90","fh"]},{"i":37,"j":39,"rel":["fh"]},{"i":37,"j":41,"rel":["fh"]},{"i":37,"j":47,"rel":["r90"]},{"i":38,"j":43,"rel":["fv"]},{"i":39,"j":41,"rel":["id"]},{"i":39,"j":47,"rel":["ta"]},{"i":41,"j":47,"rel":["ta"]}],"stats":{"n_glyphs":49,"n_unique_exact":45,"duplicates":[[8,42],[33,47],[35,37],[39,41]],"subgroup_class_counts":{"none":45,"rotations (C4)":30,"rot180 only":38,"mirror L/R only":39,"mirror T/B only":40,"full D4":26},"n_d4":26,"d4_counts_sorted":[9,4,3,3,3,3,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"n_iso":16,"n_line":16,"ic":0.04931972789115646,"ic_random26":0.038461538461538464,"chi2_uniform26":38.55102040816326,"p_tail_ge9":9.346777324471177e-05,"adjacent_lit_pairs":145,"adjacent_connected":123,"pair_relation_counts":{"r180":6,"r90":10,"fh":7,"tr":7,"ta":7,"fv":4,"r270":2,"id":3},"periodic_orientation_consistent_periods":[[14,1],[34,1]],"pal7":[28,35],"pal5":[29,36],"pal7_shuffle_p":5e-05,"pal5_shuffle_p":0.00385,"expected_distinct_if_uniform26":22.195130881389193}};
+const LMJ = {"lo":-8.301028522458108,"hi":-1.8465414151427062,"b64":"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AAAAAAAAAABKAAAAbAAAAF0AAJZ+qAB7AACCYgAASgBKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAdwAAAAAAAAAAAAAAAAAAAAAAAABKAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAEoAAAAAAAAAAAAAAAAAAABkAAAAAAAAAAAAAAAAAAAAAAAAAF0AAACWcnVwAHoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKAAAAAAAAAEoAAGBKYAAAAAAASgAAAAAAAG0AAAAAAABWAABpAAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAASgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEoAAFZKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAH9yd2mDXWJsbkpWVnNsbHAAVnOFZmdyAF0AYgAAAEoAAABWAABiAAAAAAAAAAAAAAAAAAA="};
+const RES = {"D4 shape classes (26)":{"symbols":26,"real":-222.02,"text":"QJZONGVERALSOFTHECKSPYTRUNDBYTIMITYTHTETHTREXWATI","ctrl_mean":-224.81799999999998,"ctrl_sd":5.319502944725888,"ctrl_min":-239.61,"ctrl_max":-217.54,"z":0.5259889935344614},"line part only (16)":{"symbols":16,"real":-198.78,"text":"DICANSORTHTHAVEPROFHUSETINDISERPRESEPEREPETRIGHER","ctrl_mean":-204.97200000000004,"ctrl_sd":4.396364047949762,"ctrl_min":-212.85,"ctrl_max":-194.43,"z":1.408436592708392},"graph isomorphism (16)":{"symbols":16,"real":-200.15,"text":"DCHASNTTREMEALATTYPEDNARUSIONALLLANATATATARTCLEAL","ctrl_mean":-200.9735,"ctrl_sd":4.548815085735024,"ctrl_min":-209.59,"ctrl_max":-193.82,"z":0.18103615655480745},"component sizes only (15)":{"symbols":15,"real":-199.41,"text":"SICAUSTTREMEALATTYPESSAROUNDSALLLASATATATARTILEAL","ctrl_mean":-201.122,"ctrl_sd":4.22493674820296,"ctrl_min":-211.1,"ctrl_max":-195.57,"z":0.40521316697302084},"(nodes, edges) counts (13)":{"symbols":13,"real":-196.3,"text":"NAMEETSSTIFIERESSORINTETHECUTERRRETESESESETSARIER","ctrl_mean":-201.696,"ctrl_sd":4.69026584366073,"ctrl_min":-211.17,"ctrl_max":-194.15,"z":1.1504678369762587}};
+const POS = [{"symbols":17,"real":-200.18,"z":1.3406049152155617,"letters_correct":37},{"symbols":15,"real":-191.13,"z":4.000865967173668,"letters_correct":35},{"symbols":18,"real":-193.02,"z":2.7534368874880406,"letters_correct":44},{"symbols":19,"real":-194.96,"z":2.8045600754367346,"letters_correct":22},{"symbols":16,"real":-180.83,"z":6.602211655210086,"letters_correct":46},{"symbols":15,"real":-183.48,"z":6.255126118976485,"letters_correct":49},{"symbols":19,"real":-191.79,"z":3.0760461909332886,"letters_correct":25},{"symbols":18,"real":-182.18,"z":4.831972597019007,"letters_correct":46},{"symbols":20,"real":-212.12,"z":0.09341535874756786,"letters_correct":12},{"symbols":17,"real":-195.93,"z":2.3609320382319017,"letters_correct":18},{"symbols":19,"real":-197.34,"z":0.7814897551646066,"letters_correct":27},{"symbols":17,"real":-202.93,"z":1.2433925143391993,"letters_correct":0}];
+const DIST = {"windows":7056,"source_letters":7105,"distinct_hist":[[12,6],[13,31],[14,188],[15,569],[16,1110],[17,1792],[18,1579],[19,1024],[20,548],[21,116],[22,57],[23,34],[24,2]],"max_count_hist":[[4,9],[5,441],[6,1598],[7,2235],[8,1410],[9,715],[10,375],[11,179],[12,66],[13,28]],"frac_ge_24":0.0002834467120181406,"max_distinct":24,"frac_top_ge_9":0.1931689342403628};
+const MIRRORS = [{"a":28,"b":34,"type":"fh"},{"a":29,"b":33,"type":"fh"},{"a":30,"b":32,"type":"fh"},{"a":35,"b":41,"type":"fh"},{"a":36,"b":40,"type":"fh"},{"a":37,"b":39,"type":"fh"},{"a":14,"b":35,"type":"fv"},{"a":15,"b":36,"type":"fv"},{"a":21,"b":28,"type":"fv"},{"a":22,"b":29,"type":"fv"}];
+
+/* ---------- glyph helpers ---------- */
+const G = DATA.glyphs;                       // 49 strings of 25 chars
+const LATTICE = '#ffffff';
+/* tile contents (48x48 units): rounded tile in `fill`, strokes and dots in `ink` */
+function glyphInner(bits, fill, ink) {
+  const lit = (j, i) => bits[j * 5 + i] === '1';
+  let s = `<rect width="48" height="48" rx="6" fill="${fill}"/>`;
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) {
+    if (!lit(j, i) || (j % 2) === (i % 2)) continue;
+    const x = 8 + 8 * i, y = 8 + 8 * j;
+    s += j % 2 === 0
+      ? `<line x1="${x - 8}" y1="${y}" x2="${x + 8}" y2="${y}" stroke="${ink}" stroke-width="8" stroke-linecap="round"/>`
+      : `<line x1="${x}" y1="${y - 8}" x2="${x}" y2="${y + 8}" stroke="${ink}" stroke-width="8" stroke-linecap="round"/>`;
+  }
+  for (let j = 0; j < 5; j += 2) for (let i = 0; i < 5; i += 2)
+    if (lit(j, i)) s += `<circle cx="${8 + 8 * i}" cy="${8 + 8 * j}" r="4" fill="${ink}"/>`;
+  return s;
+}
+function glyphSVG(bits) { return '<svg viewBox="0 0 48 48">' + glyphInner(bits, '#000', LATTICE) + '</svg>'; }
+const flipH = b => { let o = ''; for (let j = 0; j < 5; j++) for (let i = 4; i >= 0; i--) o += b[j * 5 + i]; return o; };
+
+/* ---------- symbol sets ---------- */
+function symbolIds(mode) {
+  if (mode === 'd4') return DATA.d4;
+  if (mode === 'iso') return DATA.iso;
+  if (mode === 'line') return DATA.line;
+  const m = new Map();
+  return G.map(g => { if (!m.has(g)) m.set(g, m.size); return m.get(g); });
+}
+const ORDERS = {
+  orig: () => [...Array(49).keys()],
+  rev: () => [...Array(49).keys()].reverse(),
+  col7: () => { const o = []; for (let c = 0; c < 7; c++) for (let r = 0; r < 7; r++) o.push(r * 7 + c); return o; },
+  col10: () => { const o = []; for (let c = 0; c < 10; c++) for (let r = 0; r < 5; r++) { const s = r * 10 + c; if (s >= 1) o.push(s - 1); } return o; },
+};
+
+/* ---------- state ---------- */
+const st = { mode: 'd4', ids: symbolIds('d4'), assign: {}, sel: null };
+const $ = id => document.getElementById(id);
+const key = (mode, id) => mode + ':' + id;
+const letterOf = i => st.assign[key(st.mode, st.ids[i])] || '';
+const MIRCOL = ['#e34948', '#2a78d6', '#1f9d55', '#b7791f', '#8e44ad', '#16a2a2', '#d6407a', '#6b7a8f'];
+
+function render() {
+  const W = +$('layout').value;
+  const board = $('board');
+  board.style.gridTemplateColumns = `repeat(${W}, 74px)`;
+  const showIdx = $('showIdx').checked, showOri = $('showOri').checked, showMir = $('showMir').checked;
+  const mirIdx = new Map();
+  if (showMir) MIRRORS.forEach((m, k) => { mirIdx.set(m.a, k); mirIdx.set(m.b, k); });
+  let html = '';
+  const slots = W === 10 ? 50 : 49;
+  for (let s = 0; s < slots; s++) {
+    const i = W === 10 ? s - 1 : s;
+    if (i < 0) { html += '<div class="cell blank"><svg viewBox="0 0 48 48"></svg><div class="meta"><span>·</span></div></div>'; continue; }
+    const same = st.sel !== null && st.ids[i] === st.sel;
+    const mir = mirIdx.has(i) ? ` data-m style="--mc:${MIRCOL[mirIdx.get(i) % MIRCOL.length]}"` : '';
+    const ori = st.mode === 'd4' ? (DATA.orient[i][0] + (DATA.orient[i].length > 1 ? '*' : '')) : '';
+    html += `<div class="cell${same ? ' same' : ''}${same && st.sel !== null ? ' sel' : ''}" data-i="${i}"${mir}>${glyphSVG(G[i])}` +
+      `<div class="meta"><span>${showIdx ? i : ''}${showOri && ori ? ' ' + ori : ''}</span><span class="ltr">${letterOf(i)}</span></div></div>`;
+  }
+  board.innerHTML = html;
+  const ord = ORDERS[$('order').value]();
+  $('decoded').textContent = ord.map(i => letterOf(i) || '·').join('');
+  renderSymTab();
+}
+
+function renderSymTab() {
+  const K = Math.max(...st.ids) + 1;
+  const members = Array.from({ length: K }, () => []);
+  st.ids.forEach((id, i) => members[id].push(i));
+  const order = [...Array(K).keys()].sort((a, b) => members[b].length - members[a].length || a - b);
+  let h = '<tr><th>shape</th><th>#</th><th class="num">count</th><th>positions</th><th>letter</th></tr>';
+  for (const id of order) {
+    const k = key(st.mode, id);
+    h += `<tr data-id="${id}" class="${st.sel === id ? 'sel' : ''}"><td>${glyphSVG(G[members[id][0]])}</td><td>#${id + 1}</td>` +
+      `<td class="num">${members[id].length}</td><td class="mono" style="font-size:11px">${members[id].join(' ')}</td>` +
+      `<td><input type="text" maxlength="1" value="${st.assign[k] || ''}" data-id="${id}"></td></tr>`;
+  }
+  $('symtab').innerHTML = h;
+}
+
+/* ---------- events ---------- */
+$('board').addEventListener('click', e => {
+  const c = e.target.closest('.cell'); if (!c || c.classList.contains('blank')) return;
+  const sym = st.ids[+c.dataset.i];
+  st.sel = st.sel === sym ? null : sym; render();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || st.sel === null) return;
+  const k = key(st.mode, st.sel);
+  if (/^[a-zA-Z]$/.test(e.key)) { st.assign[k] = e.key.toLowerCase(); render(); }
+  else if (e.key === 'Backspace') { delete st.assign[k]; render(); e.preventDefault(); }
+});
+$('symtab').addEventListener('input', e => {
+  if (e.target.tagName !== 'INPUT') return;
+  const v = e.target.value.replace(/[^a-zA-Z]/g, '').toLowerCase();
+  const k = key(st.mode, +e.target.dataset.id);
+  if (v) st.assign[k] = v; else delete st.assign[k];
+  $('decoded').textContent = ORDERS[$('order').value]().map(i => letterOf(i) || '·').join('');
+  document.querySelectorAll('.cell[data-i] .ltr').forEach(el => { el.textContent = letterOf(+el.closest('.cell').dataset.i); });
+});
+$('symtab').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr || e.target.tagName === 'INPUT') return;
+  const id = +tr.dataset.id; st.sel = st.sel === id ? null : id; render();
+});
+['layout', 'order', 'showIdx', 'showOri', 'showMir'].forEach(id => $(id).addEventListener('change', render));
+$('mode').addEventListener('change', () => { st.mode = $('mode').value; st.ids = symbolIds(st.mode); st.sel = null; $('solveOut').textContent = ''; render(); });
+$('clear').addEventListener('click', () => { st.assign = {}; $('solveOut').textContent = ''; render(); });
+$('freq').addEventListener('click', () => {
+  const K = Math.max(...st.ids) + 1, cnt = Array(K).fill(0); st.ids.forEach(i => cnt[i]++);
+  const order = [...Array(K).keys()].sort((a, b) => cnt[b] - cnt[a] || a - b);
+  const L = 'etaoinshrdlcumwfgypbvkjxqz';
+  st.assign = {}; order.forEach((id, r) => { st.assign[key(st.mode, id)] = L[r % 26]; }); render();
+});
+
+/* ---------- trigram language model + hill climber ---------- */
+const TRI = (() => {
+  const raw = Uint8Array.from(atob(LMJ.b64), c => c.charCodeAt(0));
+  const t = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) t[i] = LMJ.lo + raw[i] / 255 * (LMJ.hi - LMJ.lo);
+  return t;
+})();
+function rngFactory(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function triScore(seq, map) {
+  let t = 0;
+  for (let i = 0; i + 2 < seq.length; i++) t += TRI[(map[seq[i]] * 26 + map[seq[i + 1]]) * 26 + map[seq[i + 2]]];
+  return t;
+}
+function climb(seq, K, inj, restarts, rnd) {
+  let best = -1e9, bestMap = null;
+  for (let r = 0; r < restarts; r++) {
+    let map;
+    if (inj) { map = [...Array(26).keys()]; for (let i = 25; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [map[i], map[j]] = [map[j], map[i]]; } }
+    else map = Array.from({ length: K }, () => Math.floor(rnd() * 26));
+    let cur = triScore(seq, map), stall = 0;
+    const lim = inj ? 1500 : 2500;
+    while (stall < lim) {
+      if (inj) {
+        const a = Math.floor(rnd() * 26), b = Math.floor(rnd() * 26); if (a === b) continue;
+        [map[a], map[b]] = [map[b], map[a]];
+        const sc = triScore(seq, map);
+        if (sc > cur) { cur = sc; stall = 0; } else { [map[a], map[b]] = [map[b], map[a]]; stall++; }
+      } else {
+        const s = Math.floor(rnd() * K), old = map[s]; map[s] = Math.floor(rnd() * 26);
+        const sc = triScore(seq, map);
+        if (sc > cur) { cur = sc; stall = 0; } else { map[s] = old; stall++; }
+      }
+    }
+    if (cur > best) { best = cur; bestMap = map.slice(0, K); }
+  }
+  return { score: best, map: bestMap };
+}
+$('solve').addEventListener('click', async () => {
+  const out = $('solveOut'); out.textContent = 'Running…';
+  await new Promise(r => setTimeout(r, 30));
+  const K = Math.max(...st.ids) + 1;
+  const inj = K <= 26 && !$('homo').checked;
+  const restarts = Math.max(5, +$('restarts').value || 40);
+  const ord = ORDERS[$('order').value]();
+  const seq = ord.map(i => st.ids[i]);
+  const rnd = rngFactory(12345);
+  const real = climb(seq, K, inj, restarts, rnd);
+  const ctrl = [];
+  for (let c = 0; c < 20; c++) {
+    const s = seq.slice(); for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    ctrl.push(climb(s, K, inj, restarts, rnd).score);
+    if (c % 4 === 3) { out.textContent = `Running… control ${c + 1}/20`; await new Promise(r => setTimeout(r, 0)); }
+  }
+  const mean = ctrl.reduce((a, b) => a + b, 0) / ctrl.length;
+  const sd = Math.sqrt(ctrl.reduce((a, b) => a + (b - mean) ** 2, 0) / (ctrl.length - 1));
+  const z = (real.score - mean) / sd;
+  st.assign = {}; real.map.forEach((l, id) => { st.assign[key(st.mode, id)] = String.fromCharCode(97 + l); });
+  render();
+  out.innerHTML = `Best trigram score <b>${real.score.toFixed(1)}</b> vs 20 shuffled-order controls ${mean.toFixed(1)} ± ${sd.toFixed(1)} ` +
+    `(range ${Math.min(...ctrl).toFixed(1)} … ${Math.max(...ctrl).toFixed(1)}) → <b class="${z > 4 ? 'good' : 'crit'}">z = ${z.toFixed(1)}</b>. ` +
+    (inj ? '' : '<span class="warn">Homophonic mode can fit almost anything — compare with the controls, not the text.</span> ') +
+    `The key above was applied to the board. Rule of thumb from the positive controls below: real English at this length typically gives z ≈ 3–6 (but sometimes ≈ 0–2).`;
+});
+
+/* ---------- static tables ---------- */
+$('dups').textContent = DATA.stats.duplicates.map(d => d.join(' = ')).join(', ');
+$('subtab').innerHTML = '<tr><th>identify glyphs that differ by…</th><th class="num">distinct shapes</th></tr>' +
+  Object.entries(DATA.stats.subgroup_class_counts).map(([k, v]) => `<tr><td>${k === 'none' ? 'nothing (exact drawing)' : k}</td><td class="num">${v}</td></tr>`).join('');
+$('relc').textContent = Object.entries(DATA.stats.pair_relation_counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
+
+$('exptab').innerHTML = '<tr><th>Alphabet tested as monoalphabetic English</th><th class="num">symbols</th><th class="num">best score</th><th class="num">shuffled controls (mean ± sd, max)</th><th class="num">z</th></tr>' +
+  Object.entries(RES).map(([k, v]) => `<tr><td>${k}</td><td class="num">${v.symbols}</td><td class="num">${v.real.toFixed(1)}</td><td class="num">${v.ctrl_mean.toFixed(1)} ± ${v.ctrl_sd.toFixed(1)}, ${v.ctrl_max.toFixed(1)}</td><td class="num">${v.z.toFixed(1)}</td></tr>`).join('');
+(() => {
+  const zs = POS.map(r => r.z).sort((a, b) => a - b);
+  const med = zs[Math.floor(zs.length / 2)];
+  $('powernote').innerHTML = `Quadgram hill-climb (language model from ≈1.7 M letters of local English text: Python docs plus a word-frequency pseudo-text), 20 shuffled-order controls per row. Calibration: ${POS.length} genuine 49-letter English snippets enciphered with a random substitution gave z from ${zs[0].toFixed(1)} to ${zs[zs.length - 1].toFixed(1)} (median ${med.toFixed(1)}), ` +
+    `so a z below ~2 is <i>weak</i> evidence against English, and with 26 distinct symbols the test is weaker still (almost any assignment fits). The stronger argument is the symbol statistics in finding 2: ` +
+    `0 of ${DIST.windows.toLocaleString()} English 49-letter windows contain ≥ 25 distinct letters (max ${DIST.max_distinct}).`;
+})();
+
+/* mirror proof strips */
+(() => {
+  let h = '';
+  for (const [c0, c1, label] of [[28, 34, 'glyphs 28–34'], [35, 41, 'glyphs 35–41']]) {
+    const ctr = (c0 + c1) / 2;
+    h += `<div class="strip"><div class="lbl">${label}<br>as drawn</div>`;
+    for (let k = c0; k <= c1; k++) h += `<div class="t${k === ctr ? ' ctr' : ''}">${glyphSVG(G[k])}${k}</div>`;
+    h += `</div><div class="strip"><div class="lbl">partner,<br>flipped L↔R</div>`;
+    for (let k = c0; k <= c1; k++) {
+      const p = c0 + c1 - k, f = flipH(G[p]);
+      h += `<div class="t${k === ctr ? ' ctr' : (f === G[k] ? ' ok' : '')}">${glyphSVG(f)}${p}${k === ctr ? '' : (f === G[k] ? ' ✓' : ' ✗')}</div>`;
+    }
+    h += '</div>';
+  }
+  $('mirrorStrips').innerHTML = h;
+})();
+
+render();
+</script>
+<script>
+/* ================= QR visualizer (uses QR from qr_decode.js, G and glyphInner from above) ================= */
+(() => {
+  const el = id => document.getElementById(id);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SOL = 29;                                   // the start symbol that works (1-indexed)
+  const S = { start: SOL, sel: null };              // sel = glyph index 0..48 (symbol - 1)
+  // 3x3 lit-node pattern of every glyph: node (j,i) is lattice cell (2j,2i)
+  const BITS = G.map(g => { const a = []; for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) a.push(g[2 * y * 5 + 2 * x] === '1' ? 1 : 0); return a; });
+
+  function matrixFor(start) {
+    const M = Array.from({ length: 21 }, () => Array(21).fill(0));
+    for (let t = 0; t < 49; t++) {
+      const gi = (start - 1 + t) % 49, tr = Math.floor(t / 7), tc = t % 7;
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) M[tr * 3 + j][tc * 3 + i] = BITS[gi][j * 3 + i];
+    }
+    return M;
+  }
+  /* how many of the 147 finder-pattern modules and 10 timing modules are where a QR code puts them */
+  function structureScore(M) {
+    let n = 0;
+    for (const [y0, x0] of [[0, 0], [0, 14], [14, 0]]) for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
+      const ring = Math.max(Math.abs(j - 3), Math.abs(i - 3));
+      if (M[y0 + j][x0 + i] === (ring === 3 || ring <= 1 ? 1 : 0)) n++;
+    }
+    for (let k = 8; k <= 12; k++) { const w = k % 2 === 0 ? 1 : 0; if (M[6][k] === w) n++; if (M[k][6] === w) n++; }
+    return n;
+  }
+  const SCAN = Array.from({ length: 49 }, (_, k) => { const M = matrixFor(k + 1); return { s: k + 1, ok: QR.decode(M).ok, score: structureScore(M) }; });
+
+  const ROLE = {                                    // [colour when dark, colour when light]
+    finder: ['#2a78d6', '#cfe0f7'], separator: ['#e34948', '#e6edf8'], timing: ['#d99a1c', '#fbefd3'],
+    format: ['#1f9d55', '#d3efdf'], dark: ['#b02a5b', '#b02a5b'], data: ['#111111', '#ffffff'],
+  };
+  const posOf = gi => (gi - (S.start - 1) + 49) % 49;   // tile position 0..48 of glyph gi in the current square
+
+  function tilePanel(inv) {
+    const bg = inv ? '#999' : '#666', fill = inv ? '#fff' : '#000', ink = inv ? '#000' : '#fff', tx = inv ? '#222' : '#ddd';
+    const nums = el('qvNums').checked;
+    let s = `<svg class="qvsvg" viewBox="0 0 432 432" data-kind="tile"><rect width="432" height="432" fill="${bg}"/>`;
+    for (let t = 0; t < 49; t++) {
+      const gi = (S.start - 1 + t) % 49, x = 12 + 60 * (t % 7), y = 12 + 60 * Math.floor(t / 7);
+      s += `<g transform="translate(${x},${y})">${glyphInner(G[gi], fill, ink)}</g>`;
+      if (nums) s += `<text x="${x + 24}" y="${y + 58}" font-size="10" text-anchor="middle" fill="${tx}" font-family="ui-monospace,Menlo,monospace">${gi + 1}</text>`;
+      if (S.sel === gi) s += `<rect x="${x - 4}" y="${y - 4}" width="56" height="56" rx="9" fill="none" stroke="#ffd400" stroke-width="3"/>`;
+    }
+    return s + '</svg>';
+  }
+  function qrPanel(M, colored) {
+    let s = '<svg class="qvsvg" viewBox="-4 -4 29 29" shape-rendering="crispEdges" data-kind="qr"><rect x="-4" y="-4" width="29" height="29" fill="#fff"/>';
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+      let f;
+      if (colored) { f = ROLE[QR.roleOf(y, x)][M[y][x] ? 0 : 1]; if (f === '#ffffff') continue; }
+      else { if (!M[y][x]) continue; f = '#000'; }
+      s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${f}"/>`;
+    }
+    if (el('qvGrid').checked) {
+      let d = ''; for (let k = 3; k < 21; k += 3) d += `M${k} 0V21M0 ${k}H21`;
+      s += `<path d="${d}" stroke="#e34948" stroke-width="0.09" fill="none"/>`;
+    }
+    if (S.sel !== null) { const t = posOf(S.sel); s += `<rect x="${(t % 7) * 3}" y="${Math.floor(t / 7) * 3}" width="3" height="3" fill="none" stroke="#ffd400" stroke-width="0.25"/>`; }
+    return s + '</svg>';
+  }
+
+  function renderStatus(M) {
+    const r = QR.decode(M), sc = structureScore(M);
+    const others = SCAN.filter(x => x.s !== SOL).map(x => x.score);
+    let h;
+    if (r.ok) {
+      const m = /^YT:\s*([A-Za-z0-9_-]{11})$/.exec(r.text);
+      h = `<span class="chip ok">✓ valid QR code</span>error-correction level ${r.ecl} · mask ${r.mask} · Reed–Solomon check passes · payload <code class="mono"><b>${esc(r.text)}</b></code>` +
+        (m ? ` → <a href="https://www.youtube.com/watch?v=${m[1]}" target="_blank" rel="noopener noreferrer">youtube.com/watch?v=${m[1]}</a>` : '');
+    } else h = `<span class="chip bad">✗ not a QR code</span>${esc(r.reason)}`;
+    h += `<div class="note" style="margin-top:4px">Finder and timing modules in the right place: <b>${sc} / 157</b> (the 48 wrong starting points score ${Math.min(...others)}–${Math.max(...others)}).</div>`;
+    el('qvStatus').innerHTML = h;
+  }
+
+  function renderInspect() {
+    const box = el('qvInspect');
+    if (S.sel === null) { box.innerHTML = '<span class="note">Click a tile in any panel to see how it turns into modules.</span>'; return; }
+    const gi = S.sel, k = gi + 1, t = posOf(gi), tr = Math.floor(t / 7), tc = t % 7, g = G[gi], b = BITS[gi];
+    let strokes = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (g[j * 5 + i] === '1' && (j % 2) !== (i % 2)) strokes++;
+    const cells = [0, 1, 2].map(j => '<tr>' + [0, 1, 2].map(i => `<td class="${b[j * 3 + i] ? 'd' : 'l'}">${b[j * 3 + i]}</td>`).join('') + '</tr>').join('');
+    box.innerHTML =
+      `<div><svg viewBox="0 0 48 48">${glyphInner(g, '#000', '#fff')}</svg><div class="note" style="text-align:center">symbol ${k}, as drawn</div></div>` +
+      `<div><table class="mod3">${cells}</table><div class="note" style="text-align:center">its 3×3 modules</div></div>` +
+      `<div class="note" style="flex:1;min-width:260px">Symbol <b>${k}</b> is slot ${k} of the picture (row ${Math.floor(k / 10) + 1}, column ${k % 10 + 1} of the 10-wide layout). ` +
+      `In the square that starts at symbol ${S.start} it is tile (row ${tr + 1}, column ${tc + 1}), covering modules x = ${3 * tc}–${3 * tc + 2}, y = ${3 * tr}–${3 * tr + 2}. ` +
+      `${b.reduce((a, v) => a + v, 0)} of its 9 dots are lit, so ${b.reduce((a, v) => a + v, 0)} of the 9 modules are dark (the grid at left: 1 = dark). ` +
+      `Its ${strokes} lit stroke cell${strokes === 1 ? '' : 's'} only join dots that are already lit, so they add no bits.</div>`;
+  }
+
+  function render() {
+    const M = matrixFor(S.start);
+    el('qvRange').value = S.start; el('qvNum').value = S.start;
+    el('qvP1').innerHTML = tilePanel(false);
+    el('qvP2').innerHTML = tilePanel(true);
+    el('qvP3').innerHTML = qrPanel(M, false);
+    el('qvP4').innerHTML = qrPanel(M, true);
+    renderStatus(M); renderInspect();
+    document.querySelectorAll('#qvScan button').forEach(b => b.classList.toggle('cur', +b.dataset.s === S.start));
+  }
+  const setStart = v => { S.start = ((Math.round(v) - 1) % 49 + 49) % 49 + 1; render(); };
+
+  /* ---- controls ---- */
+  el('qvScan').innerHTML = SCAN.map(r => `<button data-s="${r.s}" class="${r.ok ? 'ok' : ''}" title="start at symbol ${r.s}: ${r.ok ? 'valid QR code' : 'not a QR code'}; structure ${r.score}/157">${r.s}</button>`).join('');
+  el('qvScan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setStart(+b.dataset.s); });
+  el('qvRange').addEventListener('input', e => setStart(+e.target.value));
+  el('qvNum').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 49) setStart(v); else e.target.value = S.start; });
+  el('qvPrev').addEventListener('click', () => setStart(S.start - 1));
+  el('qvNext').addEventListener('click', () => setStart(S.start + 1));
+  el('qvSol').addEventListener('click', () => setStart(SOL));
+  el('qvNums').addEventListener('change', render);
+  el('qvGrid').addEventListener('change', render);
+  for (const id of ['qvP1', 'qvP2', 'qvP3', 'qvP4']) el(id).addEventListener('click', e => {
+    const svg = e.target.closest('svg'); if (!svg) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const tile = svg.dataset.kind === 'tile', c = Math.floor(tile ? (p.x - 6) / 60 : p.x / 3), r = Math.floor(tile ? (p.y - 6) / 60 : p.y / 3);
+    if (c < 0 || c > 6 || r < 0 || r > 6) return;
+    const gi = (S.start - 1 + r * 7 + c) % 49;
+    S.sel = S.sel === gi ? null : gi; render();
+  });
+  el('qvLegend').innerHTML = [['finder', 'finder patterns'], ['separator', 'separators (always light)'], ['timing', 'timing patterns'],
+    ['format', 'format info'], ['dark', 'fixed dark module'], ['data', 'data + error correction']]
+    .map(([k, t]) => `<span><i style="background:${ROLE[k][0]}"></i>${t}</span>`).join('');
+
+  /* ---- bit-by-bit trace of the solution ---- */
+  (function trace() {
+    const box = el('trace'), r = QR.decode(matrixFor(SOL));
+    if (!r.ok) { box.textContent = 'decoder failure: ' + r.reason; return; }
+    const hex = v => v.toString(16).toUpperCase().padStart(2, '0');
+    const nd = r.dataCodewords, f = r.fmt, bits = r.bits;
+    const chips = r.codewords.map((v, i) => `<span class="b ${i < nd ? 'dat' : 'ec'}">${hex(v)}<small>${i < nd ? 'data' : 'check'} ${i + 1}</small></span>`).join('');
+    const nbytes = parseInt(bits.slice(4, 12), 2);
+    const ch = [];
+    for (let i = 0; i < nbytes; i++) {
+      const v = parseInt(bits.slice(12 + 8 * i, 20 + 8 * i), 2);
+      ch.push(`<span class="b dat">${hex(v)}<small>${v === 32 ? '␣' : esc(String.fromCharCode(v))}</small></span>`);
+    }
+    const rest = bits.slice(12 + 8 * nbytes + 4), pad = [];
+    for (let i = 0; i + 8 <= rest.length; i += 8) pad.push(hex(parseInt(rest.slice(i, i + 8), 2)));
+    box.innerHTML =
+      `<p><b>1 · Format information.</b> The 15-bit format word is stored twice. Copy 1 (around the top-left finder) reads <code>${f.copy1}</code> and copy 2 (split between the other two finders) reads <code>${f.copy2}</code>; both are the valid word <code>${f.word}</code> (${f.d1} and ${f.d2} bits off). Its 5 data bits are <code>${f.data.toString(2).padStart(5, '0')}</code> = error-correction level <b>${r.ecl}</b> (<code>${f.data.toString(2).padStart(5, '0').slice(0, 2)}</code>) and mask pattern <b>${r.mask}</b> (<code>${f.data.toString(2).padStart(5, '0').slice(2)}</code>).</p>` +
+      `<p><b>2 · Unmask and read the data modules.</b> Mask ${r.mask} flips every module where (row + column) mod 3 = 0. The 208 modules that are not finder, separator, timing or format modules are then read in two-module-wide columns, snaking up and down from the bottom-right corner, and cut into 26 bytes (codewords):</p>` +
+      `<div class="cw">${chips}</div>` +
+      `<p><b>3 · Parse the first ${nd} (data) codewords.</b> Mode <code>${bits.slice(0, 4)}</code> = byte mode; character count <code>${bits.slice(4, 12)}</code> = ${nbytes}; then ${nbytes} characters (hex, with the ASCII character underneath):</p>` +
+      `<div class="cw">${ch.join('')}</div>` +
+      `<p>Then the terminator <code>${bits.slice(12 + 8 * nbytes, 16 + 8 * nbytes)}</code>${pad.length ? ` and the standard filler bytes <code>${pad.join(' ')}</code>` : ''}. The text is <code class="mono"><b>${esc(r.text)}</b></code>.</p>` +
+      `<p><b>4 · Reed–Solomon check.</b> The last ${r.codewords.length - nd} codewords are check symbols. Evaluating the whole 26-byte word at the ${r.codewords.length - nd} generator roots gives zero every time, so every byte above is consistent with the checks.</p>`;
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>

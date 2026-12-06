@@ -140,6 +140,37 @@ for r, cnt in enumerate(G2_ROWS, 1):
     k += cnt
 plain2_lines = html.escape(plain2).replace(' LIVE ', ' LIVE<br>', 1)
 
+# Likely intended text: the full saying, of which the drawing is a copy with one run of glyphs skipped.
+PUNCT_N = {'.': 771, ',': 772, ':': 796, "'": 801}
+def encode(t):                       # same greedy pairing as the page's encoder
+    out, i = [], 0
+    while i < len(t):
+        a, b = t[i], (t[i + 1] if i + 1 < len(t) else None)
+        if a in PUNCT_N: out.append(PUNCT_N[a]); i += 1
+        elif a == ' ': out.append(715 + L.index(b)); i += 2
+        elif b and b in L: out.append(26 * L.index(a) + L.index(b)); i += 2
+        elif b == ' ': out.append(744 + L.index(a)); i += 2
+        else: out.append(679 + L.index(a)); i += 1
+    return out
+def fields_of(N):
+    s = N >> 8; cu, cl = next(k for k, d in STEM.items() if d == s)
+    return [N % 4, (N >> 2) % 4, cu, (N >> 4) % 4, (N >> 6) % 4, cl]
+INTENDED2 = "DREAM LIKE YOU'RE GONNA LIVE FOREVER, LIVE LIKE YOU'RE GONNA DIE TODAY"
+full2 = encode(INTENDED2)
+SKIP = len(full2) - len(vals2)
+skip_starts = [k for k in range(len(full2) - SKIP + 1) if full2[:k] + full2[k + SKIP:] == vals2]
+assert skip_starts, 'drawing is not the intended text minus one run'
+SK0 = skip_starts[-1]                # mark FO RE VE R , ␣L IV E␣ (any of the equivalent positions fits)
+def fit(mid):                        # does "DREAM ... {mid} LIKE ..." minus one run give the drawing?
+    f = encode(f"DREAM LIKE YOU'RE GONNA {mid} LIKE YOU'RE GONNA DIE TODAY"); k = len(f) - len(vals2)
+    return k > 0 and any(f[:j] + f[j + k:] == vals2 for j in range(len(f) - k + 1))
+assert fit('LIVE FOREVER. LIVE') and fit('LIVE FOREVER: LIVE') and not fit('LIVE FOREVER LIVE') and not fit('LIVE FOREVER,LIVE')
+skip_cards = ''.join(
+    f'<figure class="gc{" slip" if SK0 <= j < SK0 + SKIP else ""}" title="glyph {j + 1} of the full saying: value {N}'
+    f'{" (not in the drawing)" if SK0 <= j < SK0 + SKIP else ""}"><div class="dg">{svg(segs(fields_of(N)), 22, guide=False)}</div>'
+    f'<figcaption><b>{html.escape(meaning(N))}</b><span>{N}</span></figcaption></figure>' for j, N in enumerate(full2))
+intended2_lines = html.escape(INTENDED2).replace(', ', ',<br>')
+
 arm_demo = ''
 for name, lab in (('UL', 'upper left'), ('UR', 'upper right'), ('LL', 'lower left'), ('LR', 'lower right')):
     cells = ''.join(f'<td>{svg([ARM[name][v]] if v else [], 34, hl=[ARM[name][v]] if v else [])}<div class="mono">{v}</div></td>' for v in range(4))
@@ -442,11 +473,25 @@ SECOND_HTML = f"""
 <h2>A second message</h2>
 <p>u/jackwhitch posted a shorter message to r/Cipher, also titled
 <a href="https://www.reddit.com/r/Cipher/comments/1sg2794/is_this_solvable/">“Is this solvable?”</a>.
-It uses the same rule. All {len(G2)} glyphs read as drawn, with no slips:</p>
+It uses the same rule, and every one of its {len(G2)} glyphs decodes to a valid pair. As drawn, it reads:</p>
 <div class="plain">{plain2_lines}</div>
-<p>This looks like the saying “Dream as if you'll live forever, live as if you'll die today”, usually attributed to James Dean.
-The glyphs have no “forever” and only one “live”, so the first half runs straight into the second. The glyphs alone can't show
-whether that was deliberate or a skipped phrase.</p>
+<p>The creator replied that this is close but not right. Re-reading every glyph from scratch with the same decoder gives the same
+{len(G2)} values. Every ink stroke in the photo belongs to an arm in the reading, and every arm in the reading has ink under it.
+The only choices are the strokes shared by two neighbouring glyphs, explained below, and every other split gives nonsense.
+So the difference lies in what was drawn, not in the decoding.</p>
+
+<h3 style="font-size:16px;margin:18px 0 4px">Likely intended text</h3>
+<div class="plain" style="border-left-color:var(--warn)">{intended2_lines}</div>
+<p>This is the saying usually attributed to James Dean (“Dream as if you'll live forever, live as if you'll die today”), in the
+writer's wording. Encoded with the same rule it takes {len(full2)} glyphs, and the run ␣L IV E␣ (“ LIVE ”) appears in it twice.
+The photo is exactly those {len(full2)} glyphs with one run of {SKIP} left out. The missing run is the stretch from one
+␣L IV E␣ to the next, so whoever copied the glyphs jumped from the first “live” to the second. That is the classic slip of skipping
+between two copies of a repeated phrase.
+The fit works only if “forever” is followed by punctuation and a space. Without them, the second half splits into different
+pairs from the ones drawn. A comma, a full stop and a colon fit equally well, so the comma here is a guess.</p>
+<p class="small muted">The full saying, glyph by glyph. <span style="color:var(--warn)">Orange</span>: the {SKIP} glyphs that are
+not in the drawing. Because ␣L IV E␣ repeats, the gap could equally be placed one, two or three glyphs earlier.</p>
+<div class="row">{skip_cards}</div>
 
 <figure class="photo"><img src="img/cipher2_read.jpg" alt="The second message with the reading drawn over each glyph">
 <figcaption>The reading drawn back over the photo. Red and blue alternate from glyph to glyph, and the numbers match the cards below.
@@ -515,7 +560,7 @@ ul li{{margin:4px 0}}
 <a href="https://www.reddit.com/r/Cipher/comments/1stms7g/made_a_weird_replacement_cipher/">“Made a weird replacement cipher”</a>.
 A short <a href="#second">second message</a> was posted to r/Cipher as
 <a href="https://www.reddit.com/r/Cipher/comments/1sg2794/is_this_solvable/">“Is this solvable?”</a>.</span></h1>
-<div class="status">Both messages solved: each glyph is a base-4 number for a pair of characters</div>
+<div class="status">Both messages decoded: each glyph is a base-4 number for a pair of characters</div>
 <p class="small" style="margin-top:10px"><a href="#second">The second message →</a> &nbsp;·&nbsp; <a href="#tool">Try the encoder/decoder →</a></p>
 </header>
 <main>

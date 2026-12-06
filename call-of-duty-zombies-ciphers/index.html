@@ -77,6 +77,12 @@
   .glyphs{font:15px/2 var(--mono);word-break:break-all;letter-spacing:.04em}
   .glyphs span.a{background:var(--amb-bg);outline:1px solid var(--warn);border-radius:2px}
   .glyphs span.n{background:var(--bad-bg);color:var(--bad);border-radius:2px}
+  .ca-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:2px 22px}
+  @media (max-width:900px){.ca-grid{grid-template-columns:1fr}}
+  .ca h4{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px;font-weight:650}
+  .ca p,.ca li{font-size:.92rem} .ca p{margin:4px 0}
+  table.tl td{font-size:.88rem} table.tl td.num{color:var(--muted);text-align:left;width:9.5em}
+  #blindTable td.path{font-size:.82rem;line-height:1.5} #blindTable td.path b{font-weight:650}
   .kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;font-size:.9rem}
   .kv div:nth-child(odd){color:var(--muted)}
 </style>
@@ -85,15 +91,29 @@
 <main>
 
 <h1>Call of Duty Zombies ciphers: The Giant #4 and Revelations #1–12</h1>
-<p class="sub">The 11 cipher images in the imgur album <a href="https://imgur.com/a/mr-oranchak-EIOtvGw">“For Mr. Oranchak”</a> (posted 21 Oct 2025), identified, checked against the public record, and decrypted again from scratch with an independent implementation. Report written 5 Dec 2026.</p>
+<p class="sub">The 11 cipher images in the imgur album <a href="https://imgur.com/a/mr-oranchak-EIOtvGw">“For Mr. Oranchak”</a> (posted 21 Oct 2025), identified, checked against the public record, and decrypted again from scratch with an independent implementation. Report written 5 Dec 2026; cryptanalysis section, blind solver and Rev-2 repair added 6 Dec 2026.</p>
 
 <div class="card status">
   <div class="label">Result</div>
-  <div class="big">All 11 are solved, and every published solution checks out. Here they are re-derived end to end from the album images with fresh code. Nine of the 11 encoders rebuild Treyarch’s in-game ciphertext character for character. The other two can’t, because the game’s own text is damaged.</div>
-  <p>The solving was done by the Zombies cipher community: The Giant #4 by <b>xggy</b> (marked solved 8 Sep 2026); Revelations #1, 2, 5, 6, 8, 9, 10, 11 and 12 by <b>Randomiser</b> with <b>JessesOcean</b>, announced on 22 Feb 2026; and Revelations #7 by <b>Nick Bettencourt</b> on 21–22 Sep 2026. In October 2025, when the album was made, all of them were still unsolved. What this page adds is independent verification, four corrections to the published write-ups, one open problem, and working tools:</p>
+  <div class="big">All 11 are solved, and every published solution checks out. Here they are re-derived end to end from the album images with fresh code. Ten of the 11 encoders rebuild Treyarch’s in-game ciphertext character for character (Rev-2 after the community’s repair of two printing errors). The eleventh, Rev-8, can’t, because its texture is missing a stretch of ciphertext.</div>
+  <p>The solving was done by the Zombies cipher community:</p>
   <ul>
-    <li><b>Rev-8 has a hole nobody mentioned.</b> The texture is missing 13 ciphertext bytes. The published words “I know he will a…” at that spot can’t be what Treyarch encrypted: re-encrypting them doesn’t reproduce the surviving ciphertext, and neither do 5.3 million near-variants. The true 16 bytes are still unknown (<a href="#rev8gap">details, plus a live tester</a>).</li>
-    <li><b>Rev-6’s published substitution table is wrong</b> in four letters. The real last layer is the keyed alphabet <code>ZOMBIESACDFGHJKLNPQRTUVWXY</code>. <b>Rev-2’s key is “Zombies”</b>, not “ZOMBIES”. <b>Rev-5</b> needs a Base64 step the write-up leaves out. <b>Rev-11’s</b> Trifid settings, never written down, are pinned here: alphabet a–z then “.”, coordinates in (layer, column, row) order, one period for the whole message.</li>
+    <li><b>JessesOcean</b> found Revelations #10’s first layer on 13 Feb 2026.</li>
+    <li><b>Randomiser</b> solved Revelations #2, 5, 6, 8, 9, 10 and 12 on 22 Feb 2026, then #11 on 10 Mar and #1 on 11 Apr.</li>
+    <li>The Giant #4 was solved on 7 Sep 2026, credited to <b>xggy</b> (u/Icy_Sheepherder_9444 on Reddit).</li>
+    <li><b>Nick Bettencourt</b> solved Revelations #7 on 21 Sep 2026.</li>
+  </ul>
+  <p>In October 2025, when the album was made, all 11 were still unsolved. Randomiser had found Rev-11’s first three layers on 4 Oct 2025, though: that is the “huge breakthrough” in the album’s caption for image 10. How each cipher fell, and how I would have attacked it, is in the <a href="#cryptanalysis">cryptanalysis section</a>. What this page adds:</p>
+  <ul>
+    <li><b>A blind test of the methods.</b> A small solver that knows no recipe, only the mcrypt search space and a printable-text test, reads 9 of the 11 from the raw in-game texts in under half a second each. It fails on Rev-7 and Rev-11, the two that needed a new idea, and on The Giant’s pre-solve transcription (<a href="#blind">results</a>).</li>
+    <li><b>Rev-8 still has a hole.</b> Randomiser marked it “?” in February. The tracker’s plaintext later filled it with “I know he will a…”, but re-encrypting those words doesn’t reproduce the surviving ciphertext, and neither do 5.3 million near-variants. The missing 5–21 bytes are still unknown (<a href="#rev8gap">details, plus a live tester</a>).</li>
+    <li><b>Fixes to the tracker’s write-ups.</b> Randomiser’s original posts had all of these right:
+      <ul>
+        <li>Rev-6’s substitution is the keyed alphabet <code>ZOMBIESACDFGHJKLNPQRTUVWXY</code>; the tracker’s table is wrong in four letters.</li>
+        <li>Rev-2’s key is “Zombies”, not “ZOMBIES”. Its text isn’t truncated: with the missing “79” put back it ends “SIGNING OFF M”.</li>
+        <li>Rev-5 needs a Base64 step that the tracker leaves out.</li>
+      </ul>
+      Rev-11’s Trifid conventions are pinned here: alphabet a–z then “.”, coordinates in (layer, column, row) order, one period for the whole message.</li>
     <li><b>Rev-7 rebuilt independently:</b> the same 64 candidate fillings and the same 596 of 630 bytes fixed as Bettencourt found, in 0.1 s in your browser. The album image confirms the disputed <code>2D87A</code>.</li>
     <li><b>The Giant #4:</b> 14 glyphs in the font can be l/I or O/0. With the key known, exactly one of the 2¹⁴ readings decrypts, and it is the published one.</li>
   </ul>
@@ -105,7 +125,7 @@
 <p class="small">Album captions: image 1 “'The Giant' cipher”; image 10 “Cipher where the huge breakthrough happened”. The rest have no caption. Click a thumbnail to enlarge it.</p>
 
 <h2 id="matrix">What the ciphers are made of</h2>
-<p>Treyarch built every Revelations cipher by stacking web-tool operations: encodings (hex, decimal, octal, Base64, reversal) around one or two modern block ciphers, all keyed with <b>Zombies</b>. The block ciphers are the mcrypt algorithms that 2015–2016 PHP sites such as <i>online-domain-tools</i> offered. Numbers are the order of each operation in decryption.</p>
+<p>Treyarch built every Revelations cipher by stacking web-tool operations: encodings (hex, decimal, octal, Base64, reversal) around one or two modern block ciphers, all keyed with <b>Zombies</b>. The block ciphers come from PHP’s mcrypt library, as offered by 2015–2016 web tools; Randomiser’s best guess for the one Treyarch used is tools4noobs.com, now offline. Numbers are the order of each operation in decryption.</p>
 <div style="overflow-x:auto"><table class="matrix" id="matrixTable"></table></div>
 <div class="legend"><span><i style="background:color-mix(in srgb,var(--s1) 40%,transparent)"></i>modern cipher (mcrypt)</span><span><i style="background:color-mix(in srgb,var(--s2) 40%,transparent)"></i>classical cipher</span><span><i style="background:color-mix(in srgb,var(--muted) 30%,transparent)"></i>encoding / reversal</span></div>
 <div class="card">
@@ -117,6 +137,205 @@
     <li><b>Byte orders follow libmcrypt:</b> blowfish = big-endian, <i>blowfish-compat</i> = little-endian, XTEA = big-endian, SAFER+ and LOKI97 = Gladman’s reversed 32-bit word order, RC2 with 1024 effective key bits.</li>
     <li>All 11 block ciphers here reproduce libmcrypt’s own self-test vectors: <button class="btn" id="selftestBtn">run them now</button> <span id="selftestOut" class="mono"></span></li>
   </ul>
+</div>
+
+<h2 id="cryptanalysis">Cryptanalysis: how each cipher was broken</h2>
+<p>Each cipher below has three parts. <b>How it was broken</b> gives the discoverers’ own account, from their Reddit posts and the Rev-7 repository, quoted where possible. <b>What I did</b> is my own part, and it is not an independent break: I started from the community’s published recipes and checked them. So the third part, <b>How I’d attack it blind</b>, says how I would have gone at each cipher without the answer. To test those claims rather than just make them, I ran a recipe-free solver on every cipher (next card).</p>
+
+<div class="card">
+  <div class="label">Timeline</div>
+  <table class="tl"><tbody>
+    <tr><td class="num">Nov 2015 – Sep 2016</td><td>The Giant ships with Black Ops III; the Revelations ciphers ship with the last map. Over the following years, Revelations #3, 4, 13 and 14 fall to classical attacks. The rest are written off: the creative director, Jason Blundell, had said on record that the puzzles didn’t use modern encryption (<a href="https://irebased.github.io/Unsolved-BOIII-Ciphers/background/">tracker history</a>).</td></tr>
+    <tr><td class="num">4 Oct 2025</td><td><b>Randomiser</b> finds Rev-11’s outer layers (reverse, ROT-6, Playfair “ZOMBIES”) by counting Playfair’s padding X’s.</td></tr>
+    <tr><td class="num">21 Oct 2025</td><td>The album is made. Image 10’s caption, “cipher where the huge breakthrough happened”, is Rev-11.</td></tr>
+    <tr><td class="num">13 Feb 2026</td><td><b>JessesOcean</b>: Rev-10’s first layer is RC4 with key “Zombies”. This is the first proof that modern ciphers were used.</td></tr>
+    <tr><td class="num">22 Feb 2026</td><td><b>Randomiser</b>: seven ciphers (Rev-2, 5, 6, 8, 9, 10, 12) solved with PHP’s mcrypt and its 8-bit CFB.</td></tr>
+    <tr><td class="num">10 Mar 2026</td><td><b>Randomiser</b>: Rev-11 (Trifid under the Playfair, repaired by hand).</td></tr>
+    <tr><td class="num">11 Apr 2026</td><td><b>Randomiser</b>: Rev-1 (Beaufort on top of mcrypt in ECB mode), plus notes pointing Rev-7 at CrypTool and AMSCO.</td></tr>
+    <tr><td class="num">7 Sep 2026</td><td>The Giant #4 (XXTEA), credited to <b>xggy</b> on the tracker and to <b>u/Icy_Sheepherder_9444</b> in the Reddit announcement; AI-assisted.</td></tr>
+    <tr><td class="num">21 Sep 2026</td><td><b>Nick Bettencourt</b>: Rev-7 (a bug in CrypTool-Online’s AMSCO tool); AI-assisted.</td></tr>
+  </tbody></table>
+</div>
+
+<h3>Why they held out for nine years</h3>
+<ol>
+  <li><b>A belief.</b> Blundell had said the puzzles didn’t use modern encryption, so years went into classical attacks on what were mostly outputs of a PHP encryption library.</li>
+  <li><b>A mode nobody’s tools had.</b> mcrypt’s “cfb” is 8-bit CFB, one byte per block encryption. CyberChef and modern libraries use full-block CFB, so the right algorithm with the right key still gave noise. RC4 has no mode, which is why it fell first, and in CyberChef.</li>
+  <li><b>Printing damage.</b> Rev-2 has a stray “v” and a missing “79”. Rev-8 is missing a “63” and a whole stretch. The web tool silently dropped a column of Rev-7. The Giant’s font doesn’t tell <code>l</code> from <code>I</code>. A modern cipher turns one wrong character into noise, and in XXTEA’s case into noise across the whole message.</li>
+  <li><b>Classical layers mixed in.</b> Beaufort on top of Rev-1 hides that it is Base64 from mcrypt. Bacon, a keyword substitution and ROT-6 sit under Rev-2, 6 and 12. Rev-11 is Playfair over Trifid, where the Playfair step destroyed letters.</li>
+</ol>
+
+<div class="card finding new" id="blind">
+  <div class="label">Testing “how I’d attack it”: a blind solver</div>
+  <p><a href="blind.js">blind.js</a> knows no recipe. It gets a search space and one test.</p>
+  <ul>
+    <li><b>Encodings:</b> hex, Base64, 3-digit decimal and octal codes, and reversal.</li>
+    <li><b>Ciphers:</b> the 12 block ciphers of PHP’s mcrypt in 6 modes, plus RC4 and XXTEA, with two IV conventions.</li>
+    <li><b>Keys:</b> 30 candidates, all game words (Zombies, TheGiant, Revelations, Samantha, Monty…) in a few spellings.</li>
+    <li><b>Classical layers:</b> Bacon, ROT-n, keyword substitution, and the Vigenère family over a case-sensitive alphabet.</li>
+  </ul>
+  <p>The test asks whether a 48-byte window of the output is printable text. Random bytes pass with probability about 10<sup>−18</sup> per trial, so a hit is never luck, and every hit in the runs below was the only one in its search. The window starts after the first cipher block. 8-bit CFB forgets its IV after one block, so the unknown IV doesn’t matter while searching. Afterwards the IV is read off the first block, as Randomiser did with known plaintext.</p>
+  <p>The catch is hindsight: the space contains the right answers because I know them. What the run does show is that the space is small, about 2,200 trials per layer. Once someone listed mcrypt’s algorithms and modes and tried “Zombies”, the February ciphers were a few seconds of computing. In practice they fell nine days after the RC4 find.</p>
+  <p><b>Result, from the raw in-game texts with no repairs:</b> it reads 9 of the 11.</p>
+  <ul>
+    <li>Rev-2, 5, 6, 8, 9, 10 and 12 read directly.</li>
+    <li>Rev-1 reads once the solver also tries a Vigenère-family layer on top of the Base64. Beaufort “ZOMBIES” is the only transform that works.</li>
+    <li>The Giant reads only from the corrected transcription. On the tracker’s transcription from before the solve, it finds nothing in 486,795 trials.</li>
+    <li>Rev-2 and Rev-8 come out with damaged ends where the textures lost characters.</li>
+    <li>It fails on Rev-7 and Rev-11, the two that needed a new idea.</li>
+  </ul>
+  <div style="overflow-x:auto"><table id="blindTable"><thead><tr><th>Cipher</th><th>Result</th><th>Layers it found, in order (modern layers in bold, with hits / trials)</th><th class="num">Trials</th><th class="num">Time</th></tr></thead><tbody></tbody></table></div>
+  <div class="row"><button class="btn" id="blindRun">Re-run it in this browser</button><span id="blindStat" class="small">Times above are from <code>node work/blind_solve.js</code>.</span></div>
+</div>
+
+<h3>Cipher by cipher, in the order they fell</h3>
+
+<div class="card ca" id="ca-rev11">
+  <div class="label">Revelations #11 · album image 10 · reverse → ROT-6 → Playfair “ZOMBIES” → Trifid</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p><b>Randomiser</b> broke it in two stages. The first came on <a href="https://www.reddit.com/r/CODZombies/comments/1nxm7nh/">4 Oct 2025</a>. The text uses only 25 letters and no pair repeats a letter, which points to Playfair. The missing letter is P rather than J, which suggests a shift on top, and the flat bigram counts mean another layer below. The key idea was a test that works even when the output still looks random. Playfair puts an X between doubled letters, so a correct decryption shows many “aXa” patterns (about 1 in 25, against 1 in 625 by chance). Automated reversal, ROT and keyword trials gave one standout: reverse, ROT-6, key ZOMBIES, with 10 padding X’s. “I generated millions of random playfair alphabets … none of them reached 7.”</p>
+      <p>The second stage came on <a href="https://www.reddit.com/r/CODZombies/comments/1rqb3nt/">10 Mar 2026</a>. Aperiodic 3-letter repeats pointed to autokey or fractionation, and Randomiser ruled out autokey. Playfair would merge Trifid’s I and J and erase its 27th symbol, which explained why it hadn’t read. To test for Trifid despite the damage, the text was split into thirds. In Trifid, each third carries one coordinate (square, row or column), so each should have its own English-predicted distribution. They matched, with under a 1% chance of a fluke. The repair shifted the three coordinate rows independently and brute-forced offsets block by block. That recovered about half the text; Randomiser did the rest by hand: 18 j’s and 11 periods restored, 9 padding x’s removed.</p></div>
+    <div><h4>What I did</h4>
+      <p>I used Randomiser’s repaired text. Randomiser’s post names Braingle’s Trifid tool with its “default alphabet” but gives no other settings. I pinned them with a sweep scored against the published plaintext. This is a known-plaintext fit, not a break: alphabet a–z then “.”, coordinates in (layer, column, row) order, and one period covering all 462 letters (<a href="work/rev11_trifid_sweep.py">sweep</a>). Encrypting the Trifid output forward reproduces all 230 pairs on the paper.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>The blind solver finds nothing (135 trials). No encoding fits, and no single classical layer reads. The way in is the one Randomiser took: diagnostics first (25 letters, no doubled pair), then a fitness function for the outer layers that doesn’t need readable output. The aXa padding count is that function, and it is the lesson I take from this cipher. When an intermediate layer can’t look like English, score the marks the cipher must leave. Trifid’s thirds test is the same idea a second time.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev10">
+  <div class="label">Revelations #10 · album image 7 · hex → RC4 → octal → hex → SAFER+ CFB-8</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p><b>JessesOcean</b> found the first layer on <a href="https://www.reddit.com/r/CODZombies/comments/1r3wbzb/">13 Feb 2026</a>: RC4 with key “Zombies” in CyberChef turns the hex into 3-digit octal codes. Their case that this was real is the same test the blind solver uses: RC4 works on bytes, so a wrong key gives unprintable output, and “the fact that the output was decodable octal bytes means this is 100% a layer.” It was the first proof that modern ciphers were used at all, and that “Zombies” was a key. They noted the four trailing line feeds and the dCode-style octal. Then they were stuck: stream ciphers keyed with “Zombies” did nothing to the other ciphers. <b>Randomiser</b> finished it with SAFER+ in mcrypt’s 8-bit CFB (next card).</p></div>
+    <div><h4>What I did</h4>
+      <p>I took the recipe from the tracker. SAFER+ was the hardest layer to reproduce: libmcrypt feeds it 32-bit words in reversed order (Gladman’s code), so a textbook SAFER+ gives noise. Matching libmcrypt’s own test vector settled it. The encoder rebuilds the paper exactly, including the four newlines.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>RC4 is the cheapest thing to try, so I would have started where JessesOcean did. The blind solver goes hex → RC4 “Zombies” (1 hit in 2,190 trials) → octal → hex → SAFER+ CFB-8 (1 in 2,190), for 6,570 trials in all.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-feb">
+  <div class="label">22 February 2026 · Randomiser’s method for Rev-2, 5, 6, 8, 9, 10 and 12</div>
+  <p>Randomiser said JessesOcean’s find “pushed me to investigate more obscure modern encryption algorithms”. The block ciphers turned out to come from PHP’s deprecated <b>mcrypt</b> library, whose “CFB” is 8-bit CFB, and that “made the ciphers impossible to decrypt without using mcrypt specifically”. Randomiser installed mcrypt locally.</p>
+  <ul>
+    <li><b>Key:</b> “Zombies” with a capital Z, NUL-padded to each cipher’s key size.</li>
+    <li><b>IV:</b> not given anywhere. “I was able to reverse engineer it using known plaintext”: the character “0” repeated.</li>
+    <li><b>Tool:</b> probably tools4noobs.com, now offline. Its output options match the hex and Base64 seen here, and Randomiser’s records of other ciphers from that site show the same all-“0” IV.</li>
+    <li><b>Printing errors:</b> Randomiser repaired two (Rev-2’s “79” and Rev-8’s “63”) and left one stretch of Rev-8 marked “?”.</li>
+  </ul>
+  <p>Randomiser’s own verdict: “In the end I don’t think I did anything here that no one else could have tried” (<a href="https://www.reddit.com/r/CODZombies/comments/1rbpx86/">post</a>).</p>
+</div>
+
+<div class="card ca" id="ca-rev2">
+  <div class="label">Revelations #2 · album image 3 · hex → Base64 → DES CFB-8 → Bacon</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p>Randomiser made two printing repairs: delete the stray “v” at the start of line 4, and insert “79” between “38 4C 42” and “2F 67 41”. Then hex → Base64 → DES CFB-8 → Bacon. With the “79” in place, the last Bacon word is the single letter <b>M</b>, a sign-off like “–R” on Rev-10 and “–M” on Rev-12. The tracker later called the text truncated, “likely MONTY”. Randomiser suspected DES appears twice in the set because one copy was TripleDES, which reduces to single DES with a short key.</p></div>
+    <div><h4>What I did</h4>
+      <p>My first version followed the tracker. Its key “ZOMBIES” gives noise; “Zombies” works. It also has no “79”, so the end looked truncated. Reading Randomiser’s post for this section turned up the “79”. With it, the Base64 is complete, the DES output ends in six newlines, and the encoder rebuilds both pages exactly. The page now uses that.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>On the raw texture, the “v” is the only non-hex character, so it is dropped. The hex spells Base64, and DES CFB-8 “Zombies” is the only hit in 2,220 trials. The output is nothing but A, B and spaces in groups of five, which is Bacon. It reads up to “SIGNING OFF” and garbles the last 7 bytes. A damaged end like that points straight at the last line of the second page, which is where the “79” goes.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev5">
+  <div class="label">Revelations #5 · album image 2 · Base64 → RC2 CFB-8 → reverse → hex → Blowfish CFB-8 → Base64 → LOKI97 CFB-8</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p>Randomiser, with the February method: three mcrypt layers, all keyed “Zombies”.</p></div>
+    <div><h4>What I did</h4>
+      <p>The tracker’s steps leave out the Base64 decode between Blowfish and LOKI97. Randomiser used a web tool that takes Base64 input, so the step was implicit there. LOKI97 was the fussiest cipher to match: libmcrypt reads the 7-byte key from a zeroed 32-byte buffer and uses Gladman’s word order. With those settings and Treyarch’s 5 and 6 stray newlines between layers, the encoder rebuilds the sheet exactly.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>It takes three passes of the same search. First, RC2 CFB-8 (1 hit in 2,580). Its output is hex, but backwards: that only shows when the forward decode finds nothing and the reversed one hits Blowfish (1 in 2,190). Then Base64 and LOKI97 (1 in 2,190).</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev6">
+  <div class="label">Revelations #6 · album image 9 · decimal → reverse → hex → Serpent CFB-8 → keyword substitution</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p>Randomiser, with the February method. The post gives the last layer as “substitution with alphabet ZOMBIESACDFGHJKLNPQRTUVWXY”.</p></div>
+    <div><h4>What I did</h4>
+      <p>The tracker records an inverse table that is wrong in four letters, giving “your cone live … sinc a new sonc”. I re-derived the keyed alphabet, which matches Randomiser’s post. The encoder rebuilds the sheet exactly.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>Decimal → reversed hex → Serpent CFB-8 (1 hit in 2,190) gives 99 letters with word breaks. Their index of coincidence is 0.063, close to English’s 0.066, so this is a simple substitution. With the word lengths intact, any substitution solver would finish it. The blind solver takes a shortcut and tries keyword alphabets from its key list; ZOMBIES reads directly.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev8">
+  <div class="label">Revelations #8 · album image 6 · hex → reverse → hex → Blowfish-compat CFB-8 → Base64</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p>Randomiser, with the February method, plus the missing “63” between “35 34 30” and “36 33 63”. Randomiser marked one more stretch “?”, suspected a whole texture line had been left out, listed the possible sizes, ruled out the smallest by brute force, and guessed the gist as “He will always be with me”. The tracker’s plaintext later filled the stretch in as “I know he will a…” without saying it was a guess.</p></div>
+    <div><h4>What I did</h4>
+      <p>I located the hole: the garble starts at the end of line 3 of the left page. Base64 alignment limits it to 5, 9, 13, 17 or 21 bytes. The tracker’s filler fails the re-encryption test, and so do 5.3 million near-variants of 16 bytes and 31 other phrasings. It is still open; the <a href="#rev8gap">tester</a> takes guesses.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>On the raw texture, the hex pairs spell a hex string. Read forward it decrypts to nothing; reversed, it hits Blowfish-compat CFB-8 (1 in 2,190). Then Base64 gives the letter. The solver stops at “…looking down at m”, because the missing “63” shifts every hex digit after it. With the “63” put back, it reads up to the hole.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev9">
+  <div class="label">Revelations #9 · album image 5 · Base64 → DES CFB-8 → decimal → reverse → Base64 → Twofish CFB-8</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4><p>Randomiser, with the February method.</p></div>
+    <div><h4>What I did</h4><p>I implemented the recipe and checked Twofish against libmcrypt’s test vector. An exact rebuild needs Treyarch’s two stray newlines after the decimal codes.</p></div>
+    <div><h4>How I’d attack it blind</h4><p>DES CFB-8 (1 hit in 2,190) gives 3-digit decimal codes. They spell Base64 that starts with “==”, so it is backwards. Reversed, it gets one hit, Twofish CFB-8 (1 in 2,190).</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev12">
+  <div class="label">Revelations #12 · album image 11 · hex → XTEA CFB-8 → reverse → ROT-6</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4><p>Randomiser, with the February method.</p></div>
+    <div><h4>What I did</h4><p>mcrypt’s XTEA is big-endian. The reversal has to work on characters, not bytes, so that the en dash in the sign-off survives.</p></div>
+    <div><h4>How I’d attack it blind</h4><p>XTEA CFB-8 (1 hit in 2,190) gives text with word lengths, commas and full stops but scrambled letters. Reversal times 26 shifts makes 52 candidates, and a common-word test picks reverse + ROT −6. Letter frequencies alone can’t choose, because reversed English has the same frequencies as English.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev1">
+  <div class="label">Revelations #1 · album image 8 · Beaufort “ZOMBIES” → RC2 ECB → reverse → Rijndael-256 ECB</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p>Randomiser, <a href="https://www.reddit.com/r/CODZombies/comments/1sims97/">11 Apr 2026</a>: “I assumed there was a classical step on top because it wasn’t solved with the others when they otherwise all used the same tool and key.” Because the Base64 had both cases and its symbols intact, Randomiser collected contemporary cipher tools that preserve case and symbols, and chained their output into mcrypt. It turned out to be Beaufort “ZOMBIES” over CrypTool-Online’s default alphabet (A–Z then a–z). Below that are the only two ECB layers in the set: RC2, a reversal, and Rijndael-256. In February Randomiser had already called the 48 bytes “truly short”.</p></div>
+    <div><h4>What I did</h4>
+      <p>I implemented the recipe and matched the 52-letter Beaufort exactly: digits, + and / pass through without using a key letter. The encoder rebuilds the scrap.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>One free clue is the length. The 64 characters decode to 48 bytes, a multiple of 8 and 16, which ECB and CBC require. 11 of the other 14 inputs to a modern layer here are not multiples of 8. The first modern search fails. The next cheapest guess is a keyed classical layer on the Base64 itself, using the game’s keys. That means 3 Vigenère-family ciphers × 2 alphabet orders × 30 keys, each followed by the full modern search: it stops at 91,320 trials, about 0.4 s. Run to completion, the sweep takes 486,780 trials and finds exactly one transform: Beaufort “ZOMBIES” → RC2 ECB “Zombies”. It shows up twice, because Beaufort “zombies” over a–z A–Z is the same mapping, and the reversed Base64 then falls to Rijndael-256 ECB.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-tg4">
+  <div class="label">The Giant #4 · album image 1 · Base64 → XXTEA “TheGiant”</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p>It was announced on <a href="https://www.reddit.com/r/CODZombies/comments/1w9e5ib/">7 Sep 2026</a>, 3,958 days after release. The tracker credits xggy; the Reddit announcement, by irebase, credits u/Icy_Sheepherder_9444, who “were able to use the latest GPT-6 Astra model to do all the heavy lifting”. The post names the blocker: “the biggest blocker for the community for several years has been the use of an incorrect transcript”. In the font, <code>l</code> and <code>I</code> look alike, and <code>O</code> and <code>0</code> differ only slightly.</p>
+      <p>After Revelations, people expected several layers; there was one, XXTEA with “TheGiant” NUL-padded. That is not the Revelations tool, whose key expansion differs. It is reproducible with Chris Veness’s <a href="https://www.movable-type.co.uk/scripts/tea-block.html">Block TEA page</a> in the encrypt direction (its decrypt is broken). The tracker’s transcription before the solve had <code>I</code> at three places where the glyph is <code>l</code>. The post doesn’t describe the search itself.</p></div>
+    <div><h4>What I did</h4>
+      <p>I took the algorithm and key from the tracker. I read the 14 ambiguous glyphs off the album image and tried all 2¹⁴ readings with the known key. Exactly one decrypts, and it is the published one (<a href="#giant">button below</a>). A 2020 transcription in Klaus Schmeh’s blog differs in 12 places.</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>The key is printed on the paper as its heading, “TheGiant”. From the corrected text, the blind solver finds XXTEA “TheGiant” as the only hit in 2,700 trials. From the tracker’s pre-solve text (<code>l</code> read as <code>I</code> at characters 32, 37 and 40), it finds nothing in 486,795 trials.</p>
+      <p>That is this cipher’s lesson. XXTEA treats the whole 144-byte message as one block, so one wrong character destroys all of it; the same error in 8-bit CFB would garble 9 bytes. So I would have treated the transcription as a set of 16,384 possible readings, not one string, and searched them all. That is about 44 million trials: roughly minutes in JavaScript, seconds in C.</p></div>
+  </div>
+</div>
+
+<div class="card ca" id="ca-rev7">
+  <div class="label">Revelations #7 · album image 4 · Blowfish-compat CFB-8 → hex → AMSCO (CrypTool, column 0 dropped) → groups of 5 → reverse</div>
+  <div class="ca-grid">
+    <div><h4>How it was broken</h4>
+      <p>Randomiser’s April notes set it up:</p>
+      <ul>
+        <li>the 2-character first group means the grouped text was reversed;</li>
+        <li>uppercase hex in fives points at CrypTool-Online;</li>
+        <li>it should be a transposition, because a substitution would leave the A–F range.</li>
+      </ul>
+      <p>Randomiser had brute-forced Scytale and every AMSCO key up to 9 digits through mcrypt with no result, and listed missing ciphertext as a possibility.</p>
+      <p><b>Nick Bettencourt</b> (<a href="https://github.com/nbetts2020/rev7-cipher">repository</a>, 21 Sep 2026, “aided in part by GPT-6 Astra Ultra”) pulled on that thread. “Rather than continuing to hack away at the cipher itself”, Bettencourt read CrypTool-Online’s 2016 <code>class.amsco.php</code>. It prints the columns labelled 1 to <i>n</i>, so a key containing 0 loses that column. 168 missing digits is 2 × 84 rows, the shape of one dropped 2-character column. The repository describes a sweep of 378,200 ten-digit keys with a CFB-8 search over the unknown nibbles, pruning any prefix that stops being text, which found <code>1947038265</code>: 64 completions, with 596 of 630 bytes fixed.</p></div>
+    <div><h4>What I did</h4>
+      <p>I took the key from the repository and reimplemented both the buggy AMSCO and the nibble search. I got the same 64 candidates and the same 596 fixed bytes, and confirmed the disputed group <code>2D87A</code> from the album image (<a href="#rev7">section below</a>).</p></div>
+    <div><h4>How I’d attack it blind</h4>
+      <p>The blind solver finds nothing (4,515 trials). With a byte missing every 7.5 bytes, 8-bit CFB never gets 48 clean bytes in a row. I would have read the paper as Randomiser did. After that I would have been stuck where everyone was, because a transposition that loses characters doesn’t look like a transposition. The step that broke it was reading the tool’s source code. That idea is Bettencourt’s, and I don’t claim I’d have had it.</p></div>
+  </div>
 </div>
 
 <h2 id="viz">Step-by-step: watch each cipher come apart</h2>
@@ -147,16 +366,18 @@
 </div>
 </div>
 
-<h2 id="rev8gap">Rev-8: 13 bytes the texture never had</h2>
+<h2 id="rev8gap">Rev-8: bytes the texture never had</h2>
 <div class="two">
 <div>
-  <p>The published fix for Rev-8 adds one missing <code>63</code> pair at a line wrap (between pairs 131 and 132). That is right: line 4 of the left page ends <code>… 34 30</code> and line 5 starts <code>36 33 …</code>. But after that fix, one stretch is still garbled, near the end of the letter:</p>
+  <p>Randomiser’s fix for Rev-8 adds one missing <code>63</code> pair at a line wrap (between pairs 131 and 132). That is right: line 4 of the left page ends <code>… 34 30</code> and line 5 starts <code>36 33 …</code>. But after that fix, one stretch is still garbled, near the end of the letter:</p>
   <pre class="val">decrypted Base64:  …IGFuZCBJIHNtaWxlLS1<span class="bad">è}ó¥.+ºb</span>HdheXMgYmUgd2l0aCBtZS4g…
 published, encoded: …IGFuZCBJIHNtaWxlLS1<span class="amb">JIGtub3cgaGUgd2lsbCBh</span>bHdheXMgYmUgd2l0aCBtZS4g…</pre>
-  <p>Eight garbled bytes followed by a clean re-sync is the signature of a <b>deletion</b> in 8-bit CFB. The Base64 alignment fixes its size at 13 ciphertext bytes (26 hex digits). They are absent between texture pairs 98 and 99, on line 3 of the left page (<code>… 62 38 33 | 32</code>). The album image agrees with the transcription there, so the bytes are missing from the game texture itself.</p>
-  <p>The plaintext lost with them is 16 bytes between “and I smile-” and “lways be with me”. The published text fills it with <b>“I know he will a”</b>. That reading is natural, but it fails the one test available: in CFB every ciphertext byte after the gap depends on the exact text inside it, and re-encrypting “I know he will a” does not regenerate the ciphertext that survives after the gap. A planted control with a known text passes the same test.</p>
+  <p>Eight garbled bytes followed by a clean re-sync is the signature of a <b>deletion</b> in 8-bit CFB. Randomiser spotted this one in February 2026, marked it “?”, and suspected Treyarch had left out a whole line of the texture.</p>
+  <p>The garble starts at the end of line 3 of the left page, between pairs 98 and 99 (<code>… 62 38 33 | 32</code>, where 32 is the line’s last pair). The album image agrees with the transcription there, so the bytes are missing from the game texture itself.</p>
+  <p>The size isn’t fixed. The hole must be an even number of hex digits, and Base64 alignment allows 5, 9, 13, 17 or 21 bytes; Randomiser ruled out the 1-byte case by brute force. A 13-byte hole fits the tracker’s 16-byte filler, while a whole missing line of 34 digits would be 17 bytes.</p>
+  <p>The text lost with the missing bytes sits between “and I smile-” and “lways be with me”. The tracker’s plaintext fills it with <b>“I know he will a”</b> and doesn’t mark it as a guess; Randomiser’s own guess was along the lines of “He will always be with me”. The tracker’s reading is natural, but it fails the one test available: in CFB every ciphertext byte after the gap depends on the exact text inside it, and re-encrypting “I know he will a” does not regenerate the ciphertext that survives after the gap. A planted control with a known text passes the same test.</p>
   <ul class="small" style="color:var(--fg)">
-    <li>Searched: every 10-byte opening within two character substitutions of 13 seed phrases (5.3 M openings; each one determines the last 6 bytes): no printable completion. Also 31 whole phrasings of 13 to 28 bytes (curly <code>he’ll</code>, “I knew he would”, “I know He will”, …): none.</li>
+    <li>Searched, for a 13-byte hole: every 10-byte opening within two character substitutions of 13 seed phrases (5.3 M openings; each one determines the last 6 bytes): no printable completion. Also 31 whole phrasings of 13 to 28 bytes (curly <code>he’ll</code>, “I knew he would”, “I know He will”, …): none.</li>
     <li>So: the gist is clear from context, but the exact words in this gap are <b>open</b>.</li>
   </ul>
 </div>
@@ -166,7 +387,7 @@ published, encoded: …IGFuZCBJIHNtaWxlLS1<span class="amb">JIGtub3cgaGUgd2lsbCB
     <p class="small">Type the text that goes between “…looking down at me and I smile-” and “lways be with me. Samantha”. It is re-encrypted with the rest of the letter, and the test asks whether the result contains the 29 bytes of ciphertext that survive after the gap.</p>
     <input type="text" id="gapIn" value="I know he will a">
     <div class="row"><button class="btn primary" id="gapBtn">Test</button><span id="gapOut" class="mono"></span></div>
-    <p class="small">Byte count of the guess: <span id="gapLen"></span>. The alignment arithmetic allows 7, 10, 13, 16, 19 or 22 bytes; 16 is the length that matches a 13-byte hole.</p>
+    <p class="small">Byte count of the guess: <span id="gapLen"></span>. The test works for any length. Alignment allows 10, 13, 16, 19 or 22 bytes here (holes of 5–21 bytes): 16 matches a 13-byte hole, 19 a one-line, 17-byte hole.</p>
   </div>
 </div>
 </div>
@@ -184,7 +405,7 @@ published, encoded: …IGFuZCBJIHNtaWxlLS1<span class="amb">JIGtub3cgaGUgd2lsbCB
 </div>
 
 <h2 id="tool">Encoder / decoder</h2>
-<p>Every recipe works in both directions. <b>Decode</b> peels a ciphertext layer by layer. <b>Encode</b> turns your own text into a cipher in the style of the chosen one, applying Treyarch’s layers in their order, including their stray newlines between layers. Decoding Rev-7-style text runs the column-rebuild search (the last few characters can come out ambiguous). Repairs that only fit the printed texts (Rev-2’s stray “v”, Rev-8’s missing “63”, Rev-11’s hand-restored j’s and periods) are skipped for any other input. Rev-11’s construction is lossy: its Trifid output contains j’s and periods, which Playfair cannot carry. So a new Rev-11-style message usually won’t decode cleanly without the same hand repair Randomiser did.</p>
+<p>Every recipe works in both directions. <b>Decode</b> peels a ciphertext layer by layer. <b>Encode</b> turns your own text into a cipher in the style of the chosen one, applying Treyarch’s layers in their order, including their stray newlines between layers. Decoding Rev-7-style text runs the column-rebuild search (the last few characters can come out ambiguous). Repairs that only fit the printed texts (Rev-2’s stray “v” and missing “79”, Rev-8’s missing “63”, Rev-11’s hand-restored j’s and periods) are skipped for any other input. Rev-11’s construction is lossy: its Trifid output contains j’s and periods, which Playfair cannot carry. So a new Rev-11-style message usually won’t decode cleanly without the same hand repair Randomiser did.</p>
 <div class="card">
   <div class="row"><label class="small">recipe</label><select id="toolSel"></select>
     <label class="small"><input type="radio" name="mode" value="dec" checked> decode</label>
@@ -205,8 +426,10 @@ published, encoded: …IGFuZCBJIHNtaWxlLS1<span class="amb">JIGtub3cgaGUgd2lsbCB
   <li>Rev-7 solution: <a href="https://github.com/nbetts2020/rev7-cipher">github.com/nbetts2020/rev7-cipher</a> (Nick Bettencourt, 21 Sep 2026), including CrypTool-Online’s <code>class.amsco.php</code>. Coverage: <a href="https://www.mmoexp.com/News/black-ops-3-zombies-rev-7-cipher-finally-solved-after-10-years.html">MMOExp</a>.</li>
   <li>Announcement of the February 2026 Revelations solves: <a href="https://x.com/MargwaNetwork/status/2025632692751253918">@MargwaNetwork, 22 Feb 2026</a>; Fandom wiki <a href="https://callofduty.fandom.com/wiki/Revelations_(map)/Ciphers_and_Scrap_Papers">Revelations Ciphers and Scrap Papers</a>.</li>
   <li>The Giant cipher: <a href="https://scienceblogs.de/klausis-krypto-kolumne/2020/09/06/who-can-break-this-cryptogram-from-the-computer-game-call-of-duties">Klaus Schmeh, “Who can break this cryptogram from the computer game Call of Duty?” (2020)</a>; <a href="https://www.callofdutyzombies.com/topic/181703-thegiant-cipher/">callofdutyzombies.com forum thread</a>.</li>
+  <li>The discoverers’ own accounts (r/CODZombies; read through the <a href="https://arctic-shift.photon-reddit.com">Arctic Shift</a> archive): Randomiser, <a href="https://www.reddit.com/r/CODZombies/comments/1nxm7nh/">“Potential progress on Revelations cipher ‘shang pairs’”</a> (4 Oct 2025); JessesOcean, <a href="https://www.reddit.com/r/CODZombies/comments/1r3wbzb/">“Revelations Cipher 10 decryption step discovered”</a> (13 Feb 2026); Randomiser, <a href="https://www.reddit.com/r/CODZombies/comments/1rbpx86/">“SEVEN Revelations ciphers finally solved!”</a> (22 Feb 2026), <a href="https://www.reddit.com/r/CODZombies/comments/1rqb3nt/">“Revelations bigram cipher solved!”</a> (10 Mar 2026) and <a href="https://www.reddit.com/r/CODZombies/comments/1sims97/">“Another Revelations cipher solved, and notes on the final one”</a> (11 Apr 2026); irebase, <a href="https://www.reddit.com/r/CODZombies/comments/1w9e5ib/">“(Solved) TheGiant Cipher Solved after 3958 days”</a> (7 Sep 2026). Tracker history page: <a href="https://irebased.github.io/Unsolved-BOIII-Ciphers/background/">“About the hunt”</a>.</li>
+  <li>The Giant’s tool: Chris Veness, <a href="https://www.movable-type.co.uk/scripts/tea-block.html">Block TEA (XXTEA) in JavaScript</a>.</li>
   <li>libmcrypt sources (for byte orders, key padding and the self-test vectors): <a href="https://github.com/winlibs/libmcrypt">github.com/winlibs/libmcrypt</a>.</li>
-  <li>This folder: <a href="zcrypto.js">zcrypto.js</a> (DES, Blowfish/-compat, RC2, RC4, XTEA, XXTEA, Rijndael-128/192/256, Serpent, Twofish, SAFER+, LOKI97, 8-bit CFB, Beaufort, Bacon, Playfair, Trifid, CrypTool AMSCO, Rev-7 search), <a href="chains.js">chains.js</a> (recipes), <a href="verify.js">verify.js</a> (<code>node verify.js</code> runs every check; output in <a href="data/verify_results.json">data/verify_results.json</a>).</li>
+  <li>This folder: <a href="zcrypto.js">zcrypto.js</a> (DES, Blowfish/-compat, RC2, RC4, XTEA, XXTEA, Rijndael-128/192/256, Serpent, Twofish, SAFER+, LOKI97, 8-bit CFB, Beaufort, Bacon, Playfair, Trifid, CrypTool AMSCO, Rev-7 search), <a href="chains.js">chains.js</a> (recipes), <a href="blind.js">blind.js</a> (the recipe-free solver; <code>node work/blind_solve.js</code> writes <a href="data/blind_results.js">data/blind_results.js</a>), <a href="verify.js">verify.js</a> (<code>node verify.js</code> runs every check; output in <a href="data/verify_results.json">data/verify_results.json</a>).</li>
 </ul>
 
 </main>
@@ -215,6 +438,8 @@ published, encoded: …IGFuZCBJIHNtaWxlLS1<span class="amb">JIGtub3cgaGUgd2lsbCB
 <script src="zcrypto.js"></script>
 <script src="data.js"></script>
 <script src="chains.js"></script>
+<script src="blind.js"></script>
+<script src="data/blind_results.js"></script>
 <script>
 'use strict';
 const { CIPHERS, CIPHERS_BY_ID, run } = ZCHAINS;
@@ -261,7 +486,7 @@ function verifyCipher(c) {
   const st = run(c.dec, c.ct), last = st[st.length - 1], raw = last.error ? '' : String(last.value);
   const exact = norm(raw) === norm(c.published);
   const e = run(c.enc, raw), eo = e[e.length - 1];
-  const target = c.id === 'rev2' ? c.ct.replace(/v/g, '') : c.id === 'rev8' ? (() => { const p = c.ct.trim().split(/\s+/); p.splice(131, 0, '63'); return p.join(' '); })() : c.ct;
+  const target = c.id === 'rev2' ? (() => { const p = c.ct.replace(/v/g, '').trim().split(/\s+/); p.splice(2940, 0, '79'); return p.join(' '); })() : c.id === 'rev8' ? (() => { const p = c.ct.trim().split(/\s+/); p.splice(131, 0, '63'); return p.join(' '); })() : c.ct;
   let encExact = false, pre = 0, suf = 0; if (!eo.error) { const x = strip(eo.value), y = strip(target); encExact = x === y;
     while (pre < y.length && x[pre] === y[pre]) pre++; while (suf < y.length && x[x.length - 1 - suf] === y[y.length - 1 - suf]) suf++; }
   return { raw, exact, encExact, pre, suf, total: strip(target).length };
@@ -270,12 +495,12 @@ function fillAlbum() {
   const tb = $('#albumTable tbody'); const order = CIPHERS.slice().sort((a, b) => a.album - b.album);
   for (const c of order) {
     const r = results[c.id] = verifyCipher(c);
-    let dec = r.exact ? '<span class="ok">✔ yes</span>' : c.id === 'rev2' ? '<span class="ok">✔ yes</span><div class="small">last 7 bytes lost to the truncated ciphertext (“…SIGNING OFF ???”)</div>'
-      : c.id === 'rev8' ? '<span class="warnc">✔ except 16 bytes</span><div class="small">13 ciphertext bytes missing from the texture; see <a href="#rev8gap">below</a></div>' : '<span class="warnc">differs</span>';
+    let dec = r.exact ? '<span class="ok">✔ yes</span>' : c.id === 'rev8' ? '<span class="warnc">✔ except one stretch</span><div class="small">5–21 ciphertext bytes missing from the texture; see <a href="#rev8gap">below</a></div>' : '<span class="warnc">differs</span>';
     if (c.id === 'rev7') dec += '<div class="small">after rebuilding the dropped column</div>';
     if (c.id === 'rev11') dec += '<div class="small">after the solver’s hand restoration of 18 j and 11 “.”</div>';
+    if (c.id === 'rev2') dec += '<div class="small">after the community’s repairs: stray “v” removed, missing “79” restored</div>';
     const enc = r.encExact ? '<span class="ok">✔ exactly</span>' : '<span class="warnc">' + (c.id === 'rev8' ? r.suf : r.pre).toLocaleString() + ' of ' + r.total.toLocaleString() + ' chars</span><div class="small">' +
-      (c.id === 'rev2' ? 'up to the truncated end (stray “v” removed)' : 'up to the gap (the texture is reversed, so this is a suffix)') + '</div>';
+      'up to the gap (the texture is reversed, so this is a suffix)' + '</div>';
     tb.insertAdjacentHTML('beforeend', '<tr><td class="num">' + c.album + '</td><td><img class="thumb" src="' + c.image + '" alt="album image ' + c.album + '" loading="lazy"></td><td><b>' + esc(c.title) + '</b><div class="small">' + esc(c.where) + '</div></td><td>' +
       c.layers.map(chipFor).join('') + '<div class="small">key: ' + esc(c.key) + '</div></td><td>' + esc(c.solvedBy) + '<div class="small">' + esc(c.when) + '</div></td><td>' + dec + '</td><td>' + enc + '</td></tr>');
   }
@@ -411,20 +636,35 @@ function fillTool() { const sel = $('#toolSel');
 const NOTES = {
   tg4: 'XXTEA, key “TheGiant” NUL-padded to 16 bytes, little-endian words, no length prefix. The plaintext is exactly 144 bytes (three U+2026 ellipses), so there is no padding. The long delay came from reading the font: see the l/I, O/0 section.',
   rev1: 'Beaufort with ZOMBIES over the 52-letter alphabet A–Z a–z (digits, + and / pass through without using a key letter); Base64; RC2-ECB (key Zombies) gives a reversed Base64 string plus a newline; reverse; Base64; Rijndael-256 in ECB (a 32-byte block, not AES).',
-  rev2: 'Remove one stray “v” from the hex; the hex spells Base64; DES CFB-8 with key <b>Zombies</b> (the tracker’s “ZOMBIES” does not work: the first test gives noise). The result is 26-letter Bacon with one Bacon word per English word. The printed text is one Base64 character short and its last 7 bytes are lost, so the final word is unknown (“likely MONTY” per the tracker). Re-encrypting the recovered Bacon reproduces 5,870 of the 5,906 hex characters.',
+  rev2: 'Two printing repairs, both Randomiser’s: remove one stray “v”, and insert the missing “79” near the end of the second page. Then the hex spells Base64; DES CFB-8 with key <b>Zombies</b> (the tracker’s “ZOMBIES” gives noise). The result is 26-letter Bacon with one Bacon word per English word, followed by six newlines. The last word is the single letter M, a sign-off like “–R” on Rev-10 and “–M” on Rev-12 (the tracker calls the text truncated, “likely MONTY”). Re-encrypting the Bacon rebuilds both pages of the texture exactly.',
   rev5: 'RC2 CFB-8 → reversed hex → Blowfish (standard) CFB-8 → <b>Base64 decode</b> (not in the tracker write-up) → LOKI97 CFB-8. The plaintext uses a curly apostrophe (“Group 935’s”) and a line break between the 1946 and 1947 reports. Treyarch’s intermediate texts carried 5 and 6 trailing newlines; with those, the encoder rebuilds the paper exactly.',
-  rev6: 'Decimal ASCII → hex string → reverse → Serpent CFB-8 → keyed substitution. The alphabet is plain a–z ↔ <b>ZOMBIESACDFGHJKLNPQRTUVWXY</b>. The tracker’s inverse table <code>hdixvqlmenojkpbrstcufwgyza</code> sends cipher e→v and s→c, giving “your cone live … sinc a new sonc”. The keyed alphabet gives the text exactly, and the encoder rebuilds the paper.',
+  rev6: 'Decimal ASCII → hex string → reverse → Serpent CFB-8 → keyed substitution. The alphabet is plain a–z ↔ <b>ZOMBIESACDFGHJKLNPQRTUVWXY</b>. Randomiser’s post gives this alphabet; the tracker’s inverse table <code>hdixvqlmenojkpbrstcufwgyza</code> sends cipher e→v and s→c, giving “your cone live … sinc a new sonc”. The keyed alphabet gives the text exactly, and the encoder rebuilds the paper.',
   rev7: 'Blowfish-compat CFB-8 with the 7-byte key Zombies and IV “00000000” → uppercase hex (1,260) → CrypTool-Online AMSCO with key 1947038265, which drops the column labelled 0 (1,092 left) → groups of 5 → the whole grouped string reversed. Rebuilding the 168 lost digits is a search, not a decryption; 64 fillings survive. Credit: Nick Bettencourt (AI-assisted), building on Randomiser’s CrypTool/AMSCO lead.',
-  rev8: 'Hex pairs → (insert “63” at pair 132) → hex string → reverse → Blowfish-compat CFB-8 → Base64 → text. All but 16 bytes decrypt. The 13-byte hole at texture pairs 98/99 is described <a href="#rev8gap">above</a>; the published “I know he will a” is a guess that does not re-encrypt correctly.',
+  rev8: 'Hex pairs → (insert “63” at pair 132) → hex string → reverse → Blowfish-compat CFB-8 → Base64 → text. All but one stretch decrypts. The hole at texture pairs 98/99 (5–21 bytes, first flagged by Randomiser) is described <a href="#rev8gap">above</a>; the tracker’s “I know he will a” is a guess that does not re-encrypt correctly.',
   rev9: 'DES CFB-8 → decimal ASCII → reverse → Base64 → Twofish CFB-8. With Treyarch’s two stray newlines after the decimal codes, the encoder rebuilds the paper exactly.',
-  rev10: 'Hex → RC4 (key Zombies) → octal ASCII → hex → SAFER+ CFB-8. JessesOcean’s discovery that the first layer is RC4 was the first proof that modern ciphers were in play. Per the tracker, Randomiser solved the other Revelations ciphers within a week, announced 22 Feb 2026.',
-  rev11: 'Reverse, ROT −6, Playfair (ZOMBIES), then Trifid. The Playfair stage destroyed every j and “.” and added x’s between doubled letters, so the solver had to put back 18 j’s and 11 periods and remove 9 padding x’s (two genuine x’s stay) before the Trifid layer would read. Trifid settings, not given anywhere in the tracker, found here by a scored sweep: alphabet a–z then “.”, cube coordinates in (layer, column, row) order, one period for all 462 letters. The Trifid output says “primus” and “strength”; the tracker’s prettified plaintext has “Primis” and “strenght”. Encrypting the Trifid output forward reproduces the 230 in-game pairs exactly.',
+  rev10: 'Hex → RC4 (key Zombies) → octal ASCII → hex → SAFER+ CFB-8. JessesOcean’s discovery that the first layer is RC4 was the first proof that modern ciphers were in play. Randomiser read seven Revelations ciphers nine days later, announced 22 Feb 2026.',
+  rev11: 'Reverse, ROT −6, Playfair (ZOMBIES), then Trifid. The Playfair stage destroyed every j and “.” and added x’s between doubled letters, so the solver had to put back 18 j’s and 11 periods and remove 9 padding x’s (two genuine x’s stay) before the Trifid layer would read. Trifid settings (Randomiser’s post says only “default alphabet”, with Braingle’s tool) pinned here by a sweep scored against the published plaintext: alphabet a–z then “.”, cube coordinates in (layer, column, row) order, one period for all 462 letters. The Trifid output says “primus” and “strength”; the tracker’s prettified plaintext has “Primis” and “strenght”. Encrypting the Trifid output forward reproduces the 230 in-game pairs exactly.',
   rev12: 'Hex → XTEA CFB-8 (mcrypt’s big-endian XTEA) → drop 3 trailing newlines → reverse by code point (the en dash in “–M” survives) → ROT −6. The plaintext has a double space after “trouble.”.',
 };
 function fillNotes() { $('#notesBox').innerHTML = CIPHERS.map(c => '<div class="card finding"><div class="label">' + esc(c.title) + ' · album image ' + c.album + '</div><p style="margin:2px 0">' + NOTES[c.id] + '</p>' +
   '<details><summary>published plaintext</summary><pre class="val">' + esc(c.display || c.published) + '</pre></details></div>').join(''); }
 
-fillAlbum(); fillMatrix(); fillViz(); fillAmsco(); initGap(); $('#gapLen').textContent = ZC.utf8($('#gapIn').value).length + ' bytes'; fillGiant(); fillTool(); fillNotes();
+/* ---------- blind solver ---------- */
+const BLIND_ORDER = [['rev11', 'Revelations #11'], ['rev10', 'Revelations #10'], ['rev2', 'Revelations #2'], ['rev5', 'Revelations #5'], ['rev6', 'Revelations #6'], ['rev8', 'Revelations #8'],
+  ['rev9', 'Revelations #9'], ['rev12', 'Revelations #12'], ['rev1', 'Revelations #1'], ['tg4', 'The Giant #4'], ['tg4_tracker_before_solve', 'The Giant #4, tracker’s transcription from before the solve'], ['rev7', 'Revelations #7']];
+function blindRow(id, label, r) {
+  const res = r.ok ? (r.damaged ? '<span class="warnc">reads, with a damaged stretch</span>' : '<span class="ok">reads</span>') : '<span class="bad">nothing found</span>';
+  const path = r.path.length ? r.path.map(p => p.modern ? '<b>' + esc(p.op) + '</b> <span class="small">(' + (p.hits || 1) + ' / ' + p.trials.toLocaleString() + ')</span>' : esc(p.op)).join(' → ') : '—';
+  return '<tr data-id="' + id + '"><td>' + esc(label) + '</td><td>' + res + '</td><td class="path">' + path + '</td><td class="num">' + r.trials.toLocaleString() + '</td><td class="num">' + r.ms.toLocaleString() + ' ms</td></tr>';
+}
+function fillBlind() { const R = (window.ZBLIND_RESULTS || {}).runs || {};
+  $('#blindTable tbody').innerHTML = BLIND_ORDER.filter(([id]) => R[id]).map(([id, l]) => blindRow(id, l, R[id])).join('');
+  $('#blindRun').onclick = async () => { const b = $('#blindRun'); b.disabled = true; let tot = 0;
+    for (const [id, l] of BLIND_ORDER) { $('#blindStat').textContent = 'running ' + l + '…'; await new Promise(r => setTimeout(r, 20));
+      const r = ZBLIND.solve(ZDATA[id]); tot += r.ms; const tr = $('#blindTable tbody tr[data-id="' + id + '"]'); if (tr) tr.outerHTML = blindRow(id, l, r); }
+    $('#blindStat').textContent = 'Re-run in this browser: ' + (tot / 1000).toFixed(1) + ' s in all.'; b.disabled = false; }; }
+
+fillAlbum(); fillMatrix(); fillBlind(); fillViz(); fillAmsco(); initGap(); $('#gapLen').textContent = ZC.utf8($('#gapIn').value).length + ' bytes'; fillGiant(); fillTool(); fillNotes();
 </script>
 </body>
 </html>

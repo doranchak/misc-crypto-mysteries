@@ -37,6 +37,7 @@ SHOTS = {
     "giokku-sci-fi-story-cipher": ("giokku-sci-fi-story-cipher/index.html", 2300),
     "hash-looking-arg-string": ("hash-looking-arg-string/index.html", 1800),
     "juniorappearance8347-pdf-password-puzzle": ("juniorappearance8347-pdf-password-puzzle/index.html", 1800),
+    "jnvanderz-challenge": ("jnvanderz-challenge/index.html", 1800),
     "mentalis-seven-gates": ("mentalis-seven-gates/index.html", 1800),
     "morse-number-pattern": ("morse-number-pattern/index.html", 2600),
     "my-own-encrypted-text-hungarian": ("my-own-encrypted-text-hungarian/index.html", 5600),
@@ -116,6 +117,10 @@ SPEC = {
     "zodiac-hat": ("zodiac-hat/hat1.webp", (80, 60, 1060, 713), None),
     "vigenere-dnd-campaign": ("vigenere-dnd-campaign/cipher.png", (180, 150, 2340, 1590), None),
     "friedman-special-code-problem": ("shot:", (100, 2250, 640, 2610), None),
+    "the-masquerade": ("the-masquerade/cipher.png", (85, 300, 715, 685), None),
+    "coordinates-code": ("coordinates-code/code.png", (0, 0, 786, 524), None),
+    "please-help-im-so-confused": ("please-help-im-so-confused/source/reddit.png", (0, 0, 894, 478), "auto"),
+    "jnvanderz-challenge": ("shot:", (130, 906, 650, 1253), None),
 }
 
 

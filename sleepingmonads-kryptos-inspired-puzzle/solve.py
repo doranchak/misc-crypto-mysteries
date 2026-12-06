@@ -57,7 +57,12 @@ c = chunks[2]
 p3 = ''.join(K[(K.index(x) - shifts[i % 7]) % 26] for i, x in enumerate(c))
 assert ''.join(K[(K.index(x) + shifts[i % 7]) % 26] for i, x in enumerate(p3)) == c
 print('\n3', TOPLEFT[2], K, p3)
-print('   (first 15 letters still unexplained:', p3[:15] + ')')
+key3 = ''.join(K[s] for s in shifts)
+print('   shift letters', key3, '-> read right to left:', key3[::-1])          # KHRONOS
+opening = p3[:15]
+words = [opening[i::3] for i in range(3)]                       # de-interlace by 3
+print('   opening', opening, '-> de-interlaced', words, '+', p3[15:19], '=', words[0] + p3[15:19])
+assert words == ['INTER', 'OTHER', 'ZAMAN'] and key3[::-1] == 'KHRONOS'
 
 # --- chunk 4  CTA/I : skip (decimation) cipher, plaintext = every 26th letter
 c = chunks[3]; n = len(c)
@@ -80,11 +85,28 @@ def col_decrypt(ct, order):
     return ''.join(cols[j][r] for r in range(rows) for j in range(w) if r < len(cols[j]))
 
 
-order = [2, 5, 3, 7, 4, 6, 0, 1]   # columns read off in this order (column ranks 6 7 0 2 4 1 5 3)
+def interlace(a, b):
+    return ''.join((a[i] if i < len(a) else '') + (b[i] if i < len(b) else '') for i in range(max(len(a), len(b))))
+
+
+def key_order(word):
+    return sorted(range(len(word)), key=lambda i: (word[i], i))
+
+
+key5 = interlace('WAQT', 'ZMAN')   # Arabic waqt (the "other" word beside zaman) + Hebrew zman -> WZAMQATN
+order = key_order(key5)
+assert order == [2, 5, 3, 7, 4, 6, 0, 1]
 c = chunks[4]
 p5 = col_decrypt(c, order)
 assert col_encrypt(p5, order) == c
-print('\n5', TOPLEFT[4], p5)
+print('\n5', TOPLEFT[4], 'key', key5, p5)
+
+# --- chunk 6  D/SK : double columnar transposition ---------------------------
+key6 = interlace('SHIJIAN', 'KALA')   # Mandarin shijian + Sanskrit kala -> SKHAILJAIAN
+c = chunks[5]
+p6 = col_decrypt(col_decrypt(c, key_order(key5)), key_order(key6))
+assert col_encrypt(col_encrypt(p6, key_order(key6)), key_order(key5)) == c
+print('\n6', TOPLEFT[5], 'keys', key6, 'then', key5, p6)
 
 # --- GRANDFATHER : Playfair, keyword PARADOX ---------------------------------
 def square(key):
@@ -129,5 +151,5 @@ while i < len(s):
 nums.append(int(cur))
 print('numbers:', nums)
 
-print('\nOpen: chunk 6', TOPLEFT[5], len(chunks[5]), 'letters; chunk 7', TOPLEFT[6], len(chunks[6]), 'letters')
+print('\nOpen: chunk 7', TOPLEFT[6], len(chunks[6]), 'letters')
 print('All solved parts re-encrypt to the ciphertext exactly.')

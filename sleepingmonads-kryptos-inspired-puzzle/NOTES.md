@@ -21,3 +21,16 @@ G. GRANDFATHER: Playfair keyword PARADOX (I/J) -> X-separated spelled numbers:
 ## Open
 6. chunk 6 (479, D/SK): English letter freq -> transposition. Not single columnar 2-32, not same-key double columnar (SA), not skip.
 7. chunk 7 (77, O/SU T KH R): IC 1.0.
+
+## Round 2 (2026-12-02, with the author's new hints)
+- Chunk 3 opening IOZNTATHMEEARRN = every-3rd interlace of INTER / OTHER / ZAMAN; INTER + LACE = INTERLACE (note V/INTER).
+  Chunk 3 shift letters SONORHK read right-to-left = KHRONOS. Source: Adrian Bardon, A Brief History of the Philosophy of Time
+  (OUP 2013) Epilogue; 2nd ed. 2024 (IA: a-brief-history-of-the-philosophy-of-time-second-edition-by-adrian-bardon) is reworded.
+- Chunk 4 source is really Sean Carroll, From Eternity to Here (2010) ch. 1 (IA item carroll-sean); author recalled Greene.
+  CTA = "count transposition, alphabet" (count 26).
+- Chunk 5 key WZAMQATN = interlace(WAQT [Arabic, the other word beside zaman], ZMAN [Hebrew, IVRIT]); WZ = initials.
+- Chunk 6 SOLVED: double columnar, encrypt SKHAILJAIAN (= interlace SHIJIAN [Mandarin] + KALA [Sanskrit]; MAND-S, SK) then WZAMQATN.
+  Plaintext = Lovecraft "The Call of Cthulhu" opening; slips HHUMAN, (P)LACID, SEASOOF, WWE, SSUCH, AANEW, DDARK (extras H O W S A D).
+- Chunk 7 still open. Full note: O/SU OO TA TI US KH AQ MA HI LA |R| first 6; slips "(most of them) crucial".
+  Ruled out: periodic keys from clue letters/slip letters, running keys from all plaintexts + Kryptos, pair tableau combos.
+- CNA/ERG (chunk 2): author says not ERGO; "look at both letter groups carefully, for a short time"; leads to TEMPUS somehow. Unread.

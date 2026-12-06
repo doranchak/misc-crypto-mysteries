@@ -13,15 +13,15 @@ for (const c of CIPHERS) {
   const exact = a === b;
   // encoder check
   const e = run(c.enc, raw), eo = e[e.length - 1]; let encExact = false, prefix = 0;
-  let suffix = 0, target = c.id === 'rev2' ? c.ct.replace(/v/g, '') : c.id === 'rev8' ? (() => { const p = c.ct.trim().split(/\s+/); p.splice(131, 0, '63'); return p.join(' '); })() : c.ct;
+  let suffix = 0, target = c.id === 'rev2' ? (() => { const p = c.ct.replace(/v/g, '').trim().split(/\s+/); p.splice(2940, 0, '79'); return p.join(' '); })() : c.id === 'rev8' ? (() => { const p = c.ct.trim().split(/\s+/); p.splice(131, 0, '63'); return p.join(' '); })() : c.ct;
   if (!eo.error) { const x = strip(eo.value), y = strip(target); encExact = x === y; while (prefix < y.length && x[prefix] === y[prefix]) prefix++;
     while (suffix < y.length && x[x.length - 1 - suffix] === y[y.length - 1 - suffix]) suffix++; }
   const r = { id: c.id, title: c.title, decodeMatchesPublished: exact, agree, publishedLen: b.length, encoderRebuildsCiphertext: encExact,
               matchingCiphertextPrefix: prefix, matchingCiphertextSuffix: suffix, ciphertextLen: strip(target).length, ms: Date.now() - t0 };
-  results.push(r); if (!exact && c.id !== 'rev8' && c.id !== 'rev2') fails++;
+  results.push(r); if (!exact && c.id !== 'rev8') fails++;
   console.log(c.id.padEnd(6), exact ? 'decode = published' : 'decode ≠ published', (agree + '/' + b.length).padEnd(9),
     '| encoder:', encExact ? 'rebuilds ciphertext exactly' : 'prefix ' + prefix + ', suffix ' + suffix + ' of ' + strip(target).length, '|', r.ms + ' ms');
   if (!exact) { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) { console.log('     first difference: got ' + JSON.stringify(a.slice(i - 12, i + 24)) + '\n                       pub ' + JSON.stringify(b.slice(i - 12, i + 24))); break; } }
 }
 require('fs').writeFileSync(__dirname + '/data/verify_results.json', JSON.stringify(results, null, 1));
-console.log(fails ? fails + ' unexpected disagreement(s)' : 'OK: all decodes agree with the published plaintexts except the two known gaps (Rev-2 truncation, Rev-8 missing bytes)');
+console.log(fails ? fails + ' unexpected disagreement(s)' : 'OK: all decodes agree with the published plaintexts except the known Rev-8 gap (missing ciphertext bytes)');

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>r/Decoders “coordinates into letters” — solved: A–Y on a 5×5 coordinate grid</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #dcdcd4; --card: #ffffff;
+    --accent: #0b6e4f; --accent-bg: #e3f3ec; --warn: #a4400f; --warn-bg: #fbeadf;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    /* sequential ramp (single hue, blue): light -> dark = low -> high */
+    --h0: #cde2fb; --h1: #9ec5f4; --h2: #5598e7; --h3: #256abf; --h4: #104281;
+    --ht0: #0b0b0b; --ht1: #0b0b0b; --ht2: #0b0b0b; --ht3: #ffffff; --ht4: #ffffff;
+    --trace: #eb6834;  /* categorical slot 2: the walk-through path, a different job from magnitude */
+    --empty: #c3c2b7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #17181a; --fg: #e8e8e3; --muted: #9a9a92; --line: #333537; --card: #1f2022;
+      --accent: #5fd1a2; --accent-bg: #173326; --warn: #f0a070; --warn-bg: #3a2416;
+      /* dark: low = dark step, high = bright step, so magnitude still reads "more = more prominent" */
+      --h0: #0d366b; --h1: #184f95; --h2: #256abf; --h3: #3987e5; --h4: #86b6ef;
+      --ht0: #f0efec; --ht1: #f0efec; --ht2: #ffffff; --ht3: #ffffff; --ht4: #0b0b0b;
+      --trace: #d95926;
+      --empty: #4a4a46;
+    }
+    button[aria-pressed="true"] { color: #0b0b0b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; line-height: 1.25; }
+  h2 { font-size: 1.15rem; margin: 40px 0 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1rem; margin: 18px 0 4px; }
+  p { margin: 8px 0; }
+  a { color: inherit; }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  code, .mono { font-family: var(--mono); font-size: .9em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+  .answer { background: var(--accent-bg); border-color: var(--accent); }
+  .answer .box { display: flex; gap: 12px; align-items: baseline; margin: 6px 0; flex-wrap: wrap; }
+  .answer .bn { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 3.6rem; }
+  .answer .pt { font-size: 1.2rem; font-weight: 650; letter-spacing: .02em; }
+  .label { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .note { background: var(--warn-bg); border: 1px solid var(--warn); border-radius: 8px; padding: 10px 14px; font-size: .92rem; }
+  figure { margin: 12px 0; }
+  figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  figcaption { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+  .formula { font-family: var(--mono); font-size: .95rem; background: var(--bg); border: 1px dashed var(--line); border-radius: 6px; padding: 10px 14px; line-height: 1.8; overflow-x: auto; }
+  .vis { display: grid; grid-template-columns: minmax(300px, 460px) 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 800px) { .vis { grid-template-columns: 1fr; } }
+  svg.grid { width: 100%; height: auto; display: block; }
+  svg.grid text { font-family: var(--mono); }
+  .cell rect { stroke: var(--bg); stroke-width: 2; }
+  .cell:focus { outline: none; }
+  .cell:focus rect, .cell.hl rect { stroke: var(--fg); stroke-width: 2.5; }
+  .cell.empty rect { fill: none; stroke: var(--empty); stroke-dasharray: 4 3; stroke-width: 1.5; }
+  .cell.empty:hover rect, .cell.empty:focus rect { stroke: var(--fg); }
+  .axis { fill: var(--muted); font-size: 10.5px; }
+  .legend { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; }
+  .legend .dash { background: none; border: 1.5px dashed var(--empty); height: 10px; }
+  .picker { display: flex; flex-direction: column; gap: 6px; }
+  .picker .grp { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .picker .grp > span { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 3.6rem; }
+  button { font: inherit; font-size: .85rem; padding: 5px 11px; border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 6px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ctrl { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+  .step { font-family: var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 6px; min-height: 5.2em; }
+  .step .big { font-size: 1.5rem; font-weight: 700; letter-spacing: .05em; }
+  .step .big .cur { color: var(--trace); text-decoration: underline; text-underline-offset: 4px; }
+  .step .big .todo { color: var(--muted); opacity: .45; }
+  .pairs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .pairs span { font-size: .8rem; padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+  .pairs span.cur { border-color: var(--trace); color: var(--fg); font-weight: 700; }
+  .pairs span.done { color: var(--fg); }
+  label.field { display: block; margin: 12px 0 2px; font-size: .85rem; color: var(--muted); }
+  textarea, input[type=text] { width: 100%; font-family: var(--mono); font-size: .85rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  textarea { min-height: 12em; resize: vertical; }
+  .out { font-family: var(--mono); font-size: .95rem; padding: 10px 12px; background: var(--bg); border: 1px dashed var(--line); border-radius: 6px; white-space: pre-wrap; word-break: break-word; min-height: 2.6em; }
+  .bad { color: var(--warn); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+  table { border-collapse: collapse; width: 100%; font-size: .82rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+  td.m { font-family: var(--mono); }
+  td.n, th.n { text-align: right; }
+  .scroll { overflow-x: auto; }
+  details { margin: 10px 0; }
+  summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+  ol.steps > li { margin: 6px 0; }
+  #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--fg); color: var(--bg); font-size: .78rem; font-family: var(--mono); padding: 5px 8px; border-radius: 5px; opacity: 0; transition: opacity .08s; white-space: pre; }
+  footer { margin-top: 48px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Need help with a code deciphering”: solved</h1>
+<p class="sub"><a href="https://www.reddit.com/r/Decoders/comments/1xuof9w/need_help_with_a_code_deciphering/" rel="noopener noreferrer">r/Decoders post</a> by u/Specialist_Suit3792, tagged “coordinates into letters”. Each <code>(x,y)</code> pair is one letter of a 5×5 grid holding the alphabet A–Y; each line is a word, each box a sentence.</p>
+
+<div class="card answer" aria-live="polite">
+  <div class="label">Plaintext (decoded live from the coordinates on this page)</div>
+  <div id="answer"></div>
+</div>
+
+<p>The poster’s caption says “each box is a word”. It is each <em>line</em> that is a word: the three lines inside a box are three words, so a box is a short three-word sentence. That reading is not a guess: it is the one under which every line comes out as a real English word.</p>
+
+<h2>1. The puzzle</h2>
+<figure>
+  <img src="code.png" alt="Screenshot of a Reddit post titled 'need help with a code deciphering', flair 'coordinates into letters'. It shows four boxes of semicolon-separated coordinate pairs such as (-45,144);(45,-144);(-75,72) arranged in three lines per box, and the poster's note 'these are the numbers, each individual set of cords is a letter, each box is a word'.">
+  <figcaption>The puzzle as posted (<code>code.png</code>). Source:
+    <a href="https://www.reddit.com/r/Decoders/comments/1xuof9w/need_help_with_a_code_deciphering/" rel="noopener noreferrer">r/Decoders, “need help with a code deciphering”</a>
+    by u/Specialist_Suit3792.</figcaption>
+</figure>
+<p>First thing measured on the transcription: <span id="facts"></span></p>
+<p>Five distinct x values and five distinct y values give a 5×5 = 25-cell grid, enough for the alphabet minus one letter. Only 20 of the 25 cells are ever used, so the cipher is a plain one-to-one substitution on 20 symbols: the classic shape of a Polybius-style square.</p>
+
+<h2>2. The key</h2>
+<div class="formula" id="formula">
+  letters A…Y numbered n = 0…24 (A=0, B=1, … Y=24; <b>J kept, Z dropped</b>)<br>
+  x = −75 + 30 · ⌊n / 5⌋ &nbsp;&nbsp; (column, left → right)<br>
+  y = −144 + 72 · (n mod 5) &nbsp;&nbsp; (row, bottom → top)
+</div>
+<p>So the alphabet is written in columns, bottom to top, starting at the bottom-left corner: <code>A</code> at (−75,−144), <code>B</code> at (−75,−72), … <code>E</code> at (−75,144), then <code>F</code> at the bottom of the next column, and so on up to <code>Y</code> at (45,144). The spacings 30 and 72 are only scale factors; what matters is the order of the coordinate values.</p>
+
+<h2>3. Visualizer</h2>
+<p>The grid is shaded by how often each cell occurs in the ciphertext (blue ramp, darker = more; dashed cells are never used). Pick a word to walk through it: the orange path visits the cells in order, one numbered stop per letter.</p>
+<div class="card">
+  <div class="vis">
+    <div>
+      <svg class="grid" id="grid" viewBox="0 0 440 430" role="img" aria-label="5 by 5 coordinate grid. Letters A to Y fill the columns bottom to top, left to right. Cells are shaded by how often they appear in the ciphertext."></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div>
+      <div class="picker" id="picker" role="group" aria-label="Choose a word"></div>
+      <div class="ctrl">
+        <button id="prev" type="button">◀ Prev</button>
+        <button id="next" type="button">Next ▶</button>
+        <button id="play" type="button">Play</button>
+        <button id="all" type="button" aria-pressed="false">Show whole word</button>
+      </div>
+      <div class="step" id="stepbox" aria-live="polite"></div>
+      <div class="pairs" id="pairs"></div>
+    </div>
+  </div>
+  <details>
+    <summary>Table view of the grid (same data as the chart)</summary>
+    <div class="scroll"><table id="gridtable"></table></div>
+  </details>
+</div>
+
+<h2>4. Decode / encode it yourself</h2>
+<div class="card">
+  <div class="two">
+    <div>
+      <label class="field" for="dec-in">Coordinates → letters (one word per line, blank line between sentences; edit freely)</label>
+      <textarea id="dec-in" spellcheck="false"></textarea>
+      <div class="label" style="margin-top:10px">Decoded</div>
+      <div class="out" id="dec-out"></div>
+    </div>
+    <div>
+      <label class="field" for="enc-in">Letters → coordinates (A–Y only; there is no cell for Z)</label>
+      <input type="text" id="enc-in" value="Judgement rendered completion. Tower sixteenth send." spellcheck="false">
+      <div class="label" style="margin-top:10px">Encoded</div>
+      <div class="out" id="enc-out"></div>
+      <p class="sub" style="margin-top:8px">The encoder uses the formula from section 2, nothing else. Check: encoding the plaintext reproduces the poster’s coordinates exactly (<span id="roundtrip"></span>).</p>
+    </div>
+  </div>
+</div>
+
+<h2>5. Line by line</h2>
+<div class="scroll"><table id="linetable"></table></div>
+
+<h2>6. How it was solved</h2>
+<ol class="steps">
+  <li><b>Transcribed</b> the 98 pairs from the screenshot and checked each box against a 2× crop. Every pair has x ∈ {−75,−45,−15,15,45} and y ∈ {−144,−72,0,72,144}.</li>
+  <li><b>Treated it as a monoalphabetic substitution</b> with one word per line. The most common pair, <code>(−75,144)</code>, accounts for 18 of 98 letters (18%). I did not assume which letter it was; the solver put E there.</li>
+  <li><b>Solved it blind</b> with simulated annealing over symbol→letter assignments, scored by a word-boundary-aware letter quadgram model. The model was built from the word-frequency list in this repo’s <code>dinosaur-comics/qwantzcorpus.txt</code> plus the system dictionary. The solver was <em>not</em> told anything about grids or alphabetical order. <b>16 of 40 random restarts converged on the identical key</b> (score −414.9); the next-best distinct result was −430.6 and everything else was −489.9 or worse. The winning key reads as 12 clean English words.</li>
+  <li><b>Noticed the key was a pattern.</b> Sorting the 20 observed pairs by (x, then y) gives the letters <code>a c d e g h i j l m n o p r s t u w x y</code>: alphabetical order. The letters missing from that sequence (b, f, k, q, v) are exactly the five empty grid cells, and Z would fall off the end of a 25-cell grid. That gave the closed-form rule in section 2.</li>
+  <li><b>Verified without any search:</b> <code>decode.py</code> applies only the formula, decodes all 98 pairs, and re-encoding the plaintext reproduces the transcription exactly.</li>
+</ol>
+
+<h2>7. Confidence</h2>
+<ul>
+  <li><b>Very high.</b> The solver’s only objective was English-likeness, and it independently produced a key that is perfectly order-preserving. A random one-to-one key into 26 letters is alphabetical in that sense with probability 1/20! ≈ 4×10⁻¹⁹, and the letters missing from the alphabet order (b, f, k, q, v) landing exactly on the five empty cells is further confirmation. Meanwhile the plaintext words (<i>judgement, rendered, completion, exception, nothingness, denied, normality, adjustment, accepted, tower, sixteenth, send</i>) are all ordinary words, seven of them 9–11 letters long.</li>
+  <li><b>Z cannot be written.</b> With 25 cells and J kept, the alphabet stops at Y. None of the 12 words needs a Z, so this does not conflict with the data, but it means the system could not encode every English word.</li>
+  <li><b>Transcription risk is small.</b> A misread digit would have produced a pair that is off the 5×5 grid or yields a non-word; all 98 pairs land on the grid and all 12 lines are words.</li>
+</ul>
+
+<h2>8. What the message means (not determined)</h2>
+<div class="note">
+  The decoded text reads like terse status lines: <i>judgement rendered, completion; exception, nothingness denied; normality adjustment accepted; tower sixteenth send.</i>
+  I did not find out where it comes from, so I can only observe, not conclude. One thing worth flagging: “Judgement” and “The Tower” are both tarot major arcana (XX and XVI), and the line says “sixteenth”. That could be a coincidence or deliberate; it is a lead, nothing more. The poster may know the context (a game, story or ARG) and would be the best source.
+</div>
+
+<h2>9. Could the plaintext be a crypto seed phrase? (tested: no, as decoded)</h2>
+<p>The message is exactly 12 words, the length of a 12-word BIP39 seed phrase, so it was worth testing (<code>bip39_check.py</code>, local checks only).</p>
+<div class="scroll"><table>
+  <tr><th>Wordlist</th><th class="n">Exact hits (of 12)</th><th>Which</th></tr>
+  <tr><td>BIP39 English (2048 words)</td><td class="n m">1</td><td class="m">tower</td></tr>
+  <tr><td>SLIP-39 (1024 words)</td><td class="n m">0</td><td class="m">none</td></tr>
+  <tr><td>Monero / Electrum-old English (1626 words)</td><td class="n m">1</td><td class="m">tower</td></tr>
+</table></div>
+<ul>
+  <li><b>A mnemonic needs all 12 words in the list, with a valid checksum.</b> Eleven are not in the BIP39 list, so there is no checksum to test, no seed, and no addresses to derive. The words as decoded cannot be a BIP39 phrase.</li>
+  <li><b>The resemblance is weaker than it looks.</b> Six words are a BIP39 word plus an ending (judge+ment, render+ed, nothing+ness, normal+ity, adjust+ment, and the weakest, six+teenth). But 32% of ordinary 6–11-letter English words start with a BIP39 word; the expectation for 12 words is 3.8, and seeing 6 happens by chance about 15% of the time. The one exact hit (<i>tower</i>) is also what chance predicts (expected 0.9). Four words (<i>completion, exception, accepted, send</i>) have no BIP39 counterpart at all, and <i>denied</i> only inflects BIP39’s <i>deny</i>, so there is no clean stemming rule that would rescue it.</li>
+  <li><b>No balances were checked,</b> and none can be: no seed means nothing to derive. No wallet or blockchain lookups were made.</li>
+  <li><b>If a valid phrase did turn up</b> (say, a transformation of these words that passes the checksum, which a random 12-word sequence does 1 time in 16), the same 12 words would be spendable on many chains, because BIP39 only encodes the seed and each chain picks its own derivation path: Bitcoin (BIP44 <code>1…</code>, BIP49 <code>3…</code>, BIP84 <code>bc1q…</code>, BIP86 <code>bc1p…</code>), Litecoin, Dogecoin, Bitcoin Cash, Ethereum and EVM chains (Polygon, BNB Chain, Arbitrum, Optimism, Base, Avalanche C-Chain), Tron, Solana, XRP and others. Monero and Cardano use different seed schemes. A checksum pass alone would be weak evidence of a real wallet.</li>
+</ul>
+
+<footer>
+  <p><b>Source of the puzzle:</b>
+    <a href="https://www.reddit.com/r/Decoders/comments/1xuof9w/need_help_with_a_code_deciphering/" rel="noopener noreferrer">r/Decoders: “need help with a code deciphering”</a>
+    (https://www.reddit.com/r/Decoders/comments/1xuof9w/need_help_with_a_code_deciphering/), posted by u/Specialist_Suit3792.
+    The screenshot is from that post; the analysis, solver and visualizer here are separate work.</p>
+  <p>Files: <code>code.png</code> (puzzle), <code>data.py</code> (transcription), <code>solve.py</code> (blind annealing solver), <code>decode.py</code> (closed-form decoder + round-trip check), <code>bip39_check.py</code> (seed-phrase test), this page.
+  Self-contained: no network access or libraries needed; everything above is computed live from the coordinates below.</p>
+</footer>
+</main>
+
+<div id="tip" role="tooltip"></div>
+
+<script type="text/plain" id="raw">
+(-45,144);(45,-144);(-75,72);(-45,-72);(-75,144);(-15,0);(-75,144);(-15,72);(15,144).
+(15,0);(-75,144);(-15,72);(-75,72);(-75,144);(15,0);(-75,144);(-75,72).
+(-75,0);(-15,144);(-15,0);(15,-144);(-15,-72);(-75,144);(15,144);(-45,72);(-15,144);(-15,72).
+
+(-75,144);(45,72);(-75,0);(-75,144);(15,-144);(15,144);(-45,72);(-15,144);(-15,72).
+(-15,72);(-15,144);(15,144);(-45,0);(-45,72);(-15,72);(-45,-72);(-15,72);(-75,144);(15,72);(15,72).
+(-75,72);(-75,144);(-15,72);(-45,72);(-75,144);(-75,72).
+
+(-15,72);(-15,144);(15,0);(-15,0);(-75,-144);(-15,-72);(-45,72);(15,144);(45,144).
+(-75,-144);(-75,72);(-45,144);(45,-144);(15,72);(15,144);(-15,0);(-75,144);(-15,72);(15,144).
+(-75,-144);(-75,0);(-75,0);(-75,144);(15,-144);(15,144);(-75,144);(-75,72).
+
+(15,144);(-15,144);(45,0);(-75,144);(15,0).
+(15,72);(-45,72);(45,72);(15,144);(-75,144);(-75,144);(-15,72);(15,144);(-45,0).
+(15,72);(-75,144);(-15,72);(-75,72).
+</script>
+
+<script>
+(function () {
+  'use strict';
+  // ---------- parse the transcription (embedded above) ----------
+  var rawText = document.getElementById('raw').textContent.trim();
+  var BOXES = rawText.split(/\n\s*\n/).map(function (blk) {
+    return blk.split('\n').map(function (ln) { return parsePairs(ln); });
+  });
+  function parsePairs(s) {
+    var out = [], re = /\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/g, m;
+    while ((m = re.exec(s))) out.push([+m[1], +m[2]]);
+    return out;
+  }
+  // ---------- the key (closed form) ----------
+  var XS = [-75, -45, -15, 15, 45], YS = [-144, -72, 0, 72, 144];   // index = column / row-from-bottom
+  function letterAt(x, y) {
+    var c = XS.indexOf(x), r = YS.indexOf(y);
+    return (c < 0 || r < 0) ? null : String.fromCharCode(65 + 5 * c + r);
+  }
+  function coordOf(ch) {
+    var n = ch.toUpperCase().charCodeAt(0) - 65;
+    if (n < 0 || n > 24) return null;
+    return [-75 + 30 * Math.floor(n / 5), -144 + 72 * (n % 5)];
+  }
+  function decodeLine(pairs) { return pairs.map(function (p) { return letterAt(p[0], p[1]) || '?'; }).join(''); }
+  function fmt(p) { return '(' + p[0] + ',' + p[1] + ')'; }
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(attrs && attrs.ns || 'http://www.w3.org/1999/xhtml', tag);
+    for (var k in attrs) if (k !== 'ns') e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs, text) { attrs = attrs || {}; attrs.ns = 'http://www.w3.org/2000/svg'; return el(tag, attrs, text); }
+
+  // flatten words
+  var WORDS = [];
+  BOXES.forEach(function (box, b) {
+    box.forEach(function (pairs, l) { WORDS.push({ box: b, line: l, pairs: pairs, text: decodeLine(pairs) }); });
+  });
+  var counts = {};  // letter -> count
+  var total = 0, distinct = {};
+  WORDS.forEach(function (w) { w.pairs.forEach(function (p) {
+    var L = letterAt(p[0], p[1]); counts[L] = (counts[L] || 0) + 1; total++; distinct[p.join(',')] = 1; }); });
+
+  // ---------- answer + facts ----------
+  var ans = document.getElementById('answer');
+  BOXES.forEach(function (box, b) {
+    var row = el('div', { 'class': 'box' });
+    row.appendChild(el('span', { 'class': 'bn' }, 'Box ' + (b + 1)));
+    row.appendChild(el('span', { 'class': 'pt' }, box.map(decodeLine).join(' ')));
+    ans.appendChild(row);
+  });
+  var xsSeen = {}, ysSeen = {};
+  WORDS.forEach(function (w) { w.pairs.forEach(function (p) { xsSeen[p[0]] = 1; ysSeen[p[1]] = 1; }); });
+  document.getElementById('facts').textContent = total + ' coordinate pairs in ' + WORDS.length + ' lines and ' + BOXES.length +
+    ' boxes; ' + Object.keys(distinct).length + ' distinct pairs; ' + Object.keys(xsSeen).length + ' distinct x values and ' +
+    Object.keys(ysSeen).length + ' distinct y values.';
+
+  // ---------- grid heat map ----------
+  var S = 78, L = 46, T = 34, svgEl = document.getElementById('grid');
+  function bin(n) { return n === 0 ? -1 : n <= 2 ? 0 : n <= 5 ? 1 : n <= 8 ? 2 : n <= 12 ? 3 : 4; }
+  var cellEls = {};
+  var tip = document.getElementById('tip');
+  function showTip(e, txt) { tip.textContent = txt; tip.style.opacity = 1; moveTip(e); }
+  function moveTip(e) { tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 190) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+  function hideTip() { tip.style.opacity = 0; }
+  svgEl.appendChild(svg('text', { x: L + 2.5 * S, y: 12, 'text-anchor': 'middle', 'class': 'axis' }, 'x'));
+  svgEl.appendChild(svg('text', { x: 10, y: T + 2.5 * S, 'text-anchor': 'middle', 'class': 'axis' }, 'y'));
+  for (var c = 0; c < 5; c++) svgEl.appendChild(svg('text', { x: L + c * S + S / 2, y: 28, 'text-anchor': 'middle', 'class': 'axis' }, String(XS[c])));
+  for (var r = 0; r < 5; r++) svgEl.appendChild(svg('text', { x: L - 6, y: T + (4 - r) * S + S / 2 + 4, 'text-anchor': 'end', 'class': 'axis' }, String(YS[r])));
+  var CELLS = [];
+  for (var c2 = 0; c2 < 5; c2++) for (var r2 = 0; r2 < 5; r2++) {
+    (function (c, r) {
+      var n = 5 * c + r, ch = String.fromCharCode(65 + n), cnt = counts[ch] || 0, b = bin(cnt);
+      var gx = L + c * S, gy = T + (4 - r) * S;
+      var g = svg('g', { 'class': 'cell' + (cnt ? '' : ' empty'), tabindex: 0, role: 'img',
+        'aria-label': 'Letter ' + ch + ', coordinates ' + XS[c] + ', ' + YS[r] + ', ' + (cnt ? 'appears ' + cnt + ' times' : 'never used') });
+      g.appendChild(svg('rect', { x: gx + 1, y: gy + 1, width: S - 2, height: S - 2, rx: 5, fill: cnt ? 'var(--h' + b + ')' : 'none' }));
+      var tc = cnt ? 'var(--ht' + b + ')' : 'var(--muted)';
+      g.appendChild(svg('text', { x: gx + 6, y: gy + 14, 'font-size': 9.5, fill: tc, opacity: cnt ? 0.85 : 0.9 }, XS[c] + ',' + YS[r]));
+      if (cnt) g.appendChild(svg('text', { x: gx + S - 6, y: gy + 14, 'font-size': 9.5, 'text-anchor': 'end', fill: tc, opacity: 0.85 }, '×' + cnt));
+      g.appendChild(svg('text', { x: gx + S / 2, y: gy + 42, 'font-size': 24, 'font-weight': 700, 'text-anchor': 'middle', fill: tc }, ch));
+      var tt = ch + '  n=' + n + '\n(' + XS[c] + ', ' + YS[r] + ')\n' + (cnt ? cnt + ' of ' + total + ' letters' : 'not used in this message');
+      g.addEventListener('mouseenter', function (e) { showTip(e, tt); });
+      g.addEventListener('mousemove', moveTip);
+      g.addEventListener('mouseleave', hideTip);
+      g.addEventListener('focus', function () { var bb = g.getBoundingClientRect(); showTip({ clientX: bb.right - 20, clientY: bb.top }, tt); });
+      g.addEventListener('blur', hideTip);
+      svgEl.appendChild(g); cellEls[ch] = g;
+      CELLS.push({ ch: ch, n: n, x: XS[c], y: YS[r], cnt: cnt, cx: gx + S / 2, cy: gy + S / 2 });
+    })(c2, r2);
+  }
+  var traceLayer = svg('g', { id: 'trace' });
+  svgEl.appendChild(traceLayer);
+  // legend
+  var lg = document.getElementById('legend');
+  lg.appendChild(document.createTextNode('count per cell: '));
+  [['1–2', 0], ['3–5', 1], ['6–8', 2], ['9–12', 3], ['13+', 4]].forEach(function (a) {
+    var i = el('i', { style: 'background:var(--h' + a[1] + ')' }); lg.appendChild(i); lg.appendChild(document.createTextNode(a[0] + '  '));
+  });
+  lg.appendChild(el('i', { 'class': 'dash' })); lg.appendChild(document.createTextNode('unused (B F K Q V)'));
+  // table view
+  var tb = document.getElementById('gridtable');
+  tb.innerHTML = '<tr><th>Letter</th><th class="n">n</th><th class="n">x</th><th class="n">y</th><th class="n">times used</th></tr>';
+  CELLS.slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (c) {
+    var tr = el('tr'); [c.ch, c.n, c.x, c.y, c.cnt].forEach(function (v, i) { tr.appendChild(el('td', { 'class': i ? 'n m' : 'm' }, String(v))); }); tb.appendChild(tr);
+  });
+
+  // ---------- word picker + walk-through ----------
+  var cur = 0, step = 0, showAll = false, timer = null;
+  var picker = document.getElementById('picker'), btns = [];
+  BOXES.forEach(function (box, b) {
+    var grp = el('div', { 'class': 'grp' }); grp.appendChild(el('span', null, 'Box ' + (b + 1)));
+    WORDS.forEach(function (w, i) {
+      if (w.box !== b) return;
+      var btn = el('button', { type: 'button', 'aria-pressed': 'false' }, 'Line ' + (w.line + 1) + ' · ' + w.pairs.length);
+      btn.title = w.pairs.length + ' letters'; btn.addEventListener('click', function () { pick(i); });
+      grp.appendChild(btn); btns[i] = btn;
+    });
+    picker.appendChild(grp);
+  });
+  function pick(i) { stop(); cur = i; step = 0; render(); }
+  function render() {
+    btns.forEach(function (b, i) { b.setAttribute('aria-pressed', i === cur ? 'true' : 'false'); });
+    var w = WORDS[cur], pairs = w.pairs, shown = showAll ? pairs.length - 1 : step;
+    // grid trace
+    while (traceLayer.firstChild) traceLayer.removeChild(traceLayer.firstChild);
+    Object.keys(cellEls).forEach(function (k) { cellEls[k].classList.remove('hl'); });
+    var occ = {}, tot = {};
+    pairs.forEach(function (p) { var k = p.join(','); tot[k] = (tot[k] || 0) + 1; });
+    var pts = pairs.map(function (p) {
+      var ch = letterAt(p[0], p[1]), cell = CELLS.filter(function (c) { return c.ch === ch; })[0], k = p.join(',');
+      var j = occ[k] = (occ[k] || 0) + 1, m = tot[k];
+      return { x: cell.cx + (j - 1 - (m - 1) / 2) * 17, y: cell.cy + 17, ch: ch };
+    });
+    var upto = pts.slice(0, shown + 1);
+    if (upto.length > 1) traceLayer.appendChild(svg('polyline', { points: upto.map(function (q) { return q.x + ',' + q.y; }).join(' '),
+      fill: 'none', stroke: 'var(--trace)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: 0.75 }));
+    upto.forEach(function (q, i) {
+      var isCur = !showAll && i === shown;
+      traceLayer.appendChild(svg('circle', { cx: q.x, cy: q.y, r: isCur ? 9 : 7.5, fill: isCur ? 'var(--trace)' : 'var(--card)', stroke: 'var(--trace)', 'stroke-width': 2 }));
+      traceLayer.appendChild(svg('text', { x: q.x, y: q.y + 3.3, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700,
+        fill: isCur ? '#fff' : 'var(--fg)' }, String(i + 1)));
+      cellEls[q.ch].classList.add('hl');
+    });
+    // step box
+    var sb = document.getElementById('stepbox'); sb.innerHTML = '';
+    var big = el('div', { 'class': 'big' });
+    w.text.split('').forEach(function (ch, i) {
+      var s = el('span', { 'class': showAll || i < shown ? '' : i === shown ? 'cur' : 'todo' }, ch); big.appendChild(s);
+    });
+    sb.appendChild(big);
+    var p = pairs[showAll ? pairs.length - 1 : step], n = 5 * XS.indexOf(p[0]) + YS.indexOf(p[1]);
+    sb.appendChild(el('div', { 'class': 'sub', style: 'margin:6px 0 0;font-size:.85rem' },
+      showAll ? 'Box ' + (w.box + 1) + ', line ' + (w.line + 1) + ': ' + w.pairs.length + ' letters.' :
+      'Stop ' + (step + 1) + ' of ' + pairs.length + ': ' + fmt(p) + '  →  column ' + (XS.indexOf(p[0]) + 1) + ', row ' + (YS.indexOf(p[1]) + 1) +
+      ' from bottom  →  n = 5·' + XS.indexOf(p[0]) + ' + ' + YS.indexOf(p[1]) + ' = ' + n + '  →  ' + String.fromCharCode(65 + n)));
+    var pr = document.getElementById('pairs'); pr.innerHTML = '';
+    pairs.forEach(function (q, i) {
+      pr.appendChild(el('span', { 'class': showAll || i < shown ? 'done' : i === shown ? 'cur' : '' }, fmt(q)));
+    });
+  }
+  function next() { var n = WORDS[cur].pairs.length; showAll = false; document.getElementById('all').setAttribute('aria-pressed', 'false');
+    if (step < n - 1) step++; else if (cur < WORDS.length - 1) { cur++; step = 0; } else { stop(); } render(); }
+  function prev() { showAll = false; document.getElementById('all').setAttribute('aria-pressed', 'false');
+    if (step > 0) step--; else if (cur > 0) { cur--; step = WORDS[cur].pairs.length - 1; } render(); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; document.getElementById('play').textContent = 'Play'; } }
+  document.getElementById('next').addEventListener('click', function () { stop(); next(); });
+  document.getElementById('prev').addEventListener('click', function () { stop(); prev(); });
+  document.getElementById('all').addEventListener('click', function () {
+    stop(); showAll = !showAll; this.setAttribute('aria-pressed', showAll ? 'true' : 'false'); render(); });
+  document.getElementById('play').addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    showAll = false; document.getElementById('all').setAttribute('aria-pressed', 'false');
+    this.textContent = 'Pause'; timer = setInterval(next, 650);
+  });
+  render();
+
+  // ---------- live decode / encode ----------
+  var decIn = document.getElementById('dec-in'), decOut = document.getElementById('dec-out');
+  decIn.value = BOXES.map(function (box) { return box.map(function (pairs) { return pairs.map(fmt).join(';') + '.'; }).join('\n'); }).join('\n\n');
+  function doDecode() {
+    var blocks = decIn.value.split(/\n\s*\n/), out = [], bad = 0;
+    blocks.forEach(function (blk) {
+      var words = blk.split('\n').map(function (ln) {
+        var ps = parsePairs(ln); if (!ps.length) return '';
+        return ps.map(function (p) { var l = letterAt(p[0], p[1]); if (!l) bad++; return l || '?'; }).join('');
+      }).filter(Boolean);
+      if (words.length) out.push(words.join(' '));
+    });
+    decOut.textContent = out.join('\n') || '(nothing to decode)';
+    decOut.className = 'out' + (bad ? ' bad' : '');
+    if (bad) decOut.textContent += '\n\n? = ' + bad + ' pair(s) not on the grid';
+  }
+  decIn.addEventListener('input', doDecode); doDecode();
+  var encIn = document.getElementById('enc-in'), encOut = document.getElementById('enc-out');
+  function doEncode() {
+    var sents = encIn.value.split(/[.!?\n]+/), out = [], skipped = {};
+    sents.forEach(function (s) {
+      var lines = s.split(/\s+/).filter(Boolean).map(function (w) {
+        return w.split('').filter(function (ch) {
+          if (!/[A-Za-z]/.test(ch)) return false;
+          if (!coordOf(ch)) { skipped[ch.toUpperCase()] = 1; return false; } return true;
+        }).map(function (ch) { return fmt(coordOf(ch)); }).join(';') + '.';
+      }).filter(function (l) { return l !== '.'; });
+      if (lines.length) out.push(lines.join('\n'));
+    });
+    var sk = Object.keys(skipped);
+    encOut.textContent = (out.join('\n\n') || '(nothing to encode)') + (sk.length ? '\n\nNo cell for: ' + sk.join(', ') + ' (the grid holds A–Y only)' : '');
+    encOut.className = 'out' + (sk.length ? ' bad' : '');
+  }
+  encIn.addEventListener('input', doEncode); doEncode();
+  // round trip: re-encode decoded words and compare with the transcription
+  var rtOK = WORDS.every(function (w) {
+    var again = w.text.split('').map(coordOf);
+    return again.length === w.pairs.length && again.every(function (p, i) { return p && p[0] === w.pairs[i][0] && p[1] === w.pairs[i][1]; });
+  });
+  var rt = document.getElementById('roundtrip'); rt.textContent = rtOK ? 'all ' + total + ' pairs match' : 'MISMATCH'; if (!rtOK) rt.className = 'bad';
+
+  // ---------- line-by-line table ----------
+  var lt = document.getElementById('linetable');
+  lt.innerHTML = '<tr><th>Box</th><th>Line</th><th class="n">Letters</th><th>Coordinates</th><th>Word</th></tr>';
+  WORDS.forEach(function (w) {
+    var tr = el('tr');
+    tr.appendChild(el('td', null, String(w.box + 1))); tr.appendChild(el('td', null, String(w.line + 1)));
+    tr.appendChild(el('td', { 'class': 'n' }, String(w.pairs.length)));
+    tr.appendChild(el('td', { 'class': 'm' }, w.pairs.map(fmt).join(' ')));
+    tr.appendChild(el('td', { 'class': 'm', style: 'font-weight:700' }, w.text));
+    lt.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>
