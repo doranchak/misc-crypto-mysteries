@@ -54,6 +54,7 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "kaliningrad-bottle-post": ("kaliningrad-bottle-post/images/attached-page1.png", (20, 62, 680, 502), None),
     "alan-benjy-challenge-cipher": ("shot:", (120, 1038, 600, 1358), None),
     "cryptonomicon-club-cipher": ("shot:", (125, 4160, 640, 4362), None),
     "brainrot-code": ("shot:", (118, 430, 634, 760), None),
@@ -113,6 +114,7 @@ SPEC = {
     "tiktok-comment": ("tiktok-comment/code.jpeg", (0, 0, 1080, 423), "auto"),
     "sumerian-cult-birthday-letter": ("sumerian-cult-birthday-letter/images/original.png", (1250, 1340, 2478, 1830), None),
     "toffyloffy-cipher": ("toffyloffy-cipher/original.jpg", (175, 15, 640, 325), None),
+    "meroitic-bottle-letter": ("meroitic-bottle-letter/pages/page1.jpg", (90, 180, 1230, 940), None),
     "transmission-detected-audio": ("transmission-detected-audio/img/spectrogram.jpg", (0, 0, 630, 420), None),
     "valorant-chamber-fracture-note": ("valorant-chamber-fracture-note/images/screenshot.png", (262, 388, 842, 676), None),
     "vowel-cipher": ("shot:", (130, 360, 565, 650), None),
