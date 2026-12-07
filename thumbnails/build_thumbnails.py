@@ -128,6 +128,7 @@ SPEC = {
     "zodiac-z13-cipher": ("zodiac-z13-cipher/img/z13-letter-1970-04-20.png", (15, 30, 395, 283), None),
     "zodiac-exorcist-letter-symbols": ("zodiac-exorcist-letter-symbols/img/exorcist-letter-zodiackiller-com.jpg", (205, 902, 868, 1342), None),
     "zodiac-z32-cipher": ("zodiac-z32-cipher/img/button-letter-1970-06-26.jpg", (20, 1270, 990, 1390), None),
+    "zodiac-z408-last-18": ("zodiac-z408-last-18/img/thumb-staircase.png", (0, 0, 776, 348), "auto"),
     "vigenere-dnd-campaign": ("vigenere-dnd-campaign/cipher.png", (180, 150, 2340, 1590), None),
     "friedman-special-code-problem": ("shot:", (100, 2250, 640, 2610), None),
     "the-masquerade": ("the-masquerade/cipher.png", (85, 300, 715, 685), None),
