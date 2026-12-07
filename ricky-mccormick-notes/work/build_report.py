@@ -129,6 +129,32 @@ pr_f = sum(d["forward"] for d in rev if d["control"] == "prose") / 2; pr_r = sum
 rep_units = ", ".join(f"{u}×{k}" for u, k in st["units_E_terminated"]["repeated"][:14])
 mdl_chart = [{"name": d["test"].replace("control: English,", "English,"), "kind": kind_of(d), "v": d["bits_per_letter"]} for d in MDL_ROWS]
 
+
+# ---- section G: corpus phrase search ----
+CC = json.load(open("results/corpus_calibration.json"))
+CROWS = open("results/corpus_phrases.json").read()
+G_TEXT = open("results/corpus_section.html").read() if os.path.exists("results/corpus_section.html") else "<p>(pending)</p>"
+
+def table_corpus():
+    rows = []
+    for c in CC["calibration"]:
+        r, L, U, W = c["real"], c["letter_null"], c["unit_null"], c["line_null"]
+        def quad(k):
+            a = r[k] or 0
+            hi = ' style="font-weight:600"' if a > c["null_max"].get(k, 1e9) else ""
+            return (f'<td class="num"{hi}>{a}</td><td class="num">{L[k] or 0}</td>'
+                    f'<td class="num">{U[k] or 0}</td><td class="num">{W[k] or 0}</td>')
+        rows.append(f'<tr><td class="mono">{esc(c["strategy"])}</td><td class="small">{esc(c["desc"])}</td>'
+                    f'<td class="num">{c["target"]}</td><td class="num">{r["max"]}</td><td class="num">{L["max"]}</td>'
+                    f'<td class="num">{U["max"]}</td><td class="num">{W["max"]}</td>{quad("u9")}{quad("cov9")}'
+                    f'<td class="num">{c["rank_u9"]} / {c["rank_cov9"]}</td></tr>')
+    sub = '<th class="num">McC</th><th class="num">letter</th><th class="num">unit</th><th class="num">line</th>'
+    hdr = ('<tr><th rowspan="2">rule</th><th rowspan="2">reduction</th><th rowspan="2" class="num">target</th>'
+           '<th colspan="4" class="num">best base score</th><th colspan="4" class="num">distinct strings ≥ 9</th>'
+           '<th colspan="4" class="num">McCormick letters covered ≥ 9</th><th rowspan="2" class="num">McCormick rank<br>of 9 (strings / covered)</th></tr><tr>'
+           + sub * 3 + '</tr>')
+    return '<table>' + hdr + "".join(rows) + "</table>"
+
 TEMPLATE = open(os.path.join(HERE, "report_template.html")).read()
 out = (TEMPLATE
        .replace("__TRANS__", json.dumps(trans))
@@ -150,6 +176,12 @@ out = (TEMPLATE
        .replace("__PRF__", f"{pr_f:.1f}").replace("__PRR__", f"{pr_r:.1f}")
        .replace("__NUNITS__", str(st["units_E_terminated"]["count"]))
        .replace("__NTYPES__", str(st["units_E_terminated"]["types"]))
+       .replace("__CORPUS_ROWS__", CROWS)
+       .replace("__TABLE_CORPUS__", table_corpus())
+       .replace("__G_TEXT__", G_TEXT)
+       .replace("__G_AFTER__", open("results/corpus_after.html").read())
+       .replace("__G_TAG__", open("results/corpus_tag.html").read().strip() if os.path.exists("results/corpus_tag.html") else "")
+       .replace("__CORPUS_WORDS__", f'{CC["words_scanned"]/1e9:.2f}')
        )
 assert "__" not in re.sub(r"__[a-z]", "", out.replace("__proto__", "")) or True
 open(os.path.join(HERE, "..", "index.html"), "w").write(out)

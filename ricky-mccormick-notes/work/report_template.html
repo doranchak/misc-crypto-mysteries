@@ -35,6 +35,8 @@ th,td{border-bottom:1px solid var(--grid);padding:5px 9px;text-align:left;vertic
 th{color:var(--text-2);font-weight:600}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.trans td{font-size:12.5px}
+table.cb td{font-size:12.5px;padding:3px 7px} table.cb b{color:var(--series-1)}
+table.cb td:nth-child(5){min-width:210px} table.cb td:nth-child(4){min-width:230px} #cbS{max-width:330px}
 .scroll{overflow-x:auto}
 img.frame{max-width:100%;border:1px solid var(--border);border-radius:6px;background:#fff}
 .figrow{display:flex;gap:16px;flex-wrap:wrap} .figrow figure{flex:1 1 300px;margin:0}
@@ -92,7 +94,7 @@ details summary{cursor:pointer;color:var(--text-2);font-size:13px}
 <span class="tag neg">variable-length codebook</span> (an MDL learner finds only five recurring pieces, SE, NCBE, WLD, XL and RCBRN, and leaves 62% of letters uncovered; planted verbose ciphers come out quite differently),
 <span class="tag neg">one letter per unit (null/acrostic)</span> (all positions score like shuffles). Every test recovered its planted control.</li>
 <li><b>Other ciphers.</b> <span class="tag neg">simple substitution</span> <span class="tag neg">read right-to-left</span> <span class="tag neg">English acrostic</span>. All score like null text or like plain abbreviated English.</li>
-<li><b>Abbreviated English</b> (vowels dropped). This remains the most natural reading of the layout (lists, prices, quantities), but dictionary fit is weak. Unit roots match English consonant skeletons only a little more often than look-alike random roots (p ≈ 0.01–0.1, depending on the null). A solver that allows a letter substitution as well gets only part of the way from null to control. Readings like Kravcik's are underdetermined: any short consonant string fits dozens of words.</li>
+<li><b>Abbreviated English</b> (vowels dropped). This remains the most natural reading of the layout (lists, prices, quantities), but dictionary fit is weak. Unit roots match English consonant skeletons only a little more often than look-alike random roots (p ≈ 0.01–0.1, depending on the null). A solver that allows a letter substitution as well gets only part of the way from null to control. Readings like Kravcik's are underdetermined: any short consonant string fits dozens of words. A search of 7.3 billion words of English under 11 reduction rules (<a href="#corpus">test G</a>, with a phrase browser) finds matches of up to 15 letters, such as NOTES line 2 → "those acts whose fruits". But the same lines with their units scrambled match just as well.</li>
 </ul>
 </div>
 
@@ -273,6 +275,34 @@ RCBRNSE = [rcbrnse]</textarea>
 <h3>F. Right-to-left reading (2026 tip) <span class="tag neg">negative</span></h3>
 <p>Reversing real English text costs it about 40 points (prose __PRF__ → __PRR__), and reversing vowel-dropped English changes nothing (__ABF__ → __ABR__). McCormick goes from __MCF__ to __MCR__. So neither direction reads as language, and reversal gives no sign of a hidden right-to-left text.</p>
 
+<h3 id="corpus">G. Long phrases from a large corpus that reduce to McCormick's strings __G_TAG__</h3>
+__G_TEXT__
+<div class="scroll">__TABLE_CORPUS__</div>
+__G_AFTER__
+<h4 style="margin:18px 0 6px">Corpus phrase browser</h4>
+<p class="small">Every phrase below reduces, under the chosen rule, to a stretch of McCormick's letters with at most 2 edits. Switch "targets" to a null set to see what chance alone produces with the same rule. <b>Score</b> = w<sub>m</sub>·(McCormick letters matched) − w<sub>d</sub>·(edits) − w<sub>r</sub>·(letters the rule removed) + w<sub>w</sub>·(words) + w<sub>f</sub>·log<sub>10</sub>(corpus count) − w<sub>c</sub>·log<sub>10</sub>(1 + chance). The sliders re-rank live. <b>chance</b> = how many distinct strings from the within-line nulls (each line's own units in random order) reached the same base score (letters − 3·edits) under the same rule, averaged over the three sets; <b>chance (letters)</b> is the same for the letter-level nulls. Click a line number to see that line in the visualizer.</p>
+<div class="row" id="cbControls">
+  <label class="small">rule <select id="cbS"><option value="-1">all rules</option></select></label>
+  <label class="small">targets <select id="cbSet"><option value="0">McCormick</option><option value="3">within-line unit nulls</option><option value="2">global unit nulls</option><option value="1">letter nulls</option><option value="-1">all</option></select></label>
+  <label class="small">line <select id="cbLine"><option value="0">all lines</option></select></label>
+  <label class="small">min letters <input type="number" id="cbMin" value="9" min="7" max="40" style="width:56px"></label>
+  <label class="small">max edits <select id="cbEd"><option>2</option><option>1</option><option>0</option></select></label>
+  <label class="small">contains <input type="text" id="cbQ" size="12" placeholder="phrase or letters"></label>
+</div>
+<div class="row" id="cbWeights">
+  <span class="small">weights:</span>
+  <label class="small">w<sub>m</sub> <input type="range" id="wm" min="0" max="3" step="0.1" value="1"> <span id="wmv"></span></label>
+  <label class="small">w<sub>d</sub> <input type="range" id="wd" min="0" max="8" step="0.5" value="3"> <span id="wdv"></span></label>
+  <label class="small">w<sub>r</sub> <input type="range" id="wr" min="0" max="1" step="0.05" value="0.1"> <span id="wrv"></span></label>
+  <label class="small">w<sub>w</sub> <input type="range" id="ww" min="0" max="2" step="0.1" value="0"> <span id="wwv"></span></label>
+  <label class="small">w<sub>f</sub> <input type="range" id="wf" min="0" max="3" step="0.1" value="0"> <span id="wfv"></span></label>
+  <label class="small">w<sub>c</sub> <input type="range" id="wc" min="0" max="5" step="0.25" value="0"> <span id="wcv"></span></label>
+  <button class="btn" id="cbReset">defaults</button>
+</div>
+<div class="small" id="cbCount"></div>
+<div class="scroll"><table id="cbTable" class="cb"></table></div>
+<div class="row"><button class="btn" id="cbMore">show 200 more</button></div>
+
 <h2 id="claims">Earlier claims, checked</h2>
 <table>
 <tr><th>Claim</th><th>Source</th><th>Check</th></tr>
@@ -300,6 +330,7 @@ RCBRNSE = [rcbrnse]</textarea>
 <li><span class="mono">work/transcription.py</span>: all four transcriptions, the variant syntax and notes; writes <span class="mono">data/transcription.{json,txt}</span>.</li>
 <li><span class="mono">work/hsolve.c</span>: homophonic/substitution annealer (AZdecrypt 5-grams, entropy weight 0.75), 400k iterations × 8 restarts. Used by tests A, E and F.</li>
 <li><span class="mono">work/test_substitution.py</span> (A, F), <span class="mono">work/mdl_codebook.py</span> (B), <span class="mono">work/test_skeleton.py</span> and <span class="mono">test_skeleton_markov.py</span> (C, D), <span class="mono">work/test_unit_letters.py</span> (E), <span class="mono">work/structure.py</span>. Results are in <span class="mono">work/results/*.json</span>; <span class="mono">work/build_report.py</span> + <span class="mono">report_template.html</span> make this page.</li>
+<li><span class="mono">work/corpus/</span>: test G. <span class="mono">make_targets.py</span> (McCormick segments + 8 null sets), <span class="mono">abbrscan.c</span> (11 reduction rules, 5-letter seeds, banded edit distance ≤ 2, whole-word ends), <span class="mono">feed.py</span> + <span class="mono">run_scan.sh</span> (corpus streaming; the corpora themselves are not in the repo), <span class="mono">aggregate.py</span> → <span class="mono">results/corpus_*.json</span>, <span class="mono">write_section_g.py</span>.</li>
 <li>English reference text: five Project Gutenberg novels (control plaintexts and letter shares) and OpenSubtitles 2018 (consonant and initial-letter profiles). Word list: Norvig's count_1w top 20,000 (<span class="mono">work/data/words60k.txt</span>).</li>
 <li>Line positions on the scans were measured from ink profiles of the 150 dpi files, so the visualizer bar is approximate.</li>
 </ul>
@@ -511,6 +542,54 @@ function mdlChart() {
   s += `</svg><div class="tip"></div>`; el.innerHTML = s;
   el.querySelectorAll("rect[data-i]").forEach(r => { r.onmousemove = ev => { const d = MDL[+r.dataset.i]; tipOn(el, `<b>${escH(d.name)}</b><br>${d.v.toFixed(3)} bits per letter`, ev); }; r.onmouseleave = () => tipOff(el); });
 }
+
+// ---- corpus phrase browser ----
+const CB = __CORPUS_ROWS__;
+(function () {
+  const F = {}; CB.fields.forEach((k, i) => F[k] = i);
+  const selS = $("#cbS"), selL = $("#cbLine");
+  CB.strategies.forEach((s, i) => selS.insertAdjacentHTML("beforeend", `<option value="${i}">${s[0]}: ${escH(s[1])}</option>`));
+  TRANS.forEach(t => selL.insertAdjacentHTML("beforeend", `<option value="${t.p * 100 + t.l}">${t.p === 1 ? "P1" : "NOTES"} line ${t.l}</option>`));
+  const W = ["wm", "wd", "wr", "ww", "wf", "wc"], DEF = {wm: 1, wd: 3, wr: 0.1, ww: 0, wf: 0, wc: 0};
+  let shown = 200;
+  function score(r, w) {
+    return w.wm * r[F.m] - w.wd * r[F.d] - w.wr * r[F.r] + w.ww * r[F.w] + w.wf * Math.log10(r[F.f]) - w.wc * Math.log10(1 + r[F.chance]);
+  }
+  function render() {
+    const w = {}; W.forEach(k => { w[k] = +$("#" + k).value; $("#" + k + "v").textContent = w[k]; });
+    const s = +selS.value, set = +$("#cbSet").value, ln = +selL.value, mn = +$("#cbMin").value, me = +$("#cbEd").value, q = $("#cbQ").value.trim().toUpperCase();
+    const rows = CB.rows.filter(r => (s < 0 || r[F.s] === s) && (set < 0 || r[F.null] === set) && (!ln || r[F.line] === ln) &&
+      r[F.m] >= mn && r[F.d] <= me && (!q || r[F.phrase].includes(q) || r[F.match].includes(q)));
+    rows.forEach(r => r._sc = score(r, w));
+    rows.sort((a, b) => b._sc - a._sc || b[F.m] - a[F.m]);
+    $("#cbCount").textContent = `${rows.length} rows match the filters (of ${CB.rows.length}); showing the top ${Math.min(shown, rows.length)}.`;
+    let h = "<tr><th class='num'>#</th><th class='num'>score</th><th>rule</th><th>McCormick (matched part bold)</th><th>corpus phrase</th><th class='num'>letters</th><th class='num'>edits</th><th class='num'>removed</th><th class='num'>words</th><th class='num'>count</th><th class='num'>chance</th><th class='num'>chance (letters)</th><th>source</th></tr>";
+    rows.slice(0, shown).forEach((r, i) => {
+      const lr = r[F.line] ? `<a href="#viz" data-line="${r[F.line]}" data-span="${r[F.span] ? r[F.span].join(",") : ""}">${Math.floor(r[F.line] / 100) === 1 ? "P1" : "N"}.${r[F.line] % 100}</a> ` : `<span class="tag mid">${["", "letter null", "unit null", "line null"][r[F.null]]}</span> `;
+      h += `<tr><td class="num">${i + 1}</td><td class="num">${r._sc.toFixed(1)}</td><td class="small">${CB.strategies[r[F.s]][0]}</td>` +
+        `<td class="mono">${lr}<span class="small">${escH(r[F.pre])}</span><b>${escH(r[F.match])}</b><span class="small">${escH(r[F.post])}</span></td>` +
+        `<td>${escH(r[F.phrase].toLowerCase())}</td><td class="num">${r[F.m]}</td><td class="num">${r[F.d]}</td><td class="num">${r[F.r]}</td><td class="num">${r[F.w]}</td>` +
+        `<td class="num">${r[F.f]}</td><td class="num">${r[F.chance]}</td><td class="num">${r[F.chanceL]}</td><td class="small">${escH(r[F.sources])}${r[F.doc] ? " · " + escH(r[F.doc]) : ""}</td></tr>`;
+    });
+    $("#cbTable").innerHTML = h;
+    $$("#cbTable a[data-line]").forEach(a => a.onclick = () => {
+      const v = +a.dataset.line, p = Math.floor(v / 100), l = v % 100;
+      $$("#pageTabs button").forEach(x => x.classList.toggle("on", +x.dataset.p === p));
+      PAGE = p; $("#pageImg").src = IMG[p].src; SEL = TRANS.find(t => t.p === p && t.l === l);
+      const sp = a.dataset.span.split(",").map(Number);
+      if (sp.length === 2) {
+        // highlight the matched stretch: the letters c0..c1 of the resolved line, gaps allowed between them
+        const lets = SEL.res.slice(sp[0], sp[1] + 1).replace(/[^A-Z]/g, "");
+        $("#hl").value = lets.split("").join("[^A-Z]*");
+      }
+      renderLines(); showDetail();
+    });
+  }
+  ["#cbS", "#cbSet", "#cbLine", "#cbMin", "#cbEd", "#cbQ", ...W.map(k => "#" + k)].forEach(id => $(id).oninput = () => { shown = 200; render(); });
+  $("#cbMore").onclick = () => { shown += 200; render(); };
+  $("#cbReset").onclick = () => { W.forEach(k => $("#" + k).value = DEF[k]); render(); };
+  render();
+})();
 freqChart(); mdlChart();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { freqChart(); mdlChart(); });
 </script>
