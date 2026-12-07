@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zodiac's Z32 cipher (1970): can the key space be cut down?</title>
+<style>
+%%CSS%%
+@font-face{font-family:'zodiac';src:url('font/z340-z408-combined-font-monospaced-webfont.woff2') format('woff2'),url('font/z340-z408-combined-font-monospaced-webfont.woff') format('woff');font-weight:normal;font-style:normal}
+.zfont{font-family:'zodiac',monospace}
+.zrow{display:flex;gap:3px;margin:4px 0}
+.zcell{display:flex;flex-direction:column;align-items:center;width:44px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:3px 0 2px;cursor:pointer}
+.zcell.sel{outline:2px solid var(--series-1)}
+.zcell .zg{font-size:26px;line-height:32px;color:#1d3fa8}
+:root[data-theme="dark"] .zcell .zg{color:#8fb0ff}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .zcell .zg{color:#8fb0ff}}
+.zcell .zl{font:700 16px ui-monospace,Menlo,monospace;min-height:20px}
+.zcell .zn{font-size:10px;color:var(--muted)}
+td.zt{font-size:22px;color:#1d3fa8}
+.kg{font-size:22px;line-height:26px}
+.eline{font-size:28px;letter-spacing:4px;line-height:36px}
+.pbtn{font-size:18px;width:34px;height:34px;padding:0;margin:1px}
+#dPalette{display:flex;flex-wrap:wrap;max-width:100%}
+.rowlab{font-size:12px;fill:var(--text)}
+ol.cands{margin:4px 0 10px;padding-left:28px} ol.cands li{margin:2px 0}
+.zi{font-size:17px;color:#1d3fa8}
+.bigcode{font:600 17px ui-monospace,Menlo,monospace;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+<button class="themebtn" id="themebtn" title="Switch light/dark">◐ theme</button>
+<h1>Zodiac's Z32 cipher (1970): can the key space be cut down?</h1>
+<p class="sub">The Zodiac mailed 32 symbols with his June 26, 1970 "Button letter" and a Phillips 66 map marked at Mt. Diablo. He said the map and the code together showed where a bomb was buried. The cipher has been unsolved for 56 years.
+With 29 different symbols in 32 positions, almost any 32-letter sentence fits it. This page tests ways the key space could be smaller than that: reusing the solved Z408 and Z340 keys, treating look-alike symbols as one letter, letters standing for themselves, keyword ciphers and transpositions. Each test also runs on planted ciphers built so the idea is true. Analysis, December 2026.</p>
+
+<div class="verdict">
+<p style="margin:0 0 6px"><span class="tag neg">UNSOLVED</span> <b>No reading found. Every idea that cuts the key space enough to give a unique answer gives gibberish on Z32. Every idea that leaves enough freedom to give English gives equally good English when the same symbols are shuffled.</b></p>
+<ul>
+<li><b>Why Z32 is so hard.</b> A free key for 29 symbols holds about %%H0_BITS%% bits. 32 letters of English only constrain about 100 bits. My solver finds dozens of different fluent sentences for Z32 that all score above real Zodiac sentences. On 12 planted Z32-like ciphers it never once recovered the true sentence.</li>
+<li><b>Ideas that would make Z32 solvable all fail on it:</b>
+  <ul>
+  <li>The Z408 key, the Z340 key, and a key mixing the two.</li>
+  <li>Both keys slid by a Caesar shift or reversed (Atbash): 104 variants.</li>
+  <li>Letter symbols standing for themselves, and every symbol read as the letter it looks like.</li>
+  <li>%%NKW%% keywords × Vigenère/Beaufort/variant Beaufort.</li>
+  <li>%%FAM%% reading orders combined with either key: routes, Z340-style diagonal steps, and columnar transposition up to width 8.</li>
+  </ul>
+  On the same planted tests these methods recover 72–100% of the letters. Z32 scores between −69 and +41 on them. Real Zodiac sentences score %%ENG_MED%% (median).</li>
+<li><b>Not "the old key with a few slips" either.</b> Letting 10 of the Z340 key's letters change lifts Z32 only to %%ERR340%%. A random key reaches %%ERR_RAND%% with the same 10 changes. Neither solved key is closer to Z32 than chance.</li>
+<li><b>Look-alike symbols.</b> One family does have precedent: in <i>both</i> solved keys the filled square ■ and the half-filled square ◪ are the same letter (L in Z408, T in Z340; p ≈ 0.05 each). Z32 contains both. No other family has precedent. In Z408 and Z340, △ and ▲ never share a letter, and circles and reversed letters share letters no more often than chance. "All filled symbols" fails because ▲ always differs from ■ and ◪. Each merge removes only 1 to 8 of the 29 free symbols. Planted ciphers stay unrecoverable.</li>
+<li><b>The "radians & inches" hint gives no crib.</b> Of %%RAD_N%% template sentences such as "IT IS HID TWELVE INCHES TWO RADIANS OUT", %%RAD_FREE%% fit Z32's three repeated symbols. None fit once ■ = ◪ is added. All of them disagree with at least %%RAD_Z340%% of the 30 letters the Z340 key gives.</li>
+<li><b>Where the symbols come from.</b> 25 of Z32's 27 known symbols occur in both Z408 and Z340. Two occur only in Z340 (C and the bare bar |). None occur only in Z408. The hooked upside-down T, ɺ, is otherwise found only in Z13 (April 1970), where it is usually written ⊥. Ω appears nowhere else. So Z32 was drawn mostly from the core alphabet Z408 and Z340 share.</li>
+</ul>
+</div>
+
+<h2 id="cipher">The cipher</h2>
+<div class="figrow">
+<figure><img class="frame" src="img/button-letter-1970-06-26.jpg" alt="Zodiac's June 26, 1970 letter: handwritten text ending with two lines of cipher symbols" style="width:100%">
+<figcaption>The June 26, 1970 "Button letter" to the <i>San Francisco Chronicle</i> (scan via Tom Voigt, zodiackiller.com). "The Map coupled with this code will tell you where the bomb is set. You have untill next Fall to dig it up."</figcaption></figure>
+<figure><img class="frame" src="img/phillips66-map.jpg" alt="Phillips 66 road map of the San Francisco Bay Area with a hand-drawn crossed circle over Mt. Diablo labelled 0, 3, 6, 9" style="width:100%">
+<figcaption>The enclosed Phillips 66 map. The crossed circle over Mt. Diablo is labelled 0, 3, 6, 9 clockwise. Beside the 0: "is to be set to Mag. N." A month later the July 26, 1970 letter ended: "PS. The Mt. Diablo Code concerns Radians &amp; # inches along the radians".</figcaption></figure>
+</div>
+<figure style="margin:14px 0"><img class="frame" src="img/z32-cipher-crop.jpg" alt="The two lines of Z32 cipher symbols" style="width:100%">
+<figcaption>Z32 as written: 17 symbols on line 1 (the same width as the rows of Z408 and Z340) and 15 on line 2.</figcaption></figure>
+<p>The transcription uses the codes of the combined Z340/Z408 font from the <a href="https://github.com/doranchak/zodiac-cipher-key-visualizer">zodiac-cipher-key-visualizer</a>. One code stands for the same drawn symbol in all three ciphers:</p>
+<p class="bigcode">C9J|#Ok[AMf8?ORTGX6FDVj%HCELzPW9</p>
+<p>I checked every symbol against the scan. The 4th symbol is a bare stroke, as in Z340 (<span class="mono">|</span>), not the serifed I of Z408. Three symbols repeat: C (positions 1 and 26), △ (2 and 32) and O (6 and 14). So under any homophonic key, letter 1 = letter 26, letter 2 = letter 32 and letter 6 = letter 14. Those three equalities are the only hard constraint on the plaintext. A random English sentence fits them about once in 3,700 tries (about 12 bits).</p>
+<details><summary>Symbol table: what the two solved keys say about each Z32 symbol</summary>
+<div class="tablewrap"><table>
+<tr><th class="num">#</th><th>glyph</th><th>code</th><th>description</th><th class="num">Z408 key</th><th class="num">Z340 key</th><th>families</th></tr>
+%%TRANS_TABLE%%
+</table></div>
+<p class="small">Z408 key from the Hardens' 1969 solution (390 letters; the 18-symbol tail left out). Z340 key from the 2020 solution. The keys agree on only three Z32 symbols: ꓘ = I, D = N and P = I.</p>
+<p class="small">Under the Z408 key Z32 reads <span class="mono">?IF?LNI?WHDA?NGOAOESNBXLT?ETDIEI</span>. Under the Z340 key it reads <span class="mono">YNSETAI?DOBP?AORTRDFNOPTIYRGAIWN</span>.</p>
+</details>
+
+<h2 id="viz">Visualizer</h2>
+<div class="panel">
+<div class="controls">
+<label>Letters <select id="vRead"></select></label>
+<label>Colour groups <select id="vRule"></select></label>
+<label>Reading order <select id="vOrder"></select></label>
+</div>
+<div class="scroll" id="vGrid"></div>
+<div class="legend" id="vLegend"></div>
+<p class="small" style="margin:6px 0 2px">Read in the chosen order:</p>
+<div class="out" id="vOut"></div>
+<p class="small" style="margin:6px 0 0">Each cell shows the symbol, its letter under the chosen reading, and its place in the reading order. A coloured underline marks symbols that the chosen rule ties to one letter. Click a symbol to outline it; hover for both keys' letters. The readings list holds the top five Z32 candidates from every hypothesis below.</p>
+</div>
+
+<h2 id="hard">Why Z32 resists: too many keys fit</h2>
+<p>For a homophonic cipher, the key decides which plaintexts are possible. Z32 has 29 symbol types, so a free key is about 29 × log₂26 ≈ %%H0_BITS%% bits. English is redundant by roughly 3–3.5 bits per letter (Shannon), so 32 letters can pin down only about 100–110 bits of key. That is far less than %%H0_BITS%%. The surplus means huge numbers of keys give fluent English. My annealing solver shows this directly. Run on Z32 with a free key, it returns dozens of different sentences that score above real Zodiac sentences. Real Zodiac text scores %%ENG_P10%%–%%ENG_P90%% (10th–90th percentile, median %%ENG_MED%%) on the same scale.</p>
+<p>The planted test makes the point sharper. I took real 32-letter passages from Zodiac's letters and enciphered them with Z32-like keys (29 symbol types, three repeats). Then I ran exactly the same solver. It never recovered the passage. Every time it found a different sentence that scores <i>higher</i> than the true one:</p>
+<div class="tablewrap"><table>
+<tr><th>planted Zodiac passage</th><th>solver's best reading</th><th class="num">true score</th><th class="num">found score</th></tr>
+%%FREE_PLANTED%%
+</table></div>
+<p>So with a free key, no reading of Z32 can be told apart from the others by the text alone. A Z32 "solution" can only be convincing if it comes with a key that was fixed <i>before</i> the plaintext was chosen. That key could be a key Zodiac already used, a rule that ties symbols together, or a method that leaves few choices. The rest of this page tests every such rule I could think of.</p>
+
+<h2 id="battery">The hypothesis battery</h2>
+<p>Each hypothesis is a rule that reduces the key. For each one:</p>
+<ol>
+<li>"bits" is the size of the remaining key space.</li>
+<li>The same solver runs on Z32 under the rule.</li>
+<li>The solver runs on 12 planted ciphers where the rule is true, using real Zodiac sentences. This measures whether the rule could ever give a unique answer.</li>
+<li>Where it applies, the solver runs on 10 shuffles of Z32's symbols. Same symbols and rule, order destroyed.</li>
+</ol>
+<p>A rule that recovers its planted ciphers but gives Z32 a score far below them is ruled out. A rule whose planted ciphers can't be recovered cannot decide anything, whatever it produces for Z32. Scores are the mean 5-gram score plus 20 × the word-bigram log-probability per letter.</p>
+<div class="tablewrap"><table id="hypTable">
+<tr><th>id</th><th>idea</th><th class="num">bits</th><th class="num">planted exact</th><th class="num">planted letters</th><th>best Z32 reading</th><th class="num">score</th><th class="num">shuffled Z32</th><th>verdict</th></tr>
+%%HYP_TABLE%%
+</table></div>
+<h3>Z32 against its shuffles and against planted sentences</h3>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>Z32, best reading</span><span><span class="sw" style="background:var(--null)"></span>shuffled Z32 (same symbols, random order)</span><span><span class="sw" style="background:var(--series-3)"></span>planted Zodiac sentences (true score)</span></div>
+<div class="scroll" id="chartHyp"></div>
+<p class="small">H14 is left out of this chart because it uses a different score (a pure word-bigram sum over 8 words). Hover any dot for its value; the table above lists them.</p>
+%%CANDS%%
+
+<h2 id="keys">Zodiac's own keys</h2>
+<p>If Zodiac wanted Z32 to be solvable, the obvious way was to reuse a key the public already had or could get. The Z408 key was printed in newspapers in August 1969. The Z340 key was his most recent, from November 1969. Applied directly, both give gibberish (H1, H2). So does a mixed key where every symbol keeps its Z408 or its Z340 letter (H3). So do both keys shifted by every Caesar step or reversed (H4, H5). Under each of these rules the planted ciphers come back almost letter-perfect, so the rules have real power. They just don't fit Z32.</p>
+<h3>Known key + transposition</h3>
+<p>Z340 was solved only after its diagonal transposition was undone. So I swept %%FAM%% reading orders of the 17 + 15 layout with each key. The orders cover:</p>
+<ul>
+<li>row, column, snake, diagonal and spiral routes in 8 symmetries on 8 grid shapes;</li>
+<li>every Z340-style constant step (row + a, column + b);</li>
+<li>every decimation;</li>
+<li>every columnar transposition of width 2–8;</li>
+<li>the inverse of each.</li>
+</ul>
+<p>The unknown symbols get their best letters for each order. Nulls are random letters with English frequencies, run through the same sweep. Planted positives are Zodiac sentences enciphered with the key and scrambled by a random member of the family.</p>
+<div class="tablewrap"><table>
+<tr><th>sweep</th><th class="num">Z32 best</th><th class="num">null best</th><th class="num">planted</th><th>Z32's best reading</th></tr>
+%%SWEEP_TABLE%%
+</table></div>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>Z32</span><span><span class="sw" style="background:var(--null)"></span>null (random letters through the same sweep)</span><span><span class="sw" style="background:var(--series-3)"></span>planted positive</span></div>
+<div class="scroll" id="chartSweep"></div>
+<p>Z32 lands among the nulls in every sweep, and in two of them below all nulls. The planted positives sit far to the right. Two Z408 planted cases came back as block-shuffled copies of the true sentence: the right words, in a different order.</p>
+<h3>"The old key, with a few slips"</h3>
+<p>Zodiac made encipherment errors in both solved ciphers. Could Z32 be one of his keys with some letters changed? Starting from each key, I freed one more symbol at a time, always the one whose freedom helps most, and re-solved. The grey lines do the same for 14 random keys (the Z340 key's letters shuffled among its symbols). If Z32 were a solved key plus a few slips, its line should climb to English well before the random ones.</p>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>Z340 key</span><span><span class="sw" style="background:var(--series-2)"></span>Z408 key</span><span><span class="sw" style="background:var(--null)"></span>14 random keys</span></div>
+<div class="scroll" id="chartErr"></div>
+<p>After 10 changed symbols, the Z340 key reaches %%ERR340%% and the Z408 key %%ERR408%%. Random keys reach %%ERR_RAND%% (median %%ERR_RAND_MED%%). Neither real key is closer to Z32 than a random key. A Z32 built on either key would need about a third of its symbols re-assigned, and at that point it is no longer the same key.</p>
+<details><summary>Readings along the two curves</summary>
+<div class="tablewrap"><table><tr><th class="num">freed</th><th>Z340: symbols freed</th><th class="num">score</th><th>Z340-based reading</th><th class="num">Z408 score</th><th>Z408-based reading</th></tr>
+%%ERR_TABLE%%</table></div></details>
+
+<h2 id="families">Look-alike symbols as one letter</h2>
+<p>The idea is that Zodiac may have drawn homophones of one letter as variants of one shape (filled/open, dotted, reversed). That would let a solver merge them. The solved keys show how he actually behaved. For each family, the table counts how many pairs of family members share a letter. It compares that count with random relabelling of the same key (20,000 shuffles).</p>
+<div class="tablewrap"><table>
+<tr><th>family</th><th>Z408 members</th><th class="num">same-letter pairs</th><th>Z340 members</th><th class="num">same-letter pairs</th></tr>
+%%FAM_TABLE%%
+</table></div>
+<p>Only the filled squares stand out. ■ and ◪ are both L in Z408 and both T in Z340. That is about a 1-in-20 chance in each key, and I picked it out after looking, so it is suggestive rather than proven. Z32 uses both (positions 5 and 24), so H9 ties them. The other families show no tendency at all. Triangles never share a letter in either key, so "all filled symbols are one letter" (■ ▲ ◪) has no support: ▲ was A in Z408 and P in Z340, while the squares were L and T. Across all 47 symbols the two keys share, %%SP_OBS%% pairs are homophones in both (■◪, ꓘP, TX, EZ; random relabelling gives %%SP_EXP%%, p = %%SP_P%%). Three of those four pairs occur in Z32 (H8).</p>
+<p><b>One oddity, H13.</b> If all nine non-letter symbols (△ ■ ɺ ▲ Ω ⊙ ʈ ◪ ⊕) are one letter, Z32 scores higher than every shuffle and than %%TN13%% random 9-symbol ties in the same order. The reason shows in the reading: "IT IS THAT THAT THE MOST WANT THING THAT". All ten tied slots become T. Zodiac did not space the symbols unusually evenly (largest gap 6, p = 0.28), so it is luck of where they fall. Three things keep it from being a lead. Real English almost never has 10 copies of one letter in 32 (p ≈ 0.0004 for T, 0.5% for E). Planted H13 ciphers were never recovered (0 of %%H13PL%%). Only %%H13PL%% could be built at all, because H13 needs some letter 9 or more times, and few Zodiac passages have that. And with 14 hypotheses checked against shuffles, about one such extreme rank is expected by chance.</p>
+<p>Even when correct, these merges are too weak to help. Z32's problem is about 30–40 bits of surplus freedom. Tying ■ to ◪ removes about 5 bits. Tying all nine non-letter symbols together (H13) removes about 38 bits, yet the planted ciphers are still never recovered.</p>
+<p><b>Where the symbols come from.</b> Of Z32's 27 symbols that also occur in Z408 or Z340, 25 are in both. If the 27 had been drawn at random from the 70-symbol union, about 2.7 would be Z408-only (seen: 0, p = %%P408%%) and 6.2 Z340-only (seen: 2, C and |, p = %%P340%%). Z32 is built from the shared core: plain letters, triangles, squares, ⊙ and ⊕. Its two Z340-only symbols tie it a little closer to Z340, but its key is not Z340's. Of the other two, ɺ is the 10th symbol of Z13 (transcribed <span class="mono">AENz0K0M0[NAM</span> in the same font), and Ω occurs in no other Zodiac cipher.</p>
+
+<h2 id="letters">Letters as letters</h2>
+<p>Z32 is mostly ordinary capitals: 22 of its 32 symbols are letters, counting the reversed ꓘ and ꟻ and the bar |. Several rules give those letters their own value:</p>
+<ul>
+<li><b>H16</b>: the letters mean themselves after one Caesar shift or Atbash, and the nine other symbols are free.</li>
+<li><b>H17</b>: every symbol is read as the letter it resembles (△▲ = A, ⊙⊕Ω = O, ʈ = T, ɺ = J), then shifted.</li>
+<li><b>Keyword ciphers</b> (table above): Vigenère, Beaufort or variant Beaufort with a keyword. The %%NKW%% keywords are every 3–12-letter word in Zodiac's letters plus topical words such as DIABLO, RADIANS, MAGN, BUTTONS and MIKADO.</li>
+</ul>
+<p>All three rules recover their planted ciphers. Z32 comes out as gibberish under all of them.</p>
+<p>Two more rules treat the nine non-letter symbols as structure:</p>
+<ul>
+<li><b>H14</b>: they are word spaces. That leaves 8 "words", <span class="mono">C · J| · Oꓘ · AMꟻ · ORTGX · FDV · HCEL · PW</span>, under a one-to-one substitution. Planted 8-word Zodiac fragments are recovered 7 times in 12. Z32's best is "I GO BY THE BLACK MRS WIND UP", the only kind of sentence its word pattern allows. It scores at the very bottom of the planted range. Its "MRS" needs the 5-letter word ORTGX to be BLACK and HCEL to be WIND.</li>
+<li><b>H15</b>: they are nulls. That leaves 22 letters with 20 classes, which is close to a free key again.</li>
+</ul>
+
+<h2 id="radians">The "radians" hint as a crib</h2>
+<p>The July 26, 1970 postscript ("The Mt. Diablo Code concerns Radians &amp; # inches along the radians") suggests the plaintext gives an angle and a distance. I generated %%RAD_N%% sentences of exactly 32 letters from templates combining:</p>
+<ul>
+<li>openings: THE BOMB IS, IT IS BURIED, DIG…</li>
+<li>a number of inches (ONE–TWELVE);</li>
+<li>a radian (ONE–SIX, or FIRST–SIXTH);</li>
+<li>endings: FROM MT DIABLO, FROM MAG N, NORTH…</li>
+</ul>
+<p>Only %%RAD_FREE%% fit Z32's three repeated symbols:</p>
+<ul>%%RAD_EX%%</ul>
+<p>None survive if ■ = ◪ as well. Under the Z340 key every template sentence disagrees with at least %%RAD_Z340%% of the 30 known letters. Under the Z408 key the minimum is %%RAD_Z408%% of 27. So the hint cannot serve as a crib. A message in this style is possible only with a new key, and then nothing distinguishes it from other sentences that fit.</p>
+
+<h2 id="tool">Encoder / decoder</h2>
+<div class="panel">
+<h3 style="margin-top:0">Key editor (decodes Z32)</h3>
+<div class="controls">
+<button id="k408">load Z408 key</button><button id="k340">load Z340 key</button><button id="kAgree">only where keys agree</button><button id="kClear">clear</button>
+<button id="kMinus">shift −1</button><button id="kPlus">shift +1</button><button id="kAtbash">Atbash</button>
+<label>Typing a letter also sets <select id="kTie"></select></label>
+<label>Load a candidate <select id="kCand"><option value="">—</option></select></label>
+<label>Reading order <select id="kOrder"></select></label>
+</div>
+<div class="keygrid" id="keyGrid"></div>
+<div class="out" id="kOut" style="margin-top:8px"></div>
+<p class="small" id="kInfo"></p>
+<p class="small">The letters typed here are also used by the visualizer's "custom key" reading.</p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">Encode with Zodiac's homophones</h3>
+<div class="controls">
+<label>Key <select id="eKey"><option value="340">Z340 key</option><option value="408">Z408 key</option></select></label>
+<label>Homophones <select id="eMode"><option value="cycle">cycled in order (as Zodiac mostly did)</option><option value="random">random</option></select></label>
+</div>
+<textarea id="eIn">The map coupled with this code will tell you where the bomb is set</textarea>
+<div id="eGlyphs" style="margin:6px 0;color:#1d3fa8"></div>
+<label class="small">Symbol codes (copy into the decoder): <input type="text" id="eCodes" style="width:100%" readonly></label>
+<p class="small" id="eNote"></p>
+<h3>Decode any symbol string</h3>
+<div class="controls">
+<label>Key <select id="dKey"><option value="340">Z340 key</option><option value="408">Z408 key</option><option value="custom">key editor</option></select></label>
+<button id="dZ32">paste Z32</button>
+</div>
+<input type="text" id="dIn" style="width:100%" placeholder="type font codes, or click symbols below">
+<div id="dPalette" style="margin:6px 0"></div>
+<div id="dGlyphs" style="margin:6px 0;color:#1d3fa8"></div>
+<div class="out" id="dOut"></div>
+</div>
+
+<h2 id="next">What could still work</h2>
+<ul>
+<li><b>A key nobody has.</b> Every key Zodiac is known to have used, plus simple shifts, mixes and slips of those keys, is ruled out. If Z32 was meant to be solved, it needed information outside the cipher. That could be a new key sheet, a keyword stated somewhere else, or something on the map. None of that is known.</li>
+<li><b>The map, not a language.</b> "Radians & # inches along the radians" points to numbers: an angle around the 0-3-6-9 dial and a distance on the map. If Z32 encodes digits (Faycal's digit idea), any digit string is possible. "Interesting" coordinates also turn up by chance (see the <a href="https://doranchak.github.io/z32-digits-gps-experiment/">Z32 digits GPS experiment</a>). Such readings can't be checked from the cipher alone.</li>
+<li><b>Z13 jointly.</b> <a href="https://doranchak.github.io/misc-crypto-mysteries/zodiac-z13-cipher">Z13</a> (April 1970, <span class="mono">AENz0K0M0[NAM</span>) shares five symbol types with Z32: A, E, M, ⊕ and the hooked ⊥ (ɺ here), which no other cipher has. If both used one key, a Z32 candidate would also fix part of the Z13 name. That adds only a handful of bits, so it might rank candidates but cannot confirm one.</li>
+<li><b>What a convincing solution would need.</b> A rule fixed in advance that leaves few enough keys for its planted ciphers to be recovered (like H1–H5, H16, H17 here). It must also give Z32 a reading that scores like real English, far above shuffled-symbol nulls. Nothing tested so far does both.</li>
+</ul>
+
+<h2 id="method">Method and files</h2>
+<ul>
+<li><b>Scoring</b>: AZdecrypt's 5-gram table (jarlve reddit v1912) plus a word-bigram model built from a Gutenberg + OpenSubtitles count of 60,000 words. Zodiac's own vocabulary is added. Each reading is segmented with a 6-state beam Viterbi; an unknown letter costs −12. Score = mean 5-gram + 20 × bigram log-prob per letter.</li>
+<li><b>Solver</b>: <span class="mono">work/z32sa.c</span>. It runs simulated annealing (200k steps × 30 restarts), exhaustive search for small key spaces, or a one-to-one key with swap moves. It also has sweep modes for reading orders and keyword lists.</li>
+<li><b>Scripts</b> in <span class="mono">work/</span>:
+  <ul>
+  <li><span class="mono">stats.py</span>: symbol inventory and families;</li>
+  <li><span class="mono">hyp.py</span>: the 19 hypotheses with planted controls;</li>
+  <li><span class="mono">nulls.py</span>: shuffled-order nulls; <span class="mono">tienull.py</span>: random-tie nulls for H10, H11, H13, H18;</li>
+  <li><span class="mono">transpo.py</span> and <span class="mono">trans.py</span>: the reading-order sweep;</li>
+  <li><span class="mono">vig.py</span>: keyword ciphers;</li>
+  <li><span class="mono">errors.py</span>: key slips;</li>
+  <li><span class="mono">radians.py</span>: the radians crib;</li>
+  <li><span class="mono">pattern.py</span>: the word-pattern solver.</li>
+  </ul>
+  Results are in <span class="mono">work/results/*.json</span>. <span class="mono">build_lm.py</span> and <span class="mono">build_bigram.py</span> rebuild the language-model files.</li>
+<li><b>Planted plaintexts</b>: 1,059 word-aligned 32-letter passages from Zodiac's letters (<span class="mono">data/zodiac-letters-combined.txt</span>).</li>
+<li><b>Data</b>: Z408 and Z340 ciphertext and plaintext in font codes (<span class="mono">data/</span>, from zodiac-cipher-key-visualizer). The font is in <span class="mono">font/</span>; <a href="img/font-code-chart.png">chart of every font code</a>.</li>
+<li><b>Rebuilding</b>: <span class="mono">work/cache/</span> is not committed. <span class="mono">build_lm.py</span> takes the 5-gram table from a local AZdecrypt checkout. <span class="mono">build_bigram.py</span> takes a pickled word/bigram count. Then compile <span class="mono">cc -O3 -o cache/z32sa z32sa.c -lm</span> and run the scripts.</li>
+</ul>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Button letter and cipher, June 26, 1970: Tom Voigt, <a href="https://zodiackiller.com/letters_index.html">zodiackiller.com letters index</a>.</li>
+<li>July 26, 1970 letter with the "Radians" postscript: transcription in <a href="https://github.com/doranchak/zodiac-killer-ciphers">zodiac-killer-ciphers</a> (docs/letters). Wikipedia also gives the postscript: <a href="https://en.wikipedia.org/wiki/Zodiac_Killer">Zodiac Killer</a>.</li>
+<li>Map description and the radian theory: <a href="https://zodiackillerfacts.com/myths-legends/debunking-the-radian-theory/">ZodiacKillerFacts, "Debunking the radian theory"</a>. Gareth Penn's radian work appeared in <i>Times 17</i> (1987).</li>
+<li>Z340 solution and keys: D. Oranchak, S. Blake, J. Van Eycke, "The Solution of the Zodiac Killer's 340-Character Cipher", which also discusses why Z13 and Z32 can't be checked as they stand.</li>
+<li>Earlier Z32 visual experiments: <a href="https://doranchak.github.io/z32-anagram-animation/">Z32 anagram animation</a>, <a href="https://doranchak.github.io/z32-digits-gps-experiment/">digits GPS experiment</a>, <a href="https://doranchak.github.io/z32-faycal-digit-flip">Faycal digit flip</a>.</li>
+<li>N-gram tables: <a href="https://github.com/doranchak/azdecrypt">AZdecrypt</a> (Jarl Van Eycke).</li>
+</ul>
+</main>
+<script>window.DATA = %%DATA%%;</script>
+<script>
+%%JS%%
+</script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zodiac Z13 ("My name is —"): fit scoring, name generator and corpus search</title>
+<style>
+@font-face{font-family:"ZodiacGlyphs";src:url("z340-z408-combined-font-monospaced-webfont.woff2") format("woff2"),url("z340-z408-combined-font-monospaced-webfont.woff") format("woff");}
+:root{
+  color-scheme: light;
+  --surface:#fcfcfb; --surface-2:#f3f2ef; --grid:#e4e3df; --text:#0b0b0b; --text-2:#52514e; --muted:#8a8984;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600; --ok:#008300; --bad:#c03a39; --border:#dcdbd6;
+  --hl:#fde9a8; --slip:#f2a600;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface:#1a1a19; --surface-2:#242422; --grid:#34342f; --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e87;
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05; --ok:#0ca30c; --bad:#e66767; --border:#3a3a36; --hl:#5a4a10; --slip:#d28e05;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface:#1a1a19; --surface-2:#242422; --grid:#34342f; --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e87;
+  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05; --ok:#0ca30c; --bad:#e66767; --border:#3a3a36; --hl:#5a4a10; --slip:#d28e05;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:28px;margin:0 0 4px} h2{font-size:21px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:16px;margin:24px 0 8px}
+.sub{color:var(--text-2);margin:0 0 18px}
+.small{font-size:12.5px;color:var(--text-2)} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.verdict{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:18px 0}
+.verdict li{margin:6px 0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:9px;border:1px solid var(--border);color:var(--text-2);margin-right:4px;white-space:nowrap}
+.tier{display:inline-block;min-width:22px;text-align:center;font-weight:700;font-size:12px;padding:1px 6px;border-radius:9px;border:1px solid var(--border)}
+.tier.A{border-color:var(--ok);color:var(--ok)} .tier.B{border-color:var(--series-1);color:var(--series-1)}
+.tier.C{border-color:var(--series-2);color:var(--text)} .tier.D{border-color:var(--muted);color:var(--text-2)} .tier.none{border-color:var(--bad);color:var(--bad)}
+a{color:var(--series-1)}
+table{border-collapse:collapse;font-size:13.5px;margin:8px 0}
+th,td{border-bottom:1px solid var(--grid);padding:5px 9px;text-align:left;vertical-align:top}
+th{color:var(--text-2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+img.frame{max-width:100%;border:1px solid var(--border);border-radius:6px;background:#fff}
+.figrow{display:flex;gap:16px;flex-wrap:wrap} .figrow figure{flex:1 1 360px;margin:0}
+figcaption{font-size:12.5px;color:var(--text-2);margin-top:4px}
+.stat{display:inline-block;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:4px 10px;margin:2px 4px 2px 0;font-variant-numeric:tabular-nums}
+.stat b{font-size:17px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);margin:4px 0}
+.legend .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+details{margin:8px 0} summary{cursor:pointer;color:var(--series-1)}
+.panel{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:12px 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:13.5px;margin-bottom:8px}
+.controls label{white-space:nowrap}
+select,input[type=text],input[type=number],textarea,button{font:inherit;font-size:13.5px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 7px}
+input.big{font-size:18px;padding:5px 10px;width:min(460px,100%);font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+button{cursor:pointer} button:hover{border-color:var(--series-1)}
+textarea{width:100%;min-height:70px;font-family:ui-monospace,Menlo,monospace}
+.scroll{overflow-x:auto}
+.glyph{font-family:"ZodiacGlyphs",ui-monospace,monospace}
+.z13big{font-family:"ZodiacGlyphs";font-size:40px;letter-spacing:6px}
+svg text{fill:var(--text-2);font-size:11px}
+svg .gl{font-family:"ZodiacGlyphs";fill:var(--text);font-size:26px}
+svg .pl{font-family:ui-monospace,Menlo,monospace;fill:var(--text);font-size:22px;font-weight:600}
+svg .pl.bad{fill:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13.5px}
+.kv div:nth-child(odd){color:var(--text-2)}
+.keytab td{text-align:center;padding:3px 8px} .keytab .glyph{font-size:22px}
+.cols{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.tbox{max-height:620px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface)} .tbox table{margin:0} .tbox th{position:sticky;top:0;background:var(--surface-2);z-index:1} .cols > div{flex:1 1 340px;min-width:0}
+.pill{display:inline-block;padding:0 6px;border-radius:5px;background:var(--hl)}
+.bar{height:6px;background:var(--grid);border-radius:3px;overflow:hidden;margin:6px 0} .bar > div{height:100%;background:var(--series-1);width:0}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:320px;display:none}
+.note{border-left:3px solid var(--series-1);padding:4px 12px;margin:10px 0;color:var(--text-2)}
+.warn{border-left:3px solid var(--bad);padding:4px 12px;margin:10px 0}
+ol li,ul li{margin:4px 0}
+.toc{columns:2;font-size:14px} .toc li{margin:2px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--surface-2);padding:0 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+<h1>Zodiac Z13: "My name is —"</h1>
+<p class="sub">How well do candidate names and phrases fit the Zodiac's 13-symbol cipher of 20 April 1970? This page scores fits (exact or with one slip, simple or homophonic substitution), searches 2.19 billion English phrases and 4.4 billion generated names, and sets out what it would take to confirm a solution. Built 2026-12-06.</p>
+
+<div class="verdict">
+<b>Summary</b>
+<ul>
+<li><b>Z13 is still unsolved, and this search can't solve it.</b> The ciphertext is too short to single out a plaintext. <span id="v-a"></span></li>
+<li><b>Fits can be ranked.</b> Four tiers: <span class="tier A">A</span> exact simple substitution, <span class="tier B">B</span> exact homophonic, <span class="tier C">C</span> simple substitution with one slip, <span class="tier D">D</span> homophonic with one slip. A likelihood model built from Zodiac's own habits (about 2% slipped symbols, the homophone counts of the Z408 and Z340 keys) turns each candidate into one number. <span id="v-b"></span></li>
+<li><b>ALFRED E NEUMAN is a tier C fit:</b> it needs one slip, at position 3 or 11, where the cipher repeats <span class="glyph">N</span> but the name has F and M. <span id="v-c"></span></li>
+<li><b>The 1969 callbook gives no usable fit.</b> <span id="v-d"></span></li>
+<li><b>Z13 is more likely a simple substitution than a Z408/Z340-style homophonic cipher.</b> The tripled <span class="glyph">0</span> in five letters would be unusual under Zodiac's homophones. Averaged over English phrases, the observed pattern is <span id="v-e"></span> times more probable under simple substitution. Neither Zodiac key reads Z13: the Z408 key gives <span class="mono">WEED?S?H??EWH</span> and the Z340 key gives <span class="mono">DREA?A?O??EDO</span>.</li>
+<li><b>Confirming a solution needs evidence from outside the ciphertext:</b> a candidate chosen before testing, an exact and fully stated key that does more work than 13 symbols (Z32 shares 5 of Z13's 8 symbols), and independent physical evidence. See <a href="#confirm">what it would take</a>.</li>
+</ul>
+</div>
+
+<ol class="toc">
+<li><a href="#cipher">The cipher</a></li>
+<li><a href="#scoring">How fits are scored</a></li>
+<li><a href="#viz">Fit checker, visualizer, encoder/decoder</a></li>
+<li><a href="#neuman">ALFRED E NEUMAN examined</a></li>
+<li><a href="#names">Name generator and name sources</a></li>
+<li><a href="#corpus">Corpus search: words and phrases</a></li>
+<li><a href="#proposals">Proposed solutions and suspects</a></li>
+<li><a href="#confirm">What it would take to confirm a solution</a></li>
+<li><a href="#method">Method, data and reproducibility</a></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="cipher">1. The cipher</h2>
+<div class="figrow">
+<figure><img class="frame" src="img/z13-letter-1970-04-20.png" alt="Zodiac letter of 20 April 1970 with the 13-symbol cipher after 'My name is'" style="max-height:520px"><figcaption>Zodiac letter postmarked 20 April 1970 ("This is the Zodiac speaking … My name is —").</figcaption></figure>
+<figure>
+<img class="frame" src="img/z13-line.png" alt="Close-up of the Z13 line">
+<figcaption>The cipher line, enlarged from the same image.</figcaption>
+<p class="z13big" aria-label="Z13 in Zodiac glyph font">AENz0K0M0[NAM</p>
+<p>Transcription: <b class="mono">A E N ⊕ ⊗ K ⊗ M ⊗ ⊥ N A M</b>. ⊕ is the crosshair circle (Zodiac's sign), ⊗ is a circle with an X (often typed as "8"), and ⊥ is an upside-down T. Glyphs on this page use the combined Z340/Z408 font, in which Z13 is <code>AENz0K0M0[NAM</code>.</p>
+<p>The 13 symbols include 8 different ones, and four of them repeat:</p>
+<table>
+<tr><th>Symbol</th><th>Positions</th><th>Constraint on the plaintext</th></tr>
+<tr><td class="glyph" style="font-size:20px">A</td><td>1, 12</td><td>P1 = P12</td></tr>
+<tr><td class="glyph" style="font-size:20px">N</td><td>3, 11</td><td>P3 = P11</td></tr>
+<tr><td class="glyph" style="font-size:20px">M</td><td>8, 13</td><td>P8 = P13</td></tr>
+<tr><td class="glyph" style="font-size:20px">0</td><td>5, 7, 9</td><td>P5 = P7 = P9</td></tr>
+<tr><td class="glyph" style="font-size:20px">E z K [</td><td>2, 4, 6, 10</td><td>no repeat</td></tr>
+</table>
+</figure>
+</div>
+<h3>Zodiac's own keys don't read it</h3>
+<p>Six of Z13's symbols also occur in Z408, and six in Z340 (⊗ and ⊥ appear in neither). Applying the solved keys to the shared symbols:</p>
+<table id="keyTable"></table>
+<p class="small">Keys derived symbol by symbol from the Z408 cipher/plaintext and the transposed Z340 cipher/plaintext in the author's zodiac-cipher-explorer data. Neither gives a word, so Z13 doesn't reuse either key (or it isn't a substitution at all).</p>
+
+<!-- ============================================================ -->
+<h2 id="scoring">2. How fits are scored</h2>
+<p>Any 13-letter candidate is tested against the symbol pattern only, because nothing is known about the key. There are two encipherment models:</p>
+<ul>
+<li><b>Simple substitution</b> (non-homophonic): one symbol per letter. The plaintext's repeat pattern must equal the cipher's: equal symbols ⇔ equal letters. This is an isomorph.</li>
+<li><b>Homophonic substitution</b>, as Zodiac used in Z408 and Z340: a letter may have several symbols. Equal symbols ⇒ equal letters, but one letter may appear under different symbols.</li>
+</ul>
+<p>A <b>slip</b> is one position where Zodiac wrote the wrong symbol. A candidate fits "with one slip" if it fits once one position is set aside. Z408 and Z340 each contain about 8 slipped symbols (for example MOAT for MOST and SNDALL for AND ALL in Z408), so a slip rate of ε ≈ 2% per symbol is realistic.</p>
+
+<table>
+<tr><th>Tier</th><th>Definition</th><th class="num">Rate in English phrases</th><th class="num">Rate in American names</th><th>Example</th></tr>
+<tr><td><span class="tier A">A</span></td><td>Perfect simple substitution (isomorph)</td><td class="num" id="r-A"></td><td class="num" id="rn-A"></td><td class="mono">IN THE DESERT IS</td></tr>
+<tr><td><span class="tier B">B</span></td><td>Perfect homophonic, not an isomorph</td><td class="num" id="r-B"></td><td class="num" id="rn-B"></td><td class="mono">OF THE DEFEAT OF</td></tr>
+<tr><td><span class="tier C">C</span></td><td>Simple substitution with one slip</td><td class="num" id="r-C"></td><td class="num" id="rn-C"></td><td class="mono">ALFRED E NEUMAN</td></tr>
+<tr><td><span class="tier D">D</span></td><td>Homophonic with one slip</td><td class="num" id="r-D"></td><td class="num" id="rn-D"></td><td class="mono">OF THE EFFECT OF</td></tr>
+</table>
+<p class="small">Phrase rates: share of all <span id="r-tot"></span> word-aligned 13-letter phrases in the corpus search (section 6), counted by occurrence. Name rates: share of name popularity, among 13-letter names of the form FIRST I LAST (section 5).</p>
+
+<figure>
+<div class="legend" id="rateLegend"></div>
+<div id="rateChart"></div>
+<figcaption>How often a random 13-letter English phrase or American name lands in each tier (log scale). Names fit less often than phrases. Phrases are full of THE, OF and E, which supply the repeats Z13 needs.</figcaption>
+</figure>
+
+<h3>One number per candidate: the likelihood</h3>
+<p>The tiers say <i>how</i> a candidate fits. A likelihood says <i>how probable</i> the exact Z13 pattern would be if that candidate were the plaintext, so slips and homophones are weighed by how likely Zodiac was to produce them:</p>
+<ul>
+<li>Each position is enciphered correctly with probability 1 − ε (ε = <span id="m-eps"></span>), choosing uniformly among the h<sub>L</sub> symbols of its letter. With probability ε it gets a random symbol from a repertoire of S = <span id="m-S"></span> (Z408 has 54 symbols, Z340 has 63).</li>
+<li><b>Model S</b> (simple): h<sub>L</sub> = 1 for every letter. <b>Model H</b> (Zodiac-style homophonic): h<sub>L</sub> = the mean of the Z408 and Z340 homophone counts (E 6.5, T 5, A/I/N 4.5, O/R/S 4 … K, M, C, G, V, X = 1).</li>
+<li>Without slips, L = (1−ε)<sup>13</sup> · ∏<sub>L</sub> h<sub>L</sub>(h<sub>L</sub>−1)…(h<sub>L</sub>−n<sub>L</sub>+1) / h<sub>L</sub><sup>m<sub>L</sub></sup>, where n<sub>L</sub> is the number of cipher symbols carrying letter L and m<sub>L</sub> its occurrences. Under model H, a letter with 6.5 homophones written three times with the <i>same</i> symbol costs a factor of 6.5² ≈ 42.</li>
+<li>A slip costs ε. It also costs a factor of 1/S when the slip had to <i>copy a symbol already used elsewhere</i> (a <b>spurious repeat</b>: the cipher repeats where the plaintext doesn't, as with ALFRED E NEUMAN), or (S−7)/S when it only had to produce an unused symbol (a <b>missing repeat</b>: the plaintext repeats where the cipher doesn't). Spurious-repeat slips are about 50× less likely than missing-repeat ones.</li>
+<li>L<sub>mix</sub> = ½ L<sub>S</sub> + ½ L<sub>H</sub>. The <b>fit likelihood ratio</b> is LR = L<sub>mix</sub> divided by the average L<sub>mix</sub> of random English phrases (<span id="m-refp"></span>) or of random names (<span id="m-refn"></span>). log<sub>10</sub> LR is the evidence the fit adds, in "bans".</li>
+</ul>
+<table id="lrTable"></table>
+<p class="note">Model S explains the observed Z13 pattern far better than model H, on average <span id="m-sh"></span>× better for English phrases and <span id="m-shn"></span>× for names. Under Zodiac's homophonic habits, repeated symbols in such a short text should be rare, but Z13 has four repeats, including ⊗ three times in five letters. Model H would favour letters that Zodiac gave a single symbol, such as K, M, C, G, V or X.</p>
+
+<!-- ============================================================ -->
+<h2 id="viz">3. Fit checker, visualizer and encoder/decoder</h2>
+<div class="panel">
+<div class="controls">
+<label>Candidate plaintext: <input type="text" class="big" id="cand" value="ALFRED E NEUMAN" spellcheck="false"></label>
+<select id="examples"><option value="">examples…</option></select>
+</div>
+<div class="scroll"><svg id="vizSvg" width="700" height="230" role="img" aria-label="Alignment of the candidate with Z13"></svg></div>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>A link</span><span><span class="sw" style="background:var(--series-2)"></span>N link</span><span><span class="sw" style="background:var(--series-3)"></span>M link</span><span><span class="sw" style="background:var(--series-4)"></span>⊗ links</span><span><span class="sw" style="background:var(--bad)"></span>broken link (letters differ)</span><span><span class="sw" style="background:transparent;border:2px solid var(--slip);border-radius:3px"></span>slip position</span><span>h = same letter under different symbols (needs homophones)</span></div>
+<div class="cols">
+<div><h3>Fit</h3><div class="kv" id="fitKv"></div></div>
+<div><h3>Implied key</h3><div id="keyOut"></div><p class="small">If the reading needs a slip, the key is shown with the most likely slip set aside.</p></div>
+</div>
+<h3>Cross-check with Z32 (June 1970)</h3>
+<p class="small">Z32 shares five symbols with Z13 (A, E, M, ⊕, ⊥ at Z32 positions 9, 27, 10, 29, 8). If Zodiac reused Z13's key, the candidate's key would put these letters into Z32. There's no evidence the key was reused, so this is a consistency check, not a test.</p>
+<div class="scroll" id="z32Out"></div>
+</div>
+
+<div class="cols">
+<div class="panel">
+<h3 style="margin-top:0">Decoder</h3>
+<p class="small">Choose a letter for each Z13 symbol. The tool spells the plaintext and checks the key: a simple substitution needs a different letter for each symbol.</p>
+<div id="decInputs" class="controls"></div>
+<div class="mono" style="font-size:20px" id="decOut"></div>
+<div class="controls"><button id="decLoad">load key from candidate</button><button id="decSend">check this plaintext above</button></div>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">Encoder</h3>
+<p class="small">Enter a 13-letter plaintext. The tool shows the cipher Zodiac would have written for it with a simple substitution, reusing Z13's glyphs where it can and spare Zodiac glyphs elsewhere, and marks where it differs from Z13. Text of any length can also be enciphered with the candidate's key.</p>
+<div class="controls"><label>Plaintext: <input type="text" id="encIn" value="ALFRED E NEUMAN" style="width:260px"></label></div>
+<div class="scroll" id="encOut"></div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="neuman">4. ALFRED E NEUMAN examined</h2>
+<div id="neumanBox"></div>
+
+<!-- ============================================================ -->
+<h2 id="names">5. Name generator and name sources</h2>
+<p>Since Z13 follows "My name is", the natural candidates are names. Five sources were tested. For each person, every common spelling was generated: as listed, FIRST LAST, FIRST I LAST, FIRST MIDDLE LAST, nicknames (ROBERT → BOB, BOBBY …), LAST FIRST, initials with middle name (F LEE BAILEY), the middle name alone (LEIGH ALLEN), titles (MR, DR …) and JR/SR.</p>
+<table id="srcTable"></table>
+<p class="small">"Expected by chance" uses the unweighted per-spelling rates of generated FIRST LAST names. Every source is in line with chance. ALFRED E NEUMAN is on the case list <i>because</i> it was proposed for Z13, so its presence there isn't independent evidence.</p>
+
+<h3>1969 callbook (6th call district)</h3>
+<div id="callbookOut"></div>
+
+<h3>English Wikipedia article titles</h3>
+<p>All <span id="wt-n"></span> titles with exactly 13 letters (Nov 2023 dump) were tested. None fits exactly, and <span id="wt-c"></span> fit with one simple-substitution slip:</p>
+<div id="wikiOut"></div>
+
+<h3>Generated names: SSA first names × Census surnames</h3>
+<p>The exhaustive generator crosses <span id="g-first"></span> SSA first names (top-1000 lists for births <span id="g-years"></span>, men weighted 85%, women 15%) with <span id="g-sur"></span> 2010 Census surnames in ten patterns. A name's prior is first-name share × surname share (× initial or middle-name share) × pattern weight. <span id="g-tot"></span></p>
+<div class="scroll"><table id="genTable"></table></div>
+<p class="small">Mass = share of name popularity (13-letter names of that pattern) falling in the tier. Even with ~4.4 billion combinations, only a handful of exact fits exist, and they're mostly rare names. Weighted by popularity, about <span id="g-massA"></span> of 13-letter American names fit exactly.</p>
+<div class="controls"><label>Pattern <select id="genPat"></select></label><label>Tier <select id="genTier"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><span class="small" id="genNote"></span></div>
+<div class="tbox" id="genList"></div>
+
+<h3>Interactive name generator</h3>
+<div class="panel">
+<p class="small">Runs in your browser on the top <span id="ig-f"></span> first names and top <span id="ig-l"></span> surnames (covering <span id="ig-mass"></span> of the population). "Find all fits" enumerates every combination of the chosen pattern and keeps those in the tiers you tick. "Random names" draws names weighted by popularity, to show how rare fits are. "Test my list" checks pasted names (one per line) in all their common spellings.</p>
+<div class="controls">
+<label>Pattern <select id="igPat">
+<option>FIRST LAST</option><option>FIRST I LAST</option><option>FIRST MIDDLE LAST</option><option>LAST FIRST</option><option>FIRST LAST JR</option><option>TITLE FIRST LAST</option><option>I MIDDLE LAST</option>
+</select></label>
+<label><input type="checkbox" class="igT" value="A" checked> A</label><label><input type="checkbox" class="igT" value="B" checked> B</label><label><input type="checkbox" class="igT" value="C" checked> C</label><label><input type="checkbox" class="igT" value="D"> D</label>
+<button id="igRun">Find all fits</button><button id="igRand">Random names (200,000)</button><button id="igStop">Stop</button>
+</div>
+<div class="bar"><div id="igBar"></div></div>
+<div class="small" id="igStatus"></div>
+<details><summary>Test my list of names</summary>
+<textarea id="igList" placeholder="One name per line, e.g. Arthur Leigh Allen"></textarea>
+<button id="igListRun">Test my list</button>
+</details>
+<div class="tbox" id="igOut" style="max-height:520px"></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="corpus">6. Corpus search: words and phrases</h2>
+<p>Every 13-letter run of whole words was taken from ~34 GB of English text: Project Gutenberg, English Wikipedia (Nov 2023), BookCorpusOpen, OpenSubtitles 2018, 3.2 M song lyrics, AO3 fan fiction, 30 Bible translations, poetry, film scripts and creepypastas. Each run had to start and end on a word boundary, with only spaces, hyphens, commas and initials' periods inside, so "ALFRED E. NEUMAN" counts. That gave <b id="c-tot"></b> phrases. Each was tested in all four tiers, and phrases directly after "… NAME IS" were flagged.</p>
+<table id="corpusSrc"></table>
+<p class="small"><span id="c-degen"></span></p>
+<div class="panel">
+<div class="controls">
+<label>Tiers <input type="checkbox" class="cT" value="A" checked>A <input type="checkbox" class="cT" value="B" checked>B <input type="checkbox" class="cT" value="C" checked>C <input type="checkbox" class="cT" value="D">D</label>
+<label>Search <input type="text" id="cSearch" placeholder="e.g. NEWTON"></label>
+<label><input type="checkbox" id="cNameis"> after "NAME IS" only</label>
+<label>Sort <select id="cSort"><option value="n">occurrences</option><option value="L">likelihood</option></select></label>
+<span class="small" id="cCount"></span>
+</div>
+<div class="tbox" id="cTable"></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="proposals">7. Proposed solutions and suspects</h2>
+<p>Hundreds of Z13 readings have been proposed. Most of them anagram, transpose, select letters or use a keyword step, so they can't be tested as straight substitutions. Two well-known name proposals:</p>
+<table id="propTable"></table>
+<h3>Suspects</h3>
+<p>Every suspect named in Wikipedia's Zodiac Killer article (including the four it lists as cleared), in all the spellings above. For each, the table gives the 13-letter spelling that needs the fewest slips. People tied to the theories but not suspected (accusers, authors, a victim) were tested with the case names and aren't listed here.</p>
+<div class="scroll"><table id="suspTable"></table></div>
+<p class="small">None comes within one slip. The closest needs 3 slips (homophonic), which is no better than chance for a 13-letter name.</p>
+
+<!-- ============================================================ -->
+<h2 id="confirm">8. What it would take to confirm a solution</h2>
+<div id="confirmBox"></div>
+
+<!-- ============================================================ -->
+<h2 id="method">9. Method, data and reproducibility</h2>
+<ul>
+<li><b>Transcription</b> checked against the letter image: <span class="mono">A E N ⊕ ⊗ K ⊗ M ⊗ ⊥ N A M</span>, matching the author's existing data (<code>AENz0K0M0[NAM</code>).</li>
+<li><b>Engine</b> <code>work/z13lib.py</code> handles the classes, the one-slip tests, the tiers and the likelihood model. The JavaScript on this page reproduces it exactly, and the builder checks that the two agree.</li>
+<li><b>Corpus scan</b> <code>work/z13scan.c</code> (C, word-aligned windows, all four tiers, "NAME IS" flag), fed by <code>work/feed.py</code> through <code>work/scan_all.sh</code>. 15 parallel workers took about 2 minutes. <code>work/aggregate_corpus.py</code> merges the hits into distinct phrases and base rates.</li>
+<li><b>Name generator</b> <code>work/namegen.py</code> builds the variants (helpers in <code>work/names_common.py</code>) and drives <code>work/namefit.c</code>, which crosses prefix and suffix lists exhaustively (4.4 billion combinations in about 30 s).</li>
+<li><b>Data</b>: SSA top-1000 baby names by year (mirror <code>hadley/data-baby-names</code>, since ssa.gov refused the scripted download), Census 2010 surnames (<code>www2.census.gov/topics/genealogy/2010surnames/names.zip</code>), the Summer 1969 Radio Amateur Callbook for the 6th district (user's transcription), the user's <code>zodiac-names.txt</code> and <code>all-names-z13-list2-sorted.txt</code>, and the Wikipedia and BookCorpusOpen parquet files from Hugging Face. Corpora are read, not redistributed. Only 13-letter phrases appear here.</li>
+<li><b>Results</b>: <code>data/z13_results.json</code> holds everything shown on this page. <a href="data/corpus_phrase_fits.tsv"><code>data/corpus_phrase_fits.tsv</code></a> lists every distinct corpus phrase in tiers A–D (filler flagged), and <a href="data/generated_name_fits_ABC.tsv"><code>data/generated_name_fits_ABC.tsv</code></a> lists every generated name in tiers A–C. <code>work/build_report.py</code> rebuilds this file.</li>
+<li><b>Limits</b>: the model's ε, S and h<sub>L</sub> are estimates. Name priors cover the top-1000 first names per year and the 162k Census surnames, not rare names or aliases. Corpus phrase rates reflect running text, not the space of everything Zodiac might have written.</li>
+</ul>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+// ---------------------------------------------------------------- engine (mirrors work/z13lib.py)
+const CLS = D.model.cls, N = 13, EPS = D.model.eps, SREP = D.model.S;
+const SYMS = D.model.syms, FONT = D.model.font;
+const CLASS_POS = [...Array(8)].map((_, k) => CLS.map((c, i) => c === k ? i : -1).filter(i => i >= 0));
+const HZ = D.keys.hz, HS = {}; 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => HS[c] = 1);
+const Z13F = 'AENz0K0M0[NAM';
+const letters = s => (s || '').toUpperCase().replace(/[^A-Z]/g, '');
+function fits(p, skip, simple) {
+  const cl = Array(8).fill(null), own = {};
+  for (let i = 0; i < N; i++) {
+    if (i === skip) continue;
+    const k = CLS[i], x = p[i];
+    if (cl[k] === null) cl[k] = x; else if (cl[k] !== x) return false;
+    if (simple) { if (own[x] === undefined) own[x] = k; else if (own[x] !== k) return false; }
+  }
+  return true;
+}
+function classify(p) {
+  p = letters(p); if (p.length !== N) return null;
+  const ps = fits(p, -1, true), ph = fits(p, -1, false);
+  const es = ps ? [] : [...Array(N).keys()].filter(i => fits(p, i, true));
+  const eh = ph ? [] : [...Array(N).keys()].filter(i => fits(p, i, false));
+  const tier = ps ? 'A' : ph ? 'B' : es.length ? 'C' : eh.length ? 'D' : null;
+  return {p, ps, ph, es, eh, tier};
+}
+function ff(h, n) { let r = 1; for (let j = 0; j < n; j++) r *= Math.max(h - j, 0); return r; }
+function rest(p, skip, h) {
+  const cl = Array(8).fill(null), size = Array(8).fill(0);
+  for (let i = 0; i < N; i++) {
+    if (i === skip) continue;
+    const k = CLS[i], x = p[i];
+    if (cl[k] === null) cl[k] = x; else if (cl[k] !== x) return 0;
+    size[k]++;
+  }
+  const nl = {}, ml = {};
+  for (let k = 0; k < 8; k++) { if (cl[k] === null) continue; nl[cl[k]] = (nl[cl[k]] || 0) + 1; ml[cl[k]] = (ml[cl[k]] || 0) + size[k]; }
+  let r = 1;
+  for (const x in nl) { r *= ff(h[x], nl[x]) / Math.pow(h[x], ml[x]); if (r === 0) return 0; }
+  return r;
+}
+function likelihood(p, h) {
+  const l0 = Math.pow(1 - EPS, N) * rest(p, -1, h), terms = {};
+  for (let i = 0; i < N; i++) {
+    const r = rest(p, i, h); if (!r) continue;
+    const others = CLASS_POS[CLS[i]].filter(j => j !== i).length;
+    const f = others ? 1 / SREP : (SREP - 7) / SREP;
+    terms[i] = EPS * Math.pow(1 - EPS, N - 1) * r * f;
+  }
+  return {l0, terms};
+}
+function score(p) {
+  p = letters(p);
+  const s = likelihood(p, HS), h = likelihood(p, HZ);
+  const sum = o => o.l0 + Object.values(o.terms).reduce((a, b) => a + b, 0);
+  const Ls = sum(s), Lh = sum(h);
+  const best = (o) => Object.keys(o.terms).map(Number).sort((a, b) => o.terms[b] - o.terms[a]);
+  return {Ls, Lh, Lm: 0.5 * Ls + 0.5 * Lh, s, h, slipS: best(s), slipH: best(h)};
+}
+const slipKind = i => CLASS_POS[CLS[i]].length > 1 ? 'spurious repeat' : 'missing repeat';
+// ---------------------------------------------------------------- formatting
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-US');
+function sci(x, d = 2) {
+  if (!x) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  if (e >= -2 && e <= 3) return Number(x.toPrecision(d)).toLocaleString('en-US');
+  return `${m.toFixed(d - 1)} × 10<sup>${e}</sup>`;
+}
+const lg = x => x > 0 ? Math.log10(x) : -Infinity;
+const tierB = t => t ? `<span class="tier ${t}">${t}</span>` : '<span class="tier none">–</span>';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const slipTxt = a => (a && a.length) ? a.map(x => `${x[0]}${x[1] === 's' ? '*' : ''}`).join(', ') : '';
+const tip = $('tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - 330) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+const REFP = D.ref.phrase, REFN = D.ref.name;
+const lrP = L => L > 0 ? lg(L / REFP) : -Infinity, lrN = L => L > 0 ? lg(L / REFN) : -Infinity;
+const f2 = x => isFinite(x) ? (Math.abs(x) < 0.05 ? 0 : x).toFixed(1) : '−∞';
+const LISO = 0.5 * score('INTHEDESERTIS').Ls;   // L_mix of an exact isomorph (simple-model half)
+
+// ---------------------------------------------------------------- name-space rates (pattern-prior weighted)
+const PATS = D.names.patterns;
+const pw = PATS.reduce((a, p) => a + p.prior, 0);
+const nameRate = t => PATS.reduce((a, p) => a + p.prior * (p.mass[t] || 0), 0) / pw;
+const FIL = PATS.find(p => p.pattern === 'FIRST I LAST'), FL = PATS.find(p => p.pattern === 'FIRST LAST');
+const C = D.corpus;
+
+// ---------------------------------------------------------------- summary + scoring section numbers
+(function () {
+  const genTot = PATS.reduce((a, p) => a + p.tested, 0);
+  const genA = PATS.reduce((a, p) => a + (p.tiers.A || 0), 0), genB = PATS.reduce((a, p) => a + (p.tiers.B || 0), 0);
+  const genC = PATS.reduce((a, p) => a + (p.tiers.C || 0), 0), genD = PATS.reduce((a, p) => a + (p.tiers.D || 0), 0);
+  $('v-a').innerHTML = `Out of ${fmt(C.total)} English phrases, ${C.distinct.A} distinct ones fit exactly as a simple substitution (mostly word salad such as IN THE DESERT IS). Out of ${fmt(genTot)} generated American names, ${fmt(genA)} fit exactly, ${fmt(genB)} more fit exactly as a homophonic cipher, and ${fmt(genC)} fit with one slip.`;
+  const an = score('ALFREDENEUMAN');
+  $('v-b').innerHTML = `An exact isomorph adds about 10<sup>${f2(lrP(LISO))}</sup> of evidence against a random English phrase, and 10<sup>${f2(lrN(LISO))}</sup> against a random name.`;
+  $('v-c').innerHTML = `Its fit adds 10<sup>${f2(lrP(an.Lm))}</sup> against a random phrase and 10<sup>${f2(lrN(an.Lm))}</sup> against a random name. Of the ${fmt(D.names.sources.wikititle.strings)} English Wikipedia titles with 13 letters, it's one of only ${D.names.sources.wikititle.hits.filter(h => h[1] === 'C').length} tier C fits, none fit better, and it is the only one with a plausible link to 1970. But other names fit exactly the same way (SAMUEL E NEWMAN, LUTHER E NEWTON, JASPER E NELSON …). Its slip is also the less likely kind: it copies a symbol already in use.`;
+  const cb = D.names.sources.callbook;
+  $('v-d').innerHTML = `${fmt(cb.people)} licensees in ${fmt(cb.strings)} 13-letter spellings give no tier A, B or C fit and one tier D fit (a nickname spelling), which is about what chance predicts.`;
+  $('v-e').textContent = fmt(Math.round(D.ref.phrase_simple / D.ref.phrase_hom));
+  for (const t of 'ABCD') { $('r-' + t).innerHTML = sci(C.rate[t]); $('rn-' + t).innerHTML = sci(FIL.mass[t] || 0); }
+  $('r-tot').textContent = fmt(C.total);
+  $('m-eps').textContent = EPS; $('m-S').textContent = SREP;
+  $('m-refp').innerHTML = sci(REFP); $('m-refn').innerHTML = sci(REFN);
+  $('m-sh').textContent = fmt(Math.round(D.ref.phrase_simple / D.ref.phrase_hom));
+  $('m-shn').textContent = fmt(Math.round(D.ref.name_simple / D.ref.name_hom));
+  // LR table
+  const ex = [['IN THE DESERT IS', 'A exact isomorph'], ['OF THE DEFEAT OF', 'B (also simple with one missing-repeat slip)'],
+    ['SAMUEL E NEWMAN', 'C one spurious slip (one possible position)'], ['ALFRED E NEUMAN', 'C one spurious slip (two possible positions)'], ['OF THE EFFECT OF', 'D homophonic with one slip']];
+  let h = '<tr><th>Example</th><th>Kind of fit</th><th class="num">L<sub>S</sub></th><th class="num">L<sub>H</sub></th><th class="num">L<sub>mix</sub></th><th class="num">log<sub>10</sub> LR vs phrases</th><th class="num">log<sub>10</sub> LR vs names</th></tr>';
+  for (const [p, k] of ex) { const s = score(p), c = classify(p); h += `<tr><td class="mono">${p}</td><td>${tierB(c.tier)} ${k}</td><td class="num">${sci(s.Ls)}</td><td class="num">${sci(s.Lh)}</td><td class="num">${sci(s.Lm)}</td><td class="num">${f2(lrP(s.Lm))}</td><td class="num">${f2(lrN(s.Lm))}</td></tr>`; }
+  $('lrTable').innerHTML = h;
+  // Zodiac key table
+  let k = '<tr><th>Z13 symbol</th>' + FONT.map(f => `<td class="glyph" style="font-size:22px;text-align:center">${esc(f)}</td>`).join('') + '<th>reading</th></tr>';
+  for (const [nm, key] of [['Z408 key', D.keys.z408], ['Z340 key', D.keys.z340]]) {
+    const read = CLS.map(c => key[SYMS[c]] || '?').join('');
+    k += `<tr><th>${nm}</th>` + SYMS.map(s => `<td class="mono" style="text-align:center">${key[s] || '–'}</td>`).join('') + `<td class="mono">${read}</td></tr>`;
+  }
+  $('keyTable').innerHTML = k;
+})();
+
+// ---------------------------------------------------------------- rate chart (dot plot, log x)
+(function () {
+  const series = [{name: 'English phrases (corpus)', key: 'p', color: 'var(--series-1)'}, {name: 'American names (FIRST I LAST, by popularity)', key: 'n', color: 'var(--series-2)'}];
+  $('rateLegend').innerHTML = series.map(s => `<span><span class="sw" style="background:${s.color}"></span>${s.name}</span>`).join('');
+  const rows = 'ABCD'.split('').map(t => ({t, p: C.rate[t], n: FIL.mass[t] || 0}));
+  const W = 760, H = 210, ml = 90, mr = 20, mt = 10, mb = 34, lo = -10, hi = -3;
+  const x = v => ml + (lg(v) - lo) / (hi - lo) * (W - ml - mr);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">`;
+  for (let e = lo; e <= hi; e++) { const X = x(Math.pow(10, e)); s += `<line x1="${X}" x2="${X}" y1="${mt}" y2="${H - mb}" stroke="var(--grid)" stroke-width="1"/><text x="${X}" y="${H - mb + 16}" text-anchor="middle">10${String(e).split('').map(ch => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(ch)]).join('')}</text>`; }
+  s += `<text x="${(W + ml) / 2}" y="${H - 4}" text-anchor="middle">share of random strings in the tier (log scale)</text>`;
+  const band = (H - mt - mb) / rows.length;
+  rows.forEach((r, i) => {
+    const Y = mt + band * (i + 0.5);
+    s += `<text x="${ml - 12}" y="${Y + 4}" text-anchor="end" style="font-size:12.5px">Tier ${r.t}</text>`;
+    s += `<line x1="${ml}" x2="${W - mr}" y1="${Y}" y2="${Y}" stroke="var(--grid)" stroke-width="1"/>`;
+    series.forEach((se, j) => {
+      const v = r[se.key]; if (!v) return;
+      const X = x(v);
+      s += `<circle cx="${X}" cy="${Y}" r="6" fill="${se.color}" stroke="var(--surface)" stroke-width="2" data-tip="${se.name}<br>Tier ${r.t}: ${sci(v)}"/>`;
+      s += `<circle cx="${X}" cy="${Y}" r="13" fill="transparent" data-tip="${se.name}<br>Tier ${r.t}: ${sci(v)}"/>`;
+    });
+  });
+  s += '</svg>';
+  $('rateChart').innerHTML = s;
+  $('rateChart').querySelectorAll('[data-tip]').forEach(el => { el.addEventListener('mousemove', e => showTip(e, el.getAttribute('data-tip'))); el.addEventListener('mouseleave', hideTip); });
+})();
+
+// ---------------------------------------------------------------- visualizer
+const CLASSCOL = {0: 'var(--series-1)', 2: 'var(--series-2)', 6: 'var(--series-3)', 4: 'var(--series-4)'};
+let curKey = null, curP = '';
+function implied(p, skip) { const k = {}; for (let i = 0; i < N; i++) if (i !== skip && k[SYMS[CLS[i]]] === undefined) k[SYMS[CLS[i]]] = p[i]; return k; }
+function drawViz() {
+  const raw = $('cand').value, p = letters(raw), svg = $('vizSvg');
+  const cw = 50, x0 = 20, W = x0 * 2 + cw * N;
+  svg.setAttribute('width', W);
+  let s = '';
+  const c = p.length === N ? classify(p) : null;
+  const sc = c ? score(p) : null;
+  const slip = c ? (c.ps || c.ph ? -1 : (sc.slipS[0] ?? sc.slipH[0] ?? (c.es[0] ?? c.eh[0] ?? -1))) : -1;
+  // arcs
+  for (const k of [0, 2, 6, 4]) {
+    const pos = CLASS_POS[k];
+    for (let a = 0; a < pos.length - 1; a++) {
+      const i = pos[a], j = pos[a + 1];
+      const X1 = x0 + cw * i + cw / 2, X2 = x0 + cw * j + cw / 2, hgt = Math.min(70, 12 + (j - i) * 6);
+      const broken = c && p[i] !== p[j];
+      s += `<path d="M${X1},82 Q${(X1 + X2) / 2},${82 - hgt * 1.6} ${X2},82" fill="none" stroke="${broken ? 'var(--bad)' : CLASSCOL[k]}" stroke-width="2" stroke-linecap="round"/>`;
+    }
+  }
+  // homophonic splits: same letter under different symbols
+  const symOf = {};
+  if (c) for (let i = 0; i < N; i++) { (symOf[p[i]] = symOf[p[i]] || new Set()).add(CLS[i]); }
+  for (let i = 0; i < N; i++) {
+    const X = x0 + cw * i;
+    s += `<text x="${X + cw / 2}" y="16" text-anchor="middle">${i + 1}</text>`;
+    s += `<rect x="${X + 3}" y="86" width="${cw - 6}" height="44" rx="6" fill="var(--surface)" stroke="var(--border)"/>`;
+    s += `<text class="gl" x="${X + cw / 2}" y="119" text-anchor="middle">${esc(FONT[CLS[i]])}</text>`;
+    const isSlip = i === slip;
+    let bad = false;
+    if (c && !isSlip) { const pos = CLASS_POS[CLS[i]].filter(j => j !== slip); bad = pos.some(j => p[j] !== p[i]); }
+    s += `<rect x="${X + 3}" y="138" width="${cw - 6}" height="44" rx="6" fill="${isSlip ? 'var(--hl)' : 'var(--surface)'}" stroke="${isSlip ? 'var(--slip)' : 'var(--border)'}" stroke-width="${isSlip ? 2.5 : 1}"/>`;
+    s += `<text class="pl${bad ? ' bad' : ''}" x="${X + cw / 2}" y="168" text-anchor="middle">${p[i] || ''}</text>`;
+    if (c && symOf[p[i]] && symOf[p[i]].size > 1) s += `<text x="${X + cw - 9}" y="196" text-anchor="middle" style="font-size:12px;fill:var(--series-1)">h</text>`;
+    if (isSlip) s += `<text x="${X + cw / 2}" y="214" text-anchor="middle" style="font-size:11px">slip</text>`;
+  }
+  svg.innerHTML = s;
+  // fit panel
+  let kv = '';
+  if (!c) kv = `<div>Letters</div><div>${p.length} (need 13)</div>`;
+  else {
+    kv += `<div>Tier</div><div>${tierB(c.tier)} ${c.tier ? {A: 'perfect simple substitution', B: 'perfect homophonic', C: 'one slip, simple substitution', D: 'one slip, homophonic'}[c.tier] : 'needs 2+ slips'}</div>`;
+    if (!c.ps) kv += `<div>Slip positions (simple)</div><div>${c.es.length ? c.es.map(i => `${i + 1} (${slipKind(i)})`).join(', ') : 'none work'}</div>`;
+    if (!c.ph) kv += `<div>Slip positions (homophonic)</div><div>${c.eh.length ? c.eh.map(i => `${i + 1} (${slipKind(i)})`).join(', ') : 'none work'}</div>`;
+    kv += `<div>L (simple model)</div><div>${sci(sc.Ls)}</div><div>L (Zodiac homophonic)</div><div>${sci(sc.Lh)}</div><div>L<sub>mix</sub></div><div>${sci(sc.Lm)}</div>`;
+    kv += `<div>log<sub>10</sub> LR vs random phrase</div><div><b>${f2(lrP(sc.Lm))}</b></div><div>log<sub>10</sub> LR vs random name</div><div><b>${f2(lrN(sc.Lm))}</b></div>`;
+  }
+  $('fitKv').innerHTML = kv;
+  // key
+  curP = p;
+  curKey = c ? implied(p, slip) : null;
+  if (curKey) {
+    const inv = {};
+    for (const [sy, l] of Object.entries(curKey)) (inv[l] = inv[l] || []).push(sy);
+    let t = '<table class="keytab"><tr><th>symbol</th>' + SYMS.map((sy, i) => `<td class="glyph">${esc(FONT[i])}</td>`).join('') + '</tr><tr><th>letter</th>' + SYMS.map(sy => `<td class="mono">${curKey[sy] || '?'}</td>`).join('') + '</tr></table>';
+    const multi = Object.entries(inv).filter(([l, v]) => v.length > 1);
+    t += multi.length ? `<p class="small">Homophones needed: ${multi.map(([l, v]) => `${l} ← ${v.map(sy => `<span class="glyph">${esc(FONT[SYMS.indexOf(sy)])}</span>`).join(' ')}`).join('; ')}</p>` : '<p class="small">One symbol per letter: a valid simple-substitution key.</p>';
+    $('keyOut').innerHTML = t;
+  } else $('keyOut').innerHTML = '<p class="small">Enter 13 letters.</p>';
+  drawZ32(); drawEnc();
+}
+function drawZ32() {
+  const z = D.z32, map = {};
+  if (curKey) SYMS.forEach((sy, i) => { if (curKey[sy]) map[FONT[i]] = curKey[sy]; });
+  let s = '<table class="keytab"><tr>' + z.split('').map(ch => `<td class="glyph" style="font-size:20px;${map[ch] ? 'background:var(--hl)' : ''}">${esc(ch)}</td>`).join('') + '</tr><tr>' + z.split('').map(ch => `<td class="mono">${map[ch] || '·'}</td>`).join('') + '</tr></table>';
+  $('z32Out').innerHTML = s;
+}
+// spare glyphs: Z408/Z340 font characters not used by Z13
+const SPARE = '9%P/ZUBkORpX=WV+eGYF6H@!qJ^I7TtQD5)S(#fRlrdLjc8_\\>1|2;<y:-&3*bC4.'.split('').filter(ch => !FONT.includes(ch));
+function drawEnc() {
+  const p = letters($('encIn').value);
+  let out = '';
+  if (p.length === N) {
+    // assign each distinct letter a glyph: the Z13 class glyph most often under it, unless taken
+    const used = new Set(), g = {};
+    const order = [...new Set(p.split(''))].sort((a, b) => p.split(a).length - p.split(b).length).reverse();
+    for (const L of order) {
+      const cnt = {};
+      for (let i = 0; i < N; i++) if (p[i] === L) cnt[CLS[i]] = (cnt[CLS[i]] || 0) + 1;
+      const cand = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a]).filter(k => !used.has(k));
+      if (cand.length) { g[L] = FONT[cand[0]]; used.add(cand[0]); } else g[L] = null;
+    }
+    let si = 0; for (const L of order) if (!g[L]) g[L] = SPARE[si++];
+    const enc = p.split('').map(L => g[L]);
+    const diff = enc.map((ch, i) => ch !== Z13F[i]).filter(Boolean).length;
+    out += '<table class="keytab"><tr><th>plaintext</th>' + p.split('').map(L => `<td class="mono">${L}</td>`).join('') + '</tr>';
+    out += '<tr><th>Zodiac would write</th>' + enc.map((ch, i) => `<td class="glyph" style="${ch !== Z13F[i] ? 'background:var(--hl);outline:2px solid var(--slip)' : ''}">${esc(ch)}</td>`).join('') + '</tr>';
+    out += '<tr><th>Z13 as written</th>' + Z13F.split('').map(ch => `<td class="glyph">${esc(ch)}</td>`).join('') + '</tr></table>';
+    out += `<p class="small">${diff === 0 ? 'Identical to Z13: an exact simple-substitution fit.' : diff + ' symbol' + (diff > 1 ? 's differ' : ' differs') + ' from Z13 under simple substitution (highlighted).'}</p>`;
+  } else out += `<p class="small">${p.length} letters. Pattern comparison needs exactly 13.</p>`;
+  if (curKey && p.length) {
+    const inv = {}; SYMS.forEach((sy, i) => { const l = curKey[sy]; if (l && !inv[l]) inv[l] = FONT[i]; });
+    out += `<p class="small">Enciphered with the current candidate's key (letters not in the key shown as ·):</p><div class="glyph" style="font-size:24px;letter-spacing:3px">${p.split('').map(L => inv[L] ? esc(inv[L]) : '<span class="mono" style="font-size:16px">·</span>').join('')}</div>`;
+  }
+  $('encOut').innerHTML = out;
+}
+// decoder
+(function () {
+  $('decInputs').innerHTML = SYMS.map((sy, i) => `<label><span class="glyph" style="font-size:22px">${esc(FONT[i])}</span> <input type="text" maxlength="1" size="1" data-s="${i}" style="width:30px;text-align:center;text-transform:uppercase"></label>`).join('');
+  const upd = () => {
+    const k = {}; $('decInputs').querySelectorAll('input').forEach(el => k[el.dataset.s] = letters(el.value) || '?');
+    const out = CLS.map(c => k[c]).join('');
+    const vals = Object.values(k).filter(v => v !== '?'), dup = vals.length !== new Set(vals).size;
+    $('decOut').innerHTML = `${out} <span class="small">${dup ? '(two symbols share a letter: homophonic key)' : vals.length === 8 ? '(valid simple-substitution key)' : ''}</span>`;
+    return out;
+  };
+  $('decInputs').addEventListener('input', upd);
+  $('decLoad').onclick = () => { if (!curKey) return; $('decInputs').querySelectorAll('input').forEach(el => el.value = curKey[SYMS[el.dataset.s]] || ''); upd(); };
+  $('decSend').onclick = () => { const o = upd(); if (!o.includes('?')) { $('cand').value = o; drawViz(); } };
+})();
+const EXAMPLES = ['ALFRED E NEUMAN', 'ALFRED E NEWMAN', 'SAMUEL E NEWMAN', 'LUTHER E NEWTON', 'IN THE DESERT IS', 'OF THE DE NEWTON', 'UNCLE PETER CUT', 'IMOGENE REVOIR', 'ELIJAH A RAPIER', 'OF THE DEFEAT OF', 'JOHN EVERETT JR', 'MARVIN MERRILL', 'OF THE EFFECT OF'];
+$('examples').innerHTML += EXAMPLES.map(e => `<option>${e}</option>`).join('');
+$('examples').onchange = e => { if (e.target.value) { $('cand').value = e.target.value; $('encIn').value = e.target.value; drawViz(); } };
+$('cand').addEventListener('input', drawViz);
+$('encIn').addEventListener('input', drawEnc);
+
+// ---------------------------------------------------------------- ALFRED E NEUMAN section
+(function () {
+  const p = 'ALFREDENEUMAN', s = score(p), c = classify(p);
+  const wt = D.names.sources.wikititle.hits.filter(h => h[1] === 'C').map(h => h[0]);
+  const famC = (FIL.top.C || []).slice(0, 12).map(r => r[0]);
+  $('neumanBox').innerHTML = `
+<p>ALFRED E NEUMAN is MAD magazine's mascot. Craig P. Bauer has called it his favoured Z13 reading (<a href="https://www.history.com/articles/the-zodiac-ciphers-what-we-know">History.com</a>). Aligned with Z13 (<a href="#viz" onclick="document.getElementById('cand').value='ALFRED E NEUMAN';drawViz()">open in the visualizer</a>):</p>
+<table class="keytab"><tr><th>Z13</th>${Z13F.split('').map(ch => `<td class="glyph">${esc(ch)}</td>`).join('')}</tr><tr><th>plain</th>${p.split('').map((L, i) => `<td class="mono" style="${i === 2 || i === 10 ? 'background:var(--hl)' : ''}">${L}</td>`).join('')}</tr></table>
+<ul>
+<li><b>Fit:</b> ${tierB(c.tier)} The repeats at 1/12 (A/A), 8/13 (N/N) and 5/7/9 (E/E/E) all hold, but cipher N at positions 3 and 11 stands for F and M. Setting either position aside leaves an exact isomorph, so ALFRED E NEUMAN is one simple-substitution slip away from a perfect fit.</li>
+<li><b>Slip kind:</b> a <i>spurious repeat</i>. Zodiac would have had to write, by mistake, a symbol he had already used for another letter. In the model that has probability ε/S ≈ ${sci(EPS / SREP)} per position. A missing-repeat slip (writing an unused symbol) has probability about ε ≈ ${EPS}, so it is roughly ${Math.round((SREP - 7))}× more likely.</li>
+<li><b>Likelihood:</b> L<sub>S</sub> = ${sci(s.Ls)}, L<sub>H</sub> = ${sci(s.Lh)}. The homophonic model nearly rules it out, because E would have to be written three times with one symbol in five letters, which Zodiac's cycling of E homophones in Z408/Z340 avoids. The reading depends on Z13 being a simple substitution. log<sub>10</sub> LR = ${f2(lrP(s.Lm))} against a random English phrase and ${f2(lrN(s.Lm))} against a random name, compared with ${f2(lrP(LISO))} / ${f2(lrN(LISO))} for any exact isomorph.</li>
+<li><b>Features that draw people to it:</b> the cipher's first three symbols are A E N, the name's initials, and the cipher ends N A M where the name ends M A N. Under the slip-at-3 reading the key sends cipher A → A, M → N and N → M, so three letters are near-identities. These are suggestive, but they were noticed after the fact, so they can't be counted as independent evidence.</li>
+<li><b>Rarity among famous names:</b> of ${fmt(D.names.sources.wikititle.strings)} English Wikipedia titles with 13 letters, none fits exactly and ${wt.length} fit with one simple-substitution slip: ${wt.map(esc).join(', ')}. About ${(D.names.sources.wikititle.strings * (FL.tiers.C || 0) / FL.tested).toFixed(1)} would be expected by chance. Among those, ALFRED E NEUMAN is the only one a 1970 American would know, which is the part of the case that belongs to the prior.</li>
+<li><b>It isn't unique even among names:</b> the generator finds ${fmt(FIL.tiers.C || 0)} FIRST I LAST names in tier C, including ${famC.map(esc).join(', ')}. Its likelihood is identical to theirs. What sets it apart is only the prior (that Zodiac would pick a MAD mascot), and that prior can't be measured.</li>
+</ul>
+<p class="note">Bottom line: ALFRED E NEUMAN is a good near-fit of a kind that is rare among names. It isn't a confirmed solution. It needs a slip of the less likely kind and depends on a simple-substitution reading.</p>`;
+})();
+
+// ---------------------------------------------------------------- name sources
+(function () {
+  const S = D.names.sources, perC = t => (FL.tiers[t] || 0) / FL.tested;
+  const rows = [
+    ['1969 Radio Amateur Callbook, 6th district', `${fmt(S.callbook.people)} people (+${S.callbook.orgs} clubs)`, S.callbook.strings, S.callbook.hits],
+    ['Case names (zodiac-names.txt) + suspects + thematic', `${S.case.groups.case} + ${S.case.groups.suspect} + ${S.case.groups.thematic}`, S.case.strings, S.case.hits],
+    ['All-names list (2014, 13-letter FIRST LAST)', `${fmt(S.list2014.names)} names`, S.list2014.strings, S.list2014.hits],
+    ['English Wikipedia titles (13 letters)', '', S.wikititle.strings, S.wikititle.hits]];
+  let h = '<tr><th>Source</th><th>Entries</th><th class="num">13-letter spellings</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">D</th><th class="num">expected by chance A / B / C / D</th></tr>';
+  for (const [nm, ent, n, hits] of rows) {
+    const cnt = t => hits.filter(x => x[1] === t).length;
+    h += `<tr><td>${nm}</td><td>${ent}</td><td class="num">${fmt(n)}</td>${'ABCD'.split('').map(t => `<td class="num">${cnt(t)}</td>`).join('')}<td class="num">${'ABCD'.split('').map(t => (n * perC(t)).toFixed(t < 'C' ? 3 : 1)).join(' / ')}</td></tr>`;
+  }
+  $('srcTable').innerHTML = h;
+  const cb = S.callbook.hits;
+  $('callbookOut').innerHTML = `<p>${fmt(S.callbook.people)} licensees (names as printed, e.g. ROBERT E KELLEY) were expanded to ${fmt(S.callbook.strings)} 13-letter spellings. ` +
+    (cb.length ? `Only ${cb.length === 1 ? 'one spelling fits' : cb.length + ' spellings fit'}, in any tier: ` + cb.map(r => `${tierB(r[1])} (${r[7]} spelling, possible slip positions ${slipTxt(r[6])}, L<sub>mix</sub> ${sci(r[4])}, log<sub>10</sub> LR vs names ${f2(lrN(r[4]))})`).join('; ') + '.' : 'No spelling fits.') +
+    '</p><p class="small">That is what chance predicts for this many spellings (about 3 tier D fits), so it says nothing about the person. The licensee is a private individual, so the name and call sign are left out of this public page.</p>';
+  $('wt-n').textContent = fmt(S.wikititle.strings);
+  $('wt-c').textContent = S.wikititle.hits.filter(h => h[1] === 'C').length;
+  $('wikiOut').innerHTML = '<table><tr><th>Title</th><th>Tier</th><th>Slip positions (simple; * = spurious repeat)</th><th class="num">L<sub>mix</sub></th></tr>' + S.wikititle.hits.filter(h => h[1] === 'C').map(r => `<tr><td>${esc(r[0])}</td><td>${tierB(r[1])}</td><td>${slipTxt(r[5])}</td><td class="num">${sci(r[4])}</td></tr>`).join('') + '</table>' +
+    `<details><summary>${S.wikititle.hits.filter(h => h[1] === 'D').length} tier D titles</summary><p class="mono small">${S.wikititle.hits.filter(h => h[1] === 'D').map(r => esc(r[0])).join(' · ')}</p></details>`;
+  // generated table
+  $('g-first').textContent = fmt(D.names.n_first); $('g-sur').textContent = fmt(D.names.n_surnames); $('g-years').textContent = D.names.years.join('–');
+  const tot = PATS.reduce((a, p) => a + p.tested, 0);
+  $('g-tot').textContent = `In all, ${fmt(tot)} 13-letter combinations were tested.`;
+  let g = '<tr><th>Pattern</th><th class="num">weight</th><th class="num">combinations</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">D</th><th class="num">mass A</th><th class="num">mass C</th><th class="num">best A (by popularity)</th></tr>';
+  for (const p of PATS) g += `<tr><td>${p.pattern}</td><td class="num">${p.prior}</td><td class="num">${fmt(p.tested)}</td>${'ABCD'.split('').map(t => `<td class="num">${fmt(p.tiers[t] || 0)}</td>`).join('')}<td class="num">${sci(p.mass.A)}</td><td class="num">${sci(p.mass.C)}</td><td class="mono small">${(p.top.A || []).slice(0, 2).map(r => esc(r[0])).join(', ')}</td></tr>`;
+  $('genTable').innerHTML = g;
+  $('g-massA').innerHTML = sci(nameRate('A'));
+  $('genPat').innerHTML = PATS.map(p => `<option>${p.pattern}</option>`).join('');
+  const show = () => {
+    const p = PATS.find(q => q.pattern === $('genPat').value), t = $('genTier').value, rows = p.top[t] || [];
+    $('genNote').textContent = `${fmt(p.tiers[t] || 0)} fits in tier ${t}; showing ${rows.length} most popular`;
+    $('genList').innerHTML = '<table><tr><th>Name</th><th>Tier</th><th class="num">log<sub>10</sub> prior</th><th>slips (simple)</th><th>slips (homoph.)</th><th class="num">L<sub>mix</sub></th><th class="num">log<sub>10</sub> LR vs names</th></tr>' + rows.map(r => `<tr><td class="mono"><a href="#viz" onclick="document.getElementById('cand').value='${esc(r[0])}';drawViz()">${esc(r[0])}</a></td><td>${tierB(r[1])}</td><td class="num">${r[7].toFixed(1)}</td><td>${slipTxt(r[5])}</td><td>${slipTxt(r[6])}</td><td class="num">${sci(r[4])}</td><td class="num">${f2(lrN(r[4]))}</td></tr>`).join('') + '</table>';
+  };
+  $('genPat').onchange = show; $('genTier').onchange = show; show();
+})();
+
+// ---------------------------------------------------------------- interactive generator
+(function () {
+  const G = D.gen;
+  $('ig-f').textContent = fmt(G.first.length); $('ig-l').textContent = fmt(G.last.length);
+  $('ig-mass').textContent = `${Math.round(G.firstMass * 100)}% of first names, ${Math.round(G.lastMass * 100)}% of surnames`;
+  const enc = s => Uint8Array.from(s, ch => ch.charCodeAt(0) - 65);
+  const FIRST = G.first.map(([n, l]) => ({s: n, c: enc(n), l})), LAST = G.last.map(([n, l]) => ({s: n, c: enc(n), l}));
+  const firstLP = Object.fromEntries(G.first);
+  const MID = G.mid.filter(m => firstLP[m] !== undefined).map(m => ({s: m, c: enc(m), l: firstLP[m]}));
+  const INI = Object.entries(G.ini).map(([c, l]) => ({s: c, c: enc(c), l}));
+  const TITLES = ['MR', 'MRS', 'MISS', 'DR', 'REV', 'SGT', 'CAPT', 'LT', 'PROF'].map(t => ({s: t, c: enc(t), l: -Math.log10(9)}));
+  const SFX = [['JR', 0.6], ['SR', 0.25], ['II', 0.1], ['III', 0.05]].map(([t, q]) => ({s: t, c: enc(t), l: Math.log10(q)}));
+  const cat = (a, b, sep = ' ') => ({s: a.s + sep + b.s, c: Uint8Array.from([...a.c, ...b.c]), l: a.l + b.l});
+  function prefSuf(pat) {
+    switch (pat) {
+      case 'FIRST LAST': return [FIRST, LAST];
+      case 'FIRST I LAST': return [FIRST.slice(0, 700).flatMap(f => f.s.length <= 10 ? INI.map(i => cat(f, i)) : []), LAST];
+      case 'FIRST MIDDLE LAST': return [FIRST.slice(0, 300).flatMap(f => MID.filter(m => m.s !== f.s && f.s.length + m.s.length <= 11).map(m => cat(f, m))), LAST];
+      case 'LAST FIRST': return [LAST.filter(l => l.s.length <= 11), FIRST];
+      case 'FIRST LAST JR': return [FIRST, LAST.flatMap(l => SFX.filter(x => l.s.length + x.s.length <= 12).map(x => cat(l, x)))];
+      case 'TITLE FIRST LAST': return [TITLES.flatMap(t => FIRST.slice(0, 700).filter(f => t.s.length + f.s.length <= 11).map(f => cat(t, f))), LAST];
+      case 'I MIDDLE LAST': return [INI.flatMap(i => MID.map(m => cat(i, m))), LAST];
+    }
+  }
+  const w = new Uint8Array(13);
+  function fitW(skip, simple) {
+    const cl = [-1, -1, -1, -1, -1, -1, -1, -1], own = simple ? new Int8Array(26).fill(-1) : null;
+    for (let i = 0; i < 13; i++) {
+      if (i === skip) continue;
+      const k = CLS[i], x = w[i];
+      if (cl[k] < 0) cl[k] = x; else if (cl[k] !== x) return false;
+      if (simple) { if (own[x] < 0) own[x] = k; else if (own[x] !== k) return false; }
+    }
+    return true;
+  }
+  function tierW() {
+    const f = (w[0] !== w[11]) + (w[2] !== w[10]) + (w[7] !== w[12]) + (w[4] !== w[6]) + (w[6] !== w[8]);
+    if (f > 2) return null;
+    const ph = fitW(-1, false);
+    if (ph && fitW(-1, true)) return 'A';
+    if (ph) return 'B';
+    for (let i = 0; i < 13; i++) if (fitW(i, true)) return 'C';
+    for (let i = 0; i < 13; i++) if (fitW(i, false)) return 'D';
+    return null;
+  }
+  let stop = false;
+  const want = () => new Set([...document.querySelectorAll('.igT')].filter(x => x.checked).map(x => x.value));
+  function render(hits, counts, tested, label) {
+    hits.sort((a, b) => a.t.localeCompare(b.t) || b.score - a.score);
+    $('igOut').innerHTML = `<p class="small">${label}: ${fmt(tested)} names tested, A ${fmt(counts.A)}, B ${fmt(counts.B)}, C ${fmt(counts.C)}, D ${fmt(counts.D)}. Showing up to 400, best tier first, then by prior × likelihood.</p>` +
+      '<table><tr><th>Name</th><th>Tier</th><th class="num">log<sub>10</sub> prior</th><th class="num">L<sub>mix</sub></th><th class="num">log<sub>10</sub> LR vs names</th></tr>' +
+      hits.slice(0, 400).map(h => `<tr><td class="mono"><a href="#viz" onclick="document.getElementById('cand').value='${esc(h.s)}';drawViz()">${esc(h.s)}</a></td><td>${tierB(h.t)}</td><td class="num">${isFinite(h.l) ? h.l.toFixed(1) : ''}</td><td class="num">${sci(h.L)}</td><td class="num">${f2(lrN(h.L))}</td></tr>`).join('') + '</table>';
+  }
+  $('igStop').onclick = () => stop = true;
+  $('igRun').onclick = () => {
+    stop = false;
+    const [P, S] = prefSuf($('igPat').value), tiers = want();
+    const byLen = Array.from({length: 13}, () => []); S.forEach(s => { if (s.c.length < 13) byLen[s.c.length].push(s); });
+    const hits = [], counts = {A: 0, B: 0, C: 0, D: 0}; let i = 0, tested = 0;
+    const t0 = performance.now();
+    function step() {
+      const end = performance.now() + 40;
+      while (i < P.length && performance.now() < end) {
+        const p = P[i++], k = p.c.length; if (k >= 13) continue;
+        w.set(p.c, 0);
+        for (const s of byLen[13 - k]) {
+          w.set(s.c, k); tested++;
+          const t = tierW(); if (!t) continue;
+          counts[t]++;
+          if (tiers.has(t) && hits.length < 20000) { const nm = p.s + ' ' + s.s, L = score(nm).Lm; hits.push({s: nm, t, l: p.l + s.l, L, score: p.l + s.l + lg(L)}); }
+        }
+      }
+      $('igBar').style.width = (100 * i / P.length) + '%';
+      $('igStatus').textContent = `${fmt(tested)} combinations tested, ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+      if (i < P.length && !stop) setTimeout(step, 0); else render(hits, counts, tested, 'Exhaustive ' + $('igPat').value);
+    }
+    step();
+  };
+  $('igRand').onclick = () => {
+    stop = false;
+    const [P, S] = prefSuf($('igPat').value), tiers = want();
+    const cum = a => { let c = 0; return a.map(x => c += Math.pow(10, x.l)); };
+    const cp = cum(P), cs = cum(S), pick = (a, c) => { const r = Math.random() * c[c.length - 1]; let lo = 0, hi = c.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < r) lo = m + 1; else hi = m; } return a[lo]; };
+    const hits = [], counts = {A: 0, B: 0, C: 0, D: 0}; let tested = 0, draws = 0;
+    function step() {
+      const end = performance.now() + 40;
+      while (tested < 200000 && performance.now() < end && draws < 5e7) {
+        const p = pick(P, cp), s = pick(S, cs); draws++;
+        if (p.c.length + s.c.length !== 13) continue;
+        w.set(p.c, 0); w.set(s.c, p.c.length); tested++;
+        const t = tierW(); if (!t) continue; counts[t]++;
+        if (tiers.has(t)) { const nm = p.s + ' ' + s.s, L = score(nm).Lm; hits.push({s: nm, t, l: p.l + s.l, L, score: p.l + s.l + lg(L)}); }
+      }
+      $('igBar').style.width = (100 * tested / 200000) + '%';
+      $('igStatus').textContent = `${fmt(tested)} random 13-letter names (popularity-weighted)`;
+      if (tested < 200000 && !stop) setTimeout(step, 0); else render(hits, counts, tested, 'Random sample of ' + $('igPat').value);
+    }
+    step();
+  };
+  const NICKJS = {ROBERT: ['BOB', 'BOBBY'], WILLIAM: ['BILL', 'BILLY'], JAMES: ['JIM', 'JIMMY'], JOHN: ['JACK', 'JOHNNY'], RICHARD: ['DICK', 'RICK'], CHARLES: ['CHUCK', 'CHARLIE'], THOMAS: ['TOM', 'TOMMY'], JOSEPH: ['JOE'], EDWARD: ['ED', 'TED', 'EDDIE'], DONALD: ['DON'], RONALD: ['RON'], KENNETH: ['KEN'], MICHAEL: ['MIKE'], DAVID: ['DAVE'], DANIEL: ['DAN'], LAWRENCE: ['LARRY'], GERALD: ['JERRY'], ARTHUR: ['ART'], THEODORE: ['TED'], ALBERT: ['AL'], ALFRED: ['AL', 'FRED'], FREDERICK: ['FRED'], HAROLD: ['HAL', 'HARRY'], HENRY: ['HANK'], STEPHEN: ['STEVE'], STEVEN: ['STEVE'], PATRICK: ['PAT'], PETER: ['PETE'], SAMUEL: ['SAM'], TIMOTHY: ['TIM'], WALTER: ['WALT'], LOUIS: ['LOU'], EUGENE: ['GENE']};
+  function variantsJS(line) {
+    const t = line.toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(Boolean);
+    const out = new Set([t.join(' ')]);
+    if (t.length >= 2) {
+      const f = t[0], l = t[t.length - 1], m = t.slice(1, -1);
+      for (const ff of [f, ...(NICKJS[f] || [])]) {
+        out.add(`${ff} ${l}`); out.add(`${l} ${ff}`); out.add(`MR ${ff} ${l}`);
+        if (m.length) { out.add(`${ff} ${m.map(x => x[0]).join(' ')} ${l}`); out.add(`${ff} ${m.join(' ')} ${l}`); }
+      }
+      if (m.length) { out.add(`${f[0]} ${m.join(' ')} ${l}`); out.add(`${m[0]} ${l}`); out.add(`${f} ${m[0]}`); }
+    }
+    return [...out];
+  }
+  $('igListRun').onclick = () => {
+    const hits = [], counts = {A: 0, B: 0, C: 0, D: 0}; let tested = 0;
+    for (const line of $('igList').value.split('\n')) {
+      if (!line.trim()) continue;
+      for (const v of variantsJS(line)) {
+        const c = classify(v); if (!c) continue; tested++;
+        if (c.tier) { counts[c.tier]++; const L = score(v).Lm; hits.push({s: v, t: c.tier, l: NaN, L, score: lg(L)}); }
+      }
+    }
+    render(hits, counts, tested, 'Your list (13-letter spellings)');
+  };
+})();
+
+// ---------------------------------------------------------------- corpus browser
+(function () {
+  $('c-tot').textContent = fmt(C.total);
+  let h = '<tr><th>Source</th><th class="num">13-letter phrases</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">D</th></tr>';
+  for (const r of C.sources) h += `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="num">${fmt(v)}</td>`).join('')}</tr>`;
+  h += `<tr><th>Total</th><th class="num">${fmt(C.total)}</th>${'ABCD'.split('').map(t => `<th class="num">${fmt(C.occ[t])}</th>`).join('')}</tr>`;
+  h += `<tr><td>distinct phrases</td><td></td>${'ABCD'.split('').map(t => `<td class="num">${fmt(C.distinct[t])}</td>`).join('')}</tr>`;
+  $('corpusSrc').innerHTML = h;
+  $('c-degen').innerHTML = `Counts are occurrences, with distinct phrases in the last row. ${fmt(C.degenerate.B)} tier B and ${fmt(C.degenerate.D)} tier D phrases are degenerate (T T T T …, OH OH OH …, song-lyric filler). They fit the homophonic tiers only because any letter may sit under any number of symbols, and the likelihood model gives them zero. ${fmt(C.filler)} more with four or fewer distinct letters (AAAH AAAH AAAAH …) are also filler. Both groups are left out below. Only ${C.nameis.length} phrases directly follow "… NAME IS".`;
+  const rows = C.rows;
+  function show() {
+    const tiers = new Set([...document.querySelectorAll('.cT')].filter(x => x.checked).map(x => x.value));
+    const q = letters($('cSearch').value), ni = $('cNameis').checked, by = $('cSort').value;
+    let r = (ni ? C.nameis : rows).filter(x => tiers.has(x[1]) && (!q || x[0].replace(/ /g, '').includes(q)));
+    r = r.slice().sort(by === 'n' ? (a, b) => b[2] - a[2] : (a, b) => b[6] - a[6] || b[2] - a[2]);
+    $('cCount').textContent = `${fmt(r.length)} phrases${r.length > 500 ? ' (first 500 shown)' : ''}`;
+    $('cTable').innerHTML = '<table><tr><th>Phrase</th><th>Tier</th><th class="num">occurrences</th><th class="num">after NAME IS</th><th>sources</th><th>slips simple (* spurious)</th><th>slips homoph.</th><th class="num">L<sub>mix</sub></th><th class="num">log<sub>10</sub> LR vs phrases</th></tr>' +
+      r.slice(0, 500).map(x => `<tr><td class="mono"><a href="#viz" onclick="document.getElementById('cand').value='${esc(x[0])}';drawViz()">${esc(x[0])}</a></td><td>${tierB(x[1])}</td><td class="num">${fmt(x[2])}</td><td class="num">${x[3] || ''}</td><td class="small">${esc(x[7])}</td><td>${slipTxt(x[8])}</td><td>${slipTxt(x[9])}</td><td class="num">${sci(x[6])}</td><td class="num">${f2(lrP(x[6]))}</td></tr>`).join('') + '</table>';
+  }
+  document.querySelectorAll('.cT').forEach(x => x.onchange = show);
+  $('cSearch').oninput = show; $('cNameis').onchange = show; $('cSort').onchange = show;
+  show();
+})();
+
+// ---------------------------------------------------------------- proposals & suspects
+(function () {
+  let h = '<tr><th>Reading</th><th>Source / note</th><th>Tier</th><th class="num">slips needed (simple / homophonic)</th><th class="num">L<sub>mix</sub></th></tr>';
+  for (const p of D.proposals) h += `<tr><td class="mono"><a href="#viz" onclick="document.getElementById('cand').value='${esc(p.p)}';drawViz()">${esc(p.p)}</a></td><td>${p.url ? `<a href="${p.url}">${esc(p.note)}</a>` : esc(p.note)}</td><td>${tierB(p.tier)}</td><td class="num">${p.ms} / ${p.mh}</td><td class="num">${sci(p.Lm)}</td></tr>`;
+  h += `<tr><td class="mono">KAYE …</td><td><a href="https://www.pressreader.com/usa/east-bay-times/20210627/281522229061076">Fayçal Ziraoui (2021)</a>, from a grid/map method, not a 13-letter substitution</td><td colspan="3" class="small">no 13-letter plaintext was given, so it can't be tested here</td></tr>`;
+  $('propTable').innerHTML = h;
+  let s = '<tr><th>Suspect</th><th>status</th><th class="num">13-letter spellings</th><th>closest spelling</th><th class="num">slips needed (simple / homophonic)</th></tr>';
+  for (const r of D.suspects.slice().sort((a, b) => (a.mh ?? 99) - (b.mh ?? 99))) s += `<tr><td>${esc(r.name)}</td><td class="small">${r.status}</td><td class="num">${r.n13}</td><td class="mono">${r.best ? esc(r.best) : '<span class="small">no 13-letter spelling</span>'}</td><td class="num">${r.best ? r.ms + ' / ' + r.mh : ''}</td></tr>`;
+  $('suspTable').innerHTML = s;
+})();
+
+// ---------------------------------------------------------------- confirmation section
+(function () {
+  const rA = C.rate.A, rN = nameRate('A'), rNC = nameRate('C');
+  const genA = PATS.reduce((a, p) => a + (p.tiers.A || 0), 0), genC = PATS.reduce((a, p) => a + (p.tiers.C || 0), 0);
+  const lrA_n = lrN(LISO), lrA_p = lrP(LISO);
+  const pReal = 0.3;
+  const pSimple = 0.5;
+  const lrPreA = Math.log10(pReal * pSimple * Math.pow(1 - EPS, 13) / rN), lrPreC = Math.log10(pReal * pSimple * 2 * EPS * Math.pow(1 - EPS, 12) / SREP / rNC);
+  const fl13 = Math.pow(10, FL.logmass);
+  $('confirmBox').innerHTML = `
+<h3>Why the ciphertext alone can't confirm a solution</h3>
+<ul>
+<li><b>It carries too little information.</b> Against English phrases, an exact simple-substitution fit is a ${sci(rA)} event, about ${Math.round(-Math.log2(rA))} bits. Against American names it is about ${sci(rN)}, ${Math.round(-Math.log2(rN))} bits. That's enough to thin a list, not to pick one item from all possible names and phrases. This search alone found ${C.distinct.A} exact-fit phrases and ${fmt(genA)} exact-fit names, plus ${fmt(genC)} one-slip names.</li>
+<li><b>Shannon's unicity distance points the same way.</b> A simple-substitution key for 8 symbols has log<sub>2</sub>(26·25·…·19) = 35.9 bits. At running-English redundancy (~3.2 bits per letter) about 11 letters would pin it down, but that redundancy belongs to long, continuous text. A free-standing name with unknown word breaks has far less, as the counts above show. A Zodiac-style homophonic key (54–63 symbols, no requirement that symbols map to different letters) has at least 26<sup>8</sup> = 2<sup>37.6</sup> choices for Z13's symbols and only the 5 equalities to constrain them, so its unicity distance is many times 13.</li>
+<li><b>Every fit of the same tier gets the same likelihood ratio.</b> An exact isomorph scores log<sub>10</sub> LR ≈ ${f2(lrA_p)} against phrases and ${f2(lrA_n)} against names. That sounds decisive, but IMOGENE REVOIR, ELIJAH A RAPIER and IN THE DESERT IS score exactly the same. Once a candidate has been <i>found by searching for fits</i>, the fit has already been used to choose it and can't be counted again as evidence (the Texas-sharpshooter problem). What's left is the prior, and that has to come from somewhere else.</li>
+<li><b>Extra steps multiply the rivals.</b> Each free choice added to a solution (anagramming, letter selection, a keyword, a permutation, a "corrected" symbol) multiplies the number of strings that can be made to fit. Choosing one of 5,040 orderings of a 7-letter keyword buys about 5,040 extra chances.</li>
+<li><b>The answer may not be his name at all.</b> It could be an alias, someone else's name, a joke (MAD's mascot), a taunt, another clue, or gibberish. A confirmed reading has to beat all of these, not just other names.</li>
+</ul>
+<h3>What a convincing case would need</h3>
+<ol>
+<li><b>A candidate named in advance.</b> The person or phrase should come from evidence that doesn't use Z13. The test against Z13 should be written down beforehand, together with the number of candidates tried. With K candidates tried, the best fit's evidence must be discounted by roughly a factor of K.</li>
+<li><b>An exact, fully stated decipherment.</b> All 13 symbols should be explained by one stated key and system, with no unexplained extra steps. A slip is acceptable only at Zodiac's measured rate (~2% per symbol). A missing-repeat slip costs about 50×. A spurious-repeat slip, like ALFRED E NEUMAN's, costs about 1,500× relative to an exact fit.</li>
+<li><b>A key that does more work than 13 symbols.</b> For example, the same key reading other Zodiac material (Z32 shares A, E, M, ⊕ and ⊥ with Z13), a key, worksheet or alphabet found among the suspect's papers, or a system that explains why ⊗ and ⊥, which appear in neither Z408 nor Z340, were chosen. A key derived from Z13 alone has nothing to test it against.</li>
+<li><b>Independent physical evidence.</b> DNA from the stamps and envelope flaps, latent prints, or handwriting comparison on the same letters. Likelihood ratios from independent evidence multiply, and a person-level identification needs posterior odds that overwhelm a reference population of tens of millions of men.</li>
+<li><b>Reproducibility.</b> Someone else, given only the stated method, should arrive at the same plaintext without making choices of their own.</li>
+</ol>
+<h3>What a fit could be worth, with the candidate named in advance</h3>
+<p>The likelihood-ratio arithmetic (Turing-style odds, as in the standard DNA-evidence example) for a suspect named before Z13 is consulted. Assume a ${pReal * 100}% chance that Z13 spells the killer's real name in some common form, and an even chance that it is a simple rather than a homophonic substitution. The fit's LR is then P(fit | he is Zodiac) / P(fit | he isn't), and the denominator is how often an innocent man's name fits by chance:</p>
+<table>
+<tr><th>Fit found for the pre-named suspect</th><th class="num">P(fit | innocent)</th><th class="num">LR</th><th>Effect on 1 : 39 prior odds (10 suspects, 25% chance it's one of them)</th></tr>
+<tr><td>${tierB('A')} exact simple-substitution fit</td><td class="num">${sci(rN)}</td><td class="num">10<sup>${lrPreA.toFixed(1)}</sup></td><td>posterior odds ≈ ${sci(Math.pow(10, lrPreA) / 39)} : 1, decisive</td></tr>
+<tr><td>${tierB('C')} one spurious-repeat slip (like ALFRED E NEUMAN)</td><td class="num">${sci(rNC)}</td><td class="num">10<sup>${lrPreC.toFixed(1)}</sup></td><td>posterior odds ≈ ${sci(Math.pow(10, lrPreC) / 39)} : 1, ${Math.pow(10, lrPreC) / 39 > 1 ? 'helpful but not conclusive' : 'not conclusive'}</td></tr>
+<tr><td>a fit found by searching K names</td><td class="num">≈ K × the above</td><td class="num">÷ K</td><td>a search over millions of names leaves essentially nothing</td></tr>
+</table>
+<p class="small">P(fit | innocent) is the popularity-weighted share of 13-letter American names in the tier, from the generator. Only about ${Math.round(fl13 * 100)}% of FIRST LAST names have 13 letters, so for most people Z13 can't be their plain FIRST LAST name at all. An exact simple-substitution fit for a suspect named in advance would be strong evidence, and nobody has produced one. A one-slip fit is weak evidence even when pre-registered, and close to none after a search.</p>`;
+})();
+drawViz();
+</script>
+</body>
+</html>
