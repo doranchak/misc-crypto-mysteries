@@ -34,6 +34,7 @@ SHOTS = {
     "enigma-plugboard-challenge": ("enigma-plugboard-challenge/index.html", 3600),
     "fawpond12ft-spanish-cipher": ("fawpond12ft-spanish-cipher/index.html", 2600),
     "friend-two-ciphers-base64-caesar": ("friend-two-ciphers-base64-caesar/index.html", 1800),
+    "sans-rng-wiki-vigenere": ("sans-rng-wiki-vigenere/index.html", 1800),
     "friedman-special-code-problem": ("friedman-special-code-problem/index.html", 2800),
     "geocache-colour-grid": ("geocache-colour-grid/index.html", 2800),
     "giokku-sci-fi-story-cipher": ("giokku-sci-fi-story-cipher/index.html", 2300),
@@ -67,6 +68,7 @@ SPEC = {
     "cryptonomicon-club-cipher": ("shot:", (125, 4160, 640, 4362), None),
     "brainrot-code": ("shot:", (118, 430, 634, 760), None),
     "chaos-strikes-back-scroll": ("chaos-strikes-back-scroll/img/scroll_x3.png", (0, 0, 369, 219), "auto"),
+    "cryptic-language-forest-video": ("cryptic-language-forest-video/media/rtty_closeup.jpg", (110, 20, 830, 500), None),
     "call-of-duty-zombies-ciphers": ("call-of-duty-zombies-ciphers/images/01_ZGhlTyp.jpeg", (12, 28, 702, 488), None),
     "4chan-manta-cipher": ("4chan-manta-cipher/4chan-screenshot.png", (25, 35, 645, 448), None),
     "1901-theology-book-note": ("1901-theology-book-note/note 2.webp", (30, 150, 1000, 797), None),
@@ -152,6 +154,7 @@ SPEC = {
     "youtube-transposition-comment": ("shot:", (95, 1542, 583, 1867), None),
     "deng198510-lottery-charts": ("deng198510-lottery-charts/img/chart1-pai-lie-5.png", (0, 0, 480, 320), None),
     "vick-industries-cipher": ("vick-industries-cipher/img/pages/P01.jpg", (20, 30, 500, 350), None),
+    "sans-rng-wiki-vigenere": ("shot:", (128, 212, 592, 428), None),
 }
 
 

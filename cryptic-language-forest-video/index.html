@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Cryptic Language That No One Could Decipher Yet”: solved (reversed voice + RTTY)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f6fd0; --blue-bg:#dce8fb; --grey-bg:#ececec;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1d2b44; --grey-bg:#2a2b2d; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.25rem;font-weight:600;margin:2px 0 10px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  li{margin:3px 0}
+  figure{margin:14px 0} figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+  figcaption{font-size:.86rem;color:var(--muted);margin-top:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr}}
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  input[type=number]{width:90px}
+  textarea{width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .row label{font-size:.85rem;color:var(--muted)}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){button.primary{color:#0d1f17}}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .src{font-family:var(--mono);font-size:.84rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .src b{background:var(--accent-bg);color:var(--accent)}
+  /* teletype */
+  .tty{font-family:var(--mono);font-size:1.15rem;letter-spacing:.04em;min-height:3.2em;padding:10px 12px;background:#10120f;color:#9cf2b8;border-radius:8px;white-space:pre-wrap;word-break:break-word}
+  .tty .cur{background:#9cf2b8;color:#10120f}
+  .tty .ghost{color:#3a5a45}
+  /* char strip */
+  .strip{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0;font-family:var(--mono)}
+  .tile{display:flex;flex-direction:column;align-items:center;min-width:44px;border:1px solid var(--line);border-radius:6px;padding:2px 3px;cursor:pointer;background:var(--card)}
+  .tile .c{font-weight:700;font-size:1rem;height:22px;line-height:22px}
+  .tile .b{font-size:.68rem;color:var(--muted);letter-spacing:.02em}
+  .tile .v{font-size:.62rem;color:var(--muted)}
+  .tile.shift{background:var(--grey-bg)}
+  .tile.shift .c{font-size:.62rem;font-weight:600;color:var(--muted)}
+  .tile.on{outline:3px solid var(--accent);outline-offset:1px}
+  canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .words{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:1.15rem}
+  .words span{padding:2px 7px;border-radius:5px;border:1px solid var(--line);background:var(--card);transition:background .08s}
+  .words span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  details{margin:10px 0} summary{cursor:pointer;color:var(--accent)}
+  .kv td:first-child{color:var(--muted);white-space:nowrap;width:1%}
+  .ita td,.ita th{text-align:center;font-family:var(--mono);padding:3px 6px}
+  .ita tr.used td{background:var(--accent-bg)}
+  .small{font-size:.86rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Cryptic Language That No One Could Decipher Yet&rdquo;: solved</h1>
+<p class="sub">A 63-second autumn-forest video with a strange voice, a burst of fax-like beeping and, later, little dots bobbing up and down. The voice is English played <b>backwards</b>. The beeping is <b>RTTY</b> radioteletype (the description spells it out: &ldquo;<b>R</b>eally <b>T</b>ried <b>T</b>o <b>Y</b>ell&rdquo;). The dots are a swarm of small flies lit from behind by the low sun. They carry no message.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/codes/comments/1yg28mc/this_video_is_supposed_to_have_a_meaning_can_you/">r/codes &ldquo;This video is supposed to have a meaning. Can you decode it?&rdquo;</a>, posted by u/Lija_2016 on 2026-12-08 (&ldquo;Help me solve this weird riddle.. thx&rdquo;). The video is <a href="https://www.youtube.com/watch?v=YnRSGVQ2WbQ">YouTube YnRSGVQ2WbQ</a>, &ldquo;Cryptic Language That No One Could Decipher Yet (Can You Decode It?)&rdquo;, uploaded 2026-12-06 by the channel &ldquo;My Life Reinvention&rdquo;. It is 63 s long, 3840&times;2160 at 60 fps, with stereo audio.</p>
+
+<div class="card answer">
+  <div class="label">Layer 1: the &ldquo;language&rdquo; (3.4&ndash;9.6 s, left channel), played in reverse</div>
+  <div class="pt">&ldquo;The guilt is killing me. I feel so lonely without them.&rdquo;</div>
+  <div class="label">Layer 2: the beeping (16.3&ndash;30.6 s), RTTY 45.45 baud, ITA2 Baudot</div>
+  <div class="pt mono" style="font-size:1.1rem">HELLO. I WISH I COULD SAY I'M OK. BUT WITH EACH DAY, I FEEL MORE GUILT.</div>
+  <div class="label">The dots in the second half</div>
+  <div style="margin-top:2px">They are real insects in the scene, not marks added to the video. They are probably winter gnats or midges swarming in a column in front of a dark trunk. Their up-and-down flight is ordinary swarming. No letters, Morse or shapes appear in their tracks (<a href="#dots">details</a>).</div>
+</div>
+
+<h2 id="clues">How the description points to each layer</h2>
+<p>The raw description text was fetched from the YouTube page source. It matches what the poster pasted word for word. Four phrases are clues:</p>
+<div class="src">Just listen. <b>Have you ever heard this language?</b> Also <b>the beeping sounds aren't random</b>. It's my little secret ;)
+
+"<b>Really Tried To Yell</b>", when everything looks to be "<b>backwards</b>" and my life seems to be <b>in reverse</b>.
+
+Old phone. Autumn. Deep in the woods, losing my mind, hearing this cryptic noise inside my head. - Can it be decoded? Can my mind be deciphered? What am I hiding?
+
+This beautiful autumn forest is filled with mysteries and unanswered questions. And I've been hiding the truth in my head for years now. My mind seems to be screaming to let go of the <b>guilt</b> within.
+
+To just become free.
+To finally enjoy life.
+To embrace the <b>loneliness</b> and admire this stunning autumn forest.
+…</div>
+<table style="margin-top:10px">
+<tr><th style="width:34%">Phrase</th><th>Meaning</th></tr>
+<tr><td>&ldquo;Really Tried To Yell&rdquo; (in quotes)</td><td>Initials <b>R T T Y</b> = radioteletype, the &ldquo;fax/modem&rdquo; beeping.</td></tr>
+<tr><td>&ldquo;backwards&rdquo; (in quotes), &ldquo;in reverse&rdquo;</td><td>Play the voice in reverse.</td></tr>
+<tr><td>&ldquo;Have you ever heard this language?&rdquo;</td><td>Reversed English sounds like an unknown language.</td></tr>
+<tr><td>&ldquo;the beeping sounds aren't random&rdquo;</td><td>The two-tone burst carries text.</td></tr>
+<tr><td>&ldquo;guilt&rdquo;, &ldquo;loneliness&rdquo;</td><td>Both decoded messages say the same things (&ldquo;guilt&rdquo; twice, &ldquo;lonely&rdquo;). This confirms the readings.</td></tr>
+<tr><td>&ldquo;Old phone. Autumn.&rdquo;</td><td>No hidden layer found. No DTMF tones or keypad digits are anywhere in the audio. It most likely describes how the video was filmed: hand-held phone footage with heavy digital zoom and sharpening.</td></tr>
+</table>
+
+<h2 id="map">What is where in the video</h2>
+<figure><img src="media/audio_overview.jpg" alt="Spectrograms of left and right channels over 63 s: reversed voice in the left channel at 3-9 s, a two-tone burst 16-30 s in both, then only forest crackles in the right channel">
+<figcaption>Spectrograms of the two channels (0&ndash;8 kHz). The secret audio was put into the <b>left</b> channel. The right channel carries the natural forest sound recorded by the phone. After the RTTY ends, the left channel is almost silent, about 30 dB below the right.</figcaption></figure>
+<table>
+<tr><th>Time (s)</th><th>Picture</th><th>Left channel</th><th>Right channel</th></tr>
+<tr><td class="m">0 &ndash; 12</td><td>walking under tall beeches, blue sky</td><td>near silence, then <b>reversed voice 3.4&ndash;9.6</b> (right gets it about 18 dB quieter)</td><td>forest ambience</td></tr>
+<tr><td class="m">12 &ndash; 16</td><td>fast pan to a slope facing the sun</td><td>silence</td><td>footsteps in dry leaves</td></tr>
+<tr><td class="m">16.3 &ndash; 30.6</td><td>slope, sun behind trees</td><td colspan="2"><b>RTTY burst</b> in both channels (identical, correlation 0.999): 0.45 s of idle tone, 81 characters 16.77&ndash;30.13, idle tone to 30.63</td></tr>
+<tr><td class="m">30.35</td><td colspan="3">hard cut between clips (auto-exposure jump, same view). No inserted frames anywhere in the video.</td></tr>
+<tr><td class="m">31 &ndash; 63</td><td>zoomed into the low sun; <b>bobbing dots</b> against dark trunks</td><td>silence (two faint bird chirps)</td><td>twig and leaf crackles at irregular times</td></tr>
+</table>
+<details><summary>Contact sheet (one frame every 2 s)</summary>
+<figure><img src="media/contact_sheet.jpg" alt="Frames of the video every 2 seconds"><figcaption>The first 12 s are bright midday-blue; from 16 s on, the camera faces the sun; from 32 s on it is zoomed in on the sunlit gap where the insects fly.</figcaption></figure>
+</details>
+
+<h2 id="voice">Layer 1: the reversed voice</h2>
+<p>Played forwards, the speech in the left channel at 3.4&ndash;9.6 s sounds foreign. Whisper (large-v3-turbo) is only 30 % sure it is English and returns different nonsense every run. Reversed, it is 99.5 % sure it is English. Every decoding setting gives the same sentence, and every word scores 0.73&ndash;0.999 probability:</p>
+<div class="card">
+  <div class="row">
+    <button class="primary" id="playRev">&#9654; Play reversed (decoded)</button>
+    <button id="playFwd">&#9654; Play as heard in the video</button>
+    <button id="stopVoice">&#9632; Stop</button>
+    <span class="small" id="voiceTime"></span>
+  </div>
+  <div class="words" id="words"></div>
+  <audio id="aRev" src="media/voice_reversed.mp3" preload="auto"></audio>
+  <audio id="aFwd" src="media/voice_as_heard.mp3" preload="auto"></audio>
+  <div class="small">Words light up as they play. During &ldquo;as heard&rdquo; they light up right to left, because the sentence runs backwards in the video.</div>
+</div>
+<figure><img src="media/voice_spectrogram.jpg" alt="Spectrogram of the voice clip forwards and reversed, with word boundaries">
+<figcaption>Top: the clip as it is in the video, with each word labelled as it is heard (the reversed word, spelled backwards). Bottom: the same clip reversed, with Whisper's word timings. Natural speech harmonics are clear and there is no pitch-shift or vocoder; the voice was simply reversed.</figcaption></figure>
+<details><summary>Word timings</summary>
+<table id="wordTable"><tr><th>Word</th><th>In the video (s)</th><th>In the reversed clip (s)</th><th>Whisper probability</th></tr></table>
+</details>
+
+<h2 id="rtty">Layer 2: the beeping is RTTY</h2>
+<p>From 16.3 s to 30.6 s the soundtrack is a loud two-tone signal that switches between exactly two pitches. That is frequency-shift keying. The tone lengths fall into multiples of 22 ms (22, 33, 44, 55, 66&hellip; ms), the classic amateur-radio RTTY speed of 45.45 baud. Each character lasts 7.5 bits = 165 ms. The settings:</p>
+<table class="kv">
+<tr><td>Tones</td><td><b>1608.2 Hz</b> (mark, binary 1) and <b>1790.0 Hz</b> (space, binary 0), measured over the whole burst; shift 181.8 Hz. The usual RTTY shift is 170 Hz, but any decoder with 170 Hz filters copies it.</td></tr>
+<tr><td>Polarity</td><td>Lower tone = mark, as in standard RTTY (2125/2295 Hz convention). Idle line = mark. Swapping the two tones gives garbage.</td></tr>
+<tr><td>Speed</td><td>45.45 baud (22.0 ms per bit)</td></tr>
+<tr><td>Framing</td><td>1 start bit (space), 5 data bits sent least-significant first, 1.5 stop bits (mark)</td></tr>
+<tr><td>Alphabet</td><td>ITA2 Baudot: 32 codes, with LTRS / FIGS shift codes switching between letters and figures</td></tr>
+<tr><td>Result</td><td>81 codes, every stop bit valid: 71 printing characters (15 of them spaces) + 10 shift codes (a FIGS/LTRS pair around each of the five punctuation marks)</td></tr>
+</table>
+<p>Two details show how the sender's software worked. First, the apostrophe in &ldquo;I'M&rdquo; is sent as FIGS + <i>S</i> (code 5). That is the apostrophe in the international ITA2 figures table; in the American US-TTY table the same code would ring the bell. Second, the sender drops back to LTRS straight after every figure (&ldquo;.&rdquo;, &ldquo;'&rdquo;, &ldquo;,&rdquo;), even before a space, and sends no LTRS before the first letter. The encoder below can do the same, and it reproduces the identical 81-code sequence.</p>
+
+<h3>Visualiser: watch the burst decode</h3>
+<div class="card">
+  <div class="row">
+    <button class="primary" id="ttyPlay">&#9654; Play &amp; decode</button>
+    <button id="ttyStop">&#9632; Stop</button>
+    <label>window <select id="ttyZoom"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="4">4 s</option><option value="15">whole burst</option></select></label>
+    <span class="small" id="ttyClock"></span>
+  </div>
+  <canvas id="ttyCanvas" height="230"></canvas>
+  <input type="range" id="ttyPos" min="16.2" max="30.8" step="0.01" value="16.6" style="width:100%">
+  <div class="small" id="ttyRange" style="text-align:right;margin:-2px 0 6px"></div>
+  <div class="tty" id="ttyOut"></div>
+  <div class="small" style="margin-top:6px">The trace is the demodulator output (mark energy minus space energy): up = mark = 1. In each character, the blue cell is the start bit, the five digits are the data bits in the order sent, and the grey band is the stop bit. Click the trace to jump there. Click a tile below to hear just that character.</div>
+  <audio id="ttyAudio" src="media/rtty_burst.mp3" preload="auto"></audio>
+</div>
+<div class="strip" id="ttyStrip"></div>
+<p class="small">Tile = character (or shift code) &middot; its 5 data bits in the order sent &middot; code value. Grey tiles are the LTRS / FIGS shift codes, which print nothing.</p>
+<figure><img src="media/rtty_closeup.jpg" alt="Spectrogram and demodulated bits of the first two seconds of RTTY, decoding H E L L O FIGS . LTRS space I space">
+<figcaption>The first 2 s of the burst. Top: the two tones. Bottom: the demodulated trace with each 7.5-bit character frame marked (start bit blue, stop bits grey) and decoded.</figcaption></figure>
+
+<h2 id="dots">The dots in the second half</h2>
+<p>From about 32 s the phone is zoomed into a sunlit gap between beech trunks. Small bright dots dart up and down in front of a dark trunk. To test whether they hide a message, every frame (60 fps, 3,760 frames) was scanned for small bright spots that move against the scene. Spots that stay put were dropped as sharpening artefacts on twigs. The moving spots were then linked into tracks.</p>
+<figure><img src="media/insect_filmstrip.jpg" alt="Nine full-resolution crops showing one dot climbing a dark trunk over 0.6 s">
+<figcaption>One dot followed at full 4K resolution, every 4th frame (43.33&ndash;43.92 s): it climbs about 200 px up the dark trunk in 0.6 s. The dots are visible only where the background is darker than they are, which is how sunlit insects look against shade. They fade out against the bright sky.</figcaption></figure>
+<figure><img src="media/specks_space_time.jpg" alt="Scatter plot of vertical position of every moving dot against time, showing short slanted streaks">
+<figcaption>Height in frame of every moving dot against time. Each insect draws a short slanted streak: a straight climb or drop, sometimes turning in a V or &Lambda;. Grey bands are camera moves, where the stationary-spot filter fails. Nothing repeats, keeps a beat, or comes in groups the way Morse code would.</figcaption></figure>
+<figure><img src="media/trails_37-46.jpg" alt="All dot detections from 37 to 46 s drawn on one frame, coloured by time, forming a vertical column of short wiggly tracks">
+<figcaption>&ldquo;Long exposure&rdquo; of 37.0&ndash;46.2 s with camera drift removed: every detection drawn on one frame, coloured by time. The dots stay in one vertical column in front of the trunk, the shape of a swarm holding station over a landmark. They draw no letters or symbols.</figcaption></figure>
+<table class="kv">
+<tr><td>Moving detections</td><td>about 100&ndash;200 per second in the steady stretches 37.0&ndash;46.2 s and 49.3&ndash;62.9 s, almost all in a column about 300 px wide</td></tr>
+<tr><td>Tracks &ge; 0.2 s</td><td>30. Median speed 271 px/s (1080p scale), 73 % of the movement is vertical, 16 going up and 14 going down, 7 reversing direction within the track. Tracks are short because each insect is visible only against a dark background.</td></tr>
+<tr><td>In the scene?</td><td><b>Yes.</b> A dot pasted onto the finished video would ignore the hand-held camera's shake; an insect in front of the lens inherits it. Each dot's frame-to-frame jerk follows the camera's own jerk with slope <b>1.10</b> (horizontal) and <b>1.14</b> (vertical). The permutation test gives p &asymp; 0.0005. The dots were filmed, not added.</td></tr>
+<tr><td>Verdict</td><td>A swarm of small flies, backlit by the setting sun. Winter gnats (Trichoceridae) and many midges swarm like this in autumn sunshine, rising and falling in a column. At 5&ndash;10 px the species cannot be named. The creator's description only says the <i>beeping</i> holds the secret.</td></tr>
+</table>
+
+<h2 id="null">Other checks (nothing found)</h2>
+<ul>
+<li><b>Rest of the audio through Whisper</b>, both directions (0&ndash;3.4 s, 9.5&ndash;16 s, 30.6&ndash;63 s): only the usual &ldquo;Thank you&rdquo; that Whisper invents for noise. The spectrograms show broadband footsteps and crackles, with no voiced speech.</li>
+<li><b>DTMF / phone tones</b> (for &ldquo;old phone&rdquo;): none. No 40 ms window anywhere has a strong tone from both the DTMF low group and the high group.</li>
+<li><b>Spectrogram pictures</b>: none from 0 to 20 kHz in either channel, or in the side channel L&minus;R. Above 20 kHz there is nothing, because YouTube's Opus encoding cuts it off.</li>
+<li><b>Clicks in the second half</b> (right channel, 46 transients): intervals of 31 ms to 3.9 s with no structure. They are leaf and twig crackles.</li>
+<li><b>Hidden frames</b>: no single frame differs from both of its neighbours. The only hard cut, at 30.35 s, is between two clips of the same view.</li>
+<li><b>Reddit thread</b>: at the time of writing it had no replies apart from AutoModerator.</li>
+</ul>
+
+<h2 id="tools">Tools</h2>
+<h3>RTTY encoder</h3>
+<div class="card">
+  <label class="field" for="encText">Text (letters, digits, space, and - ' , ! : ( ) + ? &amp; . / = in ITA2)</label>
+  <textarea id="encText" rows="2">HELLO. I WISH I COULD SAY I'M OK. BUT WITH EACH DAY, I FEEL MORE GUILT.</textarea>
+  <div class="row">
+    <label>mark Hz <input type="number" id="encMark" value="1608"></label>
+    <label>space Hz <input type="number" id="encSpace" value="1790"></label>
+    <label>baud <input type="number" id="encBaud" value="45.45" step="0.01"></label>
+    <label>stop bits <select id="encStop"><option>1</option><option selected>1.5</option><option>2</option></select></label>
+    <label>figures <select id="encVar"><option value="ita2" selected>ITA2</option><option value="us">US-TTY</option></select></label>
+    <label><input type="checkbox" id="encUnshift" checked> back to LTRS after each figure (as in the video)</label>
+  </div>
+  <div class="row">
+    <button class="primary" id="encGo">Encode &amp; play</button>
+    <button id="encWav">Download WAV</button>
+    <button id="encToDec">Decode it back &darr;</button>
+  </div>
+  <div class="out" id="encOut"></div>
+</div>
+
+<h3>RTTY decoder</h3>
+<div class="card">
+  <div class="row">
+    <button class="primary" id="decBurst">Decode the burst from this video</button>
+    <label>or any audio file <input type="file" id="decFile" accept="audio/*,video/*,.wav,.mp3,.ogg,.webm,.m4a"></label>
+  </div>
+  <div class="row">
+    <label>channel <select id="decChan"><option value="mix">mix</option><option value="0">left</option><option value="1">right</option></select></label>
+    <label>mark Hz <input type="number" id="decMark" value="1608"></label>
+    <label>space Hz <input type="number" id="decSpace" value="1790"></label>
+    <label>baud <input type="number" id="decBaud" value="45.45" step="0.01"></label>
+    <label>figures <select id="decVar"><option value="ita2" selected>ITA2</option><option value="us">US-TTY</option></select></label>
+    <label><input type="checkbox" id="decAuto" checked> find the two tones automatically</label>
+  </div>
+  <div class="small" id="decInfo"></div>
+  <div class="tty" id="decOut" style="margin-top:6px"><span class="ghost">(decoded text appears here)</span></div>
+</div>
+
+<h3>Audio reverser</h3>
+<div class="card">
+  <div class="row">
+    <label>audio or video file <input type="file" id="revFile" accept="audio/*,video/*"></label>
+    <button id="revPlay">&#9654; Play reversed</button>
+    <button id="revStop">&#9632; Stop</button>
+    <button id="revWav">Download reversed WAV</button>
+  </div>
+  <div class="small" id="revInfo">The voice clip above is already provided reversed. Use this on your own recordings, or on the video's soundtrack.</div>
+</div>
+
+<h3>ITA2 / Baudot table</h3>
+<p class="small">Bits are listed in the order they are sent (the first data bit is the least significant). Highlighted rows are codes used in the video's message; the count is how often each appears. FIGS for F, G, H have no international meaning; ! &amp; # are the US conventions.</p>
+<table class="ita" id="itaTable"><tr><th>code</th><th>bits sent</th><th>LTRS</th><th>FIGS (ITA2)</th><th>FIGS (US-TTY)</th><th>used</th></tr></table>
+
+<h2 id="method">Method and files</h2>
+<ol>
+<li>Audio extracted with ffmpeg (48 kHz stereo). Spectrograms and per-channel levels located the voice (left only), the two-tone burst and the quiet left channel afterwards.</li>
+<li>RTTY: band-pass envelopes at both tones, mark minus space, then an asynchronous UART at 45.45 baud (<code>work/rtty_decode.py</code>; the same algorithm in <code>tools/rtty.js</code> drives this page). Both polarities and both directions were tried. Only mark = low tone, played forwards, gives text, with 81 of 81 stop bits valid.</li>
+<li>Voice: Whisper large-v3-turbo on the clip forwards and reversed, with language detection and word timestamps (<code>work/asr*.py</code>).</li>
+<li>Dots: white top-hat filter on 1080p frames, then rejection of spots that stay put after motion compensation (<code>work/track_specks.py</code>). Next: linking into tracks (<code>work/link_tracks.py</code>), space-time and long-exposure plots (<code>work/figures.py</code>, <code>work/trails.py</code>), and the camera-shake coupling test (<code>work/jitter_test.py</code>).</li>
+<li>Results: <code>results/rtty_chars.json</code> (81 characters with times), <code>results/reversed_speech_words.json</code>, <code>results/moving_specks_60fps.json</code>, <code>results/tracks.json</code>.</li>
+</ol>
+<p class="small">The scripts read the video from a local download (<code>yt-dlp YnRSGVQ2WbQ</code>); the extracted audio WAVs are not kept in the repository.</p>
+</main>
+
+<script src="tools/rtty.js"></script>
+<script src="media/viz_data.js"></script>
+<script src="media/rtty_burst_b64.js"></script>
+<script>
+(function () {
+"use strict";
+var V = window.VIZ, BIT = 1 / 45.45;
+function $(id) { return document.getElementById(id); }
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function label(ch) {
+  if (ch === "<LTRS>") return "LTRS"; if (ch === "<FIGS>") return "FIGS";
+  if (ch === " ") return "␣"; if (ch === "\r") return "CR"; if (ch === "\n") return "LF"; if (ch === "\u0007") return "BEL";
+  return ch;
+}
+function bitsStr(code) { var s = ""; for (var k = 0; k < 5; k++) s += (code >> k) & 1; return s; }
+var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+var COL = dark ? { fg: "#e8e8e3", muted: "#9a9a92", line: "#333537", blue: "rgba(120,170,255,.28)", grey: "rgba(160,160,160,.18)", one: "#5fd1a2", zero: "#f0a070", trace: "#e8e8e3", cur: "#ff6b6b", hi: "rgba(95,209,162,.16)" }
+                 : { fg: "#1d1d1b", muted: "#6b6b66", line: "#dcdcd4", blue: "rgba(47,111,208,.20)", grey: "rgba(120,120,120,.14)", one: "#0b6e4f", zero: "#a4400f", trace: "#1d1d1b", cur: "#d02c2c", hi: "rgba(11,110,79,.10)" };
+
+/* ---------------- voice player ---------------- */
+var W = V.words, wordsEl = $("words");
+W.forEach(function (w, i) { var s = document.createElement("span"); s.textContent = w.w; s.id = "w" + i; wordsEl.appendChild(s); });
+var wt = $("wordTable");
+W.forEach(function (w) {
+  var tr = document.createElement("tr");
+  tr.innerHTML = "<td><b>" + esc(w.w) + "</b></td><td class='m'>" + w.orig_start.toFixed(2) + " – " + w.orig_end.toFixed(2) +
+    "</td><td class='m'>" + w.rev_start.toFixed(2) + " – " + w.rev_end.toFixed(2) + "</td><td class='m'>" + w.p.toFixed(3) + "</td>";
+  wt.appendChild(tr);
+});
+var aRev = $("aRev"), aFwd = $("aFwd"), vRAF = null;
+function voiceTick() {
+  var playing = !aRev.paused ? "rev" : (!aFwd.paused ? "fwd" : null);
+  W.forEach(function (w, i) {
+    var on = false;
+    if (playing === "rev") { var u = aRev.currentTime; on = u >= w.rev_start && u < w.rev_end; }
+    if (playing === "fwd") { var t = V.voiceClip[0] + aFwd.currentTime; on = t >= w.orig_start && t < w.orig_end; }
+    $("w" + i).className = on ? "on" : "";
+  });
+  $("voiceTime").textContent = playing === "rev" ? "reversed clip " + aRev.currentTime.toFixed(2) + " s"
+                             : playing === "fwd" ? "video time " + (V.voiceClip[0] + aFwd.currentTime).toFixed(2) + " s" : "";
+  vRAF = playing ? requestAnimationFrame(voiceTick) : null;
+}
+function playVoice(a, b) { b.pause(); a.currentTime = 0; a.play(); if (!vRAF) vRAF = requestAnimationFrame(voiceTick); }
+$("playRev").onclick = function () { playVoice(aRev, aFwd); };
+$("playFwd").onclick = function () { playVoice(aFwd, aRev); };
+$("stopVoice").onclick = function () { aRev.pause(); aFwd.pause(); };
+aRev.onended = aFwd.onended = function () { setTimeout(voiceTick, 30); };
+
+/* ---------------- RTTY visualiser ---------------- */
+var C = V.chars, cv = $("ttyCanvas"), ctx = cv.getContext("2d"), audio = $("ttyAudio");
+if (window.RTTY_BURST_MP3) audio.src = window.RTTY_BURST_MP3;   // in-memory copy: seeking works on any server
+var pos = $("ttyPos"), zoomSel = $("ttyZoom"), out = $("ttyOut"), clock = $("ttyClock");
+var curT = null, sel = -1, stopAt = null, rAF = null;
+var T0 = V.clipStart, T1 = V.clipStart + V.disc.length / V.discRate;
+function winLen() { return Math.min(parseFloat(zoomSel.value), T1 - T0); }
+function fit() { var r = window.devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = 230 * r; ctx.setTransform(r, 0, 0, r, 0, 0); }
+function draw() {
+  var w = cv.clientWidth, h = 230, L = winLen(), a = parseFloat(pos.value), b = a + L;
+  if (b > T1) { a = T1 - L; b = T1; }
+  ctx.clearRect(0, 0, w, h);
+  var X = function (t) { return (t - a) / L * w; }, top = 34, bot = h - 22, mid = (top + bot) / 2, amp = (bot - top) / 2 - 4;
+  C.forEach(function (c, i) {
+    if (c.t + 7.5 * BIT < a || c.t > b) return;
+    if (i === sel) { ctx.fillStyle = COL.hi; ctx.fillRect(X(c.t), 0, X(c.t + 7.5 * BIT) - X(c.t), h); }
+    ctx.fillStyle = COL.blue; ctx.fillRect(X(c.t), top, X(c.t + BIT) - X(c.t), bot - top);
+    ctx.fillStyle = COL.grey; ctx.fillRect(X(c.t + 6 * BIT), top, X(c.t + 7.5 * BIT) - X(c.t + 6 * BIT), bot - top);
+    var lab = label(c.ch), cx = X(c.t + 3.5 * BIT);
+    ctx.fillStyle = COL.fg; ctx.textAlign = "center";
+    ctx.font = (lab.length > 1 ? "600 11px " : "700 17px ") + "ui-monospace,Menlo,monospace";
+    ctx.fillText(lab, cx, 22);
+    if (L <= 4) {
+      ctx.font = "11px ui-monospace,Menlo,monospace";
+      for (var k = 0; k < 5; k++) { var v = (c.code >> k) & 1; ctx.fillStyle = v ? COL.one : COL.zero; ctx.fillText(String(v), X(c.t + (k + 1.5) * BIT), bot + 15); }
+    }
+  });
+  ctx.strokeStyle = COL.line; ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+  ctx.strokeStyle = COL.trace; ctx.lineWidth = 1.2; ctx.beginPath();
+  var i0 = Math.max(0, Math.floor((a - T0) * V.discRate)), i1 = Math.min(V.disc.length - 1, Math.ceil((b - T0) * V.discRate));
+  for (var i = i0; i <= i1; i++) { var x = X(T0 + i / V.discRate), y = mid - V.disc[i] / 100 * amp; if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+  ctx.stroke(); ctx.lineWidth = 1;
+  ctx.fillStyle = COL.muted; ctx.font = "10px system-ui,sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("mark (1)", 4, top + 10); ctx.fillText("space (0)", 4, bot - 4);
+  $("ttyRange").textContent = "window " + a.toFixed(2) + " – " + b.toFixed(2) + " s";
+  if (curT !== null && curT >= a && curT <= b) { ctx.strokeStyle = COL.cur; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(curT), 0); ctx.lineTo(X(curT), h); ctx.stroke(); ctx.lineWidth = 1; }
+}
+function renderText(t) {        // characters whose 5 data bits have arrived by time t
+  var s = "", n = 0;
+  C.forEach(function (c) { if (t === null || c.t + 6 * BIT <= t) { n++; if (c.ch !== "<LTRS>" && c.ch !== "<FIGS>") s += c.ch; } });
+  var full = "", last = "";
+  C.forEach(function (c) { if (c.ch !== "<LTRS>" && c.ch !== "<FIGS>") full += c.ch; });
+  out.innerHTML = esc(s) + (t !== null && n < C.length ? "<span class='cur'>&nbsp;</span><span class='ghost'>" + esc(full.slice(s.length)) + "</span>" : "");
+  return n;
+}
+function tiles() {
+  var st = $("ttyStrip");
+  C.forEach(function (c, i) {
+    var d = document.createElement("div"); d.className = "tile" + (c.ch[0] === "<" ? " shift" : ""); d.id = "tile" + i;
+    d.title = "t = " + c.t.toFixed(3) + " s, code " + c.code + (c.ch[0] === "<" ? "" : ", " + (c.shift === "F" ? "figures" : "letters") + " shift");
+    d.innerHTML = "<span class='c'>" + esc(label(c.ch)) + "</span><span class='b'>" + bitsStr(c.code) + "</span><span class='v'>" + c.code + "</span>";
+    d.onclick = function () { pick(i, true); };
+    st.appendChild(d);
+  });
+}
+function pick(i, play) {
+  if (sel >= 0) $("tile" + sel).classList.remove("on");
+  sel = i; $("tile" + i).classList.add("on");
+  var c = C[i]; pos.value = Math.max(T0, c.t + 3.75 * BIT - winLen() / 2);
+  if (play) { audio.currentTime = Math.max(0, c.t - T0 - 0.02); stopAt = c.t + 7.5 * BIT + 0.02; audio.play(); loop(); }
+  else draw();
+}
+function loop() {
+  if (rAF) cancelAnimationFrame(rAF);
+  (function step() {
+    curT = T0 + audio.currentTime;
+    if (stopAt !== null && curT >= stopAt) { audio.pause(); stopAt = null; }
+    if (stopAt === null && !audio.paused) {             // follow the cursor in free play
+      var L = winLen(); if (curT > parseFloat(pos.value) + 0.7 * L || curT < parseFloat(pos.value)) pos.value = Math.min(T1 - L, Math.max(T0, curT - 0.3 * L));
+    }
+    var n = renderText(stopAt === null && !audio.paused ? curT : null);
+    clock.textContent = "video time " + curT.toFixed(2) + " s · " + n + "/" + C.length + " codes";
+    var k = -1; C.forEach(function (c, i) { if (curT >= c.t && curT < c.t + 7.5 * BIT) k = i; });
+    if (k >= 0 && k !== sel && stopAt === null && !audio.paused) { if (sel >= 0) $("tile" + sel).classList.remove("on"); sel = k; $("tile" + k).classList.add("on"); }
+    draw();
+    rAF = audio.paused ? null : requestAnimationFrame(step);
+    if (audio.paused) renderText(null);
+  })();
+}
+$("ttyPlay").onclick = function () { stopAt = null; if (audio.ended || T0 + audio.currentTime >= T1 - 0.1) audio.currentTime = 0; out.textContent = ""; audio.play(); loop(); };
+$("ttyStop").onclick = function () { audio.pause(); };
+pos.oninput = draw; zoomSel.onchange = function () { pos.max = (T1 - winLen()).toFixed(2); draw(); };
+cv.onclick = function (e) {
+  var r = cv.getBoundingClientRect(), t = parseFloat(pos.value) + (e.clientX - r.left) / r.width * winLen();
+  var k = -1; C.forEach(function (c, i) { if (t >= c.t && t < c.t + 7.5 * BIT) k = i; });
+  if (k >= 0) pick(k, true); else { audio.currentTime = Math.max(0, t - T0); curT = t; draw(); }
+};
+window.addEventListener("resize", function () { fit(); draw(); });
+tiles(); fit(); pos.max = (T1 - winLen()).toFixed(2); renderText(null); draw();
+
+/* ---------------- ITA2 table ---------------- */
+var used = {}; C.forEach(function (c) { used[c.code] = (used[c.code] || 0) + 1; });
+var it = $("itaTable");
+for (var code = 0; code < 32; code++) {
+  var tr = document.createElement("tr"); if (used[code]) tr.className = "used";
+  var f = function (ch) { return esc(label(ch === "\0" ? "NUL" : ch === "\u0005" ? "WRU" : ch)); };
+  tr.innerHTML = "<td>" + code + "</td><td>" + bitsStr(code) + "</td><td>" + f(RTTY.LTRS[code]) + "</td><td>" + f(RTTY.FIGS_ITA2[code]) + "</td><td>" + f(RTTY.FIGS_US[code]) + "</td><td>" + (used[code] || "") + "</td>";
+  it.appendChild(tr);
+}
+
+/* ---------------- audio helpers ---------------- */
+var AC = null;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+function decodeBuf(arr) {          // offline context: no audio device or user gesture needed
+  var O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(1, 1, 48000);
+  return new Promise(function (res, rej) { var p = oc.decodeAudioData(arr, res, rej); if (p && p.then) p.then(res, rej); });
+}
+function b64ToBuf(uri) { var s = atob(uri.split(",")[1]), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+function channel(buf, which) {
+  if (which === "mix" || buf.numberOfChannels === 1) {
+    var n = buf.length, y = new Float32Array(n), k = buf.numberOfChannels;
+    for (var c = 0; c < k; c++) { var d = buf.getChannelData(c); for (var i = 0; i < n; i++) y[i] += d[i] / k; }
+    return y;
+  }
+  return buf.getChannelData(Math.min(parseInt(which, 10), buf.numberOfChannels - 1));
+}
+function download(buf, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "audio/wav" })); a.download = name; a.click(); }
+var srcNode = null;
+function playSamples(y, sr) {
+  var ctxA = ac(); if (srcNode) try { srcNode.stop(); } catch (e) {}
+  var b = ctxA.createBuffer(1, y.length, sr); b.getChannelData(0).set(y);
+  srcNode = ctxA.createBufferSource(); srcNode.buffer = b; srcNode.connect(ctxA.destination); srcNode.start();
+}
+
+/* ---------------- encoder ---------------- */
+var lastEnc = null;
+function encode() {
+  var codes = RTTY.textToCodes($("encText").value, $("encVar").value, { unshiftAfterFigs: $("encUnshift").checked });
+  var p = { sampleRate: 48000, mark: +$("encMark").value, space: +$("encSpace").value, baud: +$("encBaud").value, stopBits: +$("encStop").value };
+  var y = RTTY.synth(codes.map(function (c) { return c.code; }), p);
+  lastEnc = { y: y, sr: 48000, p: p };
+  var lines = codes.map(function (c) { return label(c.ch) + "=" + bitsStr(c.code); });
+  $("encOut").textContent = codes.length + " codes, " + (y.length / 48000).toFixed(2) + " s of audio" +
+    (codes.skipped.length ? "\nnot in the ITA2 alphabet (skipped): " + codes.skipped.join(" ") : "") +
+    "\ncodes: " + codes.map(function (c) { return c.code; }).join(" ") + "\nbits (as sent, per character): " + lines.join("  ");
+  return lastEnc;
+}
+$("encGo").onclick = function () { var e = encode(); playSamples(e.y, e.sr); };
+$("encWav").onclick = function () { var e = encode(); download(RTTY.wavBytes(e.y, e.sr), "rtty.wav"); };
+$("encToDec").onclick = function () {
+  var e = encode();
+  $("decMark").value = e.p.mark; $("decSpace").value = e.p.space; $("decBaud").value = e.p.baud; $("decVar").value = $("encVar").value;
+  runDecode(e.y, e.sr, "the encoder output above", false);
+  $("decOut").scrollIntoView({ block: "center", behavior: "smooth" });
+};
+
+/* ---------------- decoder ---------------- */
+function findTones(x, sr) {           // two strongest tones 300-3500 Hz (Goertzel on a decimated copy)
+  var dec = Math.max(1, Math.floor(sr / 8000)), n = Math.min(Math.floor(x.length / dec), 8000 * 12), y = new Float32Array(n), fs = sr / dec;
+  for (var i = 0; i < n; i++) { var s = 0; for (var k = 0; k < dec; k++) s += x[i * dec + k]; y[i] = s / dec; }
+  var best = [], step = 2;
+  for (var f = 300; f <= 3500; f += step) {
+    var w = 2 * Math.PI * f / fs, cw = 2 * Math.cos(w), s0 = 0, s1 = 0, s2 = 0;
+    for (i = 0; i < n; i++) { s0 = y[i] + cw * s1 - s2; s2 = s1; s1 = s0; }
+    best.push([f, s1 * s1 + s2 * s2 - cw * s1 * s2]);
+  }
+  var peaks = best.filter(function (p, i) { return i > 0 && i < best.length - 1 && p[1] >= best[i - 1][1] && p[1] >= best[i + 1][1]; })
+                  .sort(function (a, b) { return b[1] - a[1]; });
+  var a = peaks[0]; if (!a) return null;
+  var b = peaks.find(function (p) { return Math.abs(p[0] - a[0]) >= 60 && Math.abs(p[0] - a[0]) <= 1000 && p[1] > a[1] * 0.05; });
+  return b ? [Math.min(a[0], b[0]), Math.max(a[0], b[0])] : null;
+}
+function runDecode(x, sr, what, auto) {
+  var info = "", mark = +$("decMark").value, space = +$("decSpace").value;
+  if (auto) {
+    var tn = findTones(x, sr);
+    if (tn) { mark = tn[0]; space = tn[1]; info += "tones found: " + tn[0] + " / " + tn[1] + " Hz. "; }
+    else info += "could not find two tones; using the values entered. ";
+  }
+  var p = { baud: +$("decBaud").value, variant: $("decVar").value };
+  var r1 = RTTY.decode(x, sr, Object.assign({ mark: mark, space: space }, p));
+  var r = r1, swapped = false;
+  if (auto) {                       // try the other polarity, keep whichever frames better
+    var r2 = RTTY.decode(x, sr, Object.assign({ mark: space, space: mark }, p));
+    var g = function (rr) { return rr.chars.filter(function (c) { return c.stopOk; }).length - rr.chars.filter(function (c) { return !c.stopOk; }).length * 2; };
+    if (g(r2) > g(r1)) { r = r2; swapped = true; var t = mark; mark = space; space = t; }
+  }
+  $("decMark").value = mark; $("decSpace").value = space;
+  var ok = r.chars.filter(function (c) { return c.stopOk; }).length;
+  $("decInfo").textContent = "Decoded " + what + ": " + info + "mark " + mark + " Hz, space " + space + " Hz" + (swapped ? " (polarity swapped)" : "") +
+    ", " + r.chars.length + " codes, " + ok + " with a valid stop bit.";
+  $("decOut").textContent = r.text || "(nothing decoded)";
+}
+$("decBurst").onclick = function () {
+  $("decInfo").textContent = "decoding…";
+  decodeBuf(b64ToBuf(window.RTTY_BURST_MP3)).then(function (buf) { runDecode(channel(buf, $("decChan").value), buf.sampleRate, "the 16.2–30.8 s burst", $("decAuto").checked); })
+    .catch(function (e) { $("decInfo").textContent = "Could not decode the audio: " + e; });
+};
+$("decFile").onchange = function (ev) {
+  var f = ev.target.files[0]; if (!f) return;
+  $("decInfo").textContent = "reading " + f.name + "…";
+  f.arrayBuffer().then(decodeBuf).then(function (buf) { runDecode(channel(buf, $("decChan").value), buf.sampleRate, f.name, $("decAuto").checked); })
+    .catch(function (e) { $("decInfo").textContent = "Could not decode " + f.name + ": " + e; });
+};
+
+/* ---------------- reverser ---------------- */
+var revBuf = null;
+$("revFile").onchange = function (ev) {
+  var f = ev.target.files[0]; if (!f) return;
+  $("revInfo").textContent = "reading " + f.name + "…";
+  f.arrayBuffer().then(decodeBuf).then(function (buf) {
+    var y = channel(buf, "mix").slice().reverse(); revBuf = { y: y, sr: buf.sampleRate, name: f.name };
+    $("revInfo").textContent = f.name + ": " + buf.duration.toFixed(2) + " s, " + buf.numberOfChannels + " channel(s), reversed (mixed to mono).";
+  }).catch(function (e) { $("revInfo").textContent = "Could not decode " + f.name + ": " + e; });
+};
+$("revPlay").onclick = function () { if (revBuf) playSamples(revBuf.y, revBuf.sr); };
+$("revStop").onclick = function () { if (srcNode) try { srcNode.stop(); } catch (e) {} };
+$("revWav").onclick = function () { if (revBuf) download(RTTY.wavBytes(revBuf.y, revBuf.sr), revBuf.name.replace(/\.[^.]+$/, "") + "_reversed.wav"); };
+})();
+</script>
+</body>
+</html>

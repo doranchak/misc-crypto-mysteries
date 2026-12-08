@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forgotten Vigenère on a Sans.rng wiki — solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --c0:#d6e4ff; --c1:#ffe3c4; --c2:#f1dcff;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --c0:#24385e; --c1:#5a3b17; --c2:#43275a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.3rem;font-weight:600;margin-top:4px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ctline{font-family:var(--mono);font-size:1.05rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr}}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.86rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  tr.hit td{background:var(--accent-bg);font-weight:600}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn)}
+  a{color:var(--accent)}
+  ul{margin:6px 0 6px 20px;padding:0}
+  /* alignment strip */
+  .strip{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0;font-family:var(--mono)}
+  .col{display:flex;flex-direction:column;align-items:center;min-width:30px;border:1px solid var(--line);border-radius:6px;padding:3px 2px;cursor:pointer;background:var(--card)}
+  .col span{display:block;height:21px;line-height:21px;font-size:.95rem}
+  .col span.s{height:15px;line-height:15px}
+  .col.lab{border:none;background:none;cursor:default;align-items:flex-end;padding-right:6px}
+  .col.lab span{font-size:.68rem;color:var(--muted);font-family:system-ui,sans-serif;font-weight:400}
+  .col .c{font-weight:700} .col .k{color:#2f5fb3} .col .s{font-size:.68rem;color:var(--muted)} .col .p{color:var(--accent);font-weight:700}
+  .col.gap{border-style:dashed;cursor:default;opacity:.75}
+  .col.punct{background:var(--warn-bg);border-color:var(--warn);cursor:default}
+  .col.cur{outline:3px solid var(--accent);outline-offset:1px}
+  @media (prefers-color-scheme: dark){.col .k{color:#8fb4ff}}
+  /* tabula recta */
+  .tabwrap{overflow-x:auto}
+  table.tab{border-collapse:collapse;width:auto;font-family:var(--mono);font-size:.72rem;margin:6px 0}
+  table.tab td,table.tab th{border:1px solid var(--line);width:21px;height:19px;padding:0;text-align:center;color:var(--muted)}
+  table.tab th{background:var(--card);color:var(--fg)}
+  table.tab td.r{background:var(--c0);color:var(--fg)}
+  table.tab td.cc{background:var(--c1);color:var(--fg)}
+  table.tab td.x{background:var(--accent);color:#fff;font-weight:700}
+  table.tab th.x{background:var(--accent);color:#fff}
+  .explain{font-family:var(--mono);font-size:.92rem;margin:6px 0;min-height:1.5em}
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.9rem;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea,input.wide{width:100%}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .src{font-family:var(--mono);font-size:.82rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .src b{background:var(--c1)}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Made a secret code a year ago and don't remember the answer&rdquo; &mdash; solved</h1>
+<p class="sub">Two lines on a fan wiki for a Scratch game called <i>Sans.rng</i>. The poster thought they used a Vigen&egrave;re cipher. They did. The key to one line is <b>HA</b>. The key to the other is <b>FANONSWAPSANS</b>, the name of the next entry on the same wiki page.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/ciphers/comments/1yfxp1i/made_a_secret_code_a_year_ago_and_dont_remember/">r/ciphers &ldquo;made a secret code a year ago and don't remember the answer&rdquo;</a>, posted by u/No_Mathematician2271 (flair &ldquo;Unsolved&rdquo;). The ciphertexts are on the poster's wiki page <a href="https://sus-among2s-sansdotrng.fandom.com/wiki/Unused_Content">sus-among2s-sansdotrng.fandom.com/wiki/Unused_Content</a>.</p>
+
+<div class="grid2">
+  <div class="card answer">
+    <div class="label">The code from the Reddit post (under &ldquo;Sans.&rdquo;)</div>
+    <div class="ctline">me vg s.mjd x- lhr ufbvb</div>
+    <div class="pt">he is f.und i- the cabin</div>
+    <p style="margin:6px 0 0">= &ldquo;he is f<u>o</u>und i<u>n</u> the cabin&rdquo;. Vigen&egrave;re, key <b class="mono">FANONSWAPSANS</b>. The key moves only on letters. The &ldquo;.&rdquo; and &ldquo;-&rdquo; stand in for the missing <i>o</i> and <i>n</i> (<a href="#punct">see below</a>).</p>
+  </div>
+  <div class="card answer">
+    <div class="label">The second line on the page (under &ldquo;Fanon Swap Sans&rdquo;)</div>
+    <div class="ctline">pt'z tpml tv dpe</div>
+    <div class="pt">it's time to die</div>
+    <p style="margin:6px 0 0">Vigen&egrave;re, key <b class="mono">HA</b> (the same as HAHA&hellip;). The key moves only on letters, and the apostrophe passes through unchanged.</p>
+  </div>
+</div>
+<p>Both answers re-encrypt to the exact ciphertext, character for character. <code>solve.py</code> checks this and re-runs the key search.</p>
+
+<h2>Transcription and where the lines sit</h2>
+<p>Both lines were copied from the page's wikitext, fetched through the wiki's MediaWiki API (<code>work/unused_content.wikitext</code>), not retyped from a screenshot. The parts of the wikitext that matter:</p>
+<div class="src">=== Sans. ===
+{{Sans Infobox|title=Sans.|caption-image1=POWER IS NEVER TOO MUCH.|chance=N/A|hp=N/A|type=N/A|au=Dusttale: Obsessed Monster|movement_time=N/A|wait_time=N/A|image1=Site-favicon.ico}}
+Sans. has lore importance
+
+<b>me vg s.mjd x- lhr ufbvb</b>
+
+=== Fanon Swap Sans ===
+{{Sans Infobox|title=Fanon Swap Sans|image1=Fanon_Swap_Sans.png|chance=N/A|hp=N/A|type=N/A|au=Sans.rng|movement_time=N/A|wait_time=N/A}}
+<b>pt'z tpml tv dpe</b></div>
+<ul>
+  <li>Both lines are in the first revision of the page (rev&nbsp;195, created 2026-06-27 22:30 UTC by &ldquo;Sus Among2&rdquo;). They are identical in all 19 revisions through rev&nbsp;337 (2026-12-08). A later edit summary says the page is &ldquo;for the old game&rdquo;. The per-revision check is in <code>work/unused_content_revisions.tsv</code>.</li>
+  <li>The page shows the text in lower case, and the punctuation (<code>.</code>, <code>-</code>, <code>'</code>) is part of the wikitext, not a rendering artefact.</li>
+  <li>Elsewhere on the wiki, the SHUCKS page calls Fanon Swap Sans a &ldquo;wild beast&rdquo; whose victims fill its video. That fits the line placed under him, &ldquo;it's time to die&rdquo;.</li>
+</ul>
+
+<h2>Visualizer: letter by letter</h2>
+<p>Pick a line, then click any column or use the arrows. Each letter is decrypted with <b>plain = cipher &minus; key (mod 26)</b>. Punctuation (orange) is copied through and doesn't use a key letter. Spaces are shown as gaps. The tabula recta below highlights the key's row (blue) and the plaintext column. Their crossing cell is the ciphertext letter.</p>
+<div class="row">
+  <button id="v1" class="vsel">me vg s.mjd x- lhr ufbvb &nbsp;(key FANONSWAPSANS)</button>
+  <button id="v2" class="vsel">pt'z tpml tv dpe &nbsp;(key HA)</button>
+</div>
+<div class="card">
+  <div class="strip" id="strip"></div>
+  <div class="row">
+    <button id="prev">&larr; prev</button><button id="next">next &rarr;</button><button id="play">&#9654; play</button>
+    <span class="explain" id="explain"></span>
+  </div>
+  <div class="tabwrap"><table class="tab" id="tab"></table></div>
+</div>
+
+<h2>How the keys were found</h2>
+<h3>&ldquo;pt'z tpml tv dpe&rdquo;: the key falls out of the apostrophe</h3>
+<p><code>pt'z</code> has the shape of <i>it's</i>, and <code>tv dpe</code> has the shape of <i>to die</i>. Subtracting gives the key letter for every position:</p>
+<table>
+<tr><th>cipher</th><td class=mono>p</td><td class=mono>t</td><td class=mono>z</td><td class=mono>t</td><td class=mono>p</td><td class=mono>m</td><td class=mono>l</td><td class=mono>t</td><td class=mono>v</td><td class=mono>d</td><td class=mono>p</td><td class=mono>e</td></tr>
+<tr><th>plain</th><td class=mono>i</td><td class=mono>t</td><td class=mono>s</td><td class=mono>t</td><td class=mono>i</td><td class=mono>m</td><td class=mono>e</td><td class=mono>t</td><td class=mono>o</td><td class=mono>d</td><td class=mono>i</td><td class=mono>e</td></tr>
+<tr class=hit><th>key</th><td class=mono>H</td><td class=mono>A</td><td class=mono>H</td><td class=mono>A</td><td class=mono>H</td><td class=mono>A</td><td class=mono>H</td><td class=mono>A</td><td class=mono>H</td><td class=mono>A</td><td class=mono>H</td><td class=mono>A</td></tr>
+</table>
+<p>The key alternates H, A for all 12 letters, so it is HA (period 2). A = 0, so every second letter is left unchanged. Only the 12 letters move the key, so the apostrophe and spaces don't use key letters.</p>
+
+<h3>&ldquo;me vg s.mjd x- lhr ufbvb&rdquo;: a crib, then the page itself</h3>
+<ol>
+  <li><b>Crib.</b> <code>lhr</code> is the second-to-last word. Trying <i>the</i> there gives key letters <b>S&nbsp;A&nbsp;N</b>, which looks like part of &ldquo;sans&rdquo;. A plain SANS or SAN key doesn't line up with the rest, so the key is longer.</li>
+  <li><b>No short key works.</b> A dictionary-constrained search (words from a 15,000-word list, any key letters) found no key of length 1&ndash;4 that turns every word into a word. At lengths 5&ndash;7 the best fits are word salad with non-words such as &ldquo;lt&rdquo; and &ldquo;ln&rdquo;. From length 8 up, 17 letters no longer pin the key down and anything can be fitted. So the key had to be a longer word or phrase taken from somewhere.</li>
+  <li><b>Key brute force.</b> I tried every word in a 50,000-word English list, every run of 1&ndash;5 consecutive words of the wiki page, and Undertale names, as keys. Each was run with the three Vigen&egrave;re variants (Vigen&egrave;re, Beaufort, variant Beaufort) and three key-advance rules (letters only; letters + punctuation; every character). Each output was scored by how likely its words are as English (a word list built from subtitles).</li>
+</ol>
+<table>
+<tr><th>Score</th><th>Key</th><th>Variant</th><th>Key advances on</th><th>Note</th></tr>
+<tr class=hit><td class=mono>&minus;51.2</td><td class=mono>fanonswapsans</td><td>Vigen&egrave;re</td><td>letters</td><td>he is f.und i- the cabin</td></tr>
+<tr><td class=mono>&minus;74.8</td><td class=mono>valiant</td><td>variant</td><td>letters + punct.</td><td class=bad>noise</td></tr>
+<tr><td class=mono>&minus;74.8</td><td class=mono>fallopian</td><td>variant</td><td>all chars</td><td class=bad>noise</td></tr>
+<tr><td class=mono>&minus;76.3</td><td class=mono>beforlastbreathsans</td><td>Vigen&egrave;re</td><td>all chars</td><td class=bad>noise</td></tr>
+<tr><td class=mono>&minus;77.3</td><td class=mono>panning</td><td>variant</td><td>letters + punct.</td><td class=bad>noise</td></tr>
+<tr><td class=mono>&minus;77.8</td><td class=mono>varying</td><td>variant</td><td>letters + punct.</td><td class=bad>noise</td></tr>
+<tr><td class=mono>&minus;78.1</td><td class=mono>spontaneous</td><td>Vigen&egrave;re</td><td>all chars</td><td class=bad>noise</td></tr>
+</table>
+<p>The winner is ahead of the next key by 23.6 in log-probability, a factor of about 10<sup>10</sup>. It is also the name of the entry directly below the ciphertext, and its letters 10&ndash;12 are the S&nbsp;A&nbsp;N found by the crib. Keys that merely <i>start</i> with &ldquo;fanonswapsans&rdquo; (for example &ldquo;fanonswapsansthemselves&rdquo;) decrypt the first 13 letters the same way but turn <i>cabin</i> into gibberish. The key is the bare 13-letter name, repeated: the last four letters <code>ufbvb</code> &rarr; <i>cabin</i> use F, A, N, O again.</p>
+<table>
+<tr><th>cipher</th><td class=mono>m</td><td class=mono>e</td><td class=mono>v</td><td class=mono>g</td><td class=mono>s</td><td class=mono>m</td><td class=mono>j</td><td class=mono>d</td><td class=mono>x</td><td class=mono>l</td><td class=mono>h</td><td class=mono>r</td><td class=mono>u</td><td class=mono>f</td><td class=mono>b</td><td class=mono>v</td><td class=mono>b</td></tr>
+<tr class=hit><th>key</th><td class=mono>F</td><td class=mono>A</td><td class=mono>N</td><td class=mono>O</td><td class=mono>N</td><td class=mono>S</td><td class=mono>W</td><td class=mono>A</td><td class=mono>P</td><td class=mono>S</td><td class=mono>A</td><td class=mono>N</td><td class=mono>S</td><td class=mono>F</td><td class=mono>A</td><td class=mono>N</td><td class=mono>O</td></tr>
+<tr><th>shift</th><td class=mono>5</td><td class=mono>0</td><td class=mono>13</td><td class=mono>14</td><td class=mono>13</td><td class=mono>18</td><td class=mono>22</td><td class=mono>0</td><td class=mono>15</td><td class=mono>18</td><td class=mono>0</td><td class=mono>13</td><td class=mono>18</td><td class=mono>5</td><td class=mono>0</td><td class=mono>13</td><td class=mono>14</td></tr>
+<tr><th>plain</th><td class=mono>h</td><td class=mono>e</td><td class=mono>i</td><td class=mono>s</td><td class=mono>f</td><td class=mono>u</td><td class=mono>n</td><td class=mono>d</td><td class=mono>i</td><td class=mono>t</td><td class=mono>h</td><td class=mono>e</td><td class=mono>c</td><td class=mono>a</td><td class=mono>b</td><td class=mono>i</td><td class=mono>n</td></tr>
+</table>
+
+<h2 id="punct">Why &ldquo;f.und i-&rdquo; and not &ldquo;found in&rdquo;</h2>
+<p>The decryption gives <i>f.und i-</i> with a dot and a dash where <i>o</i> and <i>n</i> should be. The way the key lines up shows this was already in the plaintext when it was enciphered. It isn't damage done to the ciphertext afterwards:</p>
+<ul>
+  <li>Every one of the 17 letters decrypts correctly when the key skips the &ldquo;.&rdquo; and &ldquo;-&rdquo;. If the &ldquo;.&rdquo; had once been a ciphertext letter, replaced later, the key would have advanced there and everything after it would be off by one position. Treating the punctuation as using key letters gives <span class=bad>noise</span> (&ldquo;he is f.qjo f- &hellip;&rdquo;), as shown in <code>work/solve_output.txt</code>.</li>
+  <li>The HA line behaves the same way: its apostrophe passes through without using a key letter. That is how common online Vigen&egrave;re tools (dCode, Cryptii, Boxentriq and others) treat non-letters by default.</li>
+</ul>
+<p>So the text that went into the tool was <code>he is f.und i- the cabin</code>. The most likely reason is a deliberate &ldquo;glitched&rdquo; or half-blanked look for a lore teaser (the entry says &ldquo;Sans. has lore importance&rdquo;). Two typos in one short line is also possible, but less likely. Either way, the intended reading is &ldquo;he is found in the cabin&rdquo;. Note that the dropped letters are <i>o</i> and <i>n</i>, and the stand-ins &ldquo;.&rdquo; and &ldquo;-&rdquo; together make the Morse code for A. Both are probably coincidences.</p>
+
+<h2>Encoder / decoder</h2>
+<div class="card">
+  <label class="field" for="inp">Text</label>
+  <textarea id="inp" rows="2">me vg s.mjd x- lhr ufbvb</textarea>
+  <div class="row">
+    <label class="field" for="key" style="margin:0">Key</label>
+    <input id="key" type="text" value="FANONSWAPSANS" style="width:220px">
+    <select id="variant">
+      <option value="vigenere">Vigen&egrave;re (C = P + K)</option>
+      <option value="beaufort">Beaufort (C = K &minus; P)</option>
+      <option value="variant">Variant Beaufort (C = P &minus; K)</option>
+    </select>
+    <select id="advance">
+      <option value="letters">key advances on letters only</option>
+      <option value="punct">&hellip; and on punctuation</option>
+      <option value="all">&hellip; and on every character</option>
+    </select>
+  </div>
+  <div class="row">
+    <button id="dec">Decrypt</button><button id="enc">Encrypt</button>
+    <button id="ex1">Load line 1</button><button id="ex2">Load line 2</button>
+  </div>
+  <div class="out" id="out"></div>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><code>index.html</code>: this report, with the visualizer and encoder/decoder.</li>
+  <li><code>solve.py</code>: checks both decryptions, reads the HA key off <i>it's</i>, works the <i>the</i> crib, and runs the 433,413-trial key search. It prints scores and keys only.</li>
+  <li><code>work/solve_output.txt</code>: output of <code>solve.py</code>.</li>
+  <li><code>work/unused_content.wikitext</code>: the page source (live revision 337, fetched 2026-12-08).</li>
+  <li><code>work/unused_content_revisions.tsv</code>: all 19 revisions, each checked for both ciphertext lines.</li>
+</ul>
+</main>
+
+<script>
+const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function crypt(text, key, decrypt, variant, advance) {
+  const k = [...key.toUpperCase()].filter(c => /[A-Z]/.test(c)).map(c => c.charCodeAt(0) - 65);
+  if (!k.length) return text;
+  let i = 0, out = '';
+  for (const ch of text) {
+    if (/[A-Za-z]/.test(ch)) {
+      const base = ch === ch.toUpperCase() ? 65 : 97;
+      const x = ch.charCodeAt(0) - base, s = k[i % k.length];
+      let y;
+      if (variant === 'beaufort') y = s - x;
+      else if ((variant === 'vigenere') === decrypt) y = x - s;
+      else y = x + s;
+      out += String.fromCharCode(base + ((y % 26) + 26) % 26);
+      i++;
+    } else {
+      out += ch;
+      if (advance === 'all' || (advance === 'punct' && ch !== ' ')) i++;
+    }
+  }
+  return out;
+}
+
+/* ---------- visualizer ---------- */
+const LINES = {
+  v1: {ct: 'me vg s.mjd x- lhr ufbvb', key: 'FANONSWAPSANS'},
+  v2: {ct: "pt'z tpml tv dpe", key: 'HA'}
+};
+let cols = [], cur = 0, timer = null;
+const strip = document.getElementById('strip'), tab = document.getElementById('tab'), explain = document.getElementById('explain');
+
+function buildTab() {
+  let h = '<tr><th></th>' + [...A].map((c, j) => `<th data-c="${j}">${c.toLowerCase()}</th>`).join('') + '</tr>';
+  for (let r = 0; r < 26; r++) {
+    h += `<tr><th data-r="${r}">${A[r]}</th>` + [...A].map((_, j) => `<td data-r="${r}" data-c="${j}">${A[(r + j) % 26].toLowerCase()}</td>`).join('') + '</tr>';
+  }
+  tab.innerHTML = h;
+}
+function load(id) {
+  const {ct, key} = LINES[id];
+  const pt = crypt(ct, key, true, 'vigenere', 'letters');
+  cols = [];
+  strip.innerHTML = '<div class="col lab"><span class="c">cipher</span><span class="k">key</span><span class="s">shift</span><span class="p">plain</span></div>';
+  let i = 0;
+  [...ct].forEach((ch, n) => {
+    const d = document.createElement('div');
+    if (/[a-z]/.test(ch)) {
+      const k = key[i % key.length], s = A.indexOf(k);
+      d.className = 'col';
+      d.innerHTML = `<span class="c">${ch}</span><span class="k">${k}</span><span class="s">${s}</span><span class="p">${pt[n]}</span>`;
+      const idx = cols.length;
+      cols.push({ch, k, s, p: pt[n], el: d, pos: i});
+      d.onclick = () => show(idx);
+      i++;
+    } else if (ch === ' ') {
+      d.className = 'col gap';
+      d.innerHTML = '<span>&nbsp;</span><span>&nbsp;</span><span class="s">&nbsp;</span><span>&nbsp;</span>';
+      d.style.minWidth = '12px';
+    } else {
+      d.className = 'col punct';
+      d.innerHTML = `<span class="c">${ch}</span><span class="k">&middot;</span><span class="s">&ndash;</span><span class="p">${ch}</span>`;
+      d.title = 'punctuation: copied through, key does not advance';
+    }
+    strip.appendChild(d);
+  });
+  document.querySelectorAll('.vsel').forEach(b => b.style.borderColor = b.id === id ? 'var(--accent)' : '');
+  show(0);
+}
+function show(idx) {
+  cur = (idx + cols.length) % cols.length;
+  cols.forEach((c, j) => c.el.classList.toggle('cur', j === cur));
+  const c = cols[cur], r = c.s, pj = c.p.charCodeAt(0) - 97;
+  tab.querySelectorAll('td,th').forEach(el => {
+    el.classList.remove('r', 'cc', 'x');
+    const er = el.dataset.r, ec = el.dataset.c;
+    if (el.tagName === 'TD') {
+      if (+er === r && +ec === pj) el.classList.add('x');
+      else if (+er === r) el.classList.add('r');
+      else if (+ec === pj) el.classList.add('cc');
+    } else if ((er !== undefined && +er === r) || (ec !== undefined && +ec === pj)) el.classList.add('x');
+  });
+  explain.textContent = `letter ${c.pos + 1}: ${c.ch} (${c.ch.charCodeAt(0) - 97}) − ${c.k} (${c.s}) = ${(c.ch.charCodeAt(0) - 97 - c.s + 26) % 26} → ${c.p}`;
+}
+buildTab();
+document.getElementById('v1').onclick = () => load('v1');
+document.getElementById('v2').onclick = () => load('v2');
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+document.getElementById('play').onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.innerHTML = '&#9654; play'; return; }
+  e.target.innerHTML = '&#10073;&#10073; pause';
+  timer = setInterval(() => show(cur + 1), 900);
+};
+load('v1');
+
+/* ---------- encoder / decoder ---------- */
+const $ = id => document.getElementById(id);
+function run(decrypt) {
+  $('out').textContent = crypt($('inp').value, $('key').value, decrypt, $('variant').value, $('advance').value);
+}
+$('dec').onclick = () => run(true);
+$('enc').onclick = () => run(false);
+$('ex1').onclick = () => { $('inp').value = LINES.v1.ct; $('key').value = LINES.v1.key; run(true); };
+$('ex2').onclick = () => { $('inp').value = LINES.v2.ct; $('key').value = LINES.v2.key; run(true); };
+run(true);
+</script>
+</body>
+</html>
