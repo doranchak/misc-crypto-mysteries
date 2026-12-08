@@ -54,7 +54,12 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "liber-loagaeth": ("liber-loagaeth/images/tfr1659_leaf9a_specimen.jpg", (0, 0, 990, 660), None),
+    "the-secret-preiss-codes": ("the-secret-preiss-codes/images/glitches-punch-card.png", (0, 321, 1050, 1021), None),
     "kaliningrad-bottle-post": ("kaliningrad-bottle-post/images/attached-page1.png", (20, 62, 680, 502), None),
+    "z360-fan-cipher": ("z360-fan-cipher/images/z360.jpg", (20, 30, 640, 443), None),
+    "ghostemane-cryptogram": ("ghostemane-cryptogram/images/ghostemane-cipher-1133.jpg", (48, 28, 648, 428), None),
+    "zodiacfinders-blog-cipher": ("zodiacfinders-blog-cipher/images/blog-screenshot-redacted.png", (250, 180, 770, 527), None),
     "alan-benjy-challenge-cipher": ("shot:", (120, 1038, 600, 1358), None),
     "cryptonomicon-club-cipher": ("shot:", (125, 4160, 640, 4362), None),
     "brainrot-code": ("shot:", (118, 430, 634, 760), None),

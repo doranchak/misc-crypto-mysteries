@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liber Loagaeth (Dee &amp; Kelley, 1583): cryptanalysis, verified transcription, and what the tables are</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --hl:#f47230; --hl-bg:#fde3d4; --vw:#e7f0fb; --sel:#6a4ce2;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --hl:#e76624; --hl-bg:#4a2a18; --vw:#1c2a3a; --sel:#9887ef; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.22rem;margin:46px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1.02rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.1rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  tr.me td{background:var(--vw)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.86rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line)}
+  .btn{font:inherit;font-size:.86rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  textarea{width:100%;min-height:100px;resize:vertical}
+  pre.out{font-family:var(--mono);font-size:.8rem;line-height:1.5;white-space:pre;overflow-x:auto;margin:6px 0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:2.4em}
+  pre.wrap{white-space:pre-wrap;word-break:break-all}
+  .ok{color:var(--accent);font-weight:650} .bad{color:var(--warn);font-weight:650}
+  nav.toc{font-size:.9rem;line-height:1.9} nav.toc a{margin-right:14px;white-space:nowrap}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px} .vw{grid-template-columns:minmax(0,3fr) minmax(0,2fr)} @media(max-width:820px){.two,.vw{grid-template-columns:1fr}}
+  figure{margin:10px 0} figcaption{font-size:.84rem;color:var(--muted);margin-top:4px}
+  img.fig{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+  /* grid viewer */
+  #gv{display:block;width:100%;max-width:760px;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;user-select:none}
+  #gv text{font:600 13px Menlo,Consolas,monospace;fill:var(--fg);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  #gv text.cap{fill:var(--s1)} #gv text.dim{fill:var(--muted)} #gv text.num{fill:var(--muted);font-size:9px}
+  #gv rect.v{fill:var(--vw)} #gv rect.h{fill:var(--hl-bg)} #gv rect.d{fill:var(--hl-bg)} #gv rect.cur{fill:none;stroke:var(--sel);stroke-width:2.5}
+  #gv rect.o1{fill:#e8e2fb} #gv rect.o2{fill:#d8f3ea} #gv rect.o3{fill:#fbe9d3}
+  @media (prefers-color-scheme: dark){ #gv rect.o1{fill:#2b2547} #gv rect.o2{fill:#173a30} #gv rect.o3{fill:#3d2b17} }
+  #gv rect.d36{fill:none;stroke:var(--hl);stroke-width:2;stroke-dasharray:3 2}
+  #gvinfo{min-height:2.6em;font-size:.9rem}
+  .msbox{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:640px;background:#fff}
+  .msbox img{display:block}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin:4px 0}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+  /* charts */
+  .chart{width:100%;height:auto;display:block}
+  .chart .ax{stroke:var(--line);stroke-width:1}
+  .chart text{font:11px system-ui,sans-serif;fill:var(--muted)}
+  .chart .lab{fill:var(--fg)}
+  .tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:.8rem;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:9}
+  .heat td.num{color:#111} @media (prefers-color-scheme: dark){.heat td.num{color:#111}}
+  .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:9px;background:var(--line);color:var(--fg);margin-left:6px;vertical-align:1px}
+  .tag.y{background:var(--accent-bg);color:var(--accent)} .tag.n{background:var(--warn-bg);color:var(--warn)}
+  .sg{font-family:var(--mono);font-size:.72rem;line-height:1.25;white-space:pre;overflow-x:auto}
+  .sg b{background:var(--hl-bg);color:var(--warn);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Liber Loagaeth: cryptanalysis of John Dee and Edward Kelley's "Book of Enoch" (1583)</h1>
+<p class="sub">British Library Sloane MS 3189 (with the first leaf from Sloane MS 3188) · 94 letter tables of 49×49 plus one leaf of "Angelic" words · worked 7 December 2026 · transcription: <a href="https://www.esotericarchives.com/dee/sl3189.htm">Joseph H. Peterson, esotericarchives.com/dee/sl3189.htm</a></p>
+
+<div class="card status">
+  <div class="label">Status</div>
+  <div class="big">Not deciphered, and not a cipher. The tables are pronounceable, improvised letter-text in an invented "Angelic" sound system, built from a small stock of recurring syllables. No natural language lies underneath. Peterson's transcription checks out against the manuscript and against an independent 1659 engraving.</div>
+  <ul>
+    <li><b>No cipher.</b> The letters behave as their own sounds: Sukhotin's algorithm picks a, o, e, i, v as vowels. A substitution solver that recovers a control English cipher exactly still leaves the tables 0.8–1.3 bits per letter short of English and 0.5–0.7 short of Latin. Rows read as text; columns and diagonals don't; skip readings are worse than the text as written.</li>
+    <li><b>No underlying language.</b> The commonest letter, <i>a</i>, is ~20% of the text. In the tables, next-letter entropy (3.0 bits) is lower than in any of the 12 natural-language reference texts (3.25–3.46 bits), and leaf 1's "words" almost never repeat (74% distinct, no function words). Trigram models of Latin, Welsh, Italian and the 1584 Enochian Calls all fit about equally poorly; English and Finnish fit worst.</li>
+    <li><b>How it was made.</b> It is assembled from recurring syllable-chunks (<i>nocha</i> 544×, <i>chastora</i> 93×). The dominant vowel drifts across the book: <i>a</i> falls from 20% to 2–10% on leaves 41–48 while <i>u</i> rises to 14%, and swapping u↔a turns the late pages back into the early style. The "series" pages 25b–28b were written along diagonals.</li>
+    <li><b>Transcription verified.</b> Leaf 9a against Casaubon's 1659 engraving: 2,319 of 2,401 cells identical. Where they differ, the manuscript photographs back Peterson. The engraver shifted a whole column by one row.</li>
+    <li><b>Soyga tables verified.</b> The four Soyga tables at the end of the manuscript follow the rule <i>cell = above + f(left) mod 23</i>. I recovered <i>f</i> from the data alone, and it matches Reeds' published values. The rule pins down each transcription slip, and shows the tables were copied, errors and all, not recomputed.</li>
+    <li><b>Anomaly.</b> Leaf 7b rows 16–21 and 23 hold a 342-letter block with English letter frequencies. It is in the manuscript in the same hand, but it is neither readable English nor a simple transposition.</li>
+  </ul>
+</div>
+
+<nav class="toc"><b>Contents:</b> <a href="#book">The book</a> <a href="#verify">Transcription &amp; images</a> <a href="#viewer">Table viewer</a> <a href="#stats">Letter statistics</a> <a href="#lang">Language tests</a> <a href="#cipher">Cipher tests</a> <a href="#structure">How it was made</a> <a href="#b7">Leaf 7b block</a> <a href="#soyga">Soyga tables</a> <a href="#meaning">Meaning</a> <a href="#tools">Tools</a> <a href="#prior">Prior work</a> <a href="#files">Files</a></nav>
+
+<h2 id="book">1. The book</h2>
+<p>In spring 1583 Edward Kelley, scrying for John Dee, received a book "in the angelicall language" called <i>Logah</i> ("which in your Language signifieth Speech from GOD"). The angels told Dee to "seke not to know the mysteries of this boke, tyll the very howre that he shall call thee." Leaf 1 was dictated word by word and survives in Dee's diary, Sloane 3188. The other 48 leaves are 49×49 letter tables written out by Kelley, now Sloane 3189 ff. 10r–56v. Peterson's edition numbers the leaves 1a–48b. Three layouts occur, and each needs its own reading order:</p>
+<table>
+<tr><th>Leaves</th><th>Layout</th><th class="num">Pages</th><th class="num">Letters</th><th>How the text runs</th></tr>
+<tr><td>1a–1b</td><td>running words (Sl. 3188 ff. 68v–80, Sl. 3189 ff. 1–9)</td><td class="num">—</td><td class="num">3,631 words</td><td>Dictated aloud. A few words are glossed in the margin (see <a href="#meaning">§10</a>).</td></tr>
+<tr><td>2a–25a</td><td>full 49×49 grids</td><td class="num">47</td><td class="num">112,274</td><td>Rows, left to right. Leaves 2a–5a mark word breaks with dots.</td></tr>
+<tr><td>25b–28b</td><td>"series" grids with slanted and rotated letters</td><td class="num">7</td><td class="num">16,806</td><td>Interleaved streams written along diagonals; Peterson marks letter orientation.</td></tr>
+<tr><td>29a–48b</td><td>half-filled squares, written diagonally</td><td class="num">40</td><td class="num">47,990</td><td>Side a fills the 1,200 cells with odd <i>r+c</i>, side b the 1,201 with even <i>r+c</i>; each line is one anti-diagonal. A note on 43a: "every empty square is to be filled as these are."</td></tr>
+</table>
+<p class="small">Peterson does not print folio numbers after leaf 10a. The folios here are extrapolated (leaf <i>n</i> = f.(<i>n</i>+8)), which matches the photographs for every page checked.</p>
+
+<h2 id="verify">2. Transcription and original images</h2>
+<p>I parsed Peterson's HTML (three different notations) into 94 tables. The British Library's catalogue entry for <a href="https://searcharchives.bl.uk/catalog/040-002115573">Sloane MS 3189</a> still says "digital images currently unavailable." I found three independent ways to check the transcription:</p>
+<ol>
+  <li><b>A full photographic set of Sl. 3189 ff. 1–57r</b> on archive.org: <a href="https://archive.org/details/13.-part-13-enochian-merged-file-liber-loagaeth_20250830">"Part 13 – Enochian (merged file) Liber Loagaeth"</a>. These are 600-dpi scans of a paper print from BL microfilm, served page by page over IIIF. f.30v (leaf 22b) is missing. The <a href="#viewer">table viewer</a> shows each page beside its transcription.</li>
+  <li><b>Casaubon's engraving of leaf 9a</b>, "A Specimen of the Tables or Book of ENOCH", in <i>A True &amp; Faithful Relation</i> (1659). I used the <a href="https://commons.wikimedia.org/wiki/File:A_true_%26_faithful_relation_of_what_passed_for_many_yeers_between_Dr._John_Dee_..._and_some_spirits_-_tending_(had_it_succeeded)_to_a_general_alteration_of_most_states_and_kingdomes_in_the_(IA_truefaithfulrela00deej).pdf">Getty copy on Wikimedia Commons</a> (PDF page 90). This is an independent 17th-century copy of a whole table.</li>
+  <li><b>The Soyga tables at the end of the manuscript</b> follow a deterministic rule, so every cell can be checked without any image (<a href="#soyga">§9</a>).</li>
+</ol>
+
+<h3>Leaf 9a: Peterson vs the 1659 engraving vs the manuscript</h3>
+<div class="two">
+<figure><img class="fig" src="images/tfr1659_leaf9a_specimen.jpg" alt="TFR 1659 engraving of leaf 9a, Pagesgem" loading="lazy"><figcaption>Casaubon 1659, "A Specimen of the Tables or Book of ENOCH" (leaf 9a, <i>Pagesgem</i>, with the spirit name BORNOGO in the central circle). Public domain.</figcaption></figure>
+<div>
+<p>I transcribed the engraving blind, in 7-row half-width strips, merged the halves, and aligned each row with Peterson's (<code>work/verify/</code>). Disputed cells were re-read at 2× zoom, which corrected one of my own misreadings.</p>
+<table id="tfrtab"></table>
+<p>Most disagreements cluster in <b>column 36</b>, the first column right of the central circle. For rows ≈10–40 the engraving's column 36 equals Peterson's column 36 one row lower: the engraver displaced the whole column by a row. The manuscript photograph (right-hand strip below) reads exactly as Peterson in rows 16–21: <i>cagaf<b>o</b>lchap, algh<b>v</b>omfan, ofa<b>a</b>lothag, ta<b>p</b>radan, b<b>o</b>lzan, o<b>a</b>lbvz</i>. Rows 12–14 (<i>nochappangensanolsa, naclanvartesnochar, volzyblohacharso</i>) also match Peterson against the engraving.</p>
+<p>The only case left open is row 8, column 7 (<i>axarma<b>c</b>loh</i> vs <i>axarma<b>r</b>loh</i>). Secretary-hand <i>c</i> and <i>r</i> are nearly the same shape there.</p>
+</div>
+</div>
+<div class="row" style="align-items:flex-start">
+<figure style="margin:0"><img class="fig" src="images/tfr1659_leaf9a_col33-39.jpg" alt="engraving columns 33-39" style="height:520px" loading="lazy"><figcaption>Engraving, cols ≈33–39</figcaption></figure>
+<figure style="margin:0"><img class="fig" id="mscol" alt="manuscript f.17r columns 33-39 (archive.org IIIF)" style="height:520px" loading="lazy"><figcaption>Manuscript f.17r, same columns (archive.org IIIF)</figcaption></figure>
+<div style="flex:1;min-width:260px"><div class="label">Differences, colour-coded on the grid</div>
+<div class="legend"><span><span class="sw" style="background:var(--hl-bg)"></span>engraving differs</span><span><span class="sw" style="border:2px dashed var(--hl)"></span>column-36 row offset</span></div>
+<p class="small">Open leaf 9a in the <a href="#viewer">viewer</a> and choose colour "9a: Peterson vs engraving" to see every disputed cell with both readings on hover.</p>
+<details><summary>All substitution pairs (Peterson → engraving)</summary><div id="tfrpairs" class="small mono"></div></details>
+</div>
+</div>
+
+<h3>Other checks against the photographs</h3>
+<ul>
+  <li><b>Leaf 7b, f.15v</b>: the English-like rows 16–21 and 23 (<a href="#b7">§8</a>) really are in the manuscript, in the same ruling and apparently the same hand. Peterson's dot in row 20 is an empty cell.</li>
+  <li><b>Leaf 44a, f.52r</b>: in the corner I rotated and read, the legible letters (l, b, o, z, i, d, g) agree with Peterson. The tiny slanted <i>u/n/a</i> shapes cannot be told apart in this second-generation copy.</li>
+  <li><b>Leaf titles</b>: Peterson's site shows the Enochian-script titles of leaves 2a–9b. The ones I transliterated right-to-left (<i>alla opnay qviemmah</i>, <i>dlod allged zvram</i>) match his readings, including his bracketed variant spellings.</li>
+</ul>
+<p class="small">Peterson himself warns that "Kelley's handwriting in particular makes it difficult or impossible to distinguish u and n, and occasionally e and l, c and r, x and p, c and t." The disputed cells here involve exactly those pairs, and so do the Soyga slips in <a href="#soyga">§9</a>. The statistics below change by far less than their own spread if a few percent of letters are swapped within these pairs.</p>
+
+<h2 id="viewer">3. Table viewer</h2>
+<div class="row">
+  <label>Leaf <select id="leafSel"></select></label>
+  <button class="btn" id="prevB">◀</button><button class="btn" id="nextB">▶</button>
+  <label>Colour <select id="colorSel">
+    <option value="none">none</option><option value="vowel">vowels (a e i o u y)</option>
+    <option value="search">search hits</option><option value="orient">orientation (series leaves)</option>
+    <option value="tfr">9a: Peterson vs engraving</option></select></label>
+  <label>Find <input type="text" id="findIn" size="12" placeholder="e.g. nocha" value="nocha"></label>
+</div>
+<div class="row small" id="leafMeta"></div>
+<div class="two vw">
+<div><svg id="gv" viewBox="0 0 760 760"></svg><div id="gvinfo" class="small"></div>
+<div class="legend" id="gvLegend"></div></div>
+<div><div class="row"><label class="small">Manuscript page <select id="msZoom"><option value="900" selected>fit</option><option value="1600">1600px</option><option value="2600">2600px</option><option value="4000">4000px</option></select></label> <a id="msLink" class="small" target="_blank">open full page ↗</a></div>
+<div class="msbox" id="msBox"><img id="msImg" alt="manuscript page from archive.org" loading="lazy"></div>
+<p class="small">Photograph: BL Sloane MS 3189 via the archive.org scan set (IIIF, loaded on demand). The grid is read in the orientation Kelley used; on the diagonal leaves the letters are slanted 45°.</p></div>
+</div>
+<details><summary>Lines of this leaf in reading order</summary><pre class="out" id="lineDump"></pre></details>
+
+<h2 id="stats">4. Letter statistics</h2>
+<p>For comparison, every text is reduced to a 21-letter alphabet (u, v, w → v; i, j, y → i; k → c), so that 16th-century spelling habits don't count as differences. The references are two English Bibles of Kelley's century (Tyndale, Geneva 1599), Leipzig Wikipedia samples of 8 languages, and the 19 Enochian Calls (Dee &amp; Kelley, 1584).</p>
+<div class="row"><span class="small">Compare Loagaeth tables and the Enochian Calls with</span> <select id="freqRef"></select></div>
+<svg class="chart" id="freqChart" viewBox="0 0 1000 300"></svg>
+<div class="legend" id="freqLeg"></div>
+<h3>Entropy, coincidence and repetition (5,000-letter windows, averaged)</h3>
+<table id="statTab"></table>
+<p class="small">H1 = letter entropy; H2, H3 = next-letter entropy given 1 or 2 previous letters (bits); IC = index of coincidence; rep8/rep6 = share of letters inside an 8- or 6-letter string that occurs twice or more in the window; d4 = distinct 4-grams per 1,000 letters. On "series" pages the rows interleave two streams, which is why their row-wise H2 is high and rep6 near zero.</p>
+
+<h2 id="lang">5. Is there an underlying language?</h2>
+<h3>Cross-entropy of each text under each language's trigram model (bits per letter, lower = closer)</h3>
+<div style="overflow-x:auto"><table class="heat" id="xentTab"></table></div>
+<p class="small">Each model is trained on all but a held-out 5,000-letter slice; the diagonal entries are each text scored by its own model on held-out text. The grid, diagonal and leaf-1 texts score 2.7–3.3 bits under their own models and 4.2–4.8 under every outside model. The series pages, read row by row, interleave two streams and score worse under every model. Among the outside models, the Enochian Calls and Latin fit best, by a few hundredths. English and Finnish fit worst, despite Laycock's and Peterson's remarks that the orthography looks English. That impression comes from digraphs (ch, th, ph, gh, sch) and Roman letters, not from English letter sequences.</p>
+<div class="two">
+<div class="card"><div class="label">Vowels found by Sukhotin's algorithm</div><table id="sukTab"></table><p class="small">First five in bold. Letters after them are the algorithm's usual tail noise (English gets t, d, q there too). In every Loagaeth text the real vowels come out first, so the letters are used for their own sounds; a substitution cipher would scramble this.</p></div>
+<div class="card"><div class="label">Words: leaf 1 vs real languages (same token count)</div><table id="wordTab"></table>
+<p class="small">Leaf 1 has no layer of frequent short words: its commonest word, <i>a</i>, is 1.1% of tokens, against <i>and</i> 7.9% in English and <i>od</i> ("and") 8.8% in the Calls. Nearly every "word" is new, more so even than in Latin, which is heavily inflected. The dotted words on leaves 2a–5a are 97% distinct.</p></div>
+</div>
+<p><b>Vocabulary shared with the Enochian Calls.</b> <span id="callsTxt"></span></p>
+
+<h2 id="cipher">6. Cipher hypotheses tested</h2>
+<table id="cipherTab"></table>
+
+<h2 id="structure">7. How the tables were made</h2>
+<h3>Reading direction</h3>
+<p id="dirTxt"></p>
+<h3>Recurring building blocks</h3>
+<p>The text is built from a small stock of recurring syllable strings, each repeated many times across most of the book. Long verbatim repeats are rare: no passage longer than 16 letters recurs on two different pages.</p>
+<div class="two"><table id="blk6"></table><table id="blk10"></table></div>
+<h3>The vowel drifts across the book</h3>
+<svg class="chart" id="driftChart" viewBox="0 0 1000 280"></svg>
+<div class="legend"><span><span class="sw" style="background:var(--s1)"></span>% a</span><span><span class="sw" style="background:var(--s2)"></span>% u</span><span><span class="sw" style="background:var(--s3)"></span>% e</span></div>
+<p>A real language keeps its letter frequencies steady over 94 pages; this text does not. <i>u</i> is absent from most of the early book, appears in bursts on 21a, 23a–24b and 29a–30b, and dominates leaves 43b–48b while <i>a</i> collapses. The consonant frames stay the same. Under a trigram model trained on the <i>u</i>-free pages, swapping u↔a makes the late pages look like the early ones again:</p>
+<table id="vsTab"></table>
+<p class="small">Each row scores a <i>u</i>-heavy page as written, with u↔a swapped, and under the best of the 720 permutations of a e i o u y (bits per letter, lower = closer to the early style). Example line from 44b: <i>porgempnuvortziprutorchur</i>; with the vowel swapped, <i>porgempnavortzipratorchar</i>.</p>
+
+<h2 id="b7">8. The English-like block on leaf 7b</h2>
+<div id="b7box"></div>
+
+<h2 id="soyga">9. The Tables of Soyga at the end of the manuscript</h2>
+<p>Sl. 3189 ends with four 72-row × 36-column tables copied from Dee's <i>Book of Soyga</i> (ff. 58v–65r; each is two 36×36 Soyga tables stacked). Column 1 holds a six-letter key written forward then backward (<i>nisram|marsin</i>, <i>roeler|releor</i>, <i>iomiot|toimoi</i>, <i>isiapo|opaisi</i>). I found the rule from Peterson's transcription before reading Jim Reeds' paper: each letter is the letter <b>above</b> it, advanced by a number that depends on the letter to its <b>left</b> (mod 23, alphabet a–z without j, v, w). The top row treats the left letter as also being above. The shift table fitted by majority vote over all four tables:</p>
+<table id="fTab"></table>
+<p class="small">This is identical, letter for letter, to Table II in Reeds, "John Dee and the magic tables in the Book of Soyga" (1998; in Clucas ed., <i>John Dee: Interdisciplinary Studies</i>, 2006).</p>
+<table id="sgSum"></table>
+<p>Each cell is predicted from its transcribed left and upper neighbours. A single wrong cell breaks three predictions in a fixed pattern (itself, the cell to its right, the cell below), which pinpoints it. The flagged cells are dominated by secretary-hand look-alikes: <span id="sgPairs"></span>. A whole row that fails from some column onward means a dropped or extra cell; the fix that restores the row is listed below. Regenerating a table from its key column alone diverges after a few rows (agreement in the table above). So the original hand-computed Soyga tables already contained arithmetic slips that carried forward, and Kelley's copy reproduces them. The tables were copied, not recomputed.</p>
+<div class="row"><label>Show table <select id="sgSel"><option>table1</option><option>table2</option><option>table3</option><option>table4</option></select></label> <span class="small">highlighted = cell inconsistent with its neighbours under the rule</span></div>
+<div class="sg" id="sgGrid"></div>
+<details><summary>Located single-cell slips and row shifts</summary><div id="sgList" class="small mono"></div></details>
+
+<h2 id="meaning">10. What can be translated</h2>
+<p>Only a handful of meanings are recorded, all in the notes to leaf 1 and in Dee's diary:</p>
+<table id="glossTab"></table>
+<p>These glosses are consistent with each other. A prefix seems to form a comparative (<i>canse</i> "mighty", <i>crus-canse</i> "more mighty"), and one vowel separates <i>pola</i> "two together" from <i>pala</i> "two separated". That is the kind of morphology a person improvising a language produces. The glossed words do not recur meaningfully in the tables: <i>gohed</i>, <i>canse</i> and <i>loagaeth</i> never occur there, while <i>pala</i>, <i>pola</i> and <i>ascha</i> turn up only as ordinary syllable strings (30, 13 and 18 times).</p>
+<p><b>Interpretation.</b> Everything measurable points to improvised composition of the kind linguists describe for glossolalia: fluent, pronounceable, made of recurring syllables, with no vocabulary layer. The dominant vowel wanders, the long tables were filled diagonally in passes (as Peterson suspected from the slant of the letters), and the speaker's habits drift over weeks. Laycock reached the same verdict in 1978 from the sound pattern alone. One caveat: the Loagaeth tables are less repetitive than recorded modern glossolalia (Roif 2026; my rep6 figures sit inside the natural-language range), so "invented by hand at a desk" fits better than "spoken in trance" for the tables. Leaf 1 was spoken aloud and behaves the same way.</p>
+
+<h2 id="tools">11. Encoder / decoder tools</h2>
+<h3>Soyga table encoder and checker</h3>
+<div class="row"><label>Key (6 letters) <input type="text" id="sgKey" value="nisram" size="8"></label><button class="btn" id="sgGo">Generate 36×36</button><span class="small">key column = key, reversed key, key, …</span></div>
+<pre class="out" id="sgOut"></pre>
+<p class="small">The key <i>nisram</i> regenerates table 1's first block; its row 2 begins <i>isrl…</i>, as in Reeds' worked example. The copy in Sl. 3189 reads <i>l</i> in every fourth cell of row 2 (<i>isRlylRly…</i>) where the rule, and the cell that follows, require <i>t</i>: a consistent misreading of the letter. To check a table, paste rows below (letters with or without spaces). Inconsistent cells are shown in brackets with the rule's value.</p>
+<textarea id="sgIn" placeholder="paste a Soyga table, one row per line"></textarea>
+<div class="row"><button class="btn" id="sgChk">Check</button></div>
+<pre class="out" id="sgChkOut"></pre>
+<h3>Loagaeth-style generator and scorer</h3>
+<p class="small">A letter-trigram model trained in your browser on all 94 tables. "Generate" babbles new Loagaeth-like text. "Score" gives the average bits per letter of any text under that model: held-out Loagaeth scores about 2.8–3.2, the Enochian Calls about 4.4, Latin about 4.3, English about 4.7–4.9.</p>
+<div class="row"><button class="btn" id="genGo">Generate 3 rows</button><label class="small">temperature <input type="number" id="genT" value="1.0" step="0.1" min="0.3" max="2"></label></div>
+<pre class="out wrap" id="genOut"></pre>
+<textarea id="scIn" placeholder="paste letters to score"></textarea>
+<div class="row"><button class="btn" id="scGo">Score</button><span id="scOut" class="mono"></span></div>
+<h3>Roman ↔ Enochian letter names</h3>
+<div class="row"><input type="text" id="trIn" size="40" value="loagaeth"><button class="btn" id="trGo">Roman → names</button><button class="btn" id="trBack">names → Roman</button></div>
+<pre class="out wrap" id="trOut"></pre>
+<p class="small">Letter names as given to Dee (Sl. 3188): Un a, Pa b, Veh c/k, Gal d, Graph e, Or f, Ged g/j, Na h, Gon i/y, Ur l, Tal m, Drux n, Med o, Mals p, Ger q, Don r, Fam s, Gisg t, Van u/v, Pal x, Ceph z. Enochian is written right to left; the names are listed here in reading order.</p>
+
+<h2 id="prior">12. Prior work and sources</h2>
+<ul>
+<li>J. H. Peterson, <a href="https://www.esotericarchives.com/dee/sl3189.htm">Liber Loagaeth</a> (1998, updated 2026): the transcription used here, including his observations on orientation, the diagonal series, and Kelley's letter confusions.</li>
+<li>Avishai Roif, "John Dee's Liber Loagaeth: A Study of Its Formal Organisation, Transmission and the Limits of Meaning" (<a href="https://www.academia.edu/180026066/">academia.edu</a>, Nov 2026; data and scripts at <a href="https://github.com/avishairoif-pixel/loagaeth-study">github.com/avishairoif-pixel/loagaeth-study</a>). It independently reports several of the results above: rows text-like and columns not; the diagonal reconstruction of 29–48; <i>u</i> for <i>a</i> on 21a and 23a–24b; the leaf 7b block; the Soyga rule failing on Loagaeth; Calls vocabulary not beyond chance. I learned of it only after my own analysis; it is cited, not reused.</li>
+<li>Jim Reeds, <a href="https://web.archive.org/web/20070305174955/http://www.dtc.umn.edu/~reedsj/soyga.pdf">"John Dee and the Magic Tables in the Book of Soyga"</a> (1998; Clucas ed. 2006, ch. 9): the Soyga rule and shift table.</li>
+<li>D. C. Laycock, <i>The Complete Enochian Dictionary</i> (1978), introduction: phonetics English-like; Loagaeth recalls glossolalia.</li>
+<li>Meric Casaubon (ed.), <i>A True &amp; Faithful Relation…</i> (London 1659): the leaf 9a engraving. Enochian Calls 1–19 text: the "corrected Keys" listing by AZOTH (1992), saved in <code>work/data/</code>.</li>
+<li>Photographs: archive.org item <a href="https://archive.org/details/13.-part-13-enochian-merged-file-liber-loagaeth_20250830">13.-part-13-enochian-merged-file-liber-loagaeth_20250830</a>. Language samples: <a href="https://wortschatz.uni-leipzig.de/en/download">Leipzig Corpora Collection</a> (Wikipedia 30K sentences).</li>
+</ul>
+
+<h2 id="files">13. Files and reproduction</h2>
+<ul class="small">
+<li><a href="transcription.txt">transcription.txt</a> and <a href="transcription.json">transcription.json</a>: all 94 tables (letters, orientation marks, diagonal lines) and the leaf-1 words, parsed from Peterson's edition (his editorial notes are not reproduced).</li>
+<li><code>work/parse_peterson.py</code> (reads Peterson's page, writes <code>peterson_parsed.json</code>, 14 MB, not committed) → <code>work/build_corpus.py</code> → <code>work/analysis/analyze.py</code> (statistics, language models, substitution solver, direction test). Also <code>vowel_shift.py</code>, <code>calls_overlap_control.py</code>, <code>block7b_transposition.py</code>, <code>soyga_check.py</code>, and <code>work/verify/</code> (blind reading of the 1659 plate + comparison). Then <code>build_report.py</code>.</li>
+<li>Reference corpora are not redistributed (<code>work/fetch_leipzig.py</code> downloads them): Leipzig <code>{lat,cym,deu,ita,hun,fin,eus,tur}_wikipedia_*_30K</code>, and Tyndale and Geneva 1599 Bible text files.</li>
+</ul>
+<div class="tip" id="tip"></div>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const fmt = (x, d=2) => (typeof x === 'number') ? x.toFixed(d) : x;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tip = $('#tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display='block'; tip.style.left=(e.clientX+12)+'px'; tip.style.top=(e.clientY+12)+'px'; }
+function hideTip(){ tip.style.display='none'; }
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const R = DATA.res;
+const short = k => k.replace(' (Wikipedia)','').replace('English (Geneva Bible 1599)','English Geneva 1599').replace('English (Tyndale 1530s)','English Tyndale').replace('Loagaeth ','Loagaeth: ');
+function table(el, head, rows, cls){ el.innerHTML = '<tr>'+head.map(h=>`<th class="${h.n?'num':''}">${h.t||h}</th>`).join('')+'</tr>' + rows.map(r=>`<tr class="${r.cls||''}">`+r.c.map((v,i)=>`<td class="${head[i].n?'num':''}">${v}</td>`).join('')+'</tr>').join(''); }
+
+/* ---------- leaf 9a verification summary ---------- */
+(function(){
+  const T = DATA.tfr, k = T.kinds;
+  table($('#tfrtab'), ['Outcome',{t:'Cells',n:1}], [
+    {c:['identical in Peterson and the engraving', T.cells_equal]},
+    {c:['column 36 offset by one row (engraver)', k.col36||0]},
+    {c:['single-letter substitutions', k.sub||0]},
+    {c:['letters shifted within a row (5 rows)', k.indel||0]},
+    {c:['unreadable on the plate (blot or circle line)', k.unreadable||0]}]);
+  $('#tfrpairs').textContent = T.sub_pairs.map(p=>p[0]+' ×'+p[1]).join(', ');
+  const ms = DATA.leaves.find(l=>l.id==='9a').ms;
+  $('#mscol').src = DATA.iiif + String(ms).padStart(4,'0') + '.jp2/3050,2150,800,3110/240,/0/default.jpg';
+})();
+
+/* ---------- viewer ---------- */
+const VOW = new Set('aeiouyAEIOUY');
+let cur = 0, hover = null;
+const sel = $('#leafSel');
+DATA.leaves.forEach((l,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=`${l.id} — ${l.title||'(untitled)'} · f.${l.folio} · ${l.layout}`; sel.appendChild(o); });
+sel.value = DATA.leaves.findIndex(l=>l.id==='9a');
+cur = +sel.value;
+function readingLines(l){ // array of arrays of [r,c]
+  const L=[];
+  if (l.layout==='diagonal'){
+    const atype = (l.lines[0]||'').length%2===0;
+    for (let k=0;k<l.lines.length;k++){ const s=atype?2*(k+1)+1:2*(k+1); const pos=[]; for(let r=Math.min(s-1,49);r>=1;r--){const c=s-r; if(c>=1&&c<=49) pos.push([r-1,c-1]);} L.push(pos); }
+  } else if (l.layout==='series'){
+    for (let d=-48; d<=48; d++){ const pos=[]; for(let r=0;r<49;r++){const c=r+d; if(c>=0&&c<49) pos.push([r,c]);} L.push(pos); }
+  } else { for (let r=0;r<49;r++){ const pos=[]; for(let c=0;c<49;c++) pos.push([r,c]); L.push(pos);} }
+  return L;
+}
+function render(){
+  const l = DATA.leaves[cur]; const mode=$('#colorSel').value; const q=$('#findIn').value.toLowerCase().replace(/[^a-z]/g,'');
+  const S=15, O=24, svg=$('#gv'); let h='';
+  const hit = new Set(), lines = readingLines(l);
+  if (mode==='search' && q.length>=2){
+    for (const pos of lines){ const s=pos.map(([r,c])=>(l.grid[r][c]||'.').toLowerCase()).join(''); let i=s.indexOf(q); while(i>=0){ for(let k=0;k<q.length;k++){const [r,c]=pos[i+k]; hit.add(r*49+c);} i=s.indexOf(q,i+1);} }
+  }
+  const tfrD = {}, isTfr = (mode==='tfr' && l.id==='9a');
+  if (isTfr) DATA.tfr.diffs.forEach(d=>{ if(d.col<=49) tfrD[(d.row-1)*49+(d.col-1)] = d; });
+  for (let i=0;i<49;i++){ h+=`<text class="num" x="${O+i*S+S/2}" y="${O-9}">${(i+1)%7===0||i===0?i+1:''}</text><text class="num" x="${O-12}" y="${O+i*S+S/2}">${(i+1)%7===0||i===0?i+1:''}</text>`; }
+  for (let r=0;r<49;r++) for (let c=0;c<49;c++){
+    const ch=(l.grid[r]||'')[c]||'.'; const x=O+c*S, y=O+r*S; const id=r*49+c;
+    if (mode==='vowel' && VOW.has(ch)) h+=`<rect class="v" x="${x}" y="${y}" width="${S}" height="${S}"/>`;
+    if (hit.has(id)) h+=`<rect class="h" x="${x}" y="${y}" width="${S}" height="${S}"/>`;
+    if (mode==='orient' && l.orient){ const o=l.orient[r][c]; const cl={'/':'o1','~':'o2','`':'o3'}[o]; if(cl) h+=`<rect class="${cl}" x="${x}" y="${y}" width="${S}" height="${S}"/>`; }
+    if (isTfr && tfrD[id]) h+=`<rect class="${tfrD[id].kind==='col36'?'d36':'d'}" x="${x+1}" y="${y+1}" width="${S-2}" height="${S-2}"/>`;
+    if (ch!=='.') h+=`<text x="${x+S/2}" y="${y+S/2}" class="${/[A-Z0-9]/.test(ch)?'cap':''}">${esc(ch)}</text>`;
+  }
+  if (hover){ h+=`<rect class="cur" x="${O+hover[1]*S}" y="${O+hover[0]*S}" width="${S}" height="${S}"/>`; }
+  svg.innerHTML=h;
+  const st = R.per_leaf.find(p=>p.id==='l'+l.id) || {};
+  $('#leafMeta').innerHTML = `<b>${esc(l.id)}</b> &nbsp;“${esc(l.title)}” · f.${l.folio} · layout <b>${l.layout}</b> · a ${fmt(st.a,1)}% · u ${fmt(st.u,1)}% · e ${fmt(st.e,1)}% · H2 ${fmt(st.H2)} bits` + (l.irregular.length?` · <span class="small">irregular lines: ${l.irregular.map(x=>x[0]+':'+x[1]).join(', ')}</span>`:'') + (hit.size?` · <b>${q}</b>: ${hit.size} cells`:'');
+  const leg=[];
+  if (mode==='orient') leg.push('<span><span class="sw" style="background:#e8e2fb"></span>/ slanted 45° clockwise</span><span><span class="sw" style="background:#d8f3ea"></span>~ rotated 135°</span><span><span class="sw" style="background:#fbe9d3"></span>` third orientation</span><span>unmarked = upright</span>');
+  if (mode==='tfr' && l.id!=='9a') leg.push('<span>(engraving comparison exists only for leaf 9a)</span>');
+  $('#gvLegend').innerHTML = leg.join('');
+  $('#lineDump').textContent = (l.layout==='diagonal' ? l.lines : l.grid).map((s,i)=>String(i+1).padStart(2)+' '+s).join('\n');
+  // MS page
+  const z=$('#msZoom').value;
+  if (l.ms!==null && l.ms!==undefined){ const u=DATA.iiif+String(l.ms).padStart(4,'0')+'.jp2/full/'+z+',/0/default.jpg'; if($('#msImg').dataset.u!==u){$('#msImg').dataset.u=u; $('#msImg').src=u; $('#msImg').style.width=(z==='900'?'100%':z+'px'); $('#msImg').onload=()=>{ if(z!=='900'){ const im=$('#msImg'); $('#msBox').scrollLeft=im.width*0.12; $('#msBox').scrollTop=im.height*0.27; } }; } $('#msLink').href=DATA.iiif+String(l.ms).padStart(4,'0')+'.jp2/full/max/0/default.jpg'; $('#msLink').style.display=''; }
+  else { $('#msImg').removeAttribute('src'); $('#msImg').dataset.u=''; $('#msLink').style.display='none'; $('#msImg').alt='f.30v (leaf 22b) is missing from the photographic set'; }
+}
+$('#gv').addEventListener('mousemove', e=>{
+  const l=DATA.leaves[cur]; const b=$('#gv').getBoundingClientRect(); const k=760/b.width; const x=(e.clientX-b.left)*k-24, y=(e.clientY-b.top)*k-24;
+  const c=Math.floor(x/15), r=Math.floor(y/15); if(r<0||c<0||r>48||c>48){hover=null;return;}
+  hover=[r,c]; const ch=(l.grid[r]||'')[c]||'.';
+  let info=`row ${r+1}, col ${c+1}: <b class="mono">${esc(ch)}</b>`;
+  if (l.orient) info+=` · orientation ${({'u':'upright','/':'slanted /','~':'rotated ~','`':'third (`)'})[l.orient[r][c]]||''}`;
+  if (l.layout==='diagonal'){ const s=r+c+2; const atype=(l.lines[0]||'').length%2===0; const k=atype?(s-1)/2:s/2; if(Number.isInteger(k)) info+=` · Peterson line ${k}`; }
+  if (l.id==='9a'){ const d=DATA.tfr.diffs.find(d=>d.row===r+1&&d.col===c+1); if(d) info+=` · Peterson <b>${esc(d.peterson||'–')}</b>, engraving <b>${esc(d.engraving||'–')}</b> (${d.kind==='col36'?'engraver shifted column 36; MS agrees with Peterson':d.kind})`; }
+  $('#gvinfo').innerHTML=info; render();
+});
+$('#gv').addEventListener('mouseleave', ()=>{hover=null; render();});
+sel.onchange=()=>{cur=+sel.value; render();};
+$('#prevB').onclick=()=>{cur=(cur+DATA.leaves.length-1)%DATA.leaves.length; sel.value=cur; render();};
+$('#nextB').onclick=()=>{cur=(cur+1)%DATA.leaves.length; sel.value=cur; render();};
+$('#colorSel').onchange=render; $('#findIn').oninput=()=>{ if($('#colorSel').value!=='search') $('#colorSel').value='search'; render(); };
+$('#msZoom').onchange=render;
+$('#colorSel').value='tfr';
+render();
+
+/* ---------- frequency chart ---------- */
+const ALPHA='abcdefghilmnopqrstvxz';
+const refs = Object.keys(R.freq).filter(k=>!k.startsWith('Loagaeth')&&k!=='Enochian Calls 1-19');
+refs.forEach(k=>{const o=document.createElement('option'); o.value=k; o.textContent=short(k); $('#freqRef').appendChild(o);});
+$('#freqRef').value='English (Geneva Bible 1599)';
+function freqChart(){
+  const series=[['Loagaeth all tables','var(--s1)'],['Enochian Calls 1-19','var(--s2)'],[$('#freqRef').value,'var(--s3)']];
+  const W=1000,H=300,L=40,B=30,T=12; const max=22; const bw=(W-L-10)/ALPHA.length; let h='';
+  for(let v=0;v<=20;v+=5){const y=H-B-(H-B-T)*v/max; h+=`<line class="ax" x1="${L}" x2="${W-10}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${v}%</text>`;}
+  ALPHA.split('').forEach((ch,i)=>{ const x0=L+i*bw+4; const w=(bw-8)/3;
+    series.forEach(([k,col],j)=>{ const v=R.freq[k][ch]; const hh=(H-B-T)*v/max; const x=x0+j*w; const y=H-B-hh;
+      h+=`<path d="M${x+1},${H-B} V${y+3} q0,-3 3,-3 h${Math.max(0,w-8)} q3,0 3,3 V${H-B} Z" fill="${col}" data-t="${esc(short(k))}: <b>${ch}</b> ${v.toFixed(2)}%"/>`; });
+    h+=`<text class="lab" x="${x0+(bw-8)/2}" y="${H-B+16}" text-anchor="middle">${ch}</text>`; });
+  $('#freqChart').innerHTML=h;
+  $('#freqLeg').innerHTML=series.map(([k,c])=>`<span><span class="sw" style="background:${c}"></span>${esc(short(k))}</span>`).join('');
+}
+$('#freqChart').addEventListener('mousemove',e=>{const t=e.target.dataset&&e.target.dataset.t; if(t) showTip(e,t); else hideTip();});
+$('#freqChart').addEventListener('mouseleave',hideTip);
+$('#freqRef').onchange=freqChart; freqChart();
+
+/* ---------- stats table ---------- */
+(function(){
+  const S=R.stats['5000']; const keys=Object.keys(S);
+  table($('#statTab'), ['Text',{t:'H1',n:1},{t:'H2',n:1},{t:'H3',n:1},{t:'IC',n:1},{t:'rep8',n:1},{t:'rep6',n:1},{t:'d4',n:1},{t:'top letter',n:1}],
+    keys.map(k=>({cls:k.startsWith('Loagaeth')?'me':'', c:[esc(short(k)), fmt(S[k].H1), fmt(S[k].H2), fmt(S[k].H3), fmt(S[k].IC,3), fmt(S[k].rep8), fmt(S[k].rep6), fmt(S[k].d4,0), fmt(R.sorted_profile[k][0],1)+'%']})));
+  const suk=R.sukhotin; table($('#sukTab'), ['Text','Vowels found'], Object.keys(suk).map(k=>({cls:k.startsWith('Loagaeth')?'me':'', c:[esc(short(k)), '<span class="mono"><b>'+suk[k].slice(0,5).join(' ')+'</b> '+suk[k].slice(5).join(' ')+'</span>']})));
+  const W=R.words; const wk=['leaf1','dotted','calls','English (Geneva Bible 1599)','Latin (Wikipedia)','Welsh (Wikipedia)'].filter(k=>W[k]);
+  table($('#wordTab'), ['Text',{t:'tokens',n:1},{t:'distinct',n:1},{t:'once-only types',n:1},{t:'top word',n:1}],
+    wk.map(k=>({cls:(k==='leaf1'||k==='dotted')?'me':'', c:[esc(W[k].label.replace(' (same token count)','')), W[k].tokens, Math.round(100*W[k].TTR)+'%', Math.round(100*W[k].hapax_share_of_types)+'%', esc(W[k].top[0][0])+' '+(100*W[k].top[0][1]/W[k].tokens).toFixed(1)+'%']})));
+})();
+
+/* ---------- cross-entropy heat table ---------- */
+(function(){
+  const X=R.xent; const models=Object.keys(X[Object.keys(X)[0]]);
+  const tests=['Loagaeth grid leaves 2a-25a','Loagaeth series leaves 25b-28b','Loagaeth diagonal leaves 29a-48b','Loagaeth leaf 1 (word text)','Enochian Calls 1-19','English (Geneva Bible 1599)','Latin (Wikipedia)','Welsh (Wikipedia)','Italian (Wikipedia)'];
+  const ramp=['#0e3d7e','#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7','#cce3fd','#eef5fe'];
+  const col=v=>{const t=Math.max(0,Math.min(1,(v-2.7)/(5.0-2.7))); return ramp[Math.round(t*(ramp.length-1))];};
+  const ink=v=>((v-2.7)/(5.0-2.7)<0.42?'#fff':'#111');
+  const ab=m=>short(m).replace('Loagaeth: ','L: ').replace(' leaves','').replace(' (word text)','').replace('English ','');
+  let h='<tr><th>text ↓ / model →</th>'+models.map(m=>`<th class="num" style="font-size:.72rem">${esc(ab(m))}</th>`).join('')+'</tr>';
+  tests.forEach(t=>{ if(!X[t]) return; h+=`<tr><td style="font-size:.8rem">${esc(short(t))}</td>`+models.map(m=>{const v=X[t][m]; return `<td class="num" style="background:${col(v)};color:${ink(v)};font-size:.75rem" title="${esc(short(t))} under ${esc(short(m))}: ${v}">${v.toFixed(2)}</td>`;}).join('')+'</tr>'; });
+  $('#xentTab').innerHTML=h;
+})();
+
+/* ---------- Calls overlap ---------- */
+(function(){
+  const c=DATA.calls_ctl; const ctl=Object.entries(c).filter(([k])=>k!=='calls');
+  const lo=Math.min(...ctl.map(([k,v])=>v.substr_mean)), hi=Math.max(...ctl.map(([k,v])=>v.substr_mean));
+  const exmax=Math.max(...ctl.map(([k,v])=>v.exact_max));
+  $('#callsTxt').innerHTML = `Of ${c.calls.n4} distinct Calls words of 4+ letters, ${c.calls.substr} occur somewhere in the table text. Length-matched random vocabularies from 8 other languages occur ${lo.toFixed(0)}–${hi.toFixed(0)} times on average, so the tables share <i>sounds</i> with the Calls, not words. Leaf 1 shares ${c.calls.exact} exact word forms with the Calls (e.g. <i>${esc(R.calls_overlap.exact_word_matches_with_leaf1.slice(0,10).join(', '))}</i>), against a maximum of ${exmax} in 20 trials per control language. That is weak evidence of a little shared vocabulary between the spoken leaf 1 and the Calls Kelley produced a year later.`;
+})();
+
+/* ---------- cipher tests ---------- */
+(function(){
+  const m=R.mono; const sk=R.skip; const asw=sk.find(s=>s[0]==='as written')[1]; const skBest=Math.min(...sk.filter(s=>s[0]!=='as written').map(s=>s[1]));
+  const rows=[
+    ['Simple substitution of English',`Hill-climb over all letter mappings, scored by an English (Geneva 1599) trigram model. A control English text under a random key is solved exactly: ${fmt(m['English model: control (English under random key), solved'],3)} bits/letter, the same as the plaintext. Best keys for Loagaeth: 2a ${fmt(m['English model: Loagaeth leaf 2a, best key'],3)}, 14a ${fmt(m['English model: Loagaeth leaf 14a, best key'],3)}, 35a ${fmt(m['English model: Loagaeth leaf 35a (diagonal), best key'],3)}; shuffled English letters reach ${fmt(m['English model: control (shuffled English letters), best key'],3)}.`,'no'],
+    ['Simple substitution of Latin',`Same solver with a Latin model. Genuine Latin scores ${fmt(m['Latin model: genuine Latin (no key)'],2)}; Loagaeth's best keys reach only ${fmt(m['Latin model: Loagaeth leaf 2a, best key'],2)} and ${fmt(m['Latin model: Loagaeth leaf 14a, best key'],2)}.`,'no'],
+    ['Any substitution of a known language','Substitution keeps the sorted letter-frequency profile. Loagaeth\'s top letter takes 18.9% (20.4% on the grid pages, 22.5% on the series pages); the highest top-letter share among the references is 16.5% (German e). Sukhotin also finds the plain vowels a o e i v in their own positions, which a substitution would scramble.','no'],
+    ['Transposition / anagram','A transposition would keep a natural language\'s letter frequencies. Loagaeth\'s don\'t match any reference (see §4), and rows are far more ordered than columns.','no'],
+    ['Polyalphabetic / Vigenère-type','These flatten the letter distribution (IC toward 0.04). Loagaeth\'s IC is 0.084–0.089, higher than English, and its vowel pattern is intact.','no'],
+    ['Hidden reading (every k-th letter, columns, diagonals)',`Every skip reading k = 2–12, 48, 49, 50 of the stream scores ${skBest.toFixed(2)} bits/letter or worse under the English model, versus ${asw.toFixed(2)} as written. Columns and diagonals of the grids score ~5.3–5.5 versus ~3.6 for rows under a Loagaeth model.`,'no'],
+    ['Acrostic / table title encoded in the table','Title words of 4+ letters occur in their own table on only 6 pages, all short common strings (alch, arge, acho, gest, aclo, alged, anchal). No title appears as a row, column or diagonal.','no'],
+    ['Soyga-type generated tables','The Soyga rule holds in 80–92% of Soyga cells but fails on the Loagaeth tables (Roif 2026: ~4%, chance level). The Loagaeth tables are not generated by that rule.','no'],
+    ['Numbers on leaves 8a, 9a, 9b','Leaf 9a\'s corners are 7×7 blocks of reversal permutations (row k reverses the first k of 1234567 or 2345678). The centre spells BORNOGO amid IBAGAFA / IBAGAEA and counting runs. These are a design, not running text.','—'],
+  ];
+  $('#cipherTab').innerHTML='<tr><th>Hypothesis</th><th>Test and result</th><th>Supported?</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="small" style="color:var(--fg)">${r[1]}</td><td><span class="tag ${r[2]==='no'?'n':''}">${r[2]}</span></td></tr>`).join('');
+})();
+
+/* ---------- structure ---------- */
+(function(){
+  const D=R.directions; let g=0,gn=0,s=0,sn=0,d=0,dn=0;
+  D.forEach(x=>{ const ks=Object.keys(x).filter(k=>k!=='id'&&k!=='layout'); const best=ks.reduce((a,b)=>x[a]<=x[b]?a:b);
+    if(x.layout==='grid'){gn++; if(best==='rows L>R') g++;} if(x.layout==='series'){sn++; if(best==='diag \\') s++;} if(x.layout==='diagonal'){dn++; if(best==='Peterson lines'||best==='anti-diag /') d++;} });
+  const ex=D.find(x=>x.id==='l2a'), sx=D.find(x=>x.id==='l27b');
+  $('#dirTxt').innerHTML=`For each page I scored the letter sequence in six directions under a bigram model trained on the other grid pages (bits/letter, lower = more text-like). <b>${g}/${gn}</b> grid pages read best as rows left to right; e.g. 2a: rows ${ex['rows L>R']}, rows reversed ${ex['rows R>L']}, columns ${ex['cols T>B']}, diagonals ${ex['diag \\']}. <b>${s}/${sn}</b> "series" pages read best along the ↘ diagonals; e.g. 27b: ↘ ${sx['diag \\']}, rows ${sx['rows L>R']}. This agrees statistically with Peterson's eye observation that those pages were filled diagonally in separate passes. On the half-filled pages 29a–48b, Peterson's diagonal lines are the text-like direction on <b>${d}/${dn}</b> pages.`;
+  const b=R.blocks; table($('#blk6'),['6-letter string',{t:'times',n:1},{t:'pages',n:1}], b['6'].slice(0,12).map(x=>({c:['<span class="mono">'+x[0]+'</span>',x[1],x[2]]})));
+  table($('#blk10'),['10-letter string',{t:'times',n:1},{t:'pages',n:1}], b['10'].slice(0,12).map(x=>({c:['<span class="mono">'+x[0]+'</span>',x[1],x[2]]})));
+  // drift chart
+  const P=R.per_leaf; const W=1000,H=280,L=40,B=34,T=10; const n=P.length; const xs=i=>L+i*(W-L-12)/(n-1); const ys=v=>H-B-(H-B-T)*v/26;
+  let h='';
+  for(let v=0;v<=25;v+=5){h+=`<line class="ax" x1="${L}" x2="${W-12}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end">${v}%</text>`;}
+  P.forEach((p,i)=>{ if(i%4===0) h+=`<text x="${xs(i)}" y="${H-B+16}" text-anchor="middle">${p.id.slice(1)}</text>`; });
+  [['a','var(--s1)'],['u','var(--s2)'],['e','var(--s3)']].forEach(([k,c])=>{ h+=`<polyline fill="none" stroke="${c}" stroke-width="2" points="${P.map((p,i)=>xs(i)+','+ys(p[k])).join(' ')}"/>`; });
+  h+=`<line id="dx" class="ax" x1="0" x2="0" y1="${T}" y2="${H-B}" style="display:none;stroke:var(--muted)"/>`;
+  $('#driftChart').innerHTML=h;
+  $('#driftChart').addEventListener('mousemove',e=>{const b=e.currentTarget.getBoundingClientRect(); const x=(e.clientX-b.left)*W/b.width; const i=Math.max(0,Math.min(n-1,Math.round((x-L)/((W-L-12)/(n-1))))); const p=P[i]; const dx=$('#dx'); dx.setAttribute('x1',xs(i)); dx.setAttribute('x2',xs(i)); dx.style.display=''; showTip(e,`leaf <b>${p.id.slice(1)}</b> (${p.layout})<br>a ${p.a}% · u ${p.u}% · e ${p.e}%<br>H2 ${p.H2}`);});
+  $('#driftChart').addEventListener('mouseleave',()=>{hideTip(); $('#dx').style.display='none';});
+  table($('#vsTab'),['leaf',{t:'% u',n:1},{t:'as written',n:1},{t:'u↔a swapped',n:1},{t:'best vowel permutation',n:1},'permutation'], DATA.vshift.filter(v=>v[1]>=9).map(v=>({c:[v[0].slice(1),v[1],v[2].toFixed(2),'<b>'+v[3].toFixed(2)+'</b>',v[4].toFixed(2),'<span class="mono">'+v[5]+'</span>']})));
+})();
+
+/* ---------- leaf 7b block ---------- */
+(function(){
+  const b=DATA.b7; const l=DATA.leaves.find(x=>x.id==='7b');
+  const fb=Object.entries(b.freq_block).slice(0,12).map(([k,v])=>k+' '+v).join(' · ');
+  const fe=Object.entries(b.freq_english).slice(0,12).map(([k,v])=>k+' '+v).join(' · ');
+  const fl=Object.entries(b.freq_loagaeth).slice(0,12).map(([k,v])=>k+' '+v).join(' · ');
+  $('#b7box').innerHTML=`<p>On leaf 7b (f.15v), seven rows (16–21 and 23, ${b.letters} letters) look nothing like the rest of the book:</p>
+  <pre class="out">${b.rows.map(r=>String(r).padStart(2)+' '+l.grid[r-1]).join('\n')}</pre>
+  <table><tr><th>letters %</th><th></th></tr><tr><td>this block</td><td class="mono small">${fb}</td></tr><tr><td>English (Geneva 1599)</td><td class="mono small">${fe}</td></tr><tr><td>Loagaeth overall</td><td class="mono small">${fl}</td></tr></table>
+  <p>The letter mix is English: e, t, a, o, n, r, s, h, with frequent y as in Elizabethan spelling, and almost no x or z. Nothing else among the 4,600 rows comes close; the next most English-like rows are ordinary Loagaeth. Tests:</p>
+  <ul><li>English words of 4+ letters in the block: <b>${b.english_words_found}</b>, versus ${b.english_words_shuffled_mean} on average when the same letters are shuffled (95th percentile ${b.english_words_shuffled_95}). No words.</li>
+  <li>English letter-pair association (mean PMI): block <b>${b.pmi_block}</b>, shuffled ${b.pmi_shuffled_mean} ± ${b.pmi_shuffled_sd}, real English ${b.pmi_english_sample}. The block keeps a little English pair structure, but far less than English text.</li>
+  <li>Columnar transposition, widths 2–14, both directions, hill-climbed with English quadgrams: the control (English, width 9) is recovered at ${b.columnar['control (English, width 9)'][0][0]}; the block's best is ${b.columnar['leaf 7b block'][0][0]} (English plaintext ${b.quadgram_english_plain}, block as written ${b.quadgram_block_raw}).</li></ul>
+  <p>Readings reversed, by columns, and boustrophedon also fail. My best guess: these rows were written <i>as</i> English-flavoured letter strings, perhaps by someone imitating text, rather than as Kelley's usual syllables, and they encode nothing. The photographs show them in the manuscript in the same ruling and hand. Roif (2026) independently flagged the same rows.</p>`;
+})();
+
+/* ---------- Soyga ---------- */
+(function(){
+  const S=DATA.soyga, A=S.alphabet, G=S.g_shift_by_left_letter;
+  $('#fTab').innerHTML='<tr><th>left letter</th>'+A.split('').map(c=>`<th class="num">${c}</th>`).join('')+'</tr><tr><td>shift f</td>'+A.split('').map(c=>`<td class="num">${G[c]}</td>`).join('')+'</tr><tr><td class="small">support</td>'+A.split('').map(c=>`<td class="num small">${Math.round(100*S.g_support[c][0]/S.g_support[c][1])}%</td>`).join('')+'</tr>';
+  const regen={table1:70.4,table2:69.2,table3:48.9,table4:16.5};
+  table($('#sgSum'),['table',{t:'folios',n:1},{t:'key column',n:1},{t:'cells checked',n:1},{t:'consistent',n:1},{t:'single-cell slips',n:1},{t:'row shifts',n:1},{t:'regenerated from key',n:1}],
+    Object.entries(S.tables).map(([k,v],i)=>({c:[k,['58v–59r','60v–61r','62v–63r','64v–65r'][i],'<span class="mono">'+v.first_column.slice(0,12).toLowerCase()+'…</span>',v.cells_checked,(100*v.cells_consistent/v.cells_checked).toFixed(1)+'%',v.located_errors.length,v.indels.length,regen[k]+'%']})));
+  const pc={}; Object.values(S.tables).forEach(t=>t.located_errors.forEach(e=>{const k=e.transcribed.toLowerCase()+'→'+e.rule_says; pc[k]=(pc[k]||0)+1;}));
+  $('#sgPairs').innerHTML=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>`<span class="mono">${k}</span> ${v}`).join(', ');
+  function show(){ const t=S.tables[$('#sgSel').value]; const fm=t.fail_map; const G2=t.grid.map(r=>r.split(' '));
+    $('#sgGrid').innerHTML=G2.map((row,r)=>String(r+1).padStart(2)+' '+row.map((c,j)=>fm[r][j]==='X'?`<b>${esc(c)}</b>`:esc(c)).join(' ')).join('\n');
+    $('#sgList').innerHTML='slips (row,col: transcribed → rule): '+t.located_errors.map(e=>`${e.row},${e.col}: ${esc(e.transcribed)}→${e.rule_says}`).join('; ')+'<br>row shifts: '+(t.indels.map(e=>`row ${e.row}: ${e.edit} at col ${e.col} (“${esc(e.letter)}”), consistency ${e.consistent_before}→${e.consistent_after}`).join('; ')||'none'); }
+  $('#sgSel').onchange=show; show();
+  // encoder / checker
+  const num=ch=>A.indexOf(ch.toLowerCase().replace('v','u').replace('j','i').replace('w','u'));
+  function gen(key){ key=key.toLowerCase().replace(/[^a-z]/g,'').replace(/v/g,'u').replace(/j/g,'i').replace(/w/g,'u'); if(key.length<1) return '';
+    const rk=key.split('').reverse().join(''); let col=''; while(col.length<36) col+=key+rk; col=col.slice(0,36);
+    const T=[]; for(let r=0;r<36;r++){ const row=[col[r]]; for(let c=1;c<36;c++){ const l=num(row[c-1]); const u=r===0?l:num(T[r-1][c]); row.push(A[(u+G[A[l]])%23]); } T.push(row);} return T.map(r=>r.join(' ')).join('\n'); }
+  $('#sgGo').onclick=()=>{$('#sgOut').textContent=gen($('#sgKey').value);}; $('#sgOut').textContent=gen('nisram');
+  $('#sgChk').onclick=()=>{ const rows=$('#sgIn').value.trim().split(/\n+/).map(r=>(/\s/.test(r.trim())?r.trim().split(/\s+/):r.trim().split('')).filter(x=>x));
+    let bad=0,n=0; const out=rows.map((row,r)=>row.map((c,j)=>{ if(j===0) return c; const l=num(row[j-1]), x=num(c); const u=r===0?l:(rows[r-1]&&rows[r-1][j]!==undefined?num(rows[r-1][j]):-1); if(l<0||u<0||x<0) return c; n++; const p=A[(u+G[A[l]])%23]; if(p!==A[x]){bad++; return `[${c}>${p}]`;} return c; }).join(' '));
+    $('#sgChkOut').textContent=`${n-bad}/${n} cells consistent\n`+out.join('\n'); };
+})();
+
+/* ---------- meaning ---------- */
+(function(){
+  table($('#glossTab'),['Angelic word','Meaning given','Where'], DATA.glosses.map(g=>({c:['<i>'+esc(g[0])+'</i>',esc(g[1]),'<span class="small">'+esc(g[2])+'</span>']})));
+})();
+
+/* ---------- generator / scorer / transliterator ---------- */
+(function(){
+  const text=DATA.leaves.map(l=> (l.layout==='diagonal'?l.lines.join(''):l.grid.join(''))).join('').toLowerCase().replace(/[^a-z]/g,'');
+  const tri={}, bi={}, uni={}; let N=0;
+  for(let i=0;i<text.length;i++){ const c=text[i]; uni[c]=(uni[c]||0)+1; N++; if(i>0){const k=text[i-1]+c; bi[k]=(bi[k]||0)+1;} if(i>1){const k=text.slice(i-2,i+1); tri[k]=(tri[k]||0)+1;} }
+  const letters=Object.keys(uni).sort();
+  const p=(a,b,c)=>{ const p1=((uni[c]||0)+.5)/(N+.5*letters.length); const ub=uni[b]||0; const p2=ub?(bi[b+c]||0)/ub:p1; const bab=bi[a+b]||0; const p3=bab?(tri[a+b+c]||0)/bab:p2; return .1*p1+.3*p2+.6*p3; };
+  $('#genGo').onclick=()=>{ const T=+$('#genT').value||1; let s=text.slice(Math.floor(Math.random()*(text.length-3)),).slice(0,2); const out=[];
+    for(let r=0;r<3;r++){ let row=''; while(row.length<49){ const a=s[s.length-2], b=s[s.length-1]; const ws=letters.map(c=>Math.pow(p(a,b,c),1/T)); const tot=ws.reduce((x,y)=>x+y,0); let u=Math.random()*tot, k=0; while(u>ws[k]){u-=ws[k];k++;} const c=letters[Math.min(k,letters.length-1)]; s+=c; row+=c; } out.push(row);} $('#genOut').textContent=out.join('\n'); };
+  $('#genGo').click();
+  $('#scGo').onclick=()=>{ const s=$('#scIn').value.toLowerCase().replace(/[^a-z]/g,''); if(s.length<10){$('#scOut').textContent='need 10+ letters';return;} let t=0; for(let i=2;i<s.length;i++) t-=Math.log2(p(s[i-2],s[i-1],s[i])); const v=t/(s.length-2); $('#scOut').textContent=v.toFixed(2)+' bits/letter over '+s.length+' letters ('+(v<3.4?'Loagaeth-like':v<4.0?'between':'not Loagaeth-like')+')'; };
+  const NAMES={a:'Un',b:'Pa',c:'Veh',k:'Veh',d:'Gal',e:'Graph',f:'Or',g:'Ged',j:'Ged',h:'Na',i:'Gon',y:'Gon',l:'Ur',m:'Tal',n:'Drux',o:'Med',p:'Mals',q:'Ger',r:'Don',s:'Fam',t:'Gisg',u:'Van',v:'Van',w:'Van Van',x:'Pal',z:'Ceph'};
+  const BACK={un:'a',pa:'b',veh:'c',gal:'d',graph:'e',or:'f',ged:'g',na:'h',gon:'i',ur:'l',tal:'m',drux:'n',med:'o',mals:'p',ger:'q',don:'r',fam:'s',gisg:'t',van:'v',pal:'x',ceph:'z'};
+  $('#trGo').onclick=()=>{ $('#trOut').textContent=$('#trIn').value.toLowerCase().split(/\s+/).map(w=>w.split('').map(c=>NAMES[c]||c).join('-')).join('  /  '); };
+  $('#trBack').onclick=()=>{ $('#trOut').textContent=$('#trIn').value.split(/\s*\/\s*|\s{2,}/).map(w=>w.split(/[-\s]+/).map(n=>BACK[n.toLowerCase()]||(n?'?':'')).join('')).join(' '); };
+  $('#trGo').click();
+})();
+</script>
+</body>
+</html>

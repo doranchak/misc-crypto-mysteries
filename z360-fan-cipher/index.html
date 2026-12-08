@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zodiac Killer's &ldquo;Z-360&rdquo; cipher (fan-made, 2021) &mdash; solved</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--muted:#6b6b66;--line:#dcdcd4;--card:#fff;--accent:#0b6e4f;--accent-bg:#e3f3ec;
+--warn:#a4400f;--warn-bg:#fbeadf;--hl:#ffd54a;--grp:#fff3c4;
+--up:#e6eefc;--mir:#fde8d7;--turn:#efe3fb;--shape:#e2f4ea;--dig:#f1f1ec;--qa:transparent;--qb:rgba(120,120,110,.08);
+--mono:Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;--inv:none}
+@media (prefers-color-scheme:dark){:root{--bg:#17181a;--fg:#e8e8e3;--muted:#9a9a92;--line:#333537;--card:#1f2022;
+--accent:#5fd1a2;--accent-bg:#173326;--warn:#f0a070;--warn-bg:#3a2416;--hl:#a88400;--grp:#3b3417;
+--up:#1f2c44;--mir:#45301f;--turn:#352a47;--shape:#1d3a2b;--dig:#2a2a28;--qb:rgba(255,255,255,.05);--inv:invert(1) hue-rotate(180deg)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:1.6rem;margin:0 0 4px} h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:18px 0 6px}
+p{margin:8px 0} .sub{color:var(--muted)} a{color:var(--accent)}
+.mono,code{font-family:var(--mono);font-size:.92em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.answer{background:var(--accent-bg);border-color:var(--accent)}
+.answer .big{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem;line-height:1.7}
+.label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+table{border-collapse:collapse;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:600} td.num{font-family:var(--mono);text-align:right}
+.scroll{overflow-x:auto}
+figure{margin:12px 0} figure img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+figure img.inv{filter:var(--inv)}
+figcaption{font-size:.85rem;color:var(--muted)}
+ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+pre{font-family:var(--mono);font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;line-height:1.5}
+blockquote{margin:8px 0;padding:4px 14px;border-left:3px solid var(--line);color:var(--muted)}
+/* glyph sprite */
+.gi{display:inline-block;width:1.45em;height:1.45em;background-image:url(images/glyphs.png);background-repeat:no-repeat;
+background-size:calc(var(--n) * 100%) 100%;vertical-align:-.35em;filter:var(--inv)}
+.gi.big{width:40px;height:40px}
+/* key */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:8px 0 14px}
+.kc{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card)}
+.kc .tk{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.kc .v{font-family:var(--mono);font-weight:700;font-size:1.15rem;color:var(--accent)}
+.kc .c{font-size:.7rem;color:var(--muted);margin-left:auto}
+.kc.up{background:var(--up)} .kc.mir{background:var(--mir)} .kc.turn{background:var(--turn)} .kc.shape{background:var(--shape)} .kc.dig{background:var(--dig)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted);margin:4px 0}
+.legend .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+/* visualizer */
+.vgrid{display:grid;grid-template-columns:repeat(15,46px);gap:2px}
+.vc{border:1px solid var(--line);border-radius:5px;display:flex;flex-direction:column;align-items:center;padding:1px 0 0;cursor:pointer;background:var(--qa)}
+.vc.qb{background:var(--qb)}
+.vc .im{width:40px;height:32px;background-image:url(images/z360.jpg);background-repeat:no-repeat;filter:var(--inv)}
+.vc .lb{font-family:var(--mono);font-size:.8rem;font-weight:700;line-height:1.3;min-height:1.3em}
+.vc.up .lb{color:#2c5bb8} .vc.mir .lb{color:#b5560f} .vc.turn .lb{color:#7a3fb8} .vc.shape .lb{color:#1d7f4e} .vc.dig .lb{color:var(--muted)}
+@media (prefers-color-scheme:dark){.vc.up .lb{color:#8fb3ff} .vc.mir .lb{color:#f6a868} .vc.turn .lb{color:#c79cf5} .vc.shape .lb{color:#73d6a3}}
+.vc.grp{background:var(--grp)} .vc.hl{outline:3px solid var(--hl);outline-offset:-1px}
+.pstrip{font-family:Georgia,"Times New Roman",serif;font-size:1.08rem;line-height:1.9;margin:10px 0;word-break:break-word}
+.pstrip .ch{cursor:pointer;border-radius:3px}
+.pstrip .ch.grp{background:var(--grp)} .pstrip .ch.hl{background:var(--hl)}
+.vdet{font-family:var(--mono);font-size:.88rem;min-height:7.5em}
+.vdet table td{border:none;padding:1px 8px 1px 0}
+.bits b{font-weight:700} .b0{color:#2c5bb8} .b1{color:#b5560f} .b2{color:#1d7f4e}
+@media (prefers-color-scheme:dark){.b0{color:#8fb3ff} .b1{color:#f6a868} .b2{color:#73d6a3}}
+.vrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;font-size:.88rem}
+/* encoder / decoder */
+.ed textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);resize:vertical}
+.ed label.t{display:block;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:8px 0 3px}
+.ed button{padding:3px 10px;font:inherit;font-size:.85rem}
+.ed .out{font-family:var(--mono);font-size:.95rem;word-break:break-all;margin:4px 0 8px;white-space:pre-wrap}
+.ed .txt{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;color:var(--accent);font-weight:600;white-space:pre-wrap;word-break:break-word}
+.ed .bad{background:#c62828;color:#fff;border-radius:3px;padding:0 2px}
+.pal{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.pal button{padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--card);cursor:pointer;line-height:0}
+.egrid{display:grid;grid-template-columns:repeat(15,40px);gap:2px;margin:8px 0}
+.egrid .ec{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px}
+.egrid .ec.nog{border-style:dashed;border-color:var(--warn);color:var(--warn);font-family:var(--mono);font-weight:700}
+.egrid .ec .gi{width:34px;height:34px;vertical-align:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Zodiac Killer&rsquo;s &ldquo;Z-360&rdquo; cipher (fan-made, 2021) &mdash; solved</h1>
+<p class="sub">A grid of 360 Zodiac-style glyphs, made by a Reddit user and not by the Zodiac.
+Each glyph is one character of <b>base64</b>. A normal letter is itself, as a capital.
+A mirror-image letter is a lowercase letter, but counted from the other end of the alphabet: mirrored Z&nbsp;=&nbsp;a, mirrored Y&nbsp;=&nbsp;b, and so on.
+A few shapes stand for digits, and for the lowercase letters whose partner looks the same in a mirror.
+Decoded, the base64 is a 270-character message written as if by the Zodiac.</p>
+<p class="sub" style="margin-top:-4px">Source: posted by <b>u/Ponyfan666</b> on r/codes, 7&nbsp;September 2021:
+<a href="https://www.reddit.com/r/codes/comments/pjftwp/zodiac_killers_z360_cipher/">&ldquo;Zodiac Killer&rsquo;s Z-360 Cipher&rdquo;</a>.</p>
+
+<div class="card answer">
+<div class="label">Plaintext (all 270 characters, exactly as encoded)</div>
+<div class="big" id="answer"></div>
+</div>
+<p>The doubled &ldquo;I&nbsp;I think&rdquo; and the cut-off &ldquo;Now-&rdquo; are in the encoded text itself.
+They are not reading errors: the 360 glyphs make exactly 270 bytes, with no base64 padding left over.</p>
+
+<div class="card">
+<div class="label">Hints given by the poster in the thread</div>
+<blockquote>Hint: Do not be fooled.<br>Hint: 64.<br>Hint: Reversed glyphs, What should REVERSE now?</blockquote>
+<p style="font-size:.92rem">Asked &ldquo;64 as in base 64??&rdquo;, the poster answered &ldquo;Correct.&rdquo;
+The poster also left a ROT13 comment, <span class="mono">&ldquo;V sbyybjrq gur ehyrf&rdquo; -Mbqvnp</span>, which reads
+<i>&ldquo;I followed the rules&rdquo; -Zodiac</i>. No solution was posted in the thread.</p>
+<p style="font-size:.92rem">What each hint means, as the solution shows:</p>
+<ul style="font-size:.92rem">
+<li><b>64</b>: the glyphs are base64 characters.</li>
+<li><b>Reversed glyphs, what should REVERSE now?</b> The mirrored letters are lowercase, and the alphabet runs backwards for them (Atbash).</li>
+<li><b>Do not be fooled</b>: two glyphs look almost the same as &ldquo;I&rdquo;. One is the letter I and the other is the digit 0. A transcription that merges them garbles every &ldquo;t&rdquo; that follows a space.</li>
+</ul>
+</div>
+
+<figure><img src="images/z360.jpg" alt="The Z-360: 24 rows of 15 black glyphs (letters, mirrored letters, squares, triangles and circles), signed with a Zodiac crosshair and the handwritten word pair" style="max-width:480px">
+<figcaption>The image as posted (659&times;955, from i.redd.it). The crosshair and the handwritten &ldquo;pair&rdquo; at the bottom are not part of the 360 glyphs. Nothing in the solution uses them.</figcaption></figure>
+
+<h2>How it works</h2>
+<ol>
+<li>Read the 24 rows of 15 glyphs from left to right, top to bottom: 360 glyphs.</li>
+<li>Swap each glyph for its base64 character using the key below. The first glyphs, <span class="g" data-g="V"></span><span class="g" data-g="G"></span><span class="g" data-g="s"></span><span class="g" data-g="k"></span>,
+are normal V, normal G, mirrored S and mirrored K. That gives <code>V G h p</code>, because S is the 8th letter from the end, like h from the start, and K pairs with p the same way.</li>
+<li>Base64-decode. Every 4 characters give 3 bytes: <code>VGhp</code> &rarr; 010101&nbsp;000110&nbsp;100001&nbsp;101001 &rarr; <code>T h i</code>.
+The whole grid decodes to 270 bytes, all ordinary ASCII text.</li>
+</ol>
+
+<h2>Visualizer</h2>
+<p>Each cell shows the glyph as it appears in the posted image, with its base64 character underneath.
+Shading marks the groups of 4 glyphs that decode together. The groups run across row ends, because 15 is not a multiple of 4.
+Hover over (or tap) a glyph to see its group decoded bit by bit. Hover over a letter of the plaintext to see which two glyphs carry its bits.</p>
+<div class="legend">
+<span><span class="sw" style="background:var(--up)"></span>normal letter &rarr; same capital</span>
+<span><span class="sw" style="background:var(--mir)"></span>mirrored letter &rarr; lowercase, alphabet reversed</span>
+<span><span class="sw" style="background:var(--turn)"></span>turned letter &rarr; lowercase, alphabet reversed</span>
+<span><span class="sw" style="background:var(--shape)"></span>shape &rarr; lowercase</span>
+<span><span class="sw" style="background:var(--dig)"></span>digit</span>
+</div>
+<div class="vrow">Label under each glyph:
+<label><input type="radio" name="vmode" value="b64" checked> base64 character</label>
+<label><input type="radio" name="vmode" value="tok"> transcription token</label>
+<label><input type="radio" name="vmode" value="none"> nothing</label>
+<label><input type="checkbox" id="vcolor" checked> colour by glyph type</label></div>
+<div class="scroll"><div class="vgrid" id="vgrid"></div></div>
+<div class="card vdet" id="vdet">Hover over a glyph.</div>
+<div class="pstrip" id="pstrip"></div>
+
+<h2>Key: 53 glyphs &rarr; base64</h2>
+<p>Every glyph stands for exactly one base64 character, and no two glyphs share one. The number in each box is how many times the glyph occurs.</p>
+<div id="keyblocks"></div>
+<p>Base64 characters that never occur in this message, so their glyphs are unknown:
+<code id="nog"></code>. If the pattern holds, <code>q</code> would be a mirrored J. <code>f</code> would need another shape, because its partner U looks the same in a mirror.</p>
+<details><summary>Key as plain text (copy)</summary><pre id="keytext"></pre></details>
+
+<h2>Transcription</h2>
+<p>Notation used here and in the decoder: an <b>uppercase</b> letter is a normal letter glyph, and a <b>lowercase</b> letter is the same letter mirrored
+(<code>k</code> = mirrored K; it does <i>not</i> mean base64 &ldquo;k&rdquo;). <code>|</code> is the second I-shaped glyph, the one that means 0.
+The other tokens are <code>⊥</code> upside-down T, <code>Λ</code> upside-down V, <code>+</code> plus, <code>−</code> dash,
+<code>⊕</code> diamond with four holes, <code>⊙</code> ring with a dot, <code>O</code> plain ring, <code>□</code> open square, <code>■</code> filled square,
+<code>◨</code> square with a vertical slot, <code>⊟</code> square with a horizontal slot, <code>⧅</code> square with a diagonal bar (two holes),
+<code>⬔</code> square with one hole at lower left, <code>⬕</code> square with one hole at upper right, <code>▲</code> filled triangle with a hole near the base, and <code>Δ</code> open triangle.</p>
+<pre id="trans"></pre>
+<p><b>Checking it against the pixels.</b> The grid was cut into 360 cells. Each cell was compared with a template made by averaging every <i>other</i> cell given the same token.
+All 355 cells whose token occurs more than once matched their own template best.
+The 5 one-off glyphs are T, P, O, mirrored L and <code>▲</code>; they are confirmed by the decoded text instead.
+Three look-alike pairs were split this way: S and mirrored S, Q and mirrored Q, and the three diagonal squares.</p>
+<figure><img class="inv" src="images/i-vs-bar.png" alt="Enlarged averages of the two I-shaped glyphs and their difference" style="max-width:720px">
+<figcaption>&ldquo;Do not be fooled&rdquo;: the two I-shaped glyphs, each averaged over all its cells.
+<b>|</b> (5 cells) is 1&nbsp;px shorter than <b>I</b> (13 cells), has a flatter top edge, and flares less where the stem meets the bars.
+Each of the 18 cells correlates better with its own group (0.979&ndash;0.991) than with the other (0.951&ndash;0.971).
+Every <b>I</b> starts a group of 4 (a space, base64 <code>I</code>). Every <b>|</b> ends one (base64 <code>0</code>, which makes the &ldquo;t&rdquo; of &ldquo;the&rdquo; and &ldquo;to&rdquo; after a space).</figcaption></figure>
+
+<h2>How it was found</h2>
+<h3>1. The base64 fingerprint</h3>
+<p>In base64, the first character of each group of 4 holds only the top 6 bits of a byte. For ASCII text those bits take only a few values,
+so the first slot uses far fewer distinct characters than the other three. The Z-360 shows this clearly when read in rows, as printed,
+and not at all when read in columns:</p>
+<div class="scroll"><table>
+<tr><th>Reading order</th><th>slot 1</th><th>slot 2</th><th>slot 3</th><th>slot 4</th></tr>
+<tr><td>rows, left to right (as printed)</td><td class="num"><b>15</b></td><td class="num">16</td><td class="num">23</td><td class="num">30</td></tr>
+<tr><td>rows, reversed</td><td class="num">30</td><td class="num">23</td><td class="num">16</td><td class="num">15</td></tr>
+<tr><td>columns, top to bottom</td><td class="num">37</td><td class="num">43</td><td class="num">39</td><td class="num">37</td></tr>
+<tr><td style="color:var(--muted)">for comparison: base64 of 270 characters of English (average of 7 samples)</td><td class="num">12.1</td><td class="num">13.3</td><td class="num">21.4</td><td class="num">22.0</td></tr>
+</table></div>
+<p>The 15 glyphs in slot 1 then matched the byte ranges of English text. Normal <span class="g" data-g="I"></span> (13 times) is base64 <code>I</code> = a space.
+<span class="g" data-g="Y"></span> and <span class="g" data-g="Z"></span> cover a&ndash;c and d&ndash;g, and <span class="g" data-g="L"></span> covers &ldquo;,&nbsp;-&nbsp;.&rdquo;.
+<span class="g" data-g="Q"></span> <span class="g" data-g="R"></span> <span class="g" data-g="V"></span> <span class="g" data-g="W"></span> are capitals.
+That left the five odd glyphs <span class="g" data-g="y"></span> <span class="g" data-g="z"></span> <span class="g" data-g="−"></span> <span class="g" data-g="+"></span> <span class="g" data-g="Λ"></span>
+for base64 <code>a</code>&ndash;<code>e</code> (h&ndash;k, l&ndash;o, p&ndash;s, t&ndash;w, x&ndash;z).
+So normal letters are themselves, and the mirrored Y and Z sit at the very start of the lowercase alphabet.</p>
+<h3>2. The reversed lowercase alphabet</h3>
+<p>Mirrored Z = <code>a</code> and mirrored Y = <code>b</code> suggested Atbash, which reverses the alphabet. That fits the hint &ldquo;Reversed glyphs, what should REVERSE now?&rdquo;
+Trying it on every mirrored letter at once turned most of the grid into English straight away:
+&ldquo;This is ?he Zodiac speaking. Did ?o? kill ?o?r PARAD??E ...&rdquo;.</p>
+<h3>3. A crib for the rest</h3>
+<p>Base64-encoding <i>This is the Zodiac speaking</i> gives <code>VGhpcyBpcyB0aGUgWm9kaWFjIHNwZWFraW5n</code>. Lined up with the first 36 glyphs, it confirmed the Atbash letters.
+It also gave the first shapes: <span class="g" data-g="⊥"></span>&nbsp;=&nbsp;g, <span class="g" data-g="+"></span>&nbsp;=&nbsp;c, <span class="g" data-g="⊙"></span>&nbsp;=&nbsp;9,
+<span class="g" data-g="■"></span>&nbsp;=&nbsp;5, <span class="g" data-g="▲"></span>&nbsp;=&nbsp;r, <span class="g" data-g="Δ"></span>&nbsp;=&nbsp;n.
+It also showed that the &ldquo;I&rdquo; in <code>cyB0</code> (&ldquo;s t&rdquo;) has to be the digit 0, while the &ldquo;I&rdquo; in <code>IHNw</code> (&ldquo; sp&rdquo;) is the letter I.
+That led back to the image, where those cells turned out to be a second, slightly shorter I.
+Each remaining shape was then fixed by one word: <i>you</i> gives <span class="g" data-g="Λ"></span>&nbsp;=&nbsp;e and <span class="g" data-g="◨"></span>&nbsp;=&nbsp;1,
+<i>PARADISE</i> gives <span class="g" data-g="⊕"></span>&nbsp;=&nbsp;l, <i>Well</i> gives <span class="g" data-g="□"></span>&nbsp;=&nbsp;s, and <i>You're</i> gives <span class="g" data-g="−"></span>&nbsp;=&nbsp;d.
+<i>police</i> gives <span class="g" data-g="⧅"></span>&nbsp;=&nbsp;2, <i>can't</i> gives <span class="g" data-g="⬕"></span>&nbsp;=&nbsp;4, <i>legs</i> and <i>always</i> give <span class="g" data-g="⊟"></span>&nbsp;=&nbsp;z,
+and <i>always</i> gives <span class="g" data-g="⬔"></span>&nbsp;=&nbsp;3.
+With all 53 glyphs assigned, all 270 bytes decode to printable ASCII.</p>
+<h3>4. The pattern behind the shapes</h3>
+<p>The non-letter glyphs that stand for letters follow the same reversed alphabet. In each case the partner letter looks the same in a mirror, so it cannot be shown mirrored:</p>
+<ul>
+<li>Partner T, V, X: the letter is turned instead. <span class="g" data-g="⊥"></span> upside-down T = <code>g</code>, <span class="g" data-g="Λ"></span> upside-down V = <code>e</code>, and <span class="g" data-g="+"></span> (an X turned 45&deg;) = <code>c</code>.</li>
+<li>Partner A, H, I, M, O, W: a shape is used. <span class="g" data-g="⊟"></span> = <code>z</code> (A), <span class="g" data-g="□"></span> = <code>s</code> (H), <span class="g" data-g="▲"></span> = <code>r</code> (I),
+<span class="g" data-g="Δ"></span> = <code>n</code> (M), <span class="g" data-g="⊕"></span> = <code>l</code> (O), <span class="g" data-g="−"></span> = <code>d</code> (W).</li>
+</ul>
+<p>The seven digits found (0, 1, 2, 3, 4, 5, 9) are all shapes, apart from the second I for 0. No pattern in which shape goes with which digit is apparent.</p>
+
+<h2>Encoder / decoder</h2>
+<div class="ed">
+<h3>Decode glyphs</h3>
+<p style="font-size:.9rem">Type or paste transcription tokens (notation above; spaces and line breaks are ignored), or click glyphs in the palette.
+Base64 text can also be pasted directly: choose &ldquo;input is base64&rdquo;.</p>
+<div class="pal" id="pal"></div>
+<textarea id="din" spellcheck="false"></textarea>
+<div class="vrow"><label><input type="radio" name="dmode" value="tok" checked> input is glyph tokens</label>
+<label><input type="radio" name="dmode" value="b64"> input is base64</label>
+<button id="dreset">Load the Z-360</button> <button id="dclear">Clear</button></div>
+<label class="t">base64</label><div class="out" id="db64"></div>
+<label class="t">decoded text</label><div class="txt" id="dtxt"></div>
+
+<h3>Encode text</h3>
+<textarea id="ein" spellcheck="false">This is the Zodiac speaking</textarea>
+<div class="vrow"><label><input type="checkbox" id="epad" checked> pad with spaces to a multiple of 3 (base64 &ldquo;=&rdquo; has no glyph)</label></div>
+<label class="t">base64</label><div class="out" id="eb64"></div>
+<label class="t">glyph tokens (15 per row)</label><div class="out" id="etok"></div>
+<label class="t">glyphs</label><div class="scroll"><div class="egrid" id="egrid"></div></div>
+<p style="font-size:.85rem;color:var(--muted)">A dashed box is a base64 character with no known glyph (<span id="nog2"></span>).</p>
+</div>
+
+<h2>Files</h2>
+<ul>
+<li><a href="transcription.txt">transcription.txt</a>: the 360 glyphs, 24 rows of 15, in the token notation above.</li>
+<li><a href="results/solve.json">results/solve.json</a>: fingerprint counts, crib pairs, full key, base64 string and plaintext.</li>
+<li><a href="results/glyph_check.json">results/glyph_check.json</a>: glyph counts, the template check and the I&nbsp;/&nbsp;| measurements.</li>
+<li><a href="work/transcribe_check.py">work/transcribe_check.py</a> (grid detection and pixel check), <a href="work/solve.py">work/solve.py</a> (fingerprint, crib, key, decode), and <a href="build_report.py">build_report.py</a> (glyph sprite, figure, this page).</li>
+<li><a href="images/z360.jpg">images/z360.jpg</a> (original post image), <a href="images/glyphs.png">images/glyphs.png</a> (the 53 glyphs, each averaged over its cells).</li>
+</ul>
+</main>
+
+<script>
+const D = {"T":["V","G","s","k","+","b","B","k","+","b","B","|","z","G","U","⊥","W","n","⊙","p","z","W","F","q","I","H","N","d","Z","W","F","▲","z","W","■","Δ","L","r","B","E","z","W","Q","⊥","Λ","W","⊙","◨","I","G","g","k","y","G","d","⊥","Λ","W","⊙","◨","+","r","B","Q","Q","V","J","B","R","E","⊕","T","R","S","B","|","y","b","B","⊕","Y","X","J","f","I","G","◨","■","I","G","⊕","f","Z","n","⊙","b","y","W","F","|","z","W","⊙","f","P","b","B","X","Z","W","c","□","I","H","R","e","y","b","B","r","Y","W","Q","f","I","F","⊕","e","−","S","−","b","Z","S","B","k","y","r","B","g","Λ","S","B","H","Q","U","◨","F","L","C","B","d","y","⧅","c","k","Y","⧅","U","f","I","F","⊕","e","−","S","B","q","Y","W","⬕","Δ","−","C","B","Δ","y","b","B","e","−","X","Q","⊥","y","⧅","Y","⊥","z","G","V","□","y","C","B","|","y","b","B","q","Y","X","R","q","z","C","B","g","Λ","S","B","□","Z","W","−","⊟","L","r","B","J","I","H","−","k","y","G","d","⊥","Y","W","c","⬔","Y","X","⊕","⊟","I","H","N","⊕","Z","W","□","⊥","Λ","W","⊙","◨","+","r","B","d","Y","X","R","|","Z","X","J","f","+","b","⬕","⊥","Q","W","c","⬔","Y","X","⊕","⊟","L","r","B","J","I","E","p","⊥","−","G","s","k","y","n","□","⊥","Λ","W","⊙","◨","J","⬔","J","⊕","I","G","s","s","−","n","⊕","f","Z","b","B","s","y","r","B","⊕","y","n","R","□","Z","X","N","⊟","I","G","Z","◨","y","r","B","s","−","C","B","l","Z","W","c","□","L","r","B","H","y","⧅","⊙","p","Y","Δ","⊕","⊕","I","G","Z","e","+","r","B","O","y","⬔","+","g"],"key":{"B":"B","C":"C","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","L":"L","N":"N","O":"O","P":"P","Q":"Q","R":"R","S":"S","T":"T","U":"U","V":"V","W":"W","X":"X","Y":"Y","Z":"Z","b":"y","c":"x","d":"w","e":"v","f":"u","g":"t","k":"p","l":"o","n":"m","p":"k","q":"j","r":"i","s":"h","y":"b","z":"a","⊥":"g","Λ":"e","+":"c","⊟":"z","□":"s","▲":"r","Δ":"n","⊕":"l","−":"d","|":"0","◨":"1","⧅":"2","⬔":"3","⬕":"4","■":"5","⊙":"9"},"order":["B","C","E","F","G","H","I","J","L","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","z","y","s","r","q","p","n","l","k","g","f","e","d","c","b","+","Λ","⊥","−","⊕","Δ","▲","□","⊟","|","◨","⧅","⬔","⬕","■","⊙"],"roles":{"B":"up","C":"up","E":"up","F":"up","G":"up","H":"up","I":"up","J":"up","L":"up","N":"up","O":"up","P":"up","Q":"up","R":"up","S":"up","T":"up","U":"up","V":"up","W":"up","X":"up","Y":"up","Z":"up","b":"mir","c":"mir","d":"mir","e":"mir","f":"mir","g":"mir","k":"mir","l":"mir","n":"mir","p":"mir","q":"mir","r":"mir","s":"mir","y":"mir","z":"mir","⊥":"turn","Λ":"turn","+":"turn","⊟":"shape","□":"shape","▲":"shape","Δ":"shape","⊕":"shape","−":"shape","|":"dig","◨":"dig","⧅":"dig","⬔":"dig","⬕":"dig","■":"dig","⊙":"dig"},"centres":[[51,40],[51,81],[51,123],[51,164],[51,205],[51,247],[51,287],[51,329],[51,370],[51,412],[51,452],[51,493],[51,534],[51,575],[51,617],[83,40],[83,82],[82,122],[83,164],[83,205],[82,246],[83,288],[82,328],[83,370],[82,411],[83,453],[82,495],[82,536],[82,577],[83,619],[114,39],[114,82],[114,123],[114,164],[114,205],[114,246],[115,287],[114,329],[114,370],[114,410],[114,453],[114,494],[114,535],[115,576],[114,617],[146,40],[146,81],[146,123],[146,163],[146,205],[146,247],[146,289],[146,330],[146,371],[145,413],[146,454],[146,495],[146,537],[146,577],[146,619],[178,40],[178,81],[177,122],[177,164],[177,205],[177,246],[177,288],[177,328],[177,370],[177,410],[178,452],[177,496],[177,536],[177,578],[177,618],[209,40],[209,81],[209,123],[209,163],[209,205],[209,247],[209,289],[209,331],[209,373],[209,413],[209,455],[209,496],[209,538],[209,579],[209,621],[241,40],[240,84],[240,125],[240,166],[241,207],[241,249],[241,290],[241,331],[240,371],[241,413],[240,455],[241,496],[241,536],[240,579],[240,619],[272,40],[272,81],[273,122],[272,164],[272,205],[273,246],[272,287],[272,328],[273,370],[272,411],[272,453],[273,494],[272,536],[272,576],[272,617],[304,40],[304,82],[304,122],[304,164],[304,205],[304,246],[304,288],[304,332],[303,373],[304,414],[303,455],[304,496],[303,537],[304,578],[304,618],[335,40],[336,82],[336,123],[335,164],[336,206],[336,247],[336,288],[335,329],[336,370],[335,412],[336,453],[335,494],[335,535],[336,577],[335,618],[367,40],[367,81],[367,122],[367,164],[367,205],[367,246],[367,287],[367,329],[367,370],[367,412],[367,452],[367,494],[367,536],[367,579],[366,621],[399,40],[399,81],[399,122],[399,163],[399,205],[398,246],[399,287],[398,328],[399,369],[399,410],[399,451],[399,493],[399,534],[399,575],[399,616],[430,40],[431,81],[430,122],[431,164],[431,205],[430,247],[430,288],[431,329],[430,371],[430,412],[430,453],[430,495],[431,536],[430,577],[430,618],[462,40],[462,81],[462,123],[462,163],[462,205],[462,245],[462,287],[462,328],[462,370],[462,411],[462,451],[462,493],[462,535],[462,576],[462,617],[493,40],[493,81],[493,123],[494,164],[493,205],[494,245],[494,286],[494,328],[493,369],[493,410],[493,451],[494,493],[493,535],[494,576],[494,618],[525,40],[525,81],[526,123],[525,164],[525,206],[526,246],[525,287],[525,328],[525,370],[525,412],[526,455],[525,496],[526,538],[525,580],[525,621],[556,40],[557,82],[557,122],[557,164],[557,205],[557,246],[557,287],[557,328],[557,370],[557,411],[557,452],[556,493],[557,534],[557,576],[557,617],[588,40],[588,81],[589,122],[588,164],[588,206],[589,246],[588,288],[588,329],[589,370],[588,411],[588,453],[589,494],[588,534],[589,576],[589,617],[620,40],[620,83],[621,124],[620,166],[620,207],[620,248],[620,289],[620,331],[620,373],[621,414],[619,456],[620,496],[620,538],[620,579],[620,621],[651,40],[651,81],[652,123],[652,164],[652,206],[652,246],[652,288],[651,329],[652,370],[651,412],[652,453],[652,496],[652,537],[652,579],[652,620],[683,40],[683,81],[684,122],[683,166],[683,207],[683,248],[683,289],[683,330],[683,371],[683,413],[683,453],[683,495],[683,538],[683,580],[683,621],[715,40],[714,82],[715,122],[715,164],[715,205],[715,246],[715,288],[714,330],[715,371],[715,413],[715,454],[715,495],[715,536],[714,578],[715,618],[746,40],[747,81],[746,122],[747,164],[747,204],[746,246],[747,286],[747,328],[746,369],[747,410],[747,452],[746,494],[747,535],[747,577],[747,617],[778,40],[778,81],[778,124],[778,167],[778,209],[778,251],[778,292],[778,333],[778,375],[778,416],[779,457],[778,498],[778,539],[778,581],[778,623]],"b64":"VGhpcyBpcyB0aGUgWm9kaWFjIHNwZWFraW5nLiBEaWQgeW91IGtpbGwgeW91ciBQQVJBRElTRSB0byBlYXJuIG15IGluZm9ybWF0aW9uPyBXZWxsIHRvbyBiYWQuIFlvdSdyZSBpbiBteSBHQU1FLCBwb2xpY2UuIFlvdSBjYW4ndCBnbyBvdXQgb2YgaGVsbCB0byBjYXRjaCBteSBsZWdzLiBJIHdpbGwgYWx3YXlzIHNlZWsgeW91ciBwYXR0ZXJucy4gQWx3YXlzLiBJIEkgdGhpbmsgeW91J3JlIGhhdmluZyBhbiBlbmRsZXNzIGZ1biBhdCBoZWxsLiBHb29kYnllIGZvciBOb3ct","plain":"This is the Zodiac speaking. Did you kill your PARADISE to earn my information? Well too bad. You're in my GAME, police. You can't go out of hell to catch my legs. I will always seek your patterns. Always. I I think you're having an endless fun at hell. Goodbye for Now-"};
+const N = D.order.length;
+const IDX = Object.fromEntries(D.order.map((g, i) => [g, i]));
+const INV = Object.fromEntries(Object.entries(D.key).map(([g, c]) => [c, g]));
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const NOG = [...B64].filter(c => !(c in INV));
+document.documentElement.style.setProperty('--n', N);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+function gi(g, cls) {
+  return `<span class="gi ${cls || ''}" style="background-position:${(IDX[g] / (N - 1) * 100).toFixed(4)}% 0" title="${esc(g)}"></span>`;
+}
+const count = {}; D.T.forEach(g => count[g] = (count[g] || 0) + 1);
+const ROLE_NAME = {
+  up: 'Normal letters → the same capital',
+  mir: 'Mirrored letters → lowercase, alphabet reversed (mirrored Z = a … mirrored B = y)',
+  turn: 'Turned letters → lowercase, alphabet reversed',
+  shape: 'Shapes → lowercase (partner letter looks the same in a mirror)',
+  dig: 'Digits'
+};
+
+// inline glyphs in prose
+document.querySelectorAll('.g[data-g]').forEach(el => el.outerHTML = gi(el.dataset.g));
+document.getElementById('answer').textContent = D.plain;
+document.getElementById('nog').textContent = NOG.join(' ');
+document.getElementById('nog2').textContent = NOG.join(' ');
+
+// key blocks
+(function () {
+  let h = '', txt = [];
+  for (const role of ['up', 'mir', 'turn', 'shape', 'dig']) {
+    const gs = D.order.filter(g => D.roles[g] === role);
+    h += `<h3>${ROLE_NAME[role]} <span style="color:var(--muted);font-weight:400">(${gs.length})</span></h3><div class="kgrid">`;
+    for (const g of gs) {
+      h += `<div class="kc ${role}">${gi(g, 'big')}<div><div class="tk">${esc(g)}</div><div class="v">${esc(D.key[g])}</div></div><span class="c">×${count[g]}</span></div>`;
+      txt.push(`${g} → ${D.key[g]}`);
+    }
+    h += '</div>';
+  }
+  document.getElementById('keyblocks').innerHTML = h;
+  const rev = [...B64].map(c => `${c}: ${c in INV ? INV[c] : '(none)'}`);
+  document.getElementById('keytext').textContent =
+    'glyph token → base64 character\n' + txt.join('\n') + '\n\nbase64 character → glyph token\n' + rev.join('\n');
+})();
+
+// transcription
+const TRANS = Array.from({length: 24}, (_, r) => D.T.slice(r * 15, r * 15 + 15).join(' ')).join('\n');
+document.getElementById('trans').textContent = TRANS;
+
+// visualizer
+const vgrid = document.getElementById('vgrid'), vdet = document.getElementById('vdet'), pstrip = document.getElementById('pstrip');
+let mode = 'b64';
+const cellsEl = D.T.map((g, i) => {
+  const [y, x] = D.centres[i];
+  const d = document.createElement('div');
+  d.className = `vc ${D.roles[g]} ${Math.floor(i / 4) % 2 ? 'qb' : ''}`;
+  d.innerHTML = `<div class="im" style="background-position:${-(x - 20)}px ${-(y - 16)}px"></div><div class="lb"></div>`;
+  d.title = `row ${Math.floor(i / 15) + 1}, col ${i % 15 + 1}: ${g} → ${D.key[g]}`;
+  d.addEventListener('mouseenter', () => focus(Math.floor(i / 4), null, i));
+  d.addEventListener('click', () => focus(Math.floor(i / 4), null, i));
+  vgrid.appendChild(d);
+  return d;
+});
+function labels() {
+  cellsEl.forEach((d, i) => d.querySelector('.lb').textContent = mode === 'b64' ? D.key[D.T[i]] : mode === 'tok' ? D.T[i] : '');
+}
+document.querySelectorAll('input[name=vmode]').forEach(r => r.addEventListener('change', e => { mode = e.target.value; labels(); }));
+document.getElementById('vcolor').addEventListener('change', e => {
+  cellsEl.forEach((d, i) => { ['up', 'mir', 'turn', 'shape', 'dig'].forEach(c => d.classList.toggle(c, e.target.checked && D.roles[D.T[i]] === c)); });
+});
+labels();
+// one span per character; words wrapped in a no-break span so lines only break at spaces
+pstrip.innerHTML = D.plain.split(/( )/).filter(w => w).map(w => w === ' '
+  ? `<span class="ch"> </span>`
+  : `<span style="white-space:nowrap">${[...w].map(c => `<span class="ch">${esc(c)}</span>`).join('')}</span>`).join('');
+const pspans = [...pstrip.querySelectorAll('.ch')];
+pspans.forEach((s, j) => {
+  s.addEventListener('mouseenter', () => focus(Math.floor(j / 3), j % 3));
+  s.addEventListener('click', () => focus(Math.floor(j / 3), j % 3));
+});
+// which glyphs (0..3) of a group feed byte k
+const FEEDS = [[0, 1], [1, 2], [2, 3]];
+function focus(q, byteK, cellI) {
+  cellsEl.forEach(d => d.classList.remove('grp', 'hl'));
+  pspans.forEach(s => s.classList.remove('grp', 'hl'));
+  for (let k = 0; k < 4; k++) cellsEl[q * 4 + k].classList.add('grp');
+  for (let k = 0; k < 3; k++) pspans[q * 3 + k].classList.add('grp');
+  if (byteK !== null) {
+    FEEDS[byteK].forEach(k => cellsEl[q * 4 + k].classList.add('hl'));
+    pspans[q * 3 + byteK].classList.add('hl');
+  } else if (cellI !== undefined) {
+    cellsEl[cellI].classList.add('hl');
+  }
+  const gs = D.T.slice(q * 4, q * 4 + 4), cs = gs.map(g => D.key[g]);
+  const vals = cs.map(c => B64.indexOf(c));
+  const bits = vals.map(v => v.toString(2).padStart(6, '0')).join('');
+  // colour bits by the byte they belong to
+  const colored = gs.map((g, k) => {
+    let s = '';
+    for (let b = 0; b < 6; b++) { const pos = k * 6 + b; s += `<span class="b${Math.floor(pos / 8)}">${bits[pos]}</span>`; }
+    return s;
+  }).join(' ');
+  const bytes = [0, 1, 2].map(k => parseInt(bits.slice(k * 8, k * 8 + 8), 2));
+  const bstr = bytes.map((b, k) => `<span class="b${k}"><b>${bits.slice(k * 8, k * 8 + 8)}</b></span>`).join(' ');
+  const chars = bytes.map((b, k) => `<span class="b${k}"><b>${b === 32 ? '␠' : esc(String.fromCharCode(b))}</b></span> <span style="color:var(--muted)">0x${b.toString(16)}</span>`).join(' &nbsp; ');
+  const rc = i => `r${Math.floor(i / 15) + 1}c${i % 15 + 1}`;
+  vdet.innerHTML = `<table>
+<tr><td>group ${q + 1} of 90</td><td>${gs.map(g => gi(g)).join(' ')} &nbsp; <span style="color:var(--muted)">${rc(q * 4)}–${rc(q * 4 + 3)}</span></td></tr>
+<tr><td>tokens</td><td>${gs.map(esc).join(' ')}</td></tr>
+<tr><td>base64</td><td><b>${cs.join(' ')}</b> &nbsp;=&nbsp; ${vals.join(', ')}</td></tr>
+<tr><td>6-bit</td><td class="bits">${colored}</td></tr>
+<tr><td>8-bit</td><td class="bits">${bstr}</td></tr>
+<tr><td>text</td><td>${chars}</td></tr></table>`;
+}
+
+// encoder / decoder
+const din = document.getElementById('din'), db64 = document.getElementById('db64'), dtxt = document.getElementById('dtxt');
+function b64decode(s) {
+  const clean = s.replace(/=+$/, '');
+  let bits = '';
+  for (const c of clean) bits += B64.indexOf(c).toString(2).padStart(6, '0');
+  const out = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+  return new Uint8Array(out);
+}
+function showBytes(bytes) {
+  let t = new TextDecoder('utf-8', {fatal: false}).decode(bytes);
+  return t.replace(/[\u0000-\u0008\u000b-\u001f\u007f�]/g, '¤');
+}
+function decode() {
+  const mode = document.querySelector('input[name=dmode]:checked').value;
+  const toks = Array.from(din.value).filter(c => !/\s/.test(c));
+  let b64 = '', html = '', ok = [];
+  for (const t of toks) {
+    let c = mode === 'tok' ? D.key[t] : (B64.includes(t) ? t : (t === '=' ? '=' : undefined));
+    if (c === undefined) { html += `<span class="bad" title="not a glyph token">${esc(t)}</span>`; continue; }
+    html += esc(c); if (c !== '=') ok.push(c);
+  }
+  db64.innerHTML = html || '<span style="color:var(--muted)">(empty)</span>';
+  dtxt.textContent = ok.length ? showBytes(b64decode(ok.join(''))) : '';
+}
+const pal = document.getElementById('pal');
+D.order.forEach(g => {
+  const b = document.createElement('button');
+  b.innerHTML = gi(g); b.title = `${g} → ${D.key[g]}`;
+  b.addEventListener('click', () => {
+    document.querySelector('input[name=dmode][value=tok]').checked = true;
+    const s = din.selectionStart, e = din.selectionEnd;
+    din.value = din.value.slice(0, s) + g + din.value.slice(e);
+    din.selectionStart = din.selectionEnd = s + g.length; din.focus(); decode();
+  });
+  pal.appendChild(b);
+});
+din.value = TRANS;
+din.addEventListener('input', decode);
+document.querySelectorAll('input[name=dmode]').forEach(r => r.addEventListener('change', decode));
+document.getElementById('dreset').addEventListener('click', () => { document.querySelector('input[name=dmode][value=tok]').checked = true; din.value = TRANS; decode(); });
+document.getElementById('dclear').addEventListener('click', () => { din.value = ''; decode(); });
+decode();
+
+const ein = document.getElementById('ein'), epad = document.getElementById('epad');
+function encode() {
+  let bytes = new TextEncoder().encode(ein.value);
+  if (epad.checked && bytes.length % 3) {
+    const nb = new Uint8Array(bytes.length + 3 - bytes.length % 3); nb.fill(32); nb.set(bytes); bytes = nb;
+  }
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  const b64 = btoa(bin);
+  document.getElementById('eb64').textContent = b64;
+  const toks = [...b64].map(c => INV[c] || `[${c}]`);
+  const rows = []; for (let i = 0; i < toks.length; i += 15) rows.push(toks.slice(i, i + 15).join(' '));
+  document.getElementById('etok').textContent = rows.join('\n');
+  document.getElementById('egrid').innerHTML = [...b64].map(c => INV[c]
+    ? `<div class="ec" title="${esc(INV[c])} = ${c}">${gi(INV[c])}</div>`
+    : `<div class="ec nog" title="no glyph known for base64 ${c}">${esc(c)}</div>`).join('');
+}
+ein.addEventListener('input', encode); epad.addEventListener('change', encode);
+encode();
+focus(0, 0);
+</script>
+</body>
+</html>

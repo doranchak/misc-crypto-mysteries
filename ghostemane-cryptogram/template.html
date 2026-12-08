@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghostemane's Revolver cryptogram (2019): both layers solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --series-1:#257de0; --series-2:#f47230; --hl:#f47230; --hl2:#6a4ce2; --blood:#b9433f;
+    --band-null:#ececec; --band-ctl:#dcecf9;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --series-1:#338ced; --series-2:#e76624; --hl:#e76624; --hl2:#9887ef; --blood:#e06a64;
+      --band-null:#2c2d2f; --band-ctl:#1d2c3b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.12rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line);color:var(--fg)}
+  .btn,.tabs button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tabs button.on{color:#111}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  input[type=number]{width:5.5em}
+  input[type=range]{flex:1;min-width:200px}
+  textarea{width:100%;min-height:110px;resize:vertical}
+  pre.out,pre.grid{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:2.5em}
+  pre.grid{white-space:pre;overflow-x:auto;word-break:normal;font-size:.78rem;line-height:1.45}
+  .ok{color:var(--accent);font-weight:650} .bad{color:var(--warn);font-weight:650}
+  .plain{font-size:1.02rem;line-height:1.7;margin:6px 0 0}
+  .plain p{margin:6px 0}
+  .g{color:var(--accent);font-weight:650}
+  .raw{font-family:var(--mono);font-size:.85rem;letter-spacing:.04em;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0 0}
+  nav.toc{font-size:.9rem} nav.toc a{margin-right:14px;white-space:nowrap}
+  /* board */
+  .boardwrap{max-width:760px;margin:8px auto 0;position:relative}
+  #board{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;user-select:none}
+  #board .hit{fill:transparent;stroke:none;cursor:pointer}
+  #board .hit.same{stroke:var(--hl);stroke-width:3.5}
+  #board .hit.sameL{stroke:var(--hl2);stroke-width:3;stroke-dasharray:6 4}
+  #board .veil{fill:#fff}
+  #board .lt{font:700 25px Menlo,Consolas,monospace;fill:#16161a;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  #board .lt.cur{fill:#c4321b}
+  #board .rc{fill:none;stroke:#c4321b;stroke-width:3.5;pointer-events:none}
+  #board .axis{font:600 17px system-ui,sans-serif;fill:#555;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  #board .axis.l1{font:700 21px Menlo,monospace;fill:#b02a1a}
+  #board .path{fill:none;stroke:#2a6fd6;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.75;pointer-events:none}
+  #board .curc{fill:none;stroke:#c4321b;stroke-width:4;pointer-events:none}
+  #info{min-height:2.6em;margin-top:6px}
+  .ptview{font-family:var(--mono);font-size:.9rem;line-height:1.75;word-break:break-all;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:8px}
+  .ptview span{cursor:pointer;border-radius:2px}
+  .ptview span.fut{color:var(--muted);opacity:.45}
+  .ptview span.now{background:var(--hl);color:#fff}
+  .ptview span.pun{color:var(--accent);font-weight:700}
+  /* glyph tiles */
+  .gl{display:inline-block;width:36px;height:36px;background-image:url(images/glyphs.png);background-size:612px 144px;background-color:#fff;border:1px solid var(--line);border-radius:4px;vertical-align:middle}
+  .gt{display:inline-flex;flex-direction:column;align-items:center;margin:2px 3px;font-family:var(--mono);font-size:.7rem;color:var(--muted);line-height:1.2}
+  .keych{font-family:var(--mono);font-size:1.15rem;font-weight:700;text-align:center}
+  /* charts */
+  .viz{position:relative}
+  .viz > svg{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:18px;font-size:.85rem;color:var(--muted);margin:4px 0 2px;flex-wrap:wrap;align-items:center}
+  .legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:.8rem;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:5}
+  .tip b{font-variant-numeric:tabular-nums}
+  canvas#encCanvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;display:block;margin-top:8px}
+  .two{display:flex;gap:16px;flex-wrap:wrap} .two>div{flex:1;min-width:280px}
+  table.l3 td{font-size:.86rem} table.l3 td:first-child{min-width:170px}
+  img.fig{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ghostemane's Revolver cryptogram (2019)</h1>
+<p class="sub">A 25&times;25 grid of 68 hand-drawn symbols, printed as a full page in <i>Revolver</i> magazine (February/March 2019) after a manifesto by the musician Ghostemane. The blood-marked symbols spell an e-mail address; Christof Rieber found that in May 2019. The symbols themselves hold a second, longer message, which Ghostemane's manager said in 2022 was still unsolved. It is solved here (December 2026).</p>
+
+<div class="card status">
+  <div class="label">Status</div>
+  <div class="big">Solved, both layers. Layer 2 is a homophonic substitution cipher. Its 625 symbols are read in a clockwise spiral that starts at the top-left corner and winds inward to the centre cell. The text is an English message of 625 characters that opens "U HAVE FOUND THE FRAME".</div>
+  <p class="small" style="margin-top:8px">Layer 1's e-mail name, <b>framedecode</b>, works as the hint: decode the frame, that is, start on the grid's outer border and go round it. Read that way, a standard homophonic solver recovers the text in seconds. All other reading orders tested stay at the level of shuffled symbols.</p>
+  <p style="margin:12px 0 2px"><b>Layer 1</b> (one blood-marked symbol per column; its row number is a letter, 1&nbsp;=&nbsp;A): <span class="mono">FRAME DECODE AT GMAIL DOT COM</span></p>
+  <p style="margin:12px 0 2px"><b>Layer 2</b> (the 625 symbols, read as a spiral; spaces and the marks shown in <span class="g">green</span> are my reading, see <a href="#key">the key</a>):</p>
+  <div class="plain">
+<p>U have found the frame<span class="g">…</span> but not precisely where it leads. Nihil<span class="g">…</span> time<span class="g">?</span> Understanding will come<span class="g">…</span> when this cycle has ended, when the power has been placed from 1 hand<span class="g">…</span> into the next<span class="g">…</span> your society<span class="g"> —</span> shaking and turgid, a taxidermied carcass<span class="g">…</span> vibrating with rumblings of a dying earth hearse<span class="g"> —</span> heaves into a new age.<span class="g">…</span></p>
+<p>This message is the 1st gateway<span class="g">…</span> for those who see the world for what it is<span class="g">…</span>, and wish for a place 2 belong amidst the madness. Mane frame<span class="g">…</span> art you all find, in time and space, can serve as a healing salve to those in need, a shared design summoned from deep<span class="g">…</span> within the frame to reflect our world and let u know that you are not abandoned. In what u feel and who u are, u are not forlorn. In pain, doubt, fear, and failure, you are not in solitary.<span class="g">…</span> Enter<span class="g">…</span></p>
+  </div>
+  <details><summary>Raw decryption, one spiral ring per line (ring 1 = the outer border, 96 symbols; ring 13 = the centre cell)</summary><div class="raw" id="rawRings"></div></details>
+</div>
+
+<nav class="toc"><a href="#story">The puzzle</a><a href="#viz">Visualizer</a><a href="#layer1">Layer 1</a><a href="#how">How layer 2 was found</a><a href="#key">The key</a><a href="#transcription">Transcription</a><a href="#decoder">Decoder</a><a href="#encoder">Encoder</a><a href="#layer3">A third layer?</a><a href="#open">Open points</a><a href="#notes">Sources &amp; files</a></nav>
+
+<h2 id="story">The puzzle</h2>
+<div class="two">
+<div>
+<ul>
+  <li><b>Feb/Mar 2019.</b> <i>Revolver</i> prints "Ghostemane: Through The Frame. A Manifesto", followed by a full page of symbols. The web version (April 8, 2019) ends: <i>"I've planted the seeds, in my music and in these pages. They might take you years to decipher. … The words printed on these pages, the codes that follow, it's all part of the frame I'm building. These aren't meant for everyone to crack, but those special few that do will find more artifacts to aid in their self-discovery."</i></li>
+  <li><b>17 May 2019.</b> Klaus Schmeh posts the grid on his Cipherbrain blog (tip from Craig Bauer, permission from Ghostemane's manager Tim Smith). Commenter Magnus Ekhall notes one red-spotted symbol per column, except the last column.</li>
+  <li><b>20 May 2019.</b> Christof Rieber reads the rows of the red symbols as letters: <b>FRAME DECODE AT GMAIL DOT COM</b>. Mail to that address is answered ("deep digger"; another solver, Shaqmeister, got "dig deeper"). Schmeh reports it solved on 27 May.</li>
+  <li><b>2 Feb 2022.</b> Tim Smith (@bitvargen) comments on the blog: "this is only the 1st part of the solution, it goes much deeper", and tweets: <i>"Some have claimed they solved it. Some have, but only the low hanging fruit. There is a larger, much more complex cipher here that is yet to be solved."</i></li>
+  <li><b>3–6 Feb 2022.</b> Schmeh posts the puzzle again as "only partially solved". Matthew Brown and ShadowWolf post full transcriptions (letters and numbers). Norbert compares the two, finds 6 cells where they differ, checks them in the image and posts both corrected. He notes that a bigram statistic favours reading by columns.</li>
+  <li><b>Dec 2026.</b> This page: layer 2 read as a clockwise spiral and solved. I found no earlier published solution of layer 2. I searched the web, the Cipherbrain comments and the r/Ghostemane Reddit archive (that search was partial, because the archive API kept timing out).</li>
+</ul>
+</div>
+<div style="max-width:300px"><a href="images/tim-smith-tweet-2022.jpg"><img class="fig" src="images/tim-smith-tweet-2022.jpg" alt="Tim Smith's tweet of 2 February 2022 with the cipher image"></a><p class="small">Tim Smith's tweet, 2 Feb 2022, as shown on Cipherbrain. Its attached image (1133&times;1133 px) is the sharpest copy of the grid I found and is the one used on this page.</p></div>
+</div>
+
+<h2 id="viz">Visualizer</h2>
+<p>The page from the magazine, with both layers on top. Point at a symbol to see its number, how often it occurs, its place in the spiral and what it stands for. Every copy of the same symbol is outlined in orange, and every symbol for the same letter in dashed violet.</p>
+<div class="row tabs" id="modes">
+  <button data-mode="pic">Picture</button>
+  <button data-mode="l1">Layer 1: blood marks</button>
+  <button data-mode="l2" class="on">Layer 2: the spiral</button>
+</div>
+<div class="row" id="l2ctl">
+  <button class="btn" id="playBtn">&#9654; Play</button>
+  <input type="range" id="stepR" min="0" max="625" value="625" aria-label="Spiral step">
+  <span class="mono small" id="stepL">625 / 625</span>
+  <label class="small"><input type="checkbox" id="pathChk" checked> path</label>
+  <label class="small"><input type="checkbox" id="letChk" checked> letters</label>
+</div>
+<div class="boardwrap"><svg id="board" viewBox="0 0 1133 1133" role="img" aria-label="The cipher grid with overlays"></svg></div>
+<p id="info" class="small">Point at a symbol.</p>
+<div class="ptview" id="ptview" aria-label="Plaintext in spiral order"></div>
+
+<h2 id="layer1">Layer 1: the blood marks</h2>
+<p>Columns 1–24 each have exactly one symbol with red drops on it, and column 25 has none. The row number of that symbol is a letter of the alphabet (1&nbsp;=&nbsp;A … 25&nbsp;=&nbsp;Y). I found the drops with a colour threshold on the 1133-px image and assigned each red blob to the cell that holds its centre. That matters in four places where a drop reaches into the next column (columns 2, 5, 22 and 25). The result is the same as Rieber's:</p>
+<div class="gridwrap" style="overflow-x:auto"><table id="l1table" class="mono"></table></div>
+<p class="small">The marks say nothing about layer 2: the 24 marked symbols decrypt to <span class="mono" id="redPt"></span> in the spiral text, which reads as noise. A mark's red blob count (one drop or two) per column gives no readable pattern either.</p>
+
+<h2 id="how">How layer 2 was found</h2>
+<ol>
+  <li><b>Transcription.</b> I used ShadowWolf's numbering (symbols 0–67, in order of first appearance) with Norbert's six corrections. To check it, I cut all 625 cells out of the 1133-px image and sorted them by their symbol number (<a href="images/symbol-classes.jpg">contact sheet</a>). Every row of the sheet shows one symbol and nothing else, so I made no changes. The two transcriptions on Cipherbrain, after Norbert's corrections, agree cell for cell.</li>
+  <li><b>Statistics.</b> 68 different symbols in 625 cells, used 1 to 23 times each, with an index of coincidence of <span class="mono" id="icv"></span> (equal use of 68 symbols would give 0.0147). That flat profile fits a homophonic cipher, in which each letter has several symbols. The same symbol sits next to itself less often than chance would give (6 times in rows, 4 in columns, against about 10 expected).</li>
+  <li><b>Reading order.</b> A homophonic cipher only becomes solvable when you read its symbols in the order they were written. One test needs no solver: count bigrams (pairs of adjacent symbols) that occur more than once. Real text repeats bigrams like TH, HE, IN; a wrong order breaks them up. The spiral clearly wins (chart below). Reading by columns keeps about a quarter of the spiral's neighbouring pairs in order (on the right-hand legs of the rings), which is likely why Norbert saw a column signal. Reading by rows keeps as many, though, so chance played a part too.</li>
+</ol>
+<div class="viz" id="bgViz">
+  <div class="legend"><span><i style="width:14px;height:10px;background:var(--muted);opacity:.55;border-radius:2px"></i>5,000 random shuffles of the 625 symbols</span><span><i style="width:2px;height:14px;background:var(--fg)"></i>reading orders of the real grid</span></div>
+  <svg id="bgSvg" viewBox="0 0 680 230" role="img" aria-label="Histogram of repeated bigrams in 5000 shuffles, with rows, columns and spiral marked"></svg>
+  <div class="tip" id="bgTip"></div>
+</div>
+<details><summary>Table view</summary><table id="bgTable"><thead><tr><th>Reading</th><th class="num">Repeated bigrams</th></tr></thead><tbody></tbody></table></details>
+<ol start="4">
+  <li><b>Solver.</b> I wrote a homophonic simulated-annealing solver that scores candidate decryptions with AZdecrypt's English 5-gram table (the method AZdecrypt uses). First I checked it on 10 test ciphers built the same way: 625 letters of English text, 68 symbols, symbols split among the letters by English letter frequency. It solved all 10 (95.5–100% of letters right; scores 130–150). Then I ran <span id="nread"></span> reading orders of the real grid through it, each forwards and backwards. The clockwise spiral scored 141.4, inside the range of the solved test ciphers. Twenty random shuffles of the real symbols scored 108–111, and so did every other reading order.</li>
+</ol>
+<div class="viz" id="scViz">
+  <div class="legend"><span><svg width="14" height="14" style="vertical-align:middle;margin-right:6px"><circle cx="7" cy="7" r="5" fill="var(--series-1)"/></svg>read forwards</span><span><svg width="14" height="14" style="vertical-align:middle;margin-right:6px"><circle cx="7" cy="7" r="4.5" fill="var(--card)" stroke="var(--series-2)" stroke-width="2"/></svg>read backwards</span><span><i style="width:14px;height:10px;background:var(--band-ctl);border:1px solid var(--line)"></i>English test ciphers</span><span><i style="width:14px;height:10px;background:var(--band-null);border:1px solid var(--line)"></i>shuffled real symbols</span></div>
+  <svg id="scSvg" viewBox="0 0 680 420" role="img" aria-label="Best solver score for each reading order of the grid"></svg>
+  <div class="tip" id="scTip"></div>
+</div>
+<details><summary>Table view</summary><table id="scTable"><thead><tr><th>Reading order</th><th class="num">Forwards</th><th class="num">Backwards</th></tr></thead><tbody></tbody></table></details>
+<p class="small">Score = average 5-gram log score per position, scaled as AZdecrypt does it. Two backward readings also score high because they keep most of the text in order: the counter-clockwise spiral, read backwards, runs from the centre outward going clockwise round each ring, so only the order of the rings is reversed.</p>
+<ol start="5">
+  <li><b>Cleaning up the key.</b> The solver must give every symbol a letter. Seven symbols only ever occur between words, so they are punctuation and digits rather than letters. Two of the solver's five S-symbols were of this kind, and its S share (9.3%, against 6–7% in English) gave them away.</li>
+</ol>
+
+<h2 id="key">The key</h2>
+<p><span id="keySummary"></span> No letter's symbols are used in a fixed rotation (the Zodiac killer's 408-symbol cipher cycled its homophones; this one does not): the order looks random. The cipher uses "U" for "you" in five places, plus "2" for "to" and "1st".</p>
+<table id="keyTable"><thead><tr><th>Plaintext</th><th class="num">Times</th><th class="num">Symbols</th><th>Its symbols (number &middot; times used)</th></tr></thead><tbody></tbody></table>
+<h3>The seven non-letter symbols</h3>
+<p>The table gives each one's role. The exact mark for <b>17</b>, <b>65</b> and <b>67</b> is my reading; the role (a break between words) is certain.</p>
+<table id="punctTable"><thead><tr><th>Symbol</th><th>Picture</th><th>Reading</th><th>Where it occurs</th></tr></thead><tbody></tbody></table>
+<div class="row"><button class="btn" id="keyCopy">Copy the key</button><span class="small" id="keyCopyMsg">One line per character (<span class="mono">E: 4 12 16 …</span>), the format the decoder below takes.</span></div>
+
+<h2 id="transcription">Transcription</h2>
+<p>The grid row by row, top to bottom. On the left is ShadowWolf's numbering, on the right Matthew Brown's letter alphabet (letters, digits and punctuation, used only as labels). Both include Norbert's corrections at row/column 3/13, 3/17, 4/5, 16/12, 23/17 and 25/13.</p>
+<div class="two">
+  <div><div class="label">Numbers (0–67)</div><pre class="grid" id="numGrid"></pre><div class="row"><button class="btn" data-copy="numGrid">Copy</button></div></div>
+  <div style="max-width:330px"><div class="label">Letters</div><pre class="grid" id="letGrid"></pre><div class="row"><button class="btn" data-copy="letGrid">Copy</button></div></div>
+</div>
+<p class="small">Files: <a href="transcription_numbers.txt">transcription_numbers.txt</a>, <a href="transcription_letters.txt">transcription_letters.txt</a>. The contact sheet of all 625 cells sorted by symbol is <a href="images/symbol-classes.jpg">images/symbol-classes.jpg</a>, and the 68 clean glyphs used on this page (the per-pixel median of every copy, with the red masked out) are in <a href="images/glyphs.png">images/glyphs.png</a>.</p>
+
+<h2 id="decoder">Decoder</h2>
+<h3>Layer 1</h3>
+<p>Enter the row number of the marked symbol in each column, left to right.</p>
+<div class="row"><input type="text" id="l1In" style="flex:1;min-width:280px"><button class="btn" id="l1Go">Decode</button></div>
+<pre class="out" id="l1Out"></pre>
+<h3>Layer 2</h3>
+<p>A square grid of symbol numbers (one row per line), a reading order and a key. It starts with the challenge and Ghostemane's key; the encoder below can send its own grid here.</p>
+<div class="two">
+  <div><div class="label">Grid</div><textarea id="decGrid" wrap="off" style="min-height:200px"></textarea></div>
+  <div><div class="label">Key</div><textarea id="decKey" style="min-height:200px"></textarea></div>
+</div>
+<div class="row">
+  <label class="small">Reading order <select id="decOrder">
+    <option value="cw">clockwise spiral from the top-left corner</option>
+    <option value="ccw">counter-clockwise spiral from the top-left corner</option>
+    <option value="rows">rows, left to right</option>
+    <option value="cols">columns, top to bottom</option>
+    <option value="centre">clockwise spiral, from the centre out</option>
+  </select></label>
+  <button class="btn" id="decGo">Decrypt</button>
+  <button class="btn" id="decReset">Reset to the challenge</button>
+  <span class="small" id="decStatus"></span>
+</div>
+<pre class="out" id="decOut"></pre>
+
+<h2 id="encoder">Encoder</h2>
+<p>Write a message in Ghostemane's system. Each character gets one of its symbols at random. The symbols go into a square grid as a clockwise spiral from the top-left corner, and leftover cells get random symbols. A second message of up to one letter per column can be hidden with blood marks. The key has no symbols for J, Q and Z; by default they are spelled I, K and S.</p>
+<textarea id="encIn">The frame is only the first gateway. Dig deeper... enter.</textarea>
+<div class="row">
+  <label class="small">Hidden column message <input type="text" id="encHidden" value="DIGDEEPER" style="width:12em"></label>
+  <label class="small">Grid size <input type="number" id="encSize" min="0" max="40" value="0"> <span>(0 = smallest that fits)</span></label>
+  <label class="small"><input type="checkbox" id="encJQZ" checked> J, Q, Z &rarr; I, K, S</label>
+</div>
+<div class="row"><button class="btn" id="encGo">Encipher</button><button class="btn" id="encToDec">Send to the decoder</button><button class="btn" id="encPng">Download PNG</button><span id="encStatus" class="small"></span></div>
+<canvas id="encCanvas" width="10" height="10"></canvas>
+<pre class="out" id="encOut" style="margin-top:8px"></pre>
+
+<h2 id="layer3">Is there a third layer? ("Nihil… time?")</h2>
+<p>"NIHIL… TIME?" sits on the bottom-right corner of the outer ring: N and I end the right edge (column 25, rows 24–25), and H I L … T I M E ? run left along the bottom row. Could it point to a <b>Nihilist cipher</b>? That cipher turns each letter into its two Polybius-square coordinates (11–55) and adds a numeric key, so its ciphertext is a stream of numbers between 22 and 110. The grid shows no such numbers. The blood marks give 24 numbers from 1 to 25; they already read directly as FRAMEDECODE…, and none is above 20, too small to be Nihilist sums. The text contains only the digit 1 (twice) and 2 (once). A Nihilist stream, or any other hidden message, would therefore have to sit in the parts of the grid that the spiral text leaves free. I tested each of them:</p>
+<table class="l3"><thead><tr><th>Where a message could hide</th><th>Test</th><th>Result</th></tr></thead><tbody>
+<tr><td><b>Which homophone is used at each spot.</b> This is the one free choice in a homophonic cipher. E has 10 symbols, enough to carry the digits 0–9.</td><td>Does the choice depend on row, column, row or column mod 5 (a Polybius square is 5&times;5), ring, side of the ring, spiral position mod 2 or 5, the neighbouring characters, or the previous choice for the same letter? 15 features, each against 2,000 shuffles of the choices within each letter.</td><td>No. The lowest p-values are 0.027 (spiral index mod 5) and 0.033 (column mod 5). These two features overlap, and with 15 tests that is what chance gives (Bonferroni ≈ 0.4). E's 10 symbols are used about equally often (12 to 3 times, χ² p ≈ 0.36), as random picking would give.</td></tr>
+<tr><td><b>A bit stream in those choices.</b></td><td>The six letters with exactly two symbols (L U W F M Y, 99 bits), under all 64 ways of calling one symbol 0; plus two whole-key schemes. Read as 5-bit Bacon and 7- and 8-bit ASCII at every offset, forwards and backwards.</td><td>No. The best readings of the real grid score no better than the same search on shuffled choices (p = 0.53 for Bacon, 0.30 for ASCII).</td></tr>
+<tr><td><b>The blood drops</b> (1–3 drops per mark, on different sides).</td><td>Drop count, size and position measured for all 24 marks (<a href="images/blood-marks.jpg">zoomed sheet</a>, <a href="results/layer3_drops.json">measurements</a>).</td><td>Decoration. Mirrored pairs sit on symmetric symbols (rabbit ears, the Pluto-like sign, the arrow), single drops on lopsided ones. The 24 marked cells decrypt to <span class="mono">LAAHESBDNINHDETAEEATATIO</span> in the spiral text, which reads as noise.</td></tr>
+<tr><td><b>The decrypted letters in other directions</b> (a second text running across the first, as in a word square).</td><td>Rows, columns and diagonals of the letter grid, both ways: dictionary words of 5+ letters that are not just pieces of the spiral text.</td><td>No. 25 short, obscure words (ABATON, NITON, ORAON …); grids of shuffled letters give 20 on average (most 33).</td></tr>
+<tr><td><b>The glyphs themselves</b> (a mirrored, rotated or retouched copy would be a mark).</td><td>Every copy compared with its symbol's median image, allowing small shifts; ink area per cell compared with that symbol's median.</td><td>Every symbol is one identical stamp (median match 0.95), with no mirrored or rotated copies. The tiny writing on some glyphs (e.g. on symbol 32) is the same on every copy. <b>One exception:</b> the second M of "SUMMONED" (row 9, column 6) is drawn about 1.3&times; too large and cut off at the bottom; ShadowWolf noticed this in 2022. It is the only odd cell in the grid. A single enlarged letter cannot carry a message on its own, so it is most likely a layout slip.</td></tr>
+</tbody></table>
+<div class="row" style="align-items:flex-start"><a href="images/oversized-m.jpg"><img class="fig" src="images/oversized-m.jpg" alt="The oversized copy of symbol 15 next to a normal copy" style="max-width:440px"></a></div>
+<p><b>Reading.</b> "Nihil" is a Ghostemane song on N/O/I/S/E, the album the <i>Revolver</i> manifesto promotes, and nihilism runs through his lyrics. In the text, "Nihil… time? Understanding will come… when this cycle has ended" reads as a play on that title and the album cycle, not as an instruction. Nothing in the grid points to a Nihilist key, and the grid has no free numbers to apply one to. Where a next stage could still be, all outside this grid:</p>
+<ul>
+  <li><b>The printed page.</b> Tim Smith calls the cipher "a full-page in print". Only the cropped grid is online, so a border, caption or page number around it in the magazine could carry more. Worth checking a physical copy of <i>Revolver</i> Feb/Mar 2019.</li>
+  <li><b>The framedecode address.</b> Solvers who sent the e-mail address got "deep digger" or "dig deeper". The layer-2 text ends "Enter…" and calls itself "the 1st gateway", so sending the solved text (or "nihil") back to framedecode@gmail.com may be the intended next step. I have not done this.</li>
+  <li><b>Later releases.</b> "Mane frame art you all find, in time and space" suggests further pieces released later rather than more text in this page.</li>
+</ul>
+<p class="small">Scripts: <a href="work/layer3_homophones.py">work/layer3_homophones.py</a>, <a href="work/layer3_bits.py">work/layer3_bits.py</a>, <a href="work/layer3_gridwords.py">work/layer3_gridwords.py</a>, <a href="work/make_layer3_figs.py">work/make_layer3_figs.py</a> (shared loader <a href="work/layer3_common.py">work/layer3_common.py</a>); results in <a href="results/">results/layer3_*.json</a>.</p>
+
+<h2 id="open">Open points</h2>
+<ul>
+  <li><b>Punctuation.</b> Symbols 26 (comma) and 60 (full stop) are clear from where they fall. For 17 (13 times), 65 (twice) and 67 (once) only the role is sure: 17 always falls between words, once right after a full stop, once right before a comma, and once in the very centre cell. Ellipsis, dash and question mark are readings that fit.</li>
+  <li><b>"1st gateway", "Enter…".</b> The text calls itself "the 1st gateway" and ends on "Enter…" in the centre cell, and the manifesto promises "more artifacts" to those who crack the codes. The plaintext names no address, password or next step. Tests for a third layer hidden in the grid all came back empty (<a href="#layer3">above</a>), so a further stage, if any, is outside this page. I have not written to the framedecode address.</li>
+  <li><b>"Mane frame".</b> M, A, N and E here are common, well-attested symbols, so the reading is solid; "Mane" is presumably short for Ghostemane.</li>
+</ul>
+
+<h2 id="notes">Sources &amp; files</h2>
+<ul>
+  <li>Klaus Schmeh, Cipherbrain: <a href="https://scienceblogs.de/klausis-krypto-kolumne/2019/05/17/can-you-solve-this-cryptogram-from-a-rock-musician/">Can you solve this cryptogram from a rock musician?</a> (17 May 2019, comments by Magnus Ekhall, Richard SantaColoma, Christof Rieber, Shaqmeister); <a href="https://scienceblogs.de/klausis-krypto-kolumne/2019/05/27/ghostemane-cryptogram-solved/">Ghostemane cryptogram solved</a> (27 May 2019, comments by Tim Smith and David Oranchak, Feb 2022); <a href="https://scienceblogs.de/klausis-krypto-kolumne/2022/02/03/bisher-nur-teilweise-geloest-das-ghostemane-kryptogramm/">Bisher nur teilweise gelöst: Das Ghostemane-Kryptogramm</a> (3 Feb 2022, transcriptions by Matthew Brown, ShadowWolf and Norbert in the comments; <a href="https://scienceblogs.de/klausis-krypto-kolumne/so-far-only-partially-solved-the-ghostemane-cryptogram/">English version</a>).</li>
+  <li>Tim Smith (@bitvargen), <a href="https://x.com/bitvargen/status/1488918009259433996">tweet of 2 Feb 2022</a> with the 1133-px image.</li>
+  <li><i>Revolver</i>, <a href="https://web.archive.org/web/20190408193945/https://www.revolvermag.com/music/ghostemane-through-frame">Ghostemane: Through The Frame</a> (Wayback Machine copy of April 2019; the cipher image there is the same 844-px file as on Cipherbrain).</li>
+  <li>Files in this folder: <a href="build_report.py">build_report.py</a> + <a href="template.html">template.html</a> build this page; <a href="work/decode.py">work/decode.py</a> decodes both layers from the transcription; <a href="work/final_key.json">work/final_key.json</a> is the key; <a href="work/run_scan.sh">work/run_scan.sh</a> reruns the reading-order scan with <a href="work/hsolve.c">work/hsolve.c</a> and <a href="work/readings.py">work/readings.py</a>; <a href="work/make_controls.py">work/make_controls.py</a> builds the English test ciphers; <a href="work/stats.py">work/stats.py</a> and <a href="work/period.py">work/period.py</a> give the statistics; <a href="work/make_glyphs.py">work/make_glyphs.py</a> finds the blood marks and builds the glyph images, <a href="work/make_class_sheet.py">work/make_class_sheet.py</a> the transcription contact sheet; results are in <a href="results/">results/</a>.</li>
+</ul>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const N = 25, X0 = 55.7, Y0 = 41.4, P = 41.15;
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY = {}; for (const k in D.key) KEY[+k] = D.key[k];
+const PUNCT = new Set([17, 26, 60, 48, 51, 65, 67]);
+const isLetter = ch => /^[A-Z]$/.test(ch);
+
+function spiralOrder(n) {
+  let top = 0, bot = n - 1, l = 0, r = n - 1; const out = [];
+  while (top <= bot && l <= r) {
+    for (let c = l; c <= r; c++) out.push([top, c]);
+    for (let rr = top + 1; rr <= bot; rr++) out.push([rr, r]);
+    if (top < bot) for (let c = r - 1; c >= l; c--) out.push([bot, c]);
+    if (l < r) for (let rr = bot - 1; rr > top; rr--) out.push([rr, l]);
+    top++; bot--; l++; r--;
+  }
+  return out;
+}
+function order(kind, n) {
+  const sp = spiralOrder(n);
+  if (kind === 'cw') return sp;
+  if (kind === 'ccw') return sp.map(([r, c]) => [c, r]);
+  if (kind === 'centre') return sp.slice().reverse().map(([r, c]) => [c, r]);
+  const o = [];
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) o.push(kind === 'rows' ? [a, b] : [b, a]);
+  return o;
+}
+const SP = spiralOrder(N);
+const spIdx = {}; SP.forEach(([r, c], i) => spIdx[r * N + c] = i);
+const PT = [...D.plaintext];
+const cellPT = (r, c) => PT[spIdx[r * N + c]];
+
+/* raw rings */
+(() => { let k = 0, lines = []; for (let ring = 0; ring < 13; ring++) { const n = Math.max(1, 4 * (N - 2 * ring) - 4); lines.push(String(ring + 1).padStart(2) + '  ' + PT.slice(k, k + n).join('')); k += n; } $('rawRings').textContent = lines.join('\n'); })();
+
+/* ---------------- board ---------------- */
+const board = $('board');
+el('image', {href: 'images/ghostemane-cipher-1133.jpg', x: 0, y: 0, width: 1133, height: 1133}, board);
+const gVeil = el('g', {}, board), gPath = el('g', {}, board), gLet = el('g', {}, board), gMarks = el('g', {}, board), gHit = el('g', {}, board);
+const veils = [], lets = [], hits = [];
+const cx = c => X0 + (c + .5) * P, cy = r => Y0 + (r + .5) * P;
+for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+  veils.push(el('rect', {class: 'veil', x: X0 + c * P, y: Y0 + r * P, width: P, height: P}, gVeil));
+  const t = el('text', {class: 'lt', x: cx(c), y: cy(r)}, gLet); t.textContent = cellPT(r, c); lets.push(t);
+  const h = el('rect', {class: 'hit', x: X0 + c * P + 1, y: Y0 + r * P + 1, width: P - 2, height: P - 2, rx: 4}, gHit);
+  h.dataset.r = r; h.dataset.c = c; hits.push(h);
+}
+const pathEl = el('polyline', {class: 'path', points: ''}, gPath);
+const curC = el('rect', {class: 'curc', x: 0, y: 0, width: P, height: P, rx: 5, visibility: 'hidden'}, gPath);
+let mode = (new URLSearchParams(location.search).get('mode') || 'l2').replace(/[^a-z0-9]/g, ''), step = 625, playing = null;
+if (!['pic', 'l1', 'l2'].includes(mode)) mode = 'l2';
+function drawMarks() {
+  gMarks.innerHTML = '';
+  if (mode !== 'l1') return;
+  D.layer1rows.forEach((row, c) => {
+    if (row) el('rect', {class: 'rc', x: X0 + c * P + 1, y: Y0 + (row - 1) * P + 1, width: P - 2, height: P - 2, rx: 6}, gMarks);
+    const t = el('text', {class: 'axis l1', x: cx(c), y: 1100}, gMarks); t.textContent = row ? String.fromCharCode(64 + row) : '–';
+  });
+  for (let r = 0; r < N; r++) { const t = el('text', {class: 'axis', x: 27, y: cy(r)}, gMarks); t.textContent = r + 1; }
+}
+function render() {
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  $('l2ctl').style.display = mode === 'l2' ? '' : 'none';
+  $('ptview').style.display = mode === 'l2' ? '' : 'none';
+  const showL = $('letChk').checked, showP = $('pathChk').checked;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c, k = spIdx[i];
+    let op = 0;
+    if (mode === 'l1') op = (D.layer1rows[c] === r + 1) ? 0 : .72;
+    else if (mode === 'l2') op = (k < step && showL) ? .8 : (k < step ? .25 : 0);
+    veils[i].style.opacity = op;
+    lets[i].setAttribute('visibility', mode === 'l2' && showL && k < step ? 'visible' : 'hidden');
+    lets[i].classList.toggle('cur', k === step - 1);
+  }
+  if (mode === 'l2' && showP && step > 0) pathEl.setAttribute('points', SP.slice(0, step).map(([r, c]) => cx(c).toFixed(1) + ',' + cy(r).toFixed(1)).join(' '));
+  else pathEl.setAttribute('points', '');
+  if (mode === 'l2' && step > 0 && step < 625) { const [r, c] = SP[step - 1]; curC.setAttribute('x', X0 + c * P); curC.setAttribute('y', Y0 + r * P); curC.setAttribute('visibility', 'visible'); }
+  else curC.setAttribute('visibility', 'hidden');
+  drawMarks();
+  $('stepR').value = step; $('stepL').textContent = step + ' / 625';
+  ptSpans.forEach((s, i) => { s.classList.toggle('fut', i >= step); s.classList.toggle('now', i === step - 1 && step < 625); });
+}
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { mode = b.dataset.mode; render(); });
+$('stepR').oninput = e => { step = +e.target.value; stop(); render(); };
+$('pathChk').onchange = render; $('letChk').onchange = render;
+function stop() { if (playing) { clearInterval(playing); playing = null; $('playBtn').innerHTML = '&#9654; Play'; } }
+$('playBtn').onclick = () => {
+  if (playing) { stop(); return; }
+  if (step >= 625) step = 0;
+  $('playBtn').innerHTML = '&#10074;&#10074; Pause';
+  playing = setInterval(() => { step = Math.min(625, step + 1); render(); if (step >= 625) stop(); }, 45);
+};
+const ptv = $('ptview'); const ptSpans = PT.map((ch, i) => { const s = document.createElement('span'); s.textContent = ch; if (!isLetter(ch)) s.classList.add('pun'); s.onclick = () => { stop(); step = i + 1; render(); }; ptv.appendChild(s); return s; });
+function clearHL() { hits.forEach(h => h.classList.remove('same', 'sameL')); }
+gHit.addEventListener('mouseover', e => {
+  const h = e.target.closest('.hit'); if (!h) return;
+  const r = +h.dataset.r, c = +h.dataset.c, s = D.grid[r][c], ch = cellPT(r, c), k = spIdx[r * N + c];
+  clearHL();
+  for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
+    const s2 = D.grid[rr][cc];
+    if (s2 === s) hits[rr * N + cc].classList.add('same'); else if (KEY[s2] === ch) hits[rr * N + cc].classList.add('sameL');
+  }
+  const nl = D.homs[ch].length;
+  const red = D.layer1rows[c] === r + 1 ? ` · <b>blood mark</b>: row ${r + 1} = ${String.fromCharCode(64 + r + 1)}` : '';
+  $('info').innerHTML = `Row ${r + 1}, column ${c + 1} · symbol <b>${s}</b> (letter label <span class="mono">${esc(D.letters[r][c])}</span>), used ${D.counts[s]}× · spiral position ${k + 1} · stands for <b class="mono">${esc(ch)}</b>${isLetter(ch) ? `, one of ${nl} symbol${nl > 1 ? 's' : ''} for it` : ' (non-letter symbol)'}${red}`;
+});
+board.addEventListener('mouseleave', () => { clearHL(); $('info').textContent = 'Point at a symbol.'; });
+render();
+
+/* ---------------- layer 1 table ---------------- */
+(() => {
+  const t = $('l1table'); let h = '<tr><th>Column</th>' + D.layer1rows.map((_, c) => `<td class="num">${c + 1}</td>`).join('') + '</tr>';
+  h += '<tr><th>Row</th>' + D.layer1rows.map(r => `<td class="num">${r || '–'}</td>`).join('') + '</tr>';
+  h += '<tr><th>Letter</th>' + D.layer1rows.map(r => `<td class="num"><b>${r ? String.fromCharCode(64 + r) : '–'}</b></td>`).join('') + '</tr>';
+  t.innerHTML = h;
+  $('redPt').textContent = D.layer1rows.filter(Boolean).map((r, c) => cellPT(r - 1, c)).join('');
+})();
+
+/* ---------------- stats text ---------------- */
+(() => {
+  const all = D.grid.flat(), n = all.length, cnt = {}; all.forEach(s => cnt[s] = (cnt[s] || 0) + 1);
+  let ic = 0; for (const k in cnt) ic += cnt[k] * (cnt[k] - 1); ic /= n * (n - 1);
+  $('icv').textContent = ic.toFixed(4);
+  $('nread').textContent = D.nreadings / 2;
+})();
+
+/* ---------------- bigram histogram ---------------- */
+(() => {
+  const svg = $('bgSvg'), W = 680, H = 230, m = {l: 44, r: 16, t: 34, b: 40};
+  const hist = D.bigram.null.hist, xs = Object.keys(hist).map(Number);
+  const x0 = 20, x1 = 90, ymax = Math.max(...Object.values(hist));
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  for (let v = 0; v <= ymax; v += 100) { el('line', {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: 'var(--line)', 'stroke-width': 1}, svg); const t = el('text', {x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)'}, svg); t.textContent = v; }
+  for (let v = x0; v <= x1; v += 10) { const t = el('text', {x: X(v), y: H - m.b + 16, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'}, svg); t.textContent = v; }
+  const xl = el('text', {x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)'}, svg); xl.textContent = 'repeated bigrams (pairs of adjacent symbols seen more than once)';
+  const bw = (W - m.l - m.r) / (x1 - x0);
+  const tip = $('bgTip'), wrap = $('bgViz');
+  const showTip = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const b = wrap.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - b.left + 12, b.width - 200) + 'px'; tip.style.top = (ev.clientY - b.top - 40) + 'px'; };
+  xs.forEach(v => {
+    const y = Y(hist[v]);
+    el('rect', {x: X(v) - bw / 2 + 1, y, width: Math.max(1, bw - 2), height: H - m.b - y, rx: 1.5, fill: 'var(--muted)', opacity: .55}, svg);
+    const hit = el('rect', {x: X(v) - bw / 2, y: m.t, width: bw, height: H - m.t - m.b, fill: 'transparent'}, svg);
+    hit.onmousemove = ev => showTip(ev, `<b>${v}</b> repeats: ${hist[v]} of 5,000 shuffles`); hit.onmouseleave = () => tip.style.display = 'none';
+  });
+  D.bigram.readings.forEach((rd, i) => {
+    const x = X(rd.repeats);
+    el('line', {x1: x, x2: x, y1: m.t - 4, y2: H - m.b, stroke: 'var(--fg)', 'stroke-width': 2}, svg);
+    const t = el('text', {x, y: m.t - 10 - (i === 1 ? 0 : 0), 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--fg)', 'font-weight': 600}, svg);
+    t.textContent = ({rows: 'rows', cols: 'columns', spiralcw: 'spiral'})[rd.id] + ' ' + rd.repeats;
+    const hit = el('rect', {x: x - 6, y: m.t - 22, width: 12, height: H - m.b - m.t + 22, fill: 'transparent'}, svg);
+    hit.onmousemove = ev => showTip(ev, `${rd.label}: <b>${rd.repeats}</b> repeated bigrams`); hit.onmouseleave = () => tip.style.display = 'none';
+  });
+  const nb = D.bigram.null;
+  $('bgTable').querySelector('tbody').innerHTML = D.bigram.readings.map(r => `<tr><td>${r.label}</td><td class="num">${r.repeats}</td></tr>`).join('') +
+    `<tr><td>5,000 shuffles: mean (sd); 95th percentile; maximum</td><td class="num">${nb.mean} (${nb.sd}); ${nb.p95}; ${nb.max}</td></tr>`;
+})();
+
+/* ---------------- solver score dot plot ---------------- */
+(() => {
+  const svg = $('scSvg'), rows = D.chart, W = 680, rh = 26, m = {l: 300, r: 18, t: 30, b: 40};
+  const H = m.t + rows.length * rh + m.b; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const x0 = 100, x1 = 155, X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const ctl = D.controls.map(c => c.score), nul = D.nulls;
+  const band = (lo, hi, fill, label) => { el('rect', {x: X(lo), y: m.t - 6, width: X(hi) - X(lo), height: rows.length * rh + 6, fill}, svg); const t = el('text', {x: (X(lo) + X(hi)) / 2, y: m.t - 12, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'}, svg); t.textContent = label; };
+  band(Math.min(...nul), Math.max(...nul), 'var(--band-null)', 'shuffled');
+  band(Math.min(...ctl), Math.max(...ctl), 'var(--band-ctl)', 'English test ciphers');
+  for (let v = x0; v <= x1; v += 10) { el('line', {x1: X(v), x2: X(v), y1: m.t - 6, y2: m.t + rows.length * rh, stroke: 'var(--line)', 'stroke-width': 1}, svg); const t = el('text', {x: X(v), y: m.t + rows.length * rh + 16, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'}, svg); t.textContent = v; }
+  const xl = el('text', {x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)'}, svg); xl.textContent = 'best solver score (higher = more English-like)';
+  const tip = $('scTip'), wrap = $('scViz');
+  const showTip = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const b = wrap.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - b.left + 12, b.width - 260) + 'px'; tip.style.top = (ev.clientY - b.top - 40) + 'px'; };
+  rows.forEach((rw, i) => {
+    const y = m.t + i * rh + rh / 2;
+    const t = el('text', {x: m.l - 10, y: y + 4, 'text-anchor': 'end', 'font-size': 12.5, fill: 'var(--fg)', 'font-weight': rw.id === 'spiralcw' ? 700 : 400}, svg); t.textContent = rw.label;
+    el('line', {x1: X(Math.min(rw.fwd, rw.rev)), x2: X(Math.max(rw.fwd, rw.rev)), y1: y, y2: y, stroke: 'var(--line)', 'stroke-width': 2}, svg);
+    el('circle', {cx: X(rw.rev), cy: y, r: 4.5, fill: 'var(--card)', stroke: 'var(--series-2)', 'stroke-width': 2}, svg);
+    el('circle', {cx: X(rw.fwd), cy: y, r: 5, fill: 'var(--series-1)', stroke: 'var(--card)', 'stroke-width': 2}, svg);
+    if (rw.id === 'spiralcw') { const l = el('text', {x: X(rw.fwd) + 10, y: y + 4, 'font-size': 11.5, fill: 'var(--fg)', 'font-weight': 600}, svg); l.textContent = rw.fwd.toFixed(1); }
+    const hit = el('rect', {x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent'}, svg);
+    hit.onmousemove = ev => showTip(ev, `${rw.label}<br>forwards <b>${rw.fwd.toFixed(1)}</b> · backwards <b>${rw.rev.toFixed(1)}</b>`); hit.onmouseleave = () => tip.style.display = 'none';
+  });
+  $('scTable').querySelector('tbody').innerHTML = rows.map(r => `<tr><td>${r.label}</td><td class="num">${r.fwd.toFixed(2)}</td><td class="num">${r.rev.toFixed(2)}</td></tr>`).join('') +
+    `<tr><td>English test ciphers (10; letters right ${Math.min(...D.controls.map(c => c.acc * 100)).toFixed(1)}–100%)</td><td class="num">${Math.min(...ctl).toFixed(1)}–${Math.max(...ctl).toFixed(1)}</td><td></td></tr>` +
+    `<tr><td>Real symbols shuffled (20)</td><td class="num">${Math.min(...nul).toFixed(1)}–${Math.max(...nul).toFixed(1)}</td><td></td></tr>`;
+})();
+
+/* ---------------- key tables ---------------- */
+const glyph = (s, title) => `<span class="gl" title="${esc(title || ('symbol ' + s))}" style="background-position:${-(s % 17) * 36}px ${-Math.floor(s / 17) * 36}px"></span>`;
+(() => {
+  const letters = Object.keys(D.homs).filter(isLetter).sort((a, b) => D.ptcounts[b] - D.ptcounts[a] || a.localeCompare(b));
+  const nLetSym = letters.reduce((a, l) => a + D.homs[l].length, 0);
+  const missing = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(l => !D.homs[l]);
+  $('keySummary').textContent = `${letters.length} letters share ${nLetSym} symbols, between 1 (for ${letters.filter(l => D.homs[l].length === 1).join(', ')}) and ${Math.max(...letters.map(l => D.homs[l].length))} (for E). ${missing.join(', ')} do not occur and have no symbol. The other 7 symbols are punctuation and digits.`;
+  $('keyTable').querySelector('tbody').innerHTML = letters.map(l => `<tr><td class="keych">${l}</td><td class="num">${D.ptcounts[l]}</td><td class="num">${D.homs[l].length}</td><td>${D.homs[l].slice().sort((a, b) => D.counts[b] - D.counts[a]).map(s => `<span class="gt">${glyph(s)}<span>${s}·${D.counts[s]}</span></span>`).join('')}</td></tr>`).join('');
+  const P = [
+    [26, ',', 'comma', 'crossed bones'],
+    [60, '.', 'full stop', 'syringe'],
+    [17, '…', 'a pause between words; ellipsis or dash', 'horned one-eyed head on a cross stem'],
+    [65, '—', 'dash (a pair round "shaking … hearse"), or comma', 'beaked skull'],
+    [67, '?', 'end of sentence: question mark, colon or similar', 'hand dangling a spider'],
+    [48, '1', 'digit one', 'trident (Neptune sign)'],
+    [51, '2', 'digit two ("2 belong")', 'bullet'],
+  ];
+  const ctx = s => { const out = []; PT.forEach((ch, i) => { const [r, c] = SP[i]; if (D.grid[r][c] === s) out.push(esc(PT.slice(Math.max(0, i - 8), i).join('').toLowerCase()) + '<b>' + esc(ch) + '</b>' + esc(PT.slice(i + 1, i + 9).join('').toLowerCase())); }); return out; };
+  $('punctTable').querySelector('tbody').innerHTML = P.map(([s, ch, what, pic]) => `<tr><td class="num">${s}<br>${D.counts[s]}×</td><td>${glyph(s, pic)}<div class="small">${pic}</div></td><td><span class="keych">${ch}</span><div class="small">${what}</div></td><td class="mono small">${ctx(s).join(' &middot; ')}</td></tr>`).join('');
+})();
+const keyText = () => { const chars = Object.keys(D.homs).sort((a, b) => (isLetter(b) - isLetter(a)) || D.ptcounts[b] - D.ptcounts[a]); return chars.map(ch => ch + ': ' + D.homs[ch].join(' ')).join('\n'); };
+$('keyCopy').onclick = () => { navigator.clipboard.writeText(keyText()).then(() => $('keyCopyMsg').textContent = 'Copied.'); };
+
+/* ---------------- transcription ---------------- */
+$('numGrid').textContent = D.grid.map(r => r.map(x => String(x).padStart(2, '0')).join(' ')).join('\n');
+$('letGrid').textContent = D.letters.join('\n');
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); }));
+
+/* ---------------- decoder ---------------- */
+const RED0 = D.layer1rows.filter(Boolean).join(' ');
+$('l1In').value = RED0;
+$('l1Go').onclick = () => {
+  const nums = $('l1In').value.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+  $('l1Out').textContent = nums.map(n => n >= 1 && n <= 26 ? String.fromCharCode(64 + n) : '?').join('');
+};
+$('l1Go').click();
+const gridText = g => g.map(r => r.map(x => String(x).padStart(2, '0')).join(' ')).join('\n');
+function resetDec() { $('decGrid').value = gridText(D.grid); $('decKey').value = keyText(); $('decOrder').value = 'cw'; }
+function parseKey(txt) {
+  const k = {}; txt.split('\n').forEach(line => { if (!line.trim()) return; const i = line.indexOf(':', 1); if (i < 0) return; const ch = line.slice(0, i).trim(); line.slice(i + 1).trim().split(/[\s,]+/).filter(Boolean).forEach(n => k[+n] = ch); }); return k;
+}
+$('decGo').onclick = () => {
+  const rows = $('decGrid').value.trim().split('\n').map(l => l.trim().split(/[\s,]+/).filter(Boolean).map(Number)).filter(r => r.length);
+  const n = rows.length;
+  if (!n || rows.some(r => r.length !== n)) { $('decStatus').innerHTML = `<span class="bad">The grid must be square (got ${n} rows of ${rows.map(r => r.length).join('/')})</span>`; return; }
+  const k = parseKey($('decKey').value); let miss = 0;
+  const out = order($('decOrder').value, n).map(([r, c]) => { const ch = k[rows[r][c]]; if (ch === undefined) { miss++; return '#'; } return ch; }).join('');
+  $('decOut').textContent = out;
+  $('decStatus').innerHTML = miss ? `<span class="bad">${miss} symbol(s) not in the key, shown as #</span>` : `<span class="ok">${n}×${n} grid decrypted</span>`;
+};
+$('decReset').onclick = () => { resetDec(); $('decGo').click(); };
+resetDec(); $('decGo').click();
+
+/* ---------------- encoder ---------------- */
+const sprite = new Image(); sprite.src = 'images/glyphs.png';
+let enc = null;
+function rng() { return Math.random(); }
+function normalise(txt, jqz) {
+  let s = txt.toUpperCase().replace(/\.\.\./g, '…').replace(/[–-]/g, '—');
+  const out = [], dropped = new Set();
+  for (let ch of s) {
+    if (jqz) ch = ({J: 'I', Q: 'K', Z: 'S'})[ch] || ch;
+    if (/\s/.test(ch)) continue;
+    if (D.homs[ch]) out.push(ch); else dropped.add(ch);
+  }
+  return {chars: out, dropped: [...dropped]};
+}
+function encipher() {
+  const {chars, dropped} = normalise($('encIn').value, $('encJQZ').checked);
+  const hidden = $('encHidden').value.toUpperCase().replace(/[^A-Z]/g, '');
+  const msgs = [];
+  if (dropped.length) msgs.push('dropped (no symbol): ' + dropped.join(' '));
+  const badHidden = [...hidden].filter(l => l === 'Z');
+  if (badHidden.length) msgs.push('Z cannot be hidden (it needs row 26); skipped');
+  const hid = [...hidden].filter(l => l !== 'Z');
+  let n = +$('encSize').value || 0;
+  const need = Math.max(Math.ceil(Math.sqrt(chars.length)), hid.length, ...hid.map(l => l.charCodeAt(0) - 64), 2);
+  if (!n) n = need;
+  if (n < hid.length) msgs.push(`grid too narrow for the hidden message; ${hid.length - n} letter(s) cut`);
+  const cap = n * n;
+  if (chars.length > cap) msgs.push(`message cut to ${cap} characters`);
+  const msg = chars.slice(0, cap);
+  const letterSyms = Object.keys(KEY).map(Number).filter(s => !PUNCT.has(s));
+  const sp = spiralOrder(n), grid = Array.from({length: n}, () => Array(n).fill(0));
+  sp.forEach(([r, c], i) => {
+    if (i < msg.length) { const h = D.homs[msg[i]]; grid[r][c] = h[Math.floor(rng() * h.length)]; }
+    else grid[r][c] = letterSyms[Math.floor(rng() * letterSyms.length)];
+  });
+  const marks = [];
+  hid.slice(0, n).forEach((l, c) => { const row = l.charCodeAt(0) - 64; if (row <= n) marks.push([row - 1, c]); else msgs.push(`${l} needs row ${row}; grid has ${n}`); });
+  enc = {n, grid, marks, len: msg.length};
+  drawEnc();
+  $('encOut').textContent = gridText(grid) + `\n\nspiral text (${msg.length} characters, ${cap - msg.length} filler symbols): ` + msg.join('') +
+    (marks.length ? `\nblood marks (row per column): ${marks.map(m => m[0] + 1).join(' ')}` : '');
+  $('encStatus').innerHTML = msgs.length ? `<span class="bad">${esc(msgs.join('; '))}</span>` : `<span class="ok">${n}×${n} grid</span>`;
+}
+function drawEnc() {
+  if (!enc) return;
+  const T = 36, pad = 14, cv = $('encCanvas'), {n, grid, marks} = enc;
+  cv.width = n * T + 2 * pad; cv.height = n * T + 2 * pad;
+  const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const s = grid[r][c]; x.drawImage(sprite, (s % 17) * 48, Math.floor(s / 17) * 48, 48, 48, pad + c * T, pad + r * T, T, T); }
+  x.fillStyle = '#b9433f';
+  marks.forEach(([r, c]) => {
+    const bx = pad + c * T + T * .78, by = pad + r * T + T * .22;
+    x.beginPath(); x.moveTo(bx, by - 7); x.bezierCurveTo(bx + 6, by, bx + 5, by + 6, bx, by + 6); x.bezierCurveTo(bx - 5, by + 6, bx - 6, by, bx, by - 7); x.fill();
+    x.beginPath(); x.arc(bx - 9, by + 10, 2.2, 0, 7); x.fill();
+  });
+}
+sprite.onload = () => { encipher(); };
+$('encGo').onclick = encipher;
+$('encToDec').onclick = () => {
+  if (!enc) return;
+  $('decGrid').value = gridText(enc.grid); $('decKey').value = keyText(); $('decOrder').value = 'cw';
+  const rows = []; for (let c = 0; c < enc.n; c++) { const m = enc.marks.find(mm => mm[1] === c); if (m) rows.push(m[0] + 1); }
+  $('l1In').value = rows.join(' '); $('l1Go').click(); $('decGo').click();
+  location.hash = '#decoder';
+};
+$('encPng').onclick = () => { if (!enc) return; const a = document.createElement('a'); a.download = 'ghostemane-style-cipher.png'; a.href = $('encCanvas').toDataURL('image/png'); a.click(); };
+</script>
+</body>
+</html>
