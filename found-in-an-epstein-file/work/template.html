@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Found in an Epstein file": the garbled SMS, decoded</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --s1:#257de0; --s1-bg:#dbe9fa; --s2:#f47230; --s2-bg:#fde3d5; --hl:#c2185b;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --s1:#5aa2f0; --s1-bg:#1b2c42; --s2:#f08a50; --s2-bg:#3d2517; --hl:#f06292; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.25rem;font-weight:650;line-height:1.45;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  .tblwrap{overflow-x:auto}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .btn,.tabs button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .tabs{display:inline-flex;gap:4px;flex-wrap:wrap}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tabs button.on{color:#111}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  textarea{width:100%;min-height:80px;resize:vertical}
+  pre.out{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:2.5em}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted)}
+  .two{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:20px;align-items:start}
+  @media (max-width:820px){.two{grid-template-columns:1fr}}
+  .shot{border:1px solid var(--line);border-radius:6px;display:block;width:100%}
+  .glyphs{font-family:var(--mono);font-size:1.25rem;line-height:1.5}
+  .hexline{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  /* pipeline */
+  .pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+  .pipe .st{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;font-size:.86rem}
+  .pipe .st b{display:block;font-size:.95rem}
+  .pipe .st.bad{border-color:var(--warn);background:var(--warn-bg)}
+  .pipe .ar{align-self:center;color:var(--muted)}
+  /* visualizer */
+  .viz{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:18px;align-items:start}
+  @media (max-width:820px){.viz{grid-template-columns:1fr}}
+  .photo{position:sticky;top:8px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .photo img{display:block;width:100%}
+  .gb{position:absolute;border-radius:3px;cursor:pointer}
+  .gb:hover{outline:1px dashed var(--hl)}
+  .gb.on{outline:3px solid var(--hl);background:rgba(194,24,91,.12)}
+  .photo .wrap{position:relative}
+  .readout{font-family:var(--mono);font-size:.85rem;padding:8px 10px;border-top:1px solid var(--line);background:var(--card);min-height:5.2em}
+  .grid{font-family:var(--mono);font-size:.8rem;border-collapse:separate;border-spacing:0}
+  .grid td,.grid th{border:none;padding:0 3px;height:22px;vertical-align:middle;white-space:nowrap}
+  .grid th{font-size:.72rem;font-weight:500}
+  .grid td.pc{font-weight:700;text-align:center;width:1.8em;font-size:.92rem}
+  .grid td.ph{color:var(--muted);font-size:.72rem}
+  .grid td.b{width:20px;text-align:center;border:1px solid var(--bg);padding:0}
+  .grid td.b.e{background:var(--s1-bg);color:var(--s1)}
+  .grid td.b.o{background:var(--s2-bg);color:var(--s2)}
+  .grid td.b.lost{background:repeating-linear-gradient(135deg,var(--warn-bg) 0 4px,transparent 4px 7px);color:var(--warn)}
+  .grid td.b.pad{color:var(--muted);background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 6px)}
+  .grid td.b.hid{outline:1px dashed var(--muted);outline-offset:-3px}
+  .grid td.b.on{box-shadow:inset 0 0 0 2px var(--hl)}
+  .grid td.arr{color:var(--muted);padding:0 6px}
+  .grid td.rh{font-size:.75rem}
+  .grid td.rc{font-size:1.05rem;font-weight:700;min-width:2.2em}
+  .grid td.rc.hid{font-size:.72rem;font-weight:500;color:var(--warn)}
+  .grid tr.on td.pc,.grid tr.on td.rc{color:var(--hl)}
+  .grid tr{cursor:default}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:6px 0}
+  .legend span i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  /* steps */
+  .steptext{font-family:var(--mono);font-size:1.05rem;line-height:1.8;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;word-break:break-word}
+  .steptext .x{background:var(--warn-bg);color:var(--warn);border-radius:3px;outline:1px solid var(--warn)}
+  .bubble{display:inline-block;max-width:340px;background:#e5e5ea;color:#111;border-radius:18px;padding:10px 14px;font:1.25rem/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;word-break:break-all;white-space:pre-wrap}
+  .ok{color:var(--accent);font-weight:600} .no{color:var(--warn);font-weight:600}
+  .cm{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;font-size:.88rem}
+  .cm .who{color:var(--muted);font-size:.8rem}
+  .cm pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.8rem;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>"Found in an Epstein file": the garbled text message, decoded</h1>
+<div class="sub">r/codes post by <a href="https://www.reddit.com/user/Temporary-Algae-6698/">u/Temporary-Algae-6698</a>, 17 March 2026:
+<a href="https://www.reddit.com/r/codes/comments/1rw8r3q/found_in_an_epstein_file/">Found in an Epstein file</a> ·
+DOJ release <a href="https://www.justice.gov/epstein/files/DataSet%2010/EFTA01609948.pdf">EFTA01609948</a> (Data Set 10) · report 2026-12-07</div>
+
+<div class="card status">
+  <div class="label">Status: solved (not a cipher)</div>
+  <div class="big">cause there is nothing special to understand anyway.</div>
+  <p>The gibberish is a normal SMS that was displayed wrongly, and it was not encrypted. The message was sent in the GSM 7-bit alphabet, where
+  each character is a 7-bit <i>septet</i> and the septets are packed together into bytes. The receiving phone started unpacking
+  <b>2 bits too late</b>, so every character it drew is made of the last 5 bits of one letter and the first 2 bits of the next.
+  Re-packing the 47 visible characters and shifting them back gives the sentence above. The fix needs only three small details,
+  and with them the decoding model rebuilds <b>every visible character</b> of the screen:</p>
+  <ul>
+    <li><b>Four characters you cannot see.</b> The bit stream also produced four ESC septets (0x1B). A phone does not draw an ESC that is
+    followed by a normal character, so they are missing from the screen and from every transcription. Putting them back repairs
+    <code>nwhing</code>, <code>specia</code> and <code>uferstaf</code>.</li>
+    <li><b>A semicolon under the caption.</b> The bottom of the last line is covered by the video's subtitle, so the mark transcribed
+    as <code>:</code> can be <code>;</code>. The bits need <code>;</code>, which turns <code>ajyway</code> into <code>anyway</code>.</li>
+    <li><b>The first letter.</b> Its first 2 bits are lost. The 5 bits that remain allow only ¿, a, b or c, which gives <b>"cause"</b>. The last
+    character, <code>Ø</code>, holds the end of the full stop plus two zero padding bits.</li>
+  </ul>
+  <p class="small">Credit: u/DeusShockSkyrim suggested GSM 03.38 mojibake. u/Thirty_Seventh converted the screen to GSM hex, and
+  <b>u/hillac</b> found the 2-bit realignment and the reading "Cause there is nothing special to understand anyway." This report explains the
+  errors left in that decode, finds the same answer without a crib, and checks it by regenerating the screen.</p>
+</div>
+
+<h2 id="sources">1. The find and the sources</h2>
+<div class="two">
+  <figure>
+    <img class="shot" src="images/screenshot.jpg" alt="iPhone-style SMS screen: green bubble 'have dinner, and had no time left', date Nov 7, 2011 11:47 AM, grey bubble with garbled characters">
+    <figcaption>The screen as shown in the Reddit post (a phone screenshot of a short-video reel titled "Epstein files bizarre").
+    Cropped to the phone screen, leaving out the presenter. The page's file number is in the corner of the frame:
+    <img src="images/efta_label.png" alt="EFTA01609948" style="height:1.3em;vertical-align:middle"></figcaption>
+  </figure>
+  <div>
+    <ul>
+      <li><b>Post</b>: <a href="https://www.reddit.com/r/codes/comments/1rw8r3q/found_in_an_epstein_file/">r/codes 1rw8r3q</a>
+      by u/Temporary-Algae-6698, 17 March 2026 14:53 UTC: <i>"I was watching a video and this came up. Anybody have any clues"</i>.
+      It was flaired <i>Unsolved</i> when archived, and it has 20 comments.</li>
+      <li><b>Document</b>: U.S. Department of Justice Epstein release, Data Set 10, <code>EFTA01609948.pdf</code>.
+      u/crows-in-a-skinsuit spotted the number in the frame, and u/Temporary-Algae-6698 and u/DrunkenDude123 linked the file.</li>
+      <li><b>What the page shows</b>: an SMS conversation in the 2011 iPhone Messages style. Green bubbles are SMS.
+      The phone's owner sent "… have dinner, and had no time left", and the grey reply arrived on
+      <b>7 Nov 2011, 11:47 AM</b> as the garbled text.</li>
+      <li><b>Transcription</b>: from the Reddit screenshot. It agrees with u/Haki23's transcript and with the GSM hex u/Thirty_Seventh posted.
+      The DOJ PDF itself could not be downloaded for this report: justice.gov serves an age-confirmation page to scripts. Its file number
+      matches, and the decoded result does not depend on any character that is unclear in the screenshot (see §2).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="transcription">2. Transcription</h2>
+<div class="two">
+  <div class="card glyphs" id="tlines"></div>
+  <div>
+    <p>47 visible characters on 5 lines. Each character is a code in the GSM 03.38 default alphabet (the SMS character set).
+    The <code>{</code> is a two-septet extension character (ESC&nbsp;0x28), so the screen holds <b>48 septets</b>:</p>
+    <div class="hexline" id="obshex"></div>
+    <p>One spot cannot be read from the picture: the lower half of line 5 is under the red caption "OBVIOUSLY THIS LOOKS".
+    The upper dot of <code>X:ü</code> shows, but the lower dot or comma is hidden, so the mark is <code>:</code> or <code>;</code>.
+    The decode decides it is <code>;</code> (§5).</p>
+  </div>
+</div>
+
+<h2 id="mechanism">3. What went wrong on the phone</h2>
+<p>In a GSM 7-bit SMS each character is a 7-bit number. The phone packs these numbers into bytes, least significant bit first:
+character&nbsp;1 fills bits 0–6, character&nbsp;2 fills bits 7–13, and so on. 52 characters take 364 bits, padded to 46 bytes.
+The receiving phone has to cut the stream back into 7-bit pieces at exactly the right places. Here it cut 2 bits late:</p>
+<div class="pipe" id="pipe"></div>
+<p>The text came through, so this was not encryption. The bits were cut at the wrong places, and a cut that is off by a few bits ruins every
+character, unlike a dropped byte. Two details of the GSM alphabet explain the rest:</p>
+<ul>
+  <li><b>Hidden ESC.</b> Code 0x1B is ESC, the prefix for the extension table (<code>{ } [ ] ~ \ | ^ €</code> and form feed). When ESC is followed by a code
+  that is not in that table, phones draw only the second character. The misaligned stream contains 5 ESC septets. One is followed by 0x28 and appears as
+  <code>{</code>. The other four are followed by ordinary codes (æ, ò, 9, Θ) and leave no trace on the screen.</li>
+  <li><b>Padding.</b> The 52nd septet the phone read is the last 5 bits of the "." plus 2 zero padding bits. That is 0x0B, <code>Ø</code>.</li>
+</ul>
+<p>The colons look like word separators (u/Haki23's guess), but they are not. Each one is the bit pattern made by two particular letters:
+<span id="colons"></span>.</p>
+
+<h2 id="viz">4. Visualizer: from letters to screen, bit by bit</h2>
+<p>Each row is one letter of the message (left) and its 7 bits, least significant first. The phone read the same bits in 7-bit groups that
+start 2 bits later. Each group is shaded <span style="color:var(--s1)">blue</span> or <span style="color:var(--s2)">orange</span>, alternately, and
+appears as a staircase: 5 bits from one row and 2 from the next. On the right is the code the phone read and the character it drew.
+Hover a row or a glyph on the photo.</p>
+<div class="legend">
+  <span><i style="background:var(--s1-bg);border:1px solid var(--s1)"></i>received septet (even)</span>
+  <span><i style="background:var(--s2-bg);border:1px solid var(--s2)"></i>received septet (odd)</span>
+  <span><i style="background:repeating-linear-gradient(135deg,var(--warn-bg) 0 4px,transparent 4px 7px);border:1px solid var(--warn)"></i>2 lost bits</span>
+  <span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 6px);border:1px solid var(--muted)"></i>padding</span>
+  <span><i style="outline:1px dashed var(--muted);outline-offset:-3px;border:1px solid var(--line)"></i>ESC, not drawn</span>
+</div>
+<div class="viz">
+  <div class="photo">
+    <div class="wrap" id="pwrap"><img src="images/screenshot.jpg" alt="SMS screen with glyph boxes"></div>
+    <div class="readout" id="readout">Hover a row or a glyph.</div>
+  </div>
+  <div class="tblwrap"><table class="grid" id="grid"></table></div>
+</div>
+
+<h2 id="repair">5. The repair, step by step</h2>
+<p>Each step changes one thing. Characters that still differ from the final text are boxed.</p>
+<div class="tabs" id="steptabs"></div>
+<div class="steptext" id="steptext" style="margin-top:10px"></div>
+<p class="small" id="stepnote"></p>
+
+<h2 id="blind">6. Solving it without knowing the answer</h2>
+<p><code>work/solve.py</code> starts from the transcription alone. It scores candidate text with an English letter-trigram model, trained on the
+plain-English corpus already in this repo, and reports the mean log-probability per character (higher is better).</p>
+<h3>a. Which alignment?</h3>
+<p>The septet stream can be re-cut at 7 offsets. Only one gives English:</p>
+<div class="tblwrap"><table id="shifttbl"></table></div>
+<h3>b. Which septets are missing?</h3>
+<p>At offset 2, a beam search inserts ESC septets (the only code a phone does not draw) before any screen septet, never before an extension code,
+because that would have drawn <code>{</code>, <code>[</code>, <code>~</code> and so on. It may also turn the last line's <code>:</code> into <code>;</code>.
+The best result needs exactly 4 ESCs and the semicolon, the same as the forward model:</p>
+<div class="tblwrap"><table id="beamtbl"></table></div>
+<h3>c. The first letter</h3>
+<p>The first screen septet holds bits 2–6 of the first letter. Its 2 missing low bits allow four letters:</p>
+<div class="tblwrap"><table id="firsttbl"></table></div>
+<h3>d. Forward check</h3>
+<p>The message is encoded as GSM septets, packed into 46 bytes, stripped of the first 2 bits, re-read as 52 septets and drawn with the 4 ESCs hidden.
+The result is identical to the transcription except at the one character hidden under the caption:</p>
+<pre class="out" id="fwd"></pre>
+
+<h2 id="open">7. What the screen cannot tell us</h2>
+<ul>
+  <li><b>"cause" or "because"?</b> The realignment only shows that <i>2 + 7n</i> bits are missing in front, for some whole number n.
+  If n = 0, the text starts "cause" and 2 bits were lost. If n = 2, exactly <b>two whole bytes</b> (16 bits) were lost, which would remove
+  "be" from <b>"because"</b> and leave the same screen. The encoder in §9 shows this: "because …" with 16 lost bits gives the identical
+  mojibake. Either way, the phone drew a reply that reads "(be)cause there is nothing special to understand anyway."</li>
+  <li><b>Why the stream was shifted.</b> Something misplaced the start of the 7-bit text. In GSM, an SMS with a User Data Header (used for
+  multi-part messages, port numbers and similar) puts 0–6 fill bits between the header and the text so the text starts on a septet boundary.
+  A sender and receiver that disagree about the header length or the fill bits produce exactly this kind of shift. For example, a 5-byte header
+  needs 2 fill bits. The screenshot alone cannot show which fault it was.</li>
+  <li><b>Not encryption, not a code.</b> One thread comment says the message is end-to-end encrypted. Encryption would not decode to English by
+  shifting bits.</li>
+</ul>
+
+<h2 id="thread">8. Thread notes</h2>
+<p class="small">Comments that bear on the solution, from the Arctic Shift archive of the thread (full set of surviving comments in <code>work/thread.json</code>).</p>
+<div id="comments"></div>
+
+<h2 id="tools">9. Encoder and decoder</h2>
+<div class="card">
+  <h3 style="margin-top:0">Encoder: what a 2-bit slip does to a text</h3>
+  <textarea id="encin">cause there is nothing special to understand anyway.</textarea>
+  <div class="row">
+    <label>bits lost at the start <input type="number" id="enclost" value="2" min="0" max="64" style="width:5em"></label>
+    <button class="btn" id="encbecause">try "because …" with 16</button>
+    <button class="btn" id="encreset">reset</button>
+  </div>
+  <div class="row"><div class="bubble" id="encbubble"></div></div>
+  <pre class="out" id="encout"></pre>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Decoder: repair GSM mojibake</h3>
+  <textarea id="decin"></textarea>
+  <div class="row">
+    <label>realign <select id="decshift"><option value="auto">auto</option></select> bits</label>
+    <label><input type="checkbox" id="decesc" checked> find hidden ESC septets</label>
+    <label><input type="checkbox" id="decsemi" checked> let ':' be ';' (hidden lower halves)</label>
+  </div>
+  <pre class="out" id="decout"></pre>
+  <p class="small">Paste any text in the GSM default alphabet. The decoder re-packs it, tries every alignment, and (optionally) inserts invisible ESC septets
+  one at a time while the English score improves. The first character contains lost bits and is usually wrong (¿ here).</p>
+</div>
+
+<h2 id="files">10. Files</h2>
+<ul class="small">
+  <li><code>images/screenshot.jpg</code>, <code>images/efta_label.png</code>: crops of the Reddit image <code>i.redd.it/68gpautqcmpg1.jpeg</code> (1080×2400).</li>
+  <li><code>work/gsm.py</code>: GSM 03.38 tables, septet packing.</li>
+  <li><code>work/solve.py</code>: alignment search, hidden-ESC beam search, first-letter candidates, forward model → <code>work/results.json</code>.</li>
+  <li><code>work/make_images.py</code>: crops and glyph boxes (<code>work/glyph_boxes.json</code>).</li>
+  <li><code>work/build_report.py</code> + <code>work/template.html</code> → this page. <code>work/thread.json</code>: archived post and comments.</li>
+</ul>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const H = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show = c => c === "\n" ? "LF" : c === "\r" ? "CR" : c === "\x1b" ? "ESC" : c === " " ? "␣" : c;
+
+// ---------- GSM 03.38
+const BASIC = [...D.basic];
+const EXT = {}; for (const k in D.ext) EXT[+k] = D.ext[k];
+const REV = {}; BASIC.forEach((c, i) => { if (i !== 0x1b) REV[c] = i; });
+const EXTREV = {}; for (const k in EXT) EXTREV[EXT[k]] = +k;
+function gsmEncode(t) {
+  const s = [], bad = [];
+  for (const ch of t) {
+    if (ch in REV) s.push(REV[ch]);
+    else if (ch in EXTREV) s.push(0x1b, EXTREV[ch]);
+    else bad.push(ch);
+  }
+  return { s, bad };
+}
+function gsmDecode(s) {
+  let o = "";
+  for (let i = 0; i < s.length; i++) {
+    const v = s[i];
+    if (v === 0x1b && i + 1 < s.length) { const n = s[++i]; o += (n in EXT) ? EXT[n] : BASIC[n]; }
+    else o += BASIC[v];
+  }
+  return o;
+}
+const toBits = s => s.map(v => v.toString(2).padStart(7, "0").split("").reverse().join("")).join("");
+function fromBits(b) {
+  const out = [];
+  for (let i = 0; i + 7 <= b.length; i += 7) out.push(parseInt(b.slice(i, i + 7).split("").reverse().join(""), 2));
+  return out;
+}
+const shifted = (s, k) => fromBits("0".repeat(k) + toBits(s));
+const hex = a => a.map(v => v.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+
+// ---------- scorer (same trigram model as solve.py, quantised to 0.25 nats)
+const ALPH = " abcdefghijklmnopqrstuvwxyz", Q = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+const TRI = new Float32Array(27 ** 3);
+for (let i = 0; i < TRI.length; i++) TRI[i] = -Q.indexOf(D.tri[i]) / 4;
+function score(s) {
+  const t = [...s.toLowerCase()].map(c => ALPH.indexOf(c));
+  if (t.length < 3) return -99;
+  let lp = 0;
+  for (let i = 0; i + 2 < t.length; i++) {
+    const a = t[i], b = t[i + 1], c = t[i + 2];
+    lp += (a < 0 || b < 0 || c < 0) ? Math.log(1e-4) : TRI[a * 729 + b * 27 + c];
+  }
+  return lp / (t.length - 2);
+}
+
+// ---------- transcription
+$("#tlines").innerHTML = D.lines.map((l, i) => `<div><span class="small" style="display:inline-block;width:1.6em">${i + 1}</span>${H(l)}</div>`).join("");
+$("#obshex").textContent = hex(gsmEncode(D.screen).s);
+
+// ---------- pipeline
+{
+  const F = D.forward;
+  const st = [
+    ["Message", `${F.plaintext.length} characters`, ""],
+    ["GSM 7-bit", `${F.n_septets} septets = ${F.n_septets * 7} bits`, ""],
+    ["Packed", `${F.n_octets} bytes`, ""],
+    ["Phone starts 2 bits late", "every septet = 5 bits + 2 bits", "bad"],
+    ["Re-read", `${F.n_septets} septets, 5 of them ESC`, "bad"],
+    ["Drawn", `${D.screen.length} glyphs (4 ESC invisible, 1 ESC+0x28 = "{")`, "bad"],
+  ];
+  $("#pipe").innerHTML = st.map((x, i) => `${i ? '<span class="ar">→</span>' : ""}<div class="st ${x[2]}"><b>${x[0]}</b>${x[1]}</div>`).join("");
+  $("#colons").innerHTML = D.colons.map(c => `<code>${H(c.char)}</code> ← "${H(c.from_plain)}"`).join(", ");
+}
+
+// ---------- visualizer
+{
+  const wrap = $("#pwrap");
+  D.boxes.forEach((b, j) => {
+    const d = document.createElement("div");
+    d.className = "gb"; d.dataset.g = j;
+    Object.assign(d.style, { left: b.x + "%", top: b.y + "%", width: b.w + "%", height: b.h + "%" });
+    wrap.appendChild(d);
+  });
+  const R = D.rows, n = R.length;
+  // which received septet owns bit c of plaintext row i: c>=2 -> i, else i-1 (row 0 cols 0..1 = lost)
+  let h = `<tr><th></th><th>letter</th><th>hex</th>${[0,1,2,3,4,5,6].map(c => `<th>b${c}</th>`).join("")}<th></th><th>read</th><th>drawn</th></tr>`;
+  const cell = (i, c, bit) => {
+    const r = c >= 2 ? i : i - 1;
+    let cls = "b";
+    if (r < 0) cls += " lost";
+    else if (r >= n) cls += " pad";
+    else cls += r % 2 ? " o" : " e";
+    if (r >= 0 && r < n && R[r].k === "hidden") cls += " hid";
+    return `<td class="${cls}" data-r="${r}">${bit}</td>`;
+  };
+  R.forEach((row, i) => {
+    const rc = row.k === "hidden" ? `<td class="rc hid">ESC (not drawn)</td>` :
+               row.k === "ext" ? `<td class="rc hid">…of "{"</td>` :
+               row.k === "escext" ? `<td class="rc">${H(row.rc)}<span class="small"> (ESC+28)</span></td>` :
+               `<td class="rc">${H(show(row.rc))}</td>`;
+    h += `<tr data-i="${i}"><td class="ph">${i}</td><td class="pc">${H(show(row.p))}</td><td class="ph">${row.pv}</td>` +
+         [...row.pb].map((bit, c) => cell(i, c, bit)).join("") +
+         `<td class="arr">→</td><td class="ph rh">${row.r}</td>${rc}</tr>`;
+  });
+  // padding row: 4 zero bits to fill the 46th byte; the phone's 52nd septet takes 2 of them
+  h += `<tr data-i="pad"><td class="ph"></td><td class="pc small">pad</td><td class="ph"></td>` +
+       [0,1,2,3].map(c => `<td class="b ${c < 2 ? (((n - 1) % 2) ? "o" : "e") : "pad"}" data-r="${c < 2 ? n - 1 : n}">0</td>`).join("") +
+       `<td colspan="3"></td><td></td><td></td><td></td></tr>`;
+  $("#grid").innerHTML = h;
+  const boxes = [...document.querySelectorAll(".gb")];
+  const trs = [...document.querySelectorAll("#grid tr[data-i]")];
+  function sel(r) {
+    document.querySelectorAll("#grid td.b.on").forEach(e => e.classList.remove("on"));
+    boxes.forEach(b => b.classList.remove("on"));
+    trs.forEach(t => t.classList.remove("on"));
+    if (r == null || r < 0 || r >= n) return;
+    document.querySelectorAll(`#grid td.b[data-r="${r}"]`).forEach(e => e.classList.add("on"));
+    trs[r].classList.add("on");
+    const row = R[r];
+    if (row.g != null) boxes[row.g].classList.add("on");
+    const nxt = r + 1 < n ? `"${show(R[r + 1].p)}"` : "padding";
+    const what = row.k === "hidden" ? "ESC: the phone draws nothing for it" :
+                 row.k === "ext" ? `second half of ESC 0x28 = "{"` :
+                 row.k === "escext" ? `ESC, which with the next septet (0x28) draws "{"` :
+                 `drawn as "${show(row.rc)}"`;
+    $("#readout").innerHTML = `received septet ${r}: bits ${row.rb} = 0x${row.r}<br>` +
+      `= bits 2–6 of "${H(show(row.p))}" + bits 0–1 of ${H(nxt)}<br>${H(what)}`;
+  }
+  trs.forEach((t, i) => t.addEventListener("mouseenter", () => sel(i < n ? i : n - 1)));
+  boxes.forEach(b => b.addEventListener("mouseenter", () => {
+    const j = +b.dataset.g; const r = R.findIndex(x => x.g === j && x.k !== "ext"); sel(r);
+  }));
+}
+
+// ---------- steps
+{
+  const tabs = $("#steptabs");
+  function draw(k) {
+    const s = D.steps[k];
+    [...tabs.children].forEach((b, i) => b.classList.toggle("on", i === k));
+    $("#steptext").innerHTML = [...s.s].map((c, i) => s.m[i] ? `<span class="x">${H(c)}</span>` : H(c)).join("");
+    $("#stepnote").textContent = s.note;
+  }
+  D.steps.forEach((s, k) => {
+    const b = document.createElement("button"); b.textContent = `${k}. ${s.t}`; b.onclick = () => draw(k); tabs.appendChild(b);
+  });
+  draw(D.steps.length - 1);
+}
+
+// ---------- blind tables
+$("#shifttbl").innerHTML = `<tr><th class="num">bits re-cut</th><th>text</th><th class="num">score</th></tr>` +
+  D.shifts.map((r, i) => `<tr><td class="num">${r.shift}</td><td class="mono">${H(r.text.replace(/\n/g, "␤").replace(/\r/g, "␍"))}</td><td class="num">${r.score.toFixed(2)}</td></tr>`).join("");
+$("#beamtbl").innerHTML = `<tr><th class="num">ESCs</th><th>inserted before screen septet</th><th>; at</th><th>text</th><th class="num">score</th></tr>` +
+  D.blind.trace.map(t => `<tr><td class="num">${t.esc.length}</td><td class="mono">${t.esc.join(", ") || "–"}</td><td class="mono">${t.semi.join(", ") || "–"}</td><td class="mono">${H(t.text)}</td><td class="num">${t.score.toFixed(2)}</td></tr>`).join("");
+$("#firsttbl").innerHTML = `<tr><th>lost bits 0–1</th><th>code</th><th>character</th><th>message would start</th></tr>` +
+  D.first.map(c => `<tr><td class="mono">${c.lost_bits_lsb_first}</td><td class="mono">0x${c.value}</td><td class="mono">${H(c.char)}</td><td class="mono">${H(c.char)}ause …${c.char === "c" ? ' <span class="ok">✓</span>' : ""}</td></tr>`).join("");
+{
+  const F = D.forward;
+  const diffs = F.differences_vs_transcription.map(d => `position ${d.pos}: model "${d.predicted}", transcribed "${d.transcribed}" (under the caption)`).join("; ");
+  $("#fwd").textContent =
+    `message         ${F.plaintext}\n` +
+    `packed (46 B)   ${F.octets_hex}\n` +
+    `read (52 sep.)  ${F.received_septets_hex}\n` +
+    `hidden ESC at   received septets ${F.hidden_esc_positions.join(", ")}\n` +
+    `model screen    ${F.screen_predicted}\n` +
+    `transcribed     ${D.screen}\n` +
+    `differences     ${diffs || "none"}`;
+}
+
+// ---------- comments
+{
+  const KEEP = ["oayom3u", "oaz99zy", "oazfybc", "ob2jutf", "ob3s9sh", "ob4ylco", "ob51oz5", "ob54v2w", "ob72loq", "ob9goxs", "ob9gssg", "oc1h7h9"];
+  const NOTE = { ob3s9sh: "argues the message is encrypted; it is not (see §7)." };
+  const out = [];
+  for (const c of D.comments) {
+    if (!KEEP.includes(c.id)) continue;
+    let body = c.body.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+    if (body.length > 700) body = body.slice(0, 520) + " …";
+    out.push(`<div class="cm"><div class="who">u/${H(c.author)} · ${c.utc} UTC · score ${c.score}${NOTE[c.id] ? " · " + NOTE[c.id] : ""}</div><pre>${H(body)}</pre></div>`);
+  }
+  $("#comments").innerHTML = out.join("");
+}
+
+// ---------- encoder
+function encode() {
+  const t = $("#encin").value, lost = Math.max(0, parseInt($("#enclost").value || "0", 10));
+  const { s, bad } = gsmEncode(t);
+  const bits = toBits(s), padded = bits + "0".repeat((8 - bits.length % 8) % 8);
+  const oct = []; for (let i = 0; i < padded.length; i += 8) oct.push(parseInt(padded.slice(i, i + 8).split("").reverse().join(""), 2));
+  const ob = oct.map(o => o.toString(2).padStart(8, "0").split("").reverse().join("")).join("").slice(lost);
+  const recv = fromBits(ob).slice(0, s.length);
+  const scr = gsmDecode(recv);
+  $("#encbubble").textContent = scr;
+  $("#encout").textContent =
+    (bad.length ? `not in GSM 03.38 (skipped): ${bad.join(" ")}\n` : "") +
+    `septets (${s.length})  ${hex(s)}\npacked (${oct.length} B)   ${hex(oct)}\nread after losing ${lost} bit(s): ${hex(recv)}\n` +
+    `ESC septets not drawn: ${recv.filter((v, i) => v === 0x1b && !(recv[i + 1] in EXT)).length}\nscreen  ${scr}`;
+}
+$("#encin").addEventListener("input", encode); $("#enclost").addEventListener("input", encode);
+$("#encbecause").onclick = () => { $("#encin").value = "because there is nothing special to understand anyway."; $("#enclost").value = 16; encode(); };
+$("#encreset").onclick = () => { $("#encin").value = D.forward.plaintext; $("#enclost").value = 2; encode(); };
+encode();
+
+// ---------- decoder
+for (let k = 0; k < 7; k++) { const o = document.createElement("option"); o.value = k; o.textContent = k; $("#decshift").appendChild(o); }
+$("#decin").value = D.screen;
+function build(obs, ins, semis) {
+  const s = obs.slice(); semis.forEach(i => s[i] = 0x3b);
+  [...ins].sort((a, b) => b - a).forEach(i => s.splice(i, 0, 0x1b));
+  return s;
+}
+const legalAt = (obs, i) => !(i < obs.length && ((obs[i] in EXT) || obs[i] === 0x1b));
+function decode() {
+  const { s: obs, bad } = gsmEncode($("#decin").value);
+  const lines = [];
+  if (bad.length) lines.push(`not in GSM 03.38 (ignored): ${bad.join(" ")}`);
+  const tbl = [];
+  for (let k = 0; k < 7; k++) { const t = gsmDecode(shifted(obs, k)); tbl.push([k, score(t), t]); }
+  let k = $("#decshift").value === "auto" ? tbl.slice().sort((a, b) => b[1] - a[1])[0][0] : +$("#decshift").value;
+  let ins = [], semis = [];
+  const sc = () => score(gsmDecode(shifted(build(obs, ins, semis), k)));
+  let best = sc();
+  const colons = obs.map((v, i) => v === 0x3a ? i : -1).filter(i => i >= 0);
+  for (let step = 0; step < 12; step++) {
+    let cand = null, cs = best + 0.005;
+    if ($("#decesc").checked) for (let i = 0; i <= obs.length; i++) {
+      if (ins.includes(i) || !legalAt(obs, i)) continue;
+      ins.push(i); const v = sc(); ins.pop();
+      if (v > cs) { cs = v; cand = ["e", i]; }
+    }
+    if ($("#decsemi").checked) for (const c of colons) {
+      if (semis.includes(c)) continue;
+      semis.push(c); const v = sc(); semis.pop();
+      if (v > cs) { cs = v; cand = ["s", c]; }
+    }
+    if (!cand) break;
+    (cand[0] === "e" ? ins : semis).push(cand[1]); best = cs;
+  }
+  const text = gsmDecode(shifted(build(obs, ins, semis), k));
+  lines.push(`realigned by ${k} bit(s); hidden ESC before screen septet(s): ${ins.sort((a, b) => a - b).join(", ") || "none"}; ':'→';' at: ${semis.join(", ") || "none"}`);
+  lines.push(`score ${best.toFixed(2)}`);
+  lines.push(``, text, ``, `all alignments (no repair):`);
+  tbl.forEach(([kk, s, t]) => lines.push(`  ${kk}  ${s.toFixed(2).padStart(6)}  ${t.replace(/\n/g, "␤").replace(/\r/g, "␍")}`));
+  $("#decout").textContent = lines.join("\n");
+}
+["#decin", "#decshift", "#decesc", "#decsemi"].forEach(s => $(s).addEventListener("input", decode));
+decode();
+</script>
+</body>
+</html>

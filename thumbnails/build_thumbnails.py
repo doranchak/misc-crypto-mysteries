@@ -49,11 +49,14 @@ SHOTS = {
     "vowel-cipher": ("vowel-cipher/index.html", 1800),
     "striking-rhubarb-number-cipher": ("striking-rhubarb-number-cipher/index.html", 1800),
     "yefimshifrin-profile-cipher": ("yefimshifrin-profile-cipher/index.html", 4400),
+    "youtube-transposition-comment": ("youtube-transposition-comment/index.html", 4800),
 }
 
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "ucl-brougham-1724-letter": ("ucl-brougham-1724-letter/images/photo1.jpg", (480, 250, 1380, 850), None),
+    "found-in-an-epstein-file": ("found-in-an-epstein-file/images/screenshot.jpg", (15, 380, 705, 840), None),
     "liber-loagaeth": ("liber-loagaeth/images/tfr1659_leaf9a_specimen.jpg", (0, 0, 990, 660), None),
     "the-secret-preiss-codes": ("the-secret-preiss-codes/images/glitches-punch-card.png", (0, 321, 1050, 1021), None),
     "kaliningrad-bottle-post": ("kaliningrad-bottle-post/images/attached-page1.png", (20, 62, 680, 502), None),
@@ -119,6 +122,7 @@ SPEC = {
     "tiktok-comment": ("tiktok-comment/code.jpeg", (0, 0, 1080, 423), "auto"),
     "sumerian-cult-birthday-letter": ("sumerian-cult-birthday-letter/images/original.png", (1250, 1340, 2478, 1830), None),
     "toffyloffy-cipher": ("toffyloffy-cipher/original.jpg", (175, 15, 640, 325), None),
+    "hardnote-chin-lhama": ("hardnote-chin-lhama/img/frame-stacked.jpg", (300, 70, 1200, 670), None),
     "meroitic-bottle-letter": ("meroitic-bottle-letter/pages/page1.jpg", (90, 180, 1230, 940), None),
     "transmission-detected-audio": ("transmission-detected-audio/img/spectrogram.jpg", (0, 0, 630, 420), None),
     "valorant-chamber-fracture-note": ("valorant-chamber-fracture-note/images/screenshot.png", (262, 388, 842, 676), None),
@@ -144,6 +148,10 @@ SPEC = {
     "jnvanderz-challenge": ("shot:", (130, 906, 650, 1253), None),
     "stevens-county-1910-coded-letter": ("stevens-county-1910-coded-letter/img/page1.jpg", (110, 20, 1010, 620), None),
     "ricky-mccormick-notes": ("ricky-mccormick-notes/source/fbi2011_note1_P1.jpg", (130, 200, 880, 500), None),
+    "canterbury-museum-hieroglyphs": ("canterbury-museum-hieroglyphs/img/speech-bubble.png", (225, 45, 805, 432), None),
+    "youtube-transposition-comment": ("shot:", (95, 1542, 583, 1867), None),
+    "deng198510-lottery-charts": ("deng198510-lottery-charts/img/chart1-pai-lie-5.png", (0, 0, 480, 320), None),
+    "vick-industries-cipher": ("vick-industries-cipher/img/pages/P01.jpg", (20, 30, 500, 350), None),
 }
 
 

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Found in an Epstein file": the garbled SMS, decoded</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --s1:#257de0; --s1-bg:#dbe9fa; --s2:#f47230; --s2-bg:#fde3d5; --hl:#c2185b;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --s1:#5aa2f0; --s1-bg:#1b2c42; --s2:#f08a50; --s2-bg:#3d2517; --hl:#f06292; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.25rem;font-weight:650;line-height:1.45;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  .tblwrap{overflow-x:auto}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .btn,.tabs button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .tabs{display:inline-flex;gap:4px;flex-wrap:wrap}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tabs button.on{color:#111}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  textarea{width:100%;min-height:80px;resize:vertical}
+  pre.out{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:2.5em}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted)}
+  .two{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:20px;align-items:start}
+  @media (max-width:820px){.two{grid-template-columns:1fr}}
+  .shot{border:1px solid var(--line);border-radius:6px;display:block;width:100%}
+  .glyphs{font-family:var(--mono);font-size:1.25rem;line-height:1.5}
+  .hexline{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  /* pipeline */
+  .pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+  .pipe .st{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;font-size:.86rem}
+  .pipe .st b{display:block;font-size:.95rem}
+  .pipe .st.bad{border-color:var(--warn);background:var(--warn-bg)}
+  .pipe .ar{align-self:center;color:var(--muted)}
+  /* visualizer */
+  .viz{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:18px;align-items:start}
+  @media (max-width:820px){.viz{grid-template-columns:1fr}}
+  .photo{position:sticky;top:8px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .photo img{display:block;width:100%}
+  .gb{position:absolute;border-radius:3px;cursor:pointer}
+  .gb:hover{outline:1px dashed var(--hl)}
+  .gb.on{outline:3px solid var(--hl);background:rgba(194,24,91,.12)}
+  .photo .wrap{position:relative}
+  .readout{font-family:var(--mono);font-size:.85rem;padding:8px 10px;border-top:1px solid var(--line);background:var(--card);min-height:5.2em}
+  .grid{font-family:var(--mono);font-size:.8rem;border-collapse:separate;border-spacing:0}
+  .grid td,.grid th{border:none;padding:0 3px;height:22px;vertical-align:middle;white-space:nowrap}
+  .grid th{font-size:.72rem;font-weight:500}
+  .grid td.pc{font-weight:700;text-align:center;width:1.8em;font-size:.92rem}
+  .grid td.ph{color:var(--muted);font-size:.72rem}
+  .grid td.b{width:20px;text-align:center;border:1px solid var(--bg);padding:0}
+  .grid td.b.e{background:var(--s1-bg);color:var(--s1)}
+  .grid td.b.o{background:var(--s2-bg);color:var(--s2)}
+  .grid td.b.lost{background:repeating-linear-gradient(135deg,var(--warn-bg) 0 4px,transparent 4px 7px);color:var(--warn)}
+  .grid td.b.pad{color:var(--muted);background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 6px)}
+  .grid td.b.hid{outline:1px dashed var(--muted);outline-offset:-3px}
+  .grid td.b.on{box-shadow:inset 0 0 0 2px var(--hl)}
+  .grid td.arr{color:var(--muted);padding:0 6px}
+  .grid td.rh{font-size:.75rem}
+  .grid td.rc{font-size:1.05rem;font-weight:700;min-width:2.2em}
+  .grid td.rc.hid{font-size:.72rem;font-weight:500;color:var(--warn)}
+  .grid tr.on td.pc,.grid tr.on td.rc{color:var(--hl)}
+  .grid tr{cursor:default}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:6px 0}
+  .legend span i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  /* steps */
+  .steptext{font-family:var(--mono);font-size:1.05rem;line-height:1.8;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;word-break:break-word}
+  .steptext .x{background:var(--warn-bg);color:var(--warn);border-radius:3px;outline:1px solid var(--warn)}
+  .bubble{display:inline-block;max-width:340px;background:#e5e5ea;color:#111;border-radius:18px;padding:10px 14px;font:1.25rem/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;word-break:break-all;white-space:pre-wrap}
+  .ok{color:var(--accent);font-weight:600} .no{color:var(--warn);font-weight:600}
+  .cm{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;font-size:.88rem}
+  .cm .who{color:var(--muted);font-size:.8rem}
+  .cm pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.8rem;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>"Found in an Epstein file": the garbled text message, decoded</h1>
+<div class="sub">r/codes post by <a href="https://www.reddit.com/user/Temporary-Algae-6698/">u/Temporary-Algae-6698</a>, 17 March 2026:
+<a href="https://www.reddit.com/r/codes/comments/1rw8r3q/found_in_an_epstein_file/">Found in an Epstein file</a> ·
+DOJ release <a href="https://www.justice.gov/epstein/files/DataSet%2010/EFTA01609948.pdf">EFTA01609948</a> (Data Set 10) · report 2026-12-07</div>
+
+<div class="card status">
+  <div class="label">Status: solved (not a cipher)</div>
+  <div class="big">cause there is nothing special to understand anyway.</div>
+  <p>The gibberish is a normal SMS that was displayed wrongly, and it was not encrypted. The message was sent in the GSM 7-bit alphabet, where
+  each character is a 7-bit <i>septet</i> and the septets are packed together into bytes. The receiving phone started unpacking
+  <b>2 bits too late</b>, so every character it drew is made of the last 5 bits of one letter and the first 2 bits of the next.
+  Re-packing the 47 visible characters and shifting them back gives the sentence above. The fix needs only three small details,
+  and with them the decoding model rebuilds <b>every visible character</b> of the screen:</p>
+  <ul>
+    <li><b>Four characters you cannot see.</b> The bit stream also produced four ESC septets (0x1B). A phone does not draw an ESC that is
+    followed by a normal character, so they are missing from the screen and from every transcription. Putting them back repairs
+    <code>nwhing</code>, <code>specia</code> and <code>uferstaf</code>.</li>
+    <li><b>A semicolon under the caption.</b> The bottom of the last line is covered by the video's subtitle, so the mark transcribed
+    as <code>:</code> can be <code>;</code>. The bits need <code>;</code>, which turns <code>ajyway</code> into <code>anyway</code>.</li>
+    <li><b>The first letter.</b> Its first 2 bits are lost. The 5 bits that remain allow only ¿, a, b or c, which gives <b>"cause"</b>. The last
+    character, <code>Ø</code>, holds the end of the full stop plus two zero padding bits.</li>
+  </ul>
+  <p class="small">Credit: u/DeusShockSkyrim suggested GSM 03.38 mojibake. u/Thirty_Seventh converted the screen to GSM hex, and
+  <b>u/hillac</b> found the 2-bit realignment and the reading "Cause there is nothing special to understand anyway." This report explains the
+  errors left in that decode, finds the same answer without a crib, and checks it by regenerating the screen.</p>
+</div>
+
+<h2 id="sources">1. The find and the sources</h2>
+<div class="two">
+  <figure>
+    <img class="shot" src="images/screenshot.jpg" alt="iPhone-style SMS screen: green bubble 'have dinner, and had no time left', date Nov 7, 2011 11:47 AM, grey bubble with garbled characters">
+    <figcaption>The screen as shown in the Reddit post (a phone screenshot of a short-video reel titled "Epstein files bizarre").
+    Cropped to the phone screen, leaving out the presenter. The page's file number is in the corner of the frame:
+    <img src="images/efta_label.png" alt="EFTA01609948" style="height:1.3em;vertical-align:middle"></figcaption>
+  </figure>
+  <div>
+    <ul>
+      <li><b>Post</b>: <a href="https://www.reddit.com/r/codes/comments/1rw8r3q/found_in_an_epstein_file/">r/codes 1rw8r3q</a>
+      by u/Temporary-Algae-6698, 17 March 2026 14:53 UTC: <i>"I was watching a video and this came up. Anybody have any clues"</i>.
+      It was flaired <i>Unsolved</i> when archived, and it has 20 comments.</li>
+      <li><b>Document</b>: U.S. Department of Justice Epstein release, Data Set 10, <code>EFTA01609948.pdf</code>.
+      u/crows-in-a-skinsuit spotted the number in the frame, and u/Temporary-Algae-6698 and u/DrunkenDude123 linked the file.</li>
+      <li><b>What the page shows</b>: an SMS conversation in the 2011 iPhone Messages style. Green bubbles are SMS.
+      The phone's owner sent "… have dinner, and had no time left", and the grey reply arrived on
+      <b>7 Nov 2011, 11:47 AM</b> as the garbled text.</li>
+      <li><b>Transcription</b>: from the Reddit screenshot. It agrees with u/Haki23's transcript and with the GSM hex u/Thirty_Seventh posted.
+      The DOJ PDF itself could not be downloaded for this report: justice.gov serves an age-confirmation page to scripts. Its file number
+      matches, and the decoded result does not depend on any character that is unclear in the screenshot (see §2).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="transcription">2. Transcription</h2>
+<div class="two">
+  <div class="card glyphs" id="tlines"></div>
+  <div>
+    <p>47 visible characters on 5 lines. Each character is a code in the GSM 03.38 default alphabet (the SMS character set).
+    The <code>{</code> is a two-septet extension character (ESC&nbsp;0x28), so the screen holds <b>48 septets</b>:</p>
+    <div class="hexline" id="obshex"></div>
+    <p>One spot cannot be read from the picture: the lower half of line 5 is under the red caption "OBVIOUSLY THIS LOOKS".
+    The upper dot of <code>X:ü</code> shows, but the lower dot or comma is hidden, so the mark is <code>:</code> or <code>;</code>.
+    The decode decides it is <code>;</code> (§5).</p>
+  </div>
+</div>
+
+<h2 id="mechanism">3. What went wrong on the phone</h2>
+<p>In a GSM 7-bit SMS each character is a 7-bit number. The phone packs these numbers into bytes, least significant bit first:
+character&nbsp;1 fills bits 0–6, character&nbsp;2 fills bits 7–13, and so on. 52 characters take 364 bits, padded to 46 bytes.
+The receiving phone has to cut the stream back into 7-bit pieces at exactly the right places. Here it cut 2 bits late:</p>
+<div class="pipe" id="pipe"></div>
+<p>The text came through, so this was not encryption. The bits were cut at the wrong places, and a cut that is off by a few bits ruins every
+character, unlike a dropped byte. Two details of the GSM alphabet explain the rest:</p>
+<ul>
+  <li><b>Hidden ESC.</b> Code 0x1B is ESC, the prefix for the extension table (<code>{ } [ ] ~ \ | ^ €</code> and form feed). When ESC is followed by a code
+  that is not in that table, phones draw only the second character. The misaligned stream contains 5 ESC septets. One is followed by 0x28 and appears as
+  <code>{</code>. The other four are followed by ordinary codes (æ, ò, 9, Θ) and leave no trace on the screen.</li>
+  <li><b>Padding.</b> The 52nd septet the phone read is the last 5 bits of the "." plus 2 zero padding bits. That is 0x0B, <code>Ø</code>.</li>
+</ul>
+<p>The colons look like word separators (u/Haki23's guess), but they are not. Each one is the bit pattern made by two particular letters:
+<span id="colons"></span>.</p>
+
+<h2 id="viz">4. Visualizer: from letters to screen, bit by bit</h2>
+<p>Each row is one letter of the message (left) and its 7 bits, least significant first. The phone read the same bits in 7-bit groups that
+start 2 bits later. Each group is shaded <span style="color:var(--s1)">blue</span> or <span style="color:var(--s2)">orange</span>, alternately, and
+appears as a staircase: 5 bits from one row and 2 from the next. On the right is the code the phone read and the character it drew.
+Hover a row or a glyph on the photo.</p>
+<div class="legend">
+  <span><i style="background:var(--s1-bg);border:1px solid var(--s1)"></i>received septet (even)</span>
+  <span><i style="background:var(--s2-bg);border:1px solid var(--s2)"></i>received septet (odd)</span>
+  <span><i style="background:repeating-linear-gradient(135deg,var(--warn-bg) 0 4px,transparent 4px 7px);border:1px solid var(--warn)"></i>2 lost bits</span>
+  <span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 6px);border:1px solid var(--muted)"></i>padding</span>
+  <span><i style="outline:1px dashed var(--muted);outline-offset:-3px;border:1px solid var(--line)"></i>ESC, not drawn</span>
+</div>
+<div class="viz">
+  <div class="photo">
+    <div class="wrap" id="pwrap"><img src="images/screenshot.jpg" alt="SMS screen with glyph boxes"></div>
+    <div class="readout" id="readout">Hover a row or a glyph.</div>
+  </div>
+  <div class="tblwrap"><table class="grid" id="grid"></table></div>
+</div>
+
+<h2 id="repair">5. The repair, step by step</h2>
+<p>Each step changes one thing. Characters that still differ from the final text are boxed.</p>
+<div class="tabs" id="steptabs"></div>
+<div class="steptext" id="steptext" style="margin-top:10px"></div>
+<p class="small" id="stepnote"></p>
+
+<h2 id="blind">6. Solving it without knowing the answer</h2>
+<p><code>work/solve.py</code> starts from the transcription alone. It scores candidate text with an English letter-trigram model, trained on the
+plain-English corpus already in this repo, and reports the mean log-probability per character (higher is better).</p>
+<h3>a. Which alignment?</h3>
+<p>The septet stream can be re-cut at 7 offsets. Only one gives English:</p>
+<div class="tblwrap"><table id="shifttbl"></table></div>
+<h3>b. Which septets are missing?</h3>
+<p>At offset 2, a beam search inserts ESC septets (the only code a phone does not draw) before any screen septet, never before an extension code,
+because that would have drawn <code>{</code>, <code>[</code>, <code>~</code> and so on. It may also turn the last line's <code>:</code> into <code>;</code>.
+The best result needs exactly 4 ESCs and the semicolon, the same as the forward model:</p>
+<div class="tblwrap"><table id="beamtbl"></table></div>
+<h3>c. The first letter</h3>
+<p>The first screen septet holds bits 2–6 of the first letter. Its 2 missing low bits allow four letters:</p>
+<div class="tblwrap"><table id="firsttbl"></table></div>
+<h3>d. Forward check</h3>
+<p>The message is encoded as GSM septets, packed into 46 bytes, stripped of the first 2 bits, re-read as 52 septets and drawn with the 4 ESCs hidden.
+The result is identical to the transcription except at the one character hidden under the caption:</p>
+<pre class="out" id="fwd"></pre>
+
+<h2 id="open">7. What the screen cannot tell us</h2>
+<ul>
+  <li><b>"cause" or "because"?</b> The realignment only shows that <i>2 + 7n</i> bits are missing in front, for some whole number n.
+  If n = 0, the text starts "cause" and 2 bits were lost. If n = 2, exactly <b>two whole bytes</b> (16 bits) were lost, which would remove
+  "be" from <b>"because"</b> and leave the same screen. The encoder in §9 shows this: "because …" with 16 lost bits gives the identical
+  mojibake. Either way, the phone drew a reply that reads "(be)cause there is nothing special to understand anyway."</li>
+  <li><b>Why the stream was shifted.</b> Something misplaced the start of the 7-bit text. In GSM, an SMS with a User Data Header (used for
+  multi-part messages, port numbers and similar) puts 0–6 fill bits between the header and the text so the text starts on a septet boundary.
+  A sender and receiver that disagree about the header length or the fill bits produce exactly this kind of shift. For example, a 5-byte header
+  needs 2 fill bits. The screenshot alone cannot show which fault it was.</li>
+  <li><b>Not encryption, not a code.</b> One thread comment says the message is end-to-end encrypted. Encryption would not decode to English by
+  shifting bits.</li>
+</ul>
+
+<h2 id="thread">8. Thread notes</h2>
+<p class="small">Comments that bear on the solution, from the Arctic Shift archive of the thread (full set of surviving comments in <code>work/thread.json</code>).</p>
+<div id="comments"></div>
+
+<h2 id="tools">9. Encoder and decoder</h2>
+<div class="card">
+  <h3 style="margin-top:0">Encoder: what a 2-bit slip does to a text</h3>
+  <textarea id="encin">cause there is nothing special to understand anyway.</textarea>
+  <div class="row">
+    <label>bits lost at the start <input type="number" id="enclost" value="2" min="0" max="64" style="width:5em"></label>
+    <button class="btn" id="encbecause">try "because …" with 16</button>
+    <button class="btn" id="encreset">reset</button>
+  </div>
+  <div class="row"><div class="bubble" id="encbubble"></div></div>
+  <pre class="out" id="encout"></pre>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Decoder: repair GSM mojibake</h3>
+  <textarea id="decin"></textarea>
+  <div class="row">
+    <label>realign <select id="decshift"><option value="auto">auto</option></select> bits</label>
+    <label><input type="checkbox" id="decesc" checked> find hidden ESC septets</label>
+    <label><input type="checkbox" id="decsemi" checked> let ':' be ';' (hidden lower halves)</label>
+  </div>
+  <pre class="out" id="decout"></pre>
+  <p class="small">Paste any text in the GSM default alphabet. The decoder re-packs it, tries every alignment, and (optionally) inserts invisible ESC septets
+  one at a time while the English score improves. The first character contains lost bits and is usually wrong (¿ here).</p>
+</div>
+
+<h2 id="files">10. Files</h2>
+<ul class="small">
+  <li><code>images/screenshot.jpg</code>, <code>images/efta_label.png</code>: crops of the Reddit image <code>i.redd.it/68gpautqcmpg1.jpeg</code> (1080×2400).</li>
+  <li><code>work/gsm.py</code>: GSM 03.38 tables, septet packing.</li>
+  <li><code>work/solve.py</code>: alignment search, hidden-ESC beam search, first-letter candidates, forward model → <code>work/results.json</code>.</li>
+  <li><code>work/make_images.py</code>: crops and glyph boxes (<code>work/glyph_boxes.json</code>).</li>
+  <li><code>work/build_report.py</code> + <code>work/template.html</code> → this page. <code>work/thread.json</code>: archived post and comments.</li>
+</ul>
+</main>
+
+<script>
+const D = {"screen":"88ñ<Θòæ:Y<Θ(zÆHäæ:ZäΘhÆ<y8:Σòñ{Ñ9YöÆ=XΘ(X:ü=8ÜØ","lines":["88ñ<Θòæ:Y<","Θ(zÆHäæ:Zä","ΘhÆ<y8:Σòñ","{Ñ9YöÆ=XΘ(","X:ü=8ÜØ"],"boxes":[{"ch":"8","x":6.06,"y":44.5,"w":5.53,"h":8.61},{"ch":"8","x":11.49,"y":44.5,"w":5.53,"h":8.61},{"ch":"ñ","x":17.34,"y":44.5,"w":5.11,"h":8.61},{"ch":"<","x":22.66,"y":44.5,"w":5.85,"h":8.61},{"ch":"Θ","x":28.62,"y":44.5,"w":7.66,"h":8.61},{"ch":"ò","x":36.17,"y":44.5,"w":5.74,"h":8.61},{"ch":"æ","x":41.91,"y":44.5,"w":8.83,"h":8.61},{"ch":":","x":51.06,"y":44.5,"w":2.02,"h":8.61},{"ch":"Y","x":53.3,"y":44.5,"w":6.91,"h":8.61},{"ch":"<","x":59.89,"y":44.5,"w":5.96,"h":8.61},{"ch":"Θ","x":5.96,"y":55.02,"w":7.66,"h":10.05},{"ch":"(","x":13.62,"y":55.02,"w":2.87,"h":10.05},{"ch":"z","x":15.96,"y":55.02,"w":5.32,"h":10.05},{"ch":"Æ","x":20.43,"y":55.02,"w":9.79,"h":10.05},{"ch":"H","x":30.53,"y":55.02,"w":6.6,"h":10.05},{"ch":"ä","x":37.34,"y":55.02,"w":5.64,"h":10.05},{"ch":"æ","x":42.66,"y":55.02,"w":8.94,"h":10.05},{"ch":":","x":51.91,"y":55.02,"w":1.91,"h":10.05},{"ch":"Z","x":54.04,"y":55.02,"w":6.6,"h":10.05},{"ch":"ä","x":60.32,"y":55.02,"w":5.64,"h":10.05},{"ch":"Θ","x":6.06,"y":66.03,"w":7.55,"h":9.57},{"ch":"h","x":13.72,"y":66.03,"w":5.11,"h":9.57},{"ch":"Æ","x":18.72,"y":66.03,"w":9.79,"h":9.57},{"ch":"<","x":28.4,"y":66.03,"w":5.85,"h":9.57},{"ch":"y","x":34.04,"y":66.03,"w":5.53,"h":9.57},{"ch":"8","x":39.26,"y":66.03,"w":5.64,"h":9.57},{"ch":":","x":45.32,"y":66.03,"w":1.91,"h":9.57},{"ch":"Σ","x":47.66,"y":66.03,"w":6.28,"h":9.57},{"ch":"ò","x":53.72,"y":66.03,"w":5.85,"h":9.57},{"ch":"ñ","x":59.79,"y":66.03,"w":5.11,"h":9.57},{"ch":"{","x":6.06,"y":75.69,"w":3.51,"h":10.43},{"ch":"Ñ","x":9.68,"y":75.69,"w":6.49,"h":10.43},{"ch":"9","x":16.38,"y":75.69,"w":5.64,"h":10.43},{"ch":"Y","x":21.91,"y":75.69,"w":6.91,"h":10.43},{"ch":"ö","x":28.51,"y":75.69,"w":5.74,"h":10.43},{"ch":"Æ","x":33.94,"y":75.69,"w":9.68,"h":10.43},{"ch":"=","x":43.51,"y":75.69,"w":5.96,"h":10.43},{"ch":"X","x":49.15,"y":75.69,"w":6.7,"h":10.43},{"ch":"Θ","x":55.64,"y":75.69,"w":7.66,"h":10.43},{"ch":"(","x":63.19,"y":75.69,"w":2.98,"h":10.43},{"ch":"X","x":5.96,"y":86.32,"w":6.28,"h":7.46},{"ch":":","x":12.55,"y":86.32,"w":1.91,"h":7.46},{"ch":"ü","x":15.0,"y":86.32,"w":5.11,"h":7.46},{"ch":"=","x":20.43,"y":86.32,"w":5.96,"h":7.46},{"ch":"8","x":26.38,"y":86.32,"w":5.53,"h":7.46},{"ch":"Ü","x":32.23,"y":86.32,"w":6.6,"h":7.46},{"ch":"Ø","x":39.15,"y":86.32,"w":7.55,"h":7.46}],"rows":[{"p":"c","pv":"63","pb":"1100011","r":"38","rb":"0001110","rc":"8","k":"plain","g":0},{"p":"a","pv":"61","pb":"1000011","r":"38","rb":"0001110","rc":"8","k":"plain","g":1},{"p":"u","pv":"75","pb":"1010111","r":"7D","rb":"1011111","rc":"ñ","k":"plain","g":2},{"p":"s","pv":"73","pb":"1100111","r":"3C","rb":"0011110","rc":"<","k":"plain","g":3},{"p":"e","pv":"65","pb":"1010011","r":"19","rb":"1001100","rc":"Θ","k":"plain","g":4},{"p":" ","pv":"20","pb":"0000010","r":"08","rb":"0001000","rc":"ò","k":"plain","g":5},{"p":"t","pv":"74","pb":"0010111","r":"1D","rb":"1011100","rc":"æ","k":"plain","g":6},{"p":"h","pv":"68","pb":"0001011","r":"3A","rb":"0101110","rc":":","k":"plain","g":7},{"p":"e","pv":"65","pb":"1010011","r":"59","rb":"1001101","rc":"Y","k":"plain","g":8},{"p":"r","pv":"72","pb":"0100111","r":"3C","rb":"0011110","rc":"<","k":"plain","g":9},{"p":"e","pv":"65","pb":"1010011","r":"19","rb":"1001100","rc":"Θ","k":"plain","g":10},{"p":" ","pv":"20","pb":"0000010","r":"28","rb":"0001010","rc":"(","k":"plain","g":11},{"p":"i","pv":"69","pb":"1001011","r":"7A","rb":"0101111","rc":"z","k":"plain","g":12},{"p":"s","pv":"73","pb":"1100111","r":"1C","rb":"0011100","rc":"Æ","k":"plain","g":13},{"p":" ","pv":"20","pb":"0000010","r":"48","rb":"0001001","rc":"H","k":"plain","g":14},{"p":"n","pv":"6E","pb":"0111011","r":"7B","rb":"1101111","rc":"ä","k":"plain","g":15},{"p":"o","pv":"6F","pb":"1111011","r":"1B","rb":"1101100","rc":"","k":"hidden","g":null},{"p":"t","pv":"74","pb":"0010111","r":"1D","rb":"1011100","rc":"æ","k":"plain","g":16},{"p":"h","pv":"68","pb":"0001011","r":"3A","rb":"0101110","rc":":","k":"plain","g":17},{"p":"i","pv":"69","pb":"1001011","r":"5A","rb":"0101101","rc":"Z","k":"plain","g":18},{"p":"n","pv":"6E","pb":"0111011","r":"7B","rb":"1101111","rc":"ä","k":"plain","g":19},{"p":"g","pv":"67","pb":"1110011","r":"19","rb":"1001100","rc":"Θ","k":"plain","g":20},{"p":" ","pv":"20","pb":"0000010","r":"68","rb":"0001011","rc":"h","k":"plain","g":21},{"p":"s","pv":"73","pb":"1100111","r":"1C","rb":"0011100","rc":"Æ","k":"plain","g":22},{"p":"p","pv":"70","pb":"0000111","r":"3C","rb":"0011110","rc":"<","k":"plain","g":23},{"p":"e","pv":"65","pb":"1010011","r":"79","rb":"1001111","rc":"y","k":"plain","g":24},{"p":"c","pv":"63","pb":"1100011","r":"38","rb":"0001110","rc":"8","k":"plain","g":25},{"p":"i","pv":"69","pb":"1001011","r":"3A","rb":"0101110","rc":":","k":"plain","g":26},{"p":"a","pv":"61","pb":"1000011","r":"18","rb":"0001100","rc":"Σ","k":"plain","g":27},{"p":"l","pv":"6C","pb":"0011011","r":"1B","rb":"1101100","rc":"","k":"hidden","g":null},{"p":" ","pv":"20","pb":"0000010","r":"08","rb":"0001000","rc":"ò","k":"plain","g":28},{"p":"t","pv":"74","pb":"0010111","r":"7D","rb":"1011111","rc":"ñ","k":"plain","g":29},{"p":"o","pv":"6F","pb":"1111011","r":"1B","rb":"1101100","rc":"{","k":"escext","g":30},{"p":" ","pv":"20","pb":"0000010","r":"28","rb":"0001010","rc":"","k":"ext","g":30},{"p":"u","pv":"75","pb":"1010111","r":"5D","rb":"1011101","rc":"Ñ","k":"plain","g":31},{"p":"n","pv":"6E","pb":"0111011","r":"1B","rb":"1101100","rc":"","k":"hidden","g":null},{"p":"d","pv":"64","pb":"0010011","r":"39","rb":"1001110","rc":"9","k":"plain","g":32},{"p":"e","pv":"65","pb":"1010011","r":"59","rb":"1001101","rc":"Y","k":"plain","g":33},{"p":"r","pv":"72","pb":"0100111","r":"7C","rb":"0011111","rc":"ö","k":"plain","g":34},{"p":"s","pv":"73","pb":"1100111","r":"1C","rb":"0011100","rc":"Æ","k":"plain","g":35},{"p":"t","pv":"74","pb":"0010111","r":"3D","rb":"1011110","rc":"=","k":"plain","g":36},{"p":"a","pv":"61","pb":"1000011","r":"58","rb":"0001101","rc":"X","k":"plain","g":37},{"p":"n","pv":"6E","pb":"0111011","r":"1B","rb":"1101100","rc":"","k":"hidden","g":null},{"p":"d","pv":"64","pb":"0010011","r":"19","rb":"1001100","rc":"Θ","k":"plain","g":38},{"p":" ","pv":"20","pb":"0000010","r":"28","rb":"0001010","rc":"(","k":"plain","g":39},{"p":"a","pv":"61","pb":"1000011","r":"58","rb":"0001101","rc":"X","k":"plain","g":40},{"p":"n","pv":"6E","pb":"0111011","r":"3B","rb":"1101110","rc":";","k":"plain","g":41},{"p":"y","pv":"79","pb":"1001111","r":"7E","rb":"0111111","rc":"ü","k":"plain","g":42},{"p":"w","pv":"77","pb":"1110111","r":"3D","rb":"1011110","rc":"=","k":"plain","g":43},{"p":"a","pv":"61","pb":"1000011","r":"38","rb":"0001110","rc":"8","k":"plain","g":44},{"p":"y","pv":"79","pb":"1001111","r":"5E","rb":"0111101","rc":"Ü","k":"plain","g":45},{"p":".","pv":"2E","pb":"0111010","r":"0B","rb":"1101000","rc":"Ø","k":"plain","g":46}],"steps":[{"t":"Screen as transcribed","s":"88ñ<Θòæ:Y<Θ(zÆHäæ:ZäΘhÆ<y8:Σòñ{Ñ9YöÆ=XΘ(X:ü=8ÜØ","note":"47 visible characters = 48 GSM septets (the '{' is ESC + 0x28).","m":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},{"t":"Realign by 2 bits","s":"¿ause there is nwhing specia to uferstaf ajyway.","note":"u/hillac's step: re-split the septet stream 2 bits earlier. Mostly English, 6 places still wrong.","m":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0]},{"t":"+ ';' under the caption","s":"¿ause there is nwhing specia to uferstaf anyway.","note":"The last line's lower half is under the video caption, so the transcribed ':' can be ';'. The bits require ';' ('ajyway' becomes 'anyway').","m":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},{"t":"+ hidden ESC #1","s":"¿ause there is nwhing specia to understaf anyway.","note":"ESC (0x1B) inserted before screen septet 33.","m":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},{"t":"+ hidden ESC #2","s":"¿ause there is nothing specia to understaf anyway.","note":"ESC (0x1B) inserted before screen septet 16.","m":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},{"t":"+ hidden ESC #3","s":"¿ause there is nothing specia to understand anyway.","note":"ESC (0x1B) inserted before screen septet 39.","m":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"t":"+ hidden ESC #4","s":"¿ause there is nothing special to understand anyway.","note":"ESC (0x1B) inserted before screen septet 28. Each inserted septet is 0x1B (ESC). ESC followed by a code that is not in the extension table is not drawn, so the transcription could not contain it.","m":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"t":"+ first letter","s":"cause there is nothing special to understand anyway.","note":"Only bits 2..6 of the first letter survive. They allow ¿, a, b or c: 'cause'.","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"shifts":[{"shift":2,"text":"¿ause there is nwhing specia to uferstaf ajyway.","score":-2.939},{"shift":3,"text":"¡CkgKAhQKeKARgAÖoQSÑOAfaKGSCAh§AjMKegiCMABUsoCsÑ","score":-5.901},{"shift":1,"text":"ppzy2Δ:t2y2Pt9Δw;t4w3P9xrqt0Δz7P:s2y9z03P0uöäp<Ψ","score":-8.813},{"shift":4,"text":"@ìWOΨ¥Q#ΨKΨ¥%O¥9§#';É¥MCΨå'ì¥Q?¥UΨKOSì¥é+g§ìg;","score":-9.148},{"shift":5,"text":"@Å.É/ù\"G.Π/ùJßìr>GNv>ùΞì/ßNÅù\"àù*7.ΠÉ'å6ù\nVN?åNw","score":-9.176},{"shift":0,"text":"88ñ<Θòæ:Y<Θ(zÆHäæ:ZäΘhÆ<y8:Σòñ{Ñ9YöÆ=XΘ(X:ü=8ÜØ","score":-9.21},{"shift":6,"text":"@ÆÖ>ÜøDÅÑ,ÜøΛ=ÅdñÅæmñø4ÅÜ<ÆæøDü\rTnÖ,>NßløΛ,æàßÆo","score":-9.21}],"blind":{"shift":2,"esc_before_screen_septet":[16,28,33,39],"colon_to_semicolon":[42],"text":"¿ause there is nothing special to understand anyway.","score":-2.049,"trace":[{"esc":[],"semi":[42],"text":"¿ause there is nwhing specia to uferstaf anyway.","score":-2.708},{"esc":[33],"semi":[42],"text":"¿ause there is nwhing specia to understaf anyway.","score":-2.42},{"esc":[16,33],"semi":[42],"text":"¿ause there is nothing specia to understaf anyway.","score":-2.248},{"esc":[16,33,39],"semi":[42],"text":"¿ause there is nothing specia to understand anyway.","score":-2.091},{"esc":[16,28,33,39],"semi":[42],"text":"¿ause there is nothing special to understand anyway.","score":-2.049}]},"first":[{"lost_bits_lsb_first":"00","value":"60","char":"¿"},{"lost_bits_lsb_first":"01","value":"62","char":"b"},{"lost_bits_lsb_first":"10","value":"61","char":"a"},{"lost_bits_lsb_first":"11","value":"63","char":"c"}],"forward":{"plaintext":"cause there is nothing special to understand anyway.","n_septets":52,"n_octets":46,"octets_hex":"E3 70 7D 5E 06 D1 D1 65 79 19 94 9E 83 DC 6F 3A 3A ED 3E 83 E6 F0 F2 38 1D 66 83 E8 6F 50 DD 4D 2E CB E7 F4 B0 9B 0C 0A BB F3 F7 70 DE 05","received_septets_hex":"38 38 7D 3C 19 08 1D 3A 59 3C 19 28 7A 1C 48 7B 1B 1D 3A 5A 7B 19 68 1C 3C 79 38 3A 18 1B 08 7D 1B 28 5D 1B 39 59 7C 1C 3D 58 1B 19 28 58 3B 7E 3D 38 5E 0B","hidden_esc_positions":[16,29,35,42],"screen_predicted":"88ñ<Θòæ:Y<Θ(zÆHäæ:ZäΘhÆ<y8:Σòñ{Ñ9YöÆ=XΘ(X;ü=8ÜØ","differences_vs_transcription":[{"pos":41,"predicted":";","transcribed":":"}]},"colons":[{"received_septet":7,"char":":","from_plain":"he"},{"received_septet":18,"char":":","from_plain":"hi"},{"received_septet":27,"char":":","from_plain":"ia"},{"received_septet":46,"char":";","from_plain":"ny"}],"tri":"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HHHHHHHHH4QQQQ4QQQAQQQQQQQQQQ7QQQQQQL1LLLLLLLLLLLLLLLLLLLLLLLLLJ5LXX2XXXAXXXXXEXXXXXJXXXXHI69II9IIII9IIIIIIIIIIIIIII6BTJBTTT5TJTJHB7T5TFHTTTJTJTDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHBT2TKHTTTTTKKCKTTADETGCTTTDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDH7HHHHHHHHHHHHHHHHH3HHHHHHH5AKKKKKAKKKKKA6KKKKKKKAKKKKDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDIVDMMJVMA9VDMVEVVV5EV5VVVCVDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD1IIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFFFFFFFFFFFF66FFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDGEUU7UUFUGUU8D9UIU75UUIUIUUJJJ1JJJJJJJJJJJJJJJJJJJJJJJDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDE5EEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDaACBFGBHDBHJECJ9CODA8LKBaNa7GCSGSJBDASSCCASGSBF9BSSSAGHHHHHHHHHHHH5HH5HH8HHHHHHHHF3FFFFFFFFFFFFFFFFFFFFFFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDD6Kaa8AaaLOaaCQAOGa9A9OQMa9aK6KKKKKKK8KKKKK8KKKKK4KKKKK7JJJJJJJJJJJJJJ9JJ3JJJJJJJJ95IIIIIIIIIIIII5IIIIIIIIIIIFN9GHEPZZINZ9L2IJNJEFZZZZZZDDDDDDDDDDDDDDDDDDDDDDDDDDDIIIII1IIIIIIIIIIIIIIIIIIIIIP5PPP4PPP9PPPPPDPPPPPDPPP8P17LLLLLLLLLLLLLLLLLLLLLLLLLUFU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Rbb9RbbRbEbbbCRFPPPP1PFPPPPPPPFPPPPPFPPPPPEEEEEEEEEEEEEEE5EEEEEEEEEEENccJKIcNcCcH8JAECc66DGSESScGEXXX5XXO8XX6XX8XX8LXXXXXEXDDDDDDDDDDDDDDDDDDDDDDDDDDDODddd5ddd6dddTd3dddddNdddTd1MWMW9WWIEWWMWWGWWWWFJWWWAW6CYMY8YYG4YYMYY8YYKBYDYYYIYNZ5NPPZZZZZN7IBZIZ7F6ZZZZZPDDDDDDDDDDDDDDDDDDDDDDDDDDDH2HHHHHHHHHHHHHHHHHHHHHHHHHDDDDDDDDDDDDDDDDDDDDDDDDDDD2QQEQQQEQEGQQQQQQQ8CGQQQQQQDDDDDDDDDDDDDDDDDDDDDDDDDDDJJJ999JJJ7JJJJJJJJ9J9JJ9JJJFFFFFFFFFFFFFFFFFFFFFFFFF3FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD3FFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGG2GGGGGGGGGGGGGGGGGGDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEE5EDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDY6YYY4YYY4YYYYYGYYYYYYYYYYYDDDDDDDDDDDDDDDDDDDDDDDDDDDG7GGG7GG7GGGGGGGGGGGGGGGGGGDDDDDDDDDDDDDDDDDDDDDDDDDDD5EEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDh9DBECCHDBLMECGBCMF98GJDhMTDRGABQLELDSM8D8QCgFE7CFHWJLB7TTT9TTT4TTFTT6TTTETHTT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DDDDDD38OOO9COO9OOOOOBOOOOOCOOOOOA4NP9BIMbGbPAIKLJbbI6JRbbGb768ZZ6MZQGZZNCMFAZZEZIZZZZZDDLA6HKEP7QHIOHLJSJD5SeNeUeFOOOOOOOOOOOOOFOOOCF62OOOBO5INLG8XLHDXXCXXC7XCBBXXIXLXHHHHHHHHHH4HHHHHH8HHH8HHHHHCAHCH6EJU8dNPNBEEdACDLHddCU6FNIR6ddG8dQDdNOGdUF6EdUdNd5DMKO7QQA7ccJSQBJcGEDDcQcJcKKKAKKKKAKKKK6KKKKKK84KKKKKA6MMM6MMM6MMMMM7MMMMMDMMMMMDDDDDDDDDDDDDDDDDDDDDDDDDDD5KKKKKKKK7KKKKKKKKKK77KKKKK57MMMMMMM7MMMMMAMMM7MMMMMMMJJJJJ9JJJ9JJJJJJJJJJJ9JJJJ3P9DGPAPGPPGPDDGG9PG8GPBBDP8AZGCMQZGZCZM6N9ZEZ7E7NZZZZZDDDDDDDDDDDDDDDDDDDDDDDDDDD2KKKKKKKKKKKKKKKKKAAKKKKKKKDDDDDDDDDDDDDDDDDDDDDDDDDDD5MfWCRWNQOWf9JAfff59PWfWfLfDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEE5EEEEEEENDS97BbJbbbPBb7CbbE89LGbbbNDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDI2III8IIIIIIIIIIIIIIIIIIIIIDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEWWBWWWNW7WG3IFNWWBHCCNGWNW6FFFFFFFFFFFFFFFFFFFF6FFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDE5EEEEEEEEEEEEEEEEEEEEEEEEE3JJJJJJJJJJ5JJJJJJJJJJJJJJJ5EEEEEEEEEEEEEEEEEEEEEEEEEEJJJJJJJJJJJJ2J7JJJJJJJJJJJJKKKKK1KKKKKKKKKKKKKKKKKKKAKDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD3KKKKKKKK8KKKKKKKKKK8KKKKKKDDDDDDDDDDDDDDDDDDDDDDDDDDDYACCDCBJECIKFCICFYE99JJ9YICLRMMJbRJMFbJBLEbMb647bIRM9bNDNNNBNNDNNNNNN1NNNNNNNNNNNF3FFFFFFFFFFFFFFFFFFFFFFFFF6KKKK6KKKKKKKKKBKKK6KBKKK8KEAFaA8aLaGaa9aEaMa4AMaBaaaaC7LLLLLLLLLL9LLLLLLLL2LLLLL6FFFFFFFF6FFFFFFFFFFFFFFFFFNBaaa5aRO3aaaaa7aaaaaaaaaIaPbbIAPHKPPbIBH8bNbJB2bRbRbbDDDDDDDDDDDDDDDDDDDDDDDDDDDIIIIIIIII6IIIIIIIII8III4III9QQQQ3QQQBQQQQQQQQQCQQQQQ6QH4HHHHHHHHHHHHH5HHHHHHHHHHH1MWWW7KWIKWWKWMKWWWBKWWWWWWAQNZZNZZZZZM7BFDZZ3ZZAZQZZZFFFFFFFFFFFFFFF3FFFFFFFFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDJCVVVHVVV1VVVVVBVVVVVVVVVJV1TTTTJTJTTTETTTJBTJTTGTTTTTNN8NNNEN2NNNNNNBNNNNNENNNNNEEEEEEEEEEEEEEEEEEEE5EEEEEEJJJJJJJJJJJJJJJJJJJJJJ1JJJJ6QQQQHQQHEQQBQQQQQQQQQQ2QQQEEE5EEEEEEEEEEEEEEEEEEEEEEEMMMCM7MMMMMMCMAAMMMMMMMMM3MF3FFFFFFFFFFFFFFFFFFFFFFFFFU6DBUFAECCIUKDUUCUD99GGEKKUHTTBTTTETTTTT1ETTTTADTHTTTTDDDDDDDDDDDDDDDDDDDDDDDDDDDTJTTT4TT4BTT8TTTTTHTTETTTTTDDDDDDDDDDDDDDDDDDDDDDDDDDDIRR85RRRRRRRFACRRR86RRRRRRRIIIIIIIIIIIIIII1IIIIIIIIIIIDDDDDDDDDDDDDDDDDDDDDDDDDDDI3IIIIIII6IIIIIIIIIIIIIIIIIKEK8EDTTTTTTG79BTTK5CTKTTTTDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGGGG7GGG7GGGGGG7GGGGGGGGGGDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHHHHHHH8HHHHHH5HHH8H8HHHHHHU9UUU4UUUFUU5UUAUU8UULUUUUUFFFFFFFFFFFFFFFFFFFFF3FFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEE5EEEEEEEEEEEEEEEEE5EGUU5UUEAUUUUUUUU7AUDUUUUUO1EOOEOOOOOOOOOOOOAEOOOOOOO5EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE5EEEEEEEEEEEEEEEEEEEEE5EEEEEEEEEEEEEEEEEEEEEEEEEE3MMMMMM4MMMMAMMMMMMMMMMMMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDi9DBDECHEAJJEDHACPDA9GJCiNT9GBIGSSISASB7A7SSSBGSSSGSISO6OOO7OOOOOOFOO5OO9OOCOOO9OQDQQQQQQ4QQQ3QQGQQQQQQQQQQQO6OOOOOOO7OOOOOOOO2OOFOOOOOC4IW7AWWWWWWDWWWKW9BDWFMWWWHHHHH8HHHHHHHHHHHH5HH5HHHHHM8MMC3MMM9MMMCMCMMCMMMMMMCMF6FFFFFFFFFFFFF6FFFFFFFFFFFJTTTTGTTTTTJTT0TTTTJTTTTTTTE5EEEEEEEEEEEEEEEEEEEEEEEEEIIIII9IIIIIIIII2IIIIIIIIIII98QQD5QQQ8QQAQQBQQQQQCGQQGQGK7UU4UUUCUUU8U89UUHUUUUUUU76RAHARRRFRRRHC6RRRH9RRRRHRDHTTTTDDTTTTJJ6EJT9EF4TTTTTVJVVV6VVD7VVVVMCVVJM3VVVVVVDDDDDDDDDDDDDDDDDDDDDDDDDDDD5NNNNNNN4NNNNN8NNNNNBNNNNN5OYLYIYYY7YYYOYOOYYL3YYYYYYOCOOOAOO36OOOOOAOOOOOOOOOOOB4KKKKKKKKKBK6KBBKKKKKKKKKKDDDDDDDDDDDDDDDDDDDDDDDDDDDK4KKKKKK5KKKKKKAKKAKKKKKKKK1KKKKKKKK8KKKKKKKKKKKKKKKKK8CPPPPPPPPPPFPPFPPPPPPPP63PJ7JJJ3JJJ9JJJJJJJJJJJJJJJ9JOOOE99BEEOOABOOOBOB79OEOOOO5UCKUUUUUUUUUUGUEUBI3UUUUUUF3FFFFFFFFFFFFFFFFFFFFFFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5AFW4HKWWIWWNWAWKWACKNWWWNNDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDH7HHH5HHH7HHHHHHHHHHHHHHHHH9RRRRARRRRRR9R2RFRRFRRRRRRRDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDPPPPP1PPPBPPPPPPPPPPPPPPPFPE5EEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDD88PPPPPPPDPPPA49FPDPPPPPPPPDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDK3KKKKKKKKK6BKKKKKBKKKKKKKKDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD2KKKKKKAKKKKKAKKKKKKKKKKKKKGGQQQGQQQCQQ1QQQQQQQQQQQQDQ","basic":"@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞ\u001bÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà","ext":{"10":"\f","20":"^","40":"{","41":"}","47":"\\","60":"[","61":"~","62":"]","64":"|","101":"€"},"post":{"id":"1rw8r3q","title":"Found in an Epstein file","author":"Temporary-Algae-6698","selftext":"I was watching a video and this came up \n\nAnybody have any clues","url":"https://i.redd.it/68gpautqcmpg1.jpeg","permalink":"https://www.reddit.com/r/codes/comments/1rw8r3q/found_in_an_epstein_file/","utc":"2026-03-17 14:53","flair":"Unsolved","num_comments":20},"comments":[{"author":"Haki23","utc":"2026-03-17 17:10","score":15,"body":"Transcript, separated at the colons  \nI'm guessing the colons are word dividers. This could be a substitution cipher\n\n    88ñ<θòæ:  \n    Y<θ(zÆHäæ:  \n    ZäθhÆ<y8:  \n    Σòñ{Ñ9YöÆ=Xθ(X:  \n    ü=8Ü∅\n\n*This was done quickly by using WinCompose, a nifty little app for creating special characters in windows*","id":"oayom3u"},{"author":"Money_Collector_","utc":"2026-03-17 17:17","score":1,"body":"What does it translates to","id":"oayqadr"},{"author":"Money_Collector_","utc":"2026-03-17 17:18","score":8,"body":"What does it translates to?","id":"oayqe7c"},{"author":"judd_in_the_barn","utc":"2026-03-17 18:44","score":27,"body":"This looks like the sort of thing a system produces when it wrongly interprets something else as a text file. Like when a printer goes wrong and prints similar characters to this. ","id":"oaz99zy"},{"author":"DeusShockSkyrim","utc":"2026-03-17 19:15","score":32,"body":"Looks like [Mojibake](https://en.wikipedia.org/wiki/Mojibake). Judging by the character set and given that this is a text message, it is possible the original was incorrectly decoded as [GSM 03.38](https://en.wikipedia.org/wiki/GSM_03.38).","id":"oazfybc"},{"author":"desi_fubu","utc":"2026-03-17 19:58","score":1,"body":"its a butt dial. ","id":"oazp6uy"},{"author":"tenmilez","utc":"2026-03-17 20:09","score":23,"body":"I think this is the first time I'm seeing texts/SMS from the Epstein files. Is this how they're usually presented (the UI)? \n\nI know some people have setup apps that let users more easily navigate the Epstein files and if that's the case here it'd very useful to know what that app was and/or have a link to the file as provided by the DOJ directly. ","id":"oazrhp6"},{"author":"Temporary-Algae-6698","utc":"2026-03-17 20:16","score":3,"body":"I didn't post the video it's from there was absolutely no contacts of where it came from this is the first I've seen it\n\nThe video was a compilation of like the weirdest things found in Epstein files","id":"oazt7lt"},{"author":"crows-in-a-skinsuit","utc":"2026-03-17 22:42","score":10,"body":"I don't have a Tiktok account so I can't go  and see this video specifically,  but from what I've seen on reposts/collaborations with this content creator, he started providing the DOJ at some point in his series about the files bc people were asking for it. It's possible this one has it","id":"ob0nxg3"},{"author":"Thirty_Seventh","utc":"2026-03-18 05:40","score":8,"body":"managed to get a bunch of lowercase letters out of a GSM 03.38 decode which seems statistically significant, but not sure where to go from here - [CyberChef](https://gchq.github.io/CyberChef/#recipe=Fork('%20','',false)From_Hex('None')To_Binary('None',7)Merge(false)Find_/_Replace(%7B'option':'Regex','string':'%5E'%7D,'00000',false,false,false,false)From_Binary('None',7)To_Hexdump(8,false,false,false/breakpoint)&input=MzggMzggN2QgM2MgMTkgMDggMWQgM2EgNTkgM2MgMTkgMjggN2EgMWMgNDggN2IgMWQgM2EgNWEgN2IgMTkgNjggMWMgM2MgNzkgMzggM2EgMTggMDggN2QgMWIgMjggNWQgMzkgNTkgN2MgMWMgM2QgNTggMTkgMjggNTggM2EgN2UgM2QgMzggNWUgMGI&oeol=VT)\n\n    \u0001acupd ujepe#hr#lujklg qseah`#tm\"ufgpqv`e\"akyubx","id":"ob2jutf"},{"author":"EliasPerrault","utc":"2026-03-18 12:10","score":0,"body":"# Why the message looks like gibberish\n\nThat is definitely an encrypted message. Someone sent a string of encrypted bytes, but because the app doesn't know how to decrypt them, it is trying to interpret that raw data as standard text.\n\n# 1. Computers don't speak \"Letter\"\n\nComputers don't actually see the letter \"A\" or \"B.\" They operate using billions of tiny \"on/off\" switches. We represent these states as **0s and 1s (Binary)**. To make this readable for humans, we group these bits into **bytes** (groups of 8) which represent decimal numbers.\n\n# 2. Character Encoding (The Translator)\n\nIf I send the word \"hello,\" the computer’s \"brain\" actually sees a sequence of binary bytes like this:\n\n* `01101000 01100101 01101100 01101100 01101111`\n\nIn a standard system like **ASCII**, each of those binary strings translates to a decimal number. For example, `01101000` is the decimal **104**. When your app receives that data, it looks at a \"map\" (encoding), sees 104, and draws the letter **\"h\"** on your screen.\n\n# 3. How Encryption Scrambles the Map\n\nEncryption uses complex mathematical formulas (ciphers) to scramble those original numbers.\n\n* **Original:** The letter **\"H\"** is decimal **72**.\n* **Encrypted:** A cipher might scramble that **72** into the number **198**.\n\nWithout the digital \"key\" to reverse the math, the computer doesn't know that 198 is supposed to be 72. It simply looks at its map and sees that 198 represents the symbol **Æ**.\n\nWhen an entire message is scrambled this way, the phone tries its best to display the numbers it receives, resulting in a string of total gibberish: `[\u000b\u001eR`. This is why you are seeing this gibberish text message. They were likely using a special sms app that sends end-2-end encrpyted messages to prevent the phone company from seeing them","id":"ob3s9sh"},{"author":"ttinmann","utc":"2026-03-18 15:50","score":4,"body":"It starts with two identical chars, so if it’s not just poorly decoded junk that might help start the cypher..","id":"ob4ylco"},{"author":"crows-in-a-skinsuit","utc":"2026-03-18 16:04","score":2,"body":"I'm a dumbass, just realized the file number is right there at the bottom (that's what I meant with \"the DOJ\", forgot to type \"file number\" apparently) (as I said, a dumbass) \n -> EFTA01609948\nWith this number you can find tge specific file, I think \nI'll check","id":"ob51oz5"},{"author":"Temporary-Algae-6698","utc":"2026-03-18 16:20","score":15,"body":"I tracked down the original file \n\nEFTA01609948.pdf https://share.google/aEVUGSz0SHMnsYn0n","id":"ob54v2w"},{"author":"DrunkenDude123","utc":"2026-03-18 21:47","score":2,"body":"https://www.justice.gov/epstein/files/DataSet%2010/EFTA01609948.pdf\n\nDon’t have an app but someone else shared this link","id":"ob72loq"},{"author":"hillac","utc":"2026-03-19 07:01","score":14,"body":"It's a misaligned septet steam. Using u/Thirty_Seventh 's hex, I get:  \n\\`ause there is nwhing specia to uferstaf ajyway.\n\nWhich looks like  \n\"Cause there is nothing special to understand anyway.\" A somewhat ironic result.\n\nI take each byte as a seven bit septet, bit-reverse it, bit shift by 2 (to re-align the stream), re-split septets and decode them.\n\n    hex_str = \"38 38 7d 3c 19 08 1d 3a 59 3c 19 28 7a 1c 48 7b 1d 3a 5a 7b 19 68 1c 3c 79 38 3a 18 08 7d 1b 28 5d 39 59 7c 1c 3d 58 19 28 58 3a 7e 3d 38 5e 0b\"\n    data = bytes.fromhex(hex_str)\n    bits = \"00\" + \"\".join(format(b & 0x7F, \"07b\")[::-1] for b in data)\n    out = bytes(int(bits[i:i+7][::-1], 2) for i in range(0, len(bits)//7*7, 7))\n    print(out.decode(\"latin1\"))\n\nEdit: Full code including decoding the original mojibake:\n\n    import gsm0338\n    msg = \"88ñ<Θòæ:Y<Θ(zÆHäæ:ZäΘhÆ<y8:Σòñ{Ñ9YöÆ=XΘ(X:ü=8ÜØ\"\n    data = msg.encode(\"gsm03.38\")\n    bits = \"00\" + \"\".join(format(b & 0x7F, \"07b\")[::-1] for b in data)\n    out = bytes(int(bits[i:i+7][::-1], 2) for i in range(0, len(bits)//7*7, 7))\n    print(out.decode(\"gsm03.38\"))\n\n[https://python-fiddle.com/saved/8d9b3384-d381-453f-aa06-bdd5dcb29a91](https://python-fiddle.com/saved/8d9b3384-d381-453f-aa06-bdd5dcb29a91)","id":"ob9goxs"},{"author":"hillac","utc":"2026-03-19 07:02","score":4,"body":"See my comment. They messed up the bit packing and stream alignment somewhere.  \n[https://www.reddit.com/r/codes/comments/1rw8r3q/comment/ob9goxs/](https://www.reddit.com/r/codes/comments/1rw8r3q/comment/ob9goxs/)","id":"ob9gssg"},{"author":"tenmilez","utc":"2026-03-19 15:20","score":2,"body":"Not unfortunate at all. It's just important to know. This would likely indicate that it's a screenshot from the device itself and not raw data being displayed through another program. ","id":"obbgdud"},{"author":"tenmilez","utc":"2026-03-19 15:22","score":2,"body":"Nicely done. Except I had an evening planned and now I need something else to do. /s","id":"obbgtjt"},{"author":"Glittering_Fail3496","utc":"2026-03-19 17:57","score":2,"body":"I'm looking for a Blanchard connection and found a number of pages with similar codes. It flushes out thru Binary Gila7  to UTF16. I'm sure there are other paths this man loved cyphers. ","id":"obcdv5q"},{"author":"Thirty_Seventh","utc":"2026-03-23 16:15","score":1,"body":"Hey well done! CyberChef is powerful in some ways but every time I use it I end up with a big mess and annoying limitations that I could've avoided if I'd just used an actual programming language. Someday I'll learn my lesson","id":"oc1h7h9"},{"author":"AcrobaticAd4202","utc":"2026-04-01 02:04","score":0,"body":"“Be careful who you trust. Not everyone is honest.”\n","id":"odmb1kd"}]};
+const $ = s => document.querySelector(s);
+const H = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show = c => c === "\n" ? "LF" : c === "\r" ? "CR" : c === "\x1b" ? "ESC" : c === " " ? "␣" : c;
+
+// ---------- GSM 03.38
+const BASIC = [...D.basic];
+const EXT = {}; for (const k in D.ext) EXT[+k] = D.ext[k];
+const REV = {}; BASIC.forEach((c, i) => { if (i !== 0x1b) REV[c] = i; });
+const EXTREV = {}; for (const k in EXT) EXTREV[EXT[k]] = +k;
+function gsmEncode(t) {
+  const s = [], bad = [];
+  for (const ch of t) {
+    if (ch in REV) s.push(REV[ch]);
+    else if (ch in EXTREV) s.push(0x1b, EXTREV[ch]);
+    else bad.push(ch);
+  }
+  return { s, bad };
+}
+function gsmDecode(s) {
+  let o = "";
+  for (let i = 0; i < s.length; i++) {
+    const v = s[i];
+    if (v === 0x1b && i + 1 < s.length) { const n = s[++i]; o += (n in EXT) ? EXT[n] : BASIC[n]; }
+    else o += BASIC[v];
+  }
+  return o;
+}
+const toBits = s => s.map(v => v.toString(2).padStart(7, "0").split("").reverse().join("")).join("");
+function fromBits(b) {
+  const out = [];
+  for (let i = 0; i + 7 <= b.length; i += 7) out.push(parseInt(b.slice(i, i + 7).split("").reverse().join(""), 2));
+  return out;
+}
+const shifted = (s, k) => fromBits("0".repeat(k) + toBits(s));
+const hex = a => a.map(v => v.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+
+// ---------- scorer (same trigram model as solve.py, quantised to 0.25 nats)
+const ALPH = " abcdefghijklmnopqrstuvwxyz", Q = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+const TRI = new Float32Array(27 ** 3);
+for (let i = 0; i < TRI.length; i++) TRI[i] = -Q.indexOf(D.tri[i]) / 4;
+function score(s) {
+  const t = [...s.toLowerCase()].map(c => ALPH.indexOf(c));
+  if (t.length < 3) return -99;
+  let lp = 0;
+  for (let i = 0; i + 2 < t.length; i++) {
+    const a = t[i], b = t[i + 1], c = t[i + 2];
+    lp += (a < 0 || b < 0 || c < 0) ? Math.log(1e-4) : TRI[a * 729 + b * 27 + c];
+  }
+  return lp / (t.length - 2);
+}
+
+// ---------- transcription
+$("#tlines").innerHTML = D.lines.map((l, i) => `<div><span class="small" style="display:inline-block;width:1.6em">${i + 1}</span>${H(l)}</div>`).join("");
+$("#obshex").textContent = hex(gsmEncode(D.screen).s);
+
+// ---------- pipeline
+{
+  const F = D.forward;
+  const st = [
+    ["Message", `${F.plaintext.length} characters`, ""],
+    ["GSM 7-bit", `${F.n_septets} septets = ${F.n_septets * 7} bits`, ""],
+    ["Packed", `${F.n_octets} bytes`, ""],
+    ["Phone starts 2 bits late", "every septet = 5 bits + 2 bits", "bad"],
+    ["Re-read", `${F.n_septets} septets, 5 of them ESC`, "bad"],
+    ["Drawn", `${D.screen.length} glyphs (4 ESC invisible, 1 ESC+0x28 = "{")`, "bad"],
+  ];
+  $("#pipe").innerHTML = st.map((x, i) => `${i ? '<span class="ar">→</span>' : ""}<div class="st ${x[2]}"><b>${x[0]}</b>${x[1]}</div>`).join("");
+  $("#colons").innerHTML = D.colons.map(c => `<code>${H(c.char)}</code> ← "${H(c.from_plain)}"`).join(", ");
+}
+
+// ---------- visualizer
+{
+  const wrap = $("#pwrap");
+  D.boxes.forEach((b, j) => {
+    const d = document.createElement("div");
+    d.className = "gb"; d.dataset.g = j;
+    Object.assign(d.style, { left: b.x + "%", top: b.y + "%", width: b.w + "%", height: b.h + "%" });
+    wrap.appendChild(d);
+  });
+  const R = D.rows, n = R.length;
+  // which received septet owns bit c of plaintext row i: c>=2 -> i, else i-1 (row 0 cols 0..1 = lost)
+  let h = `<tr><th></th><th>letter</th><th>hex</th>${[0,1,2,3,4,5,6].map(c => `<th>b${c}</th>`).join("")}<th></th><th>read</th><th>drawn</th></tr>`;
+  const cell = (i, c, bit) => {
+    const r = c >= 2 ? i : i - 1;
+    let cls = "b";
+    if (r < 0) cls += " lost";
+    else if (r >= n) cls += " pad";
+    else cls += r % 2 ? " o" : " e";
+    if (r >= 0 && r < n && R[r].k === "hidden") cls += " hid";
+    return `<td class="${cls}" data-r="${r}">${bit}</td>`;
+  };
+  R.forEach((row, i) => {
+    const rc = row.k === "hidden" ? `<td class="rc hid">ESC (not drawn)</td>` :
+               row.k === "ext" ? `<td class="rc hid">…of "{"</td>` :
+               row.k === "escext" ? `<td class="rc">${H(row.rc)}<span class="small"> (ESC+28)</span></td>` :
+               `<td class="rc">${H(show(row.rc))}</td>`;
+    h += `<tr data-i="${i}"><td class="ph">${i}</td><td class="pc">${H(show(row.p))}</td><td class="ph">${row.pv}</td>` +
+         [...row.pb].map((bit, c) => cell(i, c, bit)).join("") +
+         `<td class="arr">→</td><td class="ph rh">${row.r}</td>${rc}</tr>`;
+  });
+  // padding row: 4 zero bits to fill the 46th byte; the phone's 52nd septet takes 2 of them
+  h += `<tr data-i="pad"><td class="ph"></td><td class="pc small">pad</td><td class="ph"></td>` +
+       [0,1,2,3].map(c => `<td class="b ${c < 2 ? (((n - 1) % 2) ? "o" : "e") : "pad"}" data-r="${c < 2 ? n - 1 : n}">0</td>`).join("") +
+       `<td colspan="3"></td><td></td><td></td><td></td></tr>`;
+  $("#grid").innerHTML = h;
+  const boxes = [...document.querySelectorAll(".gb")];
+  const trs = [...document.querySelectorAll("#grid tr[data-i]")];
+  function sel(r) {
+    document.querySelectorAll("#grid td.b.on").forEach(e => e.classList.remove("on"));
+    boxes.forEach(b => b.classList.remove("on"));
+    trs.forEach(t => t.classList.remove("on"));
+    if (r == null || r < 0 || r >= n) return;
+    document.querySelectorAll(`#grid td.b[data-r="${r}"]`).forEach(e => e.classList.add("on"));
+    trs[r].classList.add("on");
+    const row = R[r];
+    if (row.g != null) boxes[row.g].classList.add("on");
+    const nxt = r + 1 < n ? `"${show(R[r + 1].p)}"` : "padding";
+    const what = row.k === "hidden" ? "ESC: the phone draws nothing for it" :
+                 row.k === "ext" ? `second half of ESC 0x28 = "{"` :
+                 row.k === "escext" ? `ESC, which with the next septet (0x28) draws "{"` :
+                 `drawn as "${show(row.rc)}"`;
+    $("#readout").innerHTML = `received septet ${r}: bits ${row.rb} = 0x${row.r}<br>` +
+      `= bits 2–6 of "${H(show(row.p))}" + bits 0–1 of ${H(nxt)}<br>${H(what)}`;
+  }
+  trs.forEach((t, i) => t.addEventListener("mouseenter", () => sel(i < n ? i : n - 1)));
+  boxes.forEach(b => b.addEventListener("mouseenter", () => {
+    const j = +b.dataset.g; const r = R.findIndex(x => x.g === j && x.k !== "ext"); sel(r);
+  }));
+}
+
+// ---------- steps
+{
+  const tabs = $("#steptabs");
+  function draw(k) {
+    const s = D.steps[k];
+    [...tabs.children].forEach((b, i) => b.classList.toggle("on", i === k));
+    $("#steptext").innerHTML = [...s.s].map((c, i) => s.m[i] ? `<span class="x">${H(c)}</span>` : H(c)).join("");
+    $("#stepnote").textContent = s.note;
+  }
+  D.steps.forEach((s, k) => {
+    const b = document.createElement("button"); b.textContent = `${k}. ${s.t}`; b.onclick = () => draw(k); tabs.appendChild(b);
+  });
+  draw(D.steps.length - 1);
+}
+
+// ---------- blind tables
+$("#shifttbl").innerHTML = `<tr><th class="num">bits re-cut</th><th>text</th><th class="num">score</th></tr>` +
+  D.shifts.map((r, i) => `<tr><td class="num">${r.shift}</td><td class="mono">${H(r.text.replace(/\n/g, "␤").replace(/\r/g, "␍"))}</td><td class="num">${r.score.toFixed(2)}</td></tr>`).join("");
+$("#beamtbl").innerHTML = `<tr><th class="num">ESCs</th><th>inserted before screen septet</th><th>; at</th><th>text</th><th class="num">score</th></tr>` +
+  D.blind.trace.map(t => `<tr><td class="num">${t.esc.length}</td><td class="mono">${t.esc.join(", ") || "–"}</td><td class="mono">${t.semi.join(", ") || "–"}</td><td class="mono">${H(t.text)}</td><td class="num">${t.score.toFixed(2)}</td></tr>`).join("");
+$("#firsttbl").innerHTML = `<tr><th>lost bits 0–1</th><th>code</th><th>character</th><th>message would start</th></tr>` +
+  D.first.map(c => `<tr><td class="mono">${c.lost_bits_lsb_first}</td><td class="mono">0x${c.value}</td><td class="mono">${H(c.char)}</td><td class="mono">${H(c.char)}ause …${c.char === "c" ? ' <span class="ok">✓</span>' : ""}</td></tr>`).join("");
+{
+  const F = D.forward;
+  const diffs = F.differences_vs_transcription.map(d => `position ${d.pos}: model "${d.predicted}", transcribed "${d.transcribed}" (under the caption)`).join("; ");
+  $("#fwd").textContent =
+    `message         ${F.plaintext}\n` +
+    `packed (46 B)   ${F.octets_hex}\n` +
+    `read (52 sep.)  ${F.received_septets_hex}\n` +
+    `hidden ESC at   received septets ${F.hidden_esc_positions.join(", ")}\n` +
+    `model screen    ${F.screen_predicted}\n` +
+    `transcribed     ${D.screen}\n` +
+    `differences     ${diffs || "none"}`;
+}
+
+// ---------- comments
+{
+  const KEEP = ["oayom3u", "oaz99zy", "oazfybc", "ob2jutf", "ob3s9sh", "ob4ylco", "ob51oz5", "ob54v2w", "ob72loq", "ob9goxs", "ob9gssg", "oc1h7h9"];
+  const NOTE = { ob3s9sh: "argues the message is encrypted; it is not (see §7)." };
+  const out = [];
+  for (const c of D.comments) {
+    if (!KEEP.includes(c.id)) continue;
+    let body = c.body.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+    if (body.length > 700) body = body.slice(0, 520) + " …";
+    out.push(`<div class="cm"><div class="who">u/${H(c.author)} · ${c.utc} UTC · score ${c.score}${NOTE[c.id] ? " · " + NOTE[c.id] : ""}</div><pre>${H(body)}</pre></div>`);
+  }
+  $("#comments").innerHTML = out.join("");
+}
+
+// ---------- encoder
+function encode() {
+  const t = $("#encin").value, lost = Math.max(0, parseInt($("#enclost").value || "0", 10));
+  const { s, bad } = gsmEncode(t);
+  const bits = toBits(s), padded = bits + "0".repeat((8 - bits.length % 8) % 8);
+  const oct = []; for (let i = 0; i < padded.length; i += 8) oct.push(parseInt(padded.slice(i, i + 8).split("").reverse().join(""), 2));
+  const ob = oct.map(o => o.toString(2).padStart(8, "0").split("").reverse().join("")).join("").slice(lost);
+  const recv = fromBits(ob).slice(0, s.length);
+  const scr = gsmDecode(recv);
+  $("#encbubble").textContent = scr;
+  $("#encout").textContent =
+    (bad.length ? `not in GSM 03.38 (skipped): ${bad.join(" ")}\n` : "") +
+    `septets (${s.length})  ${hex(s)}\npacked (${oct.length} B)   ${hex(oct)}\nread after losing ${lost} bit(s): ${hex(recv)}\n` +
+    `ESC septets not drawn: ${recv.filter((v, i) => v === 0x1b && !(recv[i + 1] in EXT)).length}\nscreen  ${scr}`;
+}
+$("#encin").addEventListener("input", encode); $("#enclost").addEventListener("input", encode);
+$("#encbecause").onclick = () => { $("#encin").value = "because there is nothing special to understand anyway."; $("#enclost").value = 16; encode(); };
+$("#encreset").onclick = () => { $("#encin").value = D.forward.plaintext; $("#enclost").value = 2; encode(); };
+encode();
+
+// ---------- decoder
+for (let k = 0; k < 7; k++) { const o = document.createElement("option"); o.value = k; o.textContent = k; $("#decshift").appendChild(o); }
+$("#decin").value = D.screen;
+function build(obs, ins, semis) {
+  const s = obs.slice(); semis.forEach(i => s[i] = 0x3b);
+  [...ins].sort((a, b) => b - a).forEach(i => s.splice(i, 0, 0x1b));
+  return s;
+}
+const legalAt = (obs, i) => !(i < obs.length && ((obs[i] in EXT) || obs[i] === 0x1b));
+function decode() {
+  const { s: obs, bad } = gsmEncode($("#decin").value);
+  const lines = [];
+  if (bad.length) lines.push(`not in GSM 03.38 (ignored): ${bad.join(" ")}`);
+  const tbl = [];
+  for (let k = 0; k < 7; k++) { const t = gsmDecode(shifted(obs, k)); tbl.push([k, score(t), t]); }
+  let k = $("#decshift").value === "auto" ? tbl.slice().sort((a, b) => b[1] - a[1])[0][0] : +$("#decshift").value;
+  let ins = [], semis = [];
+  const sc = () => score(gsmDecode(shifted(build(obs, ins, semis), k)));
+  let best = sc();
+  const colons = obs.map((v, i) => v === 0x3a ? i : -1).filter(i => i >= 0);
+  for (let step = 0; step < 12; step++) {
+    let cand = null, cs = best + 0.005;
+    if ($("#decesc").checked) for (let i = 0; i <= obs.length; i++) {
+      if (ins.includes(i) || !legalAt(obs, i)) continue;
+      ins.push(i); const v = sc(); ins.pop();
+      if (v > cs) { cs = v; cand = ["e", i]; }
+    }
+    if ($("#decsemi").checked) for (const c of colons) {
+      if (semis.includes(c)) continue;
+      semis.push(c); const v = sc(); semis.pop();
+      if (v > cs) { cs = v; cand = ["s", c]; }
+    }
+    if (!cand) break;
+    (cand[0] === "e" ? ins : semis).push(cand[1]); best = cs;
+  }
+  const text = gsmDecode(shifted(build(obs, ins, semis), k));
+  lines.push(`realigned by ${k} bit(s); hidden ESC before screen septet(s): ${ins.sort((a, b) => a - b).join(", ") || "none"}; ':'→';' at: ${semis.join(", ") || "none"}`);
+  lines.push(`score ${best.toFixed(2)}`);
+  lines.push(``, text, ``, `all alignments (no repair):`);
+  tbl.forEach(([kk, s, t]) => lines.push(`  ${kk}  ${s.toFixed(2).padStart(6)}  ${t.replace(/\n/g, "␤").replace(/\r/g, "␍")}`));
+  $("#decout").textContent = lines.join("\n");
+}
+["#decin", "#decshift", "#decesc", "#decsemi"].forEach(s => $(s).addEventListener("input", decode));
+decode();
+</script>
+</body>
+</html>
