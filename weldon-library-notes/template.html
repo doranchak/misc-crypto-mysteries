@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Weldon Library notes (2012–2014): decoded, an art project of random typed letters</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --hl:#e0452b; --hl2:#6a4ce2; --up:#2b2b28; --lo:#d9d6cc;
+    --row0:#257de0; --row1:#0b9e6f; --row2:#d4762b;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --hl:#f06a50; --hl2:#9887ef; --up:#e8e8e3; --lo:#45463f;
+      --row0:#4b98ee; --row1:#3cc08f; --row2:#e8954f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.12rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line)}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)} .btn.on{border-color:var(--accent);background:var(--accent-bg)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  input[type=range]{flex:1;min-width:180px}
+  textarea{width:100%;min-height:70px;resize:vertical}
+  nav.toc{font-size:.9rem} nav.toc a{margin-right:14px;white-space:nowrap}
+  .gl{display:inline-block;background-image:url(img/glyphs.png);background-repeat:no-repeat;background-color:#fff;border-radius:3px;vertical-align:middle}
+  .gbox{display:inline-flex;flex-direction:column;align-items:center;margin:1px;font-family:var(--mono);font-size:.72rem;line-height:1.1;color:var(--muted)}
+  .gbox b{color:var(--fg);font-size:.85rem}
+  .gbox.hit .gl{outline:2px solid var(--hl)}
+  .keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:6px}
+  .keycell{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);cursor:pointer}
+  .keycell .L{font:700 1.35rem var(--mono);width:1.4em;text-align:center}
+  .keycell .nm{font-size:.78rem;line-height:1.25}
+  .keycell .nm i{color:var(--muted);font-style:normal}
+  .keycell.sel{border-color:var(--hl);box-shadow:0 0 0 1px var(--hl)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .viewwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:820px){.viewwrap{grid-template-columns:1fr}}
+  #vSvg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;user-select:none}
+  #vSvg .hit{fill:transparent;stroke:transparent;stroke-width:3;cursor:pointer}
+  #vSvg .hit:hover{stroke:var(--hl)}
+  #vSvg .sel{fill:rgba(106,76,226,.16);stroke:var(--hl2);stroke-width:3}
+  #vSvg .cur{stroke:var(--hl);stroke-width:4}
+  #vSvg .lt{font-family:Menlo,Consolas,monospace;font-weight:700;fill:#c4321b;paint-order:stroke;stroke:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .declines{font-family:var(--mono);font-size:1.02rem;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .declines .ln{color:var(--muted);font-size:.75rem;display:inline-block;width:2.2em}
+  .declines span.c{cursor:pointer;padding:0 1px;border-radius:3px}
+  .declines span.c.sel{background:rgba(106,76,226,.22)}
+  .declines span.c.cur{background:var(--hl);color:#fff}
+  .declines span.c.obj{color:var(--accent);font-weight:700}
+  #vInfo{min-height:3.2em;font-size:.92rem;margin:6px 0}
+  .strip{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0}
+  .tline{display:grid;grid-template-columns:2.4em 1fr;gap:6px;align-items:center;margin:2px 0}
+  .tline .ln{font-family:var(--mono);font-size:.75rem;color:var(--muted);text-align:right}
+  .diff{color:var(--warn);background:var(--warn-bg);border-radius:3px;padding:0 3px;font-family:var(--mono)}
+  .bar{display:flex;flex-wrap:wrap;gap:1px;margin:3px 0 10px}
+  .bar i{display:block;width:7px;height:16px;border-radius:1px}
+  .bar i.U{background:var(--up)} .bar i.l{background:var(--lo)}
+  .bar i.r0{background:var(--row0)} .bar i.r1{background:var(--row1)} .bar i.r2{background:var(--row2)}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+  #kSvg{display:block;width:100%;max-width:760px;height:auto}
+  #kSvg .key{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+  #kSvg .key.cur{stroke:var(--hl);stroke-width:4}
+  #kSvg .kl{font:600 15px Menlo,Consolas,monospace;fill:var(--fg);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  #kSvg .seg{fill:none;stroke-width:4;stroke-linecap:round}
+  #kSvg .seg.adj{stroke:var(--row1)} #kSvg .seg.far{stroke:var(--muted)}
+  #kSvg .shift{font:700 12px system-ui;fill:var(--hl)}
+  .kout{font-family:var(--mono);font-size:1rem;word-break:break-all;line-height:1.7}
+  .kout .U{font-weight:700} .kout .now{background:var(--hl);color:#fff;border-radius:3px}
+  .pal{display:flex;flex-wrap:wrap;gap:3px}
+  .pal button{padding:2px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;line-height:0}
+  .pal button:hover{border-color:var(--hl)}
+  .encout{display:flex;flex-wrap:wrap;gap:2px 0;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:60px}
+  .encout .sp{display:inline-block;width:18px}
+  .encout .raw{font-family:var(--mono);color:#555;padding:0 3px}
+  .encout .br{flex-basis:100%;height:0}
+  .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .figs figure{margin:0} .figs img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+  .figs figcaption{font-size:.8rem;color:var(--muted);margin-top:3px}
+  @media (max-width:700px){.figs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>The Weldon Library notes (Western University, 2012–2014)</h1>
+<div class="sub">Glyph notes left in library books in London, Ontario. They are now fully decoded with the artist's key. The text is three strings of hand-typed random letters with no message.</div>
+<nav class="toc">
+  <a href="#status">Result</a><a href="#online">Was it already solved?</a><a href="#key">The key</a><a href="#viewer">Note viewer</a>
+  <a href="#transcription">Transcription</a><a href="#typing">Why it's random typing</a><a href="#variants">Copies &amp; variants</a>
+  <a href="#tools">Encoder / decoder</a><a href="#y2014">2014 attempt</a><a href="#files">Files</a>
+</nav>
+
+<div class="card status" id="status">
+  <div class="label">Result: explained and decoded, no hidden message</div>
+  <div class="big">The notes are an art project. Each of the 52 glyphs stands for one keyboard letter, <span class="mono">A–Z</span> or <span class="mono">a–z</span>, in a home-made font the artist called “Sculpture 2.0”. Read through that key, the three different notes become strings such as <span class="mono">JsdlLoqiwbnmczx vaqQWMNOP…</span>, which spell nothing.</div>
+  <ul>
+    <li>The 2014 sightings (18 to 20 notes) are copies of just three texts: the <b>leaf</b> note (127 glyphs), the <b>gem</b> note (129) and the <b>feather</b> note (133). I transcribed all three from photos. Every glyph matches the artist's key, so the decoding has no gaps or guesses.</li>
+    <li>The key was published by the <i>Toronto Star</i> on 5 April 2014. The art instructor passed it on from the anonymous student artist. The <i>Star</i> printed the start of its own note, <span class="mono">JsdlLoqiwb…</span>, and this matches the feather note glyph for glyph.</li>
+    <li>The one coloured glyph in each note is the letter of the object in its envelope: green <b>l</b> = leaf, green <b>i</b> = gem, orange <b>m</b> = feather.</li>
+    <li>New here: the letters are not machine-random. They were <b>typed by hand on a QWERTY keyboard</b>.
+      <ul>
+        <li>Capitals come in long runs, up to 26 letters long, as if Caps Lock or Shift was held: 106 case changes where 189 are expected.</li>
+        <li>Neighbouring letters are often neighbouring keys (<span class="mono">sd · bnm · zx · QW · OP · NBV</span>): 97 such pairs where 64 are expected.</li>
+        <li>Doubled letters are avoided: 4 where 16 are expected.</li>
+      </ul>
+      All three are significant at p&nbsp;&lt;&nbsp;0.001. It is the mark of someone mashing keys, not a random-number generator. See <a href="#typing">the statistics</a>.</li>
+  </ul>
+</div>
+
+<h2 id="online">Was it already solved?</h2>
+<p>Yes, in the sense that matters. The story was explained in April 2014, though nobody published the decoded letter strings or tested how they were made.</p>
+<ul>
+  <li><b>9 March 2014.</b> Economist Mike Moffatt finds the first note in <i>International economics: trade and investment</i> (Kjeldsen-Kragh, HF1379.K535 2002), 3rd-floor stacks, D.B. Weldon Library. The envelope also holds a plastic leaf with a red and a cyan paint dot. He offers $100 for a solution (<a href="https://web.archive.org/web/20161001112633/http://www.swontario.ca:80/2014/03/secret-cryptogram-note-found-in-db-weldon-library-stacks.html">his blog post, archived</a>). The back of every note carries the address <span class="mono">000xyz.blog.ca</span>, an empty blog titled “DBW Stack”.</li>
+  <li><b>11 March 2014.</b> Randy Richmond's <i>London Free Press</i> story (<a href="http://www.stratfordbeaconherald.com/2014/03/11/western-university-economist-searching-for-meaning-of-cryptic-note-he-found-at-weldon-library">syndicated copy</a>). A library employee sends Moffatt two similar notes. CTV, Boing Boing, Maclean's and Reddit follow.</li>
+  <li><b>26 March–1 April 2014.</b> Nick Pelling's <i>Cipher Mysteries</i> posts:
+    <ul>
+      <li><a href="https://ciphermysteries.com/2014/03/26/the-weldon-ciphers">“The Weldon Ciphers”</a> reports Chris Demwell's finding of about 50 glyphs, too many for simple substitution.</li>
+      <li><a href="https://ciphermysteries.com/2014/03/29/weldon-ciphers-transcribed">“Weldon Ciphers transcribed…”</a> finds that the 18 known notes are only three different texts, and guesses “A-Z and a-z”.</li>
+      <li><a href="https://ciphermysteries.com/2014/04/01/alternative-angles-weldon-ciphers">“More Weldon cipher stuff…”</a> covers the fish/dog glyph pair and other theories.</li>
+    </ul>
+    In the comments, Escher7 and Dennis noticed that the first 17 glyphs of every note are all different.</li>
+  <li><b>5 April 2014.</b> Jordan Himelfarb, <i>Toronto Star</i>, <a href="https://www.thestar.com/news/insight/2014/04/05/i_cracked_the_code_at_the_western_university_library.html">“Solving the mystery of the Weldon Library letters”</a>.
+    <ul>
+      <li>A chat-room user, +Myst0wn, found the blog owner's profile, named “Sculpture 2.0”. That led Himelfarb to the idea of <i>social sculpture</i> and to Western art instructor Kelly Jazvac.</li>
+      <li>Jazvac said the notes came from a second-year sculpture and installation class she taught in 2012. An undergraduate placed <b>121 letters</b> in the stacks. The artist wished to stay anonymous.</li>
+      <li>The <i>Star</i> wrote that the symbols “do in fact correspond to the Roman alphabet — 26 capital letters, 26 lower case. But in each of the letters they are arranged randomly, thus making the notes meaningless, in the literal sense”. It printed the key and the opening of its own note, <span class="mono">JsdlLoqiwb</span>.</li>
+      <li>Himelfarb also found the 20th note himself, on page 16 of <i>Mind Matters</i>. It came with an orange feather and a picture of a table.</li>
+    </ul></li>
+  <li><b>5 April 2014.</b> <a href="https://ciphermysteries.com/2014/04/05/weldon-ciphers-resolved-seem">“Weldon Ciphers resolved (it would seem)…”</a> concludes it was “a puzzle-like thing … but with a meaningless plaintext”. In May 2025 the GC Wizard geocaching app asked there for permission to add the symbol table, after a user came across the code in a Czech geocaching museum.</li>
+</ul>
+<p class="small">I found no later claim of a real message that holds up. A November 2015 comment on Pelling's first post reads one line as “GRIPPLE”, but it ignores the published key. Under the key, that line is random letters.</p>
+
+<h2 id="key">The key (“Sculpture 2.0”)</h2>
+<p>Here are all 52 glyphs, cut from the note photos, with the letter each one types. For each glyph the card gives my description, then <i>Pelling/Demwell's 2014 name</i> and <i>your 2014 Evernote name</i>, then how often it occurs in notes 1/2/3. Click a card to highlight that glyph in the <a href="#viewer">viewer</a>. The published key image is at <a href="https://ciphermysteries.com/wp-content/uploads/sites/6/2014/04/weldon-cipher-key.png">Cipher Mysteries</a>.</p>
+<div class="keygrid" id="keyGrid"></div>
+<details><summary>Plain-text key (copyable)</summary><pre class="mono small" id="keyPlain"></pre></details>
+
+<h2 id="viewer">Note viewer</h2>
+<p>Hover over a glyph to read it, or click one to mark every copy of that letter. The decoded lines on the right are linked to the photo.</p>
+<div class="tabs" id="vTabs"></div>
+<div class="row"><label><input type="checkbox" id="vLetters"> show letters on the photo</label>
+  <button class="btn" id="vClear">clear marks</button></div>
+<div class="viewwrap">
+  <div><svg id="vSvg"></svg></div>
+  <div>
+    <div id="vInfo" class="card small">Hover a glyph.</div>
+    <div class="declines" id="vLines"></div>
+    <p class="small" id="vMeta"></p>
+  </div>
+</div>
+
+<h2 id="transcription">Transcription and decoding</h2>
+<p>These are the three base texts, line by line as printed: the glyphs (redrawn from the sprite) with the letters underneath. I checked my transcription against two earlier ones: Chris Demwell's and Nick Pelling's from 2014, and your own glyph-name list from 11 March 2014. They agree on 387 of 389 glyphs. Each of them drops one glyph, and the photos confirm both.</p>
+<div id="diffs"></div>
+<div class="tabs" id="tTabs"></div>
+<div id="tBody"></div>
+
+<h2 id="typing">Why it's random typing, not a message</h2>
+<p>I decoded the letters with the key, so I could test them directly. Each test below compares a note with 20,000 shuffles of that same note's own letters. A shuffle keeps the letter counts and the number of capitals, and destroys only the order. If the artist had used a random-number generator, the real order would look like a typical shuffle. It does not.</p>
+<div id="statTable"></div>
+<ul class="small">
+  <li><b>Not a language.</b> The index of coincidence of the 26 case-folded letters is <span id="ic26"></span>. Random letters give 0.0385 and English 0.066. The letter mix is uneven, though (χ² on 52 letters: <span id="chi52"></span>), as hand typing tends to be. The bottom row is typed less than its share: <span id="rows"></span>.</li>
+  <li><b>No early repeats.</b> In each note, the first 17 glyphs are all different, and glyph 18 is the first repeat. If letters were drawn at random, 17 distinct in a row would happen 5.3% of the time, and in all three notes about 1 in 7,000 (<span id="p17"></span>). People typing “randomly” avoid repeats.</li>
+  <li><b>Not picked from a character map.</b> Alphabet neighbours that are not keyboard neighbours (like <span class="mono">ST</span>) occur no more than chance allows: 18 against 17 expected. Keyboard neighbours that are not alphabet neighbours (like <span class="mono">QW</span> and <span class="mono">zx</span>) are strongly in excess: 73 against 51, p&nbsp;=&nbsp;0.001. So the letters came from a QWERTY keyboard, not from clicking glyphs in an A–Z palette.</li>
+  <li><b>Shared fragments.</b> The only trigrams found in more than one note are <span class="mono">KQA</span> and <span class="mono">GHA</span>, in both the gem and feather notes. The most common case-folded pairs are <span id="bigr"></span>, most of them adjacent keys.</li>
+</ul>
+<h3>Case and keyboard-row barcodes</h3>
+<p class="small">Each cell is one glyph in reading order. On the first bar of each note, <span class="sw" style="background:var(--up)"></span>marks a capital and <span class="sw" style="background:var(--lo)"></span>a lower-case letter. On the second, the colour is the keyboard row: <span class="sw" style="background:var(--row0)"></span>QWERTYUIOP, <span class="sw" style="background:var(--row1)"></span>ASDFGHJKL, <span class="sw" style="background:var(--row2)"></span>ZXCVBNM. The real notes show long blocks. Press shuffle to see what random order looks like.</p>
+<div class="row"><button class="btn" id="bShuf">shuffle letters</button><button class="btn" id="bReal">real order</button></div>
+<div id="bars"></div>
+<h3>Watch it being typed</h3>
+<p class="small">Step through a note on a QWERTY keyboard. <span class="sw" style="background:var(--row1)"></span>Green strokes are moves to a neighbouring key, grey strokes are longer jumps, and ⇧ marks a capital.</p>
+<div class="row">
+  <select id="kNote"></select>
+  <button class="btn" id="kPlay">▶ play</button>
+  <input type="range" id="kPos" min="1" value="1">
+  <span class="mono small" id="kCount"></span>
+  <label class="small"><input type="checkbox" id="kHeat"> letter-frequency heat</label>
+</div>
+<svg id="kSvg" viewBox="0 0 760 200"></svg>
+<div class="kout" id="kOut"></div>
+
+<h2 id="variants">Copies and variants</h2>
+<p>Pelling's 29 March 2014 survey of the first 18 notes, rewritten in key letters (A = leaf text, B = gem text, C = feather text). Where the copies differ, it is only in their endings. That suggests the artist edited one typed string between print runs. The replacement ending <span class="mono">op</span> is itself two neighbouring keys.</p>
+<table>
+<tr><th>Notes</th><th>Text</th><th>Difference</th></tr>
+<tr><td>01 (Moffatt), 18</td><td>A</td><td>none</td></tr>
+<tr><td>02, 05, 10, 15</td><td>B</td><td>none</td></tr>
+<tr><td>06, 14</td><td>B</td><td>two extra glyphs, triangle + waves = <span class="mono">KQ</span></td></tr>
+<tr><td>09</td><td>B</td><td>last two glyphs missing: ends <span class="mono">…iZKAPg</span></td></tr>
+<tr><td>13</td><td>B</td><td>last six glyphs missing: ends <span class="mono">…HLmBiGHA iZ</span></td></tr>
+<tr><td>03, 07, 12, 16</td><td>C</td><td>none</td></tr>
+<tr><td>04, 08, 11, and the Star's note 20</td><td>C</td><td>ending <span class="mono">…mH NhBMR</span> replaced by <span class="mono">…mH op</span></td></tr>
+<tr><td>17</td><td>C</td><td>last five glyphs missing: ends <span class="mono">…mH</span></td></tr>
+</table>
+<p class="small">I checked note 20 myself against the <i>Star</i>'s photo. It is text C reflowed around a table picture: <span class="mono">JsdlLoqiwbnmczx vaqQWMNOPkzxpfG … dsypHnOI mHop</span>.</p>
+<div class="figs">
+  <figure><a href="source/note1_leaf_pillow.png"><img src="img/note1.jpg" alt="Leaf note with pillow picture and a plastic leaf"></a><figcaption>Note 1: leaf + pillow (Moffatt's note)</figcaption></figure>
+  <figure><a href="source/note2_gem_vase.jpg"><img src="img/note2.jpg" alt="Gem note with vase picture"></a><figcaption>Note 2: green gem + vase</figcaption></figure>
+  <figure><a href="source/note3_feather_glass.jpg"><img src="img/note3.jpg" alt="Feather note with drinking glass picture and an orange feather"></a><figcaption>Note 3: orange feather + glass</figcaption></figure>
+</div>
+
+<h2 id="tools">Encoder / decoder</h2>
+<h3>Encoder: letters → glyphs</h3>
+<p class="small">Type anything. Letters become glyphs, a space is a gap, and other characters pass through unchanged. Pick an object to colour its glyph the way the notes do.</p>
+<textarea id="encIn">JsdlLoqiwbnmczx</textarea>
+<div class="row"><label>object colour: <select id="encObj"><option value="">none</option><option value="l">leaf (green l)</option><option value="i">gem (green i)</option><option value="m">feather (orange m)</option></select></label>
+  <button class="btn" data-fill="note1">load leaf note</button><button class="btn" data-fill="note2">load gem note</button><button class="btn" data-fill="note3">load feather note</button></div>
+<div class="encout" id="encOut"></div>
+<h3>Decoder: glyphs → letters</h3>
+<p class="small">Click the glyphs in order, or type glyph names in the box below, separated by commas, slashes or new lines. Any of the three naming schemes on this page works, for example <span class="mono">ufo, leaf, bubble, dog</span> or <span class="mono">threecircle / golf green / olive</span>.</p>
+<div class="pal" id="pal"></div>
+<div class="row"><input type="text" id="decOut" style="flex:1" placeholder="letters appear here"><button class="btn" id="decBk">⌫</button><button class="btn" id="decClr">clear</button></div>
+<textarea id="nameIn" placeholder="ufo, leaf, bubble, dog, apple"></textarea>
+<div class="kout" id="nameOut"></div>
+
+<h2 id="y2014">Your 2014 attempt</h2>
+<p>Your Evernote note of 11 March 2014 has a glyph-name transcription of all three notes, made before Pelling's was posted. It is accurate apart from one dropped circle (note 1, line 6, glyph 7). You also ran <span class="mono">zkdecrypto-lite</span> on the notes, treating them as a homophonic cipher. The runs scored 14,449–33,877 and produced chance fragments such as “WOMEN FEATHEC ORANGE”, which seemed to hint at the orange-feather note. They were coincidence. With 47–49 different glyphs in only ~130 positions, a homophonic solver has enough freedom to pull English-looking fragments out of any text. The real plaintext is the keyboard letters above.</p>
+
+<h2 id="files">Files and method</h2>
+<ul class="small">
+  <li><a href="transcription.txt">transcription.txt</a>: the three texts in key letters, one printed line per row.</li>
+  <li><a href="source/">source/</a>: the three photos from your Evernote note (Moffatt's leaf photo, taken upright from its EXIF orientation, plus the gem and feather photos), Pelling/Demwell's 2014 transcription, and your 2014 glyph-name list.</li>
+  <li><a href="work/analyze.py">work/analyze.py</a>: the statistics (shuffle tests, χ², IC, runs), written to <a href="work/stats.json">work/stats.json</a>.</li>
+  <li><a href="work/segment.py">work/segment.py</a>: finds every glyph in the photos. It fits cut points to each printed line with a dynamic program that uses each letter's width from the key, measured by <a href="work/measure_key.py">work/measure_key.py</a> (<a href="work/key_glyph_boxes.json">key_glyph_boxes.json</a>). Output: <a href="work/boxes.json">work/boxes.json</a>.</li>
+  <li><a href="work/build_assets.py">work/build_assets.py</a>: web images, the glyph sprite <a href="img/glyphs.png">img/glyphs.png</a> (52 black glyphs and 3 coloured ones, each cut from the photos), and the three-way transcription comparison. Then <a href="build_report.py">build_report.py</a> fills <a href="template.html">template.html</a> to make this page.</li>
+</ul>
+<p class="small">Sources: Moffatt's blog; <i>London Free Press</i> 11 March 2014; Pelling's <i>Cipher Mysteries</i> posts and comments, 26 March–5 April 2014; Himelfarb, <i>Toronto Star</i>, 5 April 2014. Links are in <a href="#online">the history above</a>. Report made 8 December 2026.</p>
+</main>
+
+<script>
+const DATA = %%DATA%%;
+const NOTES = ['note1','note2','note3'];
+const LABEL = {note1:'Note 1 · leaf + pillow', note2:'Note 2 · gem + vase', note3:'Note 3 · feather + glass'};
+const CELLS = DATA.sprite.cells, CW = DATA.sprite.w, CH = DATA.sprite.h;
+const NAMES = DATA.names;
+const ROWS = ['qwertyuiop','asdfghjkl','zxcvbnm'];
+const rowOf = c => ROWS.findIndex(r => r.includes(c.toLowerCase()));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function tile(ch, s = 0.5, coloured = false) {
+  const k = CELLS.indexOf(coloured ? ch + '*' : ch);
+  if (k < 0) return '';
+  return `<span class="gl" title="${ch} · ${esc(NAMES[ch][0])}" style="width:${CW*s}px;height:${CH*s}px;background-size:${CELLS.length*CW*s}px ${CH*s}px;background-position:${-k*CW*s}px 0"></span>`;
+}
+const counts = {};
+for (const n of NOTES) { counts[n] = {}; for (const c of DATA.notes[n].lines.join('')) counts[n][c] = (counts[n][c]||0) + 1; }
+
+/* ---------- key ---------- */
+let selLetter = null;
+function buildKey() {
+  const L = Object.keys(NAMES);
+  $('keyGrid').innerHTML = L.map(ch => {
+    const [mine, pel, dor] = NAMES[ch];
+    const cs = NOTES.map(n => counts[n][ch]||0).join('/');
+    return `<div class="keycell" data-ch="${ch}">${tile(ch, 0.62)}<span class="L">${ch}</span><span class="nm">${esc(mine)}<br><i>${esc(pel)} · ${esc(dor)}</i><br><i>${cs}</i></span></div>`;
+  }).join('');
+  $('keyGrid').querySelectorAll('.keycell').forEach(el => el.onclick = () => {
+    selLetter = el.dataset.ch === selLetter ? null : el.dataset.ch;
+    $('keyGrid').querySelectorAll('.keycell').forEach(e => e.classList.toggle('sel', e.dataset.ch === selLetter));
+    drawViewer(); if (selLetter) $('viewer').scrollIntoView({behavior:'smooth'});
+  });
+  $('keyPlain').textContent = L.map(ch => `${ch}  ${NAMES[ch][0]}  (Pelling: ${NAMES[ch][1]}; 2014: ${NAMES[ch][2]})`).join('\n');
+}
+
+/* ---------- viewer ---------- */
+let vNote = 'note1', vCur = -1;
+function drawViewer() {
+  const N = DATA.notes[vNote], [W, H] = N.size, show = $('vLetters').checked;
+  let s = `<image href="${N.img}" width="${W}" height="${H}"/>`;
+  N.glyphs.forEach((g, i) => {
+    const [x, y, w, h] = g.box, p = Math.max(2, h * 0.12);
+    const cls = 'hit' + (g.ch === selLetter ? ' sel' : '') + (i === vCur ? ' cur' : '');
+    s += `<rect class="${cls}" data-i="${i}" x="${x-p}" y="${y-p}" width="${w+2*p}" height="${h+2*p}" rx="3"/>`;
+    if (show) s += `<text class="lt" x="${x+w/2}" y="${y-h*0.45}" style="font-size:${Math.max(9,h*0.62)}px;stroke-width:${Math.max(2,h*0.12)}px">${g.ch}</text>`;
+  });
+  const svg = $('vSvg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  svg.querySelectorAll('.hit').forEach(r => {
+    r.onmouseenter = () => setCur(+r.dataset.i);
+    r.onclick = () => { const ch = N.glyphs[+r.dataset.i].ch; selLetter = selLetter === ch ? null : ch; syncKeySel(); drawViewer(); };
+  });
+  let k = 0;
+  $('vLines').innerHTML = N.lines.map((ln, li) => `<div><span class="ln">${li+1}</span>` + [...ln].map(c => {
+    const i = k++; const cls = 'c' + (c === selLetter ? ' sel' : '') + (i === vCur ? ' cur' : '') + (c === N.coloured ? ' obj' : '');
+    return `<span class="${cls}" data-i="${i}">${c}</span>`; }).join('') + '</div>').join('');
+  $('vLines').querySelectorAll('span.c').forEach(e => {
+    e.onmouseenter = () => setCur(+e.dataset.i);
+    e.onclick = () => { const ch = N.glyphs[+e.dataset.i].ch; selLetter = selLetter === ch ? null : ch; syncKeySel(); drawViewer(); };
+  });
+  const total = N.glyphs.length, distinct = new Set(N.lines.join('')).size;
+  $('vMeta').innerHTML = `${total} glyphs in ${N.lines.length} lines, ${distinct} different letters. Object in the envelope: ${N.object}; its glyph <b>${N.coloured}</b> is printed in colour.` + (selLetter ? ` Marked: <b>${selLetter}</b> ×${counts[vNote][selLetter]||0}.` : '');
+}
+function syncKeySel() { $('keyGrid').querySelectorAll('.keycell').forEach(e => e.classList.toggle('sel', e.dataset.ch === selLetter)); }
+function setCur(i) {
+  vCur = i; const N = DATA.notes[vNote], g = N.glyphs[i];
+  const lineStart = N.glyphs.findIndex(x => x.line === g.line);
+  const [mine, pel, dor] = NAMES[g.ch];
+  $('vInfo').innerHTML = `${tile(g.ch, 0.75, g.ch === N.coloured)} &nbsp;<b class="mono" style="font-size:1.3rem">${g.ch}</b> &nbsp;line ${g.line}, glyph ${i - lineStart + 1} (overall ${i+1})<br>${esc(mine)} <span class="small">· Pelling “${esc(pel)}” · 2014 “${esc(dor)}”</span>`;
+  $('vSvg').querySelectorAll('.hit').forEach(r => r.classList.toggle('cur', +r.dataset.i === i));
+  $('vLines').querySelectorAll('span.c').forEach(e => e.classList.toggle('cur', +e.dataset.i === i));
+}
+function buildTabs(el, cb, cur) {
+  el.innerHTML = NOTES.map(n => `<button class="btn${n===cur?' on':''}" data-n="${n}">${LABEL[n]}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset.n); });
+}
+
+/* ---------- transcription ---------- */
+function drawTranscription(n) {
+  const N = DATA.notes[n];
+  $('tBody').innerHTML = `<div class="card">` + N.lines.map((ln, li) =>
+    `<div class="tline"><span class="ln">${li+1}</span><div class="strip">` +
+    [...ln].map(c => `<span class="gbox">${tile(c, 0.5, c === N.coloured)}<b>${c}</b></span>`).join('') + `</div></div>`).join('') +
+    `<p class="mono small" style="margin-top:10px">${N.lines.join(' ')}</p></div>`;
+}
+function drawDiffs() {
+  const out = [];
+  for (const n of NOTES) for (const r of DATA.comparison[n]) {
+    for (const [who, ops] of [['Pelling/Demwell 2014', r.pelling_ops], ['your 2014 list', r.doranchak_ops]])
+      for (const o of ops) {
+        const what = o[0] === '-' ? `omits <span class="diff">${o[1]}</span> (${esc(NAMES[o[1]][0])} ${tile(o[1],0.4)})`
+                   : o[0] === '+' ? `adds <span class="diff">${o[1]}</span>` : `reads <span class="diff">${o[2]}</span> for ${o[1]}`;
+        out.push(`<li>${LABEL[n]}, line ${r.line}: ${who} ${what}. My reading of the line: <span class="mono">${r.mine}</span>.</li>`);
+      }
+  }
+  $('diffs').innerHTML = `<ul class="small">${out.join('')}</ul>`;
+}
+
+/* ---------- statistics ---------- */
+function fmtP(p) { return p < 1e-4 ? '&lt; 0.0001' : p < 0.001 ? p.toExponential(1) : p.toFixed(3); }
+function drawStats() {
+  const S = DATA.stats, rows = [
+    ['kb_adjacent', 'neighbouring-key pairs', 'high'], ['kb_adj_not_alpha', '… not also alphabet neighbours', 'high'],
+    ['same_row', 'pairs on the same keyboard row', 'high'], ['case_changes', 'case changes (capital ↔ lower case)', 'low'],
+    ['folded_doubles', 'doubled letters (ignoring case)', 'low'], ['alpha_not_kb', 'alphabet neighbours that are not keyboard neighbours', 'high'],
+    ['same_hand', 'pairs typed by the same hand', 'high']];
+  const cols = [['all notes', S.all.perm], ...NOTES.map(n => [LABEL[n].split(' · ')[0], S.notes[n].perm])];
+  let h = '<table><tr><th>statistic (adjacent pairs)</th>' + cols.map(c => `<th class="num">${c[0]}<br>obs / exp</th><th class="num">p</th>`).join('') + '</tr>';
+  for (const [k, label, side] of rows) {
+    h += `<tr><td>${label}</td>` + cols.map(([_, P]) => {
+      const v = P[k], p = side === 'high' ? v.p_high : v.p_low, strong = p < 0.01;
+      return `<td class="num">${v.obs} / ${v.exp.toFixed(1)}</td><td class="num"${strong ? ' style="font-weight:700"' : ''}>${fmtP(p)}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('statTable').innerHTML = h + '</table><p class="small">“exp” is the average over 20,000 shuffles. p is one-sided: the share of shuffles at least as extreme, in the direction typing would push it. Bold means p &lt; 0.01. Hand alternation shows no effect.</p>';
+  $('ic26').textContent = S.all.ic26.toFixed(4);
+  $('chi52').textContent = `${S.all.chi2_52[0].toFixed(1)} on ${S.all.chi2_52[1]} df, p = ${S.all.chi2_52[2].toFixed(4)}`;
+  const R = S.all.rows, E = S.all.rows_expected;
+  $('rows').textContent = Object.keys(R).map(k => `${k.toUpperCase()} ${R[k]} (exp ${E[k].toFixed(0)})`).join(', ');
+  $('p17').textContent = 'p = ' + S.all.p_three_notes_first17_unique.toExponential(2);
+  $('bigr').innerHTML = S.all.top_bigrams.slice(0, 8).map(b => `<span class="mono">${b[0]}</span>×${b[1]}${b[2] ? '✓' : ''}`).join(', ') + ' (✓ = neighbouring keys)';
+}
+let barsShuffled = false;
+function drawBars() {
+  $('bars').innerHTML = NOTES.map(n => {
+    let s = [...DATA.notes[n].lines.join('')];
+    if (barsShuffled) for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    return `<div class="small"><b>${LABEL[n]}</b>${barsShuffled ? ' (shuffled)' : ''}</div>` +
+      `<div class="bar">${s.map(c => `<i class="${c === c.toUpperCase() ? 'U' : 'l'}" title="${c}"></i>`).join('')}</div>` +
+      `<div class="bar">${s.map(c => `<i class="r${rowOf(c)}" title="${c}"></i>`).join('')}</div>`;
+  }).join('');
+}
+
+/* ---------- keyboard player ---------- */
+const KX = {}, KS = 62;
+ROWS.forEach((r, ri) => [...r].forEach((c, i) => KX[c] = [40 + ri * 22 + i * KS + KS / 2, 30 + ri * 56 + 24]));
+let kNote = 'note3', kTimer = null;
+function kText() { return DATA.notes[kNote].lines.join(''); }
+function adjacentKeys(a, b) { const [x1, y1] = KX[a.toLowerCase()], [x2, y2] = KX[b.toLowerCase()]; return a.toLowerCase() !== b.toLowerCase() && Math.hypot((x1-x2)/KS, (y1-y2)/56) <= 1.3; }
+function drawKeys() {
+  const t = kText(), pos = +$('kPos').value, heat = $('kHeat').checked;
+  const freq = {}; for (const c of t) freq[c.toLowerCase()] = (freq[c.toLowerCase()]||0) + 1;
+  const maxf = Math.max(...Object.values(freq));
+  let s = '';
+  const cur = t[pos - 1];
+  for (const [c, [x, y]] of Object.entries(KX)) {
+    const f = (freq[c]||0) / maxf;
+    const fill = heat ? `style="fill:rgba(224,69,43,${(0.08 + 0.75 * f).toFixed(2)})"` : '';
+    s += `<rect class="key${cur && c === cur.toLowerCase() ? ' cur' : ''}" x="${x - 27}" y="${y - 24}" width="54" height="48" rx="7" ${fill}/>`;
+    s += `<text class="kl" x="${x}" y="${y}">${c.toUpperCase()}${heat ? `<tspan font-size="10" dx="2">${freq[c]||0}</tspan>` : ''}</text>`;
+  }
+  const from = Math.max(1, pos - 8);
+  for (let i = from; i < pos; i++) {
+    const a = t[i - 1], b = t[i], [x1, y1] = KX[a.toLowerCase()], [x2, y2] = KX[b.toLowerCase()];
+    const op = (0.25 + 0.75 * (i - from + 1) / (pos - from)).toFixed(2);
+    s += `<line class="seg ${adjacentKeys(a, b) ? 'adj' : 'far'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" opacity="${op}"/>`;
+  }
+  if (cur && cur === cur.toUpperCase()) { const [x, y] = KX[cur.toLowerCase()]; s += `<text class="shift" x="${x + 14}" y="${y - 12}">⇧</text>`; }
+  $('kSvg').innerHTML = s;
+  let adj = 0; for (let i = 1; i < pos; i++) if (adjacentKeys(t[i-1], t[i])) adj++;
+  $('kCount').textContent = `${pos}/${t.length} · neighbour moves ${adj}/${pos - 1}`;
+  $('kOut').innerHTML = [...t].map((c, i) => `<span class="${c === c.toUpperCase() ? 'U' : ''}${i === pos - 1 ? ' now' : ''}">${c}</span>`).join('');
+}
+function kSetup() {
+  $('kNote').innerHTML = NOTES.map(n => `<option value="${n}"${n === kNote ? ' selected' : ''}>${LABEL[n]}</option>`).join('');
+  $('kNote').onchange = () => { kNote = $('kNote').value; $('kPos').max = kText().length; $('kPos').value = 1; drawKeys(); };
+  $('kPos').max = kText().length; $('kPos').value = 15;
+  $('kPos').oninput = drawKeys; $('kHeat').onchange = drawKeys;
+  $('kPlay').onclick = () => {
+    if (kTimer) { clearInterval(kTimer); kTimer = null; $('kPlay').textContent = '▶ play'; return; }
+    if (+$('kPos').value >= kText().length) $('kPos').value = 1;
+    $('kPlay').textContent = '❚❚ pause';
+    kTimer = setInterval(() => { const p = +$('kPos').value; if (p >= kText().length) { clearInterval(kTimer); kTimer = null; $('kPlay').textContent = '▶ play'; return; } $('kPos').value = p + 1; drawKeys(); }, 380);
+  };
+  drawKeys();
+}
+
+/* ---------- encoder / decoder ---------- */
+function encode() {
+  const obj = $('encObj').value, t = $('encIn').value;
+  $('encOut').innerHTML = [...t].map(c => /[A-Za-z]/.test(c) ? tile(c, 0.55, c === obj) : c === ' ' ? '<span class="sp"></span>' : c === '\n' ? '<span class="br"></span>' : `<span class="raw">${esc(c)}</span>`).join('');
+}
+const NAME2 = {};
+for (const [ch, ns] of Object.entries(NAMES)) for (const nm of ns) NAME2[nm.toLowerCase().replace(/\s+/g, ' ').trim()] = ch;
+Object.assign(NAME2, {atomix: 'W', game: 'i'});
+function decodeNames() {
+  const parts = $('nameIn').value.split(/[,\/\n;|]+/).map(s => s.toLowerCase().replace(/\s+/g, ' ').trim()).filter(Boolean);
+  $('nameOut').innerHTML = parts.length ? parts.map(p => NAME2[p] ? `<b>${NAME2[p]}</b>` : `<span class="diff" title="unknown name">?${esc(p)}</span>`).join('') : '';
+}
+function setupTools() {
+  $('encIn').oninput = encode; $('encObj').onchange = encode;
+  document.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => {
+    const n = b.dataset.fill; $('encIn').value = DATA.notes[n].lines.join('\n'); $('encObj').value = DATA.notes[n].coloured; encode(); });
+  encode();
+  $('pal').innerHTML = Object.keys(NAMES).map(ch => `<button data-ch="${ch}" title="${ch} · ${esc(NAMES[ch][0])}">${tile(ch, 0.5)}</button>`).join('');
+  $('pal').querySelectorAll('button').forEach(b => b.onclick = () => { $('decOut').value += b.dataset.ch; });
+  $('decBk').onclick = () => { $('decOut').value = $('decOut').value.slice(0, -1); };
+  $('decClr').onclick = () => { $('decOut').value = ''; };
+  $('nameIn').oninput = decodeNames;
+}
+
+/* ---------- init ---------- */
+buildKey();
+buildTabs($('vTabs'), n => { vNote = n; vCur = -1; drawViewer(); }, vNote);
+$('vLetters').onchange = drawViewer;
+$('vClear').onclick = () => { selLetter = null; syncKeySel(); drawViewer(); };
+drawViewer();
+drawDiffs();
+buildTabs($('tTabs'), drawTranscription, 'note1'); drawTranscription('note1');
+drawStats();
+drawBars(); $('bShuf').onclick = () => { barsShuffled = true; drawBars(); }; $('bReal').onclick = () => { barsShuffled = false; drawBars(); };
+kSetup();
+setupTools();
+</script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 2015 Ginter Code: a working decoder for the Codemaster's last puzzle</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --m6:#6a4ce2; --m6-bg:#ece8fc; --pick:#0b6e4f; --pick-bg:#cdebdc;
+    --c0:#e8f0fb; --c1:#fbeee2; --c2:#e6f5ec; --c3:#f6e7f3; --c4:#f5f3dc; --c5:#e4f3f6;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --m6:#a796f3; --m6-bg:#272040; --pick:#5fd1a2; --pick-bg:#1d3d2e;
+      --c0:#1d2735; --c1:#33271c; --c2:#1c3025; --c3:#30202d; --c4:#2e2c1b; --c5:#1b2e31; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.12rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line)}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)} .btn.on{border-color:var(--accent);background:var(--accent-bg)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  textarea{width:100%;min-height:58px;resize:vertical}
+  nav.toc{font-size:.9rem} nav.toc a{margin-right:14px;white-space:nowrap}
+  .scroll{overflow-x:auto}
+  .ok{color:var(--accent)} .bad{color:var(--warn)} .six{color:var(--m6)}
+  .tag{display:inline-block;font-size:.72rem;padding:0 6px;border-radius:9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .tag.ok{border-color:var(--accent);color:var(--accent)} .tag.bad{border-color:var(--warn);color:var(--warn)} .tag.six{border-color:var(--m6);color:var(--m6)}
+  /* message strip */
+  .strip{display:flex;flex-wrap:wrap;gap:6px 6px;font-family:var(--mono)}
+  .grp{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:6px;padding:2px 4px 1px;background:var(--card);cursor:pointer}
+  .grp:hover{border-color:var(--accent)} .grp.cur{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
+  .grp .ls{font-size:1.02rem;font-weight:700;letter-spacing:.06em}
+  .grp .mi{font-size:.66rem;color:var(--muted);line-height:1.1}
+  .grp .ls span.d{color:var(--warn);background:var(--warn-bg);border-radius:2px}
+  .grp .ls span.s{color:var(--m6);background:var(--m6-bg);border-radius:2px}
+  .plain{font-family:var(--mono);font-size:1rem;line-height:1.7;word-spacing:.25em}
+  /* decoder */
+  .tweettext{font-family:var(--mono);font-size:1rem;line-height:1.9;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+  .tweettext .k0{background:var(--c0)} .tweettext .k1{background:var(--c1)} .tweettext .k2{background:var(--c2)}
+  .tweettext .k3{background:var(--c3)} .tweettext .k4{background:var(--c4)} .tweettext .k5{background:var(--c5)}
+  .tweettext .pk{outline:2px solid var(--pick);border-radius:2px;font-weight:700}
+  .tweettext .pkb{outline:2px dashed var(--warn);border-radius:2px;font-weight:700}
+  .tweettext .pk6{outline:2px dashed var(--m6);border-radius:2px;font-weight:700}
+  table.grid{border-collapse:separate;border-spacing:3px;font-size:.8rem}
+  table.grid th{border:none;font-size:.75rem;text-align:center;padding:0 2px}
+  table.grid td{border:none;padding:0}
+  .cell{width:86px;min-height:64px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--card);line-height:1.15;position:relative}
+  .cell .L{font:700 1.15rem var(--mono)}
+  .cell .r{position:absolute;right:4px;top:3px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+  .cell .nm{font-size:.72rem;word-break:break-word}
+  .cell .v{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+  .cell.pick{background:var(--pick-bg);border-color:var(--pick);box-shadow:0 0 0 1px var(--pick)}
+  .cell.want{border-style:dashed;border-color:var(--warn);border-width:2px}
+  .cell.want6{border-style:dashed;border-color:var(--m6);border-width:2px}
+  .rowhead{font-family:var(--mono);font-size:.78rem;white-space:nowrap;padding-right:6px!important;vertical-align:middle!important}
+  .rowres{font:700 1.2rem var(--mono);text-align:center;vertical-align:middle!important;padding:0 6px!important}
+  .flow{font-family:var(--mono);font-size:.95rem;line-height:1.8}
+  .flow b{letter-spacing:.12em}
+  .kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;font-size:.92rem}
+  .kv div:nth-child(odd){color:var(--muted)}
+  .namegrid td{font-size:.76rem;padding:2px 5px;white-space:nowrap}
+  .namegrid td.in{background:var(--pick-bg)} .namegrid td.in6{background:var(--m6-bg)}
+  .namegrid td.hit{outline:2px solid var(--warn)}
+  .twt td{font-size:.84rem}
+  .twt td.txt{min-width:300px}
+  .twt td.mono{white-space:nowrap}
+  .scan{display:inline-block;text-align:center;font-size:.8rem;color:var(--muted);margin:4px 10px 4px 0}
+  .scan img{height:180px;border:1px solid var(--line);border-radius:6px;display:block;margin-bottom:2px}
+  .enc-out{font-family:var(--mono);font-size:1rem;background:var(--accent-bg);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;display:inline-block}
+  .reach td{font-family:var(--mono);font-size:.78rem}
+  .reach td.hit{background:var(--pick-bg)}
+</style>
+</head>
+<body>
+<main>
+<h1>The 2015 Ginter Code: a working decoder for the Codemaster's last puzzle</h1>
+<p class="sub">Sixty tweets from <a href="https://x.com/TheGinterCode">@TheGinterCode</a> (3–9 October 2015) hide a 350-letter message.
+To read it you need all 3,500 Topps Allen &amp; Ginter base cards from 2006–2015 and six ranking "methods".
+This page rebuilds the whole decoding chain from the tweets and the card fronts and runs it live in your browser.</p>
+
+<div class="card status">
+  <div class="label">Status</div>
+  <div class="big">Solved and reproduced. The decoder below gets <span id="stMatch">333</span> of the 350 letters straight from the tweets and card fronts. Five more come out right once three spreadsheet slips and one changed word in the Codemaster's working copy are allowed for. The last 12 come from the "arcane" sixth method, which was never published and which I could not reconstruct.</div>
+  <p class="small" style="margin-top:8px">The plaintext itself was found in 2016–17 by the winning team and published on their blog
+  (<a href="https://finalgintercodechamps.blogspot.com/2017/05/the-solution.html">"The Solution", May 2017</a>).
+  New here: the tweet times are read exactly from the tweet IDs, every name is checked against the card fronts, the whole
+  chain runs end to end, and the five misses are traced to specific cells. The message's final step, posting to
+  the Twitter account <span class="mono">GAMESETCRACKED</span>, can't be checked from here.</p>
+</div>
+
+<nav class="toc card">
+  <a href="#message">Message</a><a href="#how">How it works</a><a href="#methods">Methods &amp; clock</a>
+  <a href="#decoder">Decoder / visualizer</a><a href="#encoder">Encoder</a><a href="#disc">The five misses</a>
+  <a href="#m6">Method 6</a><a href="#tweets">Transcription</a><a href="#names">Card-front key</a><a href="#files">Files &amp; sources</a>
+</nav>
+
+<h2 id="message">1. The message</h2>
+<div class="card">
+<div class="plain" id="plainFmt"></div>
+</div>
+<p>Each box below is one tweet's 5 or 6 letters, in order of the tweet's posting minute (small number), which is the order the message is read in.
+<span class="ok">Plain letters</span> are reproduced by the decoder,
+<span class="bad" style="background:var(--warn-bg)">orange</span> letters are the five misses, and
+<span class="six" style="background:var(--m6-bg)">purple</span> letters come from method 6.
+Click a box to open that tweet in the decoder.</p>
+<div class="row"><button class="btn on" id="stripPlain">show plaintext</button><button class="btn" id="stripDec">show decoder output</button>
+<label class="small"><input type="checkbox" id="slipBox"> allow for the Codemaster's slips (<a href="#disc">§6</a>)</label></div>
+<div class="strip" id="strip"></div>
+<p class="small" id="stripStat"></p>
+<h3>What the message asks for</h3>
+<ul>
+<li><b>Password</b>: "the fin[al] nine letters of this message" are <span class="mono">ISCRACKED</span>. Moved up three (Caesar +3) that is <span class="mono">LVFUDFNHG</span>, and with alternating caps <span class="mono"><b>LvFuDfNhG</b></span>. It unlocks the account <span class="mono">GAMESETCRACKED</span>.</li>
+<li><b>Winning tweet</b>: an image of the first and last cards of the master set, tagged
+<span class="mono">#MASTERSETCOMPLETETHEFINALGINTERCODEISCRACKED</span>. The decoder picks <span id="firstLast"></span>.</li>
+<li>The Codemaster says the word "FIN" and the "FINALG" of the hashtag were deliberately put under the sixth, "arcane" method, as a last roadblock (<a href="#m6">§7</a>).</li>
+</ul>
+
+<h2 id="how">2. How the code works</h2>
+<ol>
+<li><b>Order and cards.</b> Each tweet carries a number <i>n</i> (1–60). Taken in that order, the tweets claim consecutive runs of card numbers: tweet 1 gets #1–6, tweet 2 gets #7–12, and so on to #350. A 60-letter tweet covers 6 numbers and a 50-letter tweet covers 5 (fifty 60-letter tweets plus ten 50-letter tweets is 3,500 letters).</li>
+<li><b>Chunks to cards.</b> The tweet's letters (punctuation and spaces removed) are cut into 10-letter chunks. The <i>A</i> value of the i-th "A-B" pair sends chunk i to card number base + A − 1.</li>
+<li><b>Letters to years.</b> The 10 letters of a chunk are laid on that number's ten cards, 2006 through 2015.</li>
+<li><b>Names.</b> Each card is scored by the name printed on its <i>front</i>. 2006–08 fronts print the full name and 2009–15 fronts print the surname only. Places, things, mononyms and stage names print the whole title. ("Always judge a book by its cover. We are as we appear.")</li>
+<li><b>Method.</b> The tweet's posting hour (US Eastern) picks one of six methods, which rotate every hour. Before noon the method is used "low end first", from noon on "high end first". <i>B</i> (default 1) is the rank to take. The chosen card gives up its letter.</li>
+<li><b>Order within the tweet.</b> The number list after the colon puts the tweet's 5 or 6 letters in order: the letter from chunk i goes to position <i>perm<sub>i</sub></i>.</li>
+<li><b>Order of the message.</b> The 60 short strings are read in order of the tweet's posting minute, 00 through 59 ("the great mystery's minute tail will show the way").</li>
+</ol>
+<p class="small">The blog's worked example is tweet 5 (cards #25–30). Chunk 1, <span class="mono">ALLTENYEAR</span>, has A=3, so it lands on card #27.
+The tweet was posted at 9:37 pm ET, which means method 2 (average letter value), high end first, and B=7 picks 2010 Hawpe = <b>E</b>.
+The tweet's six letters ECARTC, put in order by 2 6 4 3 1 5, give <b>TERACC</b>, which is read at minute 37: "…THE TWIT<b>TERACC</b>OUNT…".
+<a href="#" data-goto="5">Open tweet 5 in the decoder.</a></p>
+
+<h2 id="methods">3. The six methods and the clock</h2>
+<div class="scroll"><table>
+<tr><th>Method</th><th>Score of a card's front name</th><th>p.m. (high end first)</th><th>a.m. (low end first)</th><th>Eastern hours</th><th class="num">tweets</th></tr>
+<tbody id="methTab"></tbody></table></div>
+<p class="small">Letter values are A=1 … Z=26. The hours were confirmed by the Codemaster's June 2016 hint: two copies of one tweet were posted
+at the same minute six hours apart, and a 23-word "evening cohort" example came with the answers in hour order. The check below runs that example through this page's own code.</p>
+<div class="card" id="somethingBox"></div>
+
+<h2 id="decoder">4. Decoder and visualizer</h2>
+<div class="row">
+  <button class="btn" id="prevT">◀</button>
+  <select id="tSel"></select>
+  <button class="btn" id="nextT">▶</button>
+  <label class="small">step by <select id="stepBy"><option value="n">tweet number</option><option value="min">posting minute</option><option value="time">posting time</option></select></label>
+</div>
+<div id="tMeta" class="kv card"></div>
+<div id="tText" class="tweettext"></div>
+<p class="small">Each row is one chunk. Its ten letters sit on the ten cards (2006–2015) that share the chunk's card number. Each cell shows the letter, the front name, the score and the rank (#) under this tweet's method and direction.
+<span style="background:var(--pick-bg);border:1px solid var(--pick);padding:0 4px;border-radius:3px">Green</span> is the card the rules select.
+A dashed outline marks cards carrying the letter the message needs, where the selection misses or the method is the unknown 6th.</p>
+<div class="scroll"><table class="grid" id="tGrid"></table></div>
+<div class="flow card" id="tFlow"></div>
+
+<h2 id="encoder">5. Encoder</h2>
+<p>This works the code the way the Codemaster had to. Pick a tweet number (that fixes the card numbers) and a posting hour (that fixes the method).
+Write a 50- or 60-letter text and the string it must yield. The encoder tries every chunk-to-card assignment (A), every rank (B) and every ordering,
+and prints a tweet tail that decodes to your string, using the lowest ranks it can. Ranks that land on a tie with different letters are never used.</p>
+<div class="row">
+  <label>tweet # <input type="number" id="eN" min="1" max="60" value="5" style="width:4.5em"></label>
+  <label>hour (ET) <select id="eH"></select></label>
+  <span id="eInfo" class="small"></span>
+  <button class="btn" id="eLoad">load the real tweet</button>
+</div>
+<textarea id="eText" spellcheck="false"></textarea>
+<div class="row"><label>wanted output <input type="text" id="eWant" style="width:9em;text-transform:uppercase"></label>
+<button class="btn on" id="eGo">encode</button></div>
+<div id="eOut"></div>
+<details><summary>Reachability sheet (which letters each chunk can give on each card, with the ranks that give them)</summary><div class="scroll" id="eReach"></div></details>
+
+<h2 id="disc">6. The five misses: slips in the Codemaster's working copy</h2>
+<p>Methods 1–5 decide 338 chunks. 333 of them give the published letter outright. The other five each come out right after one small change to the Codemaster's data,
+the sort of slip you get when 3,500 names are typed into a spreadsheet by hand. The card scans show the fronts as listed, so the slips were in the Codemaster's sheet, not on the cards.
+Tick the box to apply all four changes and the decoder reaches <b>338/350</b>, everything except method 6.</p>
+<label class="row"><input type="checkbox" id="slipBox2"> <b>allow for the slips</b> (same switch as in §1)</label>
+<div id="discList"></div>
+
+<h2 id="m6">7. Method 6, "the arcane method": not reconstructed</h2>
+<p>Only two tweets fall in method 6's hours: tweet 33 (7:56 pm) and tweet 49 (7:20 pm), both "high end". Both have A values but no B values, and their 12 letters are the
+<b>FINALG</b> of the hashtag and the <b>NNINEL</b> in "THE FI<b>N NINE L</b>ETTERS". The Codemaster later wrote:</p>
+<blockquote>I'm sure you noticed this part of the message was one of the two within the arcane method (along with the "finalg" part of the winning hashtag). That was by design, as a kind of final roadblock for anyone who was running away with it… Originally it was "the last ten letters," but I realized that was stupidly easily guessed by anyone who had cracked everything but the arcane method, so I reworded it in a way that would be unambiguous to those who had cracked it, but inscrutable if you were missing only that part of the message.
+<br><span class="small">Flocculent Abe (the Codemaster), comment on the solution post</span></blockquote>
+<p>The solvers' write-up says only "Method 6 … much like the Codemaster, I'm not even sure what to say about this one." The June 2016 hint calls method 6 "impossible to perform in this abridged way",
+that is, on a bare list of words. So it needs something a word list doesn't have: the tweet's letter on each card, the year, or the card itself.</p>
+<h3>The hint tweets, in posting order</h3>
+<div id="m6Hints"></div>
+<h3>The 12 chunks and the cards that could have supplied each letter</h3>
+<div class="scroll"><table id="m6Tab"></table></div>
+<h3>What I tested (all failed)</h3>
+<ul>
+<li><b>Every method 1–5 in both directions</b> on all 12 chunks. None picks the needed card consistently, so method 6 is not a disguised copy of another method.</li>
+<li><b>2,656 name and letter scores</b>, each tried as a maximum, a minimum or an odd one out (<span class="mono">work/m6_features.py</span>). The scores came from A1Z26, Scrabble, phone keypad, QWERTY position and row, Morse dots/dashes/length, closed loops, stroke counts, letter frequency, symmetry and vowels, aggregated by max/min/sum/mean/first/last/distinct/mod-26/digital root, over the front name, the full name and the first name. They were also combined with the chunk letter (difference, modulus, its position in the name, its count, the letter at position <i>j</i> or at its own value). The best score is 6 of 12 chunks, which is what chance gives over that many tries.</li>
+<li><b>Matches between letter and name</b>: is the chunk letter in its card's name, as the only hit or the only miss? The longest shared run between the name and the tweet text (it fits LACKey and reNTERia, then fails)? The letter's position compared with name length? None works.</li>
+<li><b>The typos in tweet 49</b> ("Ann, faivorite, methad, noumber, sicx, abount, lhe, typaos"). The added or substituted letters n·i·a·o·c·n·l·a anagram to LACONIAN, and the letters they replace spell d·o·t. The typos fall on a possible selected position in chunks 1 (if 2008 Litz), 5 and 6, but not in 2–4, so they read as the Codemaster forcing letters into place rather than as a rule you can use.</li>
+</ul>
+<p class="small">Most of the needed cards are visually ordinary 2007–2009 player cards, so a rule that reads the artwork ("one that is very hard to see") can't be ruled out. Testing that would need scans of all 120 cards in these 12 groups.</p>
+
+<h2 id="tweets">8. Transcription: the 60 tweets</h2>
+<p class="small">The text is as posted. Times are US Eastern (EDT), worked out from each tweet's ID (Twitter "snowflake" timestamp, to the millisecond), so the minute and hour need no guessing. "Out" is the tweet's decoded string, which is read at its minute.
+<button class="btn" id="twSort">sort by posting time</button></p>
+<div class="scroll"><table class="twt"><thead><tr><th class="num">n</th><th>posted (ET)</th><th class="num">min</th><th>method</th><th>text</th><th>A-B</th><th>perm</th><th>cards</th><th>out</th></tr></thead><tbody id="twBody"></tbody></table></div>
+<details><summary>The other tweets by @TheGinterCode quoted in the solution post (riddles, start notice, June 2016 hint)</summary><div id="others"></div></details>
+
+<h2 id="names">9. Card-front key: all 3,500 names as the methods read them</h2>
+<p>Names come from <a href="https://www.baseballcardpedia.com/">Baseballcardpedia</a> checklists, cross-checked against <a href="https://www.cardboardconnection.com/">Cardboard Connection</a> and <a href="https://www.sportscardchecklist.com/">Sports Card Checklist</a> (27 entries corrected: typos, nicknames, and "Alamo" for "The Alamo").
+They are then cut to what the front prints, checked on card scans:</p>
+<div class="row">
+<span class="scan"><img src="media/fronts/2008-037.jpg" alt="2008 Allen &amp; Ginter #37 front: PEDRO MARTINEZ."><span>2008 #37: full name</span></span>
+<span class="scan"><img src="media/fronts/2010-147.jpg" alt="2010 Allen &amp; Ginter #147 front: GUZMAN."><span>2010 #147: surname only</span></span>
+<span class="scan"><img src="media/fronts/2011-028.jpg" alt="2011 Allen &amp; Ginter #28 front"><span>2011 #28: surname only</span></span>
+</div>
+<div class="row"><input type="text" id="nmFind" placeholder="filter: name or card #" style="width:18em">
+<span class="small"><span style="background:var(--pick-bg);padding:0 4px">green</span> = card in the master set; <span style="background:var(--m6-bg);padding:0 4px">purple</span> = possible method-6 card. Hover a cell for the checklist name.</span></div>
+<div class="scroll" style="max-height:520px;overflow-y:auto"><table class="namegrid" id="nmTab"></table></div>
+<details><summary>Spelling fixes to the base checklist</summary><div id="fixList" class="small"></div></details>
+<details><summary>2009–2015 cards whose front prints the whole title</summary><div id="titleList" class="small"></div></details>
+<details><summary>Fronts I could not confirm, and whether the other readings change the message</summary><div id="uncList"></div></details>
+
+<h2 id="files">10. Files and sources</h2>
+<ul class="small">
+<li><span class="mono">results/tweets.json</span>: the 60 tweets and 12 other tweets, with ID-derived times, A-B pairs and permutations.</li>
+<li><span class="mono">results/selections.csv / .json</span>: all 350 chunks with card, method, rank, chunk text, decoded and published letter, status and message position.</li>
+<li><span class="mono">results/master_set.csv</span>: the 350-card master set (several candidates listed for the five method-6 chunks that stay ambiguous).</li>
+<li><span class="mono">results/front_names.csv</span>: the 350 × 10 front-name key. <span class="mono">results/checklists_raw.json</span>: the three raw checklists.</li>
+<li><span class="mono">results/discrepancies.json</span>, <span class="mono">results/decoded_message.txt</span>.</li>
+<li><span class="mono">work/</span>: the scripts. <span class="mono">parse_tweets.py</span> and <span class="mono">parse_checklists.py</span> read the sources, <span class="mono">fronts.py</span> holds the front-name rules and fixes, <span class="mono">decode.py</span> is the decoder,
+<span class="mono">diagnose.py</span> prints the rankings for the misses, <span class="mono">sensitivity.py</span> tries the uncertain fronts, <span class="mono">m6_features.py</span> is the method-6 search, and <span class="mono">build_report.py</span> builds this page from <span class="mono">template.html</span>.</li>
+<li><span class="mono">source/</span>: the solution post (with all tweet embeds and comments) and the checklist pages. <span class="mono">media/fronts/</span>: card-front scans used for the checks.</li>
+</ul>
+<p class="small">Sources: <a href="https://finalgintercodechamps.blogspot.com/2017/05/the-solution.html">finalgintercodechamps, "The Solution" (May 2017)</a> ·
+<a href="https://x.com/TheGinterCode">@TheGinterCode</a> · Baseballcardpedia, Cardboard Connection and Sports Card Checklist A&amp;G 2006–2015 checklists · card scans from sportscardchecklist.com's image host.</p>
+<p class="small" id="selfTest"></p>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+// ---------- CORE (also run by work/check_js.mjs) ----------
+const YEARS = [2006,2007,2008,2009,2010,2011,2012,2013,2014,2015];
+const LET = s => s.toUpperCase().replace(/[^A-Z]/g, '');
+const methodOfHour = h => ((h - 2) % 6 + 6) % 6 + 1;
+const SLIP_NAMES = {'2012-28': 'Dustin Ackley', '2008-37': 'Martinez', '2010-147': 'Cristian Guzman'};
+const SLIP_TEXT = {2: t => t.replace('FORPOINTS', 'FOURPOINTS').slice(0, 60)};
+let base = 1;
+for (const t of DATA.tweets) { t.base = base; t.k = t.perm.length; base += t.k; }
+const TW = Object.fromEntries(DATA.tweets.map(t => [t.n, t]));
+const BYMIN = DATA.tweets.slice().sort((a, b) => a.minute - b.minute);
+{ let p = 0; for (const t of BYMIN) { t.pos = p; t.want = DATA.known.slice(p, p + t.k); p += t.k; } }
+function front(y, n, slips) { return (slips && SLIP_NAMES[y + '-' + n]) || DATA.names[y][n - 1]; }
+function score(name, m) {
+  const v = [...LET(name)].map(c => c.charCodeAt(0) - 64);
+  if (!v.length) return 0;
+  if (m === 1) return Math.max(...v);
+  if (m === 2) return v.reduce((a, b) => a + b, 0) / v.length;
+  if (m === 4) return v.reduce((a, b) => a + b, 0);
+  if (m === 5) return v.length;
+}
+// rank the ten names; ties keep year order (stable sort), as in the Python decoder
+function ranking(names, m, high) {
+  const vals = m === 3 ? names.map(LET) : names.map(n => score(n, m));
+  const asc = m === 3 ? high : !high;
+  const order = names.map((_, i) => i).sort((a, b) => vals[a] === vals[b] ? 0 : ((vals[a] < vals[b]) === asc ? -1 : 1));
+  const rank = Array(names.length);
+  order.forEach((i, k) => { rank[i] = (k && vals[order[k - 1]] === vals[i]) ? rank[order[k - 1]] : k + 1; });
+  return {vals, order, rank};
+}
+// letter at rank B: the set rule (all cards tied with the B-th value must agree) unless positional
+function pick(names, chunk, m, high, B, positional) {
+  const R = ranking(names, m, high);
+  const target = R.vals[R.order[B - 1]];
+  const idx = positional ? [R.order[B - 1]] : names.map((_, i) => i).filter(i => R.vals[i] === target);
+  const ls = new Set(idx.map(i => chunk[i]));
+  return {...R, idx, letter: ls.size === 1 ? [...ls][0] : '?'};
+}
+function decodeAll(slips) {
+  const rows = [], per = {};
+  for (const t of DATA.tweets) {
+    const m = methodOfHour(t.hour), high = t.hour >= 12;
+    const txt = slips && SLIP_TEXT[t.n] ? SLIP_TEXT[t.n](t.letters) : t.letters;
+    const s = [];
+    t.ab.forEach(([a, b], ci) => {
+      const chunk = txt.slice(10 * ci, 10 * ci + 10), card = t.base + a - 1;
+      const names = YEARS.map(y => front(y, card, slips));
+      const want = t.want[t.perm[ci] - 1];
+      let r;
+      if (m === 6) r = {vals: Array(10).fill(null), order: [], rank: Array(10).fill(null), idx: [], letter: '?'};
+      else r = pick(names, chunk, m, high, b || 1, !!slips);
+      const row = {t, ci, a, B: b || 1, card, m, high, chunk, names, want, ...r};
+      row.status = m === 6 ? 'six' : (r.letter === want ? 'ok' : 'bad');
+      rows.push(row); s.push(r.letter);
+    });
+    const out = Array(t.k); t.perm.forEach((p, i) => out[p - 1] = s[i]);
+    per[t.n] = out.join('');
+  }
+  const msg = BYMIN.map(t => per[t.n]).join('');
+  let ok = 0; for (let i = 0; i < 350; i++) if (msg[i] === DATA.known[i]) ok++;
+  return {rows, per, msg, ok};
+}
+// ---------- encoder core ----------
+function permutations(k) {
+  const out = [], a = [...Array(k).keys()];
+  const rec = i => { if (i === k) { out.push(a.slice()); return; }
+    for (let j = i; j < k; j++) { [a[i], a[j]] = [a[j], a[i]]; rec(i + 1); [a[i], a[j]] = [a[j], a[i]]; } };
+  rec(0); return out;
+}
+function reachSheet(text, base0, k, m, high) {
+  const R = [];
+  for (let i = 0; i < k; i++) {
+    const chunk = text.slice(10 * i, 10 * i + 10); R.push([]);
+    for (let c = 0; c < k; c++) {
+      const names = YEARS.map(y => front(y, base0 + c));
+      const mp = {};
+      for (let B = 1; B <= 10; B++) { const l = pick(names, chunk, m, high, B).letter; if (l !== '?') (mp[l] = mp[l] || []).push(B); }
+      R[i].push(mp);
+    }
+  }
+  return R;
+}
+function encode(R, want, k) {
+  const P = permutations(k); let best = null, count = 0;
+  for (const A of P) for (const Q of P) {
+    let cost = 0, ok = true; const Bs = [];
+    for (let i = 0; i < k; i++) { const bs = R[i][A[i]][want[Q[i]]]; if (!bs) { ok = false; break; } Bs.push(bs[0]); cost += bs[0] - 1; }
+    if (!ok) continue; count++;
+    if (!best || cost < best.cost) best = {A, Q, Bs, cost};
+  }
+  return {best, count};
+}
+// ---------- END CORE ----------
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const MNAME = {1: 'highest single letter', 2: 'average letter value', 3: 'alphabetical order', 4: 'total letter value', 5: 'name length', 6: '"arcane" method (unknown)'};
+const MHI = {1: 'highest top letter first', 2: 'highest average first', 3: 'A first', 4: 'highest total first', 5: 'longest first', 6: '?'};
+const MLO = {1: 'lowest top letter first', 2: 'lowest average first', 3: 'Z first', 4: 'lowest total first', 5: 'shortest first', 6: '?'};
+const fmtH = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+let SLIPS = false, STATE = decodeAll(false), CUR = 1, CURCHUNK = -1;
+const ROWS = () => STATE.rows;
+
+// ---------- message ----------
+function fmtPlain() {
+  const words = 'CONGRATULATIONS ON CRACKING THE LAST STEP. NO ANAGRAMS HERE. TO WIN, YOU MUST ACCESS THE TWITTER ACCOUNT GAMESETCRACKED. THE PASSWORD IS THE FIN NINE LETTERS OF THIS MESSAGE MOVED UP THREE AND ALTERNATING CAPS AND LOWER. TWEET AT THE CODEMASTER AND YOUR OWN TWITTER ACCOUNT AN IMAGE OF THE FIRST AND LAST CARDS IN THE MASTER SET WITH THE REMAINDER OF THIS MESSAGE AS A HASHTAG: MASTERSETCOMPLETETHEFINALGINTERCODEISCRACKED';
+  if (LET(words) !== DATA.known) console.warn('format mismatch');
+  $('plainFmt').textContent = words;
+}
+let stripMode = 'plain';
+function drawStrip() {
+  const st = {};
+  for (const r of ROWS()) st[r.t.n + '-' + (r.t.perm[r.ci] - 1)] = r;
+  let h = '';
+  for (const t of BYMIN) {
+    let ls = '';
+    for (let p = 0; p < t.k; p++) {
+      const r = st[t.n + '-' + p];
+      const ch = stripMode === 'plain' ? t.want[p] : (STATE.per[t.n][p]);
+      const cls = r.status === 'bad' ? 'd' : r.status === 'six' ? 's' : '';
+      ls += `<span class="${cls}">${ch}</span>`;
+    }
+    h += `<div class="grp${t.n === CUR ? ' cur' : ''}" data-n="${t.n}" title="tweet ${t.n}, posted ${t.et} ET"><span class="ls">${ls}</span><span class="mi">:${String(t.minute).padStart(2, '0')} · #${t.n}</span></div>`;
+  }
+  $('strip').innerHTML = h;
+  const nb = ROWS().filter(r => r.status === 'bad').length;
+  $('stripStat').textContent = `Decoder output matches the published plaintext in ${STATE.ok}/350 letters (${nb} misses, 12 method-6 letters).`;
+  $('stMatch').textContent = STATE.ok === 338 ? '333 (338 with slips)' : STATE.ok;
+}
+$('strip').addEventListener('click', e => { const g = e.target.closest('.grp'); if (g) { showTweet(+g.dataset.n); $('decoder').scrollIntoView({behavior: 'smooth'}); } });
+$('stripPlain').onclick = () => { stripMode = 'plain'; $('stripPlain').classList.add('on'); $('stripDec').classList.remove('on'); drawStrip(); };
+$('stripDec').onclick = () => { stripMode = 'dec'; $('stripDec').classList.add('on'); $('stripPlain').classList.remove('on'); drawStrip(); };
+function setSlips(v) { SLIPS = v; $('slipBox').checked = v; $('slipBox2').checked = v; STATE = decodeAll(v); drawStrip(); showTweet(CUR); drawDisc(); drawTweets(); }
+$('slipBox').onchange = e => setSlips(e.target.checked);
+$('slipBox2').onchange = e => setSlips(e.target.checked);
+
+// ---------- methods ----------
+function drawMethods() {
+  let h = '';
+  const cnt = {}; DATA.tweets.forEach(t => { const m = methodOfHour(t.hour); cnt[m] = (cnt[m] || 0) + 1; });
+  for (let m = 1; m <= 6; m++) {
+    const hrs = [...Array(24).keys()].filter(x => methodOfHour(x) === m).map(fmtH).join(', ');
+    h += `<tr><td>M${m}</td><td>${MNAME[m]}</td><td>${MHI[m]}</td><td>${MLO[m]}</td><td class="small">${hrs}</td><td class="num">${cnt[m]}</td></tr>`;
+  }
+  $('methTab').innerHTML = h;
+  const sent = 'Before we get to the hint, I want a little credit for not tweeting just "something" this morning, as was my first instinct.';
+  const words = sent.split(/\s+/).map(w => w.replace(/[^A-Za-z]/g, '')).filter(Boolean);
+  const res = [];
+  for (const hr of [12, 13, 14, 15, 16, 17]) {
+    const m = methodOfHour(hr);
+    if (m === 6) { res.push([hr, m, '-----—---------—----', 'impossible on a word list']); continue; }
+    const R = ranking(words, m, true);
+    const w0 = words[R.order[0]];
+    const tie = R.order.filter(i => R.vals[i] === R.vals[R.order[0]]).map(i => words[i].toLowerCase());
+    res.push([hr, m, [...new Set(tie)].join(' / '), m === 3 ? 'first alphabetically' : `score ${(+R.vals[R.order[0]]).toFixed(m === 2 ? 2 : 0)}`]);
+  }
+  const posted = ['something', '-----—---------—----', 'my', 'my', 'a', 'something'];
+  let ok = res.every((r, i) => r[2] === posted[i]);
+  $('somethingBox').innerHTML = `<div class="label">June 2016 hint, checked live</div>
+  <p class="small">"${esc(sent)}" was an "evening cohort made up of its 23 words". On 12 June the Codemaster posted the winners
+  <span class="mono">something / -----—---------—---- / my / my / a / something</span>. Reading those as the hours 12–5 pm, this page's methods give:</p>
+  <table><tr><th>hour</th><th>method</th><th>this page picks</th><th>posted</th><th></th></tr>${res.map((r, i) =>
+    `<tr><td>${fmtH(r[0])}</td><td>M${r[1]} ${MNAME[r[1]]}</td><td class="mono">${r[2]}</td><td class="mono">${posted[i]}</td><td class="small">${r[3]}</td></tr>`).join('')}</table>
+  <p class="${ok ? 'ok' : 'bad'}"><b>${ok ? 'All five match' : 'Mismatch'}</b>, which pins down both the hour-to-method mapping and what each method does.</p>`;
+}
+
+// ---------- decoder ----------
+function tweetOrder() {
+  const by = $('stepBy').value;
+  if (by === 'min') return BYMIN;
+  if (by === 'time') return DATA.tweets.slice().sort((a, b) => a.id.length - b.id.length || (a.id < b.id ? -1 : 1));
+  return DATA.tweets;
+}
+function fillSel() {
+  $('tSel').innerHTML = tweetOrder().map(t => { const m = methodOfHour(t.hour);
+    return `<option value="${t.n}">#${t.n} · ${t.et.slice(5, 16)} ET · :${String(t.minute).padStart(2, '0')} · M${m} ${t.hour >= 12 ? 'high' : 'low'} · ${esc(t.text.slice(0, 38))}…</option>`; }).join('');
+  $('tSel').value = CUR;
+}
+$('stepBy').onchange = fillSel;
+$('tSel').onchange = e => showTweet(+e.target.value);
+const step = d => { const o = tweetOrder(); const i = o.findIndex(t => t.n === CUR); showTweet(o[(i + d + o.length) % o.length].n); };
+$('prevT').onclick = () => step(-1); $('nextT').onclick = () => step(1);
+document.addEventListener('click', e => { const a = e.target.closest('[data-goto]'); if (a) { e.preventDefault(); showTweet(+a.dataset.goto, a.dataset.chunk ? +a.dataset.chunk : -1); $('decoder').scrollIntoView({behavior: 'smooth'}); } });
+
+function valFmt(v, m) { if (v === null || v === undefined) return ''; if (m === 2) return v.toFixed(2); if (m === 3) return ''; return String(v); }
+function showTweet(n, chunkHi = -1) {
+  CUR = n; CURCHUNK = chunkHi; $('tSel').value = n;
+  const t = TW[n], m = methodOfHour(t.hour), high = t.hour >= 12;
+  const rows = ROWS().filter(r => r.t.n === n);
+  const txt = SLIPS && SLIP_TEXT[n] ? SLIP_TEXT[n](t.letters) : t.letters;
+  $('tMeta').innerHTML = `<div>tweet</div><div><b>#${n}</b> · <a href="https://x.com/TheGinterCode/status/${t.id}">status/${t.id}</a></div>
+   <div>posted</div><div>${t.et} ET (hour ${t.hour} → <b>method ${m}</b>, ${MNAME[m]}, ${high ? 'p.m.: high end first' : 'a.m.: low end first'})</div>
+   <div>minute</div><div>:${String(t.minute).padStart(2, '0')} → message letters ${t.pos + 1}–${t.pos + t.k}</div>
+   <div>cards</div><div>#${t.base}–${t.base + t.k - 1} (${t.k} chunks)</div>
+   <div>tail</div><div class="mono">${n} (${t.ab.map(([a, b]) => b ? a + '-' + b : a).join(' ')}) : ${t.perm.join(' ')}</div>`;
+  // tweet text with chunk colouring (letters only mapped onto the raw text)
+  const pk = {};
+  rows.forEach(r => { const j = r.status === 'ok' ? r.idx[0] : null;
+    if (r.status === 'ok') r.idx.forEach(i => pk[10 * r.ci + i] = 'pk');
+    else for (let i = 0; i < 10; i++) if (r.chunk[i] === r.want) pk[10 * r.ci + i] = r.status === 'six' ? 'pk6' : 'pkb'; });
+  let li = 0, h = '';
+  const raw = SLIPS && SLIP_TEXT[n] ? t.text.replace('for points', 'four points') : t.text;
+  for (const ch of raw) {
+    if (/[A-Za-z]/.test(ch) && li < txt.length) { h += `<span class="k${Math.floor(li / 10)} ${pk[li] || ''}" title="chunk ${Math.floor(li / 10) + 1}, ${YEARS[li % 10]}">${esc(ch)}</span>`; li++; }
+    else if (/[A-Za-z]/.test(ch)) h += `<s class="small">${esc(ch)}</s>`;
+    else h += esc(ch);
+  }
+  $('tText').innerHTML = h + (SLIPS && SLIP_TEXT[n] ? ' <span class="small">(slip view: "for" read as "four"; the last letter drops off)</span>' : '');
+  // grid
+  let g = `<tr><th></th>${YEARS.map(y => `<th>${y}</th>`).join('')}<th>gives</th><th>needs</th></tr>`;
+  for (const r of rows) {
+    const hl = chunkHi === r.ci + 1 ? ' style="outline:2px solid var(--fg);outline-offset:2px"' : '';
+    g += `<tr${hl}><td class="rowhead">chunk ${r.ci + 1}<br>A=${r.a} → #${r.card}<br>${m === 6 ? 'B: none' : 'B=' + r.B + (t.ab[r.ci][1] ? '' : ' (default)')}</td>`;
+    for (let j = 0; j < 10; j++) {
+      const y = YEARS[j];
+      let cls = 'cell';
+      if (r.status !== 'six' && r.idx.includes(j)) cls += ' pick';
+      if (r.status !== 'ok' && r.chunk[j] === r.want) cls += r.status === 'six' ? ' want6' : ' want';
+      const full = DATA.full[y][r.card - 1];
+      const nm = r.names[j];
+      g += `<td><div class="${cls}" title="${esc(y + ' #' + r.card + ': ' + full)}"><span class="L">${r.chunk[j]}</span>${r.rank[j] ? `<span class="r">#${r.rank[j]}</span>` : ''}<div class="nm">${esc(nm)}</div><div class="v">${valFmt(r.vals[j], m)}</div></div></td>`;
+    }
+    const cl = r.status === 'ok' ? 'ok' : r.status === 'six' ? 'six' : 'bad';
+    g += `<td class="rowres ${cl}">${r.letter}</td><td class="rowres">${r.want}</td></tr>`;
+  }
+  $('tGrid').innerHTML = g;
+  const s = rows.map(r => r.letter).join('');
+  $('tFlow').innerHTML = `chunk order <b>${s}</b> → each letter goes to the place its perm number gives (${t.perm.join(' ')}) → <b>${STATE.per[n]}</b>
+   → message letters ${t.pos + 1}–${t.pos + t.k} (minute :${String(t.minute).padStart(2, '0')}), published: <b>${t.want}</b>
+   ${STATE.per[n] === t.want ? '<span class="tag ok">match</span>' : rows.some(r => r.status === 'six') ? '<span class="tag six">method 6</span>' : '<span class="tag bad">miss</span>'}`;
+  drawStripCur();
+}
+function drawStripCur() { document.querySelectorAll('.grp').forEach(g => g.classList.toggle('cur', +g.dataset.n === CUR)); }
+
+// ---------- encoder ----------
+$('eH').innerHTML = [...Array(24).keys()].map(h => `<option value="${h}">${String(h).padStart(2, '0')}:xx: M${methodOfHour(h)} ${h >= 12 ? 'high' : 'low'}</option>`).join('');
+function eInfo() {
+  const n = Math.max(1, Math.min(60, +$('eN').value || 1)), t = TW[n];
+  $('eInfo').textContent = `cards #${t.base}–${t.base + t.k - 1}; needs ${t.k * 10} letters and a ${t.k}-letter output`;
+  return t;
+}
+$('eN').oninput = eInfo;
+function eLoad() { const t = eInfo(); $('eH').value = t.hour; $('eText').value = t.text; $('eWant').value = t.want; runEnc(); }
+$('eLoad').onclick = eLoad;
+$('eGo').onclick = runEnc;
+function runEnc() {
+  const t = eInfo(), k = t.k, h = +$('eH').value, m = methodOfHour(h), high = h >= 12;
+  const text = LET($('eText').value), want = LET($('eWant').value);
+  const out = $('eOut');
+  if (m === 6) { out.innerHTML = `<p class="six">Hour ${h} is method 6, whose rule is unknown. Pick another hour.</p>`; $('eReach').innerHTML = ''; return; }
+  if (text.length !== 10 * k) { out.innerHTML = `<p class="bad">The text has ${text.length} letters; tweet #${t.n} needs exactly ${10 * k}.</p>`; return; }
+  if (want.length !== k) { out.innerHTML = `<p class="bad">The output must be ${k} letters.</p>`; return; }
+  const R = reachSheet(text, t.base, k, m, high);
+  const {best, count} = encode(R, want, k);
+  let sheet = `<table class="reach"><tr><th></th>${[...Array(k).keys()].map(c => `<th>card #${t.base + c} (A=${c + 1})</th>`).join('')}</tr>`;
+  for (let i = 0; i < k; i++) sheet += `<tr><th>chunk ${i + 1} <span class="mono small">${text.slice(10 * i, 10 * i + 10)}</span></th>${R[i].map(mp =>
+    `<td class="${Object.keys(mp).some(l => want.includes(l)) ? 'hit' : ''}">${Object.entries(mp).map(([l, bs]) => `${want.includes(l) ? '<b>' + l + '</b>' : l}:${bs.join(',')}`).join(' ')}</td>`).join('')}</tr>`;
+  $('eReach').innerHTML = sheet + '</table>';
+  if (!best) { out.innerHTML = `<p class="bad">No solution: some wanted letter can't be reached by any chunk/card/rank combination. Change the text (the Codemaster's typos in tweet 49 are this problem in action) or the hour.</p>`; return; }
+  const tail = `${t.n} (${best.A.map((c, i) => best.Bs[i] > 1 ? `${c + 1}-${best.Bs[i]}` : `${c + 1}`).join(' ')}) : ${best.Q.map(q => q + 1).join(' ')}`;
+  // verify by decoding
+  const s = [];
+  best.A.forEach((c, i) => { const chunk = text.slice(10 * i, 10 * i + 10); const names = YEARS.map(y => front(y, t.base + c)); s.push(pick(names, chunk, m, high, best.Bs[i]).letter); });
+  const o = Array(k); best.Q.forEach((q, i) => o[q] = s[i]);
+  out.innerHTML = `<p>Tweet tail: <span class="enc-out">${tail}</span> &nbsp;→ decodes to <b class="mono">${o.join('')}</b> ${o.join('') === want ? '<span class="tag ok">verified</span>' : '<span class="tag bad">check failed</span>'}</p>
+   <p class="small">${count.toLocaleString()} (A, order) combinations work. This one has the lowest total rank. Real tail of tweet #${t.n}: <span class="mono">${t.n} (${t.ab.map(([a, b]) => b ? a + '-' + b : a).join(' ')}) : ${t.perm.join(' ')}</span>.
+   The Codemaster didn't always take the lowest rank: in 26 of the 333 matching chunks his B is a higher rank that lands on the same letter.</p>`;
+}
+
+// ---------- discrepancies ----------
+const DISC = [
+  {n: 2, c: [5, 6], title: 'Tweet 2, chunks 5 and 6: one letter more in "FOR POINTS"',
+   body: `Cards #10 and #12, method 3 high end (alphabetical, A first), ranks 10 and 1. Rank 10 on #10 is 2010 Stewart (<b>O</b>), but the message needs the <b>P</b> on 2009 Figgins, one position earlier in the chunk.
+   Rank 1 on #12 is 2015 Cruz (<b>Y</b>), and the needed <b>T</b> is again one position earlier (2014 Gyorko).
+   Both misses go away if the Codemaster's working text had one more letter in "for", for example "let's face it, <b>four</b> points was insanity". Then the chunks read
+   <span class="mono">FOURPOINTS / WASINSANIT</span> and both letters land. Chunks 1–4 are unaffected, and the 61st letter just falls off. The published tweet says "for points".`},
+  {n: 5, c: [2], title: 'Tweet 5, chunk 2: 2012 #28 scored as "Dustin Ackley"',
+   body: `Card #28, method 2 high end (average letter value), rank 9. "Ackley" averages 9.50 and takes rank 9 (<b>D</b>); the needed <b>C</b> is 2009 Santana (10.00), rank 8.
+   Scored as the full checklist name "Dustin Ackley" (12.00), Ackley jumps up, Santana slides to rank 9 and gives the C. Every 2012 front prints the surname only, so this looks like one full-name cell left in the sheet.
+   It is the blog's own worked example ("E C A R T C"): the solvers took this C from the plaintext.`},
+  {n: 7, c: [6], title: 'Tweet 7, chunk 6: 2008 #37 scored as "Martinez"',
+   body: `Card #37, method 3 low end (reverse alphabetical, Z first), rank 4. In Z-first order the names run Roy Oswalt, Pedro Martinez, Myers, <b>Mills</b>, McDonald…, so rank 4 is 2015 Mills (<b>E</b>) and the needed <b>M</b> is 2012 McDonald at rank 5.
+   If 2008 Pedro Martinez were filed as plain "Martinez", it would fall below McDonald, and McDonald would be rank 4. The 2008 front (scan in §9) clearly prints PEDRO MARTINEZ, so this is a surname-only cell in a full-name year.`},
+  {n: 25, c: [2], title: 'Tweet 25, chunk 2: 2010 #147 scored as "Cristian Guzman"',
+   body: `Card #147, method 5 high end (name length), rank 3. Rank 3 is 2007 Billy Butler (11 letters, <b>O</b>); the needed <b>D</b> is 2008 James Fenimore Cooper (rank 1) or 2010 Guzman (rank 8).
+   Counted as "Cristian Guzman" (14 letters), Guzman ties 2006 Felix Hernandez for ranks 2–3. Taking ties in year order puts Guzman third and gives the D. The 2010 front prints just GUZMAN (scan in §9).
+   Fittingly, this is the tweet that says "always judge a book by its cover. We are as we appear."`},
+];
+function miniGrid(r) {
+  let g = `<table class="grid"><tr>${YEARS.map(y => `<th>${y}</th>`).join('')}</tr><tr>`;
+  for (let j = 0; j < 10; j++) {
+    let cls = 'cell'; if (r.idx.includes(j)) cls += ' pick'; if (r.status !== 'ok' && r.chunk[j] === r.want) cls += ' want';
+    g += `<td><div class="${cls}"><span class="L">${r.chunk[j]}</span>${r.rank[j] ? `<span class="r">#${r.rank[j]}</span>` : ''}<div class="nm">${esc(r.names[j])}</div><div class="v">${valFmt(r.vals[j], r.m)}</div></div></td>`;
+  }
+  return g + `</tr></table>`;
+}
+function drawDisc() {
+  let h = '';
+  for (const d of DISC) {
+    h += `<div class="card"><h3 style="margin-top:0">${d.title}</h3><p>${d.body}</p>`;
+    for (const c of d.c) {
+      const r = ROWS().find(x => x.t.n === d.n && x.ci === c - 1);
+      h += `<p class="small">chunk ${c} <span class="mono">${r.chunk}</span> → card #${r.card}, M${r.m} ${r.high ? 'high' : 'low'}, B=${r.B}: gives <b>${r.letter}</b>, needs <b>${r.want}</b>
+        ${r.status === 'ok' ? '<span class="tag ok">fixed</span>' : '<span class="tag bad">miss</span>'} <a href="#" data-goto="${d.n}" data-chunk="${c}">open in decoder</a></p>
+        <div class="scroll">${miniGrid(r)}</div>`;
+    }
+    h += `</div>`;
+  }
+  $('discList').innerHTML = h;
+}
+
+// ---------- method 6 ----------
+function drawM6() {
+  const hints = [12, 55, 24, 58, 19, 43, 14, 33, 41, 44, 60, 11, 51, 47, 49].map(n => TW[n]);
+  $('m6Hints').innerHTML = '<table>' + hints.map(t => `<tr><td class="num">${t.et.slice(5, 16)}</td><td class="num">#${t.n}</td><td>${methodOfHour(t.hour) === 6 ? '<span class="tag six">M6 data</span> ' : ''}${esc(t.text)}</td></tr>`).join('') + '</table>' +
+    `<p class="small">Tweets 33 and 49 are themselves the method-6 data. Their odd wording ("talent-raw Ginter party", the typos) suggests the text was bent to put the needed letters in place.</p>`;
+  let h = `<tr><th>tweet</th><th>chunk</th><th>card</th><th>text</th><th>needs</th><th>cards with that letter</th></tr>`;
+  for (const [n, c, ys] of DATA.m6) {
+    const r = ROWS().find(x => x.t.n === n && x.ci === c - 1);
+    h += `<tr><td class="num">#${n}</td><td class="num">${c}</td><td class="num">#${r.card}</td><td class="mono">${[...r.chunk].map((ch, j) => ch === r.want ? `<b class="six">${ch}</b>` : ch).join('')}</td><td class="mono"><b>${r.want}</b></td>
+      <td>${ys.map(y => `${y} ${esc(DATA.names[y][r.card - 1])}`).join(' · ')}</td></tr>`;
+  }
+  $('m6Tab').innerHTML = h;
+}
+
+// ---------- transcription ----------
+let twByTime = false;
+function drawTweets() {
+  const list = twByTime ? DATA.tweets.slice().sort((a, b) => a.id.length - b.id.length || (a.id < b.id ? -1 : 1)) : DATA.tweets;
+  $('twBody').innerHTML = list.map(t => { const m = methodOfHour(t.hour);
+    const rows = ROWS().filter(r => r.t.n === t.n); const st = rows.some(r => r.status === 'six') ? 'six' : rows.some(r => r.status === 'bad') ? 'bad' : 'ok';
+    return `<tr><td class="num"><a href="#" data-goto="${t.n}">${t.n}</a></td><td class="num">${t.et.slice(5, 16)}</td><td class="num">${String(t.minute).padStart(2, '0')}</td><td>M${m}&nbsp;${t.hour >= 12 ? 'hi' : 'lo'}</td>
+      <td class="txt">${esc(t.text)}</td><td class="mono small">${t.ab.map(([a, b]) => b ? a + '-' + b : a).join(' ')}</td><td class="mono small">${t.perm.join(' ')}</td>
+      <td class="num small">${t.base}–${t.base + t.k - 1}</td><td class="mono"><span class="${st}">${STATE.per[t.n]}</span></td></tr>`; }).join('');
+  $('twSort').textContent = twByTime ? 'sort by tweet number' : 'sort by posting time';
+}
+$('twSort').onclick = () => { twByTime = !twByTime; drawTweets(); };
+function drawOthers() {
+  $('others').innerHTML = '<table>' + DATA.others.map(o => `<tr><td class="num">${o.et}</td><td style="white-space:pre-wrap">${esc(o.text)}</td></tr>`).join('') + '</table>' +
+    `<p class="small">The number tweet <span class="mono">208120 31251181225 13511419 1921144125</span> is A1Z26: THAT CLEARLY MEANS SUNDAY.</p>`;
+}
+
+// ---------- names ----------
+const SLIPROWS = decodeAll(true).rows;  // master set as the Codemaster built it
+function drawNames() {
+  const inSet = {}, in6 = {};
+  for (const r of SLIPROWS) { if (r.status === 'ok') r.idx.forEach(j => inSet[YEARS[j] + '-' + r.card] = 1);
+    else for (let j = 0; j < 10; j++) if (r.chunk[j] === r.want) in6[YEARS[j] + '-' + r.card] = 1; }
+  const q = $('nmFind').value.trim().toLowerCase();
+  let h = `<tr><th class="num">#</th>${YEARS.map(y => `<th>${y}</th>`).join('')}</tr>`;
+  for (let n = 1; n <= 350; n++) {
+    const cells = YEARS.map(y => DATA.names[y][n - 1]);
+    if (q && !(String(n) === q || cells.some(c => c.toLowerCase().includes(q)))) continue;
+    h += `<tr><td class="num">${n}</td>${YEARS.map((y, j) => { const k = y + '-' + n; const full = DATA.full[y][n - 1];
+      const cls = (inSet[k] ? 'in' : in6[k] ? 'in6' : '') + (q && cells[j].toLowerCase().includes(q) ? ' hit' : '');
+      return `<td class="${cls}" title="${esc(full)}">${esc(cells[j])}</td>`; }).join('')}</tr>`;
+  }
+  $('nmTab').innerHTML = h;
+}
+$('nmFind').oninput = drawNames;
+function drawNameNotes() {
+  $('fixList').innerHTML = '<ul>' + DATA.fixes.map(([y, n, v]) => `<li>${y} #${n} → ${esc(v)}</li>`).join('') + '</ul>';
+  $('titleList').innerHTML = '<ul>' + Object.entries(DATA.titles).map(([y, ns]) => `<li>${y}: ${ns.map(n => `#${n} ${esc(DATA.names[y][n - 1])}`).join(' · ')}</li>`).join('') + '</ul>';
+  $('uncList').innerHTML = `<p class="small">These fronts couldn't be confirmed from a scan. The first reading is used. Each other reading was swapped in alone and the message decoded again:</p><table><tr><th>card</th><th>used</th><th>alternative</th><th>effect</th></tr>` +
+    DATA.sens.map(([y, n, a, b, tag]) => `<tr><td class="num">${y} #${n}</td><td>${esc(a)}</td><td>${esc(b)}</td><td class="${tag === 'no change' ? '' : 'bad'}">${esc(tag)}</td></tr>`).join('') +
+    `</table><p class="small">No alternative raises the score; each one that changes a letter breaks a matching letter instead (2011 "George W. Bush" just swaps one wrong letter for another in a miss). So the chosen readings are the ones the Codemaster used.</p>`;
+}
+
+// ---------- init ----------
+fmtPlain(); drawMethods(); fillSel();
+const r1 = ROWS().find(r => r.card === 1 && r.status === 'ok'), r350 = ROWS().find(r => r.card === 350);
+$('firstLast').innerHTML = `card #1 = <b>${YEARS[r1.idx[0]]} ${esc(r1.names[r1.idx[0]])}</b> and card #350 = <b>${r350.status === 'ok' ? YEARS[r350.idx[0]] + ' ' + esc(r350.names[r350.idx[0]]) : '?'}</b>`;
+drawStrip(); showTweet(1); drawDisc(); drawM6(); drawTweets(); drawOthers(); drawNames(); drawNameNotes();
+$('eN').value = 5; eLoad();
+$('selfTest').textContent = `Self-test: the in-page decoder gets ${decodeAll(false).ok}/350 (the Python decoder got ${DATA.py.matches}/350) and ${decodeAll(true).ok}/350 with the slips allowed for.`;
+</script>
+</body>
+</html>

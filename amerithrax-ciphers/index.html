@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Amerithrax ciphers: a stroke-weight code read as DNA codons</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f6fd0; --blue-bg:#dce8fb; --grey-bg:#ececec;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1d2b44; --grey-bg:#2a2b2d; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.25rem;font-weight:600;margin:2px 0 10px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  .info{background:var(--blue-bg);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  li{margin:3px 0}
+  figure{margin:14px 0} figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+  figcaption{font-size:.86rem;color:var(--muted);margin-top:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr}}
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea{width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .row label{font-size:.85rem;color:var(--muted)}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){button.primary{color:#0d1f17}}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  details{margin:10px 0} summary{cursor:pointer;color:var(--accent)}
+  .kv td:first-child{color:var(--muted);white-space:nowrap;width:1%}
+  .small{font-size:.86rem;color:var(--muted)}
+  /* letter visualiser */
+  .vis{font-family:var(--mono);font-size:1.5rem;line-height:2.1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;letter-spacing:.04em}
+  .vis .g{display:inline-block;padding:1px 1px;border-radius:3px;line-height:1.3;transition:all .12s}
+  .vis .at{cursor:pointer;border-bottom:2px solid transparent}
+  .vis .at:hover{background:var(--grey-bg)}
+  .vis .mk{font-weight:800;background:var(--accent);color:#fff}
+  .vis .c0{background:#2f6fd0;color:#fff}
+  .vis .c1{background:#a4400f;color:#fff}
+  .vis .c2{background:#6b3fa0;color:#fff}
+  .vis .hot{outline:2px solid var(--warn);outline-offset:1px}
+  .codonbar{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;font-family:var(--mono)}
+  .codon{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--card);text-align:center}
+  .codon .cc{font-size:1.3rem;font-weight:700;letter-spacing:.12em}
+  .codon .aa{font-size:.8rem;color:var(--muted)}
+  .codon.c0{border-color:#2f6fd0} .codon.c1{border-color:#a4400f} .codon.c2{border-color:#6b3fa0}
+  .bars td{padding:2px 6px}
+  .bar{height:11px;border-radius:3px;background:var(--accent);display:inline-block;vertical-align:middle}
+  .bar.neg{background:var(--muted);opacity:.5}
+  .sel{font-weight:700;color:var(--accent)}
+  .gcode{font-size:.78rem}
+  .gcode td{padding:2px 5px;font-family:var(--mono);border-bottom:1px solid var(--line)}
+  .gcode td.at{background:var(--accent-bg);font-weight:700}
+  .pill{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>The Amerithrax &ldquo;ciphers&rdquo;: a stroke-weight code read as DNA codons</h1>
+<p class="sub">The FBI files released in the 2001 anthrax (&ldquo;Amerithrax&rdquo;) investigation refer to <b>two</b> separate cipher matters. This page identifies both systems, transcribes the one that actually carries a hidden message, and tests it independently: a <b>steganographic stroke-weight marking</b> whose extracted symbols are read as <b>DNA codons</b> through the standard genetic code.</p>
+
+<div class="note">
+<b>Scope of this page.</b> This is a cryptanalysis of a published document's <em>letterforms</em>. It deals only with which pen strokes are heavier and how the resulting symbols were decoded. It contains no technical or laboratory content of any kind. Dr. Bruce Ivins died in 2008 and was never charged; the FBI's attribution has been publicly disputed, including by a <a href="https://www.nationalacademies.org/read/13098/chapter/3">2011 National Academy of Sciences review</a>. Nothing here settles authorship — the cryptographic findings below stand on their own.
+</div>
+
+<div class="card answer">
+  <div class="label">Cipher 1 &mdash; the system (identified and verified)</div>
+  <div class="pt">Stroke-weight steganography &rarr; DNA codons &rarr; amino acids</div>
+  <p style="margin-top:0">Nine characters in the hand-printed letters to the <b>New York Post</b> and <b>Tom Brokaw</b> are traced over with a second pen stroke. All nine are <b>A</b>s or <b>T</b>s. Read in order they give <span class="mono"><b>TTT AAT TAT</b></span> &mdash; three DNA codons. Through the standard genetic code these are Phenylalanine, Asparagine and Tyrosine, giving two readings:</p>
+  <table class="kv" style="margin-top:6px">
+    <tr><td>single-letter amino-acid codes</td><td class="m"><b>F N Y</b></td></tr>
+    <tr><td>initials of the full amino-acid names</td><td class="m"><b>P A T</b> &nbsp;<span class="small">(<b>P</b>henylalanine, <b>A</b>sparagine, <b>T</b>yrosine)</span></td></tr>
+  </table>
+  <p class="small" style="margin-bottom:0">The marking layer is real and I verify it below to <span class="mono">r = 0.958</span> across two independently hand-printed copies, with a clean negative control. The <em>interpretation</em> layer is much weaker: about 1 in 5 arbitrary nine-glyph selections would also have spelled a word.</p>
+</div>
+
+<div class="card">
+  <div class="label">Cipher 2 &mdash; the other cipher in the files</div>
+  <p style="margin:2px 0 0">A <b>Kappa Kappa Gamma sorority ritual cipher</b> &mdash; a physical decoding device Ivins said he stole from a chapter house in the late 1970s. In March 2008 the FBI sent a copy of it to the Cryptanalysis and Racketeering Records Unit (CRRU) and asked whether it applied to the attack letters. <b>No result was ever reported.</b> This is a separate document and is <em>not</em> the source of the hidden message above. See <a href="#kkg">below</a>.</p>
+</div>
+
+<figure>
+  <img src="media/marked-glyphs.png" alt="The Brokaw anthrax letter with the nine retraced characters boxed and colour-coded in three groups of three: blue for the T of THIS, T of NEXT and T of TAKE; orange for the A of PENACILIN, the A of DEATH and the T of TO on the America line; purple for the T of TO on the Israel line, the A of ALLAH and the final T of GREAT. A legend reads TTT, AAT, TAT, giving FNY or PAT">
+  <figcaption>The nine marked glyphs in the Brokaw letter, grouped into the three codons. The doubled pen track is plainly visible on the <b>T</b> of THIS, the <b>T</b> of TAKE, the <b>A</b> of ALLAH and the final <b>T</b> of GREAT.</figcaption>
+</figure>
+
+<h2>The primary source: the FBI marks the bolding itself</h2>
+
+<p>The decisive evidence for <em>which</em> characters are marked is not my own reading — it is the Justice Department's. The <a href="https://www.justice.gov/archive/amerithrax/docs/amx-investigative-summary.pdf">Amerithrax Investigative Summary</a> (February 2010) reprints the letter text on its page 59 and sets the nine marked characters in <b>bold type</b>. That typography survives in the released PDF and removes all ambiguity:</p>
+
+<figure>
+  <img src="media/doj-bolded-block.png" alt="Excerpt from the DOJ Amerithrax Investigative Summary page 59 showing the letter text with nine characters set in bold: the T of THIS, final T of NEXT, T of TAKE, A of PENACILIN, A of DEATH and T of TO on the America line, T of TO on the Israel line, A of ALLAH and final T of GREAT">
+  <figcaption>DOJ Amerithrax Investigative Summary, p. 59. The nine bolded glyphs are the FBI's own identification. Note that on the &ldquo;AMERICA&rdquo; line it is the <b>A of DEATH</b> and the <b>T of TO</b> — not the T of DEATH, a point commonly mis-stated in secondary accounts.</figcaption>
+</figure>
+
+<p>The FBI's framing of the puzzle, borrowed from Hofstadter's <i>G&ouml;del, Escher, Bach</i> (a book recovered from Ivins's discarded trash in November 2007), splits it into three layers:</p>
+
+<table>
+<tr><th style="width:22%">Layer</th><th>Content, per the Investigative Summary</th></tr>
+<tr><td><b>Frame</b><br><span class="small">&ldquo;there is a message&rdquo;</span></td><td>The first letter of the message (T) is emphasised; the four corner letters of the text block are emphasised; <span class="mono">PENACILIN</span> is misspelled, drawing the eye, and the misspelling point A is emphasised; not all As and Ts are emphasised.</td></tr>
+<tr><td><b>Outer</b><br><span class="small">&ldquo;how to decode&rdquo;</span></td><td>The marked letters are only <b>A</b>s and <b>T</b>s (DNA bases); there are exactly <b>nine</b> of them; nine letters &divide; three-letter codons = three amino acids.</td></tr>
+<tr><td><b>Inner</b><br><span class="small">the message</span></td><td>The three-amino-acid reading — which the summary itself says it could not resolve between its two candidate meanings.</td></tr>
+</table>
+
+<p>The four-corner claim checks out exactly: <b>T</b>HIS (top left), NEX<b>T</b> (top right), <b>A</b>LLAH (bottom left), GREA<b>T</b> (bottom right).</p>
+
+<h2>Transcription</h2>
+
+<p>The carrier text, identical in the Post and Brokaw letters. The nine marked glyphs are shown in <b>bold</b>:</p>
+
+<div class="card" style="font-family:var(--mono);font-size:1.15rem;line-height:1.9">
+09-11-01<br>
+<b>T</b>HIS IS NEX<b>T</b><br>
+<b>T</b>AKE PEN<b>A</b>CILIN NOW<br>
+<br>
+DE<b>A</b>TH <b>T</b>O AMERICA<br>
+DEATH <b>T</b>O ISRAEL<br>
+<br>
+<b>A</b>LLAH IS GREA<b>T</b>
+</div>
+
+<p>All eighteen A and T glyphs in reading order, with the marking and my own stroke measurements (see <a href="#verify">verification</a>). <span class="mono">z</span> is the stroke-weight z-score within that glyph's own letter class on that page — positive means heavier than a typical A (or T) on the same sheet.</p>
+
+<table id="translit">
+<tr><th>#</th><th>Glyph</th><th>Where</th><th>Marked?</th><th class="m">z &mdash; Brokaw</th><th class="m">z &mdash; NY Post</th></tr>
+</table>
+
+<h2>Visualiser</h2>
+
+<p>Click any <b>A</b> or <b>T</b> to add or remove a mark. The codon reading updates live. &ldquo;FBI selection&rdquo; restores the nine bolded in the DOJ summary.</p>
+
+<div class="row">
+  <button class="primary" onclick="setSel(FBI)">FBI selection (TTT AAT TAT)</button>
+  <button onclick="setSel([])">Clear</button>
+  <button onclick="setSel(TOP9)">9 physically heaviest glyphs</button>
+  <label><input type="checkbox" id="showz" onchange="render()"> shade by measured stroke weight</label>
+</div>
+
+<div class="vis" id="vis"></div>
+<div class="codonbar" id="codons"></div>
+<div class="card" id="reading"></div>
+
+<h2 id="verify">Independent verification of the marking layer</h2>
+
+<p>The FBI asserts the bolding; it does not quantify it. I measured it from the released images (<a href="https://vault.fbi.gov/amerithrax">FBI Vault, Amerithrax</a> Part 57, pp. 53&ndash;56, rendered at 300 dpi). For each glyph I binarise the ink, take the Euclidean distance transform, and use the mean of the thickest quartile of its interior distances as a stroke-weight estimate — a measure of how fat the pen track is, insensitive to letter size and to how much of the glyph is drawn.</p>
+
+<figure>
+  <img src="media/brokaw-heatmap.png" alt="Stroke-thickness heat map of the Brokaw letter: thin strokes rendered blue, thick strokes red. The T of THIS, T of TAKE, A of PENACILIN, A of DEATH, T of TO, A of ALLAH and T of GREAT appear red against otherwise blue text">
+  <figcaption>Stroke-thickness heat map, Brokaw letter. Blue = thin, red = thick. The retraced glyphs stand out without any prior assumption about which ones they should be. Scaling is per-page, so colours are not comparable between sheets.</figcaption>
+</figure>
+
+<h3>Result 1 &mdash; the same glyphs are reinforced in two separately hand-printed letters</h3>
+
+<p>The Post and Brokaw letters are two separate sheets, printed by hand on different occasions. If the heavy strokes were ordinary handwriting noise the two sheets would not agree. They agree almost perfectly:</p>
+
+<div class="card">
+<table class="kv">
+<tr><td>Pearson r, per-glyph stroke-weight z-score, Brokaw vs NY Post (n = 18)</td><td><b class="ok mono">0.958</b></td></tr>
+<tr><td>mean z of the nine glyphs the FBI marks</td><td class="m">Brokaw <b>+0.62</b> &nbsp; Post <b>+0.68</b></td></tr>
+<tr><td>mean z of the nine it does not</td><td class="m">Brokaw <b>&minus;0.62</b> &nbsp; Post <b>&minus;0.68</b></td></tr>
+</table>
+</div>
+
+<table class="bars" id="barchart"></table>
+
+<h3>Result 2 &mdash; negative control: the Senate letters are not marked</h3>
+
+<p>The Daschle and Leahy letters carry different text, but all four letters end with the identical line <span class="mono">ALLAH IS GREAT</span>. That line is a controlled twelve-glyph comparison. Measuring each glyph relative to its own line's median removes the fact that the Senate letters were written with a heavier pen:</p>
+
+<table>
+<tr><th>Letter</th><th class="m">A of ALLAH (1st)</th><th class="m">A of ALLAH (2nd)</th><th class="m">A of GREAT</th><th class="m">T of GREAT</th><th class="m">line spread<br><span class="small">max/min</span></th></tr>
+<tr><td><b>Brokaw</b> <span class="pill">media</span></td><td class="m ok"><b>1.29</b></td><td class="m">1.12</td><td class="m">1.04</td><td class="m ok"><b>1.54</b></td><td class="m">1.78</td></tr>
+<tr><td><b>New York Post</b> <span class="pill">media</span></td><td class="m ok"><b>1.33</b></td><td class="m">1.16</td><td class="m">1.11</td><td class="m ok"><b>1.60</b></td><td class="m">1.73</td></tr>
+<tr><td><b>Daschle</b> <span class="pill">Senate</span></td><td class="m">0.97</td><td class="m">0.99</td><td class="m">1.01</td><td class="m">1.04</td><td class="m">1.13</td></tr>
+<tr><td><b>Leahy</b> <span class="pill">Senate</span></td><td class="m">1.02</td><td class="m">1.01</td><td class="m">1.00</td><td class="m">1.11</td><td class="m">1.17</td></tr>
+</table>
+
+<figure>
+  <img src="media/allah-line-four-letters.png" alt="The line ALLAH IS GREAT from all four anthrax letters stacked for comparison. In the Brokaw and New York Post versions the first A of ALLAH and the final T of GREAT are visibly retraced with a doubled stroke; in the Daschle and Leahy versions every letter has uniform weight">
+  <figcaption>The same line in all four letters. In the two media letters the first <b>A</b> and the final <b>T</b> are visibly retraced — you can see the doubled pen track on the A. In the two Senate letters every glyph is uniform.</figcaption>
+</figure>
+
+<p>In the media letters those two glyphs run 29&ndash;60&nbsp;% above their line median; in the Senate letters nothing exceeds 11&nbsp;%. The marking is confined to the letters the FBI said carried it. <b>The steganographic layer is genuine.</b></p>
+
+<h3>Result 3 &mdash; where the FBI's selection and the physical evidence part company</h3>
+
+<p>Six of the nine marked glyphs are clearly among the heaviest. Two are middling. One is not heavy at all:</p>
+
+<div class="note">
+<p style="margin-top:0">The <b>T of &ldquo;TO&rdquo; on the DEATH TO AMERICA line</b> — the sixth symbol, the one that makes the second codon read <span class="mono">AAT</span> rather than something else — measures <b>below average</b> on both sheets (z = &minus;0.91 Brokaw, &minus;0.73 Post). Meanwhile the <b>A of &ldquo;TAKE&rdquo;</b> (z = +0.73 / +0.22) and the <b>second A of &ldquo;ALLAH&rdquo;</b> measure heavier than several glyphs that <em>are</em> marked, and are excluded.</p>
+<p style="margin-bottom:0">Ranking all eighteen glyphs by measured weight and taking the top nine recovers <b>7 of the FBI's 9</b>. The nine heaviest glyphs instead read <span class="mono">TTA AAT AAT</span> &rarr; Leu-Asn-Asn &rarr; <span class="mono">LNN</span> / <span class="mono">LAA</span>, which is nothing. So the exact nine that produce a meaningful reading are <em>not</em> simply the nine heaviest.</p>
+</div>
+
+<p>This is a real limitation, not a quibble: the selection that yields <span class="mono">TTT AAT TAT</span> requires including one glyph the ink does not support and excluding two it does. The FBI's choice is defensible on structural grounds — the corners, the misspelling, the count of nine — but it is partly motivated by the answer it produces.</p>
+
+<h2>How much does a three-codon reading actually tell you?</h2>
+
+<p>Because only <b>A</b> and <b>T</b> are ever marked, the codon alphabet collapses from 64 possibilities to 8. Those 8 encode just six amino acids plus a stop:</p>
+
+<div class="card">
+<table>
+<tr><th class="m">codon</th><th class="m">AAA</th><th class="m">AAT</th><th class="m">ATA</th><th class="m">ATT</th><th class="m">TAA</th><th class="m">TAT</th><th class="m">TTA</th><th class="m">TTT</th></tr>
+<tr><td>amino acid</td><td class="m">Lys</td><td class="m">Asn</td><td class="m">Ile</td><td class="m">Ile</td><td class="m">Stop</td><td class="m">Tyr</td><td class="m">Leu</td><td class="m">Phe</td></tr>
+<tr><td>single letter</td><td class="m">K</td><td class="m">N</td><td class="m">I</td><td class="m">I</td><td class="m">&mdash;</td><td class="m">Y</td><td class="m">L</td><td class="m">F</td></tr>
+<tr><td>name initial</td><td class="m">L</td><td class="m">A</td><td class="m">I</td><td class="m">I</td><td class="m">&mdash;</td><td class="m">T</td><td class="m">L</td><td class="m">P</td></tr>
+</table>
+</div>
+
+<p>The name-initial reading therefore draws on an alphabet of only <b>{A, I, L, P, T}</b> — a set unusually rich in short English words. I enumerated every way the marker could have chosen nine of the eighteen available A/T glyphs:</p>
+
+<div class="card">
+<table class="kv">
+<tr><td>ways to choose 9 of the 18 A/T glyphs</td><td class="m"><b>48,620</b></td></tr>
+<tr><td>&hellip; that avoid a stop codon and so are readable</td><td class="m"><b>26,082</b> (53.6 %)</td></tr>
+<tr><td>&hellip; of those, spelling an English word by name initials</td><td class="m"><b>5,698</b> — <b class="bad">21.8 %</b></td></tr>
+<tr><td>&hellip; of those, spelling an English word by single letters</td><td class="m"><b>4,260</b> — <b class="bad">16.3 %</b></td></tr>
+<tr><td>selections giving <span class="mono">PAT</span> specifically</td><td class="m">255 (0.98 %)</td></tr>
+</table>
+<p class="small" style="margin-bottom:0">Reachable words by name initial: <span class="mono">AAL AIL ALA ALL ALP ALT APA ATA ILA ILL LAI LAP LAT LIP LIT PAL PAP PAT PIA PIP PIT TAA TAL TAT TIL</span> (3-letter entries of <span class="mono">/usr/share/dict/words</span>, n = 1,300).</p>
+</div>
+
+<p>So roughly <b>one in five</b> arbitrary nine-glyph selections would have produced <em>some</em> readable word. Add the freedom to read either the single-letter codes or the name initials, and to accept a non-word initialism such as <span class="mono">FNY</span>, and a &ldquo;meaningful&rdquo; result becomes close to expected rather than remarkable. The summary's own hedge is the right one: it concluded that the significant point was <em>that</em> there is a hidden message, not what it says.</p>
+
+<div class="info">
+<b>Verdict on cipher 1.</b> The system is identified with certainty and the marking is objectively confirmed. The <em>plaintext</em> is not recoverable: the scheme carries at most a few bits, and <span class="mono">FNY</span> / <span class="mono">PAT</span> are candidate readings rather than a demonstrated decipherment.
+</div>
+
+<h2>Encoder / decoder</h2>
+
+<div class="grid2">
+<div class="card">
+<div class="label">Decode</div>
+<p class="small">Paste text with the marked characters wrapped in asterisks, e.g. <span class="mono">*T*HIS IS NEX*T*</span>. Only A and T are treated as bases.</p>
+<textarea id="decIn" rows="7">*T*HIS IS NEX*T*
+*T*AKE PEN*A*CILIN NOW
+
+DE*A*TH *T*O AMERICA
+DEATH *T*O ISRAEL
+
+*A*LLAH IS GREA*T*</textarea>
+<div class="row"><button class="primary" onclick="doDecode()">Decode</button></div>
+<div class="out" id="decOut"></div>
+</div>
+
+<div class="card">
+<div class="label">Encode</div>
+<p class="small">Enter a target string over <span class="mono">A I L P T</span> (name-initial reading) or <span class="mono">F I K L N Y</span> (single-letter reading). Returns the codons, hence the A/T pattern you would need to mark.</p>
+<label class="field">target</label>
+<input type="text" id="encIn" value="PAT" size="18">
+<div class="row">
+  <label><input type="radio" name="encmode" value="ini" checked> name initials</label>
+  <label><input type="radio" name="encmode" value="one"> single letters</label>
+</div>
+<div class="row"><button class="primary" onclick="doEncode()">Encode</button></div>
+<div class="out" id="encOut"></div>
+</div>
+</div>
+
+<h3>Full key: the standard genetic code</h3>
+<p class="small">All 64 DNA codons. The eight reachable with A and T only — the entire key space of this cipher — are highlighted.</p>
+<table class="gcode" id="gcode"></table>
+
+<h2 id="kkg">Cipher 2 &mdash; the Kappa Kappa Gamma ritual cipher</h2>
+
+<p>The second cipher appears in the user-supplied file (FBI Vault, Amerithrax Part 57, pp. 46&ndash;48): an Electronic Communication dated <b>11 March 2008</b> from the Washington Field Office to the Laboratory Division, enclosing</p>
+
+<blockquote class="card" style="font-style:italic">&ldquo;One (1) copy of a Cipher, with explanation for use; one (1) copy each of the four letters and envelopes used in the 2001 anthrax mailings.&rdquo;</blockquote>
+
+<p>What it is, per that document and the Investigative Summary:</p>
+
+<ul>
+<li>A cipher <b>used by Kappa Kappa Gamma to encode its ritual material</b> — described elsewhere in the files as &ldquo;a decoding device for their secret sorority rituals,&rdquo; i.e. a physical object rather than a written key.</li>
+<li>Ivins told investigators he took it from a locked closet at the UNC chapter house in the late 1970s, kept it for some years, then took the ritual book itself from the West Virginia University chapter, copied it, and mailed the original back. He called the ritual book &ldquo;the Holy Grail&rdquo; and advertised free copies in <i>Rolling Stone</i> and <i>Mother Jones</i>.</li>
+<li>The FBI asked CRRU to &ldquo;conduct all logical analysis of the Cipher and its possible application to the letters and envelopes used in the 2001 anthrax mailings.&rdquo;</li>
+<li>At KKG's request, <b>all references to KKG were redacted from the copy of the cipher</b> that was circulated — the EC notes this &ldquo;do[es] not affect its application.&rdquo;</li>
+</ul>
+
+<div class="note">
+<b>Negative finding.</b> The Amerithrax Investigative Summary is the Justice Department's comprehensive closing document, and it reports the codon analysis at length. It never mentions CRRU, and it reports <b>no result at all</b> from applying the sorority cipher to the letters or envelopes. The reasonable inference is that this line produced nothing. There is no evidence any part of the mailings is enciphered in the KKG system.
+</div>
+
+<p><b>Is the device available?</b> Not publicly, and this page does not attempt to obtain it. The copy the FBI circulated was redacted at the organisation's request and has not been released in the Vault files; the ritual materials themselves are private to the organisation. Its mechanics therefore cannot be stated from any reliable source. The generic family it belongs to — fraternal ritual ciphers — is overwhelmingly simple monoalphabetic substitution, sometimes with a custom symbol alphabet and sometimes mounted on a rotating disc, which is consistent with the files' description of a hand-held &ldquo;decoding device&rdquo; with &ldquo;an explanation for use.&rdquo; That is a reasonable inference about the class, not a determination of this specific key, and nothing in the released record ties it to the attack letters.</p>
+
+<h2>The Project Avalon claim</h2>
+
+<p>The thread <a href="https://projectavalon.net/forum4/showthread.php?123280-AMERITHRAX-LETTERS-DECODED-Ciphers-Discovered-in-Letters-from-Anthrax-Attacks">&ldquo;AMERITHRAX LETTERS DECODED&rdquo;</a> (BREAKER, July 2024) rejects the FBI reading and offers its own: the marked letters arranged as a letter &ldquo;Z&rdquo;, a 6&times;6 grille whose size is justified because a handwritten G &ldquo;looks like a 6&rdquo;, a reading path traced along the shape of the numeral 7, a biliteral cipher validated by word counts &ldquo;ending in 5 or 0&rdquo;, and Caesar shifts. It yields mutually incompatible plaintexts, among them <span class="mono">REVEAL A BEALE RACE</span> and <span class="mono">BACKWARDS CIA RASCAL</span>, with links asserted to Zodiac, Beale and Kryptos.</p>
+
+<p>This does not survive examination. Every stage has a free parameter chosen after seeing the output — grid size, blank-cell count, reading path, alphabet, direction — and one reconstruction leaves 25 cells empty, which the author fills in from expectation. There is no uniqueness argument, no control against random text, and no count of how many configurations were tried. It is pattern-matching, not decipherment.</p>
+
+<p>One of its criticisms, though, lands. The thread objects that one of the Ts &ldquo;is just added out of their own suspicions to complete the cipher.&rdquo; My measurements independently support exactly that complaint, and identify the glyph: the <b>T of TO on the DEATH TO AMERICA line</b>, which is among the <em>lightest</em> As and Ts on both sheets yet is required to make the second codon read <span class="mono">AAT</span>.</p>
+
+<h2>Method and reproducibility</h2>
+
+<ul>
+<li><b>Images.</b> FBI Vault, Amerithrax Part 57, pp. 49&ndash;56 (envelopes and the four letters), rendered to PNG at 300 dpi with <span class="mono">pdftoppm</span>.</li>
+<li><b>Glyph boxes.</b> Lines found by horizontal ink projection; glyph boxes taken from column-run boundaries and checked by hand against the known text, so each measurement is attached to a named glyph. Touching pairs (TH, TA, AT, TO) are split at the column-profile minimum within the middle third.</li>
+<li><b>Stroke weight.</b> Binarise at grey &lt; 110; Euclidean distance transform; score = mean of the thickest quartile of interior distances. Compared as z-scores <em>within letter class and within page</em>, so A is compared only with A and T only with T.</li>
+<li><b>Limits.</b> These are scans of photocopies. The measure is sensitive to scan darkness, which is why every comparison is within-page or within-line. Small glyph-box errors shift individual values; the aggregate results (r = 0.958, the control table) are robust to them.</li>
+</ul>
+
+<p class="small">Files: <a href="results/stroke_data.json">results/stroke_data.json</a> (per-glyph z-scores, both letters) &middot; <a href="results/allah_line.json">results/allah_line.json</a> (four-letter control) &middot; <a href="results/space.json">results/space.json</a> (message-space enumeration) &middot; <a href="work/stroke_compare.py">work/stroke_compare.py</a> &middot; <a href="work/allah_line_control.py">work/allah_line_control.py</a> &middot; <a href="work/message_space.py">work/message_space.py</a></p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://www.justice.gov/archive/amerithrax/docs/amx-investigative-summary.pdf">Amerithrax Investigative Summary</a>, U.S. Department of Justice, 19 February 2010 — &sect;&nbsp;2 &ldquo;The hidden message &ndash; Codons&rdquo; (pp. 58&ndash;63), the GEB discussion, and the KKG background.</li>
+<li>FBI Vault, <a href="https://vault.fbi.gov/amerithrax">Amerithrax</a> Part 57 — the 11 March 2008 EC enclosing the sorority cipher (pp. 46&ndash;48) and the letter and envelope images (pp. 49&ndash;56). Supplied by the user as <span class="mono">Amerithrax Part 57.pdf</span>.</li>
+<li><a href="https://www.pbs.org/wgbh/frontline/article/the-anthrax-files-the-essential-documents/">PBS Frontline, &ldquo;The Anthrax Files: The Essential Documents&rdquo;</a>.</li>
+<li><a href="https://www.nationalacademies.org/read/13098/chapter/3">National Research Council, <i>Review of the Scientific Approaches Used During the FBI's Investigation of the 2001 Anthrax Letters</i></a> (2011).</li>
+<li><a href="https://en.wikipedia.org/wiki/Bruce_Edwards_Ivins">Bruce Edwards Ivins</a>, Wikipedia.</li>
+<li><a href="https://projectavalon.net/forum4/showthread.php?123280-AMERITHRAX-LETTERS-DECODED-Ciphers-Discovered-in-Letters-from-Anthrax-Attacks">Project Avalon, &ldquo;AMERITHRAX LETTERS DECODED&rdquo;</a> — assessed above.</li>
+<li>Douglas R. Hofstadter, <i>G&ouml;del, Escher, Bach: An Eternal Golden Braid</i> (1979) — the frame / outer / inner message scheme the FBI applied, and the bolded-diagonal puzzle at p. 404.</li>
+</ul>
+
+<script>
+// ---------- data ----------
+const LINES = [
+  "09-11-01",
+  "THIS IS NEXT",
+  "TAKE PENACILIN NOW",
+  "",
+  "DEATH TO AMERICA",
+  "DEATH TO ISRAEL",
+  "",
+  "ALLAH IS GREAT"
+];
+// the 18 A/T glyphs in reading order: [line index, char index within line, letter, where]
+const GLYPHS = [
+  [1,0,'T','THIS'],       [1,11,'T','NEXT'],
+  [2,0,'T','TAKE'],       [2,1,'A','TAKE'],      [2,8,'A','PENACILIN'],
+  [4,2,'A','DEATH'],      [4,3,'T','DEATH'],     [4,6,'T','TO'],
+  [4,9,'A','AMERICA'],    [4,15,'A','AMERICA'],
+  [5,2,'A','DEATH'],      [5,3,'T','DEATH'],     [5,6,'T','TO'],
+  [5,12,'A','ISRAEL'],
+  [7,0,'A','ALLAH'],      [7,3,'A','ALLAH'],     [7,12,'A','GREAT'],  [7,13,'T','GREAT']
+];
+const FBI  = [0,1,2,4,5,7,12,14,17];
+const TOP9 = [0,4,14,5,17,3,12,15,1];
+const Z = {
+ brokaw:[1.99,-0.11,-0.27,0.73,1.64,0.66,-0.84,-0.91,-1.20,-0.65,-0.26,-1.20,0.47,-1.62,1.22,0.02,-0.55,0.87],
+ post:  [2.07,-0.06,-0.07,0.22,1.60,1.27,-0.95,-0.73,-0.86,-1.34,-0.06,-1.29,0.37,-1.42,1.04,-0.07,-0.38,0.67]
+};
+const CODE = {
+ TTT:['F','Phenylalanine'],TTC:['F','Phenylalanine'],TTA:['L','Leucine'],TTG:['L','Leucine'],
+ CTT:['L','Leucine'],CTC:['L','Leucine'],CTA:['L','Leucine'],CTG:['L','Leucine'],
+ ATT:['I','Isoleucine'],ATC:['I','Isoleucine'],ATA:['I','Isoleucine'],ATG:['M','Methionine'],
+ GTT:['V','Valine'],GTC:['V','Valine'],GTA:['V','Valine'],GTG:['V','Valine'],
+ TCT:['S','Serine'],TCC:['S','Serine'],TCA:['S','Serine'],TCG:['S','Serine'],
+ CCT:['P','Proline'],CCC:['P','Proline'],CCA:['P','Proline'],CCG:['P','Proline'],
+ ACT:['T','Threonine'],ACC:['T','Threonine'],ACA:['T','Threonine'],ACG:['T','Threonine'],
+ GCT:['A','Alanine'],GCC:['A','Alanine'],GCA:['A','Alanine'],GCG:['A','Alanine'],
+ TAT:['Y','Tyrosine'],TAC:['Y','Tyrosine'],TAA:['*','Stop'],TAG:['*','Stop'],
+ CAT:['H','Histidine'],CAC:['H','Histidine'],CAA:['Q','Glutamine'],CAG:['Q','Glutamine'],
+ AAT:['N','Asparagine'],AAC:['N','Asparagine'],AAA:['K','Lysine'],AAG:['K','Lysine'],
+ GAT:['D','Aspartic acid'],GAC:['D','Aspartic acid'],GAA:['E','Glutamic acid'],GAG:['E','Glutamic acid'],
+ TGT:['C','Cysteine'],TGC:['C','Cysteine'],TGA:['*','Stop'],TGG:['W','Tryptophan'],
+ CGT:['R','Arginine'],CGC:['R','Arginine'],CGA:['R','Arginine'],CGG:['R','Arginine'],
+ AGT:['S','Serine'],AGC:['S','Serine'],AGA:['R','Arginine'],AGG:['R','Arginine'],
+ GGT:['G','Glycine'],GGC:['G','Glycine'],GGA:['G','Glycine'],GGG:['G','Glycine']
+};
+let sel = new Set(FBI);
+
+// ---------- transliteration table ----------
+(function(){
+  const t = document.getElementById('translit');
+  GLYPHS.forEach((g,i)=>{
+    const marked = FBI.includes(i);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="m">${i+1}</td><td class="m"><b>${g[2]}</b></td>`
+      + `<td>${g[3]}${g[0]===5?' <span class="small">(Israel line)</span>':(g[0]===4?' <span class="small">(America line)</span>':'')}</td>`
+      + `<td>${marked?'<b class="ok">marked</b>':'<span class="small">&mdash;</span>'}</td>`
+      + `<td class="m">${Z.brokaw[i]>=0?'+':''}${Z.brokaw[i].toFixed(2)}</td>`
+      + `<td class="m">${Z.post[i]>=0?'+':''}${Z.post[i].toFixed(2)}</td>`;
+    if(marked) tr.style.background='var(--accent-bg)';
+    t.appendChild(tr);
+  });
+})();
+
+// ---------- bar chart ----------
+(function(){
+  const t = document.getElementById('barchart');
+  const order = GLYPHS.map((g,i)=>i).sort((a,b)=>(Z.brokaw[b]+Z.post[b])-(Z.brokaw[a]+Z.post[a]));
+  t.innerHTML = '<tr><th>glyph</th><th>Brokaw</th><th>NY Post</th><th>marked</th></tr>';
+  order.forEach(i=>{
+    const g=GLYPHS[i], m=FBI.includes(i);
+    const bar = z => {
+      const w = Math.max(2, Math.abs(z)*42);
+      return `<span class="bar ${z<0?'neg':''}" style="width:${w}px"></span> <span class="small mono">${z>=0?'+':''}${z.toFixed(2)}</span>`;
+    };
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td class="m ${m?'sel':''}">${g[2]} of ${g[3]}${g[0]===5?'&nbsp;(Isr)':(g[0]===4?'&nbsp;(Am)':'')}</td>`
+      +`<td>${bar(Z.brokaw[i])}</td><td>${bar(Z.post[i])}</td><td>${m?'<b class="ok">&#10003;</b>':''}</td>`;
+    t.appendChild(tr);
+  });
+})();
+
+// ---------- genetic code table ----------
+const ABBR={F:'Phe',L:'Leu',I:'Ile',M:'Met',V:'Val',S:'Ser',P:'Pro',T:'Thr',A:'Ala',Y:'Tyr',
+            H:'His',Q:'Gln',N:'Asn',K:'Lys',D:'Asp',E:'Glu',C:'Cys',W:'Trp',R:'Arg',G:'Gly','*':'Stop'};
+(function(){
+  const t=document.getElementById('gcode');
+  const b='TCAG'.split('');
+  let html='';
+  for(const i of b){
+    html+='<tr>';
+    for(const j of b){
+      for(const k of b){
+        const c=i+j+k, atOnly=/^[AT]{3}$/.test(c);
+        html+=`<td class="${atOnly?'at':''}">${c} ${CODE[c][0]}<span class="small"> ${ABBR[CODE[c][0]]}</span></td>`;
+      }
+    }
+    html+='</tr>';
+  }
+  t.innerHTML=html;
+})();
+
+// ---------- visualiser ----------
+function glyphAt(li,ci){ return GLYPHS.findIndex(g=>g[0]===li&&g[1]===ci); }
+function render(){
+  const showz=document.getElementById('showz').checked;
+  const idx=[...sel].sort((a,b)=>a-b);
+  const v=document.getElementById('vis');
+  let html='';
+  LINES.forEach((ln,li)=>{
+    if(ln===''){ html+='<br>'; return; }
+    for(let ci=0;ci<ln.length;ci++){
+      const ch=ln[ci], gi=glyphAt(li,ci);
+      if(gi<0){ html+=`<span class="g">${ch===' '?'&nbsp;':ch}</span>`; continue; }
+      const pos=idx.indexOf(gi);
+      let cls='g at';
+      if(pos>=0) cls+=' mk c'+Math.floor(pos/3);
+      let style='';
+      if(showz&&pos<0){
+        const z=(Z.brokaw[gi]+Z.post[gi])/2;
+        const o=Math.max(0,Math.min(1,(z+1.7)/3.8));
+        style=`style="background:rgba(164,64,15,${(o*0.55).toFixed(2)})"`;
+      }
+      html+=`<span class="${cls}" ${style} onclick="toggle(${gi})" title="${GLYPHS[gi][2]} of ${GLYPHS[gi][3]} — z ${Z.brokaw[gi].toFixed(2)} / ${Z.post[gi].toFixed(2)}">${ch}</span>`;
+    }
+    html+='<br>';
+  });
+  v.innerHTML=html;
+
+  const s=idx.map(i=>GLYPHS[i][2]).join('');
+  const cb=document.getElementById('codons');
+  const rd=document.getElementById('reading');
+  if(idx.length===0){ cb.innerHTML=''; rd.innerHTML='<span class="small">No glyphs marked. Click any A or T above.</span>'; return; }
+  let cod=[]; for(let i=0;i+3<=s.length;i+=3) cod.push(s.slice(i,i+3));
+  const rem=s.length%3;
+  cb.innerHTML=cod.map((c,i)=>{
+    const e=CODE[c];
+    return `<div class="codon c${i%3}"><div class="cc">${c}</div><div class="aa">${e?e[1]:'?'}<br>${e?e[0]:''}</div></div>`;
+  }).join('') + (rem?`<div class="codon"><div class="cc">${s.slice(-rem)}</div><div class="aa">incomplete</div></div>`:'');
+  const one=cod.map(c=>CODE[c]?CODE[c][0]:'?').join('');
+  const ini=cod.map(c=>CODE[c]?CODE[c][1][0]:'?').join('');
+  rd.innerHTML=`<table class="kv">
+    <tr><td>marked, in order</td><td class="m"><b>${s}</b> <span class="small">(${s.length} glyph${s.length===1?'':'s'}${rem?', not a multiple of 3':''})</span></td></tr>
+    <tr><td>codons</td><td class="m">${cod.join(' ')||'&mdash;'}</td></tr>
+    <tr><td>single-letter codes</td><td class="m"><b>${one||'&mdash;'}</b></td></tr>
+    <tr><td>name initials</td><td class="m"><b>${ini||'&mdash;'}</b></td></tr>
+    ${one.includes('*')?'<tr><td>note</td><td class="bad">contains a stop codon</td></tr>':''}
+  </table>`;
+}
+function toggle(i){ sel.has(i)?sel.delete(i):sel.add(i); render(); }
+function setSel(a){ sel=new Set(a); render(); }
+
+// ---------- decoder ----------
+function doDecode(){
+  const txt=document.getElementById('decIn').value;
+  const marks=[...txt.matchAll(/\*([^*]*)\*/g)].map(m=>m[1]).join('').toUpperCase();
+  const bases=marks.split('').filter(c=>'ATCG'.includes(c));
+  const bad=marks.split('').filter(c=>!'ATCG'.includes(c));
+  let cod=[]; for(let i=0;i+3<=bases.length;i+=3) cod.push(bases.slice(i,i+3).join(''));
+  const rem=bases.length%3;
+  const one=cod.map(c=>CODE[c]?CODE[c][0]:'?').join('');
+  const ini=cod.map(c=>CODE[c]?CODE[c][1][0]:'?').join('');
+  document.getElementById('decOut').textContent =
+    `marked characters : ${bases.join('')}  (${bases.length})\n`
+  + (bad.length?`ignored (not a base): ${bad.join('')}\n`:'')
+  + `codons            : ${cod.join(' ')||'—'}${rem?`  [${rem} left over]`:''}\n`
+  + `amino acids       : ${cod.map(c=>CODE[c]?CODE[c][1]:'?').join(' · ')||'—'}\n`
+  + `single-letter     : ${one||'—'}\n`
+  + `name initials     : ${ini||'—'}`;
+}
+
+// ---------- encoder ----------
+function doEncode(){
+  const mode=document.querySelector('input[name=encmode]:checked').value;
+  const want=document.getElementById('encIn').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const atCodons=Object.keys(CODE).filter(c=>/^[AT]{3}$/.test(c));
+  let lines=[], ok=true;
+  for(const ch of want){
+    const hits=atCodons.filter(c=> mode==='ini' ? CODE[c][1][0]===ch : CODE[c][0]===ch);
+    if(!hits.length){ lines.push(`${ch} : not reachable with A/T codons`); ok=false; }
+    else lines.push(`${ch} : ${hits.map(c=>`${c} (${CODE[c][1]})`).join('  or  ')}`);
+  }
+  const first=want.split('').map(ch=>{
+    const h=atCodons.filter(c=> mode==='ini'?CODE[c][1][0]===ch:CODE[c][0]===ch);
+    return h[0]||'???';
+  }).join('');
+  document.getElementById('encOut').textContent =
+    lines.join('\n') + (ok?`\n\npattern to mark: ${first}\n(${first.length} A/T glyphs, in reading order)`:'');
+}
+
+render(); doDecode(); doEncode();
+</script>
+
+</main>
+</body>
+</html>

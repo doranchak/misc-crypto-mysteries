@@ -51,6 +51,7 @@ SHOTS = {
     "striking-rhubarb-number-cipher": ("striking-rhubarb-number-cipher/index.html", 1800),
     "yefimshifrin-profile-cipher": ("yefimshifrin-profile-cipher/index.html", 4400),
     "youtube-transposition-comment": ("youtube-transposition-comment/index.html", 4800),
+    "ginter-code-2015": ("ginter-code-2015/index.html", 3600),
 }
 
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
@@ -69,6 +70,7 @@ SPEC = {
     "brainrot-code": ("shot:", (118, 430, 634, 760), None),
     "chaos-strikes-back-scroll": ("chaos-strikes-back-scroll/img/scroll_x3.png", (0, 0, 369, 219), "auto"),
     "cryptic-language-forest-video": ("cryptic-language-forest-video/media/rtty_closeup.jpg", (110, 20, 830, 500), None),
+    "amerithrax-ciphers": ("amerithrax-ciphers/media/marked-glyphs.png", (0, 95, 1000, 762), None),
     "call-of-duty-zombies-ciphers": ("call-of-duty-zombies-ciphers/images/01_ZGhlTyp.jpeg", (12, 28, 702, 488), None),
     "4chan-manta-cipher": ("4chan-manta-cipher/4chan-screenshot.png", (25, 35, 645, 448), None),
     "1901-theology-book-note": ("1901-theology-book-note/note 2.webp", (30, 150, 1000, 797), None),
@@ -154,7 +156,12 @@ SPEC = {
     "youtube-transposition-comment": ("shot:", (95, 1542, 583, 1867), None),
     "deng198510-lottery-charts": ("deng198510-lottery-charts/img/chart1-pai-lie-5.png", (0, 0, 480, 320), None),
     "vick-industries-cipher": ("vick-industries-cipher/img/pages/P01.jpg", (20, 30, 500, 350), None),
+    "weldon-library-notes": ("weldon-library-notes/img/note3.jpg", (235, 215, 955, 695), None),
     "sans-rng-wiki-vigenere": ("shot:", (128, 212, 592, 428), None),
+    "ethan-crumbley-note": ("ethan-crumbley-note/img/note.png", (190, 45, 880, 505), None),
+    "ufo-cipher": ("ufo-cipher/page.jpg", (35, 20, 715, 473), None),
+    "postsecret-rs232-card": ("postsecret-rs232-card/source/card-front.jpg", (140, 285, 900, 792), None),
+    "ginter-code-2015": ("shot:", (318, 2948, 858, 3308), None),
 }
 
 

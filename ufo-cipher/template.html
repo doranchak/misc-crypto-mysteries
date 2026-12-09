@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 2012 “UFO cipher” (“You can not deal with this!”): solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --hl:#e0452b; --hl2:#6a4ce2; --box:#257de0;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --hl:#f06a50; --hl2:#9887ef; --box:#4b98ee; }
+    .glyphimg{filter:invert(1) brightness(1.1)}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.08rem;font-weight:600;line-height:1.5}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line);color:var(--muted)}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)} .btn.on{border-color:var(--accent);background:var(--accent-bg)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  textarea{width:100%;min-height:70px;resize:vertical}
+  nav.toc{font-size:.9rem;color:var(--muted)} nav.toc a{margin-right:12px;white-space:nowrap}
+  .pt{font-family:var(--mono);font-size:.95rem;line-height:1.7;white-space:pre-wrap}
+  /* viewer */
+  .viewer{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  @media (max-width:820px){ .viewer{grid-template-columns:1fr} }
+  .pagewrap{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  svg.page{display:block;width:100%;height:auto}
+  svg.page rect.wb{fill:transparent;stroke:var(--box);stroke-width:.8;cursor:pointer;opacity:.55}
+  svg.page rect.wb:hover{fill:rgba(37,125,224,.10);opacity:1}
+  svg.page rect.wb.sel{stroke:var(--hl);stroke-width:1.6;opacity:1;fill:rgba(224,69,43,.08)}
+  svg.page rect.gb{fill:none;stroke:var(--hl2);stroke-width:.6;opacity:.8;pointer-events:none}
+  svg.page text{font-family:system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:2.6px;pointer-events:none}
+  svg.page text.pl{fill:#b3261e;font-size:11px}
+  svg.page text.gl{fill:#5b3fd0;font-size:7.5px}
+  .hidebox rect.wb{stroke:transparent}
+  .panel{position:sticky;top:12px}
+  .gcrop{display:inline-block;border:1px solid var(--line);border-radius:4px;background-repeat:no-repeat;background-color:#fff;vertical-align:bottom}
+  .gcol{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px 6px 0}
+  .gcol .lt{font-family:var(--mono);font-weight:700;color:var(--hl2)}
+  .gcol .lb{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+  .bigword{font-size:1.5rem;font-weight:700;letter-spacing:.06em;color:var(--hl)}
+  /* key */
+  .keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .kcell{border:1px solid var(--line);border-radius:8px;background:var(--card);text-align:center;padding:6px 4px}
+  .kcell img{height:46px;display:block;margin:0 auto}
+  .kcell .L{font-size:1.25rem;font-weight:700}
+  .kcell .s{font-size:.75rem;color:var(--muted);font-family:var(--mono)}
+  .kcell.unused{opacity:.5}
+  /* reading table */
+  table.read td{font-family:var(--mono);font-size:.85rem}
+  table.read td.p{font-family:system-ui,sans-serif;font-weight:600;white-space:nowrap}
+  table.read td.small{font-family:system-ui,sans-serif}
+  .scr{color:var(--hl2)}
+  /* encoder rendering */
+  .render{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:60px;line-height:0}
+  @media (prefers-color-scheme: dark){ .render{background:#1f2022} }
+  .render .w{display:inline-block;margin:0 14px 10px 0;white-space:nowrap}
+  .render img{height:38px;vertical-align:bottom}
+  .render .miss{display:inline-flex;align-items:center;height:38px;font:700 16px var(--mono);color:var(--hl);vertical-align:bottom;padding:0 3px}
+  figure{margin:12px 0} figcaption{font-size:.85rem;color:var(--muted)}
+  img.full{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>The 2012 “UFO cipher” (“You can not deal with this!”): solved</h1>
+<div class="sub">A hand-drawn page of invented glyphs posted to the Graham Hancock forum in August 2012 as a “ciphered” warning. Report updated 2026-12-08.</div>
+<nav class="toc"><a href="#result">Result</a><a href="#viewer">Page viewer</a><a href="#key">Key</a><a href="#reading">Word by word</a><a href="#method">How it was solved</a><a href="#scramble">The scrambling</a><a href="#rest">Rest of the page</a><a href="#tools">Encoder / decoder</a><a href="#transcription">Transcription</a><a href="#source">Source</a><a href="#files">Files</a></nav>
+
+<div class="card status" id="result">
+  <div class="label">Result: solved</div>
+  <div class="big">Each glyph stands for one English letter (a simple substitution), but the writer also jumbled the letters inside every word. Undoing both gives:</div>
+  <p class="pt" id="ptext"></p>
+  <p class="small">All 65 words match the key exactly (0 mismatches). The page’s heading is the single word PRESIDENT. In three places the word spacing is off: the H of WHO and of CHRIST is written as a separate one-letter word, and YEARS OBAMA is written as one word. 24 letters are used; Q and Z never occur.</p>
+</div>
+
+<p>The poster wrote: “Here is my warning but its ciphered! If you can figure it out then you will know why I will be homeless in Washington D.C. in 2 years.” The text is an end-times prophecy, not a hidden instruction. The “shot in the head … he will heal” line follows the wounded-and-healed head of the beast in Revelation 13:3, which is why the next clause names the Antichrist. None of the predictions came true.</p>
+
+<h2 id="viewer">Page viewer</h2>
+<p>Click a word on the page. The panel shows its glyphs as cut from the scan, the letter for each glyph in the order it was written, and the unscrambled word.</p>
+<div class="row">
+  <button class="btn on" id="tBoxes">Word boxes</button>
+  <button class="btn" id="tPlain">Plaintext on page</button>
+  <button class="btn" id="tGlyph">Letter under each glyph</button>
+  <button class="btn" id="tFull">Whole page</button>
+</div>
+<div class="viewer">
+  <div class="pagewrap"><svg class="page" id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="panel card" id="panel"><div class="small">Click a word box.</div></div>
+</div>
+
+<h2 id="key">The key</h2>
+<p>Glyph images are taken from the page itself (the most typical example of each). The code under each letter is the ASCII label used in the transcription. Counts are over all 267 glyphs.</p>
+<div class="keygrid" id="keygrid"></div>
+<p class="small">The E in the first JESUS (line 1) is written with a different glyph, a three-pronged stem (label <code>1</code>). It occurs once, in a word where an E is needed. It is a variant or slip of the usual E glyph (label <code>r</code>), not a separate letter.</p>
+<details><summary>Every glyph, grouped by letter (check sheet for the transcription)</summary>
+<figure><img class="full" src="img/check_sheet.jpg" alt="Rows of glyph crops cut from the page, one row per transcription label"><figcaption>Each row shows the crops of one label, in page order. A few crops pick up a stroke from a neighbouring glyph or line; the shapes inside each row agree.</figcaption></figure>
+</details>
+
+<h2 id="reading">Word by word</h2>
+<p>Column 2 is the cipher word in transcription labels. Column 3 gives its letters in the order they were written (purple). Column 4 is the word they spell.</p>
+<div style="overflow-x:auto"><table class="read" id="readtab"><thead><tr><th>Line</th><th>Glyph labels</th><th>Letters as written</th><th>Word</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+
+<h2 id="method">How it was solved</h2>
+<h3>1. A plain substitution solver fails</h3>
+<p>The page holds 267 glyphs of 25 shapes, split into 65 words. Its index of coincidence is 1.60 (normalised; English is about 1.73), and the word-length spread looks like English. Both point to a simple substitution with word breaks. A simulated-annealing solver scored with a word-aware English 4-gram model solved a planted 267-letter test cipher every time (−1.94 per letter). On this page it found only junk (best −4.20 per letter). Reading the text backwards, reversing each word and allowing homophones all failed too.</p>
+<p>The reason became clear afterwards. Under the true key, the jumbled letters score −4.83 per letter, worse than the junk the solver found. A letter-order model cannot recognise the right key when the letter order inside words is destroyed.</p>
+<h3>2. The repeats are anagrams</h3>
+<p>Repeated words appear with their letters in different orders. Grouping the 65 words by letter multiset gives five groups that are not exact repeats:</p>
+<div style="overflow-x:auto"><table id="anatab"><thead><tr><th>Cipher words (same letters, different order)</th><th>Word</th></tr></thead><tbody></tbody></table></div>
+<p>An ordinary substitution keeps a repeated word identical every time. These groups show that each word’s letters were shuffled before (or while) being written in glyphs.</p>
+<h3>3. An anagram-aware solver</h3>
+<p>The second solver ignores letter order inside a word. For a trial key, it sorts each decoded word’s letters and looks the result up in a 30,000-word English list, sorted the same way. Each word scores the log frequency of its best dictionary match, or a fixed penalty if nothing matches. Simulated annealing over the key (14 parallel runs) converged on a key that reads PRESIDENT, GOD IS REAL, IS CONTROLLED BY ALIENS, WILL BE … IN THE HEAD, INTO A MAJOR WAR, WRITING THIS YOU KNOW and CAN I … BE HAPPY.</p>
+<h3>4. Filling the rare glyphs</h3>
+<p>The solver could not settle glyphs that occur only a few times, so context fixed them:</p>
+<ul>
+  <li><code>R</code> = F: THEREFORE, FOR, FORGIVE, FULFILLED (two Fs) and UFO all fit.</li>
+  <li><code>G</code> = M: GOVERNMENT, DEMONS, MAJOR, ME, MIDDLE.</li>
+  <li><code>H</code> = V: GOVERNMENT, FORGIVE, EVER.</li>
+  <li><code>E</code> = J: JESUS (twice) and MAJOR.</li>
+  <li><code>t</code> = X: EXISTS, EXISTED. <code>S</code> = K: KNOW. <code>K</code> = C: CONTROLLED, CHRIST, CAN.</li>
+  <li>The lone <code>^</code> (H) words join the next word: H + W,O = WHO, and H + C,R,I,S,T = CHRIST.</li>
+</ul>
+<p>With the key complete, every one of the 65 cipher words is an exact anagram of its plaintext word (<code>work/check.py</code>). The text reads as connected sentences from start to finish.</p>
+<h3>5. One transcription fix</h3>
+<p>The 2012 transcription had <code>mGnnrr</code> (letters I M D D E E) where the plaintext needs MIDDLE. On the scan, the last glyph of that word is the flag-shaped L glyph seen in every WILL, not the E glyph. With that glyph read as <code>h</code> the word is an exact anagram of MIDDLE.</p>
+
+<h2 id="scramble">The scrambling</h2>
+<p>The letter order inside words follows no fixed rule. WILL is written in three different orders (<code>hhm9</code> LLIW, <code>h9mh</code> LWIL, <code>mhh9</code> ILLW). THE appears as HTE and HET, AND as NAD and NDA, IS as SI and IS. The orders were compared with 20,000 random shuffles of the same words:</p>
+<div style="overflow-x:auto"><table id="scrtab"><thead><tr><th>Feature (61 words of 2+ letters)</th><th class="num">Observed</th><th class="num">Random shuffles (mean)</th><th class="num">One-sided p</th></tr></thead><tbody></tbody></table></div>
+<p>The orders look random, with one exception: the first letter was usually moved away (8 times kept, against about 18 expected, p ≈ 0.001). This is what a person mixing up each word by hand would produce. It is not a transposition with a key, so there is nothing further to recover.</p>
+
+<h2 id="rest">Rest of the page</h2>
+<p>Below the divider, the page is written in plain English and symbols:</p>
+<ul>
+  <li><b>“caducus”</b>: caduceus, matching the winged staff with snakes drawn in the symbol row.</li>
+  <li><b>37-53′45″N 122-34′34″W</b> (37.8958°, −122.5761°): a point on the Hillside Trail inside <b>Muir Woods National Monument</b>, Marin County, California (OpenStreetMap reverse lookup).</li>
+  <li><b>2016</b>: a year, written large. Nothing in the deciphered text explains it. Four years after the post, it may be the end of Obama’s second term.</li>
+  <li><b>The letter cross at the right</b>: <i>M-I-5</i> reads down, <i>C-I-A</i> reads across through the same I, and the column <i>D-A-S-S-O-M</i> read upward is <i>MOSSAD</i>. These are three intelligence agencies.</li>
+  <li><b>Symbols</b>: radiation trefoil, biohazard sign, caduceus, dollar sign, skull and crossbones over <i>322</i> (the Skull and Bones emblem), eye-in-the-pyramid with <i>MDCCLXXVI</i> on its base (the reverse of the US Great Seal), and the Masonic square and compasses with G.</li>
+  <li><b>“1.29 Parsecs”</b>: about the distance to Proxima Centauri, the nearest star to the Sun (1.30 pc, 4.24 ly). A forum reply already noted this in 2012.</li>
+  <li><b>“Σ’s up Malevolence”</b>: “sums up malevolence”, with Σ (summation) standing for “sum”.</li>
+</ul>
+
+<h2 id="tools">Encoder / decoder</h2>
+<div class="card">
+  <h3 style="margin-top:0">Encode English into the glyph alphabet</h3>
+  <textarea id="encIn">can I ever be happy</textarea>
+  <div class="row">
+    <label>Scrambling: <select id="encMode"><option value="author">like the author (shuffle, move the first letter)</option><option value="shuffle">random shuffle</option><option value="none">keep letter order</option></select></label>
+    <label>Seed <input type="text" id="encSeed" value="2012" size="6"></label>
+    <button class="btn" id="encGo">Encode</button>
+  </div>
+  <div class="label">Glyphs</div>
+  <div class="render" id="encRender"></div>
+  <div class="label" style="margin-top:8px">Transcription labels</div>
+  <div class="pt" id="encLabels"></div>
+  <p class="small">Q and Z have no glyph on the page; they show as a red letter.</p>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Decode transcription labels</h3>
+  <textarea id="decIn"></textarea>
+  <div class="row"><button class="btn" id="decGo">Decode</button><button class="btn" id="decLoad">Load the page’s transcription</button></div>
+  <div class="label">Letters as written</div><div class="pt" id="decScr"></div>
+  <div class="label" style="margin-top:8px">Unscrambled (most frequent English word with the same letters; lowercase = no match)</div><div class="pt" id="decOut"></div>
+  <p class="small">The decoder looks each word up in a 16,000-word list. A word that is two run together (YEARS OBAMA) or a lone split-off letter (the H of WHO) will not match on its own.</p>
+</div>
+
+<h2 id="transcription">Transcription</h2>
+<p>ASCII labels, one line per line of the page, spaces where the writer left gaps (corrected version, <code>transcription.txt</code>):</p>
+<pre class="pt card" id="transc"></pre>
+<p>The labels come from your 2012 transcription. It was checked glyph by glyph against the scan using the check sheet above, and only one glyph changes: in line 8, <code>mGnnrr</code> becomes <code>mGnnrh</code> (MIDDLE). The original is kept as <code>transcription_2012.txt</code>.</p>
+
+<h2 id="source">Source and earlier attempts</h2>
+<ul>
+  <li>Posted 7 August 2012 by forum user <i>spitfire888</i> as “You Can not deal with this!” on the Graham Hancock forum: <a href="https://grahamhancock.com/phorum/read.php?6,897583">grahamhancock.com/phorum/read.php?6,897583</a> (old URL <code>read.php?f=6&amp;i=24401&amp;t=24401</code>). The image was hosted at <code>i1007.photobucket.com/albums/af196/HolySpirit3/2016.jpg</code>. It was still online in December 2026 and is the same 744×1023 file kept here.</li>
+  <li>The same post appeared that day on the Cipher Mysteries forum (<code>ciphermysteries.com/forum#/20120807/you-can-not-deal-with-this-1818586/</code>) and on the David Icke forum (<code>davidicke.com/forum/showthread.php?t=219017</code>). Both pages are gone (HTTP 404), and no Wayback copy could be retrieved.</li>
+  <li>The poster’s earlier threads describe a UFO sighting on 18 July 2012 and an “abduction” of his subconscious on 7 January 2012. Neither contains cipher material.</li>
+  <li>The four forum replies offer no decipherment; one identifies 1.29 parsecs as Proxima Centauri. No published solution was found.</li>
+</ul>
+<h3>Your 2012 notes</h3>
+<p>Your Evernote note “UFO cipher” (created 2012-08-25) holds the image, the transcription used here, a symbol count and an A–Z relabelling. It also has the annotated print below: label letters under each glyph, and a glyph-to-label list in the left margin.</p>
+<details><summary>Show the 2012 annotated sheet</summary><figure><img class="full" src="source/notes_2012-1.jpg" alt="Printed copy of the cipher page with handwritten transcription labels under each glyph"></figure></details>
+
+<h2 id="files">Files and method</h2>
+<ul>
+  <li><code>page.jpg</code>: the posted image (744×1023). <code>transcription.txt</code>, <code>transcription_2012.txt</code>.</li>
+  <li><code>work/solution.py</code>: the key and the plaintext of every word. <code>work/check.py</code> verifies all 65 anagrams.</li>
+  <li><code>work/msolve.c</code> + <code>work/make_lm.py</code>: the word-aware 4-gram substitution solver and its English model (step 1). Logs in <code>results/ngram_*.txt</code>, including the planted control.</li>
+  <li><code>work/anasolve.py</code>: the anagram-aware solver (step 3). The 14 run logs are in <code>results/anagram_sa/</code>.</li>
+  <li><code>work/scramble_stats.py</code> → <code>results/scramble_stats.json</code>: the shuffle test.</li>
+  <li><code>work/segment.py</code>, <code>work/glyphcut.py</code>, <code>work/build_assets.py</code>, <code>build_report.py</code>: word and glyph boxes, glyph images and this page.</li>
+</ul>
+</main>
+
+<script>
+const D = %%DATA%%;
+const $ = id => document.getElementById(id);
+const KEY = {}; D.key.forEach(r => KEY[r.label] = r.letter);
+const IMG = {}; D.key.forEach(r => { if (r.label !== '1') IMG[r.letter] = r.img; });
+const LAB = {}; D.key.forEach(r => { if (r.label !== '1') LAB[r.letter] = r.label; });
+$('ptext').textContent = D.plaintext;
+$('transc').textContent = D.lines.join('\n');
+
+/* ---------- viewer ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const svg = $('svg');
+let full = false, showBoxes = true, showPlain = false, showGlyph = false, sel = null;
+function el(n, a) { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; }
+function draw() {
+  const H = full ? D.page[1] : 556;
+  svg.setAttribute('viewBox', `0 0 ${D.page[0]} ${H}`);
+  svg.innerHTML = '';
+  svg.appendChild(el('image', { href: 'page.jpg', x: 0, y: 0, width: D.page[0], height: D.page[1] }));
+  svg.classList.toggle('hidebox', !showBoxes);
+  D.words.forEach((w, i) => {
+    const [x0, y0, x1, y1] = w.box;
+    const r = el('rect', { x: x0 - 2, y: y0 - 2, width: x1 - x0 + 4, height: y1 - y0 + 4, rx: 3, class: 'wb' + (sel === i ? ' sel' : '') });
+    r.addEventListener('click', () => { sel = i; draw(); panel(i); });
+    const t = el('title', {}); t.textContent = w.plain; r.appendChild(t);
+    svg.appendChild(r);
+    if (showGlyph || sel === i) w.glyphs.forEach((g, j) => {
+      if (sel === i) svg.appendChild(el('rect', { x: g[0], y: g[1], width: g[2] - g[0], height: g[3] - g[1], class: 'gb' }));
+      if (showGlyph) { const tx = el('text', { x: (g[0] + g[2]) / 2, y: y1 + 8, 'text-anchor': 'middle', class: 'gl' }); tx.textContent = w.scr[j]; svg.appendChild(tx); }
+    });
+    if (showPlain) { const tx = el('text', { x: x0, y: y0 + 3, class: 'pl' }); tx.textContent = w.tag; svg.appendChild(tx); }
+  });
+}
+function crop(g, s) {
+  const [x0, y0, x1, y1] = g, pad = 2, w = x1 - x0 + 2 * pad, h = y1 - y0 + 2 * pad;
+  return `<span class="gcrop" style="width:${w * s}px;height:${h * s}px;background-image:url(page.jpg);background-size:${D.page[0] * s}px ${D.page[1] * s}px;background-position:${-(x0 - pad) * s}px ${-(y0 - pad) * s}px"></span>`;
+}
+function panel(i) {
+  const w = D.words[i];
+  let h = `<div class="label">${w.line ? 'Line ' + w.line + ', word ' + (w.idx + 1) : 'Heading'}</div><div>`;
+  w.glyphs.forEach((g, j) => { h += `<span class="gcol">${crop(g, 2)}<span class="lt">${w.scr[j]}</span><span class="lb">${esc(w.cipher[j])}</span></span>`; });
+  h += `</div><div class="label" style="margin-top:6px">Letters as written</div><div class="mono scr">${w.scr}</div>`;
+  h += `<div class="label" style="margin-top:6px">Word</div><div class="bigword">${w.plain}</div>`;
+  if (w.note) h += `<p class="small">${w.note}.</p>`;
+  h += `<div class="row"><button class="btn" id="pPrev">◀ previous</button><button class="btn" id="pNext">next ▶</button></div>`;
+  $('panel').innerHTML = h;
+  $('pPrev').onclick = () => { sel = (i + D.words.length - 1) % D.words.length; draw(); panel(sel); };
+  $('pNext').onclick = () => { sel = (i + 1) % D.words.length; draw(); panel(sel); };
+}
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function tog(id, f) { $(id).onclick = () => { f(); $(id).classList.toggle('on'); draw(); }; }
+tog('tBoxes', () => showBoxes = !showBoxes);
+tog('tPlain', () => showPlain = !showPlain);
+tog('tGlyph', () => showGlyph = !showGlyph);
+tog('tFull', () => full = !full);
+draw();
+
+/* ---------- key grid ---------- */
+const kg = $('keygrid');
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(L => {
+  const rows = D.key.filter(r => r.letter === L);
+  if (!rows.length) { kg.insertAdjacentHTML('beforeend', `<div class="kcell unused"><div style="height:46px"></div><div class="L">${L}</div><div class="s">not used</div></div>`); return; }
+  rows.forEach(r => kg.insertAdjacentHTML('beforeend', `<div class="kcell"><img class="glyphimg" src="img/glyphs/${r.img}.png" alt="glyph for ${L}"><div class="L">${L}</div><div class="s">${esc(r.label)} · ${r.count}×${r.label === '1' ? ' (variant)' : ''}</div></div>`));
+});
+
+/* ---------- reading table ---------- */
+const rt = $('readtab').tBodies[0];
+D.words.forEach(w => rt.insertAdjacentHTML('beforeend', `<tr><td class="num">${w.line}</td><td>${esc(w.cipher)}</td><td class="scr">${w.scr}</td><td class="p">${w.plain}</td><td class="small">${w.note}</td></tr>`));
+
+/* ---------- anagram groups ---------- */
+const groups = {};
+D.words.forEach(w => { const k = w.cipher.split('').sort().join(''); (groups[k] = groups[k] || []).push(w); });
+Object.values(groups).filter(g => new Set(g.map(w => w.cipher)).size > 1).sort((a, b) => b.length - a.length)
+  .forEach(g => $('anatab').tBodies[0].insertAdjacentHTML('beforeend', `<tr><td class="mono">${g.map(w => esc(w.cipher)).join('&nbsp;&nbsp; ')}</td><td><b>${g[0].plain}</b> (${g.length}×)</td></tr>`));
+
+/* ---------- scramble stats ---------- */
+const SS = %%SCR%%;
+const sname = { identity: 'Word left in its original order', first: 'First letter left in place', last: 'Last letter left in place', reversed: 'Word written backwards', adjacent_pairs: 'Neighbouring letter pairs kept together (of 202)' };
+Object.keys(sname).forEach(k => { const s = SS[k]; const p = Math.min(s.p_ge, s.p_le);
+  $('scrtab').tBodies[0].insertAdjacentHTML('beforeend', `<tr><td>${sname[k]}</td><td class="num">${s.observed}</td><td class="num">${s.random_mean.toFixed(1)}</td><td class="num">${p < 0.001 ? '&lt;0.001' : p.toFixed(3)}</td></tr>`); });
+
+/* ---------- encoder ---------- */
+function rng(seed) { let a = 0; for (const c of String(seed)) a = (a * 31 + c.charCodeAt(0)) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, r) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function scramble(w, mode, r) {
+  if (mode === 'none' || w.length < 2) return w;
+  let best = null;
+  for (let t = 0; t < 30; t++) {
+    const s = shuffle(w.split(''), r).join('');
+    best = s;
+    if (mode === 'shuffle') break;
+    if (s[0] !== w[0] || new Set(w).size === 1) break;
+  }
+  return best;
+}
+function encode() {
+  const r = rng($('encSeed').value), mode = $('encMode').value;
+  const words = $('encIn').value.toUpperCase().replace(/[^A-Z\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const scr = words.map(w => scramble(w, mode, r));
+  $('encLabels').textContent = scr.map(w => w.split('').map(c => LAB[c] || c.toLowerCase()).join('')).join(' ');
+  $('encRender').innerHTML = scr.map(w => `<span class="w">${w.split('').map(c => IMG[c] ? `<img class="glyphimg" src="img/glyphs/${IMG[c]}.png" alt="${c}" title="${c}">` : `<span class="miss">${c}</span>`).join('')}</span>`).join('');
+}
+$('encGo').onclick = encode; encode();
+
+/* ---------- decoder ---------- */
+function decode() {
+  const lines = $('decIn').value.split('\n');
+  const scr = [], out = [];
+  lines.forEach(l => {
+    const ws = l.split(/\s+/).filter(Boolean);
+    const s = ws.map(w => w.split('').map(c => KEY[c] || '?').join(''));
+    scr.push(s.join(' '));
+    out.push(s.map(x => { const k = x.split('').sort().join(''); const m = D.ana[k]; return m ? m.split(' ')[0] : x.toLowerCase(); }).join(' '));
+  });
+  $('decScr').textContent = scr.join('\n'); $('decOut').textContent = out.join('\n');
+}
+$('decGo').onclick = decode;
+$('decLoad').onclick = () => { $('decIn').value = D.lines.join('\n'); decode(); };
+$('decIn').value = D.lines.slice(0, 4).join('\n'); decode();
+</script>
+</body>
+</html>

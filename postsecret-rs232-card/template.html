@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostSecret RS-232 postcard – solved</title>
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1f2328; --muted:#667085; --line:#e5e1d8; --soft:#f3f0e8;
+  --accent:#9a5b13; --accent-soft:#f7ead6;
+  --good:#2f7d4f; --good-soft:#e1f1e7; --bad:#b42318; --bad-soft:#fbe4e1; --warn:#a16207; --warn-soft:#fbefd0;
+  --hl:#257de0; --hl-soft:rgba(37,125,224,.18);
+  --c-start:#2f9e6a; --c-stop:#8a8f98; --c-data:#257de0; --c-gap:#d92d20; --c-par:#9b51e0;
+  --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171a; --panel:#1b1f23; --ink:#e6e8ea; --muted:#9aa4af; --line:#2c333a; --soft:#22272c;
+    --accent:#e0a458; --accent-soft:#3a2d1c;
+    --good:#6cc08b; --good-soft:#1c3025; --bad:#f0827a; --bad-soft:#3a2120; --warn:#e0b050; --warn-soft:#3a3018;
+    --hl:#5aa2f0; --hl-soft:rgba(90,162,240,.25);
+    --c-start:#4cc38a; --c-stop:#9aa4af; --c-data:#5aa2f0; --c-gap:#f0827a; --c-par:#b98af0; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:28px 24px 8px;max-width:1150px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h1 .sub{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+h2{font-size:20px;margin:0 0 6px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:6px 0 10px}
+a{color:var(--accent)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:6px 10px;font-weight:600;margin:10px 0 0}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1150px;margin:0 auto;padding:8px 24px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+nav a{color:var(--muted);text-decoration:none} nav a:hover{color:var(--accent)}
+main{max-width:1150px;margin:0 auto;padding:0 24px 80px}
+section{margin-top:40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card b.k{display:block;font-size:12.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.muted{color:var(--muted)} .small{font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{padding:5px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--soft);font-weight:600;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.chr{font:700 17px/1 var(--mono);text-align:center}
+tr.gaprow td{background:var(--bad-soft)}
+#frametab tbody tr{cursor:pointer} #frametab tbody tr:hover,#frametab tbody tr.sel{background:var(--hl-soft)}
+code,.mono{font-family:var(--mono)}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px;overflow-wrap:anywhere}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+.warnbox{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+blockquote{margin:10px 0;padding:10px 14px;border-left:4px solid var(--hl);background:var(--panel);border-radius:0 8px 8px 0}
+blockquote footer{font-size:13px;color:var(--muted);margin-top:4px}
+figure{margin:0} figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media (max-width:760px){.two{grid-template-columns:1fr}}
+.ok{color:var(--good);font-weight:600} .no{color:var(--bad);font-weight:700} .meh{color:var(--warn);font-weight:600}
+.sp{color:var(--muted);font-weight:400}
+/* the message */
+.msg{font:700 24px/1.4 var(--mono);letter-spacing:.02em;margin:4px 0}
+.msg .amb{color:var(--c-gap);border-bottom:2px dashed var(--c-gap)}
+/* transcription colours */
+pre.tr{font:14px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+.rn{color:var(--muted)} .ci{color:var(--muted)} .cs{color:var(--c-start);font-weight:700} .ct{color:var(--c-stop);font-weight:700;text-decoration:underline} .cd{color:var(--ink)} .cg{color:var(--c-gap);font-weight:800;background:var(--bad-soft)}
+/* visualizer */
+.vizwrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+@media (max-width:960px){.vizwrap{grid-template-columns:1fr}}
+.photo{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);user-select:none;background:#222}
+.photo img{display:block;width:100%;height:auto}
+.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.ov .box{fill:transparent;stroke:color-mix(in srgb,var(--c-data) 70%,transparent);stroke-width:2;cursor:pointer}
+.ov .st{fill:color-mix(in srgb,var(--c-start) 35%,transparent);pointer-events:none}
+.ov .sp2{fill:color-mix(in srgb,var(--c-stop) 40%,transparent);pointer-events:none}
+.ov .dv{stroke:color-mix(in srgb,var(--c-data) 45%,transparent);stroke-width:1;pointer-events:none}
+.ov .gapc{fill:color-mix(in srgb,var(--c-gap) 35%,transparent);stroke:var(--c-gap);stroke-width:2;stroke-dasharray:5 3;pointer-events:none}
+.ov .lab rect{fill:rgba(255,255,255,.88);stroke:var(--c-data);stroke-width:1.2}
+.ov .lab text{font:700 21px var(--mono);fill:#1f2328;text-anchor:middle;dominant-baseline:central}
+.ov g.fr{pointer-events:all}
+.ov g.fr.sel .box,.ov g.fr:hover .box{fill:rgba(37,125,224,.18);stroke:#257de0;stroke-width:3}
+.ov.hide-box .box{stroke:transparent} .ov.hide-tint .st,.ov.hide-tint .sp2{display:none}
+.ov.hide-div .dv{display:none} .ov.hide-lab .lab{display:none}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px}
+.controls label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)} .seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:sticky;top:52px}
+.info .big{font:700 46px/1.05 var(--mono)}
+.info table{font-size:12.5px} .info td,.info th{padding:3px 6px}
+.info svg{width:100%;height:auto;border-radius:6px;border:1px solid var(--line);margin-top:6px;background:#222}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:1px 0;cursor:pointer;font:700 16px/1.45 var(--mono);width:30px;text-align:center}
+.chip .t{display:block;font:600 9.5px/1.1 var(--mono);color:var(--muted)}
+.chip.sel,.chip:hover{border-color:var(--hl);background:var(--hl-soft)}
+.chip.gap{color:var(--c-gap)}
+.chip.br{border:0;background:none;width:8px;cursor:default}
+/* redraw */
+.wave{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow-x:auto;padding:6px}
+.wave svg{display:block}
+.wv .bg-s{fill:color-mix(in srgb,var(--c-start) 22%,transparent)}
+.wv .bg-t{fill:color-mix(in srgb,var(--c-stop) 25%,transparent)}
+.wv .bg-d{fill:color-mix(in srgb,var(--c-data) 9%,transparent)} .wv .bg-d.alt{fill:color-mix(in srgb,var(--c-data) 16%,transparent)}
+.wv .bg-p{fill:color-mix(in srgb,var(--c-par) 22%,transparent)}
+.wv .bg-g{fill:color-mix(in srgb,var(--c-gap) 25%,transparent)}
+.wv .bg-e{fill:color-mix(in srgb,var(--c-gap) 18%,transparent)}
+.wv .grid{stroke:var(--line);stroke-width:1}
+.wv .trace{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:miter}
+.wv .alt1,.wv .alt0{fill:none;stroke:var(--c-gap);stroke-width:2.2;stroke-dasharray:4 3}
+.wv .ch{font:700 13px var(--mono);fill:var(--ink);text-anchor:middle}
+.wv .ch.spc{fill:var(--muted);font-weight:400}
+.wv .ch.gapch{fill:var(--c-gap)}
+.wv .rl{font:600 11px var(--mono);fill:var(--muted);text-anchor:end}
+.wv .hit{fill:transparent;cursor:pointer}
+.wv .hit:hover,.wv .hit.sel{fill:var(--hl-soft)}
+.wv .cur{stroke:var(--c-gap);stroke-width:2}
+.term{font:700 19px/1.5 var(--mono);background:#0e1116;color:#7ee2a8;border-radius:8px;padding:8px 12px;min-height:44px;white-space:pre-wrap;word-break:break-word}
+.term .cursor{display:inline-block;width:.6em;background:#7ee2a8;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* tools */
+textarea,input[type=text],select,input[type=number]{font:14px/1.4 var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
+textarea{width:100%;min-height:80px;resize:vertical}
+.out{font:700 18px/1.45 var(--mono);min-height:40px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word}
+pre.out{font-weight:400;font-size:13px}
+button{font:13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+.opts{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;margin:8px 0;align-items:center}
+.opts label{display:flex;gap:5px;align-items:center}
+.timeline td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;width:1%}
+.scroll{overflow-x:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:4px 0}
+.zoomsvg{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#222;display:block}
+.zoomsvg .pl{fill:none;stroke-width:3.5;stroke-linejoin:miter}
+.zoomsvg .pl.l{stroke:#2f9e6a} .zoomsvg .pl.n{stroke:#d92d20}
+.zoomsvg text{font:700 9px var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <h1>The PostSecret RS-232 postcard
+    <span class="sub">An anonymous card mailed to <b>PostSecret</b> (postmarked Saint Paul, MN, 25 March 2021) and posted by PostSecret on Instagram and Facebook on 28 April 2021. The message side has nine rows of a square wave, drawn by hand on graph paper.</span></h1>
+  <div class="status">Solved in April 2021: the drawing is RS-232 serial data, 8 data bits, no parity bit, 1 stop bit. It reads “I Came 500mi 2 wa_k where she was a year ago.” The writer left one bit blank on purpose, so the word is either <i>walk</i> or <i>wank</i>. Re-checked 8 December 2026: tracing the photo gives the same 504 bits, and all 45 characters have a correct start and stop bit.</div>
+</header>
+<nav><div class="in">
+  <a href="#summary">Summary</a><a href="#viz">Visualizer</a><a href="#transcription">Transcription</a><a href="#decode">How it decodes</a><a href="#gap">The blank bit</a><a href="#observations">The 2021 observations</a><a href="#back">Other side</a><a href="#history">How it was solved</a><a href="#tools">Encoder / decoder</a><a href="#sources">Sources &amp; files</a>
+</div></nav>
+<main>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <div class="panel">
+    <div class="msg" id="msgline">I Came 500mi 2 wa<span class="amb">l/n</span>k where she was a year ago.</div>
+    <div class="muted small">45 characters, 5 per row. The red letter sits on the blank bit: if that bit is high the word is <b>walk</b>, if it is low the word is <b>wank</b>.</div>
+  </div>
+  <div class="cards">
+    <div class="card"><b class="k">What the drawing is</b>Each row is a voltage trace of a serial line, the kind you would see on an oscilloscope probing an RS-232 port. One bit takes one square of the graph paper. A row holds 3 idle squares, then five characters of 10 squares each (start bit, 8 data bits, stop bit), then 3 more idle squares: 3 + 50 + 3 = 56 squares.</div>
+    <div class="card"><b class="k">How to read a character</b>Take the 8 squares after each high start bit. RS-232 sends a 1 as a negative voltage and a 0 as a positive voltage, so a <b>high square = 0</b> and a <b>low square = 1</b>. The least significant bit comes first, so reverse the order. Example: row 2’s first character is drawn <code>01011001</code>. Flip it to <code>10100110</code>, reverse it to <code>01100101</code>, and you get 0x65 = <b>e</b>.</div>
+    <div class="card"><b class="k">The blank square</b>In row 4, between <i>wa</i> and <i>k</i>, the pen stops for exactly one bit (0.94 of a square in the photo). The square before it is high, the one after it is low, and no edge is drawn at either end. A high square gives <b>l</b> (0x6C), a low square gives <b>n</b> (0x6E). So it reads “I came 500 mi to walk where she was a year ago”, or the pun.</div>
+    <div class="card"><b class="k">Who solved it</b><b>Rob Web</b>, in the comments on PostSecret’s Facebook post, said it was RS-232 and decoded it by hand. His first reading was “50mi”, and he corrected it to “500mi”. In the ACA Discussion Group on Facebook, <b>Bart</b> checked that decode on David Oranchak’s bit grid and marked the blank bit as deliberate (l or n). For this report the 2021 transcription was traced again from the photo, and every one of its 504 squares matched.</div>
+  </div>
+</section>
+
+<section id="viz">
+  <h2>Visualizer</h2>
+  <p class="muted small">Hover over or click a character frame on the photo, on the redrawn trace, in the chips or in the frame table. All of them select the same frame, and the panel on the right decodes it step by step. The boxes come from <code>work/trace.py</code>, which found every pen edge in the photo (1440 × 1080 px as PostSecret posted it). Shading: <span class="sw" style="background:color-mix(in srgb,var(--c-start) 45%,transparent)"></span> start bit, <span class="sw" style="background:color-mix(in srgb,var(--c-stop) 50%,transparent)"></span> stop bit, <span class="sw" style="background:color-mix(in srgb,var(--c-gap) 45%,transparent)"></span> the blank square.</p>
+  <div class="controls">
+    <label><input type="checkbox" id="cbBox" checked> frame boxes</label>
+    <label><input type="checkbox" id="cbTint" checked> start/stop shading</label>
+    <label><input type="checkbox" id="cbDiv"> bit cells</label>
+    <label><input type="checkbox" id="cbLab" checked> characters</label>
+    <span>blank square:</span>
+    <span class="seg" id="gapseg"><button data-g="both" class="on">both (l/n)</button><button data-g="1">high → l</button><button data-g="0">low → n</button></span>
+  </div>
+  <div class="vizwrap">
+    <div>
+      <div class="photo"><img src="source/card-front.jpg" alt="Graph-paper card with nine rows of a hand-drawn square wave" width="1440" height="1080"><svg class="ov" id="ov" viewBox="0 0 1440 1080" preserveAspectRatio="none"></svg></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="info" id="info"><div class="muted">Hover over a frame.</div></div>
+  </div>
+
+  <h3>Redrawn trace, as a UART would receive it</h3>
+  <p class="muted small">The same 9 × 56 squares, drawn from the transcription. Press play to watch a receiver work through the rows: it waits for a start bit, samples 8 data bits least significant first, checks the stop bit, then prints the character.</p>
+  <div class="controls">
+    <button id="play">▶ play</button><button id="reset">reset</button>
+    <label>speed <select id="speed"><option value="10">slow</option><option value="40" selected>normal</option><option value="200">fast</option></select></label>
+    <span class="muted small" id="playstate"></span>
+  </div>
+  <div class="term" id="term"><span class="cursor">&nbsp;</span></div>
+  <div class="legend" style="margin-top:8px"><span><span class="sw" style="background:color-mix(in srgb,var(--c-start) 40%,transparent)"></span> start bit (SPACE, high)</span><span><span class="sw" style="background:color-mix(in srgb,var(--c-data) 25%,transparent)"></span> data bits, LSB first</span><span><span class="sw" style="background:color-mix(in srgb,var(--c-stop) 45%,transparent)"></span> stop bit (MARK, low)</span><span><span class="sw" style="background:color-mix(in srgb,var(--c-gap) 45%,transparent)"></span> blank square; dashed = the two ways to finish it</span></div>
+  <div class="wave" id="wave"></div>
+</section>
+
+<section id="transcription">
+  <h2>Transcription</h2>
+  <p>Read left to right, one digit per graph-paper square: <b>1 = pen high</b>, <b>0 = pen low</b>, <b class="no">?</b> = the blank square in row 4. David Oranchak typed these rows on 28 April 2021. On 8 December 2026 <code>work/trace.py</code> traced the ink from the photo again. It separated each row’s strokes, found every vertical edge and fitted the bit pitch per row (22.1–22.3 px). It got the same 9 × 56 squares. No run width was more than a third of a square from a whole number, and the blank square came out as a 0.94-square stretch with no ink.</p>
+  <pre class="tr"><!--TRANSCRIPTION--></pre>
+  <div class="legend"><span><span class="ci">grey</span> idle</span><span><span class="cs">green</span> start bit</span><span>black: 8 data bits</span><span><span class="ct">underlined</span> stop bit</span><span><span class="cg">?</span> blank square</span></div>
+  <details><summary class="small">Plain rows (copy)</summary><pre class="tr" id="plainrows"><!--PLAIN_ROWS--></pre></details>
+</section>
+
+<section id="decode">
+  <h2>How it decodes</h2>
+  <div class="two">
+    <div class="panel">
+      <h3 style="margin-top:0">Why the trace looks upside down</h3>
+      <p>On an RS-232 cable a logical <b>1 (MARK)</b> is a <b>negative</b> voltage (−3 to −15 V) and a logical <b>0 (SPACE)</b> is a <b>positive</b> voltage (+3 to +15 V). The line rests at MARK. Each character starts with a SPACE start bit, sends its data bits least significant first, and ends with a MARK stop bit. Draw that with positive voltage at the top, as an oscilloscope does, and you get exactly what is on the card:</p>
+      <ul class="small">
+        <li>idle = low (MARK)</li>
+        <li>start bit = high (SPACE, 0)</li>
+        <li>data: high = 0, low = 1, bit 0 first</li>
+        <li>stop bit = low (MARK, 1)</li>
+      </ul>
+      <p class="small muted">The 2021 comments called the polarity “low == 1 and high == 0” and the bit order “back to front”. Both are just standard RS-232 at the connector. A logic-level UART pin (TTL) looks the other way up: it idles high and sends 1 as high. The card shows the voltage on the cable side of the line driver.</p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Worked example: row 2, frame 1</h3>
+      <table>
+        <tr><td>squares as drawn</td><td class="mono"><span class="cs">1</span> 01011001 <span class="ct">0</span></td></tr>
+        <tr><td>start / stop check</td><td>start high ✓, stop low ✓</td></tr>
+        <tr><td>data, high → 0, low → 1</td><td class="mono">10100110 &nbsp;<span class="muted">(bit 0 … bit 7)</span></td></tr>
+        <tr><td>reverse (bit 7 … bit 0)</td><td class="mono">01100101</td></tr>
+        <tr><td>value</td><td class="mono">0x65 = 101</td></tr>
+        <tr><td>ASCII</td><td class="mono"><b>e</b></td></tr>
+      </table>
+      <p class="small muted">The first row ends “I Cam” and this frame supplies the “e” of “Came”. Bit 7 of every ASCII character is 0, so the last data square of every frame is high. That is why the 2021 grid has a solid column just before each stop bit.</p>
+    </div>
+  </div>
+
+  <h3>All 45 frames</h3>
+  <p class="muted small">Squares as drawn: start bit, 8 data bits, stop bit. “Logic” is the data with high → 0, low → 1, still in sending order (bit 0 first). Click a row to show it in the visualizer.</p>
+  <div class="scroll"><table id="frametab">
+    <thead><tr><th class="n">#</th><th>row.frame</th><th>squares (start · data · stop)</th><th>logic, bit 0 → 7</th><th>byte, bit 7 → 0</th><th>hex</th><th class="n">dec</th><th>char</th></tr></thead>
+    <tbody>
+<!--FRAME_TABLE-->
+    </tbody></table></div>
+  <p class="small">Framing check: all 45 start squares are high and all 45 stop squares are low. Data bit 7 (the last data square) is high, i.e. 0, in all 45 frames, which fits 8-bit ASCII. An even or odd parity bit in that position would have varied, and it never does. Seven data bits plus an always-0 “space” parity bit would look exactly the same and give the same text. Reading the frames non-inverted or most significant bit first gives no text (see <code>results/decode.json</code>).</p>
+
+  <h3>Full key: every character used</h3>
+  <p class="muted small">There is no secret key. The “key” is the ASCII table seen through RS-232 framing. These are the patterns for the 19 characters that occur, plus the two candidates for the blank-square frame.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>char</th><th>hex</th><th class="n">dec</th><th>binary (bit 7 → 0)</th><th>sent order (bit 0 → 7)</th><th>8 data squares as drawn</th><th class="n">count</th><th>where (row.frame)</th></tr></thead>
+    <tbody>
+<!--KEY_TABLE-->
+    </tbody></table></div>
+</section>
+
+<section id="gap">
+  <h2>The blank bit</h2>
+  <div class="two">
+    <div>
+      <svg class="zoomsvg" id="gapzoom" viewBox="600 488 220 86"></svg>
+      <div class="controls"><span class="seg" id="gapseg2"><button data-g="both" class="on">both</button><button data-g="1">high → l (walk)</button><button data-g="0">low → n (wank)</button></span></div>
+      <p class="small muted">Row 4 of the photo, around square 25. The dashed box is the blank square. <span style="color:#2f9e6a;font-weight:700">Green</span>: the pen stays high for one more square, then drops (bit 1 = 0 → <b>l</b>). <span style="color:#d92d20;font-weight:700">Red</span>: the pen drops at once (bit 1 = 1 → <b>n</b>).</p>
+    </div>
+    <div class="panel">
+      <p>The third frame of row 4 is drawn <code><span class="cs">1</span> 1?001001 <span class="ct">0</span></code>. Flipped and reversed, it is <code>0110 11?0</code>, with the blank square standing for bit 1:</p>
+      <table>
+        <tr><th>blank square</th><th>bit 1</th><th>byte</th><th>char</th><th>row 4 reads</th></tr>
+        <tr><td>high</td><td>0</td><td class="mono">0x6C</td><td class="mono"><b>l</b></td><td class="mono">wa<b>l</b>k␣</td></tr>
+        <tr><td>low</td><td>1</td><td class="mono">0x6E</td><td class="mono"><b>n</b></td><td class="mono">wa<b>n</b>k␣</td></tr>
+      </table>
+      <p>The only difference between <i>l</i> and <i>n</i> in ASCII is bit 1, and only one square needs to be left out to hide it. In the photo, the pen line before the gap ends at the high level, and the line after it starts at the low level. The gap is 21 px wide, 0.94 of the row’s 22.3 px pitch. Neither of the two possible edges is drawn. Rob Web’s first decode already gave “walk/wank”, and Bart wrote that the writer “left this bit ambiguous on purpose”. It is the card’s joke: with <i>I came</i> at the start, the line works either way. Both readings frame correctly, so nothing in the signal picks one.</p>
+    </div>
+  </div>
+</section>
+
+<section id="observations">
+  <h2>The 2021 observations, explained</h2>
+  <p>Before the solution came in, David Oranchak listed some patterns in the bit grid (1 = high). Each one follows from the framing and the letters used:</p>
+  <table>
+    <thead><tr><th>Observation (April 2021)</th><th>Explanation</th></tr></thead>
+    <tbody>
+      <tr><td>No run of 1s longer than 6.</td><td>A run of highs is the start bit plus a run of 0-bits. The longest is a <b>space</b> (0x20 = 00100000): start bit + bits 0–4 = 6 highs. There are 10 spaces and 10 runs of 6. Nothing longer can happen while bit 5 is set (all lower-case letters, digits, space and “.”).</td></tr>
+      <tr><td>No run of exactly three 1s.</td><td>True for these characters (runs of 1, 2, 4, 5 and 6 occur). It holds only if the blank square is low. If it is high, “walk” makes one run of three.</td></tr>
+      <tr><td>No run of 0s longer than 4 (inside the rows).</td><td>A run of lows is a run of 1-bits. The stop bit is always a lone low square, because bit 7 before it and the next start bit after it are both high. The longest runs are 4: “o” (0x6F, bits 0–3), “y” (0x79, bits 3–6), and at the end of each row the last stop bit plus 3 idle squares.</td></tr>
+      <tr><td>All-0 columns at 3 + 10x (1-based), x = 1…4, and at the right edge.</td><td>Those columns are the <b>stop bits</b> (0-based squares 12, 22, 32, 42, 52). Columns 19, 39 and 49 are also all 0 by coincidence: bit 5 is set for every character in frames 2, 4 and 5.</td></tr>
+      <tr><td>Thin repeating two-column patterns.</td><td>Each low <b>stop bit</b> is followed straight away by the high <b>start bit</b> of the next character (squares 12–13, 22–23, 32–33, 42–43). Bit 7 is always 0, so the square before each stop bit is high in every row too.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Counted by <code>work/stats.py</code> (results in <code>results/stats.json</code>).</p>
+</section>
+
+<section id="back">
+  <h2>The other side of the card</h2>
+  <div class="two">
+    <figure><img src="source/card-back.jpg" alt="Address side: POSTSECRET 28241 CROWN VLY PKY #F224 LAGUNA NIGUEL CA 92677-4442 in segment-display lettering" width="655" height="402"><figcaption>Address side as PostSecret shared it.</figcaption></figure>
+    <div class="panel small">
+      <p><b>Postmark:</b> SAINT PAUL MN 550, 25 MAR 2021, PM 6 L. 550 is the ZIP-code prefix of the Saint Paul processing area, so the card entered the mail in that part of Minnesota.</p>
+      <p><b>Address:</b> PostSecret’s public mailbox (28241 Crown Valley Pkwy #F224, Laguna Niguel, CA 92677-4442). It is hand-lettered in the blocky, straight-stroked shapes of a segmented LED/LCD display, which matches the electronics theme of the message side. It is plain text, not a cipher.</p>
+      <p><b>Barcodes:</b> the black bars and “92677-444199” along the bottom edge are the USPS Intelligent Mail barcode and the ZIP+4 with delivery-point digits, printed during sorting.</p>
+      <p><b>Orange bars on the message side:</b> the faint orange ticks under row 9 of the drawing sit on a regular 14.5 px pitch. That is about two-thirds of a bit square, and they do not line up with the bit squares. They look like the fluorescent orange ID-tag barcode that USPS machines print on the back of letter mail. They are not part of the message, and the decode does not use them.</p>
+    </div>
+  </div>
+</section>
+
+<section id="history">
+  <h2>How it was solved (April 2021)</h2>
+  <table class="timeline">
+    <tr><td>25 Mar 2021</td><td>Card postmarked Saint Paul, MN.</td></tr>
+    <tr><td>28 Apr 2021</td><td>PostSecret posts it on Instagram (<a href="https://www.instagram.com/p/CONoak4F5--/">CONoak4F5--</a>; the shortcode decodes to 14:28 UTC) and on <a href="https://www.facebook.com/postsecret/posts/10158971184290240">Facebook</a>.</td></tr>
+    <tr><td>28 Apr 2021</td><td>David Oranchak transcribes the nine rows to bits, draws them as a grid, notes the run-length and column patterns above, and shares the card in the <a href="https://www.facebook.com/groups/ACADiscussionGroup/permalink/3008892742717395">ACA Discussion Group</a> on Facebook.</td></tr>
+    <tr><td>28 Apr 2021</td><td>In the comments on PostSecret’s post, <b>Rob Web</b> writes “I Refuse to decode RS232 by hand again, sorry. That’s likely what it is though.” He links a guide to <a href="https://www.best-microcontroller-projects.com/how-rs232-works.html">how RS-232 works</a>, then posts “I came 50mi 2 walk/wank where she was a year ago.” Later he corrects it to “500mi”: “start bit is high, stop bit is low, ASCII encoded 8 bit with low == 1 and high == 0 little endian (last bit first).”</td></tr>
+    <tr><td>28–29 Apr 2021</td><td><b>Bart</b> (ACA Discussion Group) confirms it on the bit grid: “yes it is Serial data like what would be found on RS232.” He marks start bits, stop bits, idle and every character, and notes that the red square “is an undefined bit. the author left this bit ambiguous on purpose resulting in either n/l”. <b>John Niño Chavez Cañete</b> circles the repeated frames on the photo.</td></tr>
+    <tr><td>8 Dec 2026</td><td>This report: transcription re-traced from the photo (9/9 rows identical), decode re-run, framing checked, 2021 observations explained, encoder/decoder added.</td></tr>
+  </table>
+  <div class="gallery">
+    <figure><img src="source/grid-2021.png" alt="2021 bit grid: white = 0, black = 1, red = unknown"><figcaption>David Oranchak’s 2021 bit grid (white = 0 = low, black = 1 = high, red = blank square).</figcaption></figure>
+    <figure><img src="source/fb-bart-complete.jpg" alt="Bart's annotated grid with start/stop bits, idle and decoded characters"><figcaption>Bart’s completed decode on the inverted grid (black = low = logical 1). It has one character per 10-column frame, read row by row like the card.</figcaption></figure>
+    <figure><img src="source/fb-repeats-canete.jpg" alt="Card photo with repeated waveform segments circled in colour"><figcaption>Repeated frames circled by John Niño Chavez Cañete. Same colour = same character (orange is the space).</figcaption></figure>
+    <figure><img src="source/fb-robweb-1.jpg" alt="Rob Web's Facebook comments identifying RS232 and decoding the message"><figcaption>Rob Web’s comments on PostSecret’s Facebook post.</figcaption></figure>
+    <figure><img src="source/fb-robweb-2.jpg" alt="Rob Web's corrected reading with 500mi and the framing rules"><figcaption>His correction (500mi) and the framing rules.</figcaption></figure>
+    <figure><img src="source/fb-bart-partial.jpg" alt="Bart's first partial decode"><figcaption>Bart’s first, partial pass.</figcaption></figure>
+  </div>
+</section>
+
+<section id="tools">
+  <h2>Encoder / decoder</h2>
+  <div class="two">
+    <div class="panel">
+      <h3 style="margin-top:0">Encode text → serial trace</h3>
+      <textarea id="encIn">I Came 500mi 2 walk where she was a year ago.</textarea>
+      <div class="opts" id="encOpts"></div>
+      <div class="opts"><label>chars per row <input type="number" id="encPer" value="5" min="1" max="40" style="width:64px"></label><label>idle squares <input type="number" id="encIdle" value="3" min="1" max="12" style="width:64px"></label><button id="encSvg">download SVG</button><button id="encCopy">copy bits</button></div>
+      <div class="small" id="encCheck"></div>
+      <pre class="out" id="encOut"></pre>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Decode squares → text</h3>
+      <textarea id="decIn" style="min-height:170px"><!--PLAIN_ROWS--></textarea>
+      <div class="opts" id="decOpts"></div>
+      <div class="opts"><button id="decAuto">auto-detect settings</button><label><input type="checkbox" id="decNl"> new line per row</label></div>
+      <div class="out" id="decOut"></div>
+      <div class="small muted" id="decInfo"></div>
+      <p class="small muted">Type one row per line, 1 = high, 0 = low, ? = unknown. Spaces are ignored. Each “?” is tried both ways, and if the readings differ they are shown as [a|b]. Auto-detect tries both line polarities, both bit orders, 5 to 8 data bits, the parity options and 1 or 2 stop bits. It keeps the setting with the fewest framing errors and the most printable text.</p>
+    </div>
+  </div>
+  <div class="wave" id="encWave" style="margin-top:10px"></div>
+</section>
+
+<section id="sources">
+  <h2>Sources &amp; files</h2>
+  <ul>
+    <li>PostSecret on Instagram: <a href="https://www.instagram.com/p/CONoak4F5--/">instagram.com/p/CONoak4F5--</a> · on Facebook: <a href="https://www.facebook.com/postsecret/posts/10158971184290240">facebook.com/postsecret/posts/10158971184290240</a> (Rob Web’s comments)</li>
+    <li>ACA Discussion Group thread: <a href="https://www.facebook.com/groups/ACADiscussionGroup/permalink/3008892742717395">facebook.com/groups/ACADiscussionGroup/permalink/3008892742717395</a> (Bart, John Niño Chavez Cañete)</li>
+    <li>RS-232 framing: <a href="https://www.best-microcontroller-projects.com/how-rs232-works.html">How RS232 works</a> (the guide Rob Web linked)</li>
+    <li>David Oranchak’s Evernote note “Post Secret cipher” (29 April 2021): transcription, grids, observations and saved copies of the solution comments.</li>
+  </ul>
+  <table>
+    <thead><tr><th>File</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td><code>source/card-front.jpg</code>, <code>card-back.jpg</code></td><td>The card as PostSecret posted it (1440 × 1080) and its address side.</td></tr>
+      <tr><td><code>source/grid-2021*.png</code></td><td>The April 2021 bit grids (plain, inverted, thin-pattern highlight).</td></tr>
+      <tr><td><code>source/fb-*.jpg</code></td><td>Saved copies of the 2021 solution comments and illustrations.</td></tr>
+      <tr><td><code>transcription.txt</code></td><td>9 × 56 squares, 1 = high, 0 = low, ? = blank.</td></tr>
+      <tr><td><code>work/trace.py</code> → <code>results/traced_bits.txt</code>, <code>trace_report.json</code></td><td>Traces the ink in the photo and compares it with the transcription. Also gives the cell geometry for the overlay.</td></tr>
+      <tr><td><code>work/decode.py</code> → <code>results/decode.json</code></td><td>RS-232 8N1 decode with framing checks, both blank-square readings, and the other polarity/bit-order readings for comparison.</td></tr>
+      <tr><td><code>work/stats.py</code> → <code>results/stats.json</code></td><td>Run lengths and constant columns (the 2021 observations).</td></tr>
+      <tr><td><code>work/build_report.py</code> + <code>template.html</code></td><td>Builds this page.</td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+
+<script>
+const DATA = /*DATA_JSON*/null;
+const ROWS = DATA.rows, GEOM = DATA.geom;
+const CARD = {db:8, parity:'none', sb:1, lv:'rs232', order:'lsb'};
+let gapMode = 'both';
+
+/* ---------------- serial framing ---------------- */
+const lvl = (logic,o) => o.lv==='rs232' ? (logic?'0':'1') : (logic?'1':'0');
+const frameLen = o => 1 + o.db + (o.parity!=='none'?1:0) + o.sb;
+function parityBit(bits,p){const ones=bits.reduce((a,b)=>a+b,0);return p==='even'?ones%2:p==='odd'?1-ones%2:p==='mark'?1:0;}
+
+function encode(text,o){
+  const rows=[], frames=[], chars=[...text];
+  for(let n=0;n<chars.length;n+=o.per){
+    let cells=lvl(1,o).repeat(o.idle); const fr=[];
+    for(const ch of chars.slice(n,n+o.per)){
+      let code=ch.codePointAt(0); if(code>(1<<o.db)-1) code=63;
+      const bits=[]; for(let b=0;b<o.db;b++) bits.push((code>>b)&1);
+      const sent=o.order==='msb'?bits.slice().reverse():bits;
+      const f=[0,...sent]; if(o.parity!=='none') f.push(parityBit(bits,o.parity));
+      for(let s=0;s<o.sb;s++) f.push(1);
+      fr.push({at:cells.length,len:f.length,chars:[{ch:String.fromCharCode(code),code,cells:''}],ok:true});
+      cells+=f.map(b=>lvl(b,o)).join('');
+    }
+    cells+=lvl(1,o).repeat(o.idle);
+    rows.push(cells); frames.push(fr);
+  }
+  return {rows,frames};
+}
+function decodeFrame(fr,o){
+  const q=[]; for(let i=0;i<fr.length;i++) if(fr[i]==='?') q.push(i);
+  const nq=Math.min(q.length,6), outs=new Map(); let okAny=false;
+  for(let m=0;m<(1<<nq);m++){
+    const cells=[...fr]; q.forEach((idx,j)=>{cells[idx]= j<nq ? (((m>>j)&1)?'0':'1') : '0';});
+    const logic=cells.map(c=> o.lv==='rs232' ? (c==='1'?0:1) : (c==='1'?1:0));
+    let ok=logic[0]===0;
+    let data=logic.slice(1,1+o.db); if(o.order==='msb') data=data.slice().reverse();
+    let k=1+o.db;
+    if(o.parity!=='none'){ if(logic[k]!==parityBit(data,o.parity)) ok=false; k++; }
+    for(let s=0;s<o.sb;s++) if(logic[k+s]!==1) ok=false;
+    const code=data.reduce((a,b,i)=>a|(b<<i),0), ch=String.fromCharCode(code);
+    if(!outs.has(ch)) outs.set(ch,{ch,code,ok,cells:cells.join('')});
+    okAny=okAny||ok;
+  }
+  return {chars:[...outs.values()],ok:okAny,q};
+}
+function decode(rows,o){
+  const flen=frameLen(o), idle=lvl(1,o), res=[]; let errors=0,count=0;
+  rows.forEach(row=>{
+    const frames=[]; let i=0;
+    while(i<row.length){
+      if(row[i]===idle){i++;continue;}
+      if(i+flen>row.length){frames.push({at:i,len:row.length-i,chars:[],ok:false,trunc:true});errors++;break;}
+      const f=decodeFrame(row.slice(i,i+flen),o);
+      frames.push({at:i,len:flen,chars:f.chars,ok:f.ok,q:f.q}); count++; if(!f.ok) errors++;
+      i+=flen;
+    }
+    res.push(frames);
+  });
+  return {frames:res,errors,count};
+}
+const printable = c => c>=32 && c<127;
+function frameText(f,mode){
+  if(!f.chars.length) return '';
+  if(f.chars.length===1) return f.chars[0].ch;
+  if(mode==='1'||mode==='0'){const q=f.q[0];const hit=f.chars.find(c=>c.cells[q]===mode);if(hit) return hit.ch;}
+  return null;
+}
+function textOf(dec,mode,nl){
+  return dec.frames.map(fs=>fs.map(f=>{const t=frameText(f,mode);return t!==null?t:'['+f.chars.map(c=>c.ch).join('|')+']';}).join('')).join(nl?'\n':'');
+}
+
+/* ---------------- card data ---------------- */
+const CARD_DEC = decode(ROWS,CARD);
+const FRAMES = []; CARD_DEC.frames.forEach((fs,r)=>fs.forEach((f,k)=>FRAMES.push({r,k,f})));
+function cardChar(f){ // returns {txt, amb}
+  if(f.chars.length===1) return {txt:f.chars[0].ch,amb:false};
+  const hi=f.chars.find(c=>c.cells[f.q[0]]==='1'), lo=f.chars.find(c=>c.cells[f.q[0]]==='0');
+  if(gapMode==='1') return {txt:hi.ch,amb:true}; if(gapMode==='0') return {txt:lo.ch,amb:true};
+  return {txt:hi.ch+'/'+lo.ch,amb:true};
+}
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const vis = s => s===' ' ? '␣' : s;
+
+/* ---------------- photo geometry ---------------- */
+function cellX(r,c){
+  const a=GEOM[r].a;
+  if(c<=a[0][0]) return a[0][1]+(c-a[0][0])*22.3;
+  for(let j=1;j<a.length;j++) if(c<=a[j][0]){const [c0,x0]=a[j-1],[c1,x1]=a[j];return x0+(c-c0)*(x1-x0)/(c1-c0);}
+  const L=a[a.length-1]; return L[1]+(c-L[0])*22.3;
+}
+const yH=(r,x)=>GEOM[r].h[0]*x+GEOM[r].h[1], yL=(r,x)=>GEOM[r].l[0]*x+GEOM[r].l[1];
+const PAD=12;
+function quad(r,c0,c1,cls){
+  const x0=cellX(r,c0),x1=cellX(r,c1);
+  return `<polygon class="${cls}" points="${x0},${yH(r,x0)-PAD} ${x1},${yH(r,x1)-PAD} ${x1},${yL(r,x1)+PAD} ${x0},${yL(r,x0)+PAD}"/>`;
+}
+function buildOverlay(){
+  let h='';
+  FRAMES.forEach(({r,k,f})=>{
+    const c0=f.at,c1=f.at+f.len;
+    let g=quad(r,c0,c0+1,'st')+quad(r,c1-1,c1,'sp2');
+    for(let c=c0+1;c<c1;c++){const x=cellX(r,c);g+=`<line class="dv" x1="${x}" y1="${yH(r,x)-PAD}" x2="${x}" y2="${yL(r,x)+PAD}"/>`;}
+    if(f.q && f.q.length){const c=c0+f.q[0]; g+=quad(r,c,c+1,'gapc');}
+    g+=quad(r,c0,c1,'box');
+    const cc=cardChar(f), xm=(cellX(r,c0+1)+cellX(r,c1-1))/2, ym=(yH(r,xm)+yL(r,xm))/2, w=cc.txt.length>1?58:30;
+    g+=`<g class="lab"><rect x="${xm-w/2}" y="${ym-14}" width="${w}" height="28" rx="6"${cc.amb?' style="stroke:var(--c-gap)"':''}/><text x="${xm}" y="${ym+1}"${cc.amb?' style="fill:#d92d20"':''}>${esc(vis(cc.txt))}</text></g>`;
+    h+=`<g class="fr" data-r="${r}" data-k="${k}">${g}</g>`;
+  });
+  const ov=document.getElementById('ov'); ov.innerHTML=h;
+  ov.querySelectorAll('g.fr').forEach(el=>{
+    el.addEventListener('mouseenter',()=>select(+el.dataset.r,+el.dataset.k));
+    el.addEventListener('click',()=>select(+el.dataset.r,+el.dataset.k));
+  });
+}
+function buildChips(){
+  let h='';
+  FRAMES.forEach(({r,k,f},n)=>{
+    if(k===0&&r>0) h+='<span class="chip br"></span>';
+    const cc=cardChar(f);
+    h+=`<span class="chip${cc.amb?' gap':''}" data-r="${r}" data-k="${k}">${esc(vis(cc.txt.length>1?'?':cc.txt))}<span class="t">${r+1}.${k+1}</span></span>`;
+  });
+  const el=document.getElementById('chips'); el.innerHTML=h;
+  el.querySelectorAll('.chip[data-r]').forEach(c=>{c.addEventListener('mouseenter',()=>select(+c.dataset.r,+c.dataset.k));c.addEventListener('click',()=>select(+c.dataset.r,+c.dataset.k));});
+}
+
+/* ---------------- selection + info panel ---------------- */
+let SEL=null;
+function select(r,k,noScroll){
+  SEL=[r,k];
+  document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+  document.querySelectorAll(`[data-r="${r}"][data-k="${k}"]`).forEach(e=>e.classList.add('sel'));
+  const f=CARD_DEC.frames[r][k], row=ROWS[r], cells=row.slice(f.at,f.at+f.len), data=cells.slice(1,9);
+  const logic=[...data].map(c=>c==='?'?'?':String(1-+c)).join('');
+  const msb=logic.split('').reverse().join('');
+  const cc=cardChar(f);
+  let val;
+  if(f.chars.length===1){const v=f.chars[0].code;val=`0x${v.toString(16).toUpperCase()} = ${v}`;}
+  else{const hi=f.chars.find(c=>c.cells[f.q[0]]==='1'),lo=f.chars.find(c=>c.cells[f.q[0]]==='0');val=`blank high: 0x${hi.code.toString(16).toUpperCase()} = ${hi.code} (${hi.ch}); blank low: 0x${lo.code.toString(16).toUpperCase()} = ${lo.code} (${lo.ch})`;}
+  const red=s=>s.replace(/\?/g,'<b class="no">?</b>');
+  // zoom of the photo
+  const c0=f.at,c1=f.at+f.len, x0=cellX(r,c0)-10, x1=cellX(r,c1)+10;
+  const y0=Math.min(yH(r,x0),yH(r,x1))-26, y1=Math.max(yL(r,x0),yL(r,x1))+18;
+  let z=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}"><image href="source/card-front.jpg" x="0" y="0" width="1440" height="1080"/>`;
+  for(let c=c0;c<c1;c++){
+    const xa=cellX(r,c),xb=cellX(r,c+1),xm=(xa+xb)/2, role=c===c0?'st':c===c1-1?'sp':String(c-c0-1);
+    const col=c===c0?'#2f9e6a':c===c1-1?'#8a8f98':'#257de0';
+    z+=`<line x1="${xa}" y1="${y0}" x2="${xa}" y2="${y1}" stroke="${col}" stroke-opacity=".55" stroke-width="1"/>`;
+    z+=`<text x="${xm}" y="${y0+9}" text-anchor="middle" style="font:700 9px ui-monospace,monospace" fill="${row[c]==='?'?'#d92d20':col}">${row[c]}</text>`;
+    z+=`<text x="${xm}" y="${y1-4}" text-anchor="middle" style="font:600 7px ui-monospace,monospace" fill="#fff" fill-opacity=".85">${role}</text>`;
+  }
+  z+='</svg>';
+  document.getElementById('info').innerHTML=`
+    <div class="muted small">row ${r+1}, frame ${k+1} · squares ${f.at}–${f.at+f.len-1}</div>
+    <div class="big"${cc.amb?' style="color:var(--c-gap)"':''}>${esc(vis(cc.txt))}</div>
+    ${z}
+    <div class="muted" style="font-size:11px;margin:2px 0 6px">top: square as drawn (1 = high) · bottom: st = start bit, 0–7 = data bit, sp = stop bit</div>
+    <table>
+      <tr><td>as drawn</td><td class="mono"><span class="cs">${cells[0]}</span> ${red(data)} <span class="ct">${cells[9]}</span></td></tr>
+      <tr><td>framing</td><td>${cells[0]==='1'?'<span class="ok">start high ✓</span>':'<span class="no">start ✗</span>'} ${cells[9]==='0'?'<span class="ok">stop low ✓</span>':'<span class="no">stop ✗</span>'}</td></tr>
+      <tr><td>logic, bit 0→7</td><td class="mono">${red(logic)}</td></tr>
+      <tr><td>byte, bit 7→0</td><td class="mono">${red(msb)}</td></tr>
+      <tr><td>value</td><td class="mono" style="font-size:11.5px">${val}</td></tr>
+    </table>`;
+  // highlight in wave
+  if(!noScroll){}
+}
+
+/* ---------------- waveform renderer ---------------- */
+function waveSVG(rows,framesPerRow,opt){
+  opt=Object.assign({cw:17,sw:22,rh:58,lm:24,tm:10,o:CARD,mode:'both',labels:true,hit:false},opt||{});
+  const maxLen=Math.max(...rows.map(r=>r.length));
+  const W=opt.lm+maxLen*opt.cw+10, H=opt.tm+rows.length*opt.rh+4;
+  let s=`<svg class="wv" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  rows.forEach((row,r)=>{
+    const yh=opt.tm+r*opt.rh, yl=yh+opt.sw, X=c=>opt.lm+c*opt.cw, Y=v=>v==='1'?yh:yl;
+    s+=`<text class="rl" x="${opt.lm-6}" y="${yh+opt.sw/2+4}">${r+1}</text>`;
+    (framesPerRow[r]||[]).forEach((f,k)=>{
+      const o=opt.o, np=o.parity!=='none'?1:0;
+      s+=`<rect class="bg-s" x="${X(f.at)}" y="${yh-4}" width="${opt.cw}" height="${opt.sw+8}"/>`;
+      s+=`<rect class="bg-d${k%2?' alt':''}" x="${X(f.at+1)}" y="${yh-4}" width="${opt.cw*o.db}" height="${opt.sw+8}"/>`;
+      if(np) s+=`<rect class="bg-p" x="${X(f.at+1+o.db)}" y="${yh-4}" width="${opt.cw}" height="${opt.sw+8}"/>`;
+      s+=`<rect class="bg-t" x="${X(f.at+1+o.db+np)}" y="${yh-4}" width="${opt.cw*o.sb}" height="${opt.sw+8}"/>`;
+      if(!f.ok) s+=`<rect class="bg-e" x="${X(f.at)}" y="${yh-4}" width="${opt.cw*f.len}" height="${opt.sw+8}"/>`;
+      if(f.q) f.q.forEach(qi=>{s+=`<rect class="bg-g" x="${X(f.at+qi)}" y="${yh-4}" width="${opt.cw}" height="${opt.sw+8}"/>`;});
+      if(opt.labels && f.chars.length){
+        let t=frameText(f,opt.mode), cls='ch';
+        if(t===null){ if(f.q&&f.q.length===1){const hi=f.chars.find(c=>c.cells[f.q[0]]==='1'),lo=f.chars.find(c=>c.cells[f.q[0]]==='0');t=(hi?hi.ch:'?')+'/'+(lo?lo.ch:'?');} else t=f.chars.map(c=>c.ch).join('|'); cls+=' gapch'; }
+        else if(f.q&&f.q.length) cls+=' gapch';
+        if(t===' '){t='␣';cls+=' spc';}
+        const cx=X(f.at+1+o.db/2);
+        s+=`<text class="${cls}" x="${cx}" y="${yl+19}">${esc(t)}</text>`;
+      }
+      if(opt.hit) s+=`<rect class="hit" data-r="${r}" data-k="${k}" x="${X(f.at)}" y="${yh-6}" width="${opt.cw*f.len}" height="${opt.rh-4}"/>`;
+    });
+    // trace
+    let d='', prev=null;
+    for(let c=0;c<row.length;c++){
+      const v=row[c];
+      if(v==='?'){ prev=null; continue; }
+      if(prev===null){ d+=`M${X(c)},${Y(v)}`; }
+      else if(prev!==v){ d+=`V${Y(v)}`; }
+      d+=`H${X(c+1)}`; prev=v;
+    }
+    s+=`<path class="trace" d="${d}"/>`;
+    for(let c=0;c<row.length;c++) if(row[c]==='?'){
+      const p=row[c-1]||'0', n=row[c+1]||'0';
+      ['1','0'].forEach(a=>{ if(opt.mode==='both'||opt.mode===a) s+=`<path class="alt${a}" d="M${X(c)},${Y(p)}V${Y(a)}H${X(c+1)}V${Y(n)}"/>`; });
+    }
+  });
+  s+=`<line class="cur" id="cur" x1="-10" y1="0" x2="-10" y2="0" style="display:none"/>`;
+  return s+'</svg>';
+}
+function buildWave(){
+  const el=document.getElementById('wave');
+  el.innerHTML=waveSVG(ROWS,CARD_DEC.frames,{mode:gapMode,hit:true});
+  el.querySelectorAll('.hit').forEach(h=>{h.addEventListener('mouseenter',()=>select(+h.dataset.r,+h.dataset.k));h.addEventListener('click',()=>select(+h.dataset.r,+h.dataset.k));});
+  if(SEL) select(SEL[0],SEL[1],true);
+}
+
+/* ---------------- gap close-up ---------------- */
+function buildGapZoom(){
+  const r=3, c=25, xa=cellX(r,c), xb=cellX(r,c+1), h=yH(r,(xa+xb)/2), l=yL(r,(xa+xb)/2);
+  let s=`<image href="source/card-front.jpg" x="0" y="0" width="1440" height="1080"/>`;
+  s+=`<rect x="${xa}" y="${h-10}" width="${xb-xa}" height="${l-h+20}" fill="rgba(217,45,32,.12)" stroke="#d92d20" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+  if(gapMode!=='0') s+=`<path class="pl l" opacity=".8" d="M${xa-2},${h} H${xb} V${l} H${xb+3}"/>`;
+  if(gapMode!=='1') s+=`<path class="pl n" opacity=".8" d="M${xa-3},${h} H${xa} V${l} H${xb+2}"/>`;
+  s+=`<text x="${(xa+xb)/2}" y="${h-13}" text-anchor="middle" fill="#d92d20">blank</text>`;
+  for(let k=21;k<=30;k++){const x=cellX(r,k);s+=`<line x1="${x}" y1="${l+14}" x2="${x}" y2="${l+19}" stroke="#257de0" stroke-width="1"/>`;}
+  s+=`<text x="${cellX(r,23.5)}" y="${l+27}" text-anchor="middle" fill="#2f9e6a">start</text>`;
+  document.getElementById('gapzoom').innerHTML=s;
+}
+
+/* ---------------- gap mode ---------------- */
+function setGap(m){
+  gapMode=m;
+  document.querySelectorAll('#gapseg button,#gapseg2 button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));
+  const amb=m==='1'?'l':m==='0'?'n':'l/n';
+  document.getElementById('msgline').innerHTML=`I Came 500mi 2 wa<span class="amb">${amb}</span>k where she was a year ago.`;
+  buildOverlay(); buildChips(); buildWave(); buildGapZoom(); applyToggles();
+  if(SEL) select(SEL[0],SEL[1],true);
+}
+document.querySelectorAll('#gapseg button,#gapseg2 button').forEach(b=>b.addEventListener('click',()=>setGap(b.dataset.g)));
+function applyToggles(){
+  const ov=document.getElementById('ov');
+  ov.classList.toggle('hide-box',!cbBox.checked); ov.classList.toggle('hide-tint',!cbTint.checked);
+  ov.classList.toggle('hide-div',!cbDiv.checked); ov.classList.toggle('hide-lab',!cbLab.checked);
+}
+['cbBox','cbTint','cbDiv','cbLab'].forEach(id=>document.getElementById(id).addEventListener('change',applyToggles));
+document.querySelectorAll('#frametab tbody tr').forEach(tr=>tr.addEventListener('click',()=>{select(+tr.dataset.r,+tr.dataset.k);document.getElementById('viz').scrollIntoView({behavior:'smooth'});}));
+
+/* ---------------- UART playback ---------------- */
+let play={on:false,r:0,c:0,acc:0,last:0,txt:''};
+function termShow(){document.getElementById('term').innerHTML=esc(play.txt)+'<span class="cursor">&nbsp;</span>';}
+function curAt(r,c){
+  const cur=document.querySelector('#wave #cur'); if(!cur) return;
+  const x=24+c*17, yh=10+r*58;
+  cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('y1',yh-6);cur.setAttribute('y2',yh+30);cur.style.display='';
+}
+function stepCell(){
+  const fs=CARD_DEC.frames[play.r];
+  const f=fs.find(f=>play.c>=f.at&&play.c<f.at+f.len);
+  let state='idle';
+  if(f){ const i=play.c-f.at; state=i===0?'start bit':i===f.len-1?'stop bit':'data bit '+(i-1);
+    if(i===0) select(play.r,fs.indexOf(f),true);
+    if(i===f.len-1){ const cc=cardChar(f); play.txt+= cc.txt.length>1? '['+cc.txt+']' : cc.txt; termShow(); } }
+  document.getElementById('playstate').textContent=`row ${play.r+1}, square ${play.c}: ${state}`;
+  curAt(play.r,play.c);
+  play.c++;
+  if(play.c>=ROWS[play.r].length){ play.c=0; play.r++; }
+  if(play.r>=ROWS.length){ play.on=false; document.getElementById('play').textContent='▶ play'; document.getElementById('playstate').textContent='done: '+CARD_DEC.count+' frames, '+CARD_DEC.errors+' framing errors'; return false; }
+  return true;
+}
+function tick(t){
+  if(!play.on) return;
+  const rate=+document.getElementById('speed').value;
+  if(!play.last) play.last=t;
+  play.acc+=(t-play.last)/1000*rate; play.last=t;
+  while(play.acc>=1 && play.on){ play.acc-=1; if(!stepCell()) break; }
+  if(play.on) requestAnimationFrame(tick);
+}
+document.getElementById('play').addEventListener('click',()=>{
+  if(play.on){play.on=false;document.getElementById('play').textContent='▶ play';return;}
+  if(play.r>=ROWS.length) resetPlay();
+  play.on=true; play.last=0; document.getElementById('play').textContent='❚❚ pause'; requestAnimationFrame(tick);
+});
+function resetPlay(){play={on:false,r:0,c:0,acc:0,last:0,txt:''};termShow();document.getElementById('play').textContent='▶ play';document.getElementById('playstate').textContent='';const cur=document.querySelector('#wave #cur');if(cur)cur.style.display='none';}
+document.getElementById('reset').addEventListener('click',resetPlay);
+
+/* ---------------- encoder / decoder ---------------- */
+function optsHTML(id){
+  return `<label>levels <select id="${id}lv"><option value="rs232">RS-232 voltage (idle low, card)</option><option value="ttl">logic / TTL (idle high)</option></select></label>
+  <label>bit order <select id="${id}or"><option value="lsb">LSB first (standard)</option><option value="msb">MSB first</option></select></label>
+  <label>data bits <select id="${id}db"><option>8</option><option>7</option><option>6</option><option>5</option></select></label>
+  <label>parity <select id="${id}pa"><option value="none">none</option><option value="even">even</option><option value="odd">odd</option><option value="mark">mark</option><option value="space">space</option></select></label>
+  <label>stop bits <select id="${id}sb"><option>1</option><option>2</option></select></label>`;
+}
+document.getElementById('encOpts').innerHTML=optsHTML('e');
+document.getElementById('decOpts').innerHTML=optsHTML('d');
+const getO=id=>({lv:document.getElementById(id+'lv').value,order:document.getElementById(id+'or').value,db:+document.getElementById(id+'db').value,parity:document.getElementById(id+'pa').value,sb:+document.getElementById(id+'sb').value});
+function setO(id,o){document.getElementById(id+'lv').value=o.lv;document.getElementById(id+'or').value=o.order;document.getElementById(id+'db').value=o.db;document.getElementById(id+'pa').value=o.parity;document.getElementById(id+'sb').value=o.sb;}
+let ENC=null, ENCO=null;
+function runEnc(){
+  const o=getO('e'); o.per=Math.max(1,+document.getElementById('encPer').value||5); o.idle=Math.max(1,+document.getElementById('encIdle').value||3);
+  ENCO=o; ENC=encode(document.getElementById('encIn').value,o);
+  document.getElementById('encOut').textContent=ENC.rows.join('\n');
+  document.getElementById('encWave').innerHTML=waveSVG(ENC.rows,ENC.frames,{o,labels:true});
+  // compare with the card
+  let msg='';
+  if(ENC.rows.length===ROWS.length && ENC.rows.every((r,i)=>r.length===ROWS[i].length && [...r].every((c,j)=>c===ROWS[i][j]||ROWS[i][j]==='?')))
+    msg='<span class="ok">✓ identical to the card, square for square (apart from the blank square).</span>';
+  document.getElementById('encCheck').innerHTML=msg;
+}
+['encIn','encPer','encIdle'].forEach(id=>document.getElementById(id).addEventListener('input',runEnc));
+document.querySelectorAll('#encOpts select').forEach(s=>s.addEventListener('change',runEnc));
+document.getElementById('encCopy').addEventListener('click',()=>navigator.clipboard&&navigator.clipboard.writeText(ENC.rows.join('\n')));
+document.getElementById('encSvg').addEventListener('click',()=>{
+  const css=`<style>.bg-s{fill:#cfeedd}.bg-t{fill:#e3e4e7}.bg-d{fill:#eef4fd}.bg-d.alt{fill:#e1ecfb}.bg-p{fill:#eadcfb}.trace{fill:none;stroke:#111;stroke-width:2.2}.ch{font:700 13px monospace;text-anchor:middle}.rl{font:600 11px monospace;fill:#888;text-anchor:end}.cur{display:none}</style>`;
+  const svg=waveSVG(ENC.rows,ENC.frames,{o:ENCO,labels:document.getElementById('encIn').value.length<400}).replace('>',' style="background:#fff">'+css);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})); a.download='rs232-trace.svg'; a.click();
+});
+function parseRows(t){return t.split(/\n/).map(l=>l.replace(/[^01?]/g,'')).filter(l=>l.length);}
+function runDec(){
+  const rows=parseRows(document.getElementById('decIn').value), o=getO('d');
+  const dec=decode(rows,o);
+  document.getElementById('decOut').textContent=textOf(dec,'both',document.getElementById('decNl').checked);
+  document.getElementById('decInfo').innerHTML=`${dec.count} frames, ${dec.errors?'<span class="no">'+dec.errors+' framing/parity errors</span>':'<span class="ok">no framing errors</span>'} · ${o.lv==='rs232'?'RS-232 levels':'logic levels'}, ${o.order.toUpperCase()} first, ${o.db}${o.parity==='none'?'N':o.parity[0].toUpperCase()}${o.sb}`;
+}
+document.getElementById('decIn').addEventListener('input',runDec);
+document.getElementById('decNl').addEventListener('change',runDec);
+document.querySelectorAll('#decOpts select').forEach(s=>s.addEventListener('change',runDec));
+document.getElementById('decAuto').addEventListener('click',()=>{
+  const rows=parseRows(document.getElementById('decIn').value); let best=null;
+  for(const lv of ['rs232','ttl']) for(const order of ['lsb','msb']) for(const db of [8,7,6,5]) for(const parity of ['none','even','odd','mark','space']) for(const sb of [1,2]){
+    const o={lv,order,db,parity,sb}, dec=decode(rows,o); if(!dec.count) continue;
+    const txt=textOf(dec,'1',false); let pr=0; for(const ch of txt) if(printable(ch.charCodeAt(0))) pr++;
+    const score=-dec.errors*5 + pr/Math.max(1,txt.length)*dec.count - (db<7?0.5*dec.count:0);
+    if(!best||score>best.score) best={score,o};
+  }
+  if(best){setO('d',best.o);runDec();}
+});
+
+/* ---------------- init ---------------- */
+buildOverlay(); buildChips(); buildWave(); buildGapZoom(); applyToggles(); runEnc(); runDec(); termShow();
+select(1,0,true);
+</script>
+</body>
+</html>
