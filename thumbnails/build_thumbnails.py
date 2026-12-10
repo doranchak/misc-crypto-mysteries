@@ -34,6 +34,7 @@ SHOTS = {
     "enigma-plugboard-challenge": ("enigma-plugboard-challenge/index.html", 3600),
     "fawpond12ft-spanish-cipher": ("fawpond12ft-spanish-cipher/index.html", 2600),
     "friend-two-ciphers-base64-caesar": ("friend-two-ciphers-base64-caesar/index.html", 1800),
+    "cyrillic-unicode-shift-cipher": ("cyrillic-unicode-shift-cipher/index.html", 1800),
     "sans-rng-wiki-vigenere": ("sans-rng-wiki-vigenere/index.html", 1800),
     "friedman-special-code-problem": ("friedman-special-code-problem/index.html", 2800),
     "geocache-colour-grid": ("geocache-colour-grid/index.html", 2800),
@@ -44,6 +45,7 @@ SHOTS = {
     "mentalis-seven-gates": ("mentalis-seven-gates/index.html", 1800),
     "morse-number-pattern": ("morse-number-pattern/index.html", 2600),
     "my-own-encrypted-text-hungarian": ("my-own-encrypted-text-hungarian/index.html", 5600),
+    "my-own-encrypted-text-part2": ("my-own-encrypted-text-part2/index.html", 7000),
     "random-email-i-received": ("random-email-i-received/index.html", 4400),
     "solid-camp6739-code": ("solid-camp6739-code/index.html", 1800),
     "tbstewa-custom-cipher": ("tbstewa-custom-cipher/report.html", 1800),
@@ -52,11 +54,14 @@ SHOTS = {
     "yefimshifrin-profile-cipher": ("yefimshifrin-profile-cipher/index.html", 4400),
     "youtube-transposition-comment": ("youtube-transposition-comment/index.html", 4800),
     "ginter-code-2015": ("ginter-code-2015/index.html", 3600),
+    "gboard-symbol-keyboard-cipher": ("gboard-symbol-keyboard-cipher/index.html", 1800),
 }
 
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "boyfriend-weird-text-message": ("boyfriend-weird-text-message/screenshot.jpg", (140, 1110, 990, 1770), None),
+    "crypto-number-table-challenge": ("crypto-number-table-challenge/images/Crypto-Number-Table-Varied.png", (0, 0, 667, 445), None),
     "ucl-brougham-1724-letter": ("ucl-brougham-1724-letter/images/photo1.jpg", (480, 250, 1380, 850), None),
     "found-in-an-epstein-file": ("found-in-an-epstein-file/images/screenshot.jpg", (15, 380, 705, 840), None),
     "liber-loagaeth": ("liber-loagaeth/images/tfr1659_leaf9a_specimen.jpg", (0, 0, 990, 660), None),
@@ -163,6 +168,17 @@ SPEC = {
     "ufo-cipher": ("ufo-cipher/page.jpg", (35, 20, 715, 473), None),
     "postsecret-rs232-card": ("postsecret-rs232-card/source/card-front.jpg", (140, 285, 900, 792), None),
     "ginter-code-2015": ("shot:", (318, 2948, 858, 3308), None),
+    "minecraft-scavenger-hunt-spreadsheet": ("minecraft-scavenger-hunt-spreadsheet/img/blocks-overview.png", (0, 0, 600, 400), None),
+    "my-own-encrypted-text-part2": ("shot:", (94, 6216, 574, 6536), None),
+    "therese-terry-chess-cryptogram": ("therese-terry-chess-cryptogram/img/note_times1990_scan.jpg", (20, 40, 1440, 990), None),
+    "cyrillic-unicode-shift-cipher": ("shot:", (120, 700, 480, 840), None),
+    "gboard-symbol-keyboard-cipher": ("shot:", (122, 872, 437, 1082), None),
+    "hamel-bruynincx-1737-cipher": ("hamel-bruynincx-1737-cipher/img/scan114_2000.jpg", (220, 280, 1000, 800), None),
+    "fates-unwind-infinity-cipher": ("fates-unwind-infinity-cipher/img/cipher-page.jpg", (40, 0, 1020, 653), None),
+    "lemko-genealogy-letter": ("lemko-genealogy-letter/img/scan_enhanced.jpg", (330, 225, 1180, 792), None),
+    "andean-script-prayer-song": ("andean-script-prayer-song/img/prayer-song.png", (25, 30, 1155, 783), None),
+    "evangylium-kryptos-cipher": ("evangylium-kryptos-cipher/img/ciphertext.png", (118, 290, 1045, 908), None),
+    "pigpen-cipher-tattoo": ("pigpen-cipher-tattoo/img/band_mirror.jpg", (1250, 100, 2266, 678), None),
 }
 
 

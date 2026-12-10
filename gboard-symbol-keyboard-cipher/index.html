@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Random cipher I made”: a Gboard symbol-keyboard cipher, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --path:#eef2e6; --soft:#fdf3ea;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --path:#26291f; --soft:#2b2118; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:1.08rem;word-break:break-word}
+  .pt{font-weight:650;font-size:1.08rem;margin:2px 0 10px;letter-spacing:.02em}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  sup.reddit{font-size:.7em;color:var(--warn)}
+  /* keyboard */
+  .kb{display:inline-flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:8px 0;max-width:100%;overflow-x:auto}
+  .kr{display:flex;gap:6px}
+  .key{position:relative;width:54px;height:58px;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .15s}
+  .key .s{font-size:1.45rem;line-height:1.1;font-family:var(--mono)}
+  .key .l{font-size:.72rem;color:var(--muted);font-weight:600;margin-top:2px}
+  .key .n{position:absolute;top:2px;right:5px;font-size:.66rem;color:var(--warn);font-weight:700}
+  .key.from{outline:3px solid var(--blue);outline-offset:-2px;background:var(--blue-bg)}
+  .key.path{background:var(--path)}
+  .key.to{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .key.to .l{color:#fff}
+  .key.want{outline:3px dashed var(--warn);outline-offset:-2px}
+  .kcap{font-size:.85rem;color:var(--muted);margin-top:2px}
+  @media (max-width:640px){.key{width:32px;height:44px}.key .s{font-size:1rem}.kr{gap:3px}}
+  /* strip */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .strip{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0}
+  .col{display:flex;flex-direction:column;align-items:center;min-width:32px;border:1px solid var(--line);border-radius:6px;padding:3px 2px;cursor:pointer;background:var(--card)}
+  .col span{display:block;height:21px;line-height:21px;font-size:.95rem;font-family:var(--mono)}
+  .col .c{font-weight:700;font-size:1.05rem}
+  .col .b{color:var(--muted)}
+  .col .sh{font-size:.72rem;color:var(--blue)}
+  .col .p{color:var(--accent);font-weight:700}
+  .col .k{font-size:.66rem;color:var(--muted);font-family:system-ui,sans-serif;height:15px;line-height:15px}
+  .col.lab{border:none;background:none;cursor:default;align-items:flex-end;padding-right:6px}
+  .col.lab span{font-size:.68rem;color:var(--muted);font-family:system-ui,sans-serif;font-weight:400}
+  .col.sp{border:none;background:none;min-width:10px;cursor:default}
+  .col.slip{background:var(--warn-bg);border-color:var(--warn)}
+  .col.carry{background:var(--soft);border-color:var(--warn);border-style:dashed}
+  .col.lost .c{color:var(--warn)}
+  .col.cur{outline:3px solid var(--accent);outline-offset:1px}
+  .explain{font-size:.95rem;margin:8px 0;min-height:3em;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card)}
+  .legend{font-size:.82rem;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px;border:1px solid var(--warn)}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .src{font-family:var(--mono);font-size:.86rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .src b{background:var(--warn-bg);color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Random cipher I made&rdquo;: solved</h1>
+<p class="sub">Two messages written with the symbols from a phone keyboard's second symbol page. Each symbol stands for the letter on the same key of the QWERTY layout. In the &ldquo;simple version&rdquo; that is the whole cipher. In the &ldquo;complicated version&rdquo;, each repeat of a letter moves one key further right along its row.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/Cipher/comments/1rti54q/random_cipher_i_made/">r/Cipher &ldquo;Random cipher I made&rdquo;</a>, posted by u/IKilledThatFox on 2026-03-14. u/BiffCo_Enterprise read the first line of the simple version (&ldquo;THIS IS A SECRET MESSAGE / THE &hellip;&rdquo;). The OP then gave the hint <code>16 1 14 7 18 1 13</code> (A1Z26 for PANGRAM) and said the second message is a pangram. No one posted the rest.</p>
+
+<div class="grid2">
+  <div class="card answer">
+    <div class="label">Simple version</div>
+    <div class="ct">√°×¢ ×¢ £ ¢|©•|√ ]|¢¢£¥|</div>
+    <div class="pt">THIS IS A SECRET MESSAGE</div>
+    <div class="ct">√°| ~÷×®{} ✓•§`[ ¥§© =÷]∆¢ §™|• √°| \£%π €§^</div>
+    <div class="pt" style="margin-bottom:0">THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG</div>
+  </div>
+  <div class="card answer">
+    <div class="label">&ldquo;Kinda way more complicated&rdquo; version</div>
+    <div class="ct">√°×¢ §€ •|£\£π ®§]∆¢∆™¢π•€ ÷∆ %√</div>
+    <div class="pt">THIS IS REALLY COMPLICATED TO ME</div>
+    <div class="ct">× [|•€ ¢§]• €∆√√ ∆¥ ∆π~<b>^</b>÷£% <b>^</b>`× π°×¥ ~§|✓¢[\π</div>
+    <div class="pt" style="margin-bottom:0">I NEED SOME SORT OF PROGRAM FOR THIS PROBABLY</div>
+  </div>
+</div>
+<div class="note"><b>Two symbols are hidden on the Reddit page.</b> The post's markdown source has a <code>^</code> before <code>÷£%</code> and another before <code>`×</code>. Reddit renders <code>^</code> as &ldquo;superscript the next word&rdquo;, so the carets disappear and the text after them shrinks: <span class="mono">∆π~<sup class="reddit">÷£%</sup> <sup class="reddit">`×</sup></span>. If you copy the text from the page, you get <span class="mono">∆π~÷£% `×</span>, which drops the G of PROGRAM and the F of FOR. The raw source came from the Arctic Shift archive (see Files).</div>
+
+<h2>The key: Gboard's second symbol page laid over QWERTY</h2>
+<p>Put the 26 letters of a QWERTY keyboard in place of the symbols on the second symbol page (<code>=\&lt;</code>) of Google's Gboard. The top rows line up key for key: Q&nbsp;=&nbsp;<code>~</code>, W&nbsp;=&nbsp;<code>`</code>, E&nbsp;=&nbsp;<code>|</code> &hellip; P&nbsp;=&nbsp;<code>∆</code>. The bottom rows also line up: Z&nbsp;=&nbsp;<code>%</code> &hellip; M&nbsp;=&nbsp;<code>]</code>. The middle row has ten symbols for nine letters. The OP gave K both braces (QUICK is written <code>~÷×®{}</code>) and gave L the last symbol, <code>\</code>. Every one of the 26 letters is confirmed by the two plaintexts. The whole pangram follows this table, with K written as the pair <code>{}</code>.</p>
+<p>The symbol set is the one on Gboard's <code>=\&lt;</code> page. The layout below is the one the ciphertext needs. I could not find a published screenshot to confirm every position on that page, and on older Gboard builds the ninth top-row key showed <code>¶</code> where this one has <code>§</code>.</p>
+<div class="kb" id="kb"></div>
+<div class="kcap" id="kbcap">Click a key to see which letter it stands for. In the visualizer below, the blue outline is the plaintext letter's key and green is the key that was actually written.</div>
+
+<h2>The &ldquo;complicated&rdquo; rule</h2>
+<p>Encipher letter by letter. For the <b>n</b>th occurrence of a letter in the sentence, start on that letter's key, move <b>n&minus;1</b> keys to the right in the same row, and write that key's symbol. Moves wrap around inside the row (from L back to A, from P back to Q, from M back to Z). The first time a letter appears it is written exactly as in the simple version. The count starts over with each sentence (each line of the post).</p>
+<table style="max-width:720px">
+  <tr><th>word</th><th>letter</th><th>occurrence</th><th>move</th><th>key written</th><th>symbol</th></tr>
+  <tr><td>IS</td><td>I</td><td>2nd I (after TH<b>I</b>S)</td><td>1 right</td><td>O</td><td class="m">§</td></tr>
+  <tr><td>REALLY</td><td>L</td><td>2nd L</td><td>1 right, wraps</td><td>A</td><td class="m">£</td></tr>
+  <tr><td>COMPLICATED</td><td>L</td><td>3rd L</td><td>2 right, wraps</td><td>S</td><td class="m">¢</td></tr>
+  <tr><td>COMPLICATED</td><td>I</td><td>3rd I</td><td>2 right</td><td>P</td><td class="m">∆</td></tr>
+  <tr><td>TO</td><td>T</td><td>3rd T</td><td>2 right</td><td>U</td><td class="m">÷</td></tr>
+  <tr><td>ME</td><td>M</td><td>2nd M</td><td>1 right, wraps</td><td>Z</td><td class="m">%</td></tr>
+</table>
+<p>Line 1 of the complicated version follows this rule at all 27 letters. In line 2 the OP's running count slipped three times, which affects 11 of its 37 letters (see <a href="#slips">slips</a>). The plaintext is still clear.</p>
+
+<h2>Visualizer</h2>
+<div class="tabs" id="tabs"></div>
+<div class="strip" id="strip"></div>
+<div class="legend">Rows: symbol · key it sits on · move used · plaintext · occurrence. <i style="background:var(--warn-bg)"></i>OP slip <i style="background:var(--soft);border-style:dashed"></i>follow-on of an earlier slip (the OP's count was already off)</div>
+<div class="row"><button id="prev">&larr; Prev</button><button id="next">Next &rarr;</button><button id="play">Play</button></div>
+<div class="explain" id="explain"></div>
+<div class="kb" id="kb2"></div>
+
+<h2>Transcription</h2>
+<p>From the post's markdown source (Arctic Shift copy, identical to the Reddit post apart from rendering). Carets that Reddit swallows are shown <b style="color:var(--warn)">highlighted</b>.</p>
+<table>
+  <tr><th>#</th><th>ciphertext (source)</th><th>keys read directly</th><th>plaintext</th></tr>
+  <tr><td>S1</td><td class="m">√°×¢ ×¢ £ ¢|©•|√ ]|¢¢£¥|</td><td class="m">THIS IS A SE<span class="bad">X</span>RET MESSA<span class="bad">F</span>E</td><td class="m">THIS IS A SECRET MESSAGE</td></tr>
+  <tr><td>S2</td><td class="m">√°| ~÷×®{} ✓•§`[ ¥§© =÷]∆¢ §™|• √°| \£%π €§^</td><td class="m">THE QUIC(KK) BROWN FOX JUMPS OVER THE LAZY DOG</td><td class="m">THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG</td></tr>
+  <tr><td>C1</td><td class="m">√°×¢ §€ •|£\£π ®§]∆¢∆™¢π•€ ÷∆ %√</td><td class="m">THIS OD REALAY COMPSPVSYRD UP ZT</td><td class="m">THIS IS REALLY COMPLICATED TO ME</td></tr>
+  <tr><td>C2</td><td class="m">× [|•€ ¢§]• €∆√√ ∆¥ ∆π~<b style="color:var(--warn)">^</b>÷£% <b style="color:var(--warn)">^</b>`× π°×¥ ~§|✓¢[\π</td><td class="m">I NERD SOMR DPTT PF PYQGUAZ GWI YHIF QOEBSNLY</td><td class="m">I NEED SOME SORT OF PROGRAM FOR THIS PROBABLY</td></tr>
+</table>
+<p style="font-size:.9rem;color:var(--muted)">S1 has two one-key slips: C is written with X's symbol <code>©</code> instead of <code>®</code>, and G with F's symbol <code>¥</code> instead of <code>^</code>. Both letters are written correctly in the pangram (QUI<b>C</b>K <code>®</code>, DO<b>G</b> <code>^</code>), so these are mistakes, not a second key. A lone line with a period separates the two versions in the post.</p>
+
+<h2>How it was solved</h2>
+<ol>
+  <li><b>The crib.</b> u/BiffCo_Enterprise's reading, THIS IS A SECRET MESSAGE / THE &hellip;, plus the OP's PANGRAM hint, points to THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG. Word lengths match (QUICK has one extra symbol), and so does the letter pattern: <code>§</code> in BR<b>O</b>WN, F<b>O</b>X, <b>O</b>VER and D<b>O</b>G, and <code>√°|</code> twice for THE.</li>
+  <li><b>The order.</b> Laid out in QWERTY order (Q W E R T Y U I O P, A S D &hellip;), the 26 symbols come out as <code>~ ` | • √ π ÷ × § ∆ / £ ¢ € ¥ ^ ° = { } \ / % © ® ™ ✓ [ ]</code>. All of them are on Gboard's second symbol page, and as far as I can reconstruct it they come in that page's key order. So the cipher works by key position.</li>
+  <li><b>Line C1.</b> Reading the complicated version's symbols with the same table gives <i>THIS OD REALAY COMPSPVSYRD UP ZT</i>. This is clearly THIS IS REALLY COMPLICATED&hellip;. Every wrong letter is the right letter moved one or two keys to the right in its own row (I&rarr;O, S&rarr;D, L&rarr;A, L&rarr;S, I&rarr;P &hellip;). The size of each move equals the number of earlier occurrences of that letter. A dictionary beam search under this rule then gives a unique reading of the last two words: <b>TO ME</b>.</li>
+  <li><b>Line C2.</b> The strict rule reads <i>I NEED SOME</i> and then stops matching. The last word has the row pattern top&middot;top&middot;top&middot;bottom&middot;middle&middot;bottom&middot;middle&middot;top. Among the 60,000 most common English words, only PROBABLY and PROBABLE fit it. The six-symbol word before it reads <i>PYQUAZ</i>, and no word works there. The raw markdown showed why: it is <code>∆π~^÷£%</code>, seven symbols, and <code>^</code> is G. That gives PRO<b>G</b>RAM. The next word is <code>^`×</code>, which gives <b>F</b>OR.</li>
+  <li><b>Checking C2.</b> 26 of its 37 letters follow the strict rule, and a single tally model with three slips explains the other 11 (next section). A tolerant search, which lets the count drift and costs 2 per drift, also lands on &hellip;SOME SORT OF PROGRAM FOR THIS PROBABLY.</li>
+</ol>
+
+<h2 id="slips">The OP's slips in line C2</h2>
+<p>Each column shows the move the OP used and the move the count rule calls for. Mismatches are highlighted.</p>
+<div style="overflow-x:auto"><table id="sliptab" style="font-family:var(--mono);font-size:.82rem;width:auto"></table></div>
+<p>All 11 mismatches come from three slips in the OP's running tally:</p>
+<ol>
+  <li><b>NEED's second E was counted as an R.</b> It is written with R's key <code>•</code>, so the line reads &ldquo;NERD&rdquo; on the keyboard. After that the E count is one short (SOME's E moves 1 instead of 2) and the R count is one high. That extra R carries through all five later R's: SORT, PROGRAM&times;2, FOR and PROBABLY.</li>
+  <li><b>SORT's O was not counted.</b> It is written with P's key <code>∆</code>. Every later O is one move short: OF, PROGRAM, FOR and PROBABLY.</li>
+  <li><b>The opening word &ldquo;I&rdquo; was not counted,</b> so the I in THIS is written as a first I.</li>
+</ol>
+<p>Slips 1 and 2 look like the same habit: counting what was already written as if it were the plaintext. The OP probably looked back at the symbols on the page and read them off the keyboard. With all three slips included, the model reproduces every symbol of line C2. <code>solve.py</code> checks this and prints 0 mismatches.</p>
+
+<h2>Encoder / decoder</h2>
+<div class="card">
+  <label class="field" for="inp">Text</label>
+  <textarea id="inp" rows="3">THIS IS REALLY COMPLICATED TO ME
+I NEED SOME SORT OF PROGRAM FOR THIS PROBABLY</textarea>
+  <div class="row">
+    <label><input type="radio" name="mode" value="simple"> simple (key only)</label>
+    <label><input type="radio" name="mode" value="comp" checked> complicated (n-th repeat moves n&minus;1 keys right)</label>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="reset" checked> restart the count on each new line</label>
+    <label><input type="checkbox" id="tol"> decoder: allow the count to slip (tolerant)</label>
+    <label><input type="checkbox" id="esc"> escape <code>^ ` \</code> for Reddit when encoding</label>
+  </div>
+  <div class="row">
+    <button id="enc">Encode &rarr;</button><button id="dec">&larr; Decode</button>
+    <button data-ex="S">Load simple version</button><button data-ex="C">Load complicated version</button>
+  </div>
+  <div class="out" id="out"></div>
+  <p style="font-size:.85rem;color:var(--muted);margin:8px 0 0">Decoding the simple version is a straight table lookup (<code>{</code> and <code>}</code> both mean K, and a <code>{}</code> pair is read as one K). The complicated version cannot be undone symbol by symbol, because the size of each move depends on letters you have not decoded yet. So the decoder runs a beam search over the 15,000 most common English words (<code>wordlist.js</code>) and lists the best readings for each line. Tick &ldquo;tolerant&rdquo; to decode the OP's own line 2, which has counting slips. The search scores each word on its own, so it may put &ldquo;SOME SITE OF&rdquo; above &ldquo;SOME SORT OF&rdquo;. Both readings need the same slips, and context decides.</p>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><code>index.html</code>: this report, with the key, visualizer and encoder/decoder.</li>
+  <li><code>wordlist.js</code>: the decoder's word list (15,000 most frequent words from Norvig's <code>count_1w.txt</code>).</li>
+  <li><code>solve.py</code>: checks both versions against the key and the count rule, runs the three-slip tally model for line C2, and (given a <code>count_1w.txt</code> path) reruns the strict and tolerant dictionary searches.</li>
+  <li><code>work/solve_output.txt</code>: output of <code>solve.py</code>.</li>
+  <li><code>work/reddit_post_arctic_shift.json</code>, <code>work/reddit_comments_arctic_shift.json</code>: the post (markdown source, carets intact) and its four comments, from the Arctic Shift archive API.</li>
+</ul>
+</main>
+
+<script src="wordlist.js"></script>
+<script>
+const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+const KEY = {};
+[..."QWERTYUIOP"].forEach((c, i) => KEY[c] = [..."~`|•√π÷×§∆"][i]);
+[..."ASDFGHJKL"].forEach((c, i) => KEY[c] = [..."£¢€¥^°={\\"][i]);
+[..."ZXCVBNM"].forEach((c, i) => KEY[c] = [..."%©®™✓[]"][i]);
+const S2L = {}; for (const k in KEY) S2L[KEY[k]] = k; S2L["}"] = "K";
+function pos(ch) { for (let r = 0; r < 3; r++) { const i = ROWS[r].indexOf(ch); if (i >= 0) return [r, i]; } return null; }
+function mv(ch, n) { const [r, i] = pos(ch), row = ROWS[r]; return row[(i + n) % row.length]; }
+
+/* ---------- keyboards ---------- */
+function drawKb(el, onclick) {
+  el.innerHTML = "";
+  ROWS.forEach((row, r) => {
+    const d = document.createElement("div"); d.className = "kr";
+    d.style.paddingLeft = ["0", "calc(var(--kw,54px)*.5)", "calc(var(--kw,54px)*1.5)"][r];
+    for (const c of row) {
+      const k = document.createElement("div"); k.className = "key"; k.dataset.l = c;
+      k.innerHTML = `<span class="s">${c === "K" ? "{ }" : KEY[c]}</span><span class="l">${c}</span><span class="n"></span>`;
+      if (onclick) k.onclick = () => onclick(c);
+      d.appendChild(k);
+    }
+    el.appendChild(d);
+  });
+}
+function paint(el, from, to, n, want) {
+  el.querySelectorAll(".key").forEach(k => { k.className = "key"; k.querySelector(".n").textContent = ""; });
+  if (!from) return;
+  const q = c => el.querySelector(`.key[data-l="${c}"]`);
+  const [r, i] = pos(from), row = ROWS[r];
+  for (let s = 1; s < n; s++) q(row[(i + s) % row.length]).classList.add("path");
+  q(from).classList.add("from");
+  q(to).classList.add("to");
+  if (n > 0) q(to).querySelector(".n").textContent = "+" + n;
+  if (want && want !== to) q(want).classList.add("want");
+}
+const kb = document.getElementById("kb");
+drawKb(kb, c => {
+  paint(kb, c, c, 0);
+  document.getElementById("kbcap").innerHTML = `Key <b>${c}</b> &rarr; symbol <code>${c === "K" ? "{ or }" : KEY[c]}</code>. In the complicated version a repeated ${c} walks right along this row: ${[0,1,2,3].map(n => `${n+1}${["st","nd","rd","th"][n]} ${c} &rarr; <code>${KEY[mv(c, n)]}</code>`).join(", ")}.`;
+});
+drawKb(document.getElementById("kb2"));
+
+/* ---------- data ---------- */
+const LINES = [
+  { id: "S1", name: "Simple 1", c: "√°×¢ ×¢ £ ¢|©•|√ ]|¢¢£¥|", p: "THIS IS A SECRET MESSAGE", simple: true },
+  { id: "S2", name: "Simple 2 (pangram)", c: "√°| ~÷×®{} ✓•§`[ ¥§© =÷]∆¢ §™|• √°| \\£%π €§^", p: "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG", simple: true },
+  { id: "C1", name: "Complicated 1", c: "√°×¢ §€ •|£\\£π ®§]∆¢∆™¢π•€ ÷∆ %√", p: "THIS IS REALLY COMPLICATED TO ME" },
+  { id: "C2", name: "Complicated 2", c: "× [|•€ ¢§]• €∆√√ ∆¥ ∆π~^÷£% ^`× π°×¥ ~§|✓¢[\\π", p: "I NEED SOME SORT OF PROGRAM FOR THIS PROBABLY" },
+];
+const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
+function cells(L) {
+  const syms = [...L.c.replace("{}", "{")];  // K written as a brace pair counts once
+  const out = [], cnt = {};
+  let wi = 0, li = 0;
+  syms.forEach((s, j) => {
+    const p = L.p[j];
+    if (s === " ") { out.push({ sp: true }); wi++; li = 0; return; }
+    const b = S2L[s], [rp, ip] = pos(p), [rb, ib] = pos(b), n = ROWS[rp].length;
+    const used = L.simple ? ib - ip : (ib - ip + n) % n, occ = (cnt[p] || 0) + 1, rule = L.simple ? 0 : (occ - 1) % n;
+    cnt[p] = occ;
+    out.push({ s, b, p, used, occ, rule, word: L.p.split(" ")[wi], li: li++, lost: s === "^" && L.id === "C2" });
+  });
+  return out;
+}
+/* slip notes for line C2, keyed by "word:letterIndex" */
+const CAUSE = {
+  E: "Slip 1: NEED's second E was written with R's key, and the OP counted it as an R. The E count is one short from here on.",
+  R: "Slip 1 carried over: the OP's R count includes NEED's second E (written with R's key), so every R moves one key too far.",
+  O: "Slip 2: SORT's O (written with P's key ∆) was not counted, so every later O moves one key too few.",
+  I: "Slip 3: the opening word I was not counted, so this I is written as a first I.",
+};
+function firstSlip(L, c, all) {
+  // first mismatch of this letter in the line = the slip itself, later ones = carry
+  const prev = all.filter(x => !x.sp && x.p === c.p && x.used !== x.rule);
+  return prev[0] === c;
+}
+
+/* ---------- visualizer ---------- */
+let cur = 2, idx = 0, timer = null, CELLS = [];
+const tabs = document.getElementById("tabs");
+LINES.forEach((L, i) => {
+  const b = document.createElement("button"); b.textContent = L.name; b.onclick = () => { stop(); show(i, 0); }; tabs.appendChild(b);
+});
+function show(li, j) {
+  cur = li; CELLS = cells(LINES[li]);
+  [...tabs.children].forEach((b, i) => b.classList.toggle("on", i === li));
+  const st = document.getElementById("strip"); st.innerHTML = "";
+  const lab = document.createElement("div"); lab.className = "col lab";
+  lab.innerHTML = "<span>symbol</span><span>key</span><span>move</span><span>plain</span><span>nth</span>"; st.appendChild(lab);
+  CELLS.forEach((c, k) => {
+    const d = document.createElement("div");
+    if (c.sp) { d.className = "col sp"; st.appendChild(d); return; }
+    d.className = "col";
+    if (c.used !== c.rule) d.classList.add(firstSlip(LINES[li], c, CELLS) ? "slip" : "carry");
+    if (c.lost) d.classList.add("lost");
+    d.innerHTML = `<span class="c">${c.s}</span><span class="b">${c.b}</span><span class="sh">${c.used ? (c.used > 0 ? "+" : "−") + Math.abs(c.used) : "·"}</span><span class="p">${c.p}</span><span class="k">${c.occ}</span>`;
+    d.onclick = () => { stop(); select(k); };
+    st.appendChild(d);
+  });
+  const first = CELLS.findIndex(c => !c.sp);
+  select(j || first);
+}
+function select(k) {
+  idx = k;
+  const st = document.getElementById("strip");
+  [...st.children].forEach((d, i) => d.classList.toggle("cur", i === k + 1));
+  const c = CELLS[k], L = LINES[cur], ex = document.getElementById("explain");
+  const want = mv(c.p, c.rule);
+  paint(document.getElementById("kb2"), c.p, c.b, c.used, want);
+  let t;
+  if (L.simple) {
+    t = `<b>${c.p}</b> &rarr; same key &rarr; <code>${KEY[c.p]}</code>.`;
+    if (c.used) t = `<b>${c.p}</b> should be <code>${KEY[c.p]}</code>, but the OP wrote <code>${c.s}</code>, the symbol of the neighbouring key <b>${c.b}</b> (a one-key slip; ${c.p} is written correctly in the pangram).`;
+    if (c.p === "K") t = `<b>K</b> sits between <code>{</code> and <code>}</code> on the 10-symbol middle row, and the OP wrote both: <code>{}</code>.`;
+  } else {
+    t = c.used === 0
+      ? `<b>${c.p}</b> is the ${ORD(c.occ)} ${c.p} in this sentence &rarr; no move &rarr; write <code>${c.s}</code>.`
+      : `<b>${c.p}</b> is the ${ORD(c.occ)} ${c.p} in this sentence &rarr; move ${c.used} key${c.used === 1 ? "" : "s"} right: ` +
+        `${[...Array(c.used + 1).keys()].map(n => mv(c.p, n)).join(" &rarr; ")} &rarr; write <code>${c.s}</code>.`;
+    if (c.used !== c.rule) {
+      t = `<b>${c.p}</b> is the ${ORD(c.occ)} ${c.p} in this sentence, so the rule says move ${c.rule} (&rarr; ${want}, <code>${KEY[want]}</code>). The OP moved ${c.used} (&rarr; ${c.b}, <code>${c.s}</code>). <span class="bad">${CAUSE[c.p]}</span>`;
+    }
+    if (c.lost) t += ` <span class="bad">This <code>^</code> is the caret that Reddit swallows (superscript).</span>`;
+  }
+  ex.innerHTML = t;
+}
+function step(d) { let k = idx; do { k += d; } while (k >= 0 && k < CELLS.length && CELLS[k].sp); if (k >= 0 && k < CELLS.length) select(k); else if (timer) stop(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play"; } }
+document.getElementById("prev").onclick = () => { stop(); step(-1); };
+document.getElementById("next").onclick = () => { stop(); step(1); };
+document.getElementById("play").onclick = () => {
+  if (timer) return stop();
+  document.getElementById("play").textContent = "Pause";
+  timer = setInterval(() => step(1), 1100);
+};
+{ const h = LINES.findIndex(L => "#" + L.id === location.hash); show(h >= 0 ? h : 2, 0); }
+
+/* ---------- slip table ---------- */
+(function () {
+  const cs = cells(LINES[3]).filter(c => !c.sp);
+  const tr = (h, f) => `<tr><th>${h}</th>${cs.map(f).join("")}</tr>`;
+  document.getElementById("sliptab").innerHTML =
+    tr("plain", c => `<td style="padding:3px 5px">${c.p}</td>`) +
+    tr("used", c => `<td style="padding:3px 5px" class="${c.used !== c.rule ? "bad" : ""}">${c.used}</td>`) +
+    tr("rule", c => `<td style="padding:3px 5px">${c.rule}</td>`);
+})();
+
+/* ---------- encoder / decoder ---------- */
+const $ = id => document.getElementById(id);
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+function encode(text, comp, reset) {
+  let out = "", cnt = {};
+  for (const ch0 of text.toUpperCase()) {
+    if (ch0 === "\n" && reset) cnt = {};
+    if (!KEY[ch0]) { out += ch0; continue; }
+    const n = comp ? (cnt[ch0] || 0) : 0;
+    out += KEY[mv(ch0, n)]; cnt[ch0] = (cnt[ch0] || 0) + 1;
+  }
+  return out;
+}
+const BYLEN = {};
+(window.WORDS || []).forEach((w, r) => (BYLEN[w.length] = BYLEN[w.length] || []).push([w, -Math.log10(r + 2)]));
+const rowpat = w => [...w].map(c => pos(c)[0]).join("");
+function beam(cwords, tol, width = 250) {
+  let beams = [{ sc: 0, slips: 0, ws: [], cnt: {} }];
+  for (const cw of cwords) {
+    if (!/^[A-Z]+$/.test(cw)) { beams.forEach(b => b.ws.push("?")); continue; }
+    const pat = rowpat(cw), cand = (BYLEN[cw.length] || []).filter(([w]) => rowpat(w) === pat);
+    const nb = [];
+    for (const b of beams) for (const [w, lp] of cand) {
+      const cnt = Object.assign({}, b.cnt); let d = 0, ok = true;
+      for (let i = 0; i < w.length; i++) {
+        const x = w[i], [rx, ix] = pos(x), [, ic] = pos(cw[i]), n = ROWS[rx].length, s = (ic - ix + n) % n;
+        if ((cnt[x] || 0) % n !== s) { if (!tol) { ok = false; break; } d++; cnt[x] = s + 1; } else cnt[x] = (cnt[x] || 0) + 1;
+      }
+      if (ok) nb.push({ sc: b.sc + lp - 2 * d, slips: b.slips + d, ws: b.ws.concat(w), cnt });
+    }
+    nb.sort((a, b) => b.sc - a.sc); beams = nb.slice(0, width);
+    if (!beams.length) return { dead: cw };
+  }
+  return { beams };
+}
+function decode(text, comp, reset, tol) {
+  const toKeys = s => [...s.replace(/\{\}/g, "{")].map(c => S2L[c] || c).join("");
+  if (!comp) return text.split("\n").map(toKeys).join("\n");
+  const lines = reset ? text.split("\n") : [text.replace(/\n/g, " ")];
+  return lines.filter(l => l.trim()).map((l, i) => {
+    const cw = l.trim().split(/\s+/).map(toKeys);
+    const r = beam(cw, tol);
+    let s = `line ${i + 1}  (keys read directly: ${cw.join(" ")})\n`;
+    if (r.dead) return s + `  no reading under the strict rule (stuck at ${r.dead}); try "tolerant"`;
+    const seen = new Set();
+    r.beams.filter(b => { const k = b.ws.join(" "); if (seen.has(k)) return false; seen.add(k); return true; })
+      .slice(0, 5).forEach((b, k) => s += `  ${k ? " " : "▶"} ${b.ws.join(" ")}${tol ? `   (${b.slips} slip${b.slips === 1 ? "" : "s"})` : ""}\n`);
+    return s.trimEnd();
+  }).join("\n\n");
+}
+const redditEsc = s => s.replace(/([\\^`])/g, "\\$1");
+$("enc").onclick = () => { let o = encode($("inp").value, mode() === "comp", $("reset").checked); if ($("esc").checked) o = redditEsc(o); $("out").textContent = o; };
+$("dec").onclick = () => {
+  $("out").textContent = "searching…";
+  setTimeout(() => { $("out").textContent = decode($("inp").value.replace(/\\([\\^`])/g, "$1"), mode() === "comp", $("reset").checked, $("tol").checked); }, 10);
+};
+document.querySelectorAll("button[data-ex]").forEach(b => b.onclick = () => {
+  const S = b.dataset.ex === "S";
+  $("inp").value = S ? LINES[0].c + "\n" + LINES[1].c : LINES[2].c + "\n" + LINES[3].c;
+  document.querySelector(`input[name=mode][value=${S ? "simple" : "comp"}]`).checked = true;
+  $("tol").checked = !S;
+  $("dec").click();
+});
+$("enc").click();
+</script>
+</body>
+</html>

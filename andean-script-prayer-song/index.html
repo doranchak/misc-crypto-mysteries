@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"A language I created, hopefully uncrackable!" — solved: an Old Andean prayer song</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --t:#7a4fd0; --o:#d1601b; --d:#1f7fd1; --t-bg:#efe8fb; --o-bg:#fcebdf; --d-bg:#e1eefa;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --serif: Georgia,"Times New Roman",serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --t:#a78bfa; --o:#f08a4b; --d:#5aa9ee; --t-bg:#2a2140; --o-bg:#3a2416; --d-bg:#172b40; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .small{font-size:.8rem;color:var(--muted)}
+  button{font:inherit;font-size:.88rem;padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent-bg);border-color:var(--accent)}
+  input[type=text],textarea{font:inherit;font-family:var(--mono);font-size:.9rem;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);width:100%}
+  textarea{min-height:9em;resize:vertical}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:.9rem;margin:8px 0}
+  .controls label{display:flex;gap:5px;align-items:center;cursor:pointer}
+  /* answer */
+  .reading{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;align-items:center;text-align:center;font-family:var(--serif)}
+  .reading .col{font-size:1.15rem;line-height:1.5}
+  .reading .ring{font-size:1.15rem;line-height:1.7}
+  .reading .t{color:var(--t)} .reading .o{color:var(--o)} .reading .d{color:var(--d)}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .gloss{font-family:var(--serif);font-size:1.05rem;margin:10px 0 2px}
+  /* visualizer */
+  .viz{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;user-select:none}
+  .viz img{display:block;width:100%;height:auto;transition:opacity .2s}
+  .viz.dim img{opacity:.35}
+  .viz svg{position:absolute;left:0;top:0;width:100%;height:100%}
+  .lb{fill-opacity:.10;stroke-width:1;cursor:pointer;transition:fill-opacity .12s}
+  .lb:hover,.lb.hl{fill-opacity:.32}
+  .w.left .lb,.w.right .lb{fill:var(--t);stroke:var(--t)} .w.orth .lb{fill:var(--o);stroke:var(--o)} .w.diag .lb{fill:var(--d);stroke:var(--d)}
+  .w.compact .lb{stroke-dasharray:3 2}
+  .ll{font:700 13px system-ui,sans-serif;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+  .w.left .ll,.w.right .ll{fill:var(--t)} .w.orth .ll{fill:var(--o)} .w.diag .ll{fill:var(--d)}
+  .wl{font:600 15px system-ui,sans-serif;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:4px;fill:#111}
+  .w.sel .lb{fill-opacity:.28;stroke-width:2.2}
+  .w.fade{opacity:.25}
+  .noboxes .lb{fill-opacity:0;stroke-opacity:0} .noboxes .lb:hover,.noboxes .lb.hl{fill-opacity:.3;stroke-opacity:1}
+  .nolabels .ll{display:none} .nowords .wl{display:none}
+  .stopm{fill:none;stroke:#e0157a;stroke-width:2}
+  .nostops .stopm{display:none}
+  .tip{position:absolute;pointer-events:none;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:.82rem;box-shadow:0 2px 8px rgba(0,0,0,.18);display:none;z-index:5;max-width:280px}
+  .tip svg{display:block;margin:4px auto 0;color:#111;background:#fff;border-radius:4px}
+  .readline{font-family:var(--serif);font-size:1.08rem;line-height:1.9;margin:10px 0}
+  .readline .grp{display:block}
+  .readline .grp b{font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:8px}
+  .readline .wd{cursor:pointer;padding:1px 3px;border-radius:4px}
+  .readline .wd:hover{background:var(--line)}
+  .readline .wd.cur{background:var(--accent-bg);outline:1px solid var(--accent)}
+  .readline .wd.done{}
+  .readline .wd.todo{color:var(--muted)}
+  /* letter strips */
+  .strip{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:6px 0 4px}
+  .lc{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:7px;background:#fff;color:#111;padding:4px 4px 2px;min-width:64px}
+  .lc .pair{display:flex;gap:4px;align-items:center}
+  .lc canvas{display:block}
+  .lc .chart{display:flex;align-items:center;justify-content:center;border-left:1px dashed #ccc;padding-left:4px}
+  .lc .cap{font:600 .82rem system-ui,sans-serif;margin-top:2px}
+  .lc .cap i{font-style:normal;font-weight:400;color:#666;font-size:.72rem;display:block;text-align:center}
+  .lc.compact{border-style:dashed}
+  .wordrow{border-top:1px solid var(--line);padding:8px 0}
+  .wordrow h4{margin:0;font-size:.95rem} .wordrow h4 span{font-weight:400;color:var(--muted);font-size:.82rem;margin-left:6px}
+  /* key table */
+  .keyt td,.keyt th{text-align:center;padding:3px 5px}
+  .keyt td.l{font:700 1.2rem var(--serif)}
+  .keyt td.rule{text-align:left;font-size:.78rem;color:var(--muted);max-width:230px}
+  .keyt td.use{font-size:.76rem;color:var(--muted);text-align:left}
+  .keyt td.med{white-space:nowrap}
+  .gcell{display:inline-flex;flex-direction:column;align-items:center;background:#fff;color:#111;border-radius:5px;padding:2px 3px;margin:1px;vertical-align:top}
+  .gcell i{font-style:normal;font-size:.65rem;color:#777}
+  .gcell.used{box-shadow:0 0 0 2px var(--accent)}
+  .tablewrap{overflow-x:auto}
+  /* encoder */
+  .encout{background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:6px;overflow:auto;max-height:820px}
+  .encout svg{display:block;width:100%;height:auto;min-height:200px}
+  .encout .gl-letter:hover{fill:#d1601b}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}.reading{grid-template-columns:1fr}}
+  .formlist{font-size:.82rem;margin-top:8px}
+  .formlist .fw{display:inline-block;margin:2px 10px 2px 0}
+  .formlist .fw b{font-family:var(--mono)}
+  .formlist .fl{font-family:var(--mono);color:var(--muted)}
+  /* decoder */
+  .pal{display:flex;flex-wrap:wrap;gap:4px;background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:8px}
+  .pal .pg{display:flex;flex-direction:column;align-items:center;cursor:pointer;border:1px solid transparent;border-radius:5px;padding:2px 3px}
+  .pal .pg:hover{border-color:#d1601b;background:#fff5ee}
+  .pal .pg i{font-style:normal;font-size:.68rem;color:#666}
+  .decout{font-family:var(--mono);font-size:1.15rem;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:2.2em;word-break:break-all}
+  .pmatches{font-family:var(--mono);font-size:.88rem;line-height:1.7}
+  .pmatches span{display:inline-block;margin-right:10px}
+  .timeline td:first-child{white-space:nowrap;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .figs{display:flex;flex-wrap:wrap;gap:10px}
+  .figs figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
+  .figs figcaption{font-size:.78rem;color:#555}
+</style>
+</head>
+<body>
+<main>
+<h1>"A language I created, hopefully uncrackable!" — an Old Andean prayer song</h1>
+<div class="sub">Posted to r/codes by <a href="https://www.reddit.com/user/JustaBitBrit/">u/JustaBitBrit</a> on 22 Dec 2023 (<a href="https://www.reddit.com/r/codes/comments/18oia8u/a_language_i_created_hopefully_uncrackable/">post 18oia8u</a>). Solved in the thread about 12 hours later by <a href="https://www.reddit.com/user/Sea-Cryptographer-47/">u/Sea-Cryptographer-47</a>. This page reproduces that reading letter by letter, using the creator's own alphabet chart.</div>
+
+<div class="card answer">
+  <div class="label">Solution</div>
+  <div class="reading">
+    <div class="col t">HYMN<br>OF<br>PENANCE<div class="small">left column</div></div>
+    <div class="ring">
+      <span class="o">I worship. · We pray. · All guilt. · Away.</span><br>
+      <span class="small"><span class="sw" style="background:var(--o)"></span>upright spokes N → E → S → W</span><br>
+      <span class="d">The fire, · the flame · of faceless · fame.</span><br>
+      <span class="small"><span class="sw" style="background:var(--d)"></span>diagonal spokes NW → NE → SE → SW</span>
+    </div>
+    <div class="col t">SONG<br>OF<br>SORROW<div class="small">right column</div></div>
+  </div>
+  <p class="gloss" style="text-align:center">“Hymn of Penance” and “Song of Sorrow”: <i>I worship. We pray. All guilt. Away. The fire, the flame of faceless fame.</i></p>
+  <p class="small" style="text-align:center">The creator's own English for the circle, quoted by a commenter who found it 15 pages into the documentation (and was asked to delete it), reads “… The fire, the flame of <b>the</b> faceless fame.” That extra “the” is not written in the glyphs. The SE spoke has only OF + FACELESS, as Sea-Cryptographer-47 read it.</p>
+</div>
+
+<p>It is English written in a made-up vertical script, not a cipher in the usual sense. Each word hangs off its own vertical stroke, the <b>bar</b>. Every letter has an <b>initial, medial and final</b> shape, and some medial letters change again depending on their neighbours. The circle is a <b>prayer song</b>: eight words sit on eight spokes, and each spoke is an upright word rotated around the ring, so it is read from its outer end in toward the circle. The four upright spokes carry one sentence (with a period dot at the inner end of each) and the four diagonal spokes carry another. Five short words (<b>I, THE, WE, ALL, OF</b>) are written as compact, squeezed-together signs at the outer ends of the spokes and in the two side columns. These are the “compound words, of sorts” from the creator's hints.</p>
+
+<h2 id="viz">1. Visualizer</h2>
+<p>Hover over a letter to see its chart form, or click a word to see each letter cut out and stood upright next to the chart. <b>Read in order</b> steps through the titles and then both sentences. Colours: <span class="sw" style="background:var(--t)"></span>titles <span class="sw" style="background:var(--o)"></span>upright-spoke sentence <span class="sw" style="background:var(--d)"></span>diagonal-spoke sentence. Dashed boxes are the compact words; pink rings are the period dots.</p>
+<div class="viz" id="vizbox">
+  <img src="img/prayer-song.png" id="vizimg" alt="The posted image: two vertical stems of branching strokes at left and right, and eight branching spokes radiating from a double circle in the middle">
+  <svg id="vizsvg" viewBox="0 0 1169 858"></svg>
+  <div class="tip" id="viztip"></div>
+</div>
+<div class="controls">
+  <label><input type="checkbox" id="cbBoxes" checked> letter boxes</label>
+  <label><input type="checkbox" id="cbLabels" checked> letter names</label>
+  <label><input type="checkbox" id="cbWords"> word names</label>
+  <label><input type="checkbox" id="cbStops" checked> period dots</label>
+  <label><input type="checkbox" id="cbDim"> fade the image</label>
+  <span style="flex:1"></span>
+  <button id="bPrev" title="previous word">◀</button>
+  <button id="bPlay">▶ read in order</button>
+  <button id="bNext" title="next word">▶</button>
+</div>
+<div class="readline" id="readline"></div>
+<div class="card" id="wordpanel"><span class="small">Click a word in the image or in the lines above.</span></div>
+
+<h2 id="transcription">2. Transcription, letter by letter</h2>
+<p>Each cell shows a letter as written in the post, cut out and turned upright, next to the matching form from the creator's April 2023 alphabet chart. The hand-drawn forms in the post differ from the chart in small ways (stroke lengths, curl, dot spacing), but the same bar, strokes and dots identify each letter. The variant numbers follow the chart's notes (section 3). The compact words (dashed) have no chart entry of their own. For those, the cells show the ordinary forms the squeezed sign is built from.</p>
+<div id="trans"></div>
+
+<h2 id="rules">3. How the script works</h2>
+<div class="grid2">
+<div>
+<h3>Writing a word</h3>
+<ol>
+<li>Draw the <b>bar</b>, a vertical line. Words are read top to bottom, and columns go left to right.</li>
+<li>The first letter takes its <b>initial</b> form at the top, and the last letter takes its <b>final</b> form at the bottom. A one-letter word uses the <b>isolated</b> form.</li>
+<li>Letters in between take <b>medial</b> forms: strokes and dots hanging off the bar. A medial letter's own vertical stroke <i>is</i> the bar (the creator's words: “the most vertical line that is in the letter isn't included, because that line is the bar itself”).</li>
+<li>Erase the unused end of the bar and finish with the final letter.</li>
+</ol>
+<p class="small">From the creator's step-by-step reply in <a href="https://www.reddit.com/r/worldbuilding/comments/12b7r4p/comment/jexnmzq/">r/worldbuilding 12b7r4p</a> and the alphabet PDF.</p>
+</div>
+<div>
+<h3>Context variants (chart notes, verbatim)</h3>
+<ul class="small" style="font-size:.86rem;color:var(--fg)">
+<li><b>A</b>: medial A 2 only before a vowel; medial A 3 only after a vowel.</li>
+<li><b>E</b>: medial E 2 only after a vowel.</li>
+<li><b>O</b>: medial O 2 only before a vowel; medial O 3 only after a vowel, or after the letter K.</li>
+<li><b>B, P, Q, R</b>: medial 2 “is only used after an initial letter B [P, Q, R] in any given word.”</li>
+<li><b>H</b>: medial H 2 only after an initial H; medial H 3 only before a vowel.</li>
+</ul>
+<p class="small">Two places in the prayer test these rules. In WORSHIP the H comes before a vowel and is drawn as H 3, with two dots on the left. In SORROW the second R carries the extra dot of R 2, even though the word starts with S. So the encoder reads “after an initial R” as “after an earlier R in the word”.</p>
+</div>
+</div>
+<h3>The prayer-song geometry</h3>
+<p>The creator's 22 Dec 2023 r/worldbuilding post (posted the same day with this image) describes prayers whose <i>geometry</i> is part of the text: “the method in which it is written so that a reader may unravel its meaning”. Here every spoke is an upright word turned by a multiple of 45°, so its first letter is at the outer end. The four upright spokes (N, E, S, W) each end in a period dot next to the circle and read <i>I worship. We pray. All guilt. Away.</i> The four diagonals (NW, NE, SE, SW) read <i>The fire, the flame of faceless fame.</i> As Sea-Cryptographer-47 put it, “every other line is the matching one for four around”. Both columns at the sides are ordinary upright scripture: <i>Hymn of Penance</i> and <i>Song of Sorrow</i>.</p>
+<p>The creator's hints were: letters have initial, medial and final versions; some are compound words; there is a unique grammar; everything except the central circle matters; “E” is a common letter. Their newer documentation (a view-only PDF, see the notes) adds pronoun, article and punctuation rules. That probably explains the special sign for the pronoun <b>I</b> at the top of the N spoke, which is drawn differently from the isolated I in the 2023 chart.</p>
+
+<h2 id="key">4. The full alphabet (creator's April 2023 chart)</h2>
+<p>Every form from the chart, traced from the PDF. Forms used in the prayer's full-size words are ringed in green, and the right-hand column lists the words they occur in. Letters inside the compact signs are listed in italics and not ringed, because the chart has no compact signs for I, THE, WE, ALL or OF.</p>
+<div class="tablewrap"><table class="keyt" id="keyt"></table></div>
+
+<h2 id="encoder">5. Encoder</h2>
+<p>Type English and the encoder picks each letter's form with the rules above, stacks the chart glyphs along a bar and draws the page. <b>Prayer song</b> puts one line per spoke, clockwise from the top, with the first word at the outer end. A word ending in “.” gets a period dot. <b>Scripture</b> makes one column per line. Hover over a letter in the output to see which form was used and why.</p>
+<div class="controls">
+  <label><input type="radio" name="emode" value="prayer" checked> Prayer song</label>
+  <label><input type="radio" name="emode" value="scripture"> Scripture columns</label>
+  <span style="flex:1"></span>
+  <button id="eOrig">Load the original prayer</button>
+  <button id="eSvg">Download SVG</button>
+</div>
+<div id="eprayer" class="grid2">
+  <div><div class="label">Spokes, clockwise from the top (one per line)</div><textarea id="eSpokes" spellcheck="false"></textarea></div>
+  <div><div class="label">Left column</div><input type="text" id="eLeft"><div class="label" style="margin-top:8px">Right column</div><input type="text" id="eRight">
+  <p class="small">Up to about 12 spokes look good. The original has 8: two four-word sentences interleaved.</p></div>
+</div>
+<div id="escript" style="display:none"><div class="label">Text (each line becomes a column)</div><textarea id="eText" spellcheck="false"></textarea></div>
+<div class="encout" id="encout"><svg id="encsvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="tip" id="enctip"></div></div>
+<div class="formlist" id="eforms"></div>
+
+<h2 id="decoder">6. Decoder</h2>
+<div class="grid2">
+<div>
+<h3>Glyph picker</h3>
+<p class="small">Read a word from top to bottom and click the shapes you see. The palette switches from initial to medial forms after the first letter. Picking a final or isolated form ends the word.</p>
+<div class="controls" id="dpos">
+  <button data-p="initial" class="on">initial</button><button data-p="medial">medial</button><button data-p="final">final</button><button data-p="isolated">isolated</button>
+  <span style="flex:1"></span><button id="dBack">⌫</button><button id="dSpace">space</button><button id="dClear">clear</button>
+</div>
+<div class="pal" id="dpal"></div>
+<div class="label" style="margin-top:8px">Decoded text</div>
+<div class="decout" id="dout"></div>
+<div class="encout" id="dbox" style="margin-top:8px;max-height:320px;display:none"><svg id="dsvg" style="max-height:300px"></svg></div>
+</div>
+<div>
+<h3>Pattern finder</h3>
+<p class="small">This is how the right column was first read. Once SONG was known, the last word started with the same two signs, S and O. Its 2nd and 5th signs matched, and its 3rd and 4th matched each other. Type known letters in capitals, <code>?</code> for an unknown, and digits for unknowns that repeat (same digit = same letter). Unknowns are assumed to differ from every letter written in the pattern.</p>
+<div class="controls"><input type="text" id="pIn" value="SO11O?" style="max-width:220px"><button data-p="SO11O?">SO11O?</button><button data-p="?ENAN?E">?ENAN?E</button><button data-p="W??S?I?">W??S?I?</button><button data-p="F???L?SS">F???L?SS</button></div>
+<div class="pmatches" id="pOut"></div>
+<p class="small">Word list: 50,000 frequent English words (Norvig's <code>count_1w.txt</code>, filtered against a dictionary), most frequent first.</p>
+</div>
+</div>
+
+<h2 id="history">7. How it was cracked in the thread</h2>
+<table class="timeline">
+<tr><td>2023-12-22 05:28</td><td>The same image goes up on r/worldbuilding (<a href="https://www.reddit.com/r/worldbuilding/comments/18o7hrb/">18o7hrb</a>) with a quote from the in-world prayer, “Burn, O Flame, and strip me of my most tangible flesh!…”. At 07:00 the creator links the full “Andean Script” documentation PDF in the comments.</td></tr>
+<tr><td>16:04</td><td>Posted to r/codes. Hints: initial/medial/final letter forms, compound words, a unique grammar, “everything, save the central circle, is important”, and an answer sheet somewhere in the creator's recent comments.</td></tr>
+<tr><td>19:14–19:40</td><td>A commenter says it is “mathematically 100% impossible” without a crib. The creator adds hints: the letters are handwritten but kept consistent, and “E” is one of the more common letters. Later the creator credits “the big ‘SONG’ hint I gave”. That hint is not in any archived copy of their comments: the pinned hint comment was edited, but the archive kept only the original text.</td></tr>
+<tr><td>23:02</td><td>u/Scullzy: the upper left word is <b>HYMN</b> (“Good eye!”).</td></tr>
+<tr><td>23:27</td><td>u/MemeForgery: the right column is <b>SONG OF SORROW</b>. Starting from SONG, they noticed the last word's pattern SO‑‑O‑ with the 3rd and 4th signs equal, and a word finder returned only SORROW.</td></tr>
+<tr><td>12-23 00:35</td><td>u/pbreaux5 tries the worldbuilding quote (“Cheater, cheater, pumpkin eater!… It would have been a clever play had it been correct”). u/LaxMonsta posts the full English, found 15 pages into the documentation. The creator asks them to spoiler it as cheating, and they delete it.</td></tr>
+<tr><td>03:10–03:41</td><td>u/Sea-Cryptographer-47 builds a list of letters: <b>HYMN OF PENANCE</b> (“Correct!”), then <b>WORSHIP</b> at the top of the circle (“CORRECT! You are the second person that has gotten that far”).</td></tr>
+<tr><td>04:03</td><td>Sea-Cryptographer-47, reading the circle clockwise: “I worship, x flame, x pray, of faceless, x guilt(?), fame, away, x fire”.</td></tr>
+<tr><td>04:31</td><td>Sea-Cryptographer-47 works out the arrangement: “every other line is the matching one for four around: Hymn of Penance, Song of Sorrow, O fire, O flame, Of faceless, Fame, I worship, (and?) pray, All guilt, Away”. The creator replies: “You are PERFECTLY done! … Honestly, this is cracked!” (<a href="https://www.reddit.com/r/codes/comments/18oia8u/comment/kek7hef/">comment</a>).</td></tr>
+<tr><td>05:21–05:31</td><td>u/obiji (with their spouse) had about 95%, “missing ALL and GUILT”. u/Hekkle01 posts a partial list with the compact words still unread.</td></tr>
+</table>
+<p>The thread's two disagreements are both about compact signs. Sea-Cryptographer-47 read the sign on the NW and NE spokes as “O” and the one on the E spoke as “(and?)”. The creator's documentation gives <b>the</b> and <b>we</b>. The two NW/NE signs are the same shape, so one word fits both. This page follows the documentation.</p>
+
+<h2 id="notes">8. Notes and open points</h2>
+<ul>
+<li><b>Sources of the alphabet.</b> The chart used here is the creator's April 2023 PDF “Old Andean Script” (<a href="https://drive.google.com/file/d/1cRJY7CQd_SjkKZgX-DODXhYY5vYNtaDB/view">Google Drive</a>, linked in <a href="https://www.reddit.com/r/worldbuilding/comments/12fyp16/comment/jfhu1ew/">r/worldbuilding 12fyp16</a>). In December 2023 the creator called that an “old post without the updated ruleset”. The updated “Andean Script” PDF (<a href="https://drive.google.com/file/d/1QQ6dUZsT9ueRcHiPTKVMms1HiUaTt7vq/view">Google Drive</a>) is shared view-only, with downloads disabled by its owner, so only its public first page was read here. Every letter in the prayer still matches the old chart. The compact signs (I, THE, WE, ALL, OF) and the period dots come from the newer rules and are identified from context.</li>
+<li><b>What isn't modelled.</b> The encoder spaces letters evenly and uses the chart's shapes. It does not copy the creator's habit of sliding strokes into each other, and it writes THE, WE, ALL and OF in full instead of as compact signs. Commas and other punctuation from the newer rules are not drawn, because no example of them is readable here.</li>
+<li><b>The quote on r/worldbuilding</b> (“Burn, O Flame…”) goes with the same image there, but it is not what the image says. The creator rejected it when it was tried.</li>
+<li>Thread data came from the Arctic Shift Reddit archive (753 comments). The images are the creator's own uploads.</li>
+</ul>
+<div class="figs">
+<figure><img src="img/sample-ballad-of-the-banners.png" width="230" alt="Creator's earlier specimen: five branching stems captioned The Ballad of the Banners"><figcaption>Creator's specimen, Apr 2023: “The Ballad of the Banners”</figcaption></figure>
+<figure><img src="img/sample-many-mouthed-but-silent.png" width="230" alt="Creator's earlier song circle: one word bent into a circle, captioned Many Mouthed But Silent"><figcaption>An earlier “song circle”: words bent around a ring (“Many Mouthed But Silent”)</figcaption></figure>
+</div>
+
+<p class="small" style="margin-top:30px">Built by <code>work/build_report.py</code> from <code>work/transcription.py</code> (letter positions), <code>glyphs.js</code> (chart traced by <code>work/build_glyphs.py</code>), <code>andean.js</code> (encoder) and <code>wordlist.js</code>.</p>
+</main>
+
+<script src="glyphs.js"></script>
+<script src="andean.js"></script>
+<script src="wordlist.js" defer></script>
+<script>
+const D = {"words":[{"id":"hymn","text":"HYMN","group":"left","compact":false,"angle":0,"letters":[{"ch":"H","form":"initial","glyph":"H_initial","quad":[[102,60],[242,60],[242,112],[102,112]],"c":[172.0,86.0],"lab":[90,86.0],"len":52},{"ch":"Y","form":"medial","glyph":"Y_medial","quad":[[102,112],[242,112],[242,163],[102,163]],"c":[172.0,137.5],"lab":[90,137.5],"len":51},{"ch":"M","form":"medial","glyph":"M_medial","quad":[[102,163],[242,163],[242,222],[102,222]],"c":[172.0,192.5],"lab":[90,192.5],"len":59},{"ch":"N","form":"final","glyph":"N_final","quad":[[102,222],[242,222],[242,287],[102,287]],"c":[172.0,254.5],"lab":[90,254.5],"len":65}]},{"id":"of1","text":"OF","group":"left","compact":true,"angle":0,"letters":[{"ch":"O","form":"initial","glyph":"O_initial","quad":[[102,280],[242,280],[242,312],[102,312]],"c":[172.0,296.0],"lab":[90,296.0],"len":32},{"ch":"F","form":"final","glyph":"F_final","quad":[[102,312],[242,312],[242,348],[102,348]],"c":[172.0,330.0],"lab":[90,330.0],"len":36}]},{"id":"penance","text":"PENANCE","group":"left","compact":false,"angle":0,"letters":[{"ch":"P","form":"initial","glyph":"P_initial","quad":[[102,360],[242,360],[242,414],[102,414]],"c":[172.0,387.0],"lab":[90,387.0],"len":54},{"ch":"E","form":"medial 1","glyph":"E_medial1","quad":[[102,414],[242,414],[242,448],[102,448]],"c":[172.0,431.0],"lab":[90,431.0],"len":34},{"ch":"N","form":"medial","glyph":"N_medial","quad":[[102,448],[242,448],[242,506],[102,506]],"c":[172.0,477.0],"lab":[90,477.0],"len":58},{"ch":"A","form":"medial 1","glyph":"A_medial1","quad":[[102,506],[242,506],[242,543],[102,543]],"c":[172.0,524.5],"lab":[90,524.5],"len":37},{"ch":"N","form":"medial","glyph":"N_medial","quad":[[102,543],[242,543],[242,588],[102,588]],"c":[172.0,565.5],"lab":[90,565.5],"len":45},{"ch":"C","form":"medial","glyph":"C_medial","quad":[[102,588],[242,588],[242,662],[102,662]],"c":[172.0,625.0],"lab":[90,625.0],"len":74},{"ch":"E","form":"final","glyph":"E_final","quad":[[102,662],[242,662],[242,742],[102,742]],"c":[172.0,702.0],"lab":[90,702.0],"len":80}]},{"id":"song","text":"SONG","group":"right","compact":false,"angle":0,"letters":[{"ch":"S","form":"initial","glyph":"S_initial","quad":[[988,35],[1128,35],[1128,110],[988,110]],"c":[1058.0,72.5],"lab":[976,72.5],"len":75},{"ch":"O","form":"medial 1","glyph":"O_medial1","quad":[[988,110],[1128,110],[1128,160],[988,160]],"c":[1058.0,135.0],"lab":[976,135.0],"len":50},{"ch":"N","form":"medial","glyph":"N_medial","quad":[[988,160],[1128,160],[1128,212],[988,212]],"c":[1058.0,186.0],"lab":[976,186.0],"len":52},{"ch":"G","form":"final","glyph":"G_final","quad":[[988,212],[1128,212],[1128,283],[988,283]],"c":[1058.0,247.5],"lab":[976,247.5],"len":71}]},{"id":"of2","text":"OF","group":"right","compact":true,"angle":0,"letters":[{"ch":"O","form":"initial","glyph":"O_initial","quad":[[988,283],[1128,283],[1128,314],[988,314]],"c":[1058.0,298.5],"lab":[976,298.5],"len":31},{"ch":"F","form":"final","glyph":"F_final","quad":[[988,314],[1128,314],[1128,348],[988,348]],"c":[1058.0,331.0],"lab":[976,331.0],"len":34}]},{"id":"sorrow","text":"SORROW","group":"right","compact":false,"angle":0,"letters":[{"ch":"S","form":"initial","glyph":"S_initial","quad":[[988,350],[1128,350],[1128,400],[988,400]],"c":[1058.0,375.0],"lab":[976,375.0],"len":50},{"ch":"O","form":"medial 1","glyph":"O_medial1","quad":[[988,400],[1128,400],[1128,456],[988,456]],"c":[1058.0,428.0],"lab":[976,428.0],"len":56},{"ch":"R","form":"medial 1","glyph":"R_medial1","quad":[[988,456],[1128,456],[1128,535],[988,535]],"c":[1058.0,495.5],"lab":[976,495.5],"len":79},{"ch":"R","form":"medial 2","glyph":"R_medial2","quad":[[988,535],[1128,535],[1128,627],[988,627]],"c":[1058.0,581.0],"lab":[976,581.0],"len":92},{"ch":"O","form":"medial 1","glyph":"O_medial1","quad":[[988,627],[1128,627],[1128,717],[988,717]],"c":[1058.0,672.0],"lab":[976,672.0],"len":90},{"ch":"W","form":"final","glyph":"W_final","quad":[[988,717],[1128,717],[1128,797],[988,797]],"c":[1058.0,757.0],"lab":[976,757.0],"len":80}]},{"id":"i","text":"I","group":"orth","compact":true,"angle":0,"letters":[{"ch":"I","form":"pronoun sign","glyph":"I_isolated","quad":[[516.0,41.0],[656.0,41.0],[656.0,71.0],[516.0,71.0]],"c":[586.0,56.0],"lab":[504.0,56.0],"len":30}]},{"id":"worship","text":"WORSHIP","group":"orth","compact":false,"angle":0,"letters":[{"ch":"W","form":"initial","glyph":"W_initial","quad":[[516.0,83.0],[656.0,83.0],[656.0,125.0],[516.0,125.0]],"c":[586.0,104.0],"lab":[504.0,104.0],"len":42},{"ch":"O","form":"medial 1","glyph":"O_medial1","quad":[[516.0,125.0],[656.0,125.0],[656.0,155.0],[516.0,155.0]],"c":[586.0,140.0],"lab":[504.0,140.0],"len":30},{"ch":"R","form":"medial 1","glyph":"R_medial1","quad":[[516.0,155.0],[656.0,155.0],[656.0,185.0],[516.0,185.0]],"c":[586.0,170.0],"lab":[504.0,170.0],"len":30},{"ch":"S","form":"medial","glyph":"S_medial","quad":[[516.0,185.0],[656.0,185.0],[656.0,228.0],[516.0,228.0]],"c":[586.0,206.5],"lab":[504.0,206.5],"len":43},{"ch":"H","form":"medial 3","glyph":"H_medial3","quad":[[516.0,228.0],[656.0,228.0],[656.0,250.0],[516.0,250.0]],"c":[586.0,239.0],"lab":[504.0,239.0],"len":22},{"ch":"I","form":"medial","glyph":"I_medial","quad":[[516.0,250.0],[656.0,250.0],[656.0,280.0],[516.0,280.0]],"c":[586.0,265.0],"lab":[504.0,265.0],"len":30},{"ch":"P","form":"final","glyph":"P_final","quad":[[516.0,280.0],[656.0,280.0],[656.0,337.0],[516.0,337.0]],"c":[586.0,308.5],"lab":[504.0,308.5],"len":57}]},{"id":"we","text":"WE","group":"orth","compact":true,"angle":90,"letters":[{"ch":"W","form":"initial","glyph":"W_initial","quad":[[936.0,373.0],[936.0,513.0],[898.0,513.0],[898.0,373.0]],"c":[917.0,443.0],"lab":[917.0,361.0],"len":38},{"ch":"E","form":"final","glyph":"E_final","quad":[[898.0,373.0],[898.0,513.0],[867.0,513.0],[867.0,373.0]],"c":[882.5,443.0],"lab":[882.5,361.0],"len":31}]},{"id":"pray","text":"PRAY","group":"orth","compact":false,"angle":90,"letters":[{"ch":"P","form":"initial","glyph":"P_initial","quad":[[867.0,373.0],[867.0,513.0],[825.0,513.0],[825.0,373.0]],"c":[846.0,443.0],"lab":[846.0,361.0],"len":42},{"ch":"R","form":"medial 1","glyph":"R_medial1","quad":[[825.0,373.0],[825.0,513.0],[762.0,513.0],[762.0,373.0]],"c":[793.5,443.0],"lab":[793.5,361.0],"len":63},{"ch":"A","form":"medial 1","glyph":"A_medial1","quad":[[762.0,373.0],[762.0,513.0],[733.0,513.0],[733.0,373.0]],"c":[747.5,443.0],"lab":[747.5,361.0],"len":29},{"ch":"Y","form":"final","glyph":"Y_final","quad":[[733.0,373.0],[733.0,513.0],[698.0,513.0],[698.0,373.0]],"c":[715.5,443.0],"lab":[715.5,361.0],"len":35}]},{"id":"all","text":"ALL","group":"orth","compact":true,"angle":180,"letters":[{"ch":"A","form":"initial","glyph":"A_initial","quad":[[643.0,787.0],[503.0,787.0],[503.0,767.0],[643.0,767.0]],"c":[573.0,777.0],"lab":[655.0,777.0],"len":20},{"ch":"L","form":"medial","glyph":"L_medial","quad":[[643.0,767.0],[503.0,767.0],[503.0,753.0],[643.0,753.0]],"c":[573.0,760.0],"lab":[655.0,760.0],"len":14},{"ch":"L","form":"final","glyph":"L_final","quad":[[643.0,753.0],[503.0,753.0],[503.0,735.0],[643.0,735.0]],"c":[573.0,744.0],"lab":[655.0,744.0],"len":18}]},{"id":"guilt","text":"GUILT","group":"orth","compact":false,"angle":180,"letters":[{"ch":"G","form":"initial","glyph":"G_initial","quad":[[643.0,738.0],[503.0,738.0],[503.0,698.0],[643.0,698.0]],"c":[573.0,718.0],"lab":[655.0,718.0],"len":40},{"ch":"U","form":"medial","glyph":"U_medial","quad":[[643.0,698.0],[503.0,698.0],[503.0,681.0],[643.0,681.0]],"c":[573.0,689.5],"lab":[655.0,689.5],"len":17},{"ch":"I","form":"medial","glyph":"I_medial","quad":[[643.0,681.0],[503.0,681.0],[503.0,657.0],[643.0,657.0]],"c":[573.0,669.0],"lab":[655.0,669.0],"len":24},{"ch":"L","form":"medial","glyph":"L_medial","quad":[[643.0,657.0],[503.0,657.0],[503.0,620.0],[643.0,620.0]],"c":[573.0,638.5],"lab":[655.0,638.5],"len":37},{"ch":"T","form":"final","glyph":"T_final","quad":[[643.0,620.0],[503.0,620.0],[503.0,575.0],[643.0,575.0]],"c":[573.0,597.5],"lab":[655.0,597.5],"len":45}]},{"id":"away","text":"AWAY","group":"orth","compact":false,"angle":270,"letters":[{"ch":"A","form":"initial","glyph":"A_initial","quad":[[280.0,514.0],[280.0,374.0],[358.0,374.0],[358.0,514.0]],"c":[319.0,444.0],"lab":[319.0,526.0],"len":78},{"ch":"W","form":"medial","glyph":"W_medial","quad":[[358.0,514.0],[358.0,374.0],[392.0,374.0],[392.0,514.0]],"c":[375.0,444.0],"lab":[375.0,526.0],"len":34},{"ch":"A","form":"medial 1","glyph":"A_medial1","quad":[[392.0,514.0],[392.0,374.0],[420.0,374.0],[420.0,514.0]],"c":[406.0,444.0],"lab":[406.0,526.0],"len":28},{"ch":"Y","form":"final","glyph":"Y_final","quad":[[420.0,514.0],[420.0,374.0],[460.0,374.0],[460.0,514.0]],"c":[440.0,444.0],"lab":[440.0,526.0],"len":40}]},{"id":"the1","text":"THE","group":"diag","compact":true,"angle":315,"letters":[{"ch":"T","form":"initial","glyph":"T_initial","quad":[[326.1,281.8],[425.1,182.8],[434.3,192.0],[335.3,291.0]],"c":[380.2,236.9],"lab":[322.3,294.8],"len":13},{"ch":"H","form":"medial 3","glyph":"H_medial3","quad":[[335.3,291.0],[434.3,192.0],[443.5,201.1],[344.5,300.1]],"c":[389.4,246.0],"lab":[331.5,304.0],"len":13},{"ch":"E","form":"final","glyph":"E_final","quad":[[344.5,300.1],[443.5,201.1],[453.4,211.0],[354.4,310.0]],"c":[399.0,255.6],"lab":[341.0,313.6],"len":14}]},{"id":"fire","text":"FIRE","group":"diag","compact":false,"angle":315,"letters":[{"ch":"F","form":"initial","glyph":"F_initial","quad":[[358.7,314.3],[457.7,215.3],[471.8,229.4],[372.8,328.4]],"c":[415.2,271.9],"lab":[357.3,329.8],"len":20},{"ch":"I","form":"medial","glyph":"I_medial","quad":[[372.8,328.4],[471.8,229.4],[485.2,242.9],[386.3,341.9]],"c":[429.0,285.6],"lab":[371.0,343.6],"len":19},{"ch":"R","form":"medial 1","glyph":"R_medial1","quad":[[386.3,341.9],[485.2,242.9],[517.1,274.7],[418.1,373.7]],"c":[451.7,308.3],"lab":[393.7,366.3],"len":45},{"ch":"E","form":"final","glyph":"E_final","quad":[[418.1,373.7],[517.1,274.7],[562.3,319.9],[463.3,418.9]],"c":[490.2,346.8],"lab":[432.2,404.8],"len":64}]},{"id":"the2","text":"THE","group":"diag","compact":true,"angle":45,"letters":[{"ch":"T","form":"initial","glyph":"T_initial","quad":[[787.9,167.9],[886.9,266.9],[877.0,276.8],[778.0,177.8]],"c":[832.4,222.4],"lab":[774.5,164.4],"len":14},{"ch":"H","form":"medial 3","glyph":"H_medial3","quad":[[778.0,177.8],[877.0,276.8],[867.1,286.7],[768.1,187.7]],"c":[822.5,232.3],"lab":[764.6,174.3],"len":14},{"ch":"E","form":"final","glyph":"E_final","quad":[[768.1,187.7],[867.1,286.7],[856.5,297.3],[757.5,198.3]],"c":[812.3,242.5],"lab":[754.3,184.5],"len":15}]},{"id":"flame","text":"FLAME","group":"diag","compact":false,"angle":45,"letters":[{"ch":"F","form":"initial","glyph":"F_initial","quad":[[752.5,203.3],[851.5,302.3],[834.6,319.2],[735.6,220.2]],"c":[793.5,261.3],"lab":[735.6,203.3],"len":24},{"ch":"L","form":"medial","glyph":"L_medial","quad":[[735.6,220.2],[834.6,319.2],[797.8,356.0],[698.8,257.0]],"c":[766.7,288.1],"lab":[708.7,230.1],"len":52},{"ch":"A","form":"medial 1","glyph":"A_medial1","quad":[[698.8,257.0],[797.8,356.0],[782.9,370.9],[683.9,271.9]],"c":[740.9,313.9],"lab":[682.9,255.9],"len":21},{"ch":"M","form":"medial","glyph":"M_medial","quad":[[683.9,271.9],[782.9,370.9],[759.6,394.2],[660.6,295.2]],"c":[721.8,333.0],"lab":[663.8,275.0],"len":33},{"ch":"E","form":"final","glyph":"E_final","quad":[[660.6,295.2],[759.6,394.2],[714.4,439.4],[615.4,340.4]],"c":[687.5,367.3],"lab":[629.5,309.3],"len":64}]},{"id":"of3","text":"OF","group":"diag","compact":true,"angle":135,"letters":[{"ch":"O","form":"initial","glyph":"O_initial","quad":[[891.1,681.3],[792.1,780.3],[775.2,763.3],[874.2,664.3]],"c":[833.1,722.3],"lab":[891.1,664.3],"len":24},{"ch":"F","form":"final","glyph":"F_final","quad":[[874.2,664.3],[775.2,763.3],[756.8,744.9],[855.8,645.9]],"c":[815.5,704.6],"lab":[873.4,646.6],"len":26}]},{"id":"faceless","text":"FACELESS","group":"diag","compact":false,"angle":135,"letters":[{"ch":"F","form":"initial","glyph":"F_initial","quad":[[852.2,642.4],[753.2,741.4],[737.0,725.1],[836.0,626.1]],"c":[794.6,683.7],"lab":[852.6,625.8],"len":23},{"ch":"A","form":"medial 1","glyph":"A_medial1","quad":[[836.0,626.1],[737.0,725.1],[723.5,711.7],[822.5,612.7]],"c":[779.8,668.9],"lab":[837.7,610.9],"len":19},{"ch":"C","form":"medial","glyph":"C_medial","quad":[[822.5,612.7],[723.5,711.7],[700.2,688.3],[799.2,589.4]],"c":[761.4,650.5],"lab":[819.4,592.5],"len":33},{"ch":"E","form":"medial 1","glyph":"E_medial1","quad":[[799.2,589.4],[700.2,688.3],[688.2,676.3],[787.2,577.3]],"c":[743.7,632.8],"lab":[801.7,574.9],"len":17},{"ch":"L","form":"medial","glyph":"L_medial","quad":[[787.2,577.3],[688.2,676.3],[659.2,647.3],[758.2,548.3]],"c":[723.2,612.3],"lab":[781.2,554.3],"len":41},{"ch":"E","form":"medial 1","glyph":"E_medial1","quad":[[758.2,548.3],[659.2,647.3],[647.9,636.0],[746.9,537.0]],"c":[703.0,592.2],"lab":[761.0,534.2],"len":16},{"ch":"S","form":"medial","glyph":"S_medial","quad":[[746.9,537.0],[647.9,636.0],[626.0,614.1],[725.0,515.1]],"c":[686.4,575.6],"lab":[744.4,517.6],"len":31},{"ch":"S","form":"final","glyph":"S_final","quad":[[725.0,515.1],[626.0,614.1],[592.7,580.9],[691.7,481.9]],"c":[658.8,548.0],"lab":[716.8,490.0],"len":47}]},{"id":"fame","text":"FAME","group":"diag","compact":false,"angle":225,"letters":[{"ch":"F","form":"initial","glyph":"F_initial","quad":[[433.6,665.0],[334.6,566.0],[355.8,544.8],[454.8,643.8]],"c":[394.7,604.9],"lab":[452.7,662.9],"len":30},{"ch":"A","form":"medial 1","glyph":"A_medial1","quad":[[454.8,643.8],[355.8,544.8],[371.4,529.2],[470.4,628.2]],"c":[413.1,586.5],"lab":[471.1,644.5],"len":22},{"ch":"M","form":"medial","glyph":"M_medial","quad":[[470.4,628.2],[371.4,529.2],[403.2,497.4],[502.2,596.4]],"c":[436.8,562.8],"lab":[494.8,620.8],"len":45},{"ch":"E","form":"final","glyph":"E_final","quad":[[502.2,596.4],[403.2,497.4],[442.1,458.5],[541.1,557.5]],"c":[472.2,527.5],"lab":[530.1,585.5],"len":55}]}],"stops":[[578.8,339.8],[687.5,442.5],[580.2,563.5],[473.2,452.0]],"order":["hymn","of1","penance","song","of2","sorrow","i","worship","we","pray","all","guilt","away","the1","fire","the2","flame","of3","faceless","fame"],"half":[62,78]};
+const NS = 'http://www.w3.org/2000/svg';
+const byId = Object.fromEntries(D.words.map(w => [w.id, w]));
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function h(tag, attrs, html) { const e = document.createElement(tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
+
+// ---------------- reading structure ----------------
+const GROUPS = [
+  { key: 'left', title: 'Left column', ids: ['hymn', 'of1', 'penance'], punct: {} },
+  { key: 'right', title: 'Right column', ids: ['song', 'of2', 'sorrow'], punct: {} },
+  { key: 'orth', title: 'Upright spokes', ids: ['i', 'worship', 'we', 'pray', 'all', 'guilt', 'away'], punct: { worship: '.', pray: '.', guilt: '.', away: '.' } },
+  { key: 'diag', title: 'Diagonal spokes', ids: ['the1', 'fire', 'the2', 'flame', 'of3', 'faceless', 'fame'], punct: {} },
+];
+const SPOKE = { i: 'N', worship: 'N', we: 'E', pray: 'E', all: 'S', guilt: 'S', away: 'W', the1: 'NW', fire: 'NW', the2: 'NE', flame: 'NE', of3: 'SE', faceless: 'SE', fame: 'SW' };
+const WHERE = { hymn: 'left column', of1: 'left column', penance: 'left column', song: 'right column', of2: 'right column', sorrow: 'right column' };
+function whereOf(id) { return WHERE[id] || (SPOKE[id] + ' spoke'); }
+
+// ---------------- visualizer ----------------
+const vsvg = $('vizsvg'), vbox = $('vizbox'), vtip = $('viztip');
+const wordG = {};
+D.words.forEach(w => {
+  const g = el('g', { class: `w ${w.group}${w.compact ? ' compact' : ''}`, 'data-id': w.id }, vsvg);
+  wordG[w.id] = g;
+  w.letters.forEach((L, i) => {
+    const p = el('polygon', { class: 'lb', points: L.quad.map(q => q.join(',')).join(' ') }, g);
+    p.addEventListener('mousemove', ev => showTip(ev, w, L));
+    p.addEventListener('mouseleave', () => vtip.style.display = 'none');
+    p.addEventListener('click', () => select(w.id));
+    const t = el('text', { class: 'll', x: L.lab[0], y: L.lab[1] + 4, 'text-anchor': 'middle' }, g);
+    t.textContent = L.ch;
+  });
+  // word label at the outer / top end
+  const L0 = w.letters[0];
+  const q = L0.quad;
+  const mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2;
+  const t = el('text', { class: 'wl', x: mx, y: my - 4, 'text-anchor': 'middle' }, g);
+  t.textContent = w.text;
+});
+D.stops.forEach(s => el('circle', { class: 'stopm', cx: s[0], cy: s[1], r: 7 }, vsvg));
+
+function showTip(ev, w, L) {
+  const r = vbox.getBoundingClientRect();
+  vtip.innerHTML = `<b>${L.ch}</b> · ${L.form} <span class="small">in ${w.text} (${whereOf(w.id)})</span>${w.compact ? '<br><span class="small">part of a compact word sign</span>' : ''}`;
+  vtip.appendChild(Andean.glyphSVG(L.glyph, 70));
+  vtip.style.display = 'block';
+  let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
+  if (x > r.width - 200) x -= 230;
+  vtip.style.left = x + 'px'; vtip.style.top = y + 'px';
+}
+
+[['cbBoxes', 'noboxes', true], ['cbLabels', 'nolabels', true], ['cbWords', 'nowords', true], ['cbStops', 'nostops', true]].forEach(([id, cls]) => {
+  const f = () => vsvg.classList.toggle(cls, !$(id).checked);
+  $(id).addEventListener('change', f); f();
+});
+$('cbDim').addEventListener('change', () => vbox.classList.toggle('dim', $('cbDim').checked));
+
+// reading line
+const rl = $('readline');
+const spans = {};
+GROUPS.forEach(G => {
+  const line = h('span', { class: 'grp' });
+  line.appendChild(h('b', null, G.title));
+  G.ids.forEach((id, i) => {
+    const s = h('span', { class: 'wd' }, byId[id].text + (G.punct[id] || ''));
+    s.addEventListener('click', () => select(id));
+    spans[id] = s; line.appendChild(s); line.appendChild(document.createTextNode(' '));
+  });
+  rl.appendChild(line);
+});
+
+let cur = -1, timer = null;
+function select(id, fromPlay) {
+  if (!fromPlay) stopPlay();
+  cur = D.order.indexOf(id);
+  D.words.forEach(w => { wordG[w.id].classList.toggle('sel', w.id === id); });
+  D.order.forEach((oid, i) => { spans[oid].classList.toggle('cur', oid === id); spans[oid].classList.toggle('todo', timer && i > cur); });
+  showWord(id);
+}
+function step(d) { const n = D.order.length; cur = ((cur + d) % n + n) % n; select(D.order[cur], !!timer); }
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; $('bPlay').textContent = '▶ read in order'; $('bPlay').classList.remove('on'); D.order.forEach(o => spans[o].classList.remove('todo')); } }
+$('bPrev').onclick = () => { stopPlay(); step(-1); };
+$('bNext').onclick = () => { stopPlay(); step(1); };
+$('bPlay').onclick = () => {
+  if (timer) { stopPlay(); return; }
+  $('bPlay').textContent = '■ stop'; $('bPlay').classList.add('on');
+  cur = -1;
+  timer = setInterval(() => { if (cur >= D.order.length - 1) { stopPlay(); return; } step(1); }, 1300);
+  step(1);
+};
+
+// upright crop of one letter from the posted image
+const IMG = new Image();
+IMG.src = 'img/prayer-song.png';
+function letterCanvas(w, L, scale) {
+  const [hl, hr] = D.half;
+  const W = hl + hr, H = L.len + 10, dpr = window.devicePixelRatio || 1;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+  cv.style.width = Math.round(W * scale) + 'px'; cv.style.height = Math.round(H * scale) + 'px';
+  const draw = () => {
+    const c = cv.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    c.translate(W / 2, H / 2);
+    c.rotate(-w.angle * Math.PI / 180);
+    c.drawImage(IMG, -L.c[0], -L.c[1]);
+  };
+  if (IMG.complete && IMG.naturalWidth) draw(); else IMG.addEventListener('load', draw);
+  return cv;
+}
+function letterCell(w, L, scale) {
+  const cell = h('div', { class: 'lc' + (w.compact ? ' compact' : '') });
+  const pair = h('div', { class: 'pair' });
+  pair.appendChild(letterCanvas(w, L, scale));
+  const ch = h('div', { class: 'chart' }); ch.appendChild(Andean.glyphSVG(L.glyph, 62 * scale)); pair.appendChild(ch);
+  cell.appendChild(pair);
+  cell.appendChild(h('div', { class: 'cap' }, `${L.ch}<i>${L.form}</i>`));
+  return cell;
+}
+function showWord(id) {
+  const w = byId[id], P = $('wordpanel');
+  P.innerHTML = '';
+  P.appendChild(h('div', { class: 'label' }, `${whereOf(id)}${w.angle ? ' · rotated ' + w.angle + '°' : ''}${w.compact ? ' · compact word sign' : ''}`));
+  P.appendChild(h('div', { style: 'font:700 1.3rem Georgia,serif' }, w.text));
+  const s = h('div', { class: 'strip' });
+  w.letters.forEach(L => s.appendChild(letterCell(w, L, 1.15)));
+  P.appendChild(s);
+  P.appendChild(h('div', { class: 'small' }, 'Left half of each cell: the post, turned upright. Right half: the creator\'s chart form.'));
+}
+
+// ---------------- transcription ----------------
+(function () {
+  const T = $('trans');
+  GROUPS.forEach(G => {
+    T.appendChild(h('h3', null, G.title + ' — ' + G.ids.map(id => byId[id].text + (G.punct[id] || '')).join(' ')));
+    G.ids.forEach(id => {
+      const w = byId[id];
+      const row = h('div', { class: 'wordrow' });
+      row.appendChild(h('h4', null, `${w.text}<span>${whereOf(id)}${w.compact ? ' · compact sign' : ''} · ${w.letters.map(L => L.ch + ' ' + L.form).join(', ')}</span>`));
+      const s = h('div', { class: 'strip' });
+      w.letters.forEach(L => s.appendChild(letterCell(w, L, 0.95)));
+      row.appendChild(s);
+      T.appendChild(row);
+    });
+  });
+})();
+
+// ---------------- key table ----------------
+(function () {
+  const used = {}, usedC = {};
+  D.words.forEach(w => w.letters.forEach(L => { const m = w.compact ? usedC : used; (m[L.glyph] = m[L.glyph] || new Set()).add(w.text); }));
+  const RULE = {
+    A: 'A 2 before a vowel; A 3 after a vowel', E: 'E 2 after a vowel', O: 'O 2 before a vowel; O 3 after a vowel or K',
+    B: 'B 2 after an (earlier) B', H: 'H 2 after an (earlier) H; H 3 before a vowel', P: 'P 2 after an (earlier) P',
+    Q: 'Q 2 after an (earlier) Q', R: 'R 2 after an (earlier) R (SORROW)'
+  };
+  const t = $('keyt');
+  t.innerHTML = '<tr><th></th><th>isolated</th><th>initial</th><th>medial</th><th>final</th><th>variant rule</th><th>in this prayer</th></tr>';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c => {
+    const tr = h('tr');
+    tr.appendChild(h('td', { class: 'l' }, c));
+    const cell = (names, cls) => {
+      const td = h('td', cls ? { class: cls } : null);
+      names.forEach(([n, lab]) => {
+        if (!window.GLYPHS[n]) return;
+        const g = h('span', { class: 'gcell' + (used[n] ? ' used' : '') });
+        g.appendChild(Andean.glyphSVG(n, 62));
+        if (lab) g.appendChild(h('i', null, lab));
+        g.title = n.replace('_', ' ') + (used[n] ? ' — used in ' + [...used[n]].join(', ') : '');
+        td.appendChild(g);
+      });
+      return td;
+    };
+    tr.appendChild(cell([[c + '_isolated']]));
+    tr.appendChild(cell([[c + '_initial']]));
+    const med = window.GLYPHS[c + '_medial'] ? [[c + '_medial']] : [1, 2, 3].map(v => [c + '_medial' + v, String(v)]);
+    tr.appendChild(cell(med, 'med'));
+    tr.appendChild(cell([[c + '_final']]));
+    tr.appendChild(h('td', { class: 'rule' }, RULE[c] || ''));
+    const fl = n => n.split('_')[1].replace(/(\d)/, ' $1');
+    const u = Object.keys(used).filter(n => n.startsWith(c + '_')).map(n => `${fl(n)}: ${[...used[n]].join(', ')}`);
+    const uc = Object.keys(usedC).filter(n => n.startsWith(c + '_')).map(n => `<i>${fl(n)} (compact sign): ${[...usedC[n]].join(', ')}</i>`);
+    tr.appendChild(h('td', { class: 'use' }, u.concat(uc).join('<br>')));
+    t.appendChild(tr);
+  });
+})();
+
+// ---------------- encoder ----------------
+const ORIG = { spokes: 'I WORSHIP.\nTHE FLAME\nWE PRAY.\nOF FACELESS\nALL GUILT.\nFAME\nAWAY.\nTHE FIRE', left: 'HYMN OF PENANCE', right: 'SONG OF SORROW' };
+$('eSpokes').value = ORIG.spokes; $('eLeft').value = ORIG.left; $('eRight').value = ORIG.right;
+$('eText').value = 'HYMN OF PENANCE\nSONG OF SORROW\nI WORSHIP. WE PRAY.\nALL GUILT. AWAY.';
+const esvg = $('encsvg'), etip = $('enctip');
+// draw columns at a fixed size (0.24 px per 600-dpi unit) instead of stretching them to the box
+function fitSvg(svg, k) { const vb = svg.viewBox.baseVal; svg.style.width = Math.round(vb.width * k) + 'px'; svg.style.maxWidth = '100%'; svg.style.minHeight = '0'; }
+function mode() { return document.querySelector('input[name=emode]:checked').value; }
+function encode() {
+  const m = mode();
+  $('eprayer').style.display = m === 'prayer' ? '' : 'none';
+  $('escript').style.display = m === 'prayer' ? 'none' : '';
+  let words = [];
+  if (m === 'prayer') {
+    const spokes = $('eSpokes').value.split('\n').map(s => s.trim()).filter(Boolean);
+    Andean.renderPrayer(esvg, spokes, $('eLeft').value, $('eRight').value, {});
+    words = [$('eLeft').value, $('eRight').value, ...spokes].join(' ');
+  } else {
+    Andean.renderScripture(esvg, $('eText').value, {});
+    words = $('eText').value;
+  }
+  esvg.style.color = '#111';
+  if (m === 'prayer') { esvg.style.width = '100%'; esvg.style.minHeight = '200px'; } else fitSvg(esvg, 0.24);
+  const F = $('eforms'); F.innerHTML = '';
+  const seen = new Set();
+  Andean.tokens(words).forEach(t => {
+    const W = t.w.toUpperCase(); if (seen.has(W)) return; seen.add(W);
+    const fs = Andean.forms(W);
+    F.appendChild(h('span', { class: 'fw' }, `<b>${W}</b> <span class="fl">${fs.map(f => f.ch + '·' + f.form.replace('medial', 'med').replace('initial', 'init').replace('final', 'fin').replace('isolated', 'iso').replace(' ', '')).join(' ')}</span>`));
+  });
+}
+['eSpokes', 'eLeft', 'eRight', 'eText'].forEach(id => $(id).addEventListener('input', encode));
+document.querySelectorAll('input[name=emode]').forEach(r => r.addEventListener('change', encode));
+$('eOrig').onclick = () => { $('eSpokes').value = ORIG.spokes; $('eLeft').value = ORIG.left; $('eRight').value = ORIG.right; document.querySelector('input[value=prayer]').checked = true; encode(); };
+$('eSvg').onclick = () => {
+  const c = esvg.cloneNode(true); c.setAttribute('xmlns', NS); c.style.color = '#000';
+  c.querySelectorAll('[fill=currentColor]').forEach(e => e.setAttribute('fill', '#000'));
+  c.querySelectorAll('[stroke=currentColor]').forEach(e => e.setAttribute('stroke', '#000'));
+  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'andean-script.svg'; a.click();
+};
+function hoverTips(svg, tip, box) {
+  svg.addEventListener('mousemove', ev => {
+    const t = ev.target;
+    if (!t.classList || !t.classList.contains('gl-letter')) { tip.style.display = 'none'; return; }
+    const r = box.getBoundingClientRect();
+    tip.innerHTML = `<b>${t.dataset.ch}</b> · ${t.dataset.form} <span class="small">in ${t.dataset.word}</span><br><span class="small">${t.dataset.rule}</span>`;
+    tip.style.display = 'block';
+    tip.style.left = (ev.clientX - r.left + box.scrollLeft + 12) + 'px';
+    tip.style.top = (ev.clientY - r.top + box.scrollTop + 12) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => tip.style.display = 'none');
+}
+$('encout').style.position = 'relative';
+hoverTips(esvg, etip, $('encout'));
+encode();
+
+// ---------------- decoder: glyph picker ----------------
+let dpos = 'initial', dtext = '';
+const LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function setPos(p) { dpos = p; document.querySelectorAll('#dpos button[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === p)); palette(); }
+function palette() {
+  const P = $('dpal'); P.innerHTML = '';
+  LET.forEach(c => {
+    const names = dpos === 'medial' ? (window.GLYPHS[c + '_medial'] ? [c + '_medial'] : [1, 2, 3].map(v => c + '_medial' + v).filter(n => window.GLYPHS[n])) : [c + '_' + dpos];
+    names.forEach(n => {
+      const d = h('div', { class: 'pg', title: n.replace('_', ' ') });
+      d.appendChild(Andean.glyphSVG(n, 52));
+      d.appendChild(h('i', null, c + (n.match(/\d$/) ? ' ' + n.slice(-1) : '')));
+      d.onclick = () => pick(c);
+      P.appendChild(d);
+    });
+  });
+}
+function pick(c) {
+  dtext += c;
+  if (dpos === 'initial') setPos('medial');
+  else if (dpos === 'final' || dpos === 'isolated') { dtext += ' '; setPos('initial'); }
+  showDec();
+}
+function showDec() {
+  $('dout').textContent = dtext || ' ';
+  $('dbox').style.display = dtext.trim() ? '' : 'none';
+  Andean.renderScripture($('dsvg'), dtext.trim().split(/\s+/).join(' '), {});
+  $('dsvg').style.color = '#111';
+  fitSvg($('dsvg'), 0.24);
+}
+document.querySelectorAll('#dpos button[data-p]').forEach(b => b.onclick = () => setPos(b.dataset.p));
+$('dBack').onclick = () => { dtext = dtext.replace(/.$/, ''); showDec(); };
+$('dSpace').onclick = () => { if (!/ $/.test(dtext)) dtext += ' '; setPos('initial'); showDec(); };
+$('dClear').onclick = () => { dtext = ''; setPos('initial'); showDec(); };
+setPos('initial'); showDec();
+
+// ---------------- decoder: pattern finder ----------------
+let WL = null;
+function patternFind() {
+  const out = $('pOut');
+  if (!window.WORDS) { out.textContent = 'loading word list…'; setTimeout(patternFind, 300); return; }
+  if (!WL) WL = window.WORDS.split(' ');
+  const pat = $('pIn').value.toUpperCase().replace(/[^A-Z0-9?\-]/g, '');
+  if (!pat) { out.textContent = ''; return; }
+  const known = new Set(pat.replace(/[^A-Z]/g, '').split(''));
+  const res = [];
+  for (const w of WL) {
+    if (w.length !== pat.length) continue;
+    const bind = {}, used = new Set();
+    let ok = true;
+    for (let i = 0; i < pat.length && ok; i++) {
+      const p = pat[i], c = w[i];
+      if (/[A-Z]/.test(p)) ok = p === c;
+      else if (known.has(c)) ok = false;
+      else if (/[0-9]/.test(p)) {
+        if (bind[p]) ok = bind[p] === c;
+        else if (used.has(c)) ok = false;
+        else { bind[p] = c; used.add(c); }
+      } else {
+        if (Object.values(bind).includes(c)) ok = false;
+      }
+    }
+    if (ok) { res.push(w); if (res.length >= 80) break; }
+  }
+  out.innerHTML = res.length ? `<span class="small">${res.length}${res.length >= 80 ? '+' : ''} match${res.length === 1 ? '' : 'es'}:</span><br>` + res.map(w => `<span>${w}</span>`).join('') : '<span class="small">no matches</span>';
+}
+$('pIn').addEventListener('input', patternFind);
+document.querySelectorAll('button[data-p]').forEach(b => { if (!b.closest('#dpos')) b.onclick = () => { $('pIn').value = b.dataset.p; patternFind(); }; });
+window.addEventListener('load', patternFind);
+</script>
+</body>
+</html>

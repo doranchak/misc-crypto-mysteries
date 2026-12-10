@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fates Unwind Infinity cryptogram — solved: 8-bit ASCII written with two sets of symbols</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --b0:#257de0; --b1:#f47230; --b0-bg:#dbe9fa; --b1-bg:#fde3d5; --s3:#00b894; --s4:#6a4ce2;
+    --grid:#ececE6; --hm:37,125,224;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --b0:#338ced; --b1:#e76624; --b0-bg:#1c2f4a; --b1-bg:#47261a; --s3:#00a888; --s4:#9887ef;
+      --grid:#2a2b2d; --hm:51,140,237; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer blockquote{margin:6px 0;font-size:1.2rem;line-height:1.5;font-family:Georgia,"Times New Roman",serif}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  .gl{font-family:"Arno Pro",Georgia,"Times New Roman",serif;font-size:1.3rem}
+  .key td{text-align:center;padding:4px 6px} .key td .gl{display:block} .key td .n{display:block;font-size:.72rem;color:var(--muted)}
+  .key td .dl{display:block;font-size:.68rem;color:var(--muted);font-family:var(--mono)}
+  .key th{width:110px}
+  .key tr.k0 td{background:var(--b0-bg)} .key tr.k1 td{background:var(--b1-bg)}
+  .tag{display:inline-block;padding:0 7px;border-radius:4px;font-family:var(--mono);font-size:.85rem;border:1px solid var(--line)}
+  .tag.b0{background:var(--b0-bg);border-color:var(--b0)} .tag.b1{background:var(--b1-bg);border-color:var(--b1)}
+  /* worked example */
+  .ex{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+  .ex .byte{margin:0}
+  /* visualizer */
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:.9rem;margin:8px 0}
+  .controls label{display:flex;gap:5px;align-items:center;cursor:pointer}
+  .bytes{display:flex;flex-wrap:wrap;gap:6px 4px;margin:10px 0}
+  .byte{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:2px 2px 1px}
+  .byte .cells{display:flex;gap:1px}
+  .byte .c{display:inline-block;width:15px;text-align:center;font-family:"Arno Pro",Georgia,"Times New Roman",serif;font-size:.98rem;line-height:1.35;border-radius:3px;position:relative}
+  .colored .c.b0{background:var(--b0-bg);box-shadow:inset 0 -2px 0 var(--b0)} .colored .c.b1{background:var(--b1-bg);box-shadow:inset 0 -2px 0 var(--b1)}
+  .showbold .c.bo{font-weight:800;outline:1px dashed var(--fg);outline-offset:-1px}
+  .c.qm{font-family:"Century","Century Schoolbook",serif;text-decoration:underline}
+  .byte .ch{font-family:var(--mono);font-size:.95rem;font-weight:700;color:var(--accent);line-height:1.3;min-height:1.2em}
+  .byte .ch.ctl{font-size:.7rem;color:var(--warn)}
+  .byte.xtra{border-color:var(--warn);background:var(--warn-bg)} .byte.xtra .c{text-decoration:line-through}
+  .byte.xtra .ch,.byte.pad .ch{font-size:.62rem;color:var(--warn);font-weight:600}
+  .byte.pad{border-style:dashed}
+  .hlbyte{outline:2px solid var(--accent)}
+  /* charts */
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart text{font-family:system-ui,sans-serif;font-size:11px;fill:var(--muted)}
+  .chart .lab{fill:var(--fg);font-size:11.5px}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.8rem;box-shadow:0 2px 6px rgba(0,0,0,.15);display:none;white-space:nowrap;z-index:5}
+  .legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin:4px 0}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  .legend i.box{height:10px;width:10px;border-radius:2px}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.88rem}
+  .tv{font-size:.8rem} .tv td,.tv th{padding:2px 6px;text-align:right}
+  /* heat table */
+  .heat td.hm{text-align:center;font-family:var(--mono);font-size:.8rem;background:rgba(var(--hm),calc(var(--a)*.75));min-width:44px}
+  .heat th .gl{font-size:1.15rem} .heat td.bitlab{font-family:var(--mono);text-align:center}
+  .heat tr.b0 td.bitlab{background:var(--b0-bg)} .heat tr.b1 td.bitlab{background:var(--b1-bg)}
+  .heat tr.sep td,.heat tr.sep th{border-top:2px solid var(--fg)}
+  .heat thead th{text-align:center} .small{font-size:.78rem;color:var(--muted)}
+  /* transcription */
+  pre.tr{font-family:"Arno Pro",Georgia,"Times New Roman",serif;font-size:1.02rem;line-height:1.7;white-space:pre;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  pre.tr .bo{font-weight:800} pre.tr .q{font-family:"Century","Century Schoolbook",serif;color:var(--accent);font-weight:700}
+  pre.tr .ex{background:var(--warn-bg);outline:1px solid var(--warn)}
+  pre.mono{font-family:var(--mono);font-size:.82rem;white-space:pre;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  /* tools */
+  textarea,input[type=text]{width:100%;font-family:var(--mono);font-size:.9rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  textarea{min-height:90px}
+  button{font:inherit;font-size:.9rem;padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent-bg);color:var(--fg);cursor:pointer;margin:6px 6px 0 0}
+  .out{font-family:var(--mono);font-size:.9rem;white-space:pre-wrap;word-break:break-all;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:8px;min-height:2.2em}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  ul.src li{margin:4px 0}
+  .timeline td:first-child{white-space:nowrap;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>The <i>Fates Unwind Infinity</i> cryptogram — solved</h1>
+<p class="sub">Part II, Chapter 8 (titled 密碼, “password/cipher”) of the anonymous 2012 philosophy e-book <i>The Fates Unwind Infinity</i>: 1,501 Mac option-key symbols. Posted on Cipher Mysteries on 20 Dec 2012 as “Small explosion in Unicode factory, nobody hurt”. Unsolved until 10 Dec 2026.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <blockquote>&quot;Why are we all alone in our souls, why is my consciousness distinct from the infinite oneness from which I originated?&quot;<br>&quot;Because we separate like ripples on a blank shore, in rainbows.&quot;</blockquote>
+  <p style="font-size:.92rem;margin-top:10px">The two quoted lines are separated by a Windows line break (CR&nbsp;LF), and the text includes the quotation marks.
+  The cipher writes each character as an 8-bit ASCII byte, most significant bit first. Every <b>0</b> bit is one of 10 “zero” symbols and every <b>1</b> bit is one of 17 “one” symbols, picked freely each time.
+  The printed text holds 187 bytes (1,496 bits), plus one surplus 0-symbol in the middle and four 0-symbols of padding at the end.</p>
+</div>
+
+<h2 id="how">How the cipher works</h2>
+<ol>
+  <li>Type the message, with its quotation marks, as plain ASCII: <code>"Why are we all alone…originated?"</code>, CR&nbsp;LF, <code>"Because we…in rainbows."</code></li>
+  <li>Write every character as 8 bits, most significant bit first: <code>"</code> = 0x22 = <code>00100010</code>, <code>W</code> = 0x57 = <code>01010111</code>, and so on.</li>
+  <li>Replace every <span class="tag b0">0</span> with any symbol from the 0 set and every <span class="tag b1">1</span> with any symbol from the 1 set (table below). The encipherer chose these by hand. They avoided repeating the previous symbol and used some symbols much more often than others.</li>
+  <li>Print the 1,501 symbols as running text, with no gaps between bytes.</li>
+</ol>
+<p>The first three bytes, as printed:</p>
+<div class="ex colored" id="example"></div>
+
+<h3>The key: which symbols mean 0 and which mean 1</h3>
+<table class="key">
+  <tr class="k0"><th><span class="tag b0">0</span> 803 symbols</th><td><span class="gl">.</span><span class="n">179</span><span class="dl">E</span></td><td><span class="gl">¿</span><span class="n">123</span><span class="dl">B</span></td><td><span class="gl">ç</span><span class="n">114</span><span class="dl">F</span></td><td><span class="gl">¡</span><span class="n">106</span><span class="dl">L</span></td><td><span class="gl">,</span><span class="n">94</span><span class="dl">D</span></td><td><span class="gl">µ</span><span class="n">90</span><span class="dl">S</span></td><td><span class="gl">˛</span><span class="n">47</span><span class="dl">A</span></td><td><span class="gl">q</span><span class="n">26</span><span class="dl">R</span></td><td><span class="gl">y</span><span class="n">13</span><span class="dl">1</span></td><td><span class="gl">ϕ</span><span class="n">11</span><span class="dl">H</span></td></tr>
+</table>
+<table class="key" style="margin-top:6px">
+  <tr class="k1"><th><span class="tag b1">1</span> 698 symbols</th><td><span class="gl">•</span><span class="n">100</span><span class="dl">T</span></td><td><span class="gl">*</span><span class="n">71</span><span class="dl">G</span></td><td><span class="gl">-</span><span class="n">64</span><span class="dl">O</span></td><td><span class="gl">ˇ</span><span class="n">63</span><span class="dl">M</span></td><td><span class="gl">&#x27;</span><span class="n">57</span><span class="dl">K</span></td><td><span class="gl">∆</span><span class="n">56</span><span class="dl">N</span></td><td><span class="gl">˚</span><span class="n">53</span><span class="dl">U</span></td><td><span class="gl">˘</span><span class="n">43</span><span class="dl">V</span></td><td><span class="gl">¥</span><span class="n">40</span><span class="dl">J</span></td><td><span class="gl">º</span><span class="n">35</span><span class="dl">Y</span></td><td><span class="gl">π</span><span class="n">34</span><span class="dl">Q</span></td><td><span class="gl">Ω</span><span class="n">29</span><span class="dl">W</span></td><td><span class="gl">Ô</span><span class="n">24</span><span class="dl">X</span></td><td><span class="gl">∞</span><span class="n">13</span><span class="dl">Z</span></td><td><span class="gl">#</span><span class="n">11</span><span class="dl">P</span></td><td><span class="gl">^</span><span class="n">3</span><span class="dl">2</span></td><td><span class="gl">?</span><span class="n">2</span><span class="dl">C</span></td></tr>
+</table>
+<p class="small">Each cell shows the symbol, how many times it appears in the printed text, and the letter it has in Robert Dallison’s 2012 transcription (A–H, J–Z, 1, 2). The two <b>?</b> are set in the Century font in the e-book; both are 1 bits. <b>ϕ</b> (U+03D5) has no Mac option-key equivalent; all the other non-ASCII symbols do (for example ç = ⌥C, ¡ = ⌥1, • = ⌥8, ∆ = ⌥J, µ = ⌥M, π = ⌥P, Ω = ⌥Z, ¥ = ⌥Y, ˚ = ⌥K, º = ⌥0, ∞ = ⌥5, ¿ = ⌥⇧/, ˛ = ⌥⇧X, ˇ = ⌥⇧T, ˘ = ⌥⇧., Ô = ⌥⇧J).</p>
+
+<h2 id="viz">Visualizer: the whole cryptogram, byte by byte</h2>
+<p>Each box holds 8 printed symbols (one byte) with the ASCII character below it. Symbols are shaded by bit value (<span class="tag b0">0</span> blue, <span class="tag b1">1</span> orange). Dashed outlines mark the 42 symbols set in bold. The box marked <i>extra</i> holds the surplus symbol. The last box holds the four padding symbols. Hover over a symbol to see its position.</p>
+<div class="controls">
+  <label><input type="radio" name="vm" value="glyph" checked> symbols</label>
+  <label><input type="radio" name="vm" value="bit"> bits</label>
+  <label><input type="checkbox" id="vcol" checked> shade by bit</label>
+  <label><input type="checkbox" id="vbold" checked> mark bold symbols</label>
+  <label>find text <input type="text" id="vfind" style="width:160px" placeholder="e.g. oneness"></label>
+</div>
+<div class="bytes colored showbold" id="bytes"></div>
+
+<h2 id="found">How it was found</h2>
+<h3>1. A period of 8, with one slip</h3>
+<p>The index of coincidence of the whole text is 1.50 (normalised to 26 symbols; English letters give about 1.73, random text 1.00). That is too low for a simple substitution, and simple-substitution solvers had already failed on it in 2012.
+Splitting the text into <i>n</i> columns (every <i>n</i>-th symbol) and averaging the column IoCs gives a clear peak at 8 and its multiples (1.70 at 8 in the printed text).
+Comparing the columns showed that one column’s symbols changed in the middle of the text: up to about symbol 700 it sat at one position mod 8, and after that it sat one place later. So the printed text has one surplus symbol, at position 712–714.
+Removing it raises the period-8 IoC to 1.99, well above anything English letters can reach. That means the columns are not substitution alphabets at all.</p>
+<div class="chart" id="perChart"></div>
+<div class="legend"><span><i class="box" style="background:var(--b0)"></i>period is a multiple of 8</span><span><i class="box" style="background:var(--muted);opacity:.45"></i>other periods</span><span><i style="background:var(--fg);height:1px;border-top:1px dashed var(--fg)"></i>English letters (1.73) / random (1.00)</span></div>
+<details><summary>Table view: average column IoC by period</summary><div id="perTable"></div></details>
+
+<div class="chart" id="phaseChart" style="margin-top:18px"></div>
+<div class="legend"><span><i style="background:var(--s3)"></i>positions ≡ 2 (mod 8)</span><span><i style="background:var(--s4)"></i>positions ≡ 3 (mod 8)</span></div>
+<p class="small">Share of 1-symbols in two columns of the printed text (160-symbol sliding window). ASCII bit 5 is always 1 for lowercase letters, spaces, quotes, commas and full stops. Before the surplus symbol (marked) that bit falls on positions ≡ 2 mod 8; after it, on positions ≡ 3 mod 8.</p>
+<details><summary>Table view: phase evidence</summary><div id="phaseTable"></div></details>
+
+<h3>2. The columns use two disjoint symbol sets</h3>
+<p>After the repair, count which symbols occur in each of the 8 columns. One column never uses 17 of the symbols. Another uses almost nothing but those 17 (97%). A third uses mostly the 17 (79%), and a fourth mostly the other 10 (75%).
+The 26 symbols (27 counting the two Century <b>?</b>) split cleanly into two sets, and each column has its own fixed mix of the two. That is the signature of binary data: each symbol is one bit, and each column is one bit position of a byte.</p>
+<div style="overflow-x:auto"><table class="heat">
+  <thead><tr><th>symbol</th><th>bit</th><th>b7<br><span class="small">MSB</span></th><th>b6</th><th>b5</th><th>b4</th><th>b3</th><th>b2</th><th>b1</th><th>b0<br><span class="small">LSB</span></th><th>total</th></tr></thead>
+  <tbody>
+  <tr class="b0"><th><span class="gl">.</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.958">46</td><td class="hm" style="--a:0.167">8</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:1.000">48</td><td class="hm" style="--a:0.438">21</td><td class="hm" style="--a:0.354">17</td><td class="hm" style="--a:0.438">21</td><td class="hm" style="--a:0.354">17</td><td class="small">179</td></tr>
+<tr class="b0"><th><span class="gl">¿</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.583">28</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.375">18</td><td class="hm" style="--a:0.458">22</td><td class="hm" style="--a:0.333">16</td><td class="hm" style="--a:0.292">14</td><td class="hm" style="--a:0.271">13</td><td class="small">123</td></tr>
+<tr class="b0"><th><span class="gl">ç</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.625">30</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.396">19</td><td class="hm" style="--a:0.333">16</td><td class="hm" style="--a:0.375">18</td><td class="hm" style="--a:0.271">13</td><td class="hm" style="--a:0.229">11</td><td class="small">114</td></tr>
+<tr class="b0"><th><span class="gl">¡</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.479">23</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.375">18</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.333">16</td><td class="hm" style="--a:0.417">20</td><td class="hm" style="--a:0.250">12</td><td class="small">106</td></tr>
+<tr class="b0"><th><span class="gl">,</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.479">23</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.250">12</td><td class="hm" style="--a:0.396">19</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.312">15</td><td class="hm" style="--a:0.167">8</td><td class="small">94</td></tr>
+<tr class="b0"><th><span class="gl">µ</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.417">20</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.229">11</td><td class="hm" style="--a:0.333">16</td><td class="hm" style="--a:0.312">15</td><td class="hm" style="--a:0.229">11</td><td class="hm" style="--a:0.271">13</td><td class="small">90</td></tr>
+<tr class="b0"><th><span class="gl">˛</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.271">13</td><td class="small">47</td></tr>
+<tr class="b0"><th><span class="gl">q</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.042">2</td><td class="small">26</td></tr>
+<tr class="b0"><th><span class="gl">y</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.000">·</td><td class="small">13</td></tr>
+<tr class="b0"><th><span class="gl">ϕ</span></th><td class="bitlab">0</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.042">2</td><td class="small">11</td></tr>
+<tr class="b1"><th><span class="gl">•</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.458">22</td><td class="hm" style="--a:0.500">24</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.271">13</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.396">19</td><td class="small">100</td></tr>
+<tr class="b1"><th><span class="gl">*</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.250">12</td><td class="hm" style="--a:0.312">15</td><td class="hm" style="--a:0.167">8</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.188">9</td><td class="hm" style="--a:0.208">10</td><td class="small">71</td></tr>
+<tr class="b1"><th><span class="gl">-</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.292">14</td><td class="hm" style="--a:0.354">17</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.250">12</td><td class="hm" style="--a:0.188">9</td><td class="small">64</td></tr>
+<tr class="b1"><th><span class="gl">ˇ</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.271">13</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.188">9</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.229">11</td><td class="small">63</td></tr>
+<tr class="b1"><th><span class="gl">&#x27;</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.292">14</td><td class="hm" style="--a:0.396">19</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.104">5</td><td class="small">57</td></tr>
+<tr class="b1"><th><span class="gl">∆</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.271">13</td><td class="hm" style="--a:0.354">17</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.167">8</td><td class="small">56</td></tr>
+<tr class="b1"><th><span class="gl">˚</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.250">12</td><td class="hm" style="--a:0.292">14</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.146">7</td><td class="hm" style="--a:0.146">7</td><td class="small">53</td></tr>
+<tr class="b1"><th><span class="gl">˘</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.167">8</td><td class="hm" style="--a:0.354">17</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.104">5</td><td class="small">43</td></tr>
+<tr class="b1"><th><span class="gl">¥</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.229">11</td><td class="hm" style="--a:0.229">11</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.083">4</td><td class="small">40</td></tr>
+<tr class="b1"><th><span class="gl">º</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.167">8</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.000">·</td><td class="small">35</td></tr>
+<tr class="b1"><th><span class="gl">π</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.167">8</td><td class="hm" style="--a:0.167">8</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.104">5</td><td class="small">34</td></tr>
+<tr class="b1"><th><span class="gl">Ω</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.208">10</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.062">3</td><td class="small">29</td></tr>
+<tr class="b1"><th><span class="gl">Ô</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.125">6</td><td class="hm" style="--a:0.083">4</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.188">9</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.042">2</td><td class="small">24</td></tr>
+<tr class="b1"><th><span class="gl">∞</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.104">5</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.062">3</td><td class="hm" style="--a:0.062">3</td><td class="small">13</td></tr>
+<tr class="b1"><th><span class="gl">#</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.083">4</td><td class="small">11</td></tr>
+<tr class="b1"><th><span class="gl">^</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.042">2</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.021">1</td><td class="small">3</td></tr>
+<tr class="b1"><th><span class="gl">?</span></th><td class="bitlab">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.000">·</td><td class="hm" style="--a:0.021">1</td><td class="hm" style="--a:0.000">·</td><td class="small">2</td></tr>
+  <tr class="sep"><th>share of 1s</th><td></td><td>0%</td><td>79%</td><td>97%</td><td>25%</td><td>37%</td><td>43%</td><td>41%</td><td>51%</td><td></td></tr>
+  </tbody>
+</table></div>
+<p>The pattern of 1s by position is exactly what lowercase English in ASCII produces. b7 is always 0. b6 is 1 except for spaces and punctuation. b5 is 1 except for capitals and CR/LF. b4 is 1 only for the letters p–z (about a quarter of the text).
+Reading the 0-set as 0 and the 1-set as 1, eight symbols at a time from the first printed symbol, gives clean ASCII from the start: <code>"Why are we all alone in our souls, why is my consciousness distinct from the infinite on</code>… The text then breaks at the slip.
+Deleting any one of the three 0-symbols <code>µ¿.</code> at printed positions 712–714 completes “oneness”, and the remaining 784 bits decode without a single error.</p>
+
+<h2 id="why">Why it resisted for 14 years</h2>
+<ul>
+  <li><b>It is not a letter cipher.</b> Every 2012 attack (ZKDecrypto, columnar and rail-fence screens, Vigenère and key-word trials, isomorph searches) assumed one symbol per plaintext letter, possibly transposed. Here each letter takes eight symbols, so the symbol statistics describe ASCII bit patterns, not English letters.</li>
+  <li><b>The homophones flatten everything.</b> Because the symbol for each bit was picked freely, the same letter never looks the same twice. The 8-symbol groups for the 17 <code>e</code>s in the text are all different. That is why the text has only 23 repeated 4-grams, close to chance.</li>
+  <li><b>The distribution looks like English, by accident.</b> 10 heavily used 0-symbols and 17 lighter 1-symbols happen to give a skewed, letter-like frequency curve with an IoC of 1.50. That kept attention on substitution solvers.</li>
+  <li><b>One surplus symbol hides the period.</b> The extra 0-symbol at position 712–714 shifts the second half by one column. That pulls the period-8 IoC down from 1.99 to 1.70. The 8-periodicity was still visible, and in January 2013 CryptoCrack’s author Phil Pilcrow told me by e-mail that the IoC suggested a period that is a multiple of 4. But no single 8-alphabet substitution could fit the text.</li>
+  <li><b>Hand-picked “randomness” left a misleading trace.</b> The same symbol appears twice in a row only 11 times. About 85 would be expected if the symbols had been drawn at random from each set. The encipherer avoided repeats, and the missing doubles looked like evidence of a polyalphabetic or transposition cipher.</li>
+  <li><b>The length was a red herring.</b> 1,501 = 19 × 79 was a popular lead (a 19-letter key “Fates Unwind Infinity”, a 19-column grid). It is just 187 bytes × 8 bits + 1 surplus symbol + 4 padding symbols.</li>
+</ul>
+
+<h2 id="loose">Loose ends</h2>
+<ul>
+  <li><b>The surplus symbol.</b> The EPUB, the Scribd PDF (my 2012 extraction) and Robert Dallison’s letter transcription all agree on all 1,501 symbols. So the extra 0 is in the published cipher itself, most likely a slip by the encipherer. It is one of <code>µ¿.</code> at printed positions 712–714; they are all 0-symbols, so it cannot be pinned down further.</li>
+  <li><b>The four trailing symbols.</b> The text ends <code>…µ˛∆ç,.?µ</code> (the closing quotation mark, 0x22) and then <code>˛¿.¡</code>: four 0-symbols that complete no byte. They look like padding, or a second slip.</li>
+  <li><b>The bold symbols.</b> The e-book sets 42 symbols in bold (mostly π, ¥, ∆ and Ô, but also µ, ¿, ¡, ., •, Ω and ^). They fall on all eight bit positions (counts b7…b0: 1, 7, 8, 8, 3, 6, 3, 6) and on no particular letters, and their bits (<code>101110111111111111111011111111011111110101</code>) are not ASCII. Most likely they are typographic leftovers from pasting symbols that came from another font. They carry no second message that I could find.</li>
+  <li><b>The two Century question marks</b> are ordinary 1-symbols (bit 5 of the opening quotation mark and bit 1 of the closing one). They are probably set in Century only because of font fallback when the e-book was exported.</li>
+  <li><b>The choice of symbol within a set</b> carries no information. The same character is written with different symbols each time, and the per-symbol counts are just the encipherer’s preferences (. ¿ ç ¡ for 0, • * - ˇ for 1).</li>
+</ul>
+
+<h2 id="transcription">Transcription</h2>
+<p>The text below is from the EPUB edition’s <code>Chapter 2 8.xhtml</code>, with the printed line breaks (as in Dallison’s 2012 transcription). <b>Bold</b> symbols are bold in the e-book, the two Century <span style="color:var(--accent);font-weight:700">?</span> are highlighted, and the shaded symbol is the surplus 0 removed for decoding.</p>
+<pre class="tr">˛¿<span class="q">?</span>,.ç*ϕ,<span class="bo">¥</span>ϕ&#x27;¡ˇ∆-.#-ϕπ¡q.<span class="bo">µ</span>•∆ˇ•.,*ϕ,˚ç¿¡˛¡ç˚•ç¡çq˘.Ω&#x27;*ϕ¡Ô.çº-.¿˚¡∆,.<span class="bo">¥</span>µç,.˛
+¡*º•¡º•ˇ.˚&#x27;ϕ.ˇ¡<span class="bo">π</span>.ç∞¿µ¿.ç¡∆-.y¡,ˇç*•¡•˚.¿¡&#x27;•˛•¥ç¡çµ•¿,¿.ç.•<span class="bo">Ω</span>ç¿ϕ¡&#x27;.ˇ˚.ºÔq.¿π˘
+¡-*˚∆.•*.•#-˛¿ˇ&#x27;ç.¥¡ˇ¿¡π<span class="bo">¿</span>µ¡¿.ç∆&#x27;,Ω.,˚¡•˘.ˇ•∆.¿,˘¡˛¡ç.µ•¥.•*∞Ô¡º-∆¿˘ç˚ϕ-**.
+¿¥¡ç.•.ç¡,.¿πˇ•.q&#x27;ˇ¡˘&#x27;,º-ˇ∆.•ºΩ.#¡•µ*˘.˚¥¿ç.-<span class="bo">∆</span>&#x27;¡˛π˘.ç•¿*•,.ç.Ôqç,¿¡ç-
+∆º.•˘&#x27;¿&#x27;•.ˇµ˛ç,ˇ˚ˇ∆¿¡*y,∞¿µ¿ç.˛Ω<span class="bo">π</span>.-.,•¡&#x27;º•.ç∆<span class="bo">¥</span>yç˚.ç¿,¿ç*Ô¡&#x27;•.<span class="bo">π</span>ϕ-˘*•ç.•˛¡-.
+¿,.µç•Ω¡¿.º-µˇ•.^ˇ˚∞¿π*ç&#x27;∆•µ¡<span class="bo">Ô</span>˘ˇ.µ<span class="bo">¥</span>*µ˚∆.¿¡Ω•.-ˇ¿•.,πç˘º.-º*∆¡*˚•qÔ
+¡&#x27;.˚&#x27;#¿˛*ˇ.˘πçˇ•Ω¡¿¥π.µˇ¿˘.∆º˚µç˚•.*&#x27;∆µ¡-˘¡¿-ç.,¿.¿*∆.,•¡¿çπ*.-.
+¿˘,Ω&#x27;Ω.ç#ˇµ•&#x27;˚µÔ¡¿˛*¥¡&#x27;.¿∆çπ*.•<span class="bo">¥</span>Ωq,˘∞.¿¿-*µ-*¥¡•µçµ¡•.,˛.¿µ<span class="bo">∆</span>˚,.º-
+çµπˇÔµ¡&#x27;µ.&#x27;•ϕ&#x27;<span class="bo">¥</span>-#y˚∆µº-¡ˇ¿µ•ç.µ¡˛.•˘<span class="bo">π</span>¡Ô,µ¡˚˚µ&#x27;µ,¿,∆-˛.Ωç•.¿¥µ.µçµ,-˘¿<span class="bo">π</span>
+¡q•.Ô∆.˚ˇ-,µˇ&#x27;µç•&#x27;¿µ-˘¡ˇ¡µ˚.<span class="bo">π</span>∆.•∞-µç*<span class="bo">Ô</span>˛˘¿.Ω¡¥˚ˇ,•y.,∆•¡˛-¡*,¿<span class="bo">π</span>,,µ.˛ç∆-
+µ˚*˘•.&#x27;•.ˇ&#x27;-µ<span class="ex">¿</span>.ˇΩçyÔçˇ¡•˘¡˚*&#x27;,.∆º¿ç•çπ,<span class="bo">¥</span>˘•¿.∞-¡˚˘*µ.Ω•.¿-˛qç,¡,•∆˛¿˘-
+<span class="bo">¿</span>.•ˇ¥µçˇ,,&#x27;*ç&#x27;*˚ˇ¡<span class="bo">∆</span>π,*Ô¿&#x27;˛¿•.µy¡,ç•ºΩç-˚<span class="bo">¥</span>,ˇ•¿∆¿µ˛¡˘-¿•,¡*.π∆qç.º•,º*¿#
+¡˛.,µ˚.¿çq˛çˇ,ç&#x27;¡µ•.¿&#x27;.,.qç˛¥∆çˇ˘*•,-∞•¿,˘¡qÔ¥.∆µ˛•.˚&#x27;¿,-<span class="bo">∆</span>^,•Ω
+¿*çµ<span class="bo">π</span>çº•q˘˚-˛¡ˇ-,,.µ#.&#x27;*ˇyº˛ϕ,Ôˇç,˘¡∆q˘¥.¿&#x27;ç˛¿,•º*º•Ω¿µ˚,,çˇ˛.q¡¿∆<span class="bo">π</span>
+¿∆µ.,ç¥¿-¡¿.˘.ç˛∆¡¿•¡¿çy-.¿º*.¿*ç∞¿∆&#x27;¡,µˇ•.&#x27;•,.ç¿-¿ˇº*ç*¡˚.&#x27;¥<span class="bo">π</span>.çºΩ¡*˘˛
+¿∆.#.,•¡¿çµµ¿Ô∆•ç*∆-µº*qµ˚.-.¿Ω,çµ˛¿çˇ¥&#x27;¡µˇ•¡ˇ•.,π.&#x27;ç¥*<span class="bo">∆</span>¿µyç.˚&#x27;µ¡¿,-
+çº*ºµ.•˛.˚Ô¿µq¡ˇ.¥•˘.*,.¿-˚,µ<span class="bo">π</span>¡*.¿•µ¿µç˛µ-˚ç¥∞µç.•&#x27;<span class="bo">¡</span>ˇ,.-.&#x27;∆.Ωq&#x27;Ô¿•˚¡¿<span class="bo">π</span>.#,.
+¥.¿˛¡,ç-˘*yµ*.¿•∆.ˇ,¿˚çº-˘¡˛,ç¿¥-*ç¡µ.,Ω•.˚πçq¿•ˇç¿<span class="bo">Ô</span>.ˇ¡&#x27;Ωˇµ.*∆.ç&#x27;˛,¡¿,.
+¥-.*˚&#x27;•.*π¡ºΩº.yç-.˛µ.¿¡ˇ¥µ,µç•,.˘.,.˛¡¿∆º.qç*ç¿˚-.<span class="bo">•</span>*.¿,˘ºç,ç¡∞.Ω&#x27;.ˇ˘ˇ
+¡¿Ô<span class="bo">∆</span>.#ç˚•µç<span class="bo">Ω</span>µç˛¿µµ<span class="bo">¥</span>ˇ*ç¿π*.*∆.•¿µ,ç-&#x27;ç˚-*•¡-Ω<span class="bo">π</span>,¿¥¡ç∆˚<span class="bo">¿</span>.Ôq*¿¿∞.•ˇ.˛
+¿çˇ¡q.¿,µ•&#x27;¿-,.˚¡&#x27;-¡*º•˛ç.ˇ,,¿.µç∆Ωπ.y¥µç˚*¡˛¿,¥,&#x27;¥¡∆çµ-ç•*.<span class="bo">^</span>Ô˚¿q•Ω.˛,˘µç
+¥ˇµ-ˇ∞*.&#x27;π∆¡&#x27;*˚q˘•ˇ.q∆¥µ¡˘<span class="bo">.</span>*¥<span class="bo">Ô</span>¿µ˛∆ç,.<span class="q">?</span>µ˛¿.¡</pre>
+<details><summary>Robert Dallison’s 2012 letter transcription (same 1,501 symbols, one letter per symbol)</summary><pre class="mono">ABCDEFGHDJHKLMNOEPOHQLRESTNMTEDGHDUFBLALFUTFLFRVEWKGHLXEFYOEBULNDEJSFDEA
+LGYTLYTMEUKHEMLQEFZBSBEFLNOE1LDMFGTLTUEBLKTATJFLFSTBDBEFETWFBHLKEMUEYXREBQV
+LOGUNETGETPOABMKFEJLMBLQBSLBEFNKDWEDULTVEMTNEBDVLALFESTJETGZXLYONBVFUHOGGE
+BJLFETEFLDEBQMTERKMLVKDYOMNETYWEPLTSGVEUJBFEONKLAQVEFTBGTDEFEXRFDBLFO
+NYETVKBKTEMSAFDMUMNBLG1DZBSBFEAWQEOEDTLKYTEFNJ1FUEFBDBFGXLKTEQHOVGTFETALOE
+BDESFTWLBEYOSMTE2MUZBQGFKNTSLXVMESJGSUNEBLWTEOMBTEDQFVYEOYGNLGUTRX
+LKEUKPBAGMEVQFMTWLBJQESMBVENYUSFUTEGKNSLOVLBOFEDBEBGNEDTLBFQGEOE
+BVDWKWEFPMSTKUSXLBAGJLKEBNFQGETJWRDVZEBBOGSOGJLTSFSLTEDAEBSNUDEYO
+FSQMXSLKSEKTHKJOP1UNSYOLMBSTFESLAETVQLXDSLUUSKSDBDNOAEWFTEBJSESFSDOVBQ
+LRTEXNEUMODSMKSFTKBSOVLMLSUEQNETZOSFGXAVBEWLJUMDT1EDNTLAOLGDBQDDSEAFNO
+SUGVTEKTEMKOSBEMWF1XFMLTVLUGKDENYBFTFQDJVTBEZOLUVGSEWTEBOARFDLDTNABVO
+BETMJSFMDDKGFKGUMLNQDGXBKABTES1LDFTYWFOUJDMTBNBSALVOBTDLGEQNRFEYTDYGBP
+LAEDSUEBFRAFMDFKLSTEBKEDERFAJNFMVGTDOZTBDVLRXJENSATEUKBDON2DTW
+BGFSQFYTRVUOALMODDESPEKGM1YAHDXMFDVLNRVJEBKFABDTYGYTWBSUDDFMAERLBNQ
+BNSEDFJBOLBEVEFANLBTLBF1OEBYGEBGFZBNKLDSMTEKTDEFBOBMYGFGLUEKJQEFYWLGVA
+BNEPEDTLBFSSBXNTFGNOSYGRSUEOEBWDFSABFMJKLSMTLMTEDQEKFJGNBS1FEUKSLBDO
+FYGYSETAEUXBSRLMEJTVEGDEBOUDSQLGEBTSBSFASOUFJZSFETKLMDEOEKNEWRKXBTULBQEPDE
+JEBALDFOVG1SGEBTNEMDBUFYOVLADFBJOGFLSEDWTEUQFRBTMFBXEMLKWMSEGNEFKADLBDE
+JOEGUKTEGQLYWYE1FOEASEBLMJSDSFTDEVEDEALBNYERFGFBUOETGEBDVYFDFLZEWKEMVM
+LBXNEPFUTSFWSFABSSJMGFBQGEGNETBSDFOKFUOGTLOWQDBJLFNUBEXRGBBZETMEA
+BFMLREBDSTKBODEULKOLGYTAFEMDDBESFNWQE1JSFUGLABDJDKJLNFSOFTGE2XUBRTWEADVSF
+JMSOMZGEKQNLKGURVTMERNJSLVEGJXBSANFDECSABEL</pre></details>
+<p><img src="img/cipher-page.jpg" alt="The cryptogram page in the PDF edition, headed Chapter 8" style="max-width:420px;width:100%;border:1px solid var(--line);border-radius:6px"></p>
+<p class="small">The cryptogram page as printed in the PDF edition.</p>
+
+<h2 id="tools">Encoder / decoder</h2>
+<div class="grid2">
+<div class="card">
+  <div class="label">Decoder</div>
+  <textarea id="dIn"></textarea>
+  <label class="small">0-symbols <input type="text" id="dZero"></label>
+  <label class="small">1-symbols <input type="text" id="dOne"></label>
+  <label class="small">skip printed positions (1-based, comma-separated) <input type="text" id="dSkip" value="713"></label>
+  <button id="dGo">Decode</button><button id="dAuto">Auto-repair slips</button><button id="dReset">Reset to the cryptogram</button>
+  <div class="out" id="dOut"></div>
+</div>
+<div class="card">
+  <div class="label">Encoder</div>
+  <textarea id="eIn"></textarea>
+  <label class="small"><input type="checkbox" id="eCrlf" checked> line breaks as CR LF (like the original)</label>
+  <button id="eGo">Encode</button>
+  <div class="out" id="eOut"></div>
+  <div class="small" id="eCheck"></div>
+</div>
+</div>
+<p class="small">The decoder ignores characters in neither set (spaces, line breaks). “Auto-repair” finds the first byte that is not printable ASCII and tries deleting each nearby symbol. It keeps the deletion whose next 60 bytes look most like English (by letter frequency), and repeats. On the original cryptogram it finds the surplus symbol on its own. The encoder picks a random symbol from the right set for each bit, weighted by the original counts, and never repeats the previous symbol.</p>
+
+<h2 id="history">History and sources</h2>
+<table class="timeline">
+<tr><td>2012</td><td><i>The Fates Unwind Infinity</i>, an anonymous philosophy book, is published free online (Scribd, EPUB, Mobi). Its last chapter, Part II Chapter 8, is titled 密碼 and has no text other than the cryptogram.</td></tr>
+<tr><td>20 Dec 2012</td><td>Nick Pelling posts it on Cipher Mysteries: <a href="https://ciphermysteries.com/2012/12/20/small-explosion-in-unicode-factory-nobody-hurt">“Small explosion in Unicode factory, nobody hurt”</a>. He notes the 27 distinct characters and an IoC slightly too low for English, and transcribes the symbols to letters.</td></tr>
+<tr><td>Dec 2012 – Feb 2013</td><td>41 comments. Robert Dallison makes the letter transcription and suggests substitution plus transposition (and later, an XOR with a binary sequence regrouped into 16-bit blocks). Moshe Rubin searches for isomorphs. I report IoC, repeated-n-gram, rail-fence, columnar, ZKDecrypto and 19-letter-key screens. Sean Riddle points out the EPUB structure, the bold symbols, the Century-font question marks and the chapter title 密碼.</td></tr>
+<tr><td>22–23 Dec 2012</td><td>I write to the author. The anonymous author replies that it is a real cryptogram that encodes words systematically and can be solved without hints, and that they will not give any.</td></tr>
+<tr><td>7 Jan 2013</td><td>Reposted on r/codes: <a href="https://www.reddit.com/r/codes/comments/164fxd/can_you_solve_this_mysterious_cryptogram_from_the/">“Can you solve this mysterious cryptogram from ‘The Fates Unwind Infinity’?”</a></td></tr>
+<tr><td>Jan 2013</td><td>Phil Pilcrow (CryptoCrack) suggests by e-mail a periodic cipher with a period that is a multiple of 4. This was the right signal: the period is 8, the length of a byte.</td></tr>
+<tr><td>Mar 2017</td><td>I pass the puzzle to Klaus Schmeh as a blog candidate. No solution follows.</td></tr>
+<tr><td>10 Dec 2026</td><td>Solved, as described above: column statistics at period 8 → the slip at position 712–714 → two disjoint symbol sets → ASCII bits.</td></tr>
+</table>
+<ul class="src">
+  <li>EPUB source of the cryptogram: <code>source/chapter-2-8.xhtml</code>. The machine-readable transcription with bold positions is <code>work/cipher.json</code>.</li>
+  <li>Scripts in <code>work/</code>: <code>extract.py</code> (EPUB → transcription), <code>stats.py</code> / <code>cols.py</code> / <code>cols2.py</code> (periodic IoC, column tables), <code>phase.py</code> / <code>slip.py</code> (locating the slip), <code>bits3.py</code> / <code>decode.py</code> (bit decoding), <code>within.py</code> (homophone and bold checks), <code>mkpoly.py</code> / <code>mkdel.py</code> / <code>polysolve.c</code> (the period-8 polyalphabetic annealer, which solves 8-random-alphabet controls but not this text), and <code>build_report.py</code> (this page).</li>
+</ul>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const D = {"full": "˛¿?,.ç*ϕ,¥ϕ'¡ˇ∆-.#-ϕπ¡q.µ•∆ˇ•.,*ϕ,˚ç¿¡˛¡ç˚•ç¡çq˘.Ω'*ϕ¡Ô.çº-.¿˚¡∆,.¥µç,.˛¡*º•¡º•ˇ.˚'ϕ.ˇ¡π.ç∞¿µ¿.ç¡∆-.y¡,ˇç*•¡•˚.¿¡'•˛•¥ç¡çµ•¿,¿.ç.•Ωç¿ϕ¡'.ˇ˚.ºÔq.¿π˘¡-*˚∆.•*.•#-˛¿ˇ'ç.¥¡ˇ¿¡π¿µ¡¿.ç∆',Ω.,˚¡•˘.ˇ•∆.¿,˘¡˛¡ç.µ•¥.•*∞Ô¡º-∆¿˘ç˚ϕ-**.¿¥¡ç.•.ç¡,.¿πˇ•.q'ˇ¡˘',º-ˇ∆.•ºΩ.#¡•µ*˘.˚¥¿ç.-∆'¡˛π˘.ç•¿*•,.ç.Ôqç,¿¡ç-∆º.•˘'¿'•.ˇµ˛ç,ˇ˚ˇ∆¿¡*y,∞¿µ¿ç.˛Ωπ.-.,•¡'º•.ç∆¥yç˚.ç¿,¿ç*Ô¡'•.πϕ-˘*•ç.•˛¡-.¿,.µç•Ω¡¿.º-µˇ•.^ˇ˚∞¿π*ç'∆•µ¡Ô˘ˇ.µ¥*µ˚∆.¿¡Ω•.-ˇ¿•.,πç˘º.-º*∆¡*˚•qÔ¡'.˚'#¿˛*ˇ.˘πçˇ•Ω¡¿¥π.µˇ¿˘.∆º˚µç˚•.*'∆µ¡-˘¡¿-ç.,¿.¿*∆.,•¡¿çπ*.-.¿˘,Ω'Ω.ç#ˇµ•'˚µÔ¡¿˛*¥¡'.¿∆çπ*.•¥Ωq,˘∞.¿¿-*µ-*¥¡•µçµ¡•.,˛.¿µ∆˚,.º-çµπˇÔµ¡'µ.'•ϕ'¥-#y˚∆µº-¡ˇ¿µ•ç.µ¡˛.•˘π¡Ô,µ¡˚˚µ'µ,¿,∆-˛.Ωç•.¿¥µ.µçµ,-˘¿π¡q•.Ô∆.˚ˇ-,µˇ'µç•'¿µ-˘¡ˇ¡µ˚.π∆.•∞-µç*Ô˛˘¿.Ω¡¥˚ˇ,•y.,∆•¡˛-¡*,¿π,,µ.˛ç∆-µ˚*˘•.'•.ˇ'-µ¿.ˇΩçyÔçˇ¡•˘¡˚*',.∆º¿ç•çπ,¥˘•¿.∞-¡˚˘*µ.Ω•.¿-˛qç,¡,•∆˛¿˘-¿.•ˇ¥µçˇ,,'*ç'*˚ˇ¡∆π,*Ô¿'˛¿•.µy¡,ç•ºΩç-˚¥,ˇ•¿∆¿µ˛¡˘-¿•,¡*.π∆qç.º•,º*¿#¡˛.,µ˚.¿çq˛çˇ,ç'¡µ•.¿'.,.qç˛¥∆çˇ˘*•,-∞•¿,˘¡qÔ¥.∆µ˛•.˚'¿,-∆^,•Ω¿*çµπçº•q˘˚-˛¡ˇ-,,.µ#.'*ˇyº˛ϕ,Ôˇç,˘¡∆q˘¥.¿'ç˛¿,•º*º•Ω¿µ˚,,çˇ˛.q¡¿∆π¿∆µ.,ç¥¿-¡¿.˘.ç˛∆¡¿•¡¿çy-.¿º*.¿*ç∞¿∆'¡,µˇ•.'•,.ç¿-¿ˇº*ç*¡˚.'¥π.çºΩ¡*˘˛¿∆.#.,•¡¿çµµ¿Ô∆•ç*∆-µº*qµ˚.-.¿Ω,çµ˛¿çˇ¥'¡µˇ•¡ˇ•.,π.'ç¥*∆¿µyç.˚'µ¡¿,-çº*ºµ.•˛.˚Ô¿µq¡ˇ.¥•˘.*,.¿-˚,µπ¡*.¿•µ¿µç˛µ-˚ç¥∞µç.•'¡ˇ,.-.'∆.Ωq'Ô¿•˚¡¿π.#,.¥.¿˛¡,ç-˘*yµ*.¿•∆.ˇ,¿˚çº-˘¡˛,ç¿¥-*ç¡µ.,Ω•.˚πçq¿•ˇç¿Ô.ˇ¡'Ωˇµ.*∆.ç'˛,¡¿,.¥-.*˚'•.*π¡ºΩº.yç-.˛µ.¿¡ˇ¥µ,µç•,.˘.,.˛¡¿∆º.qç*ç¿˚-.•*.¿,˘ºç,ç¡∞.Ω'.ˇ˘ˇ¡¿Ô∆.#ç˚•µçΩµç˛¿µµ¥ˇ*ç¿π*.*∆.•¿µ,ç-'ç˚-*•¡-Ωπ,¿¥¡ç∆˚¿.Ôq*¿¿∞.•ˇ.˛¿çˇ¡q.¿,µ•'¿-,.˚¡'-¡*º•˛ç.ˇ,,¿.µç∆Ωπ.y¥µç˚*¡˛¿,¥,'¥¡∆çµ-ç•*.^Ô˚¿q•Ω.˛,˘µç¥ˇµ-ˇ∞*.'π∆¡'*˚q˘•ˇ.q∆¥µ¡˘.*¥Ô¿µ˛∆ç,.?µ˛¿.¡", "bold": [9, 24, 66, 87, 130, 171, 266, 322, 335, 351, 393, 398, 525, 553, 573, 595, 628, 657, 666, 690, 738, 768, 786, 808, 895, 904, 966, 1028, 1092, 1134, 1156, 1174, 1230, 1301, 1323, 1331, 1338, 1364, 1372, 1445, 1484, 1487], "qpos": [2, 1495], "extra": 712, "extraSpan": [711, 712, 713], "zero": ".¿ç¡,µ˛qyϕ", "one": "•*-ˇ'∆˚˘¥ºπΩÔ∞#^?", "lineLens": [72, 75, 74, 69, 74, 66, 64, 65, 70, 70, 69, 70, 62, 67, 70, 68, 74, 71, 70, 65, 73, 43], "plain": "\"Why are we all alone in our souls, why is my consciousness distinct from the infinite oneness from which I originated?\"\r\n\"Because we separate like ripples on a blank shore, in rainbows.\"", "nbytes": 187, "perBefore": [1.5, 1.49, 1.502, 1.604, 1.499, 1.494, 1.468, 1.696, 1.499, 1.483, 1.496, 1.63, 1.485, 1.471, 1.495, 1.683, 1.542, 1.505, 1.495, 1.579, 1.472, 1.497, 1.519, 1.729, 1.487, 1.458, 1.461, 1.563, 1.451, 1.465, 1.423, 1.684, 1.457, 1.503, 1.471, 1.628, 1.49, 1.515, 1.471, 1.685], "perAfter": [1.499, 1.503, 1.514, 1.738, 1.504, 1.523, 1.498, 1.987, 1.494, 1.502, 1.474, 1.775, 1.517, 1.508, 1.518, 1.949, 1.517, 1.498, 1.527, 1.714, 1.533, 1.477, 1.475, 2.03, 1.527, 1.512, 1.478, 1.741, 1.449, 1.518, 1.436, 1.947, 1.457, 1.536, 1.499, 1.745, 1.521, 1.552, 1.53, 1.968], "phase": [[80, 95.0, 20.0], [88, 95.0, 20.0], [96, 100.0, 15.0], [104, 100.0, 15.0], [112, 100.0, 10.0], [120, 100.0, 10.0], [128, 100.0, 10.0], [136, 100.0, 10.0], [144, 100.0, 15.0], [152, 100.0, 15.0], [160, 100.0, 15.0], [168, 100.0, 15.0], [176, 100.0, 20.0], [184, 100.0, 20.0], [192, 100.0, 25.0], [200, 100.0, 25.0], [208, 100.0, 25.0], [216, 100.0, 30.0], [224, 100.0, 30.0], [232, 100.0, 35.0], [240, 100.0, 35.0], [248, 100.0, 35.0], [256, 100.0, 40.0], [264, 100.0, 40.0], [272, 100.0, 40.0], [280, 100.0, 45.0], [288, 100.0, 45.0], [296, 100.0, 40.0], [304, 100.0, 35.0], [312, 100.0, 35.0], [320, 100.0, 35.0], [328, 100.0, 35.0], [336, 100.0, 30.0], [344, 100.0, 30.0], [352, 100.0, 30.0], [360, 100.0, 35.0], [368, 100.0, 35.0], [376, 100.0, 30.0], [384, 100.0, 35.0], [392, 100.0, 35.0], [400, 100.0, 35.0], [408, 100.0, 35.0], [416, 100.0, 30.0], [424, 100.0, 35.0], [432, 100.0, 40.0], [440, 100.0, 35.0], [448, 100.0, 35.0], [456, 100.0, 35.0], [464, 100.0, 40.0], [472, 100.0, 40.0], [480, 100.0, 35.0], [488, 100.0, 40.0], [496, 100.0, 40.0], [504, 100.0, 40.0], [512, 100.0, 35.0], [520, 100.0, 35.0], [528, 100.0, 35.0], [536, 100.0, 35.0], [544, 100.0, 30.0], [552, 100.0, 25.0], [560, 100.0, 25.0], [568, 100.0, 25.0], [576, 100.0, 25.0], [584, 100.0, 20.0], [592, 100.0, 15.0], [600, 100.0, 20.0], [608, 100.0, 20.0], [616, 100.0, 20.0], [624, 100.0, 15.0], [632, 100.0, 15.0], [640, 100.0, 20.0], [648, 100.0, 20.0], [656, 100.0, 25.0], [664, 100.0, 30.0], [672, 100.0, 35.0], [680, 95.0, 35.0], [688, 95.0, 40.0], [696, 95.0, 45.0], [704, 95.0, 50.0], [712, 95.0, 55.0], [720, 90.0, 60.0], [728, 90.0, 65.0], [736, 90.0, 70.0], [744, 90.0, 75.0], [752, 90.0, 80.0], [760, 90.0, 80.0], [768, 85.0, 85.0], [776, 85.0, 85.0], [784, 80.0, 90.0], [792, 80.0, 95.0], [800, 80.0, 95.0], [808, 80.0, 95.0], [816, 80.0, 95.0], [824, 80.0, 95.0], [832, 80.0, 95.0], [840, 85.0, 95.0], [848, 85.0, 95.0], [856, 85.0, 95.0], [864, 85.0, 95.0], [872, 80.0, 95.0], [880, 80.0, 95.0], [888, 75.0, 90.0], [896, 70.0, 85.0], [904, 65.0, 85.0], [912, 65.0, 80.0], [920, 65.0, 80.0], [928, 70.0, 80.0], [936, 70.0, 85.0], [944, 75.0, 85.0], [952, 75.0, 85.0], [960, 75.0, 85.0], [968, 70.0, 85.0], [976, 70.0, 85.0], [984, 70.0, 85.0], [992, 65.0, 85.0], [1000, 65.0, 85.0], [1008, 65.0, 85.0], [1016, 65.0, 85.0], [1024, 65.0, 85.0], [1032, 70.0, 85.0], [1040, 75.0, 85.0], [1048, 80.0, 90.0], [1056, 85.0, 95.0], [1064, 85.0, 95.0], [1072, 85.0, 100.0], [1080, 85.0, 100.0], [1088, 85.0, 100.0], [1096, 85.0, 100.0], [1104, 80.0, 100.0], [1112, 80.0, 100.0], [1120, 80.0, 100.0], [1128, 85.0, 100.0], [1136, 85.0, 100.0], [1144, 85.0, 100.0], [1152, 90.0, 100.0], [1160, 90.0, 100.0], [1168, 85.0, 100.0], [1176, 85.0, 100.0], [1184, 85.0, 100.0], [1192, 80.0, 100.0], [1200, 80.0, 100.0], [1208, 75.0, 100.0], [1216, 75.0, 100.0], [1224, 80.0, 100.0], [1232, 80.0, 100.0], [1240, 80.0, 100.0], [1248, 80.0, 100.0], [1256, 75.0, 100.0], [1264, 80.0, 100.0], [1272, 80.0, 100.0], [1280, 80.0, 100.0], [1288, 80.0, 100.0], [1296, 80.0, 100.0], [1304, 75.0, 100.0], [1312, 70.0, 100.0], [1320, 70.0, 100.0], [1328, 75.0, 100.0], [1336, 70.0, 100.0], [1344, 70.0, 100.0], [1352, 75.0, 100.0], [1360, 75.0, 100.0], [1368, 80.0, 100.0], [1376, 80.0, 100.0], [1384, 80.0, 100.0], [1392, 80.0, 100.0], [1400, 80.0, 100.0], [1408, 75.0, 100.0], [1416, 75.0, 100.0]], "counts": {".": 179, "¿": 123, "ç": 114, "¡": 106, ",": 94, "µ": 90, "˛": 47, "q": 26, "y": 13, "ϕ": 11, "•": 100, "*": 71, "-": 64, "ˇ": 63, "'": 57, "∆": 56, "˚": 53, "˘": 43, "¥": 40, "º": 35, "π": 34, "Ω": 29, "Ô": 24, "∞": 13, "#": 11, "^": 3, "?": 2}, "dallison": {"˛": "A", "¿": "B", "?": "C", ",": "D", ".": "E", "ç": "F", "*": "G", "ϕ": "H", "¥": "J", "'": "K", "¡": "L", "ˇ": "M", "∆": "N", "-": "O", "#": "P", "π": "Q", "q": "R", "µ": "S", "•": "T", "˚": "U", "˘": "V", "Ω": "W", "Ô": "X", "º": "Y", "∞": "Z", "y": "1", "^": "2"}};
+const $ = id => document.getElementById(id);
+const ZERO = new Set([...D.zero]), ONE = new Set([...D.one]);
+const BOLD = new Set(D.bold), QPOS = new Set(D.qpos);
+const bitOf = c => ZERO.has(c) ? 0 : ONE.has(c) ? 1 : null;
+const chLabel = v => v === 13 ? 'CR' : v === 10 ? 'LF' : v === 32 ? '␣' : String.fromCharCode(v);
+const tip = $('tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block';
+  const x = e.pageX + 12, y = e.pageY + 12; tip.style.left = Math.min(x, document.documentElement.scrollWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = y + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+/* ---------- visualizer ---------- */
+const idx = [];   // printed indices in decoding order (extra removed)
+for (let i = 0; i < D.full.length; i++) if (i !== D.extra) idx.push(i);
+let vmode = 'glyph';
+function cellHTML(i) {
+  const c = D.full[i], b = bitOf(c);
+  const cls = ['c', 'b' + b]; if (BOLD.has(i)) cls.push('bo'); if (QPOS.has(i)) cls.push('qm');
+  const shown = vmode === 'bit' ? b : c;
+  return `<span class="${cls.join(' ')}" data-i="${i}">${shown.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`;
+}
+function renderBytes() {
+  const out = [];
+  for (let k = 0; k < D.nbytes; k++) {
+    const ids = idx.slice(8 * k, 8 * k + 8);
+    if (ids[0] > D.extra && (k === 0 || idx[8 * k - 1] < D.extra)) {
+      out.push(`<div class="byte xtra" title="surplus 0-symbol (one of printed positions 712–714)"><div class="cells">${cellHTML(D.extra)}</div><div class="ch">extra</div></div>`);
+    }
+    const v = D.plain.charCodeAt(k);
+    const ctl = v < 32;
+    out.push(`<div class="byte" data-k="${k}"><div class="cells">${ids.map(cellHTML).join('')}</div><div class="ch${ctl ? ' ctl' : ''}">${chLabel(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}</div></div>`);
+  }
+  const pad = idx.slice(8 * D.nbytes);
+  out.push(`<div class="byte pad" title="4 trailing 0-symbols (no byte)"><div class="cells">${pad.map(cellHTML).join('')}</div><div class="ch">pad</div></div>`);
+  $('bytes').innerHTML = out.join('');
+  highlightFind();
+}
+function highlightFind() {
+  const q = $('vfind').value; document.querySelectorAll('.byte.hlbyte').forEach(e => e.classList.remove('hlbyte'));
+  if (!q) return; let from = 0, p;
+  const text = D.plain;
+  while ((p = text.toLowerCase().indexOf(q.toLowerCase(), from)) >= 0) {
+    for (let k = p; k < p + q.length; k++) { const el = document.querySelector(`.byte[data-k="${k}"]`); if (el) el.classList.add('hlbyte'); }
+    from = p + 1;
+  }
+}
+document.querySelectorAll('input[name=vm]').forEach(r => r.onchange = () => { vmode = r.value; renderBytes(); });
+$('vcol').onchange = e => $('bytes').classList.toggle('colored', e.target.checked);
+$('vbold').onchange = e => $('bytes').classList.toggle('showbold', e.target.checked);
+$('vfind').oninput = highlightFind;
+$('bytes').addEventListener('mousemove', e => {
+  const t = e.target.closest('.c'); if (!t) { hideTip(); return; }
+  const i = +t.dataset.i, c = D.full[i], b = bitOf(c);
+  let extra = '';
+  if (i === D.extra) extra = '<br><b>surplus symbol</b> (removed)';
+  else { const j = idx.indexOf(i), k = Math.floor(j / 8);
+    extra = k < D.nbytes ? `<br>byte ${k + 1} of ${D.nbytes}, bit b${7 - (j % 8)} → “${chLabel(D.plain.charCodeAt(k))}”` : '<br>padding'; }
+  showTip(e, `printed position ${i + 1}: <b>${c}</b> = bit ${b}${BOLD.has(i) ? ' (bold)' : ''}${QPOS.has(i) ? ' (Century ?)' : ''}${extra}`);
+});
+$('bytes').addEventListener('mouseleave', hideTip);
+// worked example: first 3 bytes
+(function () {
+  const out = [];
+  for (let k = 0; k < 3; k++) {
+    const ids = idx.slice(8 * k, 8 * k + 8);
+    const bits = ids.map(i => bitOf(D.full[i])).join('');
+    const v = D.plain.charCodeAt(k);
+    out.push(`<div class="byte"><div class="cells">${ids.map(cellHTML).join('')}</div><div class="cells">${bits.split('').map(b => `<span class="c" style="font-family:var(--mono);font-size:.75rem;color:var(--muted)">${b}</span>`).join('')}</div><div class="ch">0x${v.toString(16)} = ${chLabel(v)}</div></div>`);
+  }
+  $('example').innerHTML = out.join('');
+})();
+renderBytes();
+
+/* ---------- charts (inline SVG) ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function perChart() {
+  const W = 1000, H = 260, m = { l: 40, r: 88, t: 18, b: 30 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Average column IoC by period, after removing the surplus symbol' });
+  const vals = D.perAfter, n = vals.length, ymax = 2.2;
+  const x = i => m.l + (i + 0.5) * (W - m.l - m.r) / n, y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  for (const g of [0, 0.5, 1, 1.5, 2]) { el('line', { x1: m.l, x2: W - m.r, y1: y(g), y2: y(g), stroke: 'var(--grid)' }, svg); el('text', { x: m.l - 6, y: y(g) + 4, 'text-anchor': 'end' }, svg).textContent = g.toFixed(1); }
+  const bw = (W - m.l - m.r) / n - 2;
+  vals.forEach((v, i) => {
+    const p = i + 1, hi = p % 8 === 0;
+    const r = el('rect', { x: x(i) - bw / 2, y: y(v), width: bw, height: y(0) - y(v), rx: 2, fill: hi ? 'var(--b0)' : 'var(--muted)', 'fill-opacity': hi ? 1 : 0.4 }, svg);
+    const hit = el('rect', { x: x(i) - bw / 2 - 1, y: m.t, width: bw + 2, height: H - m.t - m.b, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', e => showTip(e, `period ${p}: IoC ${v.toFixed(3)} after repair, ${D.perBefore[i].toFixed(3)} as printed`));
+    hit.addEventListener('mouseleave', hideTip);
+    if (p % 4 === 0 || p === 1) el('text', { x: x(i), y: H - m.b + 14, 'text-anchor': 'middle' }, svg).textContent = p;
+  });
+  for (const [ref, lab] of [[1.73, 'English 1.73'], [1.0, 'random 1.00']]) {
+    el('line', { x1: m.l, x2: W - m.r, y1: y(ref), y2: y(ref), stroke: 'var(--fg)', 'stroke-dasharray': '4 4', 'stroke-width': 1 }, svg);
+    el('text', { x: W - m.r + 6, y: y(ref) + 4, 'text-anchor': 'start', class: 'lab' }, svg).textContent = lab;
+  }
+  el('text', { x: x(7), y: y(vals[7]) - 6, 'text-anchor': 'middle', class: 'lab' }, svg).textContent = vals[7].toFixed(2);
+  el('text', { x: (W - m.r + m.l) / 2, y: H - 2, 'text-anchor': 'middle' }, svg).textContent = 'period (number of columns)';
+  $('perChart').appendChild(svg);
+  let t = '<table class="tv"><tr><th>period</th>' + vals.map((_, i) => `<th>${i + 1}</th>`).join('') + '</tr><tr><th>as printed</th>' + D.perBefore.map(v => `<td>${v.toFixed(2)}</td>`).join('') + '</tr><tr><th>after repair</th>' + vals.map(v => `<td>${v.toFixed(2)}</td>`).join('') + '</tr></table>';
+  $('perTable').innerHTML = '<div style="overflow-x:auto">' + t + '</div>';
+}
+function phaseChart() {
+  const W = 1000, H = 230, m = { l: 40, r: 110, t: 12, b: 30 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Share of 1-symbols in two columns along the text' });
+  const P = D.phase, xmax = D.full.length;
+  const x = v => m.l + v / xmax * (W - m.l - m.r), y = v => H - m.b - v / 100 * (H - m.t - m.b);
+  for (const g of [0, 25, 50, 75, 100]) { el('line', { x1: m.l, x2: W - m.r, y1: y(g), y2: y(g), stroke: 'var(--grid)' }, svg); el('text', { x: m.l - 6, y: y(g) + 4, 'text-anchor': 'end' }, svg).textContent = g + '%'; }
+  for (let g = 0; g <= 1500; g += 250) el('text', { x: x(g), y: H - m.b + 14, 'text-anchor': 'middle' }, svg).textContent = g;
+  el('line', { x1: x(D.extra), x2: x(D.extra), y1: m.t, y2: H - m.b, stroke: 'var(--warn)', 'stroke-dasharray': '3 3' }, svg);
+  el('text', { x: x(D.extra) + 4, y: m.t + 10, class: 'lab' }, svg).textContent = 'surplus symbol (712–714)';
+  const series = [[1, 'var(--s3)', '≡ 2 mod 8'], [2, 'var(--s4)', '≡ 3 mod 8']];
+  for (const [k, col, lab] of series) {
+    el('path', { d: P.map((p, i) => (i ? 'L' : 'M') + x(p[0]) + ' ' + y(p[k])).join(''), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const last = P[P.length - 1];
+    el('text', { x: x(last[0]) + 6, y: y(last[k]) + 4, class: 'lab' }, svg).textContent = lab;
+  }
+  el('text', { x: (W - m.r + m.l) / 2, y: H - 2, 'text-anchor': 'middle' }, svg).textContent = 'printed position (window centre)';
+  const cross = el('line', { y1: m.t, y2: H - m.b, stroke: 'var(--muted)', visibility: 'hidden' }, svg);
+  const dots = series.map(([k, col]) => el('circle', { r: 4.5, fill: col, stroke: 'var(--card)', 'stroke-width': 2, visibility: 'hidden' }, svg));
+  const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(); const vx = (e.clientX - r.left) / r.width * W;
+    const pos = (vx - m.l) / (W - m.l - m.r) * xmax; let best = 0;
+    P.forEach((p, i) => { if (Math.abs(p[0] - pos) < Math.abs(P[best][0] - pos)) best = i; });
+    const p = P[best]; cross.setAttribute('x1', x(p[0])); cross.setAttribute('x2', x(p[0])); cross.setAttribute('visibility', 'visible');
+    dots.forEach((d, j) => { d.setAttribute('cx', x(p[0])); d.setAttribute('cy', y(p[j + 1])); d.setAttribute('visibility', 'visible'); });
+    showTip(e, `window centre ${p[0]}<br>≡ 2 mod 8: ${p[1]}% ones<br>≡ 3 mod 8: ${p[2]}% ones`);
+  });
+  hit.addEventListener('mouseleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+  $('phaseChart').appendChild(svg);
+  $('phaseTable').innerHTML = '<div style="overflow-x:auto;max-height:260px"><table class="tv"><tr><th>window centre</th><th>≡2 mod 8</th><th>≡3 mod 8</th></tr>' + P.map(p => `<tr><td>${p[0]}</td><td>${p[1]}%</td><td>${p[2]}%</td></tr>`).join('') + '</table></div>';
+}
+perChart(); phaseChart();
+
+/* ---------- decoder / encoder ---------- */
+function getSets() { return [new Set([...$('dZero').value.replace(/\s/g, '')]), new Set([...$('dOne').value.replace(/\s/g, '')])]; }
+function decodeSyms(syms, Z, O) {
+  const bits = [], unknown = new Set();
+  for (const c of syms) { if (Z.has(c)) bits.push(0); else if (O.has(c)) bits.push(1); else if (!/\s/.test(c)) unknown.add(c); }
+  const vals = []; for (let k = 0; k + 8 <= bits.length; k += 8) vals.push(parseInt(bits.slice(k, k + 8).join(''), 2));
+  return { bits, vals, unknown, rest: bits.slice(vals.length * 8) };
+}
+const good = v => (v >= 32 && v < 127) || v === 10 || v === 13;
+const FREQ = {e:12.7,t:9.1,a:8.2,o:7.5,i:7.0,n:6.7,s:6.3,h:6.1,r:6.0,d:4.3,l:4.0,c:2.8,u:2.8,m:2.4,w:2.4,f:2.2,g:2.0,y:2.0,p:1.9,b:1.5,v:1.0,k:0.8,j:0.15,x:0.15,q:0.1,z:0.07};
+function lp(v) {   // rough log-probability of a byte in English text: letters, space, punctuation, CR/LF; anything else is very unlikely
+  const c = String.fromCharCode(v);
+  if (c === ' ') return Math.log(0.18);
+  if (/[a-z]/.test(c)) return Math.log(0.0082 * FREQ[c]);
+  if (/[A-Z]/.test(c)) return Math.log(0.00082 * FREQ[c.toLowerCase()]);
+  if (/[,.?!'";:\-]/.test(c) || v === 10 || v === 13) return Math.log(0.004);
+  return Math.log(1e-6);
+}
+function symList() { const [Z, O] = getSets(); return [...$('dIn').value].filter(c => Z.has(c) || O.has(c)); }
+function show(vals) { return vals.map(v => good(v) ? (v === 13 ? '' : String.fromCharCode(v)) : `<${v.toString(16).padStart(2, '0')}>`).join(''); }
+function runDecode() {
+  const [Z, O] = getSets(); const syms = symList();
+  const skip = new Set($('dSkip').value.split(/[,\s]+/).filter(Boolean).map(s => parseInt(s, 10) - 1));
+  const kept = syms.filter((_, i) => !skip.has(i));
+  const r = decodeSyms(kept, Z, O);
+  let s = `${syms.length} symbols, ${skip.size} skipped → ${r.vals.length} bytes` + (r.rest.length ? ` + ${r.rest.length} leftover bits (${r.rest.join('')})` : '') + '\n';
+  if (r.unknown.size) s += `symbols in neither set: ${[...r.unknown].join(' ')}\n`;
+  s += '\n' + show(r.vals);
+  $('dOut').textContent = s;
+}
+function autoRepair() {
+  const [Z, O] = getSets(); const syms = symList(); const del = [];
+  let cur = syms.map((c, i) => [c, i]);
+  for (let round = 0; round < 8; round++) {
+    const r = decodeSyms(cur.map(p => p[0]), Z, O);
+    const bad = r.vals.findIndex(v => !good(v)); if (bad < 0) break;
+    let best = null;
+    for (let p = Math.max(0, 8 * (bad - 4)); p < Math.min(cur.length, 8 * (bad + 1)); p++) {
+      const t = cur.filter((_, j) => j !== p); const rv = decodeSyms(t.map(q => q[0]), Z, O).vals;
+      let run = 0; for (let k = Math.max(0, bad - 4); k < rv.length && good(rv[k]); k++) run++;
+      let sc = 0; for (let k = Math.max(0, bad - 4); k < Math.min(rv.length, bad + 60); k++) sc += lp(rv[k]);
+      if (!best || sc > best.run) best = { run: sc, p };
+    }
+    if (!best) break; del.push(cur[best.p][1] + 1); cur = cur.filter((_, j) => j !== best.p);
+  }
+  $('dSkip').value = del.join(', '); runDecode();
+  $('dOut').textContent = (del.length ? `auto-repair removed printed position(s) ${del.join(', ')} (any neighbour with the same bit works equally)\n` : 'no repair needed\n') + $('dOut').textContent;
+}
+function resetDec() { $('dIn').value = D.full; $('dZero').value = D.zero; $('dOne').value = D.one; $('dSkip').value = '713'; runDecode(); }
+$('dGo').onclick = runDecode; $('dAuto').onclick = () => { $('dSkip').value = ''; autoRepair(); }; $('dReset').onclick = resetDec;
+const CNT = D.counts;
+function pick(set, prev) {
+  const opts = [...set].filter(c => c !== prev); const tot = opts.reduce((a, c) => a + (CNT[c] || 1), 0);
+  let r = Math.random() * tot; for (const c of opts) { r -= (CNT[c] || 1); if (r <= 0) return c; } return opts[opts.length - 1];
+}
+function runEncode() {
+  let t = $('eIn').value; if ($('eCrlf').checked) t = t.replace(/\r?\n/g, '\r\n');
+  const bad = [...t].filter(c => c.charCodeAt(0) > 126);
+  const out = []; let prev = null;
+  for (const ch of t) { const v = ch.charCodeAt(0) & 255; for (let b = 7; b >= 0; b--) { const c = pick((v >> b) & 1 ? ONE : ZERO, prev); out.push(c); prev = c; } }
+  $('eOut').textContent = out.join('');
+  const back = decodeSyms(out, ZERO, ONE).vals.map(v => String.fromCharCode(v)).join('');
+  $('eCheck').textContent = (back === t ? '✓ round-trip decodes back to the input' : '✗ round-trip mismatch') + (bad.length ? ` — non-ASCII characters were truncated: ${bad.join(' ')}` : '') + ` · ${out.length} symbols`;
+}
+$('eGo').onclick = runEncode;
+$('eIn').value = 'Every bit is a symbol.';
+resetDec(); runEncode();
+</script>
+</body>
+</html>

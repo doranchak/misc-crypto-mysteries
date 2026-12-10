@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVANGYLIUM: a Kryptos-style Donnie Darko cipher — solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --p0:#d6e4ff; --p1:#ffe3c4; --p2:#dff2d0; --p3:#f1dcff;
+    --p0s:#2f5fb3; --p1s:#a45a00; --p2s:#3c7a1c; --p3s:#7a3fa8;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --p0:#24385e; --p1:#5a3b17; --p2:#28401c; --p3:#43275a;
+      --p0s:#8fb4ff; --p1s:#f3b46a; --p2s:#9ad27a; --p3s:#d3a6f5; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .pt{font-size:1.12rem;font-weight:600;margin:4px 0}
+  .ctline{font-family:var(--mono);font-size:.8rem;color:var(--muted);word-break:break-all}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .partcard{border-left:6px solid var(--line)}
+  .partcard.c0{border-left-color:var(--p0s)} .partcard.c1{border-left-color:var(--p1s)}
+  .partcard.c2{border-left-color:var(--p2s)} .partcard.c3{border-left-color:var(--p3s)}
+  .key{font-family:var(--mono);font-weight:700}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  .letter{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-size:.95rem}
+  .letter p{margin:9px 0}
+  .letter b.bold{background:var(--p2);padding:0 2px;border-radius:3px}
+  .hide5{display:inline-grid;grid-template-columns:repeat(5,26px);gap:2px;font-family:var(--mono);margin:6px 0}
+  .hide5 span{display:block;text-align:center;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+  .hide5 span.h{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent)}
+  /* ciphertext grid */
+  .ctgrid{display:grid;grid-template-columns:repeat(15,minmax(30px,1fr));gap:3px;max-width:640px;font-family:var(--mono)}
+  .cell{border-radius:5px;text-align:center;padding:2px 0 1px;cursor:pointer;border:1px solid transparent}
+  .cell .c{display:block;font-weight:700;font-size:1.02rem;line-height:1.25}
+  .cell .p{display:block;font-size:.72rem;line-height:1.1;color:var(--muted);min-height:.8rem}
+  .cell.c0{background:var(--p0)} .cell.c1{background:var(--p1)} .cell.c2{background:var(--p2)} .cell.c3{background:var(--p3)}
+  .cell.sep{background:var(--warn-bg);border-color:var(--warn);cursor:default}
+  .cell.miss{border:1.5px dashed var(--warn);background:none}
+  .cell.miss .c{color:var(--warn)}
+  .cell.empty{cursor:default}
+  .cell.cur{outline:3px solid var(--accent);outline-offset:1px}
+  .hidept .cell .p{visibility:hidden}
+  /* strip */
+  .strip{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0;font-family:var(--mono)}
+  .col{display:flex;flex-direction:column;align-items:center;min-width:26px;border:1px solid var(--line);border-radius:6px;padding:2px 1px;cursor:pointer;background:var(--card)}
+  .col span{display:block;height:20px;line-height:20px;font-size:.92rem}
+  .col.lab{border:none;background:none;cursor:default;align-items:flex-end;padding-right:6px}
+  .col.lab span{font-size:.68rem;color:var(--muted);font-family:system-ui,sans-serif}
+  .col .c{font-weight:700} .col .k{color:var(--p0s)} .col .p{color:var(--accent);font-weight:700}
+  .col.miss{border-style:dashed;border-color:var(--warn)} .col.miss .c{color:var(--warn)}
+  .col.cur{outline:3px solid var(--accent);outline-offset:1px}
+  /* tableau */
+  .tabwrap{overflow-x:auto}
+  table.tab{border-collapse:collapse;width:auto;font-family:var(--mono);font-size:.72rem;margin:6px 0}
+  table.tab td,table.tab th{border:1px solid var(--line);width:21px;height:19px;padding:0;text-align:center;color:var(--muted)}
+  table.tab th{background:var(--card);color:var(--fg)}
+  table.tab td.r{background:var(--p0);color:var(--fg)}
+  table.tab td.cc{background:var(--p1);color:var(--fg)}
+  table.tab td.x{background:var(--accent);color:#fff;font-weight:700}
+  table.tab th.x{background:var(--accent);color:#fff}
+  .explain{font-family:var(--mono);font-size:.92rem;margin:6px 0;min-height:1.5em}
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.9rem;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea,input.wide{width:100%}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)} button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .src{font-family:var(--mono);font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto}
+  .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .imgs figure{margin:0} .imgs img{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .imgs figcaption{font-size:.82rem;color:var(--muted)}
+  @media (max-width:700px){.imgs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>EVANGYLIUM &mdash; solved</h1>
+<p class="sub">A three-page puzzle &ldquo;inspired by <i>Kryptos</i>&rdquo;. Page 1 is a letter asking four riddles about the film <i>Donnie Darko</i>. Page 2 is a 230-character ciphertext, and page 3 a Vigen&egrave;re tableau built on the keyword EVANGYLIUM. The four riddle answers are the four keys. The ciphertext splits at its <b>?</b> marks (and one <b>5</b>) into four parts, each enciphered with its own key. All four parts now read as English. Part&nbsp;3 hides a fifth word: <b>SOCIETY</b>.</p>
+<p class="sub" style="margin-top:-6px">Source: posted by <a href="https://www.reddit.com/user/Qui_hirukozedzhi/">u/Qui_hirukozedzhi</a> on 2026-12-10 as &ldquo;EVANGYLIUM&rdquo; to <a href="https://www.reddit.com/r/Cipher/comments/1yhcm0w/evangylium/">r/Cipher (1yhcm0w)</a> and <a href="https://www.reddit.com/r/ciphers/comments/1yhcm7i/evangylium/">r/ciphers (1yhcm7i)</a>. The same post also went to r/puzzle and r/brainteasers; the r/riddles copy was removed. Post text: &ldquo;A mix of cryptic and riddle, inspired by <i>Kryptos</i>. Good luck.&rdquo; When this report was written, no thread had a reply other than AutoModerator&rsquo;s.</p>
+
+<div class="grid2" id="answers"></div>
+<p style="font-size:.9rem;color:var(--muted)">The ciphertext has no spaces, as in Kryptos. Word breaks and punctuation are mine. <code>[C]</code> marks the one letter whose ciphertext is missing from page&nbsp;2. <code>(E)</code> marks a letter missing from the plaintext itself: the text runs ASSUMEVERYTHING, one E serving both words (see <a href="#irregular">irregularities</a>). <code>solve.py</code> re-enciphers all four plaintexts and gets back the 230 characters of page&nbsp;2 exactly. The only change it needs is dropping that one ciphertext letter.</p>
+
+<div class="card answer">
+  <div class="label">What the parts add up to (my reading; the poster has not confirmed it)</div>
+  <div class="pt">DEAD POETS SOCIETY</div>
+  <ul>
+    <li>Part&nbsp;4 is the opening of Walt Whitman&rsquo;s &ldquo;O Me! O Life!&rdquo; (1892). John Keating (Robin Williams) recites it to his class in <i>Dead Poets Society</i> (1989). The poem goes on to answer itself: &ldquo;That you are here&mdash;that life exists and identity, / That the powerful play goes on, and you may contribute a verse.&rdquo;</li>
+    <li>In part&nbsp;3, every 5th letter spells <b>SOCIETY</b>. The &ldquo;5&rdquo; just after it in the ciphertext is the stride.</li>
+    <li>Three of the four keys end in <b>DEAD</b>: THE EVIL <b>DEAD</b>, GRANDMA <b>DEAD</b> (sic) and THE MANIPULATED <b>DEAD</b>.</li>
+    <li>Part&nbsp;2 says &ldquo;look at the past, there lies your answers&rdquo;. This may simply mean &ldquo;look back at the earlier parts&rdquo;. It also echoes Keating&rsquo;s first lesson, where he shows the boys photographs of long-dead former students.</li>
+  </ul>
+</div>
+
+<h2>The four riddles are the keys</h2>
+<table>
+  <tr><th>#</th><th>Riddle on page 1 (shortened)</th><th>Answer</th><th>Key the ciphertext actually uses</th></tr>
+  <tr><td>1</td><td>&ldquo;him and Gretchen&rsquo;s first moment together. Sitting side by side in the darkness of the cinema &hellip; what movie was accompanying the beginning of their own story&rdquo;</td><td><i>The Evil Dead</i>. Donnie and Gretchen see it at the local cinema on Halloween night, on a double bill with <i>The Last Temptation of Christ</i>.</td><td class="key">THEEVILDEAD</td></tr>
+  <tr><td>2</td><td>&ldquo;the old woman in his story &hellip; She seems to know something about a book &hellip; understanding where the road ends. ______ ______&rdquo;</td><td>Roberta Sparrow, known as <b>Grandma Death</b>, author of <i>The Philosophy of Time Travel</i>. The two blanks are 6 + 6 underscores. That makes 12, the length of GRANDMADEATH.</td><td class="key">GRANDMADEAD<br><span style="font-weight:400;font-size:.8rem">(11 letters; see below)</span></td></tr>
+  <tr><td>3</td><td>&ldquo;in his World, even the smallest details can follow a hidden pattern &hellip; nothing [noticing] the things that stand out&rdquo;</td><td>Seven letters in that paragraph are printed in bold: de<b>t</b>ails, Wh<b>a</b>t, ra<b>n</b>dom, meanin<b>g</b>, th<b>e</b>, sta<b>n</b>d, benea<b>t</b>h. They spell <b>TANGENT</b>, as in the film&rsquo;s Tangent Universe.</td><td class="key">TANGENT</td></tr>
+  <tr><td>4</td><td>&ldquo;some of the beings are guided, manipulated, and drawn towards an ending &hellip; what exactly is Frank?&rdquo;</td><td>Frank is one of the <b>Manipulated Dead</b>, a term from <i>The Philosophy of Time Travel</i>.</td><td class="key">THEMANIPULATEDDEAD</td></tr>
+</table>
+<p>Each key starts again at the first letter of its part. The separators (<code>?</code> <code>?</code> <code>5</code> <code>?</code>) are not enciphered and do not use up a key letter. Without the leading THE, key 4 decrypts only the middle of part 4 (&ldquo;&hellip;GOODAMIDTHESE&hellip;&rdquo;). Key 1 without THE (EVILDEAD) fails completely: &minus;7.16, the level of random text.</p>
+
+<h3>Part 3&rsquo;s hidden word</h3>
+<p>The words of part 3 make no sentence: <b>HURTS COCOON RESCUE THISTLE EXPERTIZE NYMPH</b>, followed by a bare <b>5</b> in the ciphertext. Write the 38 letters in rows of five and the last column reads SOCIETY:</p>
+<div id="hide5" class="hide5"></div>
+<p>I checked every stride from 2 to 13 and every starting offset in all four plaintexts. This is the only stride that yields a word of six or more letters filling its whole column. The odd word choices (EXPERTIZE, NYMPH) are what you would expect from someone fitting words around fixed letters.</p>
+
+<h2>The cipher system</h2>
+<p>Page 3 is a 26&times;26 tableau. The plain alphabet A&ndash;Z runs along the top and down the left side. The body is the keyed alphabet <code>EVANGYLIUMBCDFHJKOPQRSTWXZ</code>, shifted one place left on each row. Row A starts EVANG&hellip;, row B starts VANGY&hellip;, and row Z starts ZEVAN&hellip;.</p>
+<ul>
+  <li><b>Encipher:</b> go to the key letter&rsquo;s row and the plaintext letter&rsquo;s column; the cell is the ciphertext. In formula form, <code>C = KA[(p + k) mod 26]</code>, where <code>p</code> and <code>k</code> are ordinary A=0&hellip;Z=25 positions.</li>
+  <li><b>Decipher:</b> find the ciphertext letter in the key letter&rsquo;s row and read the column heading. In formula form, <code>p = KA&#8315;&sup1;(C) &minus; k</code>.</li>
+  <li>The key advances on letters only, and restarts after each <code>?</code> or <code>5</code>.</li>
+</ul>
+<p>This is a Vigen&egrave;re with a keyed cipher alphabet and a straight plain alphabet (the Quagmire&nbsp;II family). The Kryptos tableau differs: its header is the KRYPTOS-keyed alphabet too (Quagmire&nbsp;III), so plaintext and key are looked up in keyed order. The letter&rsquo;s &ldquo;Professor Sanborn&rdquo; is Jim Sanborn, the sculptor of Kryptos. Here, though, the header is plain A&ndash;Z. That is why the Kryptos-style lookup, and every other Vigen&egrave;re/Beaufort variant I tried, gives nothing (see <a href="#how">how it was found</a>).</p>
+<p>The keyword <b>EVANGYLIUM</b> is the Latin <i>evangelium</i> (&ldquo;gospel&rdquo;) with the second E changed to Y. With that spelling all ten letters are different, so the keyword drops into the alphabet with nothing to remove, just as KRYPTOS does.</p>
+
+<h2>Visualizer</h2>
+<h3>Page 2 with the plaintext under each letter</h3>
+<p>Colours mark the four parts. Orange cells are the separators. The dashed cell after row 4 is the missing ciphertext letter (<b>M</b>, enciphering the C of COMES). Click any letter to see it in the tableau below.</p>
+<div class="row"><button id="togglept">Hide plaintext</button></div>
+<div id="ctgrid" class="ctgrid"></div>
+
+<h3>Step through one part</h3>
+<div class="row" id="partbtns"></div>
+<div id="strip" class="strip"></div>
+<div class="row"><button id="prev">&larr; previous</button><button id="next">next &rarr;</button></div>
+<div id="explain" class="explain"></div>
+<div class="tabwrap"><table class="tab" id="tab"></table></div>
+
+<h2 id="how">How it was found</h2>
+<ol>
+  <li><b>The film.</b> Gyllenhaal, Gretchen, a creepy bunny called Frank and an old woman with a book point to <i>Donnie Darko</i> (2001). That gave the candidate answers: THE EVIL DEAD; ROBERTA SPARROW / GRANDMA DEATH / THE PHILOSOPHY OF TIME TRAVEL; TANGENT (from the bold letters); MANIPULATED DEAD; and a dozen others.</li>
+  <li><b>Which way to read the tableau.</b> I treated the ciphertext, plaintext and key alphabets as each either plain or keyed, and combined these with Vigen&egrave;re, Beaufort and variant-Beaufort arithmetic. That gives 24 variants. I ran each candidate key under each variant on each <code>?</code>-delimited segment and scored the result with English quadgram statistics (on this scale, English prose scores about &minus;4.0 to &minus;4.5 per quadgram, and random 80-letter strings average &minus;8.3, never better than &minus;7.4). The clear winner was THEEVILDEAD on segment 1 under <code>C = KA[p+k]</code>, scoring &minus;5.29 and reading DONOTASSUMEVERYTHINGEVERYBEGINNING&hellip; from the first letter.</li>
+  <li><b>Phase slip in part 1.</b> A sliding-window scan showed part 1 reading with key phase 0 up to &hellip;ALLIT (letter 56). From letter 57 to the end it reads with phase +1: &hellip;OMESTOANENDDONOTBEAFRAID. A +1 slip means one ciphertext letter was dropped. Re-enciphering the C of COMES gives <b>M</b>, which belongs between the last letter of row&nbsp;4 and the first of row&nbsp;5.</li>
+  <li><b>An 11-letter key in part 2.</b> GRANDMADEATH read part 2 in bursts of about 11 letters: &ldquo;MAYTHEFORE&rdquo;, then &ldquo;BEASLEEP&rdquo; one phase later, then &ldquo;DOESNTMATT&rdquo; one phase after that, and so on. So the true period is 11. Keeping GRANDMADEA and trying all 26 letters for the 11th gave <b>D</b> (&minus;4.07, every letter readable). The next best was Z at &minus;4.54.</li>
+  <li><b>Part 3 and the 5.</b> TANGENT reads the 38 letters before the <code>5</code> as HURTS COCOON RESCUE THISTLE EXPERTIZE NYMPH. The letters after the 5 are gibberish under TANGENT. THEMANIPULATEDDEAD, restarted after the 5, reads them as WHATGOODAMIDTHESEOMEOLIFE (&minus;4.53).</li>
+  <li><b>The hidden word.</b> A word list that reads as nonsense suggested a second layer, and the <code>5</code> suggested the stride: every 5th letter is SOCIETY.</li>
+</ol>
+<table style="max-width:640px">
+  <tr><th>Part</th><th>Letters</th><th>Key</th><th>Quadgram score</th></tr>
+  <tr><td>1</td><td>80 (+1 missing)</td><td class="key">THEEVILDEAD</td><td>&minus;4.18 with the slip repaired (&minus;5.29 as printed)</td></tr>
+  <tr><td>2</td><td>83</td><td class="key">GRANDMADEAD</td><td>&minus;4.07 (GRANDMADEATH, best phase: &minus;7.73)</td></tr>
+  <tr><td>3</td><td>38</td><td class="key">TANGENT</td><td>&minus;4.74 (a list of words, so a lower score than prose)</td></tr>
+  <tr><td>4</td><td>25</td><td class="key">THEMANIPULATEDDEAD</td><td>&minus;4.53 (MANIPULATEDDEAD alone: &minus;5.72)</td></tr>
+</table>
+
+<h2 id="irregular">Irregularities</h2>
+<p>Kryptos is famous for deliberate-looking misspellings (IQLUSION, UNDERGRUUND, DESPARATLY). This puzzle has several irregularities as well. I can&rsquo;t tell whether they are deliberate.</p>
+<ul>
+  <li><b>A missing ciphertext letter.</b> The ciphertext of the C in &ldquo;IT [C]OMES&rdquo; (<b>M</b>, key letter H) is absent. Every row on page&nbsp;2 has its full 14 letters, so the gap shows only as the key-phase slip. It sits exactly at the row&nbsp;4 / row&nbsp;5 break.</li>
+  <li><b>A missing plaintext letter.</b> Part 1 begins DONOTASSUMEVERYTHING, so one E does duty for both ASSUME and EVERYTHING. The key does not slip there, which means the E was already absent when the text was enciphered. It may be a typing slip, or the words may have been run together on purpose.</li>
+  <li><b>GRANDMADEAD instead of GRANDMADEATH.</b> The 11-letter period is consistent over all 83 letters of part 2, so the key really was enciphered this way. The riddle&rsquo;s 12 underscores fit GRANDMADEATH. Either it is a slip under the influence of the other two &ldquo;&hellip;DEAD&rdquo; keys, or it was done on purpose to make a third DEAD.</li>
+  <li><b>Spelling and grammar in the plaintexts:</b> EXPERTIZE, &ldquo;where they gone&rdquo;, &ldquo;there lies your answers&rdquo;. In the letter: &ldquo;One another Note&rdquo;, and &ldquo;nothing&rdquo; for &ldquo;noticing&rdquo;. The Z in EXPERTIZE is not needed for SOCIETY, since EXPERTISE puts the same T in position 30.</li>
+</ul>
+
+<h2>Encoder / decoder</h2>
+<p>This tool works for the puzzle&rsquo;s tableau or for any other keyword. Give one key per part, separated by commas. Each listed separator character ends a part and starts the next key (the last key repeats if you list too few). Other non-letters pass through unchanged and do not use up a key letter. The Kryptos mode was checked on the real K1: alphabet KRYPTOS with key PALIMPSEST gives BETWEENSUBTLESHADING&hellip;.</p>
+<div class="card">
+  <div class="row">
+    <label>Alphabet keyword <input type="text" id="akw" value="EVANGYLIUM" size="14"></label>
+    <label>Tableau <select id="style">
+      <option value="page">this puzzle: plain header, C = KA[p+k]</option>
+      <option value="kryptos">Kryptos (Quagmire III): C = KA[KA&#8315;&sup1;(p)+KA&#8315;&sup1;(k)]</option>
+      <option value="plain">plain Vigen&egrave;re</option>
+    </select></label>
+  </div>
+  <div class="mono" id="kaout" style="font-size:.85rem;color:var(--muted)"></div>
+  <label class="field">Keys (one per part)</label>
+  <input type="text" class="wide" id="keys" value="THEEVILDEAD, GRANDMADEAD, TANGENT, THEMANIPULATEDDEAD">
+  <div class="row">
+    <label>Part separators <input type="text" id="seps" value="?0123456789" size="14"></label>
+    <label><input type="radio" name="mode" value="dec" checked> decrypt</label>
+    <label><input type="radio" name="mode" value="enc"> encrypt</label>
+  </div>
+  <label class="field">Input</label>
+  <textarea id="inp" rows="4"></textarea>
+  <div class="row">
+    <button id="loadct">Load page 2 ciphertext</button>
+    <button id="loadctm">&hellip; with the missing M restored</button>
+    <button id="loadpt">Load the plaintext (to encrypt)</button>
+  </div>
+  <label class="field">Output</label>
+  <div class="out" id="outp"></div>
+</div>
+
+<h2>Transcriptions</h2>
+<h3>Page 2: ciphertext (14 per row, as printed)</h3>
+<div class="src" id="cttext"></div>
+<p>All 230 characters were checked by decryption, so every letter is confirmed: each one decrypts to a letter of readable English.</p>
+<h3>Page 1: the letter</h3>
+<div class="letter">
+<p>Dearest Friend,</p>
+<p>I hope Life has been treating you kindly. I heard you are also participating in Professor Sanborn&rsquo;s art exhibition &ldquo;Crypticity&rdquo;. Since you are expert in this field, I thought I&rsquo;d share a glimpse of my latest project, Evangylium, which I&rsquo;ve been working on recently for some Feedback. I want you to be my Critic.</p>
+<p>One another Note, I&rsquo;ve watched the sci-fi movie like you said. I didn&rsquo;t know Sir Gyllenhaal had such a mind-boggling classic in his early times. Can&rsquo;t believe it was released even before I was born. I might even cosplay as that creepy Bunny next Halloween. Jokes aside, there are four particular parts that, somehow, I haven&rsquo;t quite managed to get answers to. I was wondering whether you might be kind enough to help me make sense of it.</p>
+<p>Firstly, there is something special about him and Gretchen&rsquo;s first moment together. Sitting side by side in the darkness of the cinema, they slowly become closer, it almost feels as if the story between matters more than the one playing on the screen. Still, I wonder what movie was accompanying the beginning of their own story.</p>
+<p>Secondly, there is something strange about the old woman in his story. Others see her as frightening or confused, but perhaps she understands more than they do. She seems to know something about a book. Maybe growing old isn&rsquo;t always about losing your way but understanding where the road ends. ______ ______</p>
+<p>Third, in his World, even the smallest de<b class="bold">t</b>ails can follow a hidden pattern. Wh<b class="bold">a</b>t seems ra<b class="bold">n</b>dom at first may have a deeper meanin<b class="bold">g</b>. Sometimes, all it takes is nothing th<b class="bold">e</b> things that sta<b class="bold">n</b>d out to discover what lies benea<b class="bold">t</b>h. I couldn&rsquo;t quite grasp what it could be?</p>
+<p>Finally, some of the beings are guided, manipulated, and drawn towards an ending that has already written. Some are aware of their purpose, while others are merely pieces in a much larger design. So, tell me, what exactly is Frank?</p>
+<p>Warmest regards,<br>St. Maidar</p>
+</div>
+<p style="font-size:.88rem;color:var(--muted)">Highlighted letters are bold on the page (checked at 2&times; zoom). Each blank after the second riddle measures six underscore widths (~87&nbsp;px at 14.5&nbsp;px per underscore). Every page has the word &ldquo;Internal&rdquo; centred in its footer, apparently a document-classification label left over from the editor.</p>
+
+<h2>Source images</h2>
+<div class="imgs">
+  <figure><a href="img/letter.png"><img src="img/letter.png" alt="Page 1: the letter"></a><figcaption>Page 1: the letter (1654&times;2339)</figcaption></figure>
+  <figure><a href="img/ciphertext.png"><img src="img/ciphertext.png" alt="Page 2: ciphertext"></a><figcaption>Page 2: the ciphertext</figcaption></figure>
+  <figure><a href="img/tableau.png"><img src="img/tableau.png" alt="Page 3: EVANGYLIUM tableau"></a><figcaption>Page 3: the EVANGYLIUM tableau</figcaption></figure>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><code>solve.py</code>: checks the solution. It rebuilds the tableau, re-enciphers the four plaintexts into the exact 230-character ciphertext, repairs the phase slip, and extracts SOCIETY and TANGENT. It writes <code>work/solution.json</code>.</li>
+  <li><code>work/try_keys.py</code>: scores candidate keys under the 24 Vigen&egrave;re-family variants per segment. <code>work/scan.py</code>: sliding-window key/phase scan. <code>work/show.py</code>: prints one key/phase window. <code>work/lm.py</code>: English quadgram scorer (it downloads the counts on first use). <code>work/ct.py</code>: the transcription.</li>
+  <li><code>work/post_*.json</code>: the two Reddit post records (Arctic Shift archive).</li>
+</ul>
+</main>
+
+<script>
+const KA0 = "EVANGYLIUMBCDFHJKOPQRSTWXZ";
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const ROWS = ["TSOPHUNSXDIHCS","AHJQKBGXWXAYZH","QKOUKZJTJNPJNW","ONVRGMHDANJCCD","PKZEGOGFILBIPU",
+  "TGGUEUBIDI?POX","LBKYOSGSZPGFSW","GIQUTMYGYKYDNW","QIWFIVZQGRUQBB","JLVKKCOPBNZBIO","PDPTWIIWSCSIGX",
+  "OXONQMTORG?ERG","ZTJISHVQSOCSRO","ZCSCDCOBVAWBQS","YUEOYJR5JHGYLV","TPRWUTWBITGOYC","PWUPD?"];
+const CT = ROWS.join("");
+const KEYS = ["THEEVILDEAD","GRANDMADEAD","TANGENT","THEMANIPULATEDDEAD"];
+const MISSING_AFTER = 55;   // CT index (row 4 ends at 55) after which the enciphered C of COMES is missing
+const SPACED = [
+  "DO NOT ASSUME (E)VERYTHING. EVERY BEGINNING IS LIKE A TRAIN, AFTER ALL IT [C]OMES TO AN END. DO NOT BE AFRAID?",
+  "MAY THE FOREST BE ASLEEP. IT DOESN'T MATTER WHO, WHERE THEY GONE. LOOK AT THE PAST, THERE LIES YOUR ANSWERS?",
+  "HURTS COCOON RESCUE THISTLE EXPERTIZE NYMPH 5",
+  "WHAT GOOD AMID THESE, O ME, O LIFE?"];
+// plaintext exactly as enciphered (one E shared by ASSUME/EVERYTHING; the C of COMES is present)
+const PLAIN = "DONOTASSUMEVERYTHINGEVERYBEGINNINGISLIKEATRAINAFTERALLITCOMESTOANENDDONOTBEAFRAID?MAYTHEFORESTBEASLEEPITDOESNTMATTERWHOWHERETHEYGONELOOKATTHEPASTTHERELIESYOURANSWERS?HURTSCOCOONRESCUETHISTLEEXPERTIZENYMPH5WHATGOODAMIDTHESEOMEOLIFE?";
+const NOTES = [
+  "Key <b class=mono>THEEVILDEAD</b>, answer 1. One ciphertext letter (M) is missing before the O of [C]OMES, and the plaintext itself runs ASSUMEVERYTHING with a single E.",
+  "Key <b class=mono>GRANDMADEAD</b> (11 letters), answer 2, &ldquo;Grandma Death&rdquo;.",
+  "Key <b class=mono>TANGENT</b>, answer 3. Every 5th letter: <b>SOCIETY</b>.",
+  "Key <b class=mono>THEMANIPULATEDDEAD</b>, answer 4. The opening line of Whitman&rsquo;s &ldquo;O Me! O Life!&rdquo;."];
+
+// ---- decode the page: list of items {ct, key, pt, part, idx, sep, miss}
+function buildItems(){
+  const items=[]; let part=0, j=0;
+  for(let i=0;i<CT.length;i++){
+    const c=CT[i];
+    if(!/[A-Z]/.test(c)){ items.push({ct:c,sep:true,part,i}); part++; j=0; continue; }
+    if(part===0 && j===56){ // the missing letter: plaintext C, key letter at index 56
+      const k=KEYS[0][j%11]; const ctm=KA0[(2+AZ.indexOf(k))%26];
+      items.push({ct:ctm,key:k,pt:"C",part,j,miss:true}); j++;
+    }
+    const key=KEYS[part][j%KEYS[part].length];
+    const pt=AZ[(KA0.indexOf(c)-AZ.indexOf(key)+26)%26];
+    items.push({ct:c,key,pt,part,j,i}); j++;
+  }
+  return items;
+}
+const ITEMS=buildItems();
+
+// ---- answer cards
+(function(){
+  const box=document.getElementById("answers");
+  for(let p=0;p<4;p++){
+    const seg=ITEMS.filter(x=>x.part===p&&!x.sep&&!x.miss).map(x=>x.ct).join("");
+    const d=document.createElement("div"); d.className="card partcard c"+p;
+    d.innerHTML=`<div class="label">Part ${p+1}</div><div class="ctline">${seg}</div><div class="pt">${SPACED[p]}</div><div style="font-size:.9rem">${NOTES[p]}</div>`;
+    box.appendChild(d);
+  }
+  // hidden-word grid
+  const p3=ITEMS.filter(x=>x.part===2&&!x.sep).map(x=>x.pt).join("");
+  const h=document.getElementById("hide5");
+  [...p3].forEach((c,i)=>{const s=document.createElement("span");s.textContent=c;if(i%5===4)s.className="h";h.appendChild(s);});
+  document.getElementById("cttext").textContent=ROWS.join("\n");
+})();
+
+// ---- tableau
+const tab=document.getElementById("tab");
+(function(){
+  let h="<tr><th></th>"+[...AZ].map((c,x)=>`<th id="h${x}">${c}</th>`).join("")+"</tr>";
+  for(let r=0;r<26;r++){
+    h+=`<tr><th id="r${r}">${AZ[r]}</th>`;
+    for(let c=0;c<26;c++) h+=`<td id="t${r}_${c}">${KA0[(r+c)%26]}</td>`;
+    h+="</tr>";
+  }
+  tab.innerHTML=h;
+})();
+function highlight(it){
+  tab.querySelectorAll(".r,.cc,.x").forEach(e=>e.classList.remove("r","cc","x"));
+  const ex=document.getElementById("explain");
+  if(!it||it.sep){ ex.textContent=it?`"${it.ct}" is a separator: not enciphered, key restarts`:""; return; }
+  const r=AZ.indexOf(it.key), c=AZ.indexOf(it.pt);
+  for(let x=0;x<26;x++){ document.getElementById(`t${r}_${x}`).classList.add("r"); document.getElementById(`t${x}_${c}`).classList.add("cc"); }
+  document.getElementById(`t${r}_${c}`).classList.add("x");
+  document.getElementById(`r${r}`).classList.add("x"); document.getElementById(`h${c}`).classList.add("x");
+  ex.innerHTML=`part ${it.part+1}, letter ${it.j+1}: key <b>${it.key}</b> (row ${it.key}) &middot; plain <b>${it.pt}</b> (column ${it.pt}) &rarr; cipher <b>${it.ct}</b> = KA[(${c}+${r}) mod 26]`+(it.miss?" &nbsp;<span style='color:var(--warn)'>(this ciphertext letter is missing on page 2)</span>":"");
+}
+
+// ---- ciphertext grid (15 columns; 15th only used for the missing letter)
+const grid=document.getElementById("ctgrid");
+let curCell=null;
+(function(){
+  let ci=0; const nodes=[];
+  const byCt={}; ITEMS.forEach(it=>{ if(it.i!==undefined) byCt[it.i]=it; });
+  const missIt=ITEMS.find(x=>x.miss);
+  ROWS.forEach((row,ri)=>{
+    for(let x=0;x<15;x++){
+      const d=document.createElement("div");
+      if(x<row.length){
+        const it=byCt[ci++];
+        d.className="cell "+(it.sep?"sep":"c"+it.part);
+        d.innerHTML=`<span class="c">${it.ct}</span><span class="p">${it.sep?"":it.pt}</span>`;
+        d.onclick=()=>pick(it,d);
+        d.title=it.sep?"separator":`key ${it.key}, plain ${it.pt}`;
+      } else if(ri===3 && x===14){
+        d.className="cell miss"; d.innerHTML=`<span class="c">M</span><span class="p">C</span>`;
+        d.title="missing ciphertext letter (enciphers the C of COMES)";
+        d.onclick=()=>pick(missIt,d);
+      } else d.className="cell empty";
+      grid.appendChild(d);
+    }
+  });
+})();
+function pick(it,d){
+  if(curCell) curCell.classList.remove("cur"); curCell=d; d.classList.add("cur");
+  if(!it.sep){ showPart(it.part,false); stripPos=STRIP.indexOf(it); renderStripCur(); }
+  highlight(it);
+}
+document.getElementById("togglept").onclick=e=>{grid.classList.toggle("hidept"); e.target.textContent=grid.classList.contains("hidept")?"Show plaintext":"Hide plaintext";};
+
+// ---- strip for one part
+const pb=document.getElementById("partbtns");
+let STRIP=[], stripPos=0, curPart=-1;
+KEYS.forEach((k,p)=>{const b=document.createElement("button");b.textContent=`Part ${p+1}: ${k}`;b.onclick=()=>{showPart(p,true);};pb.appendChild(b);});
+function showPart(p,reset){
+  if(p!==curPart){
+    curPart=p; STRIP=ITEMS.filter(x=>x.part===p&&!x.sep);
+    [...pb.children].forEach((b,i)=>b.classList.toggle("on",i===p));
+    const s=document.getElementById("strip");
+    s.innerHTML=`<div class="col lab"><span>cipher</span><span>key</span><span>plain</span></div>`+
+      STRIP.map((it,n)=>`<div class="col${it.miss?" miss":""}" data-n="${n}" title="${it.miss?"missing on page 2":""}"><span class="c">${it.ct}</span><span class="k">${it.key}</span><span class="p">${it.pt}</span></div>`).join("");
+    s.querySelectorAll(".col[data-n]").forEach(e=>e.onclick=()=>{stripPos=+e.dataset.n;renderStripCur();highlight(STRIP[stripPos]);});
+  }
+  if(reset){stripPos=0;renderStripCur();highlight(STRIP[0]);}
+}
+function renderStripCur(){document.querySelectorAll("#strip .col").forEach(e=>e.classList.toggle("cur",+e.dataset.n===stripPos&&e.dataset.n!==undefined));}
+document.getElementById("prev").onclick=()=>{if(stripPos>0){stripPos--;renderStripCur();highlight(STRIP[stripPos]);}};
+document.getElementById("next").onclick=()=>{if(stripPos<STRIP.length-1){stripPos++;renderStripCur();highlight(STRIP[stripPos]);}};
+showPart(0,true);
+
+// ---- encoder / decoder
+function keyedAlphabet(kw){ let s=""; for(const c of (kw.toUpperCase()+AZ)) if(/[A-Z]/.test(c)&&!s.includes(c)) s+=c; return s; }
+function run(){
+  const KA=keyedAlphabet(document.getElementById("akw").value);
+  const style=document.getElementById("style").value;
+  document.getElementById("kaout").textContent="Keyed alphabet: "+KA;
+  const keys=document.getElementById("keys").value.toUpperCase().split(",").map(s=>s.replace(/[^A-Z]/g,"")).filter(Boolean);
+  const seps=document.getElementById("seps").value;
+  const enc=document.querySelector("input[name=mode]:checked").value==="enc";
+  const txt=document.getElementById("inp").value.toUpperCase();
+  if(!keys.length){document.getElementById("outp").textContent="(no key)";return;}
+  const A = style==="plain"?AZ:KA;
+  const idxP = style==="kryptos"?(c=>KA.indexOf(c)):(c=>AZ.indexOf(c));   // plaintext and key positions
+  let part=0,j=0,out="";
+  for(const c of txt){
+    if(/[A-Z]/.test(c)){
+      const key=keys[Math.min(part,keys.length-1)];
+      const k=idxP(key[j%key.length]);
+      if(enc) out+=A[(idxP(c)+k)%26];
+      else { const p=(A.indexOf(c)-k+26)%26; out+= style==="kryptos"?KA[p]:AZ[p]; }
+      j++;
+    } else { out+=c; if(seps.includes(c)&&c!==" "){part++;j=0;} }
+  }
+  document.getElementById("outp").textContent=out;
+}
+["akw","style","keys","seps","inp"].forEach(id=>document.getElementById(id).addEventListener("input",run));
+document.querySelectorAll("input[name=mode]").forEach(e=>e.addEventListener("change",run));
+function setMode(m){document.querySelector(`input[name=mode][value=${m}]`).checked=true;}
+function resetPuzzle(){document.getElementById("akw").value="EVANGYLIUM";document.getElementById("style").value="page";document.getElementById("keys").value=KEYS.join(", ");document.getElementById("seps").value="?0123456789";}
+document.getElementById("loadct").onclick=()=>{resetPuzzle();setMode("dec");document.getElementById("inp").value=ROWS.join("\n");run();};
+document.getElementById("loadctm").onclick=()=>{resetPuzzle();setMode("dec");const m=ITEMS.find(x=>x.miss).ct;document.getElementById("inp").value=CT.slice(0,MISSING_AFTER+1)+m+CT.slice(MISSING_AFTER+1);run();};
+document.getElementById("loadpt").onclick=()=>{resetPuzzle();setMode("enc");document.getElementById("inp").value=PLAIN;run();};
+document.getElementById(location.hash==="#enctest"?"loadpt":"loadctm").click();
+</script>
+</body>
+</html>

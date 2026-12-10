@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“My boyfriend got a weird message”: a pocket text, not a cipher</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --purple:#7a3fb0; --purple-bg:#efe4f9;
+    --gray-bg:#ecece6; --heat:47,95,179;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --purple:#c9a2f0; --purple-bg:#2e2140;
+      --gray-bg:#2a2b2d; --heat:120,160,255; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .big{font-weight:650;font-size:1.12rem;margin:2px 0 8px}
+  .grid2{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:16px;align-items:start}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.m{font-family:var(--mono)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  img.shot{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .tx{font-family:var(--mono);font-size:1.02rem;line-height:1.9;white-space:pre-wrap;word-break:break-word;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .tx span{border-radius:3px}
+  .c-word{background:var(--accent-bg);color:var(--accent);font-weight:650;padding:1px 0}
+  .c-single{background:var(--gray-bg)}
+  .c-digit{color:var(--warn);font-weight:700}
+  .c-sym{color:var(--purple);font-weight:700;background:var(--purple-bg)}
+  .c-sp{background:repeating-linear-gradient(90deg,transparent 0 2px,var(--line) 2px 3px)}
+  .c-cur{outline:2px solid var(--blue);outline-offset:1px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.85rem;color:var(--muted);margin:8px 0}
+  .legend span.sw{display:inline-block;padding:0 6px;border-radius:3px;font-family:var(--mono);margin-right:4px}
+  button,select,input[type=number]{font:inherit;font-size:.9rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  textarea{width:100%;min-height:110px;font:15px/1.5 var(--mono);padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px;font-size:.85rem;margin:8px 0}
+  .ctl label{display:flex;flex-direction:column}
+  .ctl input[type=range]{width:100%}
+  svg.kb{width:100%;max-width:560px;height:auto;display:block;margin:6px 0}
+  svg.kb text{font-family:var(--mono);fill:var(--fg)}
+  .kbwrap{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:16px;align-items:start}
+  @media (max-width:860px){.kbwrap{grid-template-columns:1fr}}
+  .stepinfo{font-size:.9rem;min-height:3.2em}
+  .pill{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--gray-bg);color:var(--muted);margin-left:6px}
+  .z{color:var(--muted);font-size:.8rem}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--accent)}
+  .small{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>“My boyfriend got a weird message”: a pocket text, not a cipher</h1>
+<div class="sub">
+  Posted to r/decipher on 11 August 2022 by
+  <a href="https://www.reddit.com/user/umdidyoufartbro/">u/umdidyoufartbro</a>:
+  <a href="https://www.reddit.com/r/decipher/comments/wlcyxd/my_boyfriend_got_a_weird_message_looks_like_a/">“My boyfriend got a weird message, looks like a code, I think someone could be in trouble. Any help is appreciated”</a>.
+  Crossposted to r/codes the next day by <a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a> as
+  <a href="https://www.reddit.com/r/codes/comments/wmtcq0/deleted_by_user/">“Cipher or nonsense?”</a> (the post now shows as “[deleted by user]”).
+  Post records and comments were read from the Arctic Shift Reddit archive.
+</div>
+
+<div class="card answer">
+  <div class="label">Verdict</div>
+  <div class="big">No hidden message. The text is keystrokes from a phone keyboard that nobody was looking at, a “pocket text”, plus whole words that the keyboard inserted by itself.</div>
+  <ul>
+    <li>The meaningless runs sit where a pressing patch sits: consecutive keys are <b>2.24 key widths</b> apart, against 3.30 for English typed on the same keyboard and 2.72 for the same keys in random order (p&nbsp;=&nbsp;0.001). The same key is hit twice in a row 10 times, where shuffling gives 4.4.</li>
+    <li>The keys bunch in the middle of the keyboard (mean distance from the centre column 1.71 key widths, English 2.27, z&nbsp;=&nbsp;-5.74). The bottom row (<i>z x c v b n m</i>, next to the space bar) has 30% of the presses, against 17% in English.</li>
+    <li>All 31 digits are top-row digits. They are glued to letters 28 times. On Android keyboards a long press on a top-row letter types its digit (<i>r</i>→4, <i>e</i>→3, <i>i</i>→8), and a press from a pocket or seat is a long press.</li>
+    <li>The real words (<i>the, for, Eddie, is, I, a, and, inherent, un, hi</i>) are what the keyboard adds by itself: whole dictionary words followed by a space, from the suggestion strip, autocorrect or swipe typing. <i>TC</i> (twice) and <i>TCs</i> look like a word the phone had learned from its owner. They do not form a sentence.</li>
+    <li>Caesar, Atbash, reversal and one-key keyboard shifts turn none of the junk into words more often than shuffled controls do.</li>
+  </ul>
+  <p class="small">u/mashuptwice said this in the r/codes thread: “he simply sat on his phone and it typed that by itself”. This page checks that idea with numbers. The text itself shows no sign of anyone in danger. The photo sent with it was taken from a truck cab in a truck parking lot, which fits a phone put away with the keyboard still open. Only the sender can say for sure.</p>
+</div>
+
+<h2>The message</h2>
+<div class="grid2">
+  <div>
+    <img class="shot" src="screenshot.jpg" alt="iPhone screenshot: an MMS photo of a truck parking lot taken through a truck windshield, followed by the gibberish text">
+    <div class="small">The screenshot from the post. The sender's phone number has been blacked out. The input box reads “Text Message”, not “iMessage”, so the thread was plain SMS/MMS and the sender was most likely on an Android phone.</div>
+  </div>
+  <div>
+    <div class="label">Transcription (263 characters, 2 line breaks)</div>
+    <div class="tx" id="tx"></div>
+    <div class="legend">
+      <span><span class="sw c-word">word</span>dictionary word + space</span>
+      <span><span class="sw c-single">b</span>lone tap</span>
+      <span><span class="sw c-digit">4</span>digit (long press)</span>
+      <span><span class="sw c-sym">(</span>symbol</span>
+      <span><span class="sw">xdb</span>junk run</span>
+    </div>
+    <p class="small">The text comes from the OP's comment (<a href="https://www.reddit.com/r/decipher/comments/wlcyxd/comment/ijwh9k2/">ijwh9k2</a>). It was copied from the phone, so the double spaces and line breaks are kept, and it matches the screenshot character for character. The r/codes transcript (<a href="https://www.reddit.com/r/codes/comments/wmtcq0/comment/ik17otd/">ik17otd</a>) folds the double spaces and line breaks. The screen font draws capital I and lower-case l alike, so the copied text decides those five letters.</p>
+    <div class="row"><button id="copyRaw">Copy raw text</button><span class="small" id="copyMsg"></span></div>
+  </div>
+</div>
+
+<h2>Visualizer: replay the presses on a phone keyboard</h2>
+<p>Each character goes back to the key that made it. Digits go to the top-row letter they are long-pressed from, and capitals get a shift mark. A recognised word counts as one tap on the suggestion strip. The heat map counts only the junk runs and lone taps. Step through to see how each press lands next to the one before it.</p>
+<div class="kbwrap">
+  <div>
+    <svg class="kb" id="kb" viewBox="0 0 420 228" aria-label="phone keyboard heat map"></svg>
+    <div class="row">
+      <button id="pPrev">◀</button><button id="pPlay">▶ play</button><button id="pNext">▶|</button>
+      <input type="range" id="pSlider" min="0" value="0" style="flex:1;min-width:140px">
+    </div>
+    <div class="row">
+      <span class="small">Heat:</span>
+      <button class="on" data-heat="junk">junk + lone taps</button>
+      <button data-heat="all">every key press</button>
+      <button data-heat="none">off</button>
+    </div>
+  </div>
+  <div>
+    <div class="stepinfo card" id="stepInfo"></div>
+    <div class="small">Blue outline = current press. The grey line joins the last five presses. Darker keys were pressed more often.</div>
+  </div>
+</div>
+
+<h2>The evidence</h2>
+<p>The tests use the 87 adjacent pairs inside the junk runs, where a run is the letters and digits between spaces and symbols. Each pair is placed on a portrait QWERTY layout, one unit per key width. The home row is offset half a key and the bottom letter row a key and a half. The controls are English words typed on the same layout, uniformly random letters, and the same junk keys in shuffled order (20,000 shuffles, so the letter counts stay the same).</p>
+<div class="card" style="overflow-x:auto"><table id="stats"></table></div>
+<p class="small">The pocket-simulator column shows the average of 2,000 messages from the toy model in the encoder below. Its parameters were tuned to this message, so the match is a check that the model can produce such text, not independent evidence. The independent evidence is the shuffled and English columns.</p>
+
+<h3>What the numbers say</h3>
+<ul>
+  <li><b>It is not English, and not a substitution of English.</b> English letters jump across the keyboard (<i>t-h</i>, <i>h-e</i>, <i>i-n</i>), averaging 3.30 key widths per step. A substitution cipher of English would look like random keys (3.24). The junk steps 2.24 (z&nbsp;=&nbsp;-5.23 against English).</li>
+  <li><b>The order matters.</b> Shuffling the same keys gives 2.72 ± 0.15, so the closeness comes from the order of the presses, not from which letters were used.</li>
+  <li><b>Repeats:</b> <i>cc</i>, <i>gg</i>, <i>bb</i>, <i>oo</i>, <i>ii</i>, <i>22</i>, and <i>4r</i> (the same key long-pressed, then tapped) give 10 same-key pairs. English sampled to the same size gives 2.2 and shuffling gives 4.4. A pressing object rocks on one key.</li>
+  <li><b>No two-thumb rhythm.</b> Deliberate thumb-mashing alternates left and right halves. Here 43% of the steps change halves, against 52% for shuffled keys and 53% for English, so nothing points to two thumbs.</li>
+  <li><b>Middle and bottom.</b> The heat map peaks at <i>c</i>, <i>b</i>, <i>i</i>, <i>e</i>, <i>r</i> and <i>t</i>, then <i>j</i>, <i>o</i> and <i>g</i>, counting digits on their keys. The keys at the far left and right are almost unused: <i>q</i> and <i>p</i> never appear, and <i>a</i>, <i>s</i>, <i>l</i>, <i>z</i>, <i>x</i> and <i>m</i> appear once or twice each. English uses <i>a</i> and <i>s</i> heavily.</li>
+</ul>
+
+<h3>Digits are long presses</h3>
+<p>The digits are <span class="mono" id="digitList"></span>. They are all from the top row, and each is the long-press digit of a letter: 2&nbsp;=&nbsp;<i>w</i>, 3&nbsp;=&nbsp;<i>e</i>, 4&nbsp;=&nbsp;<i>r</i>, 5&nbsp;=&nbsp;<i>t</i>, 6&nbsp;=&nbsp;<i>y</i>, 8&nbsp;=&nbsp;<i>i</i>, 9&nbsp;=&nbsp;<i>o</i>. Digits and letters swap 28 times inside runs (<i>4xdb</i>, <i>ia4eNJ</i>, <i>k8b</i>, <i>T8.tjii.8b</i>). Typing that by tapping would need a switch to the number page and back for every swap. With long presses it needs none, and a long press is exactly what a steady push from a pocket, seat or palm produces. <i>4r</i> is the giveaway: the same key, held and then tapped. The <span class="mono">³</span> and <span class="mono">¿</span> are the extra characters that pop up when the <span class="mono">3</span> and <span class="mono">?</span> keys are held. <span class="mono">"(?&gt;&gt;&lt;[*</span> come from the symbol page or from symbol hints on held letters. The exact keyboard app cannot be pinned down, so the tests above leave symbols out.</p>
+
+<h3>The words came from the keyboard, not from a writer</h3>
+<p>Ten words are whole dictionary words followed by a space: <i>the, for, Eddie, is, I, a, and, inherent, un, hi</i>. One random tap per letter would almost never spell an eight-letter word like <i>inherent</i>, letter for letter. Phone keyboards insert whole words in three ways:</p>
+<ul>
+  <li><b>The suggestion strip</b> above the keys. One tap inserts a word plus a space. After a space it offers likely next words (<i>the</i>, <i>I</i>, <i>and</i>, <i>for</i>, <i>is</i>), and it also offers words the owner types often. That would explain <i>TC</i> twice, <i>TCs</i>, and the capitalised name <i>Eddie</i>.</li>
+  <li><b>Double spaces</b> after <i>TC</i>, <i>Eddie</i> and <i>a</i>: the suggestion's automatic space, plus one tap on the space bar.</li>
+  <li><b>Double-space period:</b> two quick taps on the space bar after a word become “. ” (<i>is. zs</i>, <i>3j. 6im. T8</i>, <i>hi.&nbsp;&nbsp;&nbsp;&nbsp; c</i>). A suggestion's automatic space followed by one tap does not trigger it, which is why <i>TC</i> and <i>Eddie</i> are left with two spaces.</li>
+  <li><b>Swipe (glide) typing</b>, which is on by default in Gboard. A contact that slides across the letters is turned into the closest dictionary word, such as <i>inherent</i>.</li>
+</ul>
+<p>Read in order, the words give “the for Eddie is I a and inherent un hi”. That is not a sentence, and the capitals (<span class="mono">NVTCNJNETCITCIITN</span>) and the first letters of all runs spell nothing either.</p>
+
+<h2>Cipher checks</h2>
+<p>u/NickSB2013 wondered whether the text holds null characters around plain words. The real words carry no message (above). The 14 junk runs of three or more letters (<span class="mono">xdb fjhv icc enj tydt bci ogdfgdg jgd ggy ury tcs gjbbonoo ucf tjii</span>) were run through simple keyless transforms. Each run counts as a hit if it becomes a common English word (one of the 20,000 most frequent, three letters or more). The controls are 500 shuffles of the same letters into runs of the same lengths.</p>
+<div class="card" style="overflow-x:auto"><table id="battery"></table></div>
+<p>No transform beats its shuffled control, and the best single hit has p&nbsp;=&nbsp;0.25. The text is too short and too broken up for anything that needs a key, such as Vigenère or general substitution, to be checked. It also has no structure such a cipher would leave: the junk letters' index of coincidence is 0.055 (English 0.065, random 0.038). That middling value comes from the heavy <i>b c g d</i> bias, not from language.</p>
+
+<h2>What the thread said</h2>
+<table>
+  <tr><th>Who</th><th>Said</th><th>Verdict here</th></tr>
+  <tr><td>u/umdidyoufartbro (OP)</td><td>The boyfriend got it with a photo of trucks. The OP worried it was a coded message about trafficking, and later posted the text as a comment.</td><td>The worry was understandable, but the text holds no hidden content.</td></tr>
+  <tr><td>u/kurtcobainyoutube</td><td>“i doubt there's anyone in danger, but this is weird af.”</td><td class="ok">Agreed</td></tr>
+  <tr><td>u/Nervous-Minimum-27</td><td>“it is not a cipher”, with a guess about ASCII</td><td class="ok">Right that it is not a cipher</td></tr>
+  <tr><td>u/NickSB2013</td><td>“obvious null characters… and also plain text words. It looks more likely to be some kind of cipher than random text.”</td><td class="bad">The plain words and “nulls” are the keyboard's own output</td></tr>
+  <tr><td>u/YefimShifrin</td><td>Spam-bot gibberish “with some English words to fool the antispam filters”. Crossposted it to r/codes.</td><td>Unlikely. Filler in spam is made of dictionary words or random characters, not keys that sit next to each other. This came as MMS from a personal number, with a personal photo, and with no link or call to action.</td></tr>
+  <tr><td>u/mashuptwice (r/codes)</td><td>“he simply sat on his phone and it typed that by itself”</td><td class="ok">Supported by every test on this page</td></tr>
+</table>
+
+<h2>Analyzer (decoder)</h2>
+<p>Paste any text to sort it into words, lone taps and junk runs, map it onto the keyboard and compare its statistics with English. Hand-typed text, a substitution cipher and pocket text come out clearly different.</p>
+<textarea id="anIn" spellcheck="false"></textarea>
+<div class="row">
+  <button id="anGo">Analyze</button>
+  <button id="anReal">Load the message</button>
+  <button id="anEng">Load an English sample</button>
+  <button id="anSub">Load a substitution-cipher sample</button>
+</div>
+<div class="tx" id="anTx" style="min-height:2em"></div>
+<div class="kbwrap">
+  <svg class="kb" id="anKb" viewBox="0 0 420 228"></svg>
+  <div class="card" style="overflow-x:auto"><table id="anStats"></table></div>
+</div>
+
+<h2>Pocket-text simulator (encoder)</h2>
+<p>This is a toy model of an unattended touch screen. One contact patch wanders over the keyboard, mostly in small steps and sometimes jumping to a new spot near the middle. Some presses are long presses: on the top row they type the digit. The keyboard's own machinery adds the rest: shift and caps lock, the number page, the suggestion strip (generic common words only), double-space period, Enter and Backspace. The default parameters come from a random search (<span class="mono">work/tune_sim.py</span>) that fitted the message's ten statistics. The default seed, 2668, is the one of seeds 1–3,000 whose output comes closest to the message on those statistics. Other seeds show the spread.</p>
+<div class="ctl" id="simCtl"></div>
+<div class="row">
+  <label class="small">seed <input type="number" id="simSeed" value="2668" style="width:90px"></label>
+  <button id="simGo">Generate</button>
+  <button id="simNew">New seed</button>
+  <button id="simReset">Reset parameters</button>
+  <button id="simToAn">Send to analyzer</button>
+</div>
+<div class="tx" id="simOut"></div>
+
+<h2>How this was checked</h2>
+<ol>
+  <li>Both post records and all 22 comments were read from the Arctic Shift archive (saved in <span class="mono">work/</span>). The transcription was checked against the screenshot.</li>
+  <li>The text was split into runs of letters and digits. Whole common words followed by a space or period are “words”. Single letters standing alone are “lone taps”. Everything else is junk.</li>
+  <li>Each junk character was mapped to its key, with digits on their top-row letters. Then came adjacent-key distance, same-key repeats, touching neighbours, left/right alternation and centrality, against shuffled, English and uniform controls.</li>
+  <li>A battery of keyless transforms was run on the letter runs, against shuffled controls.</li>
+  <li>A pocket simulator was built and tuned to see whether one wandering contact plus the keyboard's normal features can produce text like this. It can: the message is within 1.3 standard deviations of the simulator's average on all ten statistics.</li>
+</ol>
+<p class="small">Files: <span class="mono">work/analyze.py</span> (all statistics → <span class="mono">work/results.json</span>, console log in <span class="mono">work/analyze_output.txt</span>), <span class="mono">work/tune_sim.py</span>, <span class="mono">work/build_report.py</span> + <span class="mono">work/template.html</span> → this page, <span class="mono">wordlist.js</span> (11,848 common words for the analyzer), <span class="mono">work/reddit_*_arctic_shift.json</span> (raw post and comment records). The phone number was removed from <span class="mono">screenshot.jpg</span>, and the unredacted image is not kept.</p>
+</main>
+
+<script src="wordlist.js"></script>
+<script>
+const R = {"message":"4xdb b 3 4r\"fjhv the 4 r icc b cc NV c 4v3 c c TC  ia4eNJ no(for cc c N³3tydt Eddie  2bci2 b is. zs k3 ogdfgdg v54522 29jgd ggy ury TCs .\nI a  xy TC gjbbonoo l k k8b and I3 ucf8f3hj3(9?>><\n[6g inherent b b ju¿ k8*I lo[v b 3j. 6im. T8.tjii.8b N un hi.     c e c 4a","observed":{"pairs":87,"mean_dist":2.2435538438209925,"doubles":10,"double_rate":0.11494252873563218,"near":29,"near_rate":0.3333333333333333,"alternation":0.42857142857142855,"centrality":1.7089041095890412,"chars":194,"digit_share":0.16494845360824742,"symbol_share":0.09278350515463918,"upper_share":0.08762886597938144,"space_share":0.25475285171102663,"word_char_share":0.17045454545454544,"words":["the","for","Eddie","is","I","a","and","inherent","un","hi"],"row_share":[0.4452054794520548,0.2534246575342466,0.3013698630136986]},"shuffle_null":{"n":20000,"mean_dist":{"mean":2.722522475892386,"sd":0.1527531131641751,"z":-3.1355736203988873,"p":0.0010499475026248687},"doubles":{"mean":4.42735,"sd":2.0202776981147914,"z":2.7583584203300773,"p":0.010699465026748662},"near":{"mean":19.1917,"sd":3.782611678457095,"z":2.592996805847315,"p":0.009349532523373831},"alternation":{"mean":0.5218928239181,"sd":0.05436942361518678,"z":-1.7164315738783071,"p":0.045797710114494274}},"english":{"pairs":374216,"mean_dist":3.3040765161754306,"doubles":9590,"double_rate":0.025626910661222396,"near":67433,"near_rate":0.18019806742629926,"alternation":0.5264243361691158,"centrality":2.2727562013822746,"row_share":[0.5001122471442365,0.3265825212670196,0.1733052315887439]},"english_null_mean_dist":{"mean":3.3005809188888975,"sd":0.2022670772836319,"z":-5.225897804345458,"p":0.0001999600079984003},"english_null_doubles":{"mean":2.1904,"sd":1.4552483774256544,"z":5.3665065848176665,"p":0.0001999600079984003},"uniform":{"pairs":26100,"mean_dist":3.240804834645063,"doubles":1014,"double_rate":0.03885057471264368,"near":4594,"near_rate":0.17601532567049807,"alternation":0.5141114565893327,"centrality":2.1923076923076925,"row_share":[0.38461538461538464,0.34615384615384615,0.2692307692307692]},"centrality_null_english":{"mean":2.274428595890411,"sd":0.09852002992852957,"z":-5.740198076590358,"p":4.999750012499375e-05},"centrality_null_uniform":{"mean":2.1913878424657534,"sd":0.10991581111211687,"z":-4.38957533038233,"p":4.999750012499375e-05},"key_heat_junk":{"r":10,"x":2,"d":5,"b":12,"e":11,"f":4,"j":8,"h":2,"v":5,"i":13,"c":17,"n":6,"t":9,"a":2,"o":8,"y":6,"w":5,"z":1,"s":2,"k":4,"g":8,"u":3,"l":2,"m":1},"digits":[["2",5],["3",8],["4",7],["5",2],["6",2],["8",5],["9",2]],"battery":[{"transform":"as written","hits":0,"control_mean":0.39,"control_p":1.0},{"transform":"reversed","hits":0,"control_mean":0.41,"control_p":1.0},{"transform":"Atbash","hits":0,"control_mean":0.15,"control_p":1.0},{"transform":"Caesar +1","hits":0,"control_mean":0.26,"control_p":1.0},{"transform":"Caesar +2","hits":0,"control_mean":0.39,"control_p":1.0},{"transform":"Caesar +3","hits":1,"control_mean":0.28,"control_p":0.251},{"transform":"Caesar +4","hits":0,"control_mean":0.05,"control_p":1.0},{"transform":"Caesar +5","hits":0,"control_mean":0.52,"control_p":1.0},{"transform":"Caesar +6","hits":1,"control_mean":0.49,"control_p":0.399},{"transform":"Caesar +7","hits":0,"control_mean":0.34,"control_p":1.0},{"transform":"Caesar +8","hits":0,"control_mean":0.28,"control_p":1.0},{"transform":"Caesar +9","hits":0,"control_mean":0.27,"control_p":1.0},{"transform":"Caesar +10","hits":0,"control_mean":0.33,"control_p":1.0},{"transform":"Caesar +11","hits":1,"control_mean":0.53,"control_p":0.425},{"transform":"Caesar +12","hits":0,"control_mean":0.45,"control_p":1.0},{"transform":"Caesar +13","hits":1,"control_mean":0.46,"control_p":0.375},{"transform":"Caesar +14","hits":0,"control_mean":0.15,"control_p":1.0},{"transform":"Caesar +15","hits":0,"control_mean":0.16,"control_p":1.0},{"transform":"Caesar +16","hits":0,"control_mean":0.31,"control_p":1.0},{"transform":"Caesar +17","hits":1,"control_mean":0.43,"control_p":0.363},{"transform":"Caesar +18","hits":0,"control_mean":0.27,"control_p":1.0},{"transform":"Caesar +19","hits":0,"control_mean":0.14,"control_p":1.0},{"transform":"Caesar +20","hits":0,"control_mean":0.55,"control_p":1.0},{"transform":"Caesar +21","hits":0,"control_mean":0.54,"control_p":1.0},{"transform":"Caesar +22","hits":0,"control_mean":0.15,"control_p":1.0},{"transform":"Caesar +23","hits":0,"control_mean":0.29,"control_p":1.0},{"transform":"Caesar +24","hits":1,"control_mean":0.63,"control_p":0.467},{"transform":"Caesar +25","hits":0,"control_mean":0.57,"control_p":1.0},{"transform":"one key left","hits":1,"control_mean":0.3,"control_p":0.273},{"transform":"one key right","hits":0,"control_mean":0.22,"control_p":1.0},{"transform":"one key up-left","hits":0,"control_mean":0.05,"control_p":1.0},{"transform":"one key up-right","hits":0,"control_mean":0.02,"control_p":1.0},{"transform":"one key down-left","hits":0,"control_mean":0.0,"control_p":1.0},{"transform":"one key down-right","hits":0,"control_mean":0.0,"control_p":1.0}],"battery_tokens":["xdb","fjhv","icc","enj","tydt","bci","ogdfgdg","jgd","ggy","ury","tcs","gjbbonoo","ucf","tjii"],"ic_keys":0.0547945205479452,"simulator":{"params":{"steps":230,"p_jump":0.26,"sx":1.82,"sy":0.92,"p_long":0.49,"p_caps_lock":0.9,"jx":5.02,"jy":2.2,"jsx":1.0,"jsy":1.3,"strip":0.52,"page_w":0.67},"mean":{"mean_dist":2.0948125158085573,"double_rate":0.10919288164340665,"near_rate":0.375830145179869,"alternation":0.4081935282101448,"centrality":1.7167120984145607,"digit_share":0.12048342614656847,"symbol_share":0.26351566161587564,"upper_share":0.05107341411358078,"word_char_share":0.30259680040059483,"space_share":0.23959284655267435},"sd":{"mean_dist":0.2692526247162949,"double_rate":0.04265816767515052,"near_rate":0.06708070819241677,"alternation":0.07774298863746243,"centrality":0.19794622521828042,"digit_share":0.03664597161266316,"symbol_share":0.13907299450136282,"upper_share":0.03963509289116936,"word_char_share":0.10260703880349828,"space_share":0.030233972585419305},"z_observed":{"mean_dist":0.5524229454370609,"double_rate":0.1347842020784884,"near_rate":-0.633517638553193,"alternation":0.26211881892413025,"centrality":-0.039444999857458835,"digit_share":1.2133674045174963,"symbol_share":-1.2276442099588458,"upper_share":0.922300143617051,"word_char_share":-1.2878478561213886,"space_share":0.5014228651402355}}};
+const COMMON = new Set((window.WORDS || []).map(w => w.toLowerCase()));
+
+// ------------------------------------------------------------ keyboard model
+const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"], XOFF = [0, 0.5, 1.5];
+const POS = {};
+ROWS.forEach((row, r) => [...row].forEach((c, i) => POS[c] = [XOFF[r] + i, r]));
+const DIGIT_BASE = {}; [..."1234567890"].forEach((d, i) => DIGIT_BASE[d] = "qwertyuiop"[i]);
+const SUPER = {"³": "3"};
+const isDigit = c => "0123456789".includes(c) || c in SUPER;
+function keyOf(ch) {
+  const c = SUPER[ch] || ch;
+  if ("0123456789".includes(c)) return DIGIT_BASE[c];
+  const l = c.toLowerCase();
+  return (l in POS) ? l : null;
+}
+const dist = (a, b) => Math.hypot(POS[a][0] - POS[b][0], POS[a][1] - POS[b][1]);
+
+function segments(msg) {
+  const out = []; const re = /[A-Za-z0-9³]+/g; let m;
+  while ((m = re.exec(msg))) {
+    const nxt = msg[m.index + m[0].length] || "", prv = m.index ? msg[m.index - 1] : "";
+    out.push({start: m.index, text: m[0], next: nxt, prev: prv});
+  }
+  for (const s of out) s.cls = classify(s);
+  return out;
+}
+function classify(s) {
+  const t = s.text;
+  const endsClean = ["", " ", "\n", "."].includes(s.next);
+  const startsClean = ["", " ", "\n", "("].includes(s.prev);
+  if (t.length === 1) {
+    if ((t === "I" || t === "a") && endsClean && startsClean && s.prev !== "(") return "word";
+    return (/[A-Za-z]/.test(t) && endsClean && startsClean) ? "single" : "junk";
+  }
+  if (/^[A-Za-z]+$/.test(t) && COMMON.has(t.toLowerCase()) && endsClean) return "word";
+  return "junk";
+}
+function pairStats(runs) {
+  let n = 0, d = 0, dbl = 0, near = 0, alt = 0, nalt = 0;
+  for (const s of runs) for (let i = 1; i < s.length; i++) {
+    const a = s[i - 1], b = s[i], dd = dist(a, b);
+    n++; d += dd; if (a === b) dbl++; if (dd <= 1.2) near++;
+    if (a !== b) { nalt++; if ((POS[a][0] < 4.75) !== (POS[b][0] < 4.75)) alt++; }
+  }
+  return {pairs: n, mean_dist: n ? d / n : 0, doubles: dbl, double_rate: n ? dbl / n : 0,
+          near_rate: n ? near / n : 0, alternation: nalt ? alt / nalt : 0};
+}
+function profile(msg) {
+  const segs = segments(msg);
+  const junk = segs.filter(s => s.cls === "junk").map(s => s.text);
+  const runs = junk.map(t => [...t].map(keyOf).join(""));
+  const keys = runs.join("") + segs.filter(s => s.cls === "single").map(s => s.text.toLowerCase()).join("");
+  const st = pairStats(runs);
+  st.centrality = keys.length ? [...keys].reduce((a, k) => a + Math.abs(POS[k][0] - 4.5), 0) / keys.length : 0;
+  const ns = [...msg].filter(c => !/\s/.test(c));
+  st.chars = ns.length;
+  st.digit_share = ns.filter(isDigit).length / Math.max(1, ns.length);
+  st.symbol_share = ns.filter(c => !/[A-Za-z0-9]/.test(c) && !(c in SUPER)).length / Math.max(1, ns.length);
+  st.upper_share = ns.filter(c => /[A-Z]/.test(c)).length / Math.max(1, ns.length);
+  st.space_share = [...msg].filter(c => c === " ").length / Math.max(1, msg.length);
+  const segChars = segs.reduce((a, s) => a + s.text.length, 0);
+  st.word_char_share = segs.filter(s => s.cls === "word").reduce((a, s) => a + s.text.length, 0) / Math.max(1, segChars);
+  const rows = [0, 0, 0]; for (const k of keys) rows[POS[k][1]]++;
+  st.row_share = rows.map(v => keys.length ? v / keys.length : 0);
+  st.words = segs.filter(s => s.cls === "word").map(s => s.text);
+  return {st, segs, runs, keys};
+}
+
+// ------------------------------------------------------------ rendering helpers
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function renderText(el, msg, segs, curIndex) {
+  const cls = new Array(msg.length).fill("");
+  for (const s of segs) for (let i = s.start; i < s.start + s.text.length; i++) cls[i] = "c-" + s.cls;
+  let h = "";
+  for (let i = 0; i < msg.length; i++) {
+    const c = msg[i];
+    let k = cls[i];
+    if (isDigit(c)) k += " c-digit";
+    else if (!/[A-Za-z0-9\s]/.test(c)) k += " c-sym";
+    if (i > 0 && c === " " && msg[i - 1] === " ") k += " c-sp";
+    if (curIndex !== undefined && curIndex[0] <= i && i < curIndex[1]) k += " c-cur";
+    const t = c === "\n" ? "↵\n" : esc(c);
+    h += k.trim() ? `<span class="${k.trim()}" data-i="${i}">${t}</span>` : t;
+  }
+  el.innerHTML = h;
+}
+
+// keyboard SVG: key unit 40px, strip row at top
+const U = 40, PADX = 10, TOPY = 34;
+function keyRects() {
+  const ks = [];
+  ROWS.forEach((row, r) => [...row].forEach((c, i) => ks.push({id: c, label: c, x: XOFF[r] + i, y: r, w: 1})));
+  ks.push({id: "shift", label: "⇧", x: 0, y: 2, w: 1.4});
+  ks.push({id: "back", label: "⌫", x: 8.6, y: 2, w: 1.4});
+  ks.push({id: "page", label: "?123", x: 0, y: 3, w: 1.25});
+  ks.push({id: ",", label: ",", x: 1.25, y: 3, w: 1});
+  ks.push({id: "space", label: "space", x: 2.25, y: 3, w: 4.5});
+  ks.push({id: ".", label: ".", x: 6.75, y: 3, w: 1});
+  ks.push({id: "enter", label: "↵", x: 7.75, y: 3, w: 2.25});
+  return ks;
+}
+const KEYS = keyRects();
+function drawKeyboard(svg, heat, opts = {}) {
+  const max = Math.max(1, ...Object.values(heat || {}));
+  let h = `<rect x="0" y="0" width="420" height="228" rx="10" fill="var(--card)" stroke="var(--line)"/>`;
+  h += `<rect x="${PADX}" y="6" width="${10 * U}" height="22" rx="5" fill="${opts.strip ? "var(--accent-bg)" : "var(--bg)"}" stroke="${opts.strip ? "var(--accent)" : "var(--line)"}"/>`;
+  h += `<text x="${PADX + 5 * U}" y="21" font-size="11" text-anchor="middle" fill="var(--muted)">${opts.stripText ? esc(opts.stripText) : "suggestion strip"}</text>`;
+  for (const k of KEYS) {
+    const x = PADX + k.x * U + 2, y = TOPY + k.y * 46 + 2, w = k.w * U - 4, hh = 42;
+    const v = heat && heat[k.id] ? heat[k.id] / max : 0;
+    const fill = v ? `rgba(var(--heat),${(0.12 + 0.78 * v).toFixed(2)})` : "var(--bg)";
+    const cur = opts.cur === k.id;
+    h += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="${fill}" stroke="${cur ? "var(--blue)" : "var(--line)"}" stroke-width="${cur ? 3 : 1}"/>`;
+    const tc = v > 0.55 ? "#fff" : "var(--fg)";
+    const fs = k.label.length > 2 ? 11 : 15;
+    h += `<text x="${x + w / 2}" y="${y + 26}" font-size="${fs}" text-anchor="middle" style="fill:${tc}">${esc(k.label)}</text>`;
+    if (k.y === 0 && opts.digits !== false) {
+      const d = "1234567890"["qwertyuiop".indexOf(k.id)];
+      h += `<text x="${x + w - 6}" y="${y + 12}" font-size="9" text-anchor="end" style="fill:${v > 0.55 ? "#fff" : "var(--muted)"}">${d}</text>`;
+    }
+    if (heat && heat[k.id]) h += `<text x="${x + 5}" y="${y + hh - 5}" font-size="9" style="fill:${tc}" opacity=".8">${heat[k.id]}</text>`;
+  }
+  if (opts.path && opts.path.length > 1) {
+    const pts = opts.path.map(id => {
+      const k = KEYS.find(q => q.id === id);
+      return k ? [PADX + (k.x + k.w / 2) * U, TOPY + k.y * 46 + 23] : (id === "strip" ? [PADX + 5 * U, 17] : null);
+    }).filter(Boolean);
+    h += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linejoin="round" opacity=".7"/>`;
+    const last = pts[pts.length - 1];
+    h += `<circle cx="${last[0]}" cy="${last[1]}" r="6" fill="var(--blue)"/>`;
+  }
+  svg.innerHTML = h;
+}
+
+// ------------------------------------------------------------ the message
+const MSG = R.message;
+const P = profile(MSG);
+renderText(document.getElementById("tx"), MSG, P.segs);
+document.getElementById("copyRaw").onclick = () => {
+  navigator.clipboard.writeText(MSG).then(() => document.getElementById("copyMsg").textContent = "copied");
+};
+
+// press list for playback
+function pressList(msg, segs) {
+  const wordAt = {}; for (const s of segs) if (s.cls === "word") wordAt[s.start] = s;
+  const out = [];
+  for (let i = 0; i < msg.length; i++) {
+    const c = msg[i];
+    if (wordAt[i]) { const s = wordAt[i]; out.push({key: "strip", span: [i, i + s.text.length], what: `suggestion / swipe word “${s.text}”`}); i += s.text.length - 1; continue; }
+    const k = keyOf(c);
+    if (k) {
+      let what;
+      if (isDigit(c)) what = c in SUPER ? `“${c}”: pop-up character under 3 (top-row key ${k.toUpperCase()} position)` : `“${c}” = long press on ${k.toUpperCase()}`;
+      else if (/[A-Z]/.test(c)) what = `“${c}” = shift + ${k.toUpperCase()}`;
+      else what = `tap ${k.toUpperCase()}`;
+      out.push({key: k, span: [i, i + 1], what, long: isDigit(c)});
+    } else if (c === " ") out.push({key: "space", span: [i, i + 1], what: "space bar"});
+    else if (c === "\n") out.push({key: "enter", span: [i, i + 1], what: "Enter (new line)"});
+    else if (c === ".") out.push({key: ".", span: [i, i + 1], what: "period key (or double-space period)"});
+    else out.push({key: "page", span: [i, i + 1], what: `“${c}”: symbol page or held-key pop-up (position not modelled)`});
+  }
+  return out;
+}
+const PRESSES = pressList(MSG, P.segs);
+const HEAT_JUNK = R.key_heat_junk, HEAT_ALL = {};
+for (const p of PRESSES) HEAT_ALL[p.key] = (HEAT_ALL[p.key] || 0) + 1;
+delete HEAT_ALL.strip;
+let heatMode = "junk", step = 0, timer = null;
+const slider = document.getElementById("pSlider"); slider.max = PRESSES.length - 1;
+function showStep() {
+  const p = PRESSES[step];
+  const path = PRESSES.slice(Math.max(0, step - 4), step + 1).map(q => q.key);
+  const heat = heatMode === "junk" ? HEAT_JUNK : heatMode === "all" ? HEAT_ALL : null;
+  drawKeyboard(document.getElementById("kb"), heat, {cur: p.key, path, strip: p.key === "strip",
+    stripText: p.key === "strip" ? MSG.slice(p.span[0], p.span[1]) : null});
+  renderText(document.getElementById("tx"), MSG, P.segs, p.span);
+  let d = "";
+  if (step > 0 && POS[p.key] && POS[PRESSES[step - 1].key]) d = ` · ${dist(PRESSES[step - 1].key, p.key).toFixed(2)} key widths from the previous press`;
+  document.getElementById("stepInfo").innerHTML = `<b>Press ${step + 1} / ${PRESSES.length}</b><br>${esc(p.what)}${d}`;
+  slider.value = step;
+}
+slider.oninput = () => { step = +slider.value; showStep(); };
+document.getElementById("pPrev").onclick = () => { step = Math.max(0, step - 1); showStep(); };
+document.getElementById("pNext").onclick = () => { step = Math.min(PRESSES.length - 1, step + 1); showStep(); };
+document.getElementById("pPlay").onclick = (e) => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = "▶ play"; return; }
+  e.target.textContent = "❚❚ pause";
+  timer = setInterval(() => { if (step >= PRESSES.length - 1) { clearInterval(timer); timer = null; e.target.textContent = "▶ play"; return; } step++; showStep(); }, 380);
+};
+document.querySelectorAll("[data-heat]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-heat]").forEach(q => q.classList.remove("on")); b.classList.add("on");
+  heatMode = b.dataset.heat; showStep();
+});
+showStep();
+
+// ------------------------------------------------------------ evidence tables
+const f2 = v => v.toFixed(2), pct = v => (100 * v).toFixed(1) + "%";
+const fp = p => p < 0.001 ? "&lt; 0.001" : p.toFixed(3);
+(function statsTable() {
+  const o = R.observed, sh = R.shuffle_null, en = R.english, un = R.uniform, sm = R.simulator;
+  const rows = [
+    ["Mean distance between consecutive keys (key widths)", f2(o.mean_dist),
+     `${f2(sh.mean_dist.mean)} ± ${f2(sh.mean_dist.sd)} <span class="z">p ${fp(sh.mean_dist.p)}</span>`,
+     `${f2(en.mean_dist)} <span class="z">z ${f2(R.english_null_mean_dist.z)}</span>`, f2(un.mean_dist), f2(sm.mean.mean_dist)],
+    ["Same key twice in a row", `${o.doubles} (${pct(o.double_rate)})`,
+     `${sh.doubles.mean.toFixed(1)} ± ${sh.doubles.sd.toFixed(1)} <span class="z">p ${fp(sh.doubles.p)}</span>`,
+     `${pct(en.double_rate)} <span class="z">z ${f2(R.english_null_doubles.z)}</span>`, pct(un.double_rate), pct(sm.mean.double_rate)],
+    ["Same or touching key (≤ 1.2 widths)", pct(o.near_rate),
+     `${pct(sh.near.mean / o.pairs)} <span class="z">p ${fp(sh.near.p)}</span>`, pct(en.near_rate), pct(un.near_rate), pct(sm.mean.near_rate)],
+    ["Steps that switch keyboard half (left ↔ right)", pct(o.alternation),
+     `${pct(sh.alternation.mean)} <span class="z">p ${fp(sh.alternation.p)}</span>`, pct(en.alternation), pct(un.alternation), pct(sm.mean.alternation)],
+    ["Mean distance from the centre column (key widths)", f2(o.centrality), "(same keys)",
+     `${f2(en.centrality)} <span class="z">z ${f2(R.centrality_null_english.z)}</span>`,
+     `${f2(un.centrality)} <span class="z">z ${f2(R.centrality_null_uniform.z)}</span>`, f2(sm.mean.centrality)],
+    ["Presses on the bottom letter row (z–m)", pct(o.row_share[2]), "(same keys)", pct(en.row_share[2]), pct(un.row_share[2]), "–"],
+    ["Digits among non-space characters", pct(o.digit_share), "–", "≈ 0", "–", pct(sm.mean.digit_share)],
+    ["Characters inside whole words", pct(o.word_char_share), "–", "≈ 100%", "–", pct(sm.mean.word_char_share)],
+  ];
+  let h = `<tr><th>Statistic (junk runs: ${o.pairs} key pairs)</th><th class="n">Message</th><th class="n">Same keys shuffled</th><th class="n">English words</th><th class="n">Uniform random</th><th class="n">Pocket simulator</th></tr>`;
+  for (const r of rows) h += `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="n">${v}</td>`).join("")}</tr>`;
+  document.getElementById("stats").innerHTML = h;
+})();
+(function batteryTable() {
+  const rows = R.battery.slice().sort((a, b) => a.control_p - b.control_p);
+  const hit = rows.filter(r => r.hits > 0), zero = rows.filter(r => r.hits === 0);
+  let h = `<tr><th>Transform</th><th class="n">Runs that become words</th><th class="n">Shuffled control (mean)</th><th class="n">p</th></tr>`;
+  for (const r of hit) h += `<tr><td>${r.transform}</td><td class="n">${r.hits} / ${R.battery_tokens.length}</td><td class="n">${r.control_mean.toFixed(2)}</td><td class="n">${r.control_p.toFixed(3)}</td></tr>`;
+  h += `<tr><td colspan="4">The other ${zero.length} transforms gave 0 / ${R.battery_tokens.length}: ${zero.map(r => r.transform).join(", ")}.</td></tr>`;
+  document.getElementById("battery").innerHTML = h;
+})();
+document.getElementById("digitList").textContent = R.digits.map(([d, n]) => `${d}×${n}`).join("  ");
+
+// ------------------------------------------------------------ analyzer
+const ENG_SAMPLE = "I parked at the yard for the night and the guys are all here. Eddie says hi. Talk tomorrow, take care.";
+function subSample() {
+  const a = "abcdefghijklmnopqrstuvwxyz".split(""), k = "qwnvmxjazlcbeptyhrisdukgfo".split("");
+  return ENG_SAMPLE.toLowerCase().replace(/[a-z]/g, c => k[a.indexOf(c)]);
+}
+function analyze() {
+  const t = document.getElementById("anIn").value;
+  if (!t.trim()) return;
+  const A = profile(t);
+  renderText(document.getElementById("anTx"), t, A.segs);
+  const heat = {}; for (const k of A.keys) heat[k] = (heat[k] || 0) + 1;
+  drawKeyboard(document.getElementById("anKb"), heat, {});
+  const o = R.observed, en = R.english, s = A.st;
+  const rows = [
+    ["Junk key pairs", s.pairs, o.pairs, "–"],
+    ["Mean key distance", f2(s.mean_dist), f2(o.mean_dist), f2(en.mean_dist)],
+    ["Same key twice", pct(s.double_rate), pct(o.double_rate), pct(en.double_rate)],
+    ["Touching keys", pct(s.near_rate), pct(o.near_rate), pct(en.near_rate)],
+    ["Left/right switches", pct(s.alternation), pct(o.alternation), pct(en.alternation)],
+    ["Distance from centre", f2(s.centrality), f2(o.centrality), f2(en.centrality)],
+    ["Digits", pct(s.digit_share), pct(o.digit_share), "≈ 0"],
+    ["Chars in whole words", pct(s.word_char_share), pct(o.word_char_share), "≈ 100%"],
+  ];
+  let h = `<tr><th></th><th class="n">Your text</th><th class="n">Message</th><th class="n">English</th></tr>`;
+  for (const r of rows) h += `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="n">${v}</td>`).join("")}</tr>`;
+  h += `<tr><td colspan="4" class="small">Words found: ${esc(s.words.join(" ")) || "none"}${s.pairs < 30 ? " · few junk pairs, so the key statistics are noisy" : ""}</td></tr>`;
+  document.getElementById("anStats").innerHTML = h;
+}
+document.getElementById("anGo").onclick = analyze;
+document.getElementById("anReal").onclick = () => { document.getElementById("anIn").value = MSG; analyze(); };
+document.getElementById("anEng").onclick = () => { document.getElementById("anIn").value = ENG_SAMPLE; analyze(); };
+document.getElementById("anSub").onclick = () => { document.getElementById("anIn").value = subSample(); analyze(); };
+document.getElementById("anIn").value = MSG; analyze();
+
+// ------------------------------------------------------------ simulator (same model as analyze.py)
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gaussFn(rnd) { return (mu, sd) => { let u = 0, v = 0; while (u === 0) u = rnd(); while (v === 0) v = rnd(); return mu + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }; }
+const SUGGEST = ["the", "I", "and", "for", "is", "a", "to", "you", "it", "in", "on", "hi", "no", "so", "what", "that", "of", "my", "me", "ok", "just", "be"];
+const SYM1 = "@#$_&-+()", SYM2 = "*\"':;!?";
+function simKey(x, y, page, prm) {
+  const r = Math.floor(y);
+  if (r < 0) return ["suggest", Math.min(2, Math.floor(x / 3.34))];
+  if (r === 0) { const i = Math.min(9, Math.max(0, Math.floor(x))); return ["char", page === "abc" ? "qwertyuiop"[i] : "1234567890"[i]]; }
+  if (r === 1) { const i = Math.min(8, Math.max(0, Math.floor(x - 0.5))); return ["char", page === "abc" ? "asdfghjkl"[i] : SYM1[i]]; }
+  if (r === 2) {
+    if (x < 1.5) return page === "abc" ? ["shift"] : ["page2"];
+    if (x >= 8.5) return ["back"];
+    const i = Math.min(6, Math.max(0, Math.floor(x - 1.5))); return ["char", page === "abc" ? "zxcvbnm"[i] : SYM2[i]];
+  }
+  if (x < prm.page_w) return ["page"];
+  if (x < 2.25) return ["char", ","];
+  if (x < 6.75) return ["space"];
+  if (x < 7.75) return ["char", "."];
+  return ["enter"];
+}
+function simulate(seed, prm) {
+  const rnd = mulberry32(seed), g = gaussFn(rnd);
+  const out = []; let page = "abc", shift = 0, x = 5, y = 1.5, lastSpace = false;
+  for (let s = 0; s < prm.steps; s++) {
+    if (rnd() < prm.p_jump) { x = g(prm.jx, prm.jsx); y = g(prm.jy, prm.jsy); }
+    else { x += g(0, prm.sx); y += g(0, prm.sy); }
+    x = Math.min(9.99, Math.max(0, x)); y = Math.min(3.99, Math.max(-prm.strip, y));
+    const [kind, val] = simKey(x, y, page, prm);
+    const long = rnd() < prm.p_long;
+    const wasSpace = lastSpace; lastSpace = (kind === "space");
+    if (kind === "char") {
+      let c = val;
+      if (page === "abc" && /[a-z]/.test(c)) {
+        if (long && "qwertyuiop".includes(c)) c = "1234567890"["qwertyuiop".indexOf(c)];
+        else if (shift) { c = c.toUpperCase(); if (shift === 1) shift = 0; }
+      }
+      out.push(c);
+    } else if (kind === "space") {
+      if (wasSpace && out.length >= 2 && out[out.length - 1] === " " && /[A-Za-z0-9]/.test(out[out.length - 2])) { out[out.length - 1] = "."; out.push(" "); }
+      else out.push(" ");
+      if (out[out.length - 2] === ".") shift = 1;
+    } else if (kind === "shift") {
+      shift = (shift === 1 && rnd() < prm.p_caps_lock) ? 2 : (shift ? 0 : 1);
+    } else if (kind === "page") page = page === "abc" ? "sym" : "abc";
+    else if (kind === "back") out.pop();
+    else if (kind === "enter") out.push("\n");
+    else if (kind === "suggest") {
+      while (out.length && /[A-Za-z]/.test(out[out.length - 1])) out.pop();
+      const w = SUGGEST[(val * 7 + Math.floor(rnd() * SUGGEST.length)) % SUGGEST.length];
+      out.push(...(w + " "));
+    }
+  }
+  return out.join("").trim();
+}
+const SIMDEF = Object.assign({}, R.simulator.params);
+const SIMSPEC = [
+  ["steps", "presses", 50, 600, 10], ["p_jump", "chance of a jump", 0, 0.6, 0.01],
+  ["sx", "step size across (keys)", 0.1, 3, 0.05], ["sy", "step size up/down (rows)", 0.1, 2, 0.02],
+  ["p_long", "long-press chance", 0, 0.9, 0.01], ["p_caps_lock", "shift→caps lock chance", 0, 1, 0.01],
+  ["jx", "jump centre x", 0, 10, 0.05], ["jy", "jump centre row", -0.5, 3.5, 0.05],
+  ["jsx", "jump spread x", 0.2, 4, 0.05], ["jsy", "jump spread rows", 0.2, 2.5, 0.05],
+  ["strip", "suggestion-strip reach", 0, 1, 0.01], ["page_w", "?123 key width", 0.3, 2, 0.01]];
+const prm = Object.assign({}, SIMDEF);
+function buildCtl() {
+  let h = "";
+  for (const [k, lab, lo, hi, st] of SIMSPEC) h += `<label>${lab}: <span class="mono" id="v_${k}">${prm[k]}</span><input type="range" min="${lo}" max="${hi}" step="${st}" value="${prm[k]}" data-k="${k}"></label>`;
+  document.getElementById("simCtl").innerHTML = h;
+  document.querySelectorAll("#simCtl input").forEach(inp => inp.oninput = () => {
+    prm[inp.dataset.k] = +inp.value; document.getElementById("v_" + inp.dataset.k).textContent = inp.value; runSim();
+  });
+}
+function runSim() {
+  const seed = +document.getElementById("simSeed").value || 1;
+  const t = simulate(seed, prm);
+  const A = profile(t);
+  renderText(document.getElementById("simOut"), t, A.segs);
+}
+document.getElementById("simGo").onclick = runSim;
+document.getElementById("simNew").onclick = () => { document.getElementById("simSeed").value = Math.floor(Math.random() * 1e6); runSim(); };
+document.getElementById("simReset").onclick = () => { Object.assign(prm, SIMDEF); buildCtl(); runSim(); };
+document.getElementById("simToAn").onclick = () => { document.getElementById("anIn").value = document.getElementById("simOut").textContent.replace(/↵/g, ""); analyze(); document.getElementById("anIn").scrollIntoView({behavior: "smooth"}); };
+buildCtl(); runSim();
+</script>
+</body>
+</html>

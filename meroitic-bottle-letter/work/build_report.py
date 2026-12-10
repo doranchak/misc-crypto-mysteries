@@ -216,6 +216,9 @@ svg.page text{font:700 62px -apple-system,sans-serif;fill:#fff;stroke:#000;strok
 .sheet img{height:34px} .sheet .gap{width:16px;flex:none} .sheet .miss{display:inline-block;height:34px;width:22px;border:1.5px dashed #c2410c;border-radius:4px;color:#c2410c;font:700 13px/34px var(--mono);text-align:center;flex:none}
 .sheet .pn{font:700 20px/34px var(--mono);color:#555}
 .order{float:right;margin:0 0 10px 16px}
+blockquote.ask{font:16px/1.65 Georgia,"Times New Roman",serif;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:12px 22px;margin:10px 0}
+blockquote.ask p{margin:0 0 10px} blockquote.ask p:last-child{margin-bottom:0}
+table.ans td{vertical-align:top} table.ans td:first-child{font:15px/1.45 Georgia,serif;width:34%}
 """
 
 JS = r"""
@@ -317,8 +320,9 @@ HTMLDOC = f"""<!DOCTYPE html>
 <body>
 <header>
 <h1>The bottle letter in Meroitic-style signs
-<span class="sub">Four laminated pencil pages found in a bottle by a metal detectorist under a felled tree in a
-St. Louis neighbourhood park. The finder sent photos to the author.</span></h1>
+<span class="sub">Four laminated pencil pages found in a bottle by a metal detectorist under a felled tree in
+Lewis Park, a small neighbourhood park in St. Louis (University City, near Washington University). The finder sent
+photos to the author; their request is quoted <a href="#request">below</a>.</span></h1>
 <div class="status">Solved: English, written backwards (right to left, bottom line first) in an alphabet of
 Meroitic cursive signs</div>
 </header>
@@ -351,6 +355,51 @@ tables further down.</p>
 <p class="small muted">The ages in page 3 appear in that order: an Egyptian hieroglyphic numeral 19 (∩ and nine
 strokes), then the Ethiopic numeral ፲፩ = 11. The Tuat (Duat) is the ancient Egyptian underworld. Mama/Baba is
 Swahili for mother/father.</p>
+</section>
+
+<section id="request">
+<h2>The finder’s request</h2>
+<p class="muted small">The finder’s message to the author, quoted as sent. The finder is not named here.</p>
+<blockquote class="ask">
+<p>Some years back I found a four page letter in code placed in a bottle. A friend and I were metal detecting at a
+park when I found it. I dont have the resources or smarts to figure it out. Please please please help me.</p>
+<p>I have the letters laminated. I will send copies and what little I found out about them. Thank you so much.</p>
+<p>The letters are number 1-4 in swahili. There are Egyptian hieroglyphs on page A. Looks like math to me.</p>
+<p>It’s a small neighborhood park here in Saint Louis. The park was under construction at the time I found it under
+a tree the workers had knocked down. I have had them for about 4 years.</p>
+<p>The Park is Called Lewis park.</p>
+<p>On the page A or Moja I believe is the key to the code maybe. All of the pages are written in pencil, but the one
+part is in pen.</p>
+<p>I live in a very old area, close to Washington University. The park belong to a famous writer I do believe.</p>
+</blockquote>
+<h3>The finder’s observations, checked against the solution</h3>
+<div class="scroll"><table class="ans">
+<tr><th>The finder noticed</th><th>What the decipherment shows</th></tr>
+<tr><td>“The letters are number 1-4 in swahili.”</td><td><b>Correct.</b> Each page has a box with an Ethiopic
+(Ge’ez) numeral ፩ ፪ ፫ ፬ labelled <i>moja, mbili, tatu, nne</i>, Swahili for one to four. They are page numbers,
+and the text runs on across the pages in exactly that order.</td></tr>
+<tr><td>“There are Egyptian hieroglyphs on page A.”</td><td><b>Correct.</b> Page 1 (moja) has a hieroglyphic
+cartouche and a block of about 35 hieroglyphs. They mix Egyptian signs with signs from the Meroitic hieroglyphic
+list. The block is not deciphered (see <a href="#marks">Other marks</a>), but the letter can be read without it.</td></tr>
+<tr><td>“Looks like math to me.”</td><td>The pages contain numbers but no calculation. There are the four page
+numerals, two ages on page 3 (Egyptian hieroglyphic 19 and Ethiopic ፲፩ = 11), and possibly 1994 in the round
+seal. The body of the letter is a simple letter-for-letter substitution: each sign stands for one English letter.</td></tr>
+<tr><td>“On the page A or Moja I believe is the key to the code maybe.”</td><td>No key table is written on page
+1. Its hieroglyph block does not repeat the pencil text. The key came from the words themselves. Still, page 1 is
+where the break began: its top line, “in knowledge” (the last words of page 1 in reading order), fixed seven
+letters at once.</td></tr>
+<tr><td>“All of the pages are written in pencil, but the one part is in pen.”</td><td><b>Correct.</b> The pen part
+on page 1 is in the same alphabet. It reads <i>“to tha tuat / frm →”</i>, i.e. “to the Tuat” (the Egyptian
+underworld), “from” → the cartouche. It is written like the address on an envelope.</td></tr>
+<tr><td>“The park was under construction … under a tree the workers had knocked down. I have had them for about 4
+years.”</td><td>The pages do not say when they were written. The round seal on every page may read 1994, but that
+reading is tentative. In the letter, the writer asks that their soul be sent to “the Tuat, land of dreams” if they
+die “between the age of 19 to 11 years”. That suggests a young writer, and the spelling slips (“fitory”, “worrir”,
+“minnision”) fit a young writer too.</td></tr>
+<tr><td>“The Park is Called Lewis park … The park belong to a famous writer I do believe.”</td><td>Lewis Park is in
+University City, next to Washington University. It is named for <b>Edward Gardner Lewis</b> (1869–1950), who
+founded University City. He was a magazine publisher rather than a writer.</td></tr>
+</table></div>
 </section>
 
 <section>
@@ -409,7 +458,7 @@ into letters with the key, unedited.</p>
 written like an address on the outside of a letter.</p>
 </section>
 
-<section>
+<section id="marks">
 <h2>Other marks on the pages</h2>
 <div class="figrow">
 <figure><img src="figs/boxes.jpg" alt="The four page-number boxes"><figcaption>Page-number boxes: Ethiopic numerals

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My own encrypted text part2 (r/ciphers): solved</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;--accent:#b4532a;--good:#1f6f43;--good-soft:#e1f1e7;--blue:#2457a6;--blue-soft:#e3ebf8;--warn:#c2410c;--warn-soft:#fde7d9;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--series:#257de0;--flip:#257de0;--flipc:#6a4ce2;--axis:#c2c2c2;--chip-ink:#fff}
+@media (prefers-color-scheme: dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;--soft:#22272c;--accent:#e8895c;--good:#6cc08b;--good-soft:#1c3025;--blue:#86aef0;--blue-soft:#1d2738;--warn:#f0915a;--warn-soft:#3a2618;
+--series:#338ced;--flip:#338ced;--flipc:#9887ef;--axis:#474747}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1060px;margin:0 auto;padding:0 24px} header{padding-top:28px} main{padding-bottom:80px}
+h1{font-size:26px;margin:0 0 4px} h1 .sub{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+h2{font-size:20px;margin:0 0 6px} h3{font-size:16px;margin:18px 0 4px} section{margin-top:36px} a{color:var(--accent)} p{margin:6px 0 10px}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:6px 10px;font-weight:600;margin-top:10px}
+.plain{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;padding:14px 20px;margin:12px 0}
+.plain pre{font:600 15px/1.55 var(--mono);margin:0;white-space:pre-wrap}
+.twocol{display:flex;flex-wrap:wrap;gap:0 40px} .twocol>pre{flex:1 1 300px}
+.mono{font-family:var(--mono)} .muted{color:var(--muted)} .small{font-size:13px}
+table{border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px;margin:8px 0}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12.5px;color:var(--muted);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+mark{background:var(--warn-soft);color:var(--warn);font-weight:700;border-radius:2px;padding:0}
+.cols{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.steps{counter-reset:s;padding-left:0;list-style:none} .steps>li{counter-increment:s;position:relative;padding-left:34px;margin:12px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--soft);border:1px solid var(--line);text-align:center;font:600 13px/23px -apple-system,sans-serif;color:var(--muted)}
+pre.beam{font:13px/1.45 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;max-height:330px;overflow:auto;margin:8px 0}
+details summary{cursor:pointer;color:var(--accent)}
+.chart .fill{fill:var(--series)} .chart .axis{stroke:var(--axis);stroke-width:1}
+.chart text{font:11.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle} .chart .val{fill:var(--ink)} .chart .tick{fill:var(--muted);font-family:var(--mono)}
+.chart .bar:hover .fill{opacity:.8}
+table.markov td{font:11.5px var(--mono);padding:2px 5px;text-align:right} table.markov th{font:11px var(--mono);padding:2px 5px}
+/* run strip: 8 cells, bit 7 left */
+.strip{display:inline-flex;gap:1px;vertical-align:middle} .strip i{display:block;width:9px;height:13px;border-radius:2px;background:var(--soft);border:1px solid var(--line)}
+.strip i.f{background:var(--flip);border-color:var(--flip)} .strip.c i.f{background:var(--flipc);border-color:var(--flipc)}
+.strip.sm i{width:5px;height:9px;border-radius:1px}
+/* tools */
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}
+.tool h3{margin-top:0}
+.tool textarea,.tool input[type=text]{width:100%;font:14px/1.5 var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
+.tool select{font:13px -apple-system,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.tool button,.seg button{font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer;margin:6px 6px 0 0}
+.tool button:hover,.seg button:hover{border-color:var(--accent)} .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tool .note{font-size:13px;color:var(--warn);min-height:1em;margin:6px 0 0} .tool .note.ok{color:var(--good)}
+.tool .out{font:14px/1.55 var(--mono);background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--good);border-radius:6px;padding:8px 14px;margin:6px 0 4px;white-space:pre-wrap;min-height:2.4em;max-height:420px;overflow:auto;word-break:break-all}
+.tool label{font-size:13px;color:var(--muted)} .tool .opts{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:6px 0}
+/* visualiser */
+#vis .row{display:flex;flex-wrap:nowrap;gap:1px;margin:2px 0 5px;overflow-x:auto;padding-bottom:2px}
+#vis .ch{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;min-width:21px;border:1px solid var(--line);border-radius:4px;padding:1px 1px 2px;background:var(--panel);cursor:pointer}
+#vis .ch:hover,#vis .ch.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#vis .cg{font:12px/1.3 var(--mono);color:var(--blue);white-space:pre;min-height:16px} #vis .pg{font:700 15px/1.3 var(--mono);color:var(--good);white-space:pre;min-height:20px}
+#vis .pg.ws{color:var(--muted);font-weight:400;font-size:10px}
+#vis .ms{display:flex;flex-direction:column;gap:1px;align-items:center}
+#vis.hidec .cg{display:none} #vis.hidep .pg{display:none} #vis.hidem .ms{display:none}
+.hx{font:9.5px/1 var(--mono);border:1px solid currentColor;border-radius:3px;padding:1px 2px;opacity:.75}
+.ctl{opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);align-items:center;margin:6px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+#detail{position:sticky;top:8px;z-index:2;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13.5px;min-height:3em}
+#detail table{margin:4px 0;font-size:12.5px} #detail td{padding:2px 7px;font-family:var(--mono)}
+.cand{display:inline-block;font:12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin:1px}
+.cand.t{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
+#raster{display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel);max-width:100%;cursor:crosshair}
+.seg{margin:4px 0 6px}
+/* transcription */
+.dump{font:12.5px/1.5 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;white-space:pre}
+.dump .off{color:var(--muted)} .dump .nul{background:var(--warn-soft);color:var(--warn);font-weight:700;border-radius:2px} .dump .lf{background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:2px}
+.dump .sp{outline:1px dashed var(--muted);border-radius:2px}
+.posted{font:13px/1.5 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+<h1>My own encrypted text part2<span class="sub">A home-made cipher posted to r/ciphers by
+<a href="https://www.reddit.com/user/atm_711/">u/atm_711</a> on 9 December 2026:
+<a href="https://www.reddit.com/r/ciphers/comments/1ygx99p/my_own_encrypted_text_part2/">“My own encrypted text part2.”</a>
+The poster said it holds Hungarian text, “part of a work by a famous Hungarian poet”. It is the sequel to
+<a href="../my-own-encrypted-text-hungarian/">Part 1</a>, which flipped one bit per byte.</span></h1>
+<div class="status">Solved, no key needed: Petőfi Sándor, <i>Arany Lacinak</i> (1847), second half. Each byte is XORed with a run of adjacent bits.</div>
+</header>
+<main>
+
+<section>
+<h2>Answer</h2>
+<p>The plaintext is the story part of <b>Petőfi Sándor</b>’s poem <b><i>Arany Lacinak</i></b> (“To Laci Arany”). Petőfi wrote it at
+Szalonta in June 1847 for the three-year-old László Arany, son of his friend, the poet Arany János. The poem opens with 19 lines in
+which the narrator sits the boy on his lap and promises him a story. The ciphertext leaves those out and starts at the story itself:
+“Volt egy ember, nagybajúszos” (“There was a man with a big moustache”). It runs to the last line: __NLINES__ lines, __NCHARS__ characters,
+__NBYTES__ bytes of UTF-8.</p>
+<div class="plain twocol"><pre>__TEXT_A__</pre><pre>__TEXT_B__</pre></div>
+<p><b>In English, roughly:</b> a man with a big moustache goes to the well, fills his bucket and carries it out to the meadow. He looks
+around, but not at the mirage, the next village’s steeple or the man soaking hemp. He has come to flood out a ground squirrel
+(<i>ürge</i>). It darts into its hole; he pours the whole bucket in; the ürge holds out for a while, then climbs out soaked to its
+shirt. It is caught by the scruff at the mouth of the hole and carried home, and now it is here in the narrator’s arms, “because this
+nimble, naughty ürge is you, Laci, it is you!”</p>
+<p class="small muted">Every one of the __NBYTES__ ciphertext bytes differs from this text by one of 16 XOR masks, and each mask is a run of
+adjacent bits. The text follows the poster’s copy. It differs from Wikisource in 5 small places, <a href="#edition">listed below</a>.</p>
+</section>
+
+<section>
+<h2>How the cipher works</h2>
+<p>Write the text as UTF-8 bytes with Windows line breaks (CR LF). XOR every byte with a <b>mask</b> that flips a block of
+<b>adjacent bits</b>. The block can wrap around from bit 7 to bit 0, and it can also be empty or the whole byte. The mask changes from
+byte to byte. Show the result as Windows-1250 text, the Central-European code page. Part 1 was the special case where every block
+is exactly one bit long. Bit 0 is the least significant bit. In the strips below, bit 7 is on the left and flipped bits are filled.
+The first eight bytes:</p>
+<table>
+<tr><th>plain</th><th>hex</th><th>plain binary</th><th>mask</th><th>run</th><th>cipher binary</th><th>hex</th><th>shown as</th></tr>
+__EX_TABLE__
+</table>
+<p>Only 16 of the possible masks ever occur. They are 8 runs and the complements of those 8 (a complemented run is again a run, starting
+where the first one stops):</p>
+<table>
+<tr><th>mask</th><th>bits flipped</th><th>run</th><th class="num">bytes</th><th></th><th>complement</th><th>bits flipped</th><th>run</th><th class="num">bytes</th></tr>
+__MASK_TABLE__
+</table>
+<p><b>Why it is not undecipherable.</b> Each ciphertext byte has only 16 possible plaintext bytes, so the key adds at most 4 bits of
+uncertainty per byte. Hungarian text in UTF-8 carries more redundancy than that: in context, most of the 16 candidates are impossible
+(stray control bytes, broken UTF-8, unpronounceable letter strings). A language model can pick the right one most of the time
+without knowing the key.</p>
+</section>
+
+<section>
+<h2>How it was broken</h2>
+<ol class="steps">
+<li><b>Recover the real bytes.</b> The raw <span class="mono">selftext</span> came from the
+<a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ygx99p">Arctic Shift archive</a>, which keeps the control characters
+and the C1 characters (81 83 88 90 98, the bytes Windows-1250 leaves undefined) that the rendered page drops. Mapping each character back
+through Windows-1250 gives the ciphertext. As in Part 1, three Reddit artefacts had to be undone:
+<ul>
+<li>__ESC__ markdown backslash escapes added by the editor (<span class="mono">\* \` \] \~ \^ \_ \[</span>);</li>
+<li>two raw line-feed bytes (0A) shown as blank lines (“\n\n”), at bytes __LF1__ and __LF2__;</li>
+<li>bytes shown as spaces. This time not all of them are NULs. The post has 18 spaces. Eleven sit over a plaintext space and are really
+NUL bytes (20 XOR mask 20 = 00), as in Part 1. Without that correction, plaintext spaces would never get mask 20 (about 10 expected) and
+would get mask 00 eleven times (about 3 expected). The other seven are genuine 20 bytes, hiding <span class="mono">C3</span> (XOR E3) or a
+full stop (XOR 0E). They cannot be NULs, because neither C3 nor 2E is one of the 16 masks.</li>
+</ul>
+That leaves __NBYTES__ bytes (<a href="#transcription">transcription below</a>).</li>
+<li><b>It is not Part 1 again.</b> A one-bit flip spreads each plaintext byte over 8 values. Here the bytes are spread much more
+widely: 196 different values in 1,179 bytes and a flat index of coincidence. No constant XOR, rotation or repeating key fits, and XOR
+or difference with the previous byte only flattens it further. Still, the commonest bytes (82 8D 86 E9 DF C3 C7) are far from random.</li>
+<li><b>Estimate the masks without knowing the text.</b> Suppose cipher = plain XOR <i>k</i>, with <i>k</i> drawn independently of the text from
+some unknown distribution. Then an EM fit against nothing more than the byte frequencies of Hungarian UTF-8 (taken from Part 1’s
+<i>Toldi</i> text) estimates that distribution. On Part 1 this method gives back its single-bit masks almost exactly. On this ciphertext:
+<table class="small">
+<tr><th>masks allowed</th><th class="num">log-likelihood</th><th>top masks found</th></tr>
+__EM_TABLE__
+</table>
+Every heavy mask is a cyclic run of bits: <span class="mono">E3</span> = bits 5-6-7-0-1, <span class="mono">87</span> = 7-0-1-2,
+<span class="mono">06</span> = 1-2, and so on. Allowing only the 57 runs (plus the empty mask) fits almost as well as allowing all 256 bytes, with 198 fewer
+parameters. The free fit puts only __OUTSIDE__% of its weight outside the runs. About 16 masks carry nearly all the weight.</li>
+<li><b>Decode blind.</b> A beam search tried every run mask on every byte, scored by a Hungarian byte 6-gram model (Hungarian Wikipedia plus
+<i>Toldi</i>). It did not know the poem. Its first pass is rough but easy to recognise. “Volt egy” comes out as “holt egy”, but the lines “Ott megállt
+és körülnézett”, “Tán a fényes délibábor”, “Vagy a szomszéd Falu tornyát?” and the last line, “Pajkos ünde / Te vagy, úgy, de bizony”, point
+straight to Petőfi’s <i>Arany Lacinak</i>:
+<pre class="beam">__BEAM__</pre></li>
+<li><b>Confirm against the source.</b> The <a href="https://hu.wikisource.org/wiki/Arany_Lacinak">Wikisource</a> text from “Volt egy ember”
+to the end, with CR LF line breaks, matches the ciphertext byte for byte, apart from 5 edition differences. With those applied, all
+__NBYTES__ bytes are a run mask away, and only 16 distinct masks are used. A byte-level alignment found nothing else: no insertions, deletions
+or leftovers.</li>
+</ol>
+</section>
+
+<section id="edition">
+<h2>The poster’s copy</h2>
+<p>At each of these places, the Wikisource character needs a mask outside the 16, and the variant needs one of the 16. Typographic
+apostrophes take 3 bytes in UTF-8 against 1 for the ASCII one, so those two changes also fix the length.</p>
+<table>
+<tr><th>Wikisource</th><th>poster’s text</th><th class="num">byte</th><th>note</th></tr>
+__DIFF_TABLE__
+</table>
+</section>
+
+<section id="transcription">
+<h2>Transcription</h2>
+<p>The ciphertext as posted, copied from the archive (control characters shown as symbols):</p>
+<div class="posted">__POSTED__</div>
+<p>The __NBYTES__ ciphertext bytes after undoing the Reddit artefacts. <span class="mono"><span class="nul">00</span></span> = NUL shown as a space on Reddit,
+<span class="mono"><span class="sp">20</span></span> = a genuine 20 byte, <span class="mono"><span class="lf">0A</span></span> = the line feed Reddit doubled.
+32 bytes per row; the offset is on the left. Also as <a href="ciphertext.bin">ciphertext.bin</a>.</p>
+<div class="dump">__DUMP__</div>
+</section>
+
+<section>
+<h2>The key stream</h2>
+<p>Each byte’s mask gives a stream of __NBYTES__ masks (<a href="keystream.txt">keystream.txt</a>, hex). Decryption does not need it, but it
+shows something of how the poster built the cipher. As in Part 1, it is far from uniform. <span class="mono">E3</span> (flip bits 5-6-7-0-1) is used for
+one byte in six, and the empty mask <span class="mono">00</span> for only 17 bytes:</p>
+<div>__BARS__</div>
+<ul>
+<li><b>16 masks, no more.</b> They pair up as run and complement: 00/FF, 01/FE, 06/F9, 0E/F1, 18/E7, 1C/E3, 20/DF, 78/87. In
+__COMPSHARE__% of bytes the mask is the longer member of its pair. Which member is used does not depend on the previous byte.</li>
+<li><b>Not a repeating key.</b> The best match rate of the stream against itself at any shift up to 588 is __PER__× chance. A repeating
+key would give about 12×.</li>
+<li><b>Independent of the text.</b> The plaintext byte, the previous plaintext byte, the previous ciphertext byte and the position
+mod 2 or mod 8 tell almost nothing about the mask (all within 2.4 standard deviations of shuffled data).</li>
+<li><b>Memory of exactly one step.</b> Each mask depends clearly on the one before it (mutual information __LAG1__ bits against
+__LAG1S__ for shuffled data, z = __LAG1Z__). There is no dependence at lags 2 to 5 (|z| ≤ __LAGMAXZ__). Some pairs never occur, for example
+FF→87 and FF→F9, and others are favoured, for example 78→87 at 4× the chance rate. That fits masks derived from a short-memory
+source, such as letters of another text, more than a plain random-number generator.</li>
+<li><b>Not Part 1’s stream.</b> Part 1’s bit stream was checked at all __P1OFF__ alignments: the best agreement (__P1BEST__ bits of mutual
+information) is no higher than the same scan gives for shuffled streams (__P1SH__).</li>
+<li><b>Not a toggled bit stream.</b> If one key bit stream simply ran on across bytes, the last bit of one mask would usually equal the
+first bit of the next. It does in __CONT__ of 1,176 pairs, against __CONTE__ expected by chance.</li>
+</ul>
+<p>I did not identify the generator. Because every byte is one of 16 masks away from the plaintext, the text can be read without it.</p>
+<details><summary>Pair table: how often mask <i>a</i> is followed by mask <i>b</i>, relative to chance</summary>
+<p class="small muted">1.00 = as often as independent draws would give; blue = more often, red = less often; blank = fewer than 2 expected.
+Hover for counts.</p>
+<table class="markov">__MARKOV__</table></details>
+<h3>Where the flips fall</h3>
+<p class="small muted">One column per byte, __RCOLS__ bytes per band, read left to right and top to bottom. Each band has eight rows, bit 7 at the
+top and bit 0 at the bottom. Flipped bits are filled, so every column shows one run; violet marks the long (complement) member
+of each pair. Hover to see the byte.</p>
+<canvas id="raster"></canvas>
+<div id="rasterInfo" class="small mono" style="min-height:1.4em"></div>
+</section>
+
+<section id="vis">
+<h2>Visualizer</h2>
+<p>Each tile is one character of the plaintext. The ciphertext byte(s) are on top, shown as Windows-1250, with control bytes as ␀ ␍ ␌ …
+and undefined bytes as boxed hex. The plaintext character is in the middle, and each byte’s mask is at the bottom as 8 cells, bit 7
+on the left. Click a tile for the bit-level detail and the 16 candidates each byte allows.</p>
+<div class="legend"><span><span class="strip"><i></i><i></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span> run of 1–4 bits</span>
+<span><span class="strip c"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i class="f"></i><i class="f"></i></span> its complement (5–8 bits)</span></div>
+<div class="seg" id="stanzas"></div>
+<div class="tool" style="padding:8px 14px;margin:6px 0"><div class="opts">
+<label><input type="checkbox" id="showC" checked> ciphertext row</label>
+<label><input type="checkbox" id="showP" checked> plaintext row</label>
+<label><input type="checkbox" id="showM" checked> mask row</label></div></div>
+<div id="detail" class="muted">Click a tile.</div>
+<div id="visRows"></div>
+</section>
+
+<section id="tool">
+<h2>Encrypt and decrypt</h2>
+<div class="tool">
+<h3>Encrypt</h3>
+<textarea id="encIn" rows="3">Talpra magyar, hí a haza!
+Itt az idő, most vagy soha!</textarea>
+<div class="opts">
+<label>masks <select id="encMode"><option value="u">random, uniform over the 16</option><option value="w" selected>random, weighted like the post’s stream</option><option value="k">from a key (hex masks)</option></select></label>
+<label><input type="checkbox" id="encCRLF" checked> CR LF line breaks</label>
+<input type="text" id="encKey" placeholder="masks in hex, one per byte, e.g. E3 87 06 (repeats if short; any byte is accepted)" style="display:none">
+</div>
+<button id="encGo">Encrypt</button>
+<div class="note" id="encNote"></div>
+<label>as Windows-1250 text (control bytes drawn as symbols)</label><div class="out" id="encText"></div>
+<label>hex</label><div class="out" id="encHex"></div>
+<label>mask of each byte (the key stream)</label><div class="out" id="encKeyOut"></div>
+</div>
+
+<div class="tool">
+<h3>Decrypt with the key stream</h3>
+<label>ciphertext: hex, or text read as Windows-1250</label>
+<textarea id="decIn" rows="3"></textarea>
+<label>masks (hex, one per byte)</label>
+<input type="text" id="decKey">
+<div><button id="decPreset">Load the post and its recovered key stream</button><button id="decGo">Decrypt</button></div>
+<div class="note" id="decNote"></div>
+<div class="out" id="decOut"></div>
+</div>
+
+<div class="tool">
+<h3>Decrypt without a key</h3>
+<p class="small muted">Beam search over the 16 masks of every byte, scored by a byte 4-gram model of Hungarian. Your browser builds the
+model from the text of Arany János’s <i>Toldi</i> (prologue and all 12 cantos from Wikisource), which does not contain the poem. On the post it
+gets about __BLINDACC__% of bytes right. The errors are mostly single letters, and the poem is easy to read.</p>
+<textarea id="blindIn" rows="3"></textarea>
+<div class="opts">
+<label><input type="checkbox" id="blindNul" checked> a space may be a NUL byte (as Reddit shows them)</label>
+<label><input type="checkbox" id="blindEsc"> remove markdown backslash escapes</label>
+<label>beam <select id="blindW"><option>16</option><option selected>64</option><option>256</option></select></label>
+</div>
+<div><button id="blindPreset">Load the posted ciphertext (hex, as on Reddit)</button><button id="blindGo">Decrypt without key</button></div>
+<div class="note" id="blindNote"></div>
+<div class="out" id="blindOut"></div>
+</div>
+</section>
+
+<section>
+<h2>Files</h2>
+<ul class="small">
+<li><a href="solve.py">solve.py</a> turns the post into bytes, undoes the Reddit artefacts, applies the edition variants and checks that every byte is one of
+the 16 masks away. It writes <a href="ciphertext.bin">ciphertext.bin</a> (__NBYTES__ bytes, NULs restored), <a href="ciphertext_reddit.bin">ciphertext_reddit.bin</a> (as posted),
+<a href="plaintext.txt">plaintext.txt</a>, <a href="keystream.txt">keystream.txt</a> and <a href="solution.json">solution.json</a>.</li>
+<li><a href="raw_post.json">raw_post.json</a> is the Arctic Shift record of the post. <a href="sources/">sources/</a> holds the Wikisource wikitext of <i>Arany Lacinak</i>
+and <i>Toldi</i>, plus the Hungarian Wikipedia extracts used for the language model.</li>
+<li><a href="work/">work/</a> has the working scripts. <span class="mono">em_masks.py</span> is the blind mask estimate (<span class="mono">em_results.json</span>).
+<span class="mono">lm.py</span> and <span class="mono">beam.py</span> did the first blind decode (output in <span class="mono">beam_full.txt</span>).
+<span class="mono">dp.py</span> is the byte alignment that found the edition differences, <span class="mono">keystream_tests.py</span> computes the statistics above,
+<span class="mono">runkey.py</span> checks <i>Toldi</i>, the poem and its unused first half as a running key (none fits), and <span class="mono">blind_test.js</span> runs this page’s blind decoder in Node.</li>
+<li><a href="build_report.py">build_report.py</a> and <a href="report_template.html">report_template.html</a> build this page.</li>
+</ul>
+<p class="small muted">Sources: <a href="https://www.reddit.com/r/ciphers/comments/1ygx99p/my_own_encrypted_text_part2/">the r/ciphers post</a> by u/atm_711;
+Petőfi Sándor, <i>Arany Lacinak</i>, text from <a href="https://hu.wikisource.org/wiki/Arany_Lacinak">Hungarian Wikisource</a>. Part 1:
+<a href="../my-own-encrypted-text-hungarian/">My own encrypted text</a> (Arany János, <i>Toldi</i>, Canto I, one bit flipped per byte).</p>
+</section>
+</main>
+
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hexToBytes = h => { const a = new Uint8Array(h.length / 2); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(2 * i, 2), 16); return a; };
+const hex2 = b => b.toString(16).toUpperCase().padStart(2, '0');
+const C = hexToBytes(D.cipher), CR = hexToBytes(D.reddit), PB = new TextEncoder().encode(D.plain), K = hexToBytes(D.key);
+const MASKS = D.masks.map(m => parseInt(m, 16));
+const LONG = m => { let n = 0; for (let b = 0; b < 8; b++) n += (m >> b) & 1; return n > 4 || m === 0x87; };
+const UNDEF = new Set([0x81, 0x83, 0x88, 0x90, 0x98]);
+const REV = new Map(); for (let i = 0; i < 128; i++) REV.set(D.cp[i], 0x80 + i);
+function glyphVis(b) {
+  if (b < 0x20) return String.fromCharCode(0x2400 + b);
+  if (b === 0x7f) return '␡';
+  if (b < 0x80) return String.fromCharCode(b);
+  if (UNDEF.has(b) || b === 0xA0 || b === 0xAD) return null;
+  return D.cp[b - 0x80];
+}
+function glyphHTML(b) {
+  const g = glyphVis(b);
+  if (g === null) return `<span class="hx">${hex2(b)}</span>`;
+  if (b < 0x20 || b === 0x7f) return `<span class="ctl">${g}</span>`;
+  return esc(g);
+}
+function strip(m, cls) { let s = ''; for (let b = 7; b >= 0; b--) s += `<i${(m >> b) & 1 ? ' class="f"' : ''}></i>`; return `<span class="strip${LONG(m) ? ' c' : ''}${cls ? ' ' + cls : ''}">${s}</span>`; }
+function runText(m) {
+  if (m === 0) return 'none'; if (m === 255) return 'all 8 bits';
+  for (let s = 0; s < 8; s++) for (let L = 1; L < 8; L++) { let r = ((1 << L) - 1) << s; r = (r | (r >> 8)) & 255; if (r === m) { const bits = []; for (let j = 0; j < L; j++) bits.push((s + j) % 8); return 'bits ' + bits.join('-'); } }
+  return '?';
+}
+
+/* ---------- characters and lines ---------- */
+const chars = [];
+for (let i = 0; i < PB.length;) {
+  const b = PB[i]; const n = b < 0x80 ? 1 : (b & 0xE0) === 0xC0 ? 2 : (b & 0xF0) === 0xE0 ? 3 : 4;
+  chars.push({ i, n, t: new TextDecoder().decode(PB.slice(i, i + n)) }); i += n;
+}
+const lines = [[]];
+for (const c of chars) { lines[lines.length - 1].push(c); if (c.t === '\n') lines.push([]); }
+if (!lines[lines.length - 1].length) lines.pop();
+const groups = [];
+for (let k = 0; k < lines.length; k += 10) groups.push({ name: `Lines ${k + 1}–${Math.min(lines.length, k + 10)}`, from: k, to: Math.min(lines.length, k + 10) });
+groups.push({ name: 'All', from: 0, to: lines.length });
+let curGroup = 0;
+function tile(c) {
+  const ws = c.t === ' ' ? '␣' : c.t === '\r' ? 'CR' : c.t === '\n' ? 'LF' : null;
+  let cg = '', ms = '';
+  for (let j = c.i; j < c.i + c.n; j++) { cg += glyphHTML(C[j]); ms += strip(K[j], 'sm'); }
+  return `<span class="ch" data-c="${c.i}"><span class="cg">${cg}</span><b class="pg${ws ? ' ws' : ''}">${ws ? ws : esc(c.t)}</b><span class="ms">${ms}</span></span>`;
+}
+function renderVis() {
+  const g = groups[curGroup];
+  $('visRows').innerHTML = lines.slice(g.from, g.to).map(l => `<div class="row">${l.map(tile).join('')}</div>`).join('');
+  [...$('stanzas').children].forEach((b, k) => b.classList.toggle('on', k === curGroup));
+}
+$('stanzas').innerHTML = groups.map((g, k) => `<button data-g="${k}">${g.name}</button>`).join('');
+$('stanzas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; curGroup = +b.dataset.g; renderVis(); });
+$('showC').addEventListener('change', e => $('vis').classList.toggle('hidec', !e.target.checked));
+$('showP').addEventListener('change', e => $('vis').classList.toggle('hidep', !e.target.checked));
+$('showM').addEventListener('change', e => $('vis').classList.toggle('hidem', !e.target.checked));
+function bitsMarked(b, m) { let s = ''; for (let q = 7; q >= 0; q--) { const v = (b >> q) & 1; s += (m >> q) & 1 ? '<mark>' + v + '</mark>' : v; } return s; }
+function candLabel(x) {
+  if (x > 0x20 && x < 0x7f) return esc(String.fromCharCode(x));
+  if (x === 0x20) return '␣';
+  if (x === 0x0d) return 'CR'; if (x === 0x0a) return 'LF';
+  return hex2(x);
+}
+$('visRows').addEventListener('click', e => {
+  const t = e.target.closest('.ch'); if (!t) return;
+  document.querySelectorAll('#visRows .ch.sel').forEach(x => x.classList.remove('sel')); t.classList.add('sel');
+  const i0 = +t.dataset.c, c = chars.find(x => x.i === i0);
+  let rows = '';
+  for (let j = i0; j < i0 + c.n; j++) {
+    const k = K[j], cands = [];
+    for (const m of MASKS) { const x = C[j] ^ m; cands.push(`<span class="cand${m === k ? ' t' : ''}" title="mask ${hex2(m)}: ${hex2(x)}">${candLabel(x)}</span>`); }
+    const shown = C[j] === 0 ? '␀ (a space on Reddit)' : glyphHTML(C[j]);
+    rows += `<tr><td>byte ${j}</td><td>plain ${hex2(PB[j])} ${bitsMarked(PB[j], k)}</td><td>${strip(k)} XOR ${hex2(k)} <span style="font-family:inherit">(${runText(k)})</span></td>` +
+            `<td>cipher ${hex2(C[j])} ${bitsMarked(C[j], k)}</td><td>shown ${shown}</td></tr>` +
+            `<tr><td></td><td colspan="4" style="font-family:inherit">the 16 candidates: ${cands.join('')}</td></tr>`;
+  }
+  const label = c.t === ' ' ? 'space' : c.t === '\r' ? 'CR' : c.t === '\n' ? 'LF' : '“' + esc(c.t) + '”';
+  $('detail').classList.remove('muted');
+  $('detail').innerHTML = `<b>${label}</b> (${c.n} byte${c.n > 1 ? 's' : ''})<table>${rows}</table>`;
+});
+renderVis();
+
+/* ---------- raster ---------- */
+(function raster() {
+  const cv = $('raster'), COLS = D.rcols, CW = 3, RH = 3, GAP = 8, BAND = 8 * RH + GAP;
+  const bands = Math.ceil(C.length / COLS), W = COLS * CW, H = bands * BAND - GAP;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue('--flip').trim(), inkc = css.getPropertyValue('--flipc').trim(), soft = css.getPropertyValue('--soft').trim();
+  for (let b = 0; b < bands; b++) for (let r = 0; r < 8; r += 2) { g.fillStyle = soft; g.fillRect(0, b * BAND + r * RH, W, RH); }
+  for (let i = 0; i < C.length; i++) {
+    const b = Math.floor(i / COLS), x = (i % COLS) * CW; g.fillStyle = LONG(K[i]) ? inkc : ink;
+    for (let q = 0; q < 8; q++) if ((K[i] >> q) & 1) g.fillRect(x, b * BAND + (7 - q) * RH, CW - 1, RH);
+  }
+  cv.addEventListener('mousemove', e => {
+    const r = cv.getBoundingClientRect(), sx = W / r.width, x = (e.clientX - r.left) * sx, y = (e.clientY - r.top) * sx;
+    const b = Math.floor(y / BAND), i = b * COLS + Math.floor(x / CW);
+    if (i < 0 || i >= C.length || y - b * BAND >= 8 * RH) { $('rasterInfo').textContent = ''; return; }
+    const ch = chars.filter(c => c.i <= i).pop();
+    const lab = ch.t === ' ' ? 'space' : ch.t === '\r' ? 'CR' : ch.t === '\n' ? 'LF' : ch.t;
+    $('rasterInfo').textContent = `byte ${i}: ${lab}  plain ${hex2(PB[i])} → cipher ${hex2(C[i])}, mask ${hex2(K[i])} (${runText(K[i])})`;
+  });
+})();
+
+/* ---------- encrypt ---------- */
+function rnd() { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] / 4294967296; }
+function pickMask(weighted) {
+  const r = rnd();
+  if (!weighted) return MASKS[Math.floor(r * 16)];
+  const tot = D.hist.reduce((a, b) => a + b, 0); let acc = 0;
+  for (let k = 0; k < 16; k++) { acc += D.hist[k] / tot; if (r < acc) return parseInt(D.order[k], 16); } return 0xE3;
+}
+const parseHexList = s => (s.match(/[0-9a-fA-F]{2}/g) || []).map(h => parseInt(h, 16));
+$('encMode').addEventListener('change', () => $('encKey').style.display = $('encMode').value === 'k' ? '' : 'none');
+$('encGo').addEventListener('click', () => {
+  let t = $('encIn').value.replace(/\r\n/g, '\n'); if ($('encCRLF').checked) t = t.replace(/\n/g, '\r\n');
+  const p = new TextEncoder().encode(t), mode = $('encMode').value, kd = parseHexList($('encKey').value);
+  $('encNote').textContent = '';
+  if (mode === 'k' && !kd.length) { $('encNote').textContent = 'Enter masks as hex bytes, e.g. E3 87 06.'; return; }
+  const ks = [], out = new Uint8Array(p.length);
+  for (let i = 0; i < p.length; i++) { const k = mode === 'k' ? kd[i % kd.length] : pickMask(mode === 'w'); ks.push(k); out[i] = p[i] ^ k; }
+  $('encText').innerHTML = Array.from(out, glyphHTML).join('');
+  $('encHex').textContent = Array.from(out, hex2).join(' ');
+  $('encKeyOut').textContent = ks.map(hex2).join(' ');
+  const notes = [];
+  if (out.includes(0)) notes.push('Contains NUL bytes (␀): Reddit would show them as spaces.');
+  if (mode === 'k' && kd.some(m => !MASKS.includes(m))) notes.push('Some masks are not among the poster’s 16.');
+  $('encNote').textContent = notes.join(' ');
+});
+
+/* ---------- parsing ---------- */
+function parseCipher(s, unesc) {
+  const h = s.replace(/\s+/g, '');
+  let bytes, bad = 0;
+  if (h.length >= 2 && h.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(h)) bytes = hexToBytes(h);
+  else {
+    if (unesc) s = s.replace(/\\([\\`*_{}\[\]()#+\-.!~^>|])/g, '$1');
+    s = s.replace(/\n\n/g, '\n');
+    const a = [];
+    for (const ch of s) { const o = ch.codePointAt(0); if (o < 0xA0) a.push(o); else if (REV.has(ch)) a.push(REV.get(ch)); else bad++; }
+    bytes = Uint8Array.from(a);
+  }
+  return { bytes, bad };
+}
+/* ---------- decrypt with key ---------- */
+$('decPreset').addEventListener('click', () => { $('decIn').value = Array.from(C, hex2).join(' '); $('decKey').value = Array.from(K, hex2).join(' '); });
+$('decGo').addEventListener('click', () => {
+  const { bytes, bad } = parseCipher($('decIn').value, false), kd = parseHexList($('decKey').value);
+  $('decNote').textContent = bad ? bad + ' characters are not in Windows-1250 and were skipped.' : '';
+  if (!kd.length) { $('decNote').textContent = 'Enter the masks.'; return; }
+  if (kd.length < bytes.length) $('decNote').textContent += ' Key shorter than the ciphertext: it repeats.';
+  const out = bytes.map((b, i) => b ^ kd[i % kd.length]);
+  $('decOut').textContent = new TextDecoder().decode(out).replace(/\r/g, '');
+});
+/* ---------- blind decrypt ---------- */
+let LM = null;
+function buildLM() {
+  const t = new TextEncoder().encode(D.train.replace(/\n/g, '\r\n'));
+  const c = [null, new Map(), new Map(), new Map(), new Map()];
+  for (let n = 1; n <= 4; n++) { const m = c[n]; for (let i = 0; i + n <= t.length; i++) { let k = 0; for (let j = 0; j < n; j++) k = k * 256 + t[i + j]; m.set(k, (m.get(k) || 0) + 1); } }
+  LM = { c, tot: t.length, cache: new Map() };
+}
+const POW = [1, 256, 65536, 16777216];
+function lp(st, clen, x) {
+  const key = (clen * 16777216 + st) * 256 + x, hit = LM.cache.get(key); if (hit !== undefined) return hit;
+  const c = LM.c; let p = ((c[1].get(x) || 0) + 0.05) / (LM.tot + 12.8);
+  for (let n = 1; n <= clen; n++) {
+    const cx = st % POW[n], den = c[n].get(cx) || 0; if (!den) break;
+    const num = c[n + 1].get(cx * 256 + x) || 0, lam = den / (den + 2);
+    p = lam * num / den + (1 - lam) * p;
+  }
+  const r = Math.log(p); LM.cache.set(key, r); return r;
+}
+$('blindPreset').addEventListener('click', () => {
+  // the bytes as Reddit shows them: NULs as spaces, each doubled LF already reduced to one
+  $('blindIn').value = Array.from(C, b => hex2(b === 0 ? 0x20 : b)).join(' '); $('blindNul').checked = true;
+});
+$('blindGo').addEventListener('click', () => {
+  const { bytes, bad } = parseCipher($('blindIn').value, $('blindEsc').checked), W = +$('blindW').value, nul = $('blindNul').checked;
+  $('blindNote').textContent = (bad ? bad + ' characters are not in Windows-1250 and were skipped. ' : ''); $('blindNote').classList.remove('ok');
+  if (!bytes.length) { $('blindNote').textContent += 'Nothing to decrypt.'; return; }
+  $('blindOut').textContent = 'building model…';
+  setTimeout(() => {
+    if (!LM) buildLM();
+    let beams = [{ s: 0, st: 0, bp: -1, x: -1 }]; const hist = []; let i = 0;
+    const step = () => {
+      const end = Math.min(bytes.length, i + 100);
+      for (; i < end; i++) {
+        const nb = new Map(), cl = Math.min(i, 3), cs = nul && bytes[i] === 0x20 ? [0x20, 0x00] : [bytes[i]];
+        for (let bi = 0; bi < beams.length; bi++) {
+          const b = beams[bi];
+          for (const cc of cs) for (const m of MASKS) {
+            const x = cc ^ m, sc = b.s + lp(b.st, cl, x), st = (b.st * 256 + x) % 16777216, e = nb.get(st);
+            if (!e || e.s < sc) nb.set(st, { s: sc, st, bp: bi, x });
+          }
+        }
+        beams = [...nb.values()].sort((a, b) => b.s - a.s).slice(0, W); hist.push(beams);
+      }
+      if (i < bytes.length) { $('blindOut').textContent = `decoding… ${i} / ${bytes.length} bytes`; setTimeout(step, 0); return; }
+      const out = new Uint8Array(bytes.length); let k = 0;
+      for (let j = bytes.length - 1; j >= 0; j--) { const e = hist[j][k]; out[j] = e.x; k = e.bp; }
+      $('blindOut').textContent = new TextDecoder().decode(out).replace(/\r/g, '');
+      if (bytes.length === C.length && bytes.every((b, j) => b === C[j] || (b === 0x20 && C[j] === 0))) {
+        let ok = 0; for (let j = 0; j < out.length; j++) if (out[j] === PB[j]) ok++;
+        $('blindNote').classList.add('ok'); $('blindNote').textContent += `This is the posted ciphertext: ${ok} of ${out.length} bytes (${(100 * ok / out.length).toFixed(1)}%) match the solution.`;
+      }
+    };
+    step();
+  }, 20);
+});
+</script>
+</body>
+</html>

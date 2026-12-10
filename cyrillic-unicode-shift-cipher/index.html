@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>лёњЈмёѕЈЪэњіэњћЕдээ — solved: Unicode shift (and an A1Z26 follow-up)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --up:#d6e4ff; --lo:#ffe3c4; --off:#efefea;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --up:#24385e; --lo:#5a3b17; --off:#232426; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:20px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .answer{background:var(--accent-bg);border-color:var(--accent);margin:0}
+  .answer .ctline{font-size:1.15rem}
+  .answer .big{font-size:1.45rem;font-weight:650;margin:6px 0 2px;color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ctline{font-family:var(--mono);word-break:break-all}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  tr.hit td{background:var(--accent-bg);font-weight:650}
+  td.glyph{font-size:1.25rem;font-family:var(--mono)} td.small{font-size:.8rem;color:var(--muted)}
+  .pt{color:var(--accent)}
+  .strip{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+  .strip .cell{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 1px;width:46px;text-align:center}
+  .strip .cell.gap{background:transparent;border-style:dashed;width:22px}
+  .strip .ct{font-family:var(--mono);font-size:1.3rem}
+  .strip .num{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+  .strip .arr{font-family:var(--mono);font-size:.65rem;color:var(--warn)}
+  .strip .pt{font-family:var(--mono);font-size:1.3rem;font-weight:700}
+  .ugrid{display:grid;grid-template-columns:64px repeat(16,minmax(0,1fr));gap:2px;font-family:var(--mono);margin:10px 0}
+  .uh{font-size:.68rem;color:var(--muted);text-align:center;align-self:center}
+  .uc{position:relative;border:1px solid var(--line);border-radius:4px;text-align:center;padding:2px 0;background:var(--card);line-height:1.15}
+  .uc b{display:block;font-size:1rem;font-weight:500} .uc i{display:block;font-style:normal;font-size:.72rem;color:var(--muted)}
+  .uc.up{background:var(--up)} .uc.lo{background:var(--lo)} .uc.off{background:var(--off);opacity:.55}
+  .uc.used{outline:2px solid var(--accent);outline-offset:-1px} .uc.used i{color:var(--fg);font-weight:700}
+  .uc .cnt{position:absolute;top:-6px;right:-4px;background:var(--accent);color:var(--bg);border-radius:8px;font-size:.6rem;padding:0 4px}
+  .legend span{display:inline-block;padding:1px 8px;border-radius:4px;margin-right:6px;font-size:.8rem;border:1px solid var(--line)}
+  .keytab{table-layout:fixed} .keytab td{text-align:center;font-family:var(--mono);padding:3px 2px} .keytab th{text-align:right;padding-right:6px;width:70px}
+  table.brute td:first-child,table.brute th:first-child{width:90px}
+  .thread .c{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}
+  .thread .c.op{border-left-color:var(--accent)} .thread .c.r{margin-left:24px}
+  .thread .who{font-size:.8rem;color:var(--muted)}
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],input[type=number],textarea{width:100%;font-family:var(--mono);font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .row input{width:110px}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;word-break:break-all;white-space:pre-wrap;min-height:2.6em;font-size:1.05rem}
+  ul{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>лёњЈмёѕЈЪэњіэњћЕдээ &mdash; solved</h1>
+<p class="sub">It looks like Cyrillic, but it is plain English moved up the Unicode table: every character is its ASCII original plus 1000. A follow-up from the same friend, <code>25/8/11/17/26/ /26/23/10/25/1/14</code>, is A1Z26 numbers with a Caesar shift of 4.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/Cipher/comments/1v94rba/%D0%BB%D1%91%D1%9A%D1%98%D0%BC%D1%91%D1%95%D1%98%D1%8A%D1%8D%D1%9A%D1%96%D1%8D%D1%9A%D1%9B%D0%B5%D0%B4%D1%8D%D1%8D_can_anyone_help_me_with_it/">r/Cipher &ldquo;лёњЈмёѕЈЪэњіэњћЕдээ Can anyone help me with it?&rdquo;</a>, posted by u/Away-Choice-8630 on 28&nbsp;July&nbsp;2026, who said a friend made it. The same text was cross-posted <a href="https://www.reddit.com/r/ciphers/comments/1v94qgv/">to r/ciphers</a>, and the number string got <a href="https://www.reddit.com/r/Cipher/comments/1v99z6p/258111726_26231025114_new_one_for/">its own thread</a> too.</p>
+
+<div class="answers">
+  <div class="card answer">
+    <div class="label">Cipher 1 &middot; 19 characters</div>
+    <div class="ctline">лёњЈмёѕЈЪэњіэњћЕдээ</div>
+    <div class="big">Sir Tim Berners-Lee</div>
+    <div>Unicode code point &minus;&nbsp;1000, character by character.</div>
+  </div>
+  <div class="card answer">
+    <div class="label">Cipher 2 &middot; 11 numbers</div>
+    <div class="ctline">25/8/11/17/26/ /26/23/10/25/1/14</div>
+    <div class="big">CLOUD DANCER</div>
+    <div>Read the numbers as A1Z26 (1&nbsp;=&nbsp;A), then shift each letter forward 4.</div>
+  </div>
+</div>
+
+<div class="note"><b>Why OP said &ldquo;not the correct one&rdquo;.</b> Both decodes are certain. Each round-trips exactly, and they are the only readable outputs in their whole key space (tables below). OP still turned both down, because this is a <b>puzzle hunt</b>. OP's third post from the friend contains the Atbash line <code>Sld ziv blf orprmt gsrh sfmg hl uzi</code> = &ldquo;How are you liking this hunt so far&rdquo;. In a hunt, the decoded text is a clue, and the answer the friend wants comes one step later. See <a href="#hunt">the hunt layer</a>.</div>
+
+<h2>Cipher 1: how it works</h2>
+<p>Each character of the message is replaced by the character exactly 1000 code points higher. The printable ASCII range (32&ndash;126) moves to U+0408&ndash;U+0466, which sits inside the Unicode <b>Cyrillic</b> block. That is why the result looks Russian or Serbian, and why it uses rarer Serbian/Macedonian letters such as Ј, њ, ћ, ѕ and і. Uppercase A&ndash;Z lands on Щ&hellip;т, lowercase a&ndash;z on щ&hellip;Ѣ, the space on Ј and the hyphen on Е.</p>
+<div class="strip"><div class=cell><div class=ct>л</div><div class=num>1083</div><div class=arr>&minus;1000</div><div class=num>83</div><div class=pt>S</div></div><div class=cell><div class=ct>ё</div><div class=num>1105</div><div class=arr>&minus;1000</div><div class=num>105</div><div class=pt>i</div></div><div class=cell><div class=ct>њ</div><div class=num>1114</div><div class=arr>&minus;1000</div><div class=num>114</div><div class=pt>r</div></div><div class=cell><div class=ct>Ј</div><div class=num>1032</div><div class=arr>&minus;1000</div><div class=num>32</div><div class=pt>&#9251;</div></div><div class=cell><div class=ct>м</div><div class=num>1084</div><div class=arr>&minus;1000</div><div class=num>84</div><div class=pt>T</div></div><div class=cell><div class=ct>ё</div><div class=num>1105</div><div class=arr>&minus;1000</div><div class=num>105</div><div class=pt>i</div></div><div class=cell><div class=ct>ѕ</div><div class=num>1109</div><div class=arr>&minus;1000</div><div class=num>109</div><div class=pt>m</div></div><div class=cell><div class=ct>Ј</div><div class=num>1032</div><div class=arr>&minus;1000</div><div class=num>32</div><div class=pt>&#9251;</div></div><div class=cell><div class=ct>Ъ</div><div class=num>1066</div><div class=arr>&minus;1000</div><div class=num>66</div><div class=pt>B</div></div><div class=cell><div class=ct>э</div><div class=num>1101</div><div class=arr>&minus;1000</div><div class=num>101</div><div class=pt>e</div></div><div class=cell><div class=ct>њ</div><div class=num>1114</div><div class=arr>&minus;1000</div><div class=num>114</div><div class=pt>r</div></div><div class=cell><div class=ct>і</div><div class=num>1110</div><div class=arr>&minus;1000</div><div class=num>110</div><div class=pt>n</div></div><div class=cell><div class=ct>э</div><div class=num>1101</div><div class=arr>&minus;1000</div><div class=num>101</div><div class=pt>e</div></div><div class=cell><div class=ct>њ</div><div class=num>1114</div><div class=arr>&minus;1000</div><div class=num>114</div><div class=pt>r</div></div><div class=cell><div class=ct>ћ</div><div class=num>1115</div><div class=arr>&minus;1000</div><div class=num>115</div><div class=pt>s</div></div><div class=cell><div class=ct>Е</div><div class=num>1045</div><div class=arr>&minus;1000</div><div class=num>45</div><div class=pt>-</div></div><div class=cell><div class=ct>д</div><div class=num>1076</div><div class=arr>&minus;1000</div><div class=num>76</div><div class=pt>L</div></div><div class=cell><div class=ct>э</div><div class=num>1101</div><div class=arr>&minus;1000</div><div class=num>101</div><div class=pt>e</div></div><div class=cell><div class=ct>э</div><div class=num>1101</div><div class=arr>&minus;1000</div><div class=num>101</div><div class=pt>e</div></div></div>
+
+<h3>Character table</h3>
+<table>
+<tr><th>#</th><th>Cipher</th><th>Code point</th><th>Unicode name</th><th>Decimal</th><th>&minus;1000</th><th>Plain</th></tr>
+<tr><td class=mono>1</td><td class=glyph>л</td><td class=mono>U+043B</td><td class=small>Small Letter El</td><td class=mono>1083</td><td class=mono>83</td><td class='glyph pt'>S</td></tr>
+<tr><td class=mono>2</td><td class=glyph>ё</td><td class=mono>U+0451</td><td class=small>Small Letter Io</td><td class=mono>1105</td><td class=mono>105</td><td class='glyph pt'>i</td></tr>
+<tr><td class=mono>3</td><td class=glyph>њ</td><td class=mono>U+045A</td><td class=small>Small Letter Nje</td><td class=mono>1114</td><td class=mono>114</td><td class='glyph pt'>r</td></tr>
+<tr><td class=mono>4</td><td class=glyph>Ј</td><td class=mono>U+0408</td><td class=small>Capital Letter Je</td><td class=mono>1032</td><td class=mono>32</td><td class='glyph pt'>&#9251;</td></tr>
+<tr><td class=mono>5</td><td class=glyph>м</td><td class=mono>U+043C</td><td class=small>Small Letter Em</td><td class=mono>1084</td><td class=mono>84</td><td class='glyph pt'>T</td></tr>
+<tr><td class=mono>6</td><td class=glyph>ё</td><td class=mono>U+0451</td><td class=small>Small Letter Io</td><td class=mono>1105</td><td class=mono>105</td><td class='glyph pt'>i</td></tr>
+<tr><td class=mono>7</td><td class=glyph>ѕ</td><td class=mono>U+0455</td><td class=small>Small Letter Dze</td><td class=mono>1109</td><td class=mono>109</td><td class='glyph pt'>m</td></tr>
+<tr><td class=mono>8</td><td class=glyph>Ј</td><td class=mono>U+0408</td><td class=small>Capital Letter Je</td><td class=mono>1032</td><td class=mono>32</td><td class='glyph pt'>&#9251;</td></tr>
+<tr><td class=mono>9</td><td class=glyph>Ъ</td><td class=mono>U+042A</td><td class=small>Capital Letter Hard Sign</td><td class=mono>1066</td><td class=mono>66</td><td class='glyph pt'>B</td></tr>
+<tr><td class=mono>10</td><td class=glyph>э</td><td class=mono>U+044D</td><td class=small>Small Letter E</td><td class=mono>1101</td><td class=mono>101</td><td class='glyph pt'>e</td></tr>
+<tr><td class=mono>11</td><td class=glyph>њ</td><td class=mono>U+045A</td><td class=small>Small Letter Nje</td><td class=mono>1114</td><td class=mono>114</td><td class='glyph pt'>r</td></tr>
+<tr><td class=mono>12</td><td class=glyph>і</td><td class=mono>U+0456</td><td class=small>Small Letter Byelorussian-Ukrainian I</td><td class=mono>1110</td><td class=mono>110</td><td class='glyph pt'>n</td></tr>
+<tr><td class=mono>13</td><td class=glyph>э</td><td class=mono>U+044D</td><td class=small>Small Letter E</td><td class=mono>1101</td><td class=mono>101</td><td class='glyph pt'>e</td></tr>
+<tr><td class=mono>14</td><td class=glyph>њ</td><td class=mono>U+045A</td><td class=small>Small Letter Nje</td><td class=mono>1114</td><td class=mono>114</td><td class='glyph pt'>r</td></tr>
+<tr><td class=mono>15</td><td class=glyph>ћ</td><td class=mono>U+045B</td><td class=small>Small Letter Tshe</td><td class=mono>1115</td><td class=mono>115</td><td class='glyph pt'>s</td></tr>
+<tr><td class=mono>16</td><td class=glyph>Е</td><td class=mono>U+0415</td><td class=small>Capital Letter Ie</td><td class=mono>1045</td><td class=mono>45</td><td class='glyph pt'>-</td></tr>
+<tr><td class=mono>17</td><td class=glyph>д</td><td class=mono>U+0434</td><td class=small>Small Letter De</td><td class=mono>1076</td><td class=mono>76</td><td class='glyph pt'>L</td></tr>
+<tr><td class=mono>18</td><td class=glyph>э</td><td class=mono>U+044D</td><td class=small>Small Letter E</td><td class=mono>1101</td><td class=mono>101</td><td class='glyph pt'>e</td></tr>
+<tr><td class=mono>19</td><td class=glyph>э</td><td class=mono>U+044D</td><td class=small>Small Letter E</td><td class=mono>1101</td><td class=mono>101</td><td class='glyph pt'>e</td></tr>
+</table>
+
+<h3>Where the alphabet lands: Unicode U+0400&ndash;U+046F</h3>
+<p>Every cell shows the Cyrillic character and, below it, the ASCII character it stands for under the &minus;1000 rule. Cells used in the ciphertext are outlined, with a count badge. Hover a cell for its name.</p>
+<p class="legend"><span style="background:var(--up)">uppercase A&ndash;Z</span><span style="background:var(--lo)">lowercase a&ndash;z</span><span>digits / punctuation</span><span style="background:var(--off);opacity:.6">outside printable ASCII</span></p>
+<div class=ugrid><div class=uh></div><div class=uh>0</div><div class=uh>1</div><div class=uh>2</div><div class=uh>3</div><div class=uh>4</div><div class=uh>5</div><div class=uh>6</div><div class=uh>7</div><div class=uh>8</div><div class=uh>9</div><div class=uh>A</div><div class=uh>B</div><div class=uh>C</div><div class=uh>D</div><div class=uh>E</div><div class=uh>F</div>
+<div class=uh>U+0400</div>
+<div class='uc off' title='U+0400 → 24 (not printable)'><b>Ѐ</b><i>&middot;</i></div>
+<div class='uc off' title='U+0401 → 25 (not printable)'><b>Ё</b><i>&middot;</i></div>
+<div class='uc off' title='U+0402 → 26 (not printable)'><b>Ђ</b><i>&middot;</i></div>
+<div class='uc off' title='U+0403 → 27 (not printable)'><b>Ѓ</b><i>&middot;</i></div>
+<div class='uc off' title='U+0404 → 28 (not printable)'><b>Є</b><i>&middot;</i></div>
+<div class='uc off' title='U+0405 → 29 (not printable)'><b>Ѕ</b><i>&middot;</i></div>
+<div class='uc off' title='U+0406 → 30 (not printable)'><b>І</b><i>&middot;</i></div>
+<div class='uc off' title='U+0407 → 31 (not printable)'><b>Ї</b><i>&middot;</i></div>
+<div class='uc used' title='U+0408 Capital Letter Je → ASCII 32 &#x27; &#x27;'><span class=cnt>2</span><b>Ј</b><i>&#9251;</i></div>
+<div class='uc' title='U+0409 Capital Letter Lje → ASCII 33 &#x27;!&#x27;'><b>Љ</b><i>!</i></div>
+<div class='uc' title='U+040A Capital Letter Nje → ASCII 34 &#x27;&quot;&#x27;'><b>Њ</b><i>&quot;</i></div>
+<div class='uc' title='U+040B Capital Letter Tshe → ASCII 35 &#x27;#&#x27;'><b>Ћ</b><i>#</i></div>
+<div class='uc' title='U+040C Capital Letter Kje → ASCII 36 &#x27;$&#x27;'><b>Ќ</b><i>$</i></div>
+<div class='uc' title='U+040D Capital Letter I With Grave → ASCII 37 &#x27;%&#x27;'><b>Ѝ</b><i>%</i></div>
+<div class='uc' title='U+040E Capital Letter Short U → ASCII 38 &#x27;&amp;&#x27;'><b>Ў</b><i>&amp;</i></div>
+<div class='uc' title='U+040F Capital Letter Dzhe → ASCII 39 &quot;&#x27;&quot;'><b>Џ</b><i>&#x27;</i></div>
+<div class=uh>U+0410</div>
+<div class='uc' title='U+0410 Capital Letter A → ASCII 40 &#x27;(&#x27;'><b>А</b><i>(</i></div>
+<div class='uc' title='U+0411 Capital Letter Be → ASCII 41 &#x27;)&#x27;'><b>Б</b><i>)</i></div>
+<div class='uc' title='U+0412 Capital Letter Ve → ASCII 42 &#x27;*&#x27;'><b>В</b><i>*</i></div>
+<div class='uc' title='U+0413 Capital Letter Ghe → ASCII 43 &#x27;+&#x27;'><b>Г</b><i>+</i></div>
+<div class='uc' title='U+0414 Capital Letter De → ASCII 44 &#x27;,&#x27;'><b>Д</b><i>,</i></div>
+<div class='uc used' title='U+0415 Capital Letter Ie → ASCII 45 &#x27;-&#x27;'><span class=cnt>1</span><b>Е</b><i>-</i></div>
+<div class='uc' title='U+0416 Capital Letter Zhe → ASCII 46 &#x27;.&#x27;'><b>Ж</b><i>.</i></div>
+<div class='uc' title='U+0417 Capital Letter Ze → ASCII 47 &#x27;/&#x27;'><b>З</b><i>/</i></div>
+<div class='uc' title='U+0418 Capital Letter I → ASCII 48 &#x27;0&#x27;'><b>И</b><i>0</i></div>
+<div class='uc' title='U+0419 Capital Letter Short I → ASCII 49 &#x27;1&#x27;'><b>Й</b><i>1</i></div>
+<div class='uc' title='U+041A Capital Letter Ka → ASCII 50 &#x27;2&#x27;'><b>К</b><i>2</i></div>
+<div class='uc' title='U+041B Capital Letter El → ASCII 51 &#x27;3&#x27;'><b>Л</b><i>3</i></div>
+<div class='uc' title='U+041C Capital Letter Em → ASCII 52 &#x27;4&#x27;'><b>М</b><i>4</i></div>
+<div class='uc' title='U+041D Capital Letter En → ASCII 53 &#x27;5&#x27;'><b>Н</b><i>5</i></div>
+<div class='uc' title='U+041E Capital Letter O → ASCII 54 &#x27;6&#x27;'><b>О</b><i>6</i></div>
+<div class='uc' title='U+041F Capital Letter Pe → ASCII 55 &#x27;7&#x27;'><b>П</b><i>7</i></div>
+<div class=uh>U+0420</div>
+<div class='uc' title='U+0420 Capital Letter Er → ASCII 56 &#x27;8&#x27;'><b>Р</b><i>8</i></div>
+<div class='uc' title='U+0421 Capital Letter Es → ASCII 57 &#x27;9&#x27;'><b>С</b><i>9</i></div>
+<div class='uc' title='U+0422 Capital Letter Te → ASCII 58 &#x27;:&#x27;'><b>Т</b><i>:</i></div>
+<div class='uc' title='U+0423 Capital Letter U → ASCII 59 &#x27;;&#x27;'><b>У</b><i>;</i></div>
+<div class='uc' title='U+0424 Capital Letter Ef → ASCII 60 &#x27;&lt;&#x27;'><b>Ф</b><i>&lt;</i></div>
+<div class='uc' title='U+0425 Capital Letter Ha → ASCII 61 &#x27;=&#x27;'><b>Х</b><i>=</i></div>
+<div class='uc' title='U+0426 Capital Letter Tse → ASCII 62 &#x27;&gt;&#x27;'><b>Ц</b><i>&gt;</i></div>
+<div class='uc' title='U+0427 Capital Letter Che → ASCII 63 &#x27;?&#x27;'><b>Ч</b><i>?</i></div>
+<div class='uc' title='U+0428 Capital Letter Sha → ASCII 64 &#x27;@&#x27;'><b>Ш</b><i>@</i></div>
+<div class='uc up' title='U+0429 Capital Letter Shcha → ASCII 65 &#x27;A&#x27;'><b>Щ</b><i>A</i></div>
+<div class='uc used up' title='U+042A Capital Letter Hard Sign → ASCII 66 &#x27;B&#x27;'><span class=cnt>1</span><b>Ъ</b><i>B</i></div>
+<div class='uc up' title='U+042B Capital Letter Yeru → ASCII 67 &#x27;C&#x27;'><b>Ы</b><i>C</i></div>
+<div class='uc up' title='U+042C Capital Letter Soft Sign → ASCII 68 &#x27;D&#x27;'><b>Ь</b><i>D</i></div>
+<div class='uc up' title='U+042D Capital Letter E → ASCII 69 &#x27;E&#x27;'><b>Э</b><i>E</i></div>
+<div class='uc up' title='U+042E Capital Letter Yu → ASCII 70 &#x27;F&#x27;'><b>Ю</b><i>F</i></div>
+<div class='uc up' title='U+042F Capital Letter Ya → ASCII 71 &#x27;G&#x27;'><b>Я</b><i>G</i></div>
+<div class=uh>U+0430</div>
+<div class='uc up' title='U+0430 Small Letter A → ASCII 72 &#x27;H&#x27;'><b>а</b><i>H</i></div>
+<div class='uc up' title='U+0431 Small Letter Be → ASCII 73 &#x27;I&#x27;'><b>б</b><i>I</i></div>
+<div class='uc up' title='U+0432 Small Letter Ve → ASCII 74 &#x27;J&#x27;'><b>в</b><i>J</i></div>
+<div class='uc up' title='U+0433 Small Letter Ghe → ASCII 75 &#x27;K&#x27;'><b>г</b><i>K</i></div>
+<div class='uc used up' title='U+0434 Small Letter De → ASCII 76 &#x27;L&#x27;'><span class=cnt>1</span><b>д</b><i>L</i></div>
+<div class='uc up' title='U+0435 Small Letter Ie → ASCII 77 &#x27;M&#x27;'><b>е</b><i>M</i></div>
+<div class='uc up' title='U+0436 Small Letter Zhe → ASCII 78 &#x27;N&#x27;'><b>ж</b><i>N</i></div>
+<div class='uc up' title='U+0437 Small Letter Ze → ASCII 79 &#x27;O&#x27;'><b>з</b><i>O</i></div>
+<div class='uc up' title='U+0438 Small Letter I → ASCII 80 &#x27;P&#x27;'><b>и</b><i>P</i></div>
+<div class='uc up' title='U+0439 Small Letter Short I → ASCII 81 &#x27;Q&#x27;'><b>й</b><i>Q</i></div>
+<div class='uc up' title='U+043A Small Letter Ka → ASCII 82 &#x27;R&#x27;'><b>к</b><i>R</i></div>
+<div class='uc used up' title='U+043B Small Letter El → ASCII 83 &#x27;S&#x27;'><span class=cnt>1</span><b>л</b><i>S</i></div>
+<div class='uc used up' title='U+043C Small Letter Em → ASCII 84 &#x27;T&#x27;'><span class=cnt>1</span><b>м</b><i>T</i></div>
+<div class='uc up' title='U+043D Small Letter En → ASCII 85 &#x27;U&#x27;'><b>н</b><i>U</i></div>
+<div class='uc up' title='U+043E Small Letter O → ASCII 86 &#x27;V&#x27;'><b>о</b><i>V</i></div>
+<div class='uc up' title='U+043F Small Letter Pe → ASCII 87 &#x27;W&#x27;'><b>п</b><i>W</i></div>
+<div class=uh>U+0440</div>
+<div class='uc up' title='U+0440 Small Letter Er → ASCII 88 &#x27;X&#x27;'><b>р</b><i>X</i></div>
+<div class='uc up' title='U+0441 Small Letter Es → ASCII 89 &#x27;Y&#x27;'><b>с</b><i>Y</i></div>
+<div class='uc up' title='U+0442 Small Letter Te → ASCII 90 &#x27;Z&#x27;'><b>т</b><i>Z</i></div>
+<div class='uc' title='U+0443 Small Letter U → ASCII 91 &#x27;[&#x27;'><b>у</b><i>[</i></div>
+<div class='uc' title='U+0444 Small Letter Ef → ASCII 92 &#x27;\\&#x27;'><b>ф</b><i>\</i></div>
+<div class='uc' title='U+0445 Small Letter Ha → ASCII 93 &#x27;]&#x27;'><b>х</b><i>]</i></div>
+<div class='uc' title='U+0446 Small Letter Tse → ASCII 94 &#x27;^&#x27;'><b>ц</b><i>^</i></div>
+<div class='uc' title='U+0447 Small Letter Che → ASCII 95 &#x27;_&#x27;'><b>ч</b><i>_</i></div>
+<div class='uc' title='U+0448 Small Letter Sha → ASCII 96 &#x27;`&#x27;'><b>ш</b><i>`</i></div>
+<div class='uc lo' title='U+0449 Small Letter Shcha → ASCII 97 &#x27;a&#x27;'><b>щ</b><i>a</i></div>
+<div class='uc lo' title='U+044A Small Letter Hard Sign → ASCII 98 &#x27;b&#x27;'><b>ъ</b><i>b</i></div>
+<div class='uc lo' title='U+044B Small Letter Yeru → ASCII 99 &#x27;c&#x27;'><b>ы</b><i>c</i></div>
+<div class='uc lo' title='U+044C Small Letter Soft Sign → ASCII 100 &#x27;d&#x27;'><b>ь</b><i>d</i></div>
+<div class='uc used lo' title='U+044D Small Letter E → ASCII 101 &#x27;e&#x27;'><span class=cnt>4</span><b>э</b><i>e</i></div>
+<div class='uc lo' title='U+044E Small Letter Yu → ASCII 102 &#x27;f&#x27;'><b>ю</b><i>f</i></div>
+<div class='uc lo' title='U+044F Small Letter Ya → ASCII 103 &#x27;g&#x27;'><b>я</b><i>g</i></div>
+<div class=uh>U+0450</div>
+<div class='uc lo' title='U+0450 Small Letter Ie With Grave → ASCII 104 &#x27;h&#x27;'><b>ѐ</b><i>h</i></div>
+<div class='uc used lo' title='U+0451 Small Letter Io → ASCII 105 &#x27;i&#x27;'><span class=cnt>2</span><b>ё</b><i>i</i></div>
+<div class='uc lo' title='U+0452 Small Letter Dje → ASCII 106 &#x27;j&#x27;'><b>ђ</b><i>j</i></div>
+<div class='uc lo' title='U+0453 Small Letter Gje → ASCII 107 &#x27;k&#x27;'><b>ѓ</b><i>k</i></div>
+<div class='uc lo' title='U+0454 Small Letter Ukrainian Ie → ASCII 108 &#x27;l&#x27;'><b>є</b><i>l</i></div>
+<div class='uc used lo' title='U+0455 Small Letter Dze → ASCII 109 &#x27;m&#x27;'><span class=cnt>1</span><b>ѕ</b><i>m</i></div>
+<div class='uc used lo' title='U+0456 Small Letter Byelorussian-Ukrainian I → ASCII 110 &#x27;n&#x27;'><span class=cnt>1</span><b>і</b><i>n</i></div>
+<div class='uc lo' title='U+0457 Small Letter Yi → ASCII 111 &#x27;o&#x27;'><b>ї</b><i>o</i></div>
+<div class='uc lo' title='U+0458 Small Letter Je → ASCII 112 &#x27;p&#x27;'><b>ј</b><i>p</i></div>
+<div class='uc lo' title='U+0459 Small Letter Lje → ASCII 113 &#x27;q&#x27;'><b>љ</b><i>q</i></div>
+<div class='uc used lo' title='U+045A Small Letter Nje → ASCII 114 &#x27;r&#x27;'><span class=cnt>3</span><b>њ</b><i>r</i></div>
+<div class='uc used lo' title='U+045B Small Letter Tshe → ASCII 115 &#x27;s&#x27;'><span class=cnt>1</span><b>ћ</b><i>s</i></div>
+<div class='uc lo' title='U+045C Small Letter Kje → ASCII 116 &#x27;t&#x27;'><b>ќ</b><i>t</i></div>
+<div class='uc lo' title='U+045D Small Letter I With Grave → ASCII 117 &#x27;u&#x27;'><b>ѝ</b><i>u</i></div>
+<div class='uc lo' title='U+045E Small Letter Short U → ASCII 118 &#x27;v&#x27;'><b>ў</b><i>v</i></div>
+<div class='uc lo' title='U+045F Small Letter Dzhe → ASCII 119 &#x27;w&#x27;'><b>џ</b><i>w</i></div>
+<div class=uh>U+0460</div>
+<div class='uc lo' title='U+0460 Capital Letter Omega → ASCII 120 &#x27;x&#x27;'><b>Ѡ</b><i>x</i></div>
+<div class='uc lo' title='U+0461 Small Letter Omega → ASCII 121 &#x27;y&#x27;'><b>ѡ</b><i>y</i></div>
+<div class='uc lo' title='U+0462 Capital Letter Yat → ASCII 122 &#x27;z&#x27;'><b>Ѣ</b><i>z</i></div>
+<div class='uc' title='U+0463 Small Letter Yat → ASCII 123 &#x27;{&#x27;'><b>ѣ</b><i>{</i></div>
+<div class='uc' title='U+0464 Capital Letter Iotified E → ASCII 124 &#x27;|&#x27;'><b>Ѥ</b><i>|</i></div>
+<div class='uc' title='U+0465 Small Letter Iotified E → ASCII 125 &#x27;}&#x27;'><b>ѥ</b><i>}</i></div>
+<div class='uc' title='U+0466 Capital Letter Little Yus → ASCII 126 &#x27;~&#x27;'><b>Ѧ</b><i>~</i></div>
+<div class='uc off' title='U+0467 → 127 (not printable)'><b>ѧ</b><i>&middot;</i></div>
+<div class='uc off' title='U+0468 → 128 (not printable)'><b>Ѩ</b><i>&middot;</i></div>
+<div class='uc off' title='U+0469 → 129 (not printable)'><b>ѩ</b><i>&middot;</i></div>
+<div class='uc off' title='U+046A → 130 (not printable)'><b>Ѫ</b><i>&middot;</i></div>
+<div class='uc off' title='U+046B → 131 (not printable)'><b>ѫ</b><i>&middot;</i></div>
+<div class='uc off' title='U+046C → 132 (not printable)'><b>Ѭ</b><i>&middot;</i></div>
+<div class='uc off' title='U+046D → 133 (not printable)'><b>ѭ</b><i>&middot;</i></div>
+<div class='uc off' title='U+046E → 134 (not printable)'><b>Ѯ</b><i>&middot;</i></div>
+<div class='uc off' title='U+046F → 135 (not printable)'><b>ѯ</b><i>&middot;</i></div>
+</div>
+
+<h3>Why 1000 and no other offset</h3>
+<p>The ciphertext's code points run from U+0408 (1032) to U+045B (1115). Only offsets 989&ndash;1000 put <em>every</em> character back into printable ASCII. Of those twelve, only &minus;1000 reads as language (solve.py scores the words against the system dictionary):</p>
+<table class=brute>
+<tr><th>Offset</th><th>Result</th></tr>
+<tr><td class=mono>&minus;989</td><td class=mono>^t}+_tx+Mp}yp}~8Wpp</td></tr>
+<tr><td class=mono>&minus;990</td><td class=mono>]s|*^sw*Lo|xo|}7Voo</td></tr>
+<tr><td class=mono>&minus;991</td><td class=mono>\r{)]rv)Kn{wn{|6Unn</td></tr>
+<tr><td class=mono>&minus;992</td><td class=mono>[qz(\qu(Jmzvmz{5Tmm</td></tr>
+<tr><td class=mono>&minus;993</td><td class=mono>Zpy&#x27;[pt&#x27;Ilyulyz4Sll</td></tr>
+<tr><td class=mono>&minus;994</td><td class=mono>Yox&amp;Zos&amp;Hkxtkxy3Rkk</td></tr>
+<tr><td class=mono>&minus;995</td><td class=mono>Xnw%Ynr%Gjwsjwx2Qjj</td></tr>
+<tr><td class=mono>&minus;996</td><td class=mono>Wmv$Xmq$Fivrivw1Pii</td></tr>
+<tr><td class=mono>&minus;997</td><td class=mono>Vlu#Wlp#Ehuqhuv0Ohh</td></tr>
+<tr><td class=mono>&minus;998</td><td class=mono>Ukt&quot;Vko&quot;Dgtpgtu/Ngg</td></tr>
+<tr><td class=mono>&minus;999</td><td class=mono>Tjs!Ujn!Cfsofst.Mff</td></tr>
+<tr class=hit><td class=mono>&minus;1000</td><td class=mono>Sir Tim Berners-Lee</td></tr>
+</table>
+<p>The decode also preserves the original capitals and the hyphen in &ldquo;Berners-Lee&rdquo;, as you would expect from a converter that shifts whole code points. Online &ldquo;Unicode shift&rdquo; tools with a numeric offset do exactly this. u/FermiEtSchrodinger posted this decode in the thread 2 hours after the post.</p>
+
+<h2>Cipher 2: how it works</h2>
+<p>The slashes separate numbers 1&ndash;26, and the lone space between two slashes marks the gap between words. Read straight as A1Z26 the numbers give <code>YHKQZ ZWJYAN</code>, which is a Caesar-shifted text. Moving every letter forward 4 gives <b>CLOUD DANCER</b>. When enciphering, the friend did the reverse: each letter moved back 4 (C&rarr;Y), then was written as its alphabet position.</p>
+<div class="strip"><div class=cell><div class=num>25</div><div class=ct>Y</div><div class=arr>+4</div><div class=pt>C</div></div><div class=cell><div class=num>8</div><div class=ct>H</div><div class=arr>+4</div><div class=pt>L</div></div><div class=cell><div class=num>11</div><div class=ct>K</div><div class=arr>+4</div><div class=pt>O</div></div><div class=cell><div class=num>17</div><div class=ct>Q</div><div class=arr>+4</div><div class=pt>U</div></div><div class=cell><div class=num>26</div><div class=ct>Z</div><div class=arr>+4</div><div class=pt>D</div></div><div class='cell gap'><div class=num>&nbsp;</div><div class=ct>&nbsp;</div><div class=arr>&nbsp;</div><div class=pt>&nbsp;</div></div><div class=cell><div class=num>26</div><div class=ct>Z</div><div class=arr>+4</div><div class=pt>D</div></div><div class=cell><div class=num>23</div><div class=ct>W</div><div class=arr>+4</div><div class=pt>A</div></div><div class=cell><div class=num>10</div><div class=ct>J</div><div class=arr>+4</div><div class=pt>N</div></div><div class=cell><div class=num>25</div><div class=ct>Y</div><div class=arr>+4</div><div class=pt>C</div></div><div class=cell><div class=num>1</div><div class=ct>A</div><div class=arr>+4</div><div class=pt>E</div></div><div class=cell><div class=num>14</div><div class=ct>N</div><div class=arr>+4</div><div class=pt>R</div></div></div>
+
+<h3>Key table (plain letter &rarr; number written)</h3>
+<table class="keytab">
+<tr><th>Plain</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+<tr><th>Number</th><td>23</td><td>24</td><td>25</td><td>26</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td></tr>
+</table>
+
+<h3>All 26 shifts</h3>
+<table class=brute>
+<tr><th>Shift</th><th>A1Z26 + shift</th></tr>
+<tr><td class=mono>+0</td><td class=mono>YHKQZ ZWJYAN</td></tr>
+<tr><td class=mono>+1</td><td class=mono>ZILRA AXKZBO</td></tr>
+<tr><td class=mono>+2</td><td class=mono>AJMSB BYLACP</td></tr>
+<tr><td class=mono>+3</td><td class=mono>BKNTC CZMBDQ</td></tr>
+<tr class=hit><td class=mono>+4</td><td class=mono>CLOUD DANCER</td></tr>
+<tr><td class=mono>+5</td><td class=mono>DMPVE EBODFS</td></tr>
+<tr><td class=mono>+6</td><td class=mono>ENQWF FCPEGT</td></tr>
+<tr><td class=mono>+7</td><td class=mono>FORXG GDQFHU</td></tr>
+<tr><td class=mono>+8</td><td class=mono>GPSYH HERGIV</td></tr>
+<tr><td class=mono>+9</td><td class=mono>HQTZI IFSHJW</td></tr>
+<tr><td class=mono>+10</td><td class=mono>IRUAJ JGTIKX</td></tr>
+<tr><td class=mono>+11</td><td class=mono>JSVBK KHUJLY</td></tr>
+<tr><td class=mono>+12</td><td class=mono>KTWCL LIVKMZ</td></tr>
+<tr><td class=mono>+13</td><td class=mono>LUXDM MJWLNA</td></tr>
+<tr><td class=mono>+14</td><td class=mono>MVYEN NKXMOB</td></tr>
+<tr><td class=mono>+15</td><td class=mono>NWZFO OLYNPC</td></tr>
+<tr><td class=mono>+16</td><td class=mono>OXAGP PMZOQD</td></tr>
+<tr><td class=mono>+17</td><td class=mono>PYBHQ QNAPRE</td></tr>
+<tr><td class=mono>+18</td><td class=mono>QZCIR ROBQSF</td></tr>
+<tr><td class=mono>+19</td><td class=mono>RADJS SPCRTG</td></tr>
+<tr><td class=mono>+20</td><td class=mono>SBEKT TQDSUH</td></tr>
+<tr><td class=mono>+21</td><td class=mono>TCFLU URETVI</td></tr>
+<tr><td class=mono>+22</td><td class=mono>UDGMV VSFUWJ</td></tr>
+<tr><td class=mono>+23</td><td class=mono>VEHNW WTGVXK</td></tr>
+<tr><td class=mono>+24</td><td class=mono>WFIOX XUHWYL</td></tr>
+<tr><td class=mono>+25</td><td class=mono>XGJPY YVIXZM</td></tr>
+</table>
+<p>u/Ifyouliveinadream posted &ldquo;cloud dancer&rdquo; under a spoiler tag on the number-string thread. As with the first cipher, OP replied &ldquo;Nope&rdquo;.</p>
+
+<h2 id="hunt">The hunt layer: from decode to answer</h2>
+<p>Each decode names something, and the hunt then asks for a fact <em>about</em> it:</p>
+<ul>
+  <li><b>Sir Tim Berners-Lee</b> invented the World Wide Web (proposed at CERN, 1989). He is often wrongly credited with the Internet itself. The Internet grew out of the US Defense Department's <b>ARPA</b>, whose ARPANET was designed in the late 1960s, with the first link made in October 1969. ARPA was renamed DARPA in 1972. OP's stated answer, <b>&ldquo;DARPA1960s&rdquo;</b>, is exactly that step: the network under the web, and when it began. The friend's question was never posted, so this link is inferred, but it is the only one that connects the two.</li>
+  <li><b>Cloud Dancer</b> is Pantone's Color of the Year for 2026, <b>PANTONE 11-4201 Cloud Dancer</b>, a &ldquo;lofty white&rdquo; announced on 4 December 2025 and the first white ever chosen. Following the pattern of the first answer (who + when), the hunt answer is likely something like <code>Pantone2026</code> or <code>PANTONE11-4201</code>. <em>This is a guess</em>: OP never said what the answer to the second clue was, and the friend's wording of the question is unknown.</li>
+</ul>
+
+<h2>The thread</h2>
+<div class="thread">
+  <div class="c op"><div class="who">u/Away-Choice-8630 (OP) &middot; post, 28 Jul 2026 17:14 UTC</div>лёњЈмёѕЈЪэњіэњћЕдээ Can anyone help me with it? <span class="small" style="color:var(--muted)">(r/ciphers copy: &ldquo;This is a cipher made by one of my friends can anyone help me with it?&rdquo;)</span></div>
+  <div class="c"><div class="who">u/FermiEtSchrodinger &middot; 19:03 UTC</div>Answer is: Sir Tim Berners-Lee. It&rsquo;s a Unicode code-point shift. Subtract 1,000 from each character.</div>
+  <div class="c op r"><div class="who">u/Away-Choice-8630 (OP) &middot; 19:05 UTC</div>Sorry not the correct one</div>
+  <div class="c op"><div class="who">u/Away-Choice-8630 (OP) &middot; 20:16 UTC</div>The solution was DARPA1960s</div>
+  <div class="c op"><div class="who">u/Away-Choice-8630 (OP) &middot; 20:16 UTC</div>I got another one for 25/8/11/17/26/ /26/23/10/25/1/14</div>
+  <div class="c op"><div class="who">u/Away-Choice-8630 (OP) &middot; <a href="https://www.reddit.com/r/Cipher/comments/1v99z6p/258111726_26231025114_new_one_for/">new post</a>, 20:17 UTC</div>25/8/11/17/26/ /26/23/10/25/1/14 New one for</div>
+  <div class="c r"><div class="who">u/Ifyouliveinadream &middot; 21:01 UTC</div>cloud dancer ? <span style="color:var(--muted)">(spoiler-tagged)</span></div>
+  <div class="c op r" style="margin-left:48px"><div class="who">u/Away-Choice-8630 (OP) &middot; 29 Jul 08:17 UTC</div>Nope</div>
+</div>
+<p>A day later OP posted a longer, multi-part message from the same friend (<a href="https://www.reddit.com/r/Cipher/comments/1va4kz2/help_me_solve_this_cipher/">&ldquo;HELP ME SOLVE THIS CIPHER&rdquo;</a>: Polybius-like digit pairs, up/down arrows, a slash-separated number string with URL-style <code>? = &amp;</code>, an Atbash sentence and a 336-digit hex blob). Only the Atbash sentence there is decoded (by u/ComfortableEnergy684: &ldquo;How are you liking this hunt so far&rdquo;). The rest of that post is outside this report.</p>
+
+<h2>Try it</h2>
+<div class="card">
+  <h3 style="margin-top:0">Unicode code-point shift</h3>
+  <label class="field" for="u_in">Text</label>
+  <textarea id="u_in" rows="2">лёњЈмёѕЈЪэњіэњћЕдээ</textarea>
+  <div class="row">
+    <label class="field" for="u_k" style="margin:0">Offset</label>
+    <input id="u_k" type="number" value="1000">
+    <button id="u_dec">Decode (subtract)</button>
+    <button id="u_enc">Encode (add)</button>
+    <button id="u_scan">Scan all printable offsets</button>
+  </div>
+  <div class="label">Result</div>
+  <div class="out" id="u_out"></div>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">A1Z26 + Caesar</h3>
+  <label class="field" for="a_in">Numbers (slash-separated, <code>/ /</code> for a space) or text</label>
+  <textarea id="a_in" rows="2">25/8/11/17/26/ /26/23/10/25/1/14</textarea>
+  <div class="row">
+    <label class="field" for="a_k" style="margin:0">Shift</label>
+    <input id="a_k" type="number" value="4">
+    <button id="a_dec">Decode numbers</button>
+    <button id="a_enc">Encode text</button>
+    <button id="a_all">All 26 shifts</button>
+  </div>
+  <div class="label">Result</div>
+  <div class="out" id="a_out"></div>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="solve.py">solve.py</a> scans every printable code-point offset and all 26 Caesar shifts, scores them against the system dictionary, and checks that re-encoding gives back both ciphertexts exactly.</li>
+  <li><a href="build.py">build.py</a> generates this page.</li>
+</ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function ushift(s, k) {
+  let out = "";
+  for (const ch of s) {
+    const cp = ch.codePointAt(0) + k;
+    out += (cp >= 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : "\uFFFD";
+  }
+  return out;
+}
+$("u_dec").onclick = () => $("u_out").textContent = ushift($("u_in").value, -parseInt($("u_k").value || 0));
+$("u_enc").onclick = () => $("u_out").textContent = ushift($("u_in").value, parseInt($("u_k").value || 0));
+$("u_scan").onclick = () => {
+  const cps = [...$("u_in").value].map(c => c.codePointAt(0));
+  if (!cps.length) return;
+  const lo = Math.min(...cps), hi = Math.max(...cps), lines = [];
+  for (let k = hi - 126; k <= lo - 32; k++) lines.push("-" + k + "  " + ushift($("u_in").value, -k));
+  $("u_out").textContent = lines.length ? lines.join("\n") : "No single offset maps every character into printable ASCII.";
+};
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const mod = (a, n) => ((a % n) + n) % n;
+function adec(s, k) {
+  return s.split("/").map(t => {
+    if (t.trim() === "") return t.length ? " " : "";
+    const n = parseInt(t, 10);
+    return (n >= 1 && n <= 26) ? A[mod(n - 1 + k, 26)] : "?";
+  }).join("");
+}
+function aenc(s, k) {
+  const out = [];
+  for (const ch of s.toUpperCase()) {
+    if (ch === " ") out.push(" ");
+    else if (A.includes(ch)) out.push(String(mod(A.indexOf(ch) - k, 26) + 1));
+  }
+  return out.join("/");
+}
+$("a_dec").onclick = () => $("a_out").textContent = adec($("a_in").value, parseInt($("a_k").value || 0));
+$("a_enc").onclick = () => $("a_out").textContent = aenc($("a_in").value, parseInt($("a_k").value || 0));
+$("a_all").onclick = () => {
+  const lines = [];
+  for (let k = 0; k < 26; k++) lines.push("+" + String(k).padStart(2) + "  " + adec($("a_in").value, k));
+  $("a_out").textContent = lines.join("\n");
+};
+$("u_dec").click(); $("a_dec").click();
+</script>
+</body>
+</html>
