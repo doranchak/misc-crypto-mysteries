@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Decode this, I wanna test how well this was made”: reversed octal → hex → binary → decimal, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb;
+    --c0:#f6d7c3; --c1:#cfe3f7; --c2:#d6efd0; --c3:#eedaf3; --c4:#f8ecbd; --c5:#d3ece9; --sep:#ecece6;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47;
+      --c0:#4a2e1e; --c1:#1e3550; --c2:#233f22; --c3:#3e2647; --c4:#463c17; --c5:#1d3d3a; --sep:#26272a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:.86rem;line-height:1.5;word-break:break-word}
+  .pt{font-weight:700;font-size:1.6rem;margin:4px 0 0;letter-spacing:.04em}
+  .recipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:.9rem}
+  .recipe span.op{background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:600}
+  .recipe span.ar{color:var(--muted)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  td.r,th.r{text-align:right}
+  td.big{font-weight:700;font-size:1.05rem}
+  .clip{max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  /* visualizer */
+  .layers{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .layer .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+  .layer .hd b{color:var(--fg);font-size:.9rem}
+  .lay{font-family:var(--mono);font-size:.84rem;line-height:1.75;word-break:normal}
+  .lay.big{font-size:1.6rem;line-height:1.3}
+  .lay .t{white-space:nowrap;display:inline}
+  .lay span.c{border-radius:2px;padding:0 .5px;cursor:pointer}
+  .lay span.k0{background:var(--c0)} .lay span.k1{background:var(--c1)} .lay span.k2{background:var(--c2)}
+  .lay span.k3{background:var(--c3)} .lay span.k4{background:var(--c4)} .lay span.k5{background:var(--c5)}
+  .lay span.ks{background:var(--sep);color:var(--muted)}
+  .layers.focus span.c{opacity:.22}
+  .layers.focus span.c.hl{opacity:1;outline:1.5px solid var(--fg);outline-offset:0}
+  .layers.focus span.c.me{outline:2.5px solid var(--warn)}
+  .explain{font-size:.92rem;margin:8px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card);min-height:3.4em}
+  .explain .mono{font-size:.88rem}
+  .ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.9rem;margin:6px 0}
+  .ctrl input[type=text]{font-family:var(--mono);font-size:.95rem;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:200px}
+  /* bit table */
+  .bits td.m{letter-spacing:.06em}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  .row label{display:inline-flex;gap:4px;align-items:center}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .stage{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .stage .nm{font-size:.78rem;color:var(--muted)}
+  .stage .tx{font-family:var(--mono);font-size:.84rem;word-break:break-all;white-space:pre-wrap;max-height:9.5em;overflow:auto}
+  .stage.err{border-color:var(--warn);background:var(--warn-bg)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  footer{margin-top:40px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Decode this, I wanna test how well this was made&rdquo;: solved</h1>
+<p class="sub">The post is the word <b>Test</b> run through five stock encodings in a row: decimal, binary, hex and octal character codes, then the whole string written backwards. Peeling the layers in reverse order gives <b>Test</b>, and re-encoding <b>Test</b> gives back all 1,121 characters of the post exactly.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/DecodeMe/comments/cku844/decode_this_i_wanna_test_how_well_this_was_made/">r/DecodeMe &ldquo;Decode this, I wanna test how well this was made.&rdquo;</a>, posted by <b>u/ImDefinatelyNotEmily</b> on 2019-08-01. The post body is only the digits below. The thread has one surviving reply, u/Printedinusa on 2019-08-08: &ldquo;A transcript would sure help&rdquo;. The OP also commented 22 seconds after posting, but that comment was deleted and its text is not in the Arctic Shift or Pullpush archives. No solution was posted in the thread.</p>
+
+<div class="card answer">
+  <div class="label">Ciphertext (as posted, 374 two-digit groups)</div>
+  <div class="ct" id="ctext"></div>
+  <div class="label" style="margin-top:14px">Plaintext</div>
+  <div class="pt">Test</div>
+  <div class="label" style="margin-top:12px">Recipe (encoding direction)</div>
+  <div class="recipe">
+    <span class="op">Test</span><span class="ar">&rarr;</span>
+    <span class="op">To Decimal</span><span class="ar">&rarr;</span>
+    <span class="op">To Binary</span><span class="ar">&rarr;</span>
+    <span class="op">To Hex</span><span class="ar">&rarr;</span>
+    <span class="op">To Octal</span><span class="ar">&rarr;</span>
+    <span class="op">Reverse</span>
+  </div>
+  <div style="font-size:.85rem;color:var(--muted);margin-top:6px">Each step writes every character of the previous layer as its character code, with a space between codes. The last step reverses the whole string character by character. These are the names, and the default settings, of CyberChef&rsquo;s operations, so the post was most likely made there, but the post does not say which tool was used.</div>
+</div>
+
+<h2>The layers, peeled</h2>
+<table>
+<thead><tr><th>Step</th><th>Operation (decoding)</th><th class="r">Length</th><th>Result</th></tr></thead>
+<tbody id="peel"></tbody>
+</table>
+<p style="font-size:.88rem;color:var(--muted)">Every layer makes the text longer: about 3.5 times for decimal, 9 times for binary, 3 times each for hex and octal. One plaintext letter ends up as about 280 characters of ciphertext. The binary layer uses only three characters, <code>0</code>, <code>1</code> and the space. The hex and octal layers just re-spell those three, which is why the post is made of three repeating triples.</p>
+
+<h2>Visualizer</h2>
+<p>Each row is one layer, from the plaintext (top) to the post (bottom). Colours follow the plaintext letter each character came from. Grey characters come from the spaces that separate codes. Hover over (or tap) any character to see where it came from and what it turned into. Click to pin the selection; click again to release it.</p>
+<div class="ctrl">
+  <label>Plaintext <input type="text" id="vizIn" value="Test" maxlength="12"></label>
+  <button id="vizReset">Back to &ldquo;Test&rdquo;</button>
+  <span id="vizMatch" style="font-size:.85rem"></span>
+</div>
+<div class="explain" id="explain">Hover over a character.</div>
+<div class="layers" id="layers"></div>
+
+<h2>How it was found</h2>
+<p><b>Only five different groups.</b> The 374 two-digit groups are <code>04</code> (124 times), <code>36</code> (112), <code>06</code> (88), <code>16</code> (37) and <code>26</code> (13). They come in triples: <code>06&nbsp;36&nbsp;04</code> (74 times), <code>16&nbsp;36&nbsp;04</code> (37), <code>06&nbsp;26&nbsp;04</code> (13), and one unfinished <code>06&nbsp;36</code> at the very end. So the post spells a message with an alphabet of just three symbols. The <code>06&nbsp;26&nbsp;04</code> triple comes after every 8 others, which looks like 8-bit bytes with a separator.</p>
+<p><b>First reading: bits, but backwards.</b> Take the first digit of each triple as a bit and <code>06&nbsp;26&nbsp;04</code> as the byte break. That gives exactly 14 bytes of 8 bits, but as ASCII they are junk: <code>l</code>, 0x8C, 0x8C, 0x04&nbsp;&hellip; Every byte ends in <code>00</code>, while ASCII digits and spaces begin with <code>00</code>. So reverse the bits of each byte. Now they are the ASCII digits and spaces <code>611 511 101 48</code>, and read from the end that is <code>84 101 115 116</code> = <b>T e s t</b> in decimal ASCII.</p>
+<table class="bits">
+<thead><tr><th>Byte</th><th>Bits as read (first digit of each triple)</th><th>Bits reversed</th><th>Character</th></tr></thead>
+<tbody id="bits"></tbody>
+</table>
+<p style="font-size:.88rem;color:var(--muted)">Reading the bottom row up gives <code>84&nbsp;101&nbsp;115&nbsp;116</code>.</p>
+<p><b>Why the bits came out backwards.</b> Bits flipped inside each byte <em>and</em> bytes in reverse order mean the whole string was reversed. So reverse the post first. Then <code>06&nbsp;36&nbsp;04</code> reads <code>40&nbsp;63&nbsp;60</code>, <code>16&nbsp;36&nbsp;04</code> reads <code>40&nbsp;63&nbsp;61</code>, and <code>06&nbsp;26&nbsp;04</code> reads <code>40&nbsp;62&nbsp;60</code>. Those are octal ASCII codes: 40 = space, 60&ndash;63 = <code>0</code>&ndash;<code>3</code>. They spell a hex dump, <code>30</code>&nbsp;=&nbsp;&ldquo;0&rdquo;, <code>31</code>&nbsp;=&nbsp;&ldquo;1&rdquo;, <code>20</code>&nbsp;=&nbsp;space, of a binary dump of a decimal dump of &ldquo;Test&rdquo;. The middle digit of each triple, 3 or 2, is the first hex digit (3 for a digit, 2 for a space). The first digit, 0 or 1, is the second hex digit, which is the bit itself. Each <code>6</code> is the first octal digit of <code>0</code>&ndash;<code>3</code> (octal 60&ndash;63), and each <code>04</code> is a reversed <code>40</code>, the octal code of the space between hex codes.</p>
+<p><b>The unfinished last triple is a clue, not damage.</b> In the hex layer, codes are joined by spaces, so the first code has no space before it. After octal encoding and reversal, that missing space is the missing <code>04</code> at the very end of the post. Nothing is cut off.</p>
+
+<h2>Verification</h2>
+<ul>
+  <li>Decoding the post with reverse &rarr; from octal &rarr; from hex &rarr; from binary &rarr; from decimal gives <b>Test</b>, with no errors and no leftover characters at any stage.</li>
+  <li>Encoding <b>Test</b> with the recipe gives a 1,121-character string identical to the post, including the unfinished final <code>06&nbsp;36</code> (checked by <code>solve.py</code> and live on this page: <span id="verify"></span>).</li>
+  <li>The answer fits the title: the OP wanted to &ldquo;test how well this was made&rdquo;, and the hidden word is &ldquo;Test&rdquo;.</li>
+</ul>
+
+<h2>How well was it made?</h2>
+<p>As a puzzle it holds up better than the usual single base64 or binary dump: five layers, one of them a reversal, and the reversal turns the familiar octal pattern into unfamiliar-looking groups like <code>06&nbsp;36&nbsp;04</code>. As a cipher it offers no secrecy. There is no key. Every step is a standard encoding, and anyone can undo it. The two outer layers use only three symbols, so the post is extremely regular. Three repeating triples and a byte-break every ninth triple give the structure away within a few lines, and as shown above, the plaintext can even be read without noticing the octal and hex layers at all.</p>
+
+<h2>Encoder / decoder</h2>
+<div class="card">
+  <h3 style="margin-top:0">Decode</h3>
+  <label class="field" for="decIn">Ciphertext</label>
+  <textarea id="decIn" rows="5"></textarea>
+  <div class="row">
+    Steps:
+    <label><input type="checkbox" id="dRev" checked> reverse</label>
+    <label><input type="checkbox" id="dOct" checked> from octal</label>
+    <label><input type="checkbox" id="dHex" checked> from hex</label>
+    <label><input type="checkbox" id="dBin" checked> from binary</label>
+    <label><input type="checkbox" id="dDec" checked> from decimal</label>
+    <button id="decGo">Decode</button>
+    <button id="decPost">Load the post</button>
+  </div>
+  <div id="decOut"></div>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Encode</h3>
+  <label class="field" for="encIn">Plaintext (UTF-8)</label>
+  <textarea id="encIn" rows="2">Test</textarea>
+  <div class="row">
+    Steps:
+    <label><input type="checkbox" id="eDec" checked> to decimal</label>
+    <label><input type="checkbox" id="eBin" checked> to binary</label>
+    <label><input type="checkbox" id="eHex" checked> to hex</label>
+    <label><input type="checkbox" id="eOct" checked> to octal</label>
+    <label><input type="checkbox" id="eRev" checked> reverse</label>
+    <button id="encGo">Encode</button>
+    <button id="encCopy">Copy result</button>
+    <span id="encMatch" style="font-size:.85rem"></span>
+  </div>
+  <div id="encOut"></div>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="source/ciphertext.txt">source/ciphertext.txt</a>: the post body as archived.</li>
+  <li><a href="source/arctic-shift-post-cku844.json">source/arctic-shift-post-cku844.json</a>, <a href="source/arctic-shift-comments-cku844.json">source/arctic-shift-comments-cku844.json</a>: the Arctic Shift archive records of the post and its two comments.</li>
+  <li><a href="solve.py">solve.py</a>: peels the layers, re-encodes the plaintext and checks the match; writes <a href="results/layers.txt">results/layers.txt</a> and <a href="results/token_stats.txt">results/token_stats.txt</a>.</li>
+</ul>
+
+<footer>Solved 2026-12-10. Post by u/ImDefinatelyNotEmily, r/DecodeMe, 2019-08-01: <a href="https://www.reddit.com/r/DecodeMe/comments/cku844/decode_this_i_wanna_test_how_well_this_was_made/">reddit.com/r/DecodeMe/comments/cku844</a>.</footer>
+</main>
+
+<script>
+const CT = "06 36 04 16 36 04 16 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 16 36 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 16 36 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 06 36 04 06 36 04 06 36 04 06 36 04 06 36 04 16 36 04 06 36 04 06 36 04 06 26 04 16 36 04 06 36 04 16 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 16 36 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 16 36 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 06 36 04 06 36 04 06 36 04 06 36 04 06 36 04 16 36 04 06 36 04 06 36 04 06 26 04 16 36 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 06 36 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 16 36 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 06 36 04 06 36 04 06 36 04 06 36 04 06 36 04 16 36 04 06 36 04 06 36 04 06 26 04 06 36 04 06 36 04 16 36 04 06 36 04 16 36 04 16 36 04 06 36 04 06 36 04 06 26 04 06 36 04 06 36 04 06 36 04 16 36 04 16 36 04 16 36 04 06 36 04 06 36";
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show = c => c === " " ? "␣" : (c.charCodeAt(0) < 32 || (c.charCodeAt(0) >= 127 && c.charCodeAt(0) < 160)) ? "\\x" + c.charCodeAt(0).toString(16).padStart(2, "0") : c;
+
+/* ---------- codecs ---------- */
+const utf8 = new TextEncoder(), utf8d = new TextDecoder();
+const ENC = {
+  dec: s => Array.from(utf8.encode(s)).join(" "),
+  bin: s => [...s].map(c => c.codePointAt(0).toString(2).padStart(8, "0")).join(" "),
+  hex: s => [...s].map(c => c.codePointAt(0).toString(16).padStart(2, "0")).join(" "),
+  oct: s => [...s].map(c => c.codePointAt(0).toString(8)).join(" "),
+  rev: s => [...s].reverse().join(""),
+};
+function fromBase(s, base, name, re) {
+  const toks = s.trim().split(/\s+/).filter(Boolean);
+  if (!toks.length) throw new Error("nothing to decode");
+  return toks.map(t => {
+    if (!re.test(t)) throw new Error(`"${t}" is not a ${name} code`);
+    return parseInt(t, base);
+  });
+}
+const DEC = {
+  rev: s => [...s].reverse().join(""),
+  oct: s => String.fromCodePoint(...fromBase(s, 8, "octal", /^[0-7]+$/)),
+  hex: s => String.fromCodePoint(...fromBase(s, 16, "hex", /^[0-9a-fA-F]+$/)),
+  bin: s => String.fromCodePoint(...fromBase(s, 2, "binary", /^[01]+$/)),
+  dec: s => {
+    const v = fromBase(s, 10, "decimal", /^[0-9]+$/);
+    if (v.some(x => x > 255)) return String.fromCodePoint(...v);
+    return utf8d.decode(new Uint8Array(v));
+  },
+};
+const encodeAll = p => ENC.rev(ENC.oct(ENC.hex(ENC.bin(ENC.dec(p)))));
+
+/* ---------- ciphertext + peel table ---------- */
+$("ctext").textContent = CT;
+(function peelTable() {
+  const steps = [["1", "reverse the whole string", DEC.rev], ["2", "octal codes → characters", DEC.oct],
+                 ["3", "hex codes → characters", DEC.hex], ["4", "8-bit binary codes → characters", DEC.bin],
+                 ["5", "decimal codes → characters", DEC.dec]];
+  let s = CT, rows = `<tr><td>&mdash;</td><td>as posted</td><td class="r">${s.length}</td><td class="m clip" title="${esc(s)}">${esc(s)}</td></tr>`;
+  for (const [n, nm, f] of steps) {
+    s = f(s);
+    const big = n === "5";
+    rows += `<tr><td>${n}</td><td>${nm}</td><td class="r">${s.length}</td><td class="m ${big ? "big" : "clip"}" title="${esc(s)}">${esc(s)}</td></tr>`;
+  }
+  $("peel").innerHTML = rows;
+  const ok = encodeAll("Test") === CT;
+  $("verify").innerHTML = ok ? '<span class="ok">identical, 1,121 of 1,121 characters</span>' : '<span class="bad">mismatch</span>';
+})();
+
+/* ---------- bit table (first-digit reading) ---------- */
+(function bitTable() {
+  const toks = CT.split(" "), seq = [];
+  for (let i = 0; i < toks.length; i += 3) seq.push(toks[i + 1] === "26" ? "|" : toks[i][0]);
+  const bytes = seq.join("").split("|");
+  let rows = "";
+  bytes.forEach((b, i) => {
+    const r = [...b].reverse().join(""), ch = String.fromCharCode(parseInt(r, 2)), raw = parseInt(b, 2);
+    rows += `<tr><td>${i + 1}</td><td class="m">${b} <span style="color:var(--muted)">(0x${raw.toString(16).toUpperCase().padStart(2, "0")})</span></td><td class="m">${r}</td><td class="m big">${ch === " " ? "space" : esc(ch)}</td></tr>`;
+  });
+  $("bits").innerHTML = rows;
+})();
+
+/* ---------- visualizer ---------- */
+const LNAMES = [
+  ["Plaintext", ""],
+  ["To Decimal", "each byte as a decimal number"],
+  ["To Binary", "each character as 8 bits"],
+  ["To Hex", "each character as 2 hex digits"],
+  ["To Octal", "each character as octal digits"],
+  ["Reverse", "the whole string backwards = the post"],
+];
+let L = [], SPANS = [], pinned = null;
+
+function buildLayers(plain) {
+  const cps = [...plain];
+  const L0 = cps.map((c, i) => ({ ch: c, p: -1, root: i }));
+  // L1: decimal of UTF-8 bytes, parent = code point index
+  const L1 = [];
+  cps.forEach((c, i) => {
+    for (const b of utf8.encode(c)) {
+      if (L1.length) L1.push({ ch: " ", p: -1 });
+      for (const d of String(b)) L1.push({ ch: d, p: i });
+    }
+  });
+  const layer = (prev, fmt) => {
+    const out = [];
+    prev.forEach((o, j) => {
+      if (j) out.push({ ch: " ", p: -1 });
+      for (const d of fmt(o.ch)) out.push({ ch: d, p: j });
+    });
+    return out;
+  };
+  const L2 = layer(L1, c => c.charCodeAt(0).toString(2).padStart(8, "0"));
+  const L3 = layer(L2, c => c.charCodeAt(0).toString(16).padStart(2, "0"));
+  const L4 = layer(L3, c => c.charCodeAt(0).toString(8));
+  const n = L4.length;
+  const L5 = L4.map((_, i) => ({ ch: L4[n - 1 - i].ch, p: n - 1 - i }));
+  const Ls = [L0, L1, L2, L3, L4, L5];
+  // roots + children
+  for (let k = 1; k < Ls.length; k++) {
+    Ls[k - 1].forEach(o => o.kids = []);
+    Ls[k].forEach((o, i) => {
+      o.root = o.p < 0 ? -1 : Ls[k - 1][o.p].root;
+      if (o.p >= 0) Ls[k - 1][o.p].kids.push(i);
+    });
+  }
+  Ls[Ls.length - 1].forEach(o => o.kids = []);
+  return Ls;
+}
+
+function renderViz() {
+  const plain = $("vizIn").value || "Test";
+  L = buildLayers(plain);
+  pinned = null;
+  const post = L[5].map(o => o.ch).join("");
+  $("vizMatch").innerHTML = post === CT ? '<span class="ok">bottom row = the post, character for character</span>'
+                                        : `bottom row: ${post.length} characters`;
+  let html = "";
+  L.forEach((lay, k) => {
+    let inner = "", tok = "";
+    lay.forEach((o, i) => {
+      const cls = "c " + (o.root < 0 ? "ks" : "k" + (o.root % 6));
+      const span = `<span class="${cls}" data-k="${k}" data-i="${i}">${o.ch === " " ? "&nbsp;" : esc(o.ch)}</span>`;
+      if (o.ch === " " && k > 0) { inner += `<span class="t">${tok}</span>${span}<wbr>`; tok = ""; }
+      else tok += span;
+    });
+    inner += `<span class="t">${tok}</span>`;
+    html += `<div class="layer"><div class="hd"><b>${k}. ${LNAMES[k][0]}</b><span>${LNAMES[k][1]}</span><span style="margin-left:auto">${lay.length} characters</span></div>
+      <div class="lay${k === 0 ? " big" : ""}">${inner}</div></div>`;
+  });
+  $("layers").innerHTML = html;
+  SPANS = L.map(lay => new Array(lay.length));
+  $("layers").querySelectorAll("span.c").forEach(e => { SPANS[+e.dataset.k][+e.dataset.i] = e; });
+  $("layers").classList.remove("focus");
+  $("explain").textContent = "Hover over a character.";
+}
+
+function related(k, i) {
+  const set = [];
+  // ancestors
+  let kk = k, ii = i;
+  while (kk > 0 && L[kk][ii].p >= 0) { ii = L[kk][ii].p; kk--; set.push([kk, ii]); }
+  // descendants
+  let front = [[k, i]];
+  while (front.length) {
+    const nx = [];
+    for (const [a, b] of front) for (const c of L[a][b].kids) { set.push([a + 1, c]); nx.push([a + 1, c]); }
+    front = nx;
+  }
+  return set;
+}
+
+function describe(k, i) {
+  const chain = [[k, i]];
+  let kk = k, ii = i;
+  while (kk > 0 && L[kk][ii].p >= 0) { ii = L[kk][ii].p; kk--; chain.unshift([kk, ii]); }
+  const top = chain[0], parts = [];
+  if (top[0] === 0) parts.push(`plaintext <b class="mono">${esc(show(L[0][top[1]].ch))}</b>`);
+  else parts.push(`the space between two codes in layer ${top[0]} (${LNAMES[top[0]][0]})`);
+  const tokenOf = (a, b) => {
+    const kids = L[a][b].kids;
+    return L[a + 1].slice(Math.min(...kids), Math.max(...kids) + 1).map(o => o.ch).join("");
+  };
+  for (let n = 0; n < chain.length; n++) {
+    const [a, b] = chain[n];
+    if (n > 0) parts.push(`<b class="mono">&lsquo;${esc(show(L[a][b].ch))}&rsquo;</b>`);
+    if (a >= 4) break;
+    parts.push(`${LNAMES[a + 1][0].toLowerCase()} <b class="mono">${esc(tokenOf(a, b))}</b>`);
+  }
+  const rel = related(k, i).filter(([a]) => a === 5).map(([, b]) => b);
+  if (k === 5) rel.push(i);
+  const lo = Math.min(...rel) + 1, hi = Math.max(...rel) + 1;
+  const post = lo === hi ? `post character ${lo}` : `post characters ${lo}&ndash;${hi}`;
+  return parts.join(" &rarr; ") + ` &rarr; reversed into <b>${post}</b> (of ${L[5].length})`;
+}
+
+function focus(el) {
+  const root = $("layers");
+  root.querySelectorAll(".hl, .me").forEach(e => e.classList.remove("hl", "me"));
+  if (!el) { root.classList.remove("focus"); $("explain").textContent = "Hover over a character."; return; }
+  const k = +el.dataset.k, i = +el.dataset.i;
+  root.classList.add("focus");
+  el.classList.add("hl", "me");
+  for (const [a, b] of related(k, i)) SPANS[a][b].classList.add("hl");
+  $("explain").innerHTML = `<span style="color:var(--muted)">Layer ${k}, character ${i + 1}:</span> ` + describe(k, i);
+}
+$("layers").addEventListener("mouseover", e => { if (!pinned && e.target.matches("span.c")) focus(e.target); });
+$("layers").addEventListener("mouseleave", () => { if (!pinned) focus(null); });
+$("layers").addEventListener("click", e => {
+  if (!e.target.matches("span.c")) return;
+  if (pinned === e.target) { pinned = null; focus(null); }
+  else { pinned = e.target; focus(e.target); }
+});
+$("vizIn").addEventListener("input", renderViz);
+$("vizReset").addEventListener("click", () => { $("vizIn").value = "Test"; renderViz(); });
+renderViz();
+
+/* ---------- encoder / decoder ---------- */
+function stageHtml(name, text, err) {
+  return `<div class="stage${err ? " err" : ""}"><div class="nm">${esc(name)}${err ? "" : ` · ${[...text].length} characters`}</div><div class="tx">${esc(err ? err : text)}</div></div>`;
+}
+function runDecode() {
+  const steps = [["dRev", "reverse", "rev"], ["dOct", "from octal", "oct"], ["dHex", "from hex", "hex"],
+                 ["dBin", "from binary", "bin"], ["dDec", "from decimal", "dec"]];
+  let s = $("decIn").value.replace(/\n+$/, ""), out = "";
+  for (const [id, nm, key] of steps) {
+    if (!$(id).checked) continue;
+    try { s = DEC[key](s); out += stageHtml(nm, s); }
+    catch (e) { out += stageHtml(nm, "", "Stopped: " + e.message); break; }
+  }
+  $("decOut").innerHTML = out;
+}
+function runEncode() {
+  const steps = [["eDec", "to decimal", "dec"], ["eBin", "to binary", "bin"], ["eHex", "to hex", "hex"],
+                 ["eOct", "to octal", "oct"], ["eRev", "reverse", "rev"]];
+  let s = $("encIn").value, out = "";
+  for (const [id, nm, key] of steps) {
+    if (!$(id).checked) continue;
+    s = ENC[key](s); out += stageHtml(nm, s);
+  }
+  $("encOut").innerHTML = out;
+  $("encOut").dataset.result = s;
+  $("encMatch").innerHTML = s === CT ? '<span class="ok">same as the post</span>' : "";
+}
+$("decIn").value = CT;
+$("decGo").addEventListener("click", runDecode);
+$("decPost").addEventListener("click", () => { $("decIn").value = CT; runDecode(); });
+$("encGo").addEventListener("click", runEncode);
+$("encIn").addEventListener("input", runEncode);
+$("encCopy").addEventListener("click", () => navigator.clipboard && navigator.clipboard.writeText($("encOut").dataset.result || ""));
+runDecode(); runEncode();
+</script>
+</body>
+</html>
