@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Something fun I wanted to get a test run on”: keypad-drawn letters, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --dot:#b9b9b0;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --dot:#55564f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:1.02rem;word-break:break-word}
+  .pt{font-weight:700;font-size:1.3rem;margin:6px 0 0;letter-spacing:.04em}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  td.big{font-weight:700;font-size:1.1rem}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  /* shapes */
+  svg .dot{fill:var(--dot)}
+  svg .dot.on{fill:var(--accent)}
+  svg .seg{stroke:var(--accent);stroke-width:7;stroke-linecap:round;fill:none}
+  svg .lift{stroke:var(--muted);stroke-width:2;stroke-dasharray:4 5;fill:none}
+  svg .num{fill:var(--muted);font:600 15px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+  svg .pen{fill:var(--warn)}
+  .gallery{display:flex;flex-wrap:wrap;gap:18px 26px;margin:12px 0 4px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .word{display:flex;gap:6px}
+  .tile{display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:8px;padding:3px}
+  .tile:hover{background:var(--accent-bg)}
+  .tile .L{font-weight:700;font-size:1.05rem;line-height:1.2}
+  .tile .D{font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+  .keypad{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .pad{display:grid;grid-template-columns:repeat(3,46px);gap:6px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .pad div{height:46px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 1.2rem system-ui;background:var(--bg)}
+  .pad div small{display:block;font-size:.55rem;color:var(--muted);font-weight:500;margin-top:-2px}
+  .pad div span{display:flex;flex-direction:column;align-items:center}
+  /* visualizer */
+  .strip{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+  .strip button{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:3px 5px}
+  .strip button b{font-size:1rem}
+  .strip button i{font-style:normal;font-family:var(--mono);font-size:.6rem;color:var(--muted)}
+  .strip button.cur{outline:3px solid var(--accent);outline-offset:1px}
+  .strip .gap{width:12px}
+  .viz{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .steps{font-family:var(--mono);font-size:.92rem;line-height:1.7;min-width:260px;flex:1}
+  .steps .s{display:inline-block;padding:0 6px;border-radius:4px;margin:1px}
+  .steps .s.done{background:var(--accent-bg)}
+  .steps .s.lift{background:var(--warn-bg)}
+  .steps .s.rep{background:var(--blue-bg)}
+  .steps .s.now{outline:2px solid var(--accent)}
+  .steps .row,.steps .legend,.steps button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .explain{font-family:system-ui,sans-serif;font-size:.95rem;margin:8px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card)}
+  .legend{font-size:.82rem;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+  .fontgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:10px 0}
+  .fontgrid .f{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center}
+  .fontgrid .f.op{border-color:var(--accent)}
+  .fontgrid .f .h{font-weight:700;font-size:1.05rem}
+  .fontgrid .f .h sup{font-size:.6rem;color:var(--accent);font-weight:600;margin-left:3px}
+  .fontgrid .f .v{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-align:center;line-height:1.35}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  select{font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .src{font-family:var(--mono);font-size:.86rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .mini{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0}
+  .mini .word{gap:2px}
+  .bad{color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Something fun I wanted to get a test run on&rdquo;: solved</h1>
+<p class="sub">Each group of digits is a pen path over a phone keypad. Join the keys in order and the lines draw one block capital. The 19 groups spell <b>I MAKE PRETTY PICTURES</b>.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/ciphers/comments/1yhjfzd/something_fun_i_wanted_to_get_a_test_run_on/">r/ciphers &ldquo;Something fun I wanted to get a test run on&rdquo;</a> (flair &ldquo;Challenge&rdquo;), posted by u/flyingpig64 on 2026-12-10. The post says only &ldquo;Have at it:&rdquo; followed by the digits. The OP later gave the hint &ldquo;Something basic to get started: each group makes one letter&rdquo;. When I read the thread on 2026-12-10, no solution had been posted. The Arctic Shift archive held the post and the AutoModerator reply but not the hint comment yet.</p>
+
+<div class="card answer">
+  <div class="label">Ciphertext (as posted)</div>
+  <div class="ct" id="ctext"></div>
+  <div class="label" style="margin-top:12px">Plaintext</div>
+  <div class="pt">I MAKE PRETTY PICTURES</div>
+</div>
+
+<div class="gallery" id="gallery"></div>
+<div class="legend">Each tile is one group drawn on the keypad. Click a tile to step through how it is drawn.</div>
+
+<h2>How it works</h2>
+<div class="keypad">
+  <div class="pad">
+    <div>1</div><div><span>2<small>ABC</small></span></div><div><span>3<small>DEF</small></span></div>
+    <div><span>4<small>GHI</small></span></div><div><span>5<small>JKL</small></span></div><div><span>6<small>MNO</small></span></div>
+    <div><span>7<small>PQRS</small></span></div><div><span>8<small>TUV</small></span></div><div><span>9<small>WXYZ</small></span></div>
+  </div>
+  <div style="flex:1;min-width:280px">
+    <p>Use the 3&times;3 block of keys 1&ndash;9 on a phone (1&nbsp;2&nbsp;3 on top), as dots on a grid. The letters printed on the keys play no part. Read a group from left to right and draw a straight line from each key to the next. When the group ends, the lines form a letter. For example, <code>7415369</code> goes up the left side (7&nbsp;&rarr;&nbsp;4&nbsp;&rarr;&nbsp;1), down to the middle (&rarr;&nbsp;5) and up again (&rarr;&nbsp;3), then down the right side (&rarr;&nbsp;6&nbsp;&rarr;&nbsp;9). That is an <b>M</b>.</p>
+    <ul>
+      <li><b>Lines run only between neighbouring keys</b>, including diagonal neighbours. A step to a key that is not a neighbour is a pen lift. The OP lifts the pen twice: A <code>74269&middot;456</code> (after the roof, the pen jumps from 9 to 4 for the crossbar) and the third T <code>258&middot;321</code> (the stem first, then a jump from 8 up to 3 for the top bar).</li>
+      <li><b>Order and direction don't matter, only the finished shape.</b> E is drawn top-down once (<code>32145654789</code>) and bottom-up once (<code>98745654123</code>). The three T's are written three different ways. The two R's have bowls of different widths. Shapes can be reused by going back over a line: E's middle bar <code>4&nbsp;5&nbsp;6&nbsp;5&nbsp;4</code> is drawn out and back.</li>
+      <li>Y (<code>855153</code>) has a doubled 5, which draws nothing. It looks like the pen paused on the centre key.</li>
+    </ul>
+  </div>
+</div>
+<p><b>Why this reading is not a coincidence.</b> Of the 134 key-to-key steps in the message, 131 go to a neighbouring key. The other three are the two pen lifts and the doubled 5. Random digits move to a neighbour only 40 times in 81 (0.49 per step), so chance would give about 66 of 134. The odds of 131 or more by chance are below 10<sup>&minus;40</sup>. Every one of the 19 shapes is a clean capital letter. Words are not marked in the ciphertext, since every group is followed by a single space. The word breaks come from reading: I | MAKE | PRETTY | PICTURES.</p>
+<p><b>Which way up.</b> A computer numpad has 7&nbsp;8&nbsp;9 on top. With that layout every shape flips top to bottom: M becomes W, A becomes an upside-down V with a bar, and P, R and S no longer read as letters. The phone layout is the one that works. (The encoder/decoder below has a switch for both.)</p>
+
+<h2>Visualizer</h2>
+<div class="strip" id="strip"></div>
+<div class="viz">
+  <div><svg id="big" width="260" height="260" viewBox="0 0 260 260"></svg></div>
+  <div class="steps">
+    <div class="label">Group <span id="gnum"></span>: <span id="gdig" class="mono"></span></div>
+    <div id="steps"></div>
+    <div class="explain" id="explain"></div>
+    <div class="row"><button id="prev">&larr; Step back</button><button id="next">Step &rarr;</button><button id="play">Play all</button><button id="whole">Whole letter</button></div>
+    <div class="legend"><i style="background:var(--accent-bg)"></i>line drawn <i style="background:var(--warn-bg)"></i>pen lift (dashed) <i style="background:var(--blue-bg)"></i>same key again</div>
+  </div>
+</div>
+
+<h2>Transcription</h2>
+<p>The groups as posted, with the segments each one draws (a segment is named by its two keys), and the letter that shape makes.</p>
+<table id="ttable">
+  <tr><th>#</th><th>shape</th><th class="m">group</th><th>letter</th><th class="m">segments drawn</th><th>notes</th></tr>
+</table>
+
+<h2>The full stroke alphabet</h2>
+<p>All 26 letters as digit paths. The 12 letters with a green border and an &ldquo;OP&rdquo; mark use the shapes from the message, with every variant the OP wrote. I drew the other 14 the same way so the encoder covers the whole alphabet; those shapes are my own, not the OP's. One clash had to be resolved: on a 3&times;3 grid the natural V is <code>14863</code>, but the OP uses that shape for U, so my V is the smaller <code>486</code>.</p>
+<div class="fontgrid" id="fontgrid"></div>
+<div class="src" id="fonttext"></div>
+
+<h2>Encoder / decoder</h2>
+<div class="card">
+  <label class="field" for="encIn">Plaintext (letters A&ndash;Z; spaces separate words)</label>
+  <textarea id="encIn" rows="2">I MAKE PRETTY PICTURES</textarea>
+  <div class="row">
+    <label>Layout <select id="layout"><option value="phone">phone (1 2 3 on top)</option><option value="numpad">numpad (7 8 9 on top)</option></select></label>
+    <label><input type="checkbox" id="vary" checked> cycle through the OP's variants</label>
+    <label><input type="checkbox" id="slash"> mark word breaks with /</label>
+    <button id="encBtn">Encode &darr;</button>
+  </div>
+  <label class="field" for="decIn">Digit groups (separate groups with spaces; a / marks a word break)</label>
+  <textarea id="decIn" rows="3"></textarea>
+  <div class="row"><button id="decBtn">Decode &darr;</button><button id="opBtn">Load the OP's ciphertext</button></div>
+  <div class="out" id="decOut"></div>
+  <div class="mini" id="decTiles"></div>
+  <div class="legend">With &ldquo;cycle through the OP's variants&rdquo; on, the encoder takes each letter's shapes in turn, in the order the OP first used them. Encoding I MAKE PRETTY PICTURES then gives back the OP's ciphertext digit for digit. The decoder ignores stroke order and direction and compares the finished shape with the table above. A shape with no exact match is shown as its closest letter in brackets with a ?, and its drawing is shown so you can read it yourself. The digit 0 and other characters inside a group are ignored.</div>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="solve.py">solve.py</a>: traces every group, lists pen lifts and repeated keys, matches each shape against the stroke alphabet, and checks the step statistics. Output: <a href="work/solve_output.txt">work/solve_output.txt</a> (with ASCII drawings of each shape) and <a href="work/results.json">work/results.json</a>.</li>
+  <li><a href="work/reddit_post_arctic_shift.json">work/reddit_post_arctic_shift.json</a>, <a href="work/reddit_comments_arctic_shift.json">work/reddit_comments_arctic_shift.json</a>: the post and comments from the Arctic Shift archive, fetched 2026-12-10.</li>
+</ul>
+</main>
+
+<script>
+const CT = "321258789 7415369 74269456 1475359 32145654789 74123654 74125459 98745654123 852123 321258 855153 123654147 123258987 3214789 258321 14863 7412365459 32145654789 321456987";
+const WORDS = [1, 4, 6, 8];   // I | MAKE | PRETTY | PICTURES
+const FONT = {
+  A:["74269456"], B:["741265456987"], C:["3214789"], D:["1268741"],
+  E:["32145654789","98745654123"], F:["321456547"], G:["321478965"], H:["147456369"],
+  I:["321258789","123258987"], J:["369874"], K:["1475359"], L:["14789"],
+  M:["7415369"], N:["7415963"], O:["123698741"], P:["74123654","123654147"],
+  Q:["5987412369"], R:["74125459","7412365459"], S:["321456987"],
+  T:["852123","321258","258321"], U:["14863"], V:["486"], W:["1475963"],
+  X:["159357"], Y:["855153"], Z:["1235789"]
+};
+const OP = new Set("ACEIKMPRSTUY".split(""));
+const FLIP = {"1":"7","2":"8","3":"9","4":"4","5":"5","6":"6","7":"1","8":"2","9":"3"};
+
+const pos = d => [(+d - 1) % 3, Math.floor((+d - 1) / 3)];
+const adj = (a, b) => { if (a === b) return false; const [x1,y1]=pos(a),[x2,y2]=pos(b); return Math.abs(x1-x2)<=1 && Math.abs(y1-y2)<=1; };
+function trace(g) {
+  const segs = new Set(), steps = [];
+  for (let i = 0; i + 1 < g.length; i++) {
+    const a = g[i], b = g[i+1];
+    const t = a === b ? "rep" : adj(a, b) ? "line" : "lift";
+    if (t === "line") segs.add([a,b].sort().join(""));
+    steps.push({a, b, t});
+  }
+  return {segs, steps};
+}
+const key = s => [...s].sort().join(" ");
+const SHAPES = new Map();
+for (const [L, vs] of Object.entries(FONT)) for (const v of vs) SHAPES.set(key(trace(v).segs), L);
+function decodeGroup(g) {
+  const {segs} = trace(g), k = key(segs);
+  if (SHAPES.has(k)) return {L: SHAPES.get(k), exact: true};
+  let best = "?", sc = 0;
+  for (const [k2, L] of SHAPES) {
+    const s2 = new Set(k2.split(" ")); let inter = 0;
+    for (const s of segs) if (s2.has(s)) inter++;
+    const j = inter / (segs.size + s2.size - inter || 1);
+    if (j > sc) { sc = j; best = L; }
+  }
+  return {L: best, exact: false, score: sc};
+}
+
+const C = (d, S, m) => { const [x,y] = pos(d); return [m + x*S, m + y*S]; };
+function svg(g, size, opt = {}) {
+  const m = size * 0.17, S = (size - 2*m) / 2, w = Math.max(2.5, size * 0.07);
+  const {steps} = trace(g), upto = opt.upto ?? steps.length;
+  const used = new Set();
+  let lines = "", lifts = "";
+  steps.slice(0, upto).forEach(st => {
+    const [x1,y1] = C(st.a,S,m), [x2,y2] = C(st.b,S,m);
+    if (st.t === "line") { used.add(st.a); used.add(st.b);
+      lines += `<line class="seg" style="stroke-width:${w}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+    else if (st.t === "lift" && opt.lifts)
+      lifts += `<line class="lift" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  });
+  if (upto === 0 && g.length) used.add(g[0]);
+  let dots = "";
+  for (let d = 1; d <= 9; d++) {
+    const [x,y] = C(String(d),S,m);
+    dots += `<circle class="dot${used.has(String(d)) ? " on" : ""}" cx="${x}" cy="${y}" r="${Math.max(2, size*0.035)}"/>`;
+    if (opt.nums) dots += `<text class="num" x="${x + size*0.085}" y="${y - size*0.085}">${d}</text>`;
+  }
+  let pen = "";
+  if (opt.pen && g.length) {
+    const last = upto === 0 ? g[0] : steps[upto-1].b, [x,y] = C(last,S,m);
+    pen = `<circle class="pen" cx="${x}" cy="${y}" r="${size*0.045}"/>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${lifts}${lines}${dots}${pen}</svg>`;
+}
+
+// gallery + answer card
+const groups = CT.split(" ");
+const letters = groups.map(g => decodeGroup(g).L);
+document.getElementById("ctext").textContent = CT;
+function wordsOf(arr) { const out = []; let i = 0; for (const n of WORDS) { out.push(arr.slice(i, i+n).map((x, j) => [x, i+j])); i += n; } return out; }
+document.getElementById("gallery").innerHTML = wordsOf(groups).map(w =>
+  `<div class="word">${w.map(([g, i]) => `<div class="tile" data-i="${i}">${svg(g, 64)}<div class="L">${letters[i]}</div><div class="D">${g}</div></div>`).join("")}</div>`).join("");
+
+// transcription table
+const tt = document.getElementById("ttable");
+groups.forEach((g, i) => {
+  const {segs, steps} = trace(g), notes = [];
+  steps.forEach(s => { if (s.t === "lift") notes.push(`pen lift ${s.a}&rarr;${s.b}`); if (s.t === "rep") notes.push(`key ${s.a} twice`); });
+  const vs = FONT[letters[i]];
+  if (vs.length > 1) notes.push(`variant ${vs.indexOf(g) + 1} of ${vs.length} for ${letters[i]}`);
+  tt.insertAdjacentHTML("beforeend", `<tr><td>${i+1}</td><td>${svg(g, 40)}</td><td class="m">${g}</td><td class="big">${letters[i]}</td><td class="m">${[...segs].sort().join(" ")}</td><td>${notes.join("; ")}</td></tr>`);
+});
+
+// font table
+document.getElementById("fontgrid").innerHTML = Object.entries(FONT).map(([L, vs]) =>
+  `<div class="f${OP.has(L) ? " op" : ""}"><div class="h">${L}${OP.has(L) ? "<sup>OP</sup>" : ""}</div>${svg(vs[0], 60)}<div class="v">${vs.join("<br>")}</div></div>`).join("");
+document.getElementById("fonttext").textContent = Object.entries(FONT).map(([L, vs]) => `${L}: ${vs.join(" ")}${OP.has(L) ? "   (OP)" : ""}`).join("\n");
+
+// visualizer
+let gi = 0, si = 0, timer = null;
+const strip = document.getElementById("strip");
+strip.innerHTML = wordsOf(groups).map(w => w.map(([g, i]) => `<button data-i="${i}"><b>${letters[i]}</b><i>${i+1}</i></button>`).join("")).join('<span class="gap"></span>');
+function describe(st) {
+  if (st.t === "line") return `${st.a} &rarr; ${st.b}: neighbouring keys, draw a line.`;
+  if (st.t === "lift") return `${st.a} &rarr; ${st.b}: not neighbours, so lift the pen and start again at ${st.b}.`;
+  return `${st.a} again: same key, nothing is drawn.`;
+}
+function render() {
+  const g = groups[gi], {steps} = trace(g);
+  document.getElementById("big").outerHTML = svg(g, 260, {upto: si, lifts: true, nums: true, pen: true}).replace("<svg", '<svg id="big"');
+  document.getElementById("gnum").textContent = `${gi+1} of ${groups.length}`;
+  document.getElementById("gdig").textContent = g;
+  document.getElementById("steps").innerHTML = steps.map((s, j) =>
+    `<span class="s ${j < si ? (s.t === "line" ? "done" : s.t) : ""}${j === si-1 ? " now" : ""}">${s.a}${s.t === "lift" ? "&middot;&middot;" : "&ndash;"}${s.b}</span>`).join("");
+  document.getElementById("explain").innerHTML = si === 0
+    ? `Pen down on key ${g[0]}.`
+    : describe(steps[si-1]) + (si === steps.length ? ` Done: the shape is <b>${letters[gi]}</b>.` : "");
+  strip.querySelectorAll("button").forEach(b => b.classList.toggle("cur", +b.dataset.i === gi));
+}
+function stepFwd() { const n = groups[gi].length - 1; if (si < n) si++; else if (gi < groups.length - 1) { gi++; si = 0; } render(); }
+function stepBack() { if (si > 0) si--; else if (gi > 0) { gi--; si = groups[gi].length - 1; } render(); }
+function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play all"; }
+function go(i) { stop(); gi = i; si = 0; render(); }
+strip.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+document.getElementById("gallery").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) { go(+t.dataset.i); document.getElementById("strip").scrollIntoView({behavior: "smooth", block: "start"}); } });
+document.getElementById("next").onclick = () => { stop(); stepFwd(); };
+document.getElementById("prev").onclick = () => { stop(); stepBack(); };
+document.getElementById("whole").onclick = () => { stop(); si = groups[gi].length - 1; render(); };
+document.getElementById("play").onclick = () => {
+  if (timer) return stop();
+  if (gi === groups.length - 1 && si === groups[gi].length - 1) { gi = 0; si = 0; }
+  document.getElementById("play").textContent = "Pause";
+  let hold = 0;
+  timer = setInterval(() => {
+    const done = si === groups[gi].length - 1;
+    if (done && gi === groups.length - 1) return stop();
+    if (done && hold < 2) { hold++; return; }
+    hold = 0; stepFwd();
+  }, 300);
+};
+render();
+
+// encoder / decoder
+const vcount = {};
+function encode(text, layout, vary, slash) {
+  for (const k in vcount) delete vcount[k];
+  const words = text.toUpperCase().split(/\s+/).filter(Boolean);
+  return words.map(w => [...w].filter(c => FONT[c]).map(c => {
+    const vs = FONT[c], n = vcount[c] || 0; vcount[c] = n + 1;
+    let g = vary ? vs[n % vs.length] : vs[0];
+    if (layout === "numpad") g = [...g].map(d => FLIP[d]).join("");
+    return g;
+  }).join(" ")).filter(Boolean).join(slash ? " / " : " ");
+}
+function decode(text, layout) {
+  const toks = text.split(/\s+/).filter(Boolean);
+  let out = "", tiles = [[]];
+  for (const t of toks) {
+    if (t === "/") { out += " "; tiles.push([]); continue; }
+    let g = t.replace(/[^1-9]/g, "");
+    if (!g) continue;
+    if (layout === "numpad") g = [...g].map(d => FLIP[d]).join("");
+    const r = decodeGroup(g);
+    out += r.exact ? r.L : r.L === "?" ? "[?]" : `[${r.L}?]`;
+    tiles[tiles.length - 1].push([g, r]);
+  }
+  return {out, tiles};
+}
+const $ = id => document.getElementById(id);
+function doEnc() { $("decIn").value = encode($("encIn").value, $("layout").value, $("vary").checked, $("slash").checked); doDec(); }
+function doDec() {
+  const {out, tiles} = decode($("decIn").value, $("layout").value);
+  $("decOut").textContent = out;
+  $("decTiles").innerHTML = tiles.filter(w => w.length).map(w => `<div class="word">${w.map(([g, r]) =>
+    `<div class="tile">${svg(g, 40)}<div class="L${r.exact ? "" : " bad"}">${r.exact ? r.L : r.L === "?" ? "?" : r.L + "?"}</div></div>`).join("")}</div>`).join("");
+}
+$("encBtn").onclick = doEnc;
+$("decBtn").onclick = doDec;
+$("opBtn").onclick = () => { $("layout").value = "phone"; $("decIn").value = CT; doDec(); };
+$("layout").onchange = doEnc;
+doEnc();
+</script>
+</body>
+</html>

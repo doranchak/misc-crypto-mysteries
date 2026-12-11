@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hard to starboard! Mind the table. Don't fall off. — solved (Heartbound ARG hex block)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --colL:#cfe0ff; --cntL:#ffe0bd; --colR:#d8f0d2; --cntR:#f6d2ec; --zero:#efefea; --path:#fff3b8;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --uni: "Segoe UI","Noto Sans","DejaVu Sans","Arial Unicode MS",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --colL:#24385e; --cntL:#5a3b17; --colR:#22452a; --cntR:#4f2444; --zero:#232426; --path:#4a4214; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:20px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .answer{background:var(--accent-bg);border-color:var(--accent);margin:0}
+  .answer .big{font-size:1.9rem;font-weight:600;margin:6px 0 0;color:var(--accent);font-family:var(--uni);letter-spacing:.04em}
+  .answer .reads{font-size:1.15rem;font-weight:650;margin:0 0 6px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ctblock{font-family:var(--mono);white-space:pre;line-height:1.35;font-size:.95rem;overflow-x:auto}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.glyph{font-size:1.35rem;font-family:var(--uni)} td.small{font-size:.8rem;color:var(--muted)}
+  .pt{color:var(--accent);font-weight:650}
+  .tag{display:inline-block;padding:0 6px;border-radius:4px;font-family:var(--mono);font-size:.85rem;border:1px solid var(--line)}
+  .t-colL{background:var(--colL)} .t-cntL{background:var(--cntL)} .t-colR{background:var(--colR)} .t-cntR{background:var(--cntR)} .t-zero{background:var(--zero)}
+  .legend span{display:inline-block;padding:1px 8px;border-radius:4px;margin:2px 6px 2px 0;font-size:.8rem;border:1px solid var(--line)}
+  /* rotation stage */
+  .stage-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .stage{position:relative;transition:width .8s,height .8s;margin:8px 0}
+  .stage .d{position:absolute;width:30px;height:30px;border:1px solid var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:1rem;transition:left .9s ease,top .9s ease;background:var(--card)}
+  .stage .d.colL{background:var(--colL)} .stage .d.cntL{background:var(--cntL)} .stage .d.colR{background:var(--colR)} .stage .d.cntR{background:var(--cntR)}
+  .stage .d.z{background:var(--zero);color:var(--muted)}
+  .btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)} button.on{border-color:var(--accent);background:var(--accent-bg)}
+  .stagecap{font-size:.88rem;color:var(--muted);max-width:420px}
+  /* cells table */
+  table.cells td{font-family:var(--mono)} table.cells td.glyph{font-family:var(--uni)}
+  table.cells tr{cursor:pointer} table.cells tr.sel td{background:var(--accent-bg)}
+  /* unicode chart */
+  .chartwrap{overflow-x:auto}
+  .chart{display:grid;grid-template-columns:26px repeat(15,minmax(38px,1fr));gap:2px;min-width:640px;margin:10px 0}
+  .chart .h{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:center;align-self:center}
+  .chart .c{position:relative;border:1px solid var(--line);border-radius:4px;text-align:center;background:var(--card);line-height:1.1;padding:3px 0 2px;transition:background .15s}
+  .chart .c b{display:block;font-family:var(--uni);font-weight:400;font-size:1.05rem}
+  .chart .c i{display:block;font-style:normal;font-family:var(--mono);font-size:.58rem;color:var(--muted)}
+  .chart .c.start{box-shadow:inset 0 3px 0 var(--warn)}
+  .chart .c.path{background:var(--path)}
+  .chart .c.hit{outline:2px solid var(--accent);outline-offset:-1px;background:var(--accent-bg)}
+  .chart .c .badge{position:absolute;top:-7px;right:-5px;background:var(--accent);color:var(--bg);border-radius:8px;font-size:.6rem;padding:0 4px;font-family:var(--mono);z-index:2}
+  .chart .c .step{position:absolute;bottom:1px;left:2px;font-family:var(--mono);font-size:.55rem;color:var(--warn)}
+  .chart .h.colh.act{color:var(--warn);font-weight:700}
+  .readout{font-family:var(--mono);min-height:1.6em;margin:6px 0}
+  .words{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0}
+  .word{display:flex;gap:4px}
+  .word .w{border:1px solid var(--line);border-radius:6px;background:var(--card);width:50px;text-align:center;padding:4px 0}
+  .word .w b{display:block;font-family:var(--uni);font-size:1.5rem;font-weight:500}
+  .word .w i{display:block;font-style:normal;font-size:.75rem;color:var(--accent);font-weight:700}
+  .word .w s{display:block;text-decoration:none;font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+  .thread .c{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}
+  .thread .c.op{border-left-color:var(--accent)}
+  .thread .who{font-size:.8rem;color:var(--muted)}
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  input[type=text],textarea{width:100%}
+  textarea{min-height:150px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.88rem}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;word-break:break-all;white-space:pre-wrap;min-height:2.6em;font-size:1rem}
+  .out.big{font-family:var(--uni);font-size:1.5rem}
+  .ok{color:var(--accent)} .bad{color:var(--warn)}
+  ul{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+  a{color:var(--accent)}
+  .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Hard to starboard! Mind the table. Don&rsquo;t fall off.&rdquo; &mdash; solved</h1>
+<p class="sub">This is a hex block from the Heartbound ARG. Turn it 180&deg; and each row splits into two cells. Each cell names a column of the Unicode code chart and how many places to count down it, carrying on into the next column when the count runs past the bottom. Read down the left cells, then the right ones, and you get the twelve Cyrillic letters <b style="font-family:var(--uni)">ҌґѳӄәиӶэҫөӻԃ</b>, which look like the Latin letters of &ldquo;Broken Record&rdquo;. The reward post&rsquo;s food guess was wrong.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/cryptograms/comments/c5vemw/i_will_pay_you_25_if_you_solve_this/">&ldquo;I will pay you $25 if you solve this&rdquo;</a>, r/cryptograms, posted by <b>u/AACMIV</b> on 26 June 2019 (the original was deleted; <a href="https://undelete.pullpush.io/r/cryptograms/comments/c5vemw/?show=all&amp;sort=top">archived copy</a>). The second block is the <a href="https://www.reddit.com/r/cryptograms/comments/c5vemw/comment/eyjp6in/">reply</a> by <b>u/Motorman76</b> on 30 August 2019. The block comes from the HTML source of <a href="https://www.gopiratesoftware.com/games/Heartbound/OSCAR/OCTOTHORPE/LETTUCESQUARES/">gopiratesoftware.com/&hellip;/OCTOTHORPE/LETTUCESQUARES/</a>, a page of Pirate Software&rsquo;s Heartbound ARG (chapter&nbsp;5, &ldquo;Second Breakfast&rdquo;).</p>
+
+<div class="answers">
+  <div class="card answer">
+    <div class="label">Block 1 &middot; u/AACMIV &middot; 6 rows &times; 12 hex digits</div>
+    <div class="ctblock">300050810240 B10E40910C40 900E40400C40
+B00A40310640 D00440110840 610E40C00840</div>
+    <div class="big">ҌґѳӄәиӶэҫөӻԃ</div>
+    <div class="reads">&ldquo;Broken Record&rdquo;</div>
+    <div>Turn 180&deg;, read each cell as chart column + count, then read the left cells (<i>Ҍґѳӄәи</i>) and the right cells (<i>Ӷэҫөӻԃ</i>) top to bottom.</div>
+  </div>
+  <div class="card answer">
+    <div class="label">Block 2 &middot; u/Motorman76 &middot; same size</div>
+    <div class="ctblock">04800C04E016 04801104400D 04601304A00B
+04C00404E009 04C01904E01B 042018050003</div>
+    <div class="big">ҌґѳӄәиӶэҫөӻԃ</div>
+    <div class="reads">the same message</div>
+    <div>This is Block&nbsp;1 already turned 180&deg; (the whole string reversed), so it decodes directly with no turn. It gives the same twelve characters.</div>
+  </div>
+</div>
+
+<div class="note"><b>Status.</b> Solved and checked against the live site. <a href="https://www.gopiratesoftware.com/games/Heartbound/OSCAR/OCTOTHORPE/LETTUCESQUARES/%D2%8C%D2%91%D1%B3%D3%84%D3%99%D0%B8%D3%B6%D1%8D%D2%AB%D3%A9%D3%BB%D4%83/">&hellip;/LETTUCESQUARES/ҌґѳӄәиӶэҫөӻԃ/</a> returned HTTP&nbsp;200 on 10 Dec 2026 and serves the next stage (<code>&lt;!-- Do you really believe that? --&gt;</code>, with <code>Yes</code> &rarr; <code>Tick</code> and <code>No</code> &rarr; <code>Tock</code>). The ARG community did not decode <i>this</i> block in 2019. By 8 Sep 2019 the page had been <a href="#reissue">reissued</a> in a simpler form with &ldquo;U&rdquo; markers, and that is the version they solved. As far as I can find, this page is the first decode of the original 6&times;12 block. It uses the same twelve code points in the same order, so both versions carry one message.<br><br>
+<b>Why not food?</b> The poster expected a food pun because the earlier ARG clues were all food puns (&ldquo;bring a pound of hashbrowns&rdquo; &rarr; <code>OCTOTHORPE</code>, &ldquo;the lattice at the square&rdquo; &rarr; <code>LETTUCESQUARES</code>). This answer comes instead from the comment lines just above the block: <i>&ldquo;You&rsquo;re wrong. / You just keep telling me the same thing. / Exactly what I want to hear.&rdquo;</i> A broken record.</div>
+
+<h2>Transcription</h2>
+<p>This is the page source as recorded by the Heartbound wiki on 6&ndash;19 June 2019 and by u/AACMIV&rsquo;s posts. The two hint lines were added about a week after the block. The live page now carries the reissued block, shown <a href="#reissue">below</a>.</p>
+<div class="card ctblock">&lt;!-- I do... --&gt;
+&lt;!-- You're going to be ok. --&gt;
+&lt;!-- You have us. --&gt;
+&lt;!-- You have this place. --&gt;
+
+&lt;!-- You're wrong. --&gt;
+&lt;!-- You just keep telling me the same thing. --&gt;
+&lt;!-- Exactly what I want to hear. --&gt;
+
+&lt;div class="Hard to starboard!"&gt;
+  &lt;!-- Mind the table. --&gt;
+  &lt;!-- Don't fall off. --&gt;
+  &lt;!-- 300050810240 --&gt;
+  &lt;!-- B10E40910C40 --&gt;
+  &lt;!-- 900E40400C40 --&gt;
+  &lt;!-- B00A40310640 --&gt;
+  &lt;!-- D00440110840 --&gt;
+  &lt;!-- 610E40C00840 --&gt;
+&lt;/div&gt;</div>
+<p>Every third digit of each row is a <code>0</code> (columns 3, 6, 9 and 12). The digit before it is always <code>4</code> or <code>5</code> in two of the groups and <code>0</code> or <code>1</code> in the other two. Several commenters in 2019 noticed this. It is the first sign that the block holds two kinds of three-digit number.</p>
+
+<h2>How it works</h2>
+
+<h3>1. &ldquo;Hard to starboard!&rdquo; &mdash; turn the block 180&deg;</h3>
+<p>Starboard is a ship&rsquo;s right side. The ARG&rsquo;s creator, Thor (Pirate Software), confirmed the block is meant to be rotated (wiki edit by Motorman76, 1&nbsp;Aug 2019). A 90&deg; turn gives a 12&times;6 grid that was hard to use. Turned 180&deg; (string reversal, which is what Motorman76 posted), every row reads left to right as two six-digit cells. The colours below are the roles each digit plays after the 180&deg; turn. Press the buttons to watch the digits move.</p>
+<div class="btns" id="rotbtns">
+  <button data-mode="0" class="on">As posted</button>
+  <button data-mode="90">Turned 90&deg; right</button>
+  <button data-mode="180">Turned 180&deg;</button>
+</div>
+<div class="stage-wrap">
+  <div class="stage" id="stage"></div>
+  <div class="stagecap" id="stagecap"></div>
+</div>
+<div class="legend"><span class="t-colL">left cell: chart column</span><span class="t-cntL">left cell: count</span><span class="t-colR">right cell: chart column</span><span class="t-cntR">right cell: count</span><span class="t-zero">always 0</span></div>
+
+<h3>2. Split each row into two cells: <span class="tag t-colL">CCC</span><span class="tag t-cntL">OOO</span></h3>
+<p>The first three digits of a cell are a column of the Unicode code chart. Column <code>048</code> holds U+0480&ndash;U+048F. The last three digits are how many places to count down that column, starting from 0. All twelve columns start with <code>04</code> or <code>05</code>, which is the Cyrillic part of the chart. The counts run from 3 to 27 (hex <code>003</code>&ndash;<code>01B</code>). Click a row to see its path in step&nbsp;3.</p>
+<table class="cells" id="cellsTable"></table>
+
+<h3>3. &ldquo;Mind the table. Don&rsquo;t fall off.&rdquo; &mdash; count down the code chart</h3>
+<p>The table is the Unicode code chart, laid out as in the official Cyrillic charts: one column per three-digit prefix, with cells 0&ndash;F running down it. A column has only sixteen cells, but six of the twelve counts are bigger than <code>F</code>. Do not fall off the bottom. Carry on at the top of the next column, so the code point is <code>CCC&times;16 + OOO</code>. For example, <code>04E</code> + <code>016</code> runs past <code>U+04EF</code> and lands on <code>U+04F6</code> <b style="font-family:var(--uni)">Ӷ</b>.</p>
+<p>Every column number in the block is even, and every count is below 32 (hex 20). So you can also read the table as rows of 32 characters, starting at U+0420, U+0440, &hellip;, U+0500. Then no count ever leaves its row, which is another sense of &ldquo;don&rsquo;t fall off&rdquo;. Both readings give the same arithmetic.</p>
+<div class="btns"><button id="playAll">Play all twelve</button><button id="showAll">Show all targets</button></div>
+<div class="readout" id="readout">The numbered cells are the twelve targets. Click a row in step 2, or a numbered cell here, to trace its count.</div>
+<div class="chartwrap"><div class="chart" id="chart"></div></div>
+
+<h3>4. Read the left cells, then the right cells</h3>
+<p>The six left cells, top to bottom, spell one word, and the six right cells spell the other. Reading row by row instead interleaves them (<span style="font-family:var(--uni)">ҌӶґэѳҫ&hellip;</span>). Each character was chosen because it looks like a Latin letter:</p>
+<div class="words" id="words"></div>
+
+<h3>Character table</h3>
+<table id="charTable"></table>
+
+<h2 id="reissue">The reissued block (Sept 2019, still live)</h2>
+<p>Nobody decoded the 6&times;12 block. By 8 September 2019 the page carried a new block under the same three hints. It has four 15-character rows, with &ldquo;U&rdquo; markers in place of the column/count split. The Heartbound wiki recorded it together with the solution. Turned 180&deg;, it reads as plain <code>U+</code> code points, three per row. They are exactly the code points of the original block:</p>
+<div class="cols2">
+<div class="card"><div class="label">Reissue as served (live page, 10 Dec 2026)</div><div class="ctblock">3050UBF40U9E40U
+BA40UD440U6F40U
+8340U9D40U4C40U
+3740U1940UC840U</div></div>
+<div class="card"><div class="label">Turned 180&deg;</div><div class="ctblock" id="reissueRot"></div></div>
+</div>
+<table id="cmpTable"></table>
+<p class="small" style="font-size:.85rem;color:var(--muted)">The wiki prints the turned rows as <code>U048CU04910473</code>, which drops one &ldquo;U&rdquo; per row. Turning the live text gives <code>U048CU0491U0473</code>.</p>
+
+<h2>Checks</h2>
+<ul>
+  <li><b>Block 2 = Block 1 turned 180&deg;:</b> the string reversal of u/AACMIV&rsquo;s six rows is exactly u/Motorman76&rsquo;s six rows. It is a rotation, not a second cipher.</li>
+  <li><b>Same message as the version the community solved:</b> all twelve code points match the 2019 reissue, in reading order. That version&rsquo;s answer was confirmed as the next ARG URL, which still resolves.</li>
+  <li><b>The structure is forced:</b> every cell has the shape <code>04x0yy</code> or <code>05x0yy</code>. All twelve chart columns lie in <code>042</code>&ndash;<code>050</code> (Cyrillic). All twelve targets are Cyrillic letters (category Lu/Ll). None is one of the seven combining marks (U+0483&ndash;U+0489) that the chart range also holds.</li>
+  <li><b>The encoding rule is recovered exactly:</b> take each answer character, use the largest <i>even</i> column at or below its own column, and make the count the remainder. Put the first six characters in the left cells and the last six in the right cells, then turn the block 180&deg;. This regenerates u/AACMIV&rsquo;s six rows digit for digit (the encoder below does this by default). So the even columns and counts of 3&ndash;27 are how the puzzle was built, not a coincidence of this reading.</li>
+  <li><b>Other readings fail:</b>
+    <table class="brute" id="altTable" style="margin-top:6px"></table>
+  </li>
+</ul>
+
+<h2>Encoder / decoder</h2>
+<div class="cols2">
+<div class="card">
+  <div class="label">Decoder</div>
+  <label class="field" for="decIn">Block (rows on separate lines or separated by spaces; U-marker format also accepted)</label>
+  <textarea id="decIn"></textarea>
+  <div class="row">
+    <label>Turn 180&deg; <select id="decTurn"><option value="auto">auto</option><option value="yes">yes</option><option value="no">no</option></select></label>
+    <label>Order <select id="decOrder"><option value="cols">left cells, then right</option><option value="rows">row by row</option></select></label>
+    <label>Past F <select id="decRule"><option value="carry">carry into next column</option><option value="wrap">wrap inside column</option></select></label>
+  </div>
+  <div class="btns"><button id="loadA">Load block 1</button><button id="loadB">Load block 2</button><button id="loadC">Load reissue</button></div>
+  <div class="out big" id="decOut"></div>
+  <div class="out" id="decCp" style="margin-top:6px;font-size:.85rem"></div>
+</div>
+<div class="card">
+  <div class="label">Encoder</div>
+  <label class="field" for="encIn">Text (any characters up to U+FFFF)</label>
+  <input type="text" id="encIn" value="ҌґѳӄәиӶэҫөӻԃ">
+  <div class="row">
+    <label>Format <select id="encFmt"><option value="cells">6&times;12 style (column + count)</option><option value="u">reissue style (U markers)</option></select></label>
+    <label>Column <select id="encCol"><option value="even">even column, count 0&ndash;31 (as in the original)</option><option value="exact">exact column, count 0&ndash;F</option><option value="random">random spill, count 0&ndash;63</option></select></label>
+  </div>
+  <div class="btns"><button id="encGo">Encode</button></div>
+  <div class="out" id="encOut"></div>
+  <div id="encCheck" style="font-size:.85rem;margin-top:4px"></div>
+</div>
+</div>
+
+<h2>The thread</h2>
+<div class="thread">
+  <div class="c op"><div class="who">u/AACMIV &middot; 26 Jun 2019 &middot; r/cryptograms</div>&ldquo;Paypal only. Use these sites if you need help&rdquo; (quipqiup, rumkin) &hellip; the hints and block above &hellip; &ldquo;The answer has something to do with food&rdquo;</div>
+  <div class="c"><div class="who">u/NASHFREAK10 &middot; 26 Jun 2019</div>&ldquo;Is it taco? Its taco right, I want some tacos&rdquo;</div>
+  <div class="c"><div class="who">u/Motorman76 &middot; 30 Aug 2019</div>Posted the block turned 180&deg; (Block 2), with no comment. The same reply went to the r/codes repost. Six days earlier the wiki had used that rotation and said &ldquo;The next clue to solve the data is to &lsquo;not fall off the table&rsquo;.&rdquo;</div>
+</div>
+<p>u/AACMIV also posted the puzzle to <a href="https://www.reddit.com/r/codes/comments/c3rdzf/">r/codes c3rdzf</a> (&ldquo;Hash table puzzle?&rdquo;, 22 Jun, now deleted), <a href="https://www.reddit.com/r/ARG/comments/c4btek/">r/ARG c4btek</a> (23 Jun), <a href="https://www.reddit.com/r/gamedetectives/comments/c601ww/">r/gamedetectives c601ww</a> (27 Jun, $25) and <a href="https://www.reddit.com/r/codes/comments/c93b73/">r/codes c93b73</a> (4 Jul, $100 for a step-by-step solution). Replies there tried reversing it, splitting it into pairs and threes, A1Z26 (<i>D T R E</i>, <i>CZERTD</i>) and turning it 90&deg;. Nobody tried the code chart.</p>
+
+<h2>Timeline</h2>
+<table>
+<tr><th>Date</th><th>Event</th></tr>
+<tr><td class="mono">2019-05-25</td><td>The MeanGreen image is solved: &ldquo;Good, this operation is completed. Proceed to Lettuce Squares&rdquo; &rarr; <code>/OCTOTHORPE/LETTUCESQUARES/</code>.</td></tr>
+<tr><td class="mono">2019-06-06</td><td>The wiki records the 6&times;12 block under <code>&lt;div class="Hard to starboard!"&gt;</code>, with no other hints yet.</td></tr>
+<tr><td class="mono">2019-06-19</td><td>The wiki adds &ldquo;Mind the table.&rdquo; and &ldquo;Don&rsquo;t fall off.&rdquo; (&ldquo;the clues from last week&rdquo;).</td></tr>
+<tr><td class="mono">2019-06-22 &ndash; 07-04</td><td>u/AACMIV posts it to r/codes, r/ARG, <b>r/cryptograms (this thread)</b> and r/gamedetectives, offering $25 and then $100.</td></tr>
+<tr><td class="mono">2019-08-01</td><td>The wiki (edit by Motorman76): &ldquo;As confirmed by Thor, the data is meant to be rotated right&rdquo;, with the 90&deg; grid.</td></tr>
+<tr><td class="mono">2019-08-24</td><td>The wiki switches to the 180&deg; rotation (Block 2): &ldquo;The next clue &hellip; is to not fall off the table.&rdquo;</td></tr>
+<tr><td class="mono">2019-08-30</td><td>u/Motorman76 posts Block 2 as a reply here and in r/codes.</td></tr>
+<tr><td class="mono">by 2019-09-08</td><td>The page is reissued with U markers and solved: <code>ҌґѳӄәиӶэҫөӻԃ</code>, which leads to the &ldquo;Broken Record&rdquo; stage (Tick / Tock).</td></tr>
+<tr><td class="mono">2026-12-10</td><td>This report: the original 6&times;12 block decodes to the same twelve code points, by column + count on the code chart.</td></tr>
+</table>
+
+<h2>Sources and files</h2>
+<ul>
+  <li>Reddit: <a href="https://www.reddit.com/r/cryptograms/comments/c5vemw/i_will_pay_you_25_if_you_solve_this/">r/cryptograms c5vemw</a>, u/AACMIV (post) and u/Motorman76 (reply <code>eyjp6in</code>). Read through the <a href="https://undelete.pullpush.io/r/cryptograms/comments/c5vemw/?show=all&amp;sort=top">pullpush undelete view</a> and the Arctic Shift API.</li>
+  <li>Heartbound wiki: <a href="https://heartbound.fandom.com/wiki/ARG:Hard_To_Starboard">ARG:Hard To Starboard</a>, and the revision history of <a href="https://heartbound.fandom.com/wiki/ARG:Second_Breakfast">ARG:Second Breakfast</a> (revisions 6506&ndash;6553 hold the original block and its 2019 rotations).</li>
+  <li><a href="solve.py">solve.py</a>: decodes all three versions, checks the 180&deg; identity, and tests the readings that fail. Output is in <a href="results.json">results.json</a>.</li>
+  <li><a href="source/reddit-threads.txt">source/reddit-threads.txt</a> (post, replies and the poster&rsquo;s related threads), <a href="source/wiki-history.txt">source/wiki-history.txt</a> (wiki revisions), <a href="source/lettucesquares-page-2026-12-10.html">the puzzle page</a> and <a href="source/answer-page-2026-12-10.html">the answer page</a> as served on 10 Dec 2026.</li>
+</ul>
+
+<script>
+const BLOCK1 = ["300050810240","B10E40910C40","900E40400C40","B00A40310640","D00440110840","610E40C00840"];
+const BLOCK2 = ["04800C04E016","04801104400D","04601304A00B","04C00404E009","04C01904E01B","042018050003"];
+const REISSUE = ["3050UBF40U9E40U","BA40UD440U6F40U","8340U9D40U4C40U","3740U1940UC840U"];
+const NAMES = {0x48C:"Capital Semisoft Sign",0x491:"Small Ghe with Upturn",0x473:"Small Fita",0x4C4:"Small Ka with Hook",0x4D9:"Small Schwa",0x438:"Small I",
+  0x4F6:"Capital Ghe with Descender",0x44D:"Small E",0x4AB:"Small Es with Descender",0x4E9:"Small Barred O",0x4FB:"Small Ghe with Stroke and Hook",0x503:"Small Komi Dje"};
+const LOOKS = {0x48C:"B",0x491:"r",0x473:"o",0x4C4:"k",0x4D9:"e",0x438:"n",0x4F6:"R",0x44D:"e",0x4AB:"c",0x4E9:"o",0x4FB:"r",0x503:"d"};
+const hex = (n, w) => n.toString(16).toUpperCase().padStart(w, "0");
+const rot180 = lines => lines.slice().reverse().map(s => [...s].reverse().join(""));
+const isMark = ch => /\p{M}/u.test(ch);
+const show = ch => isMark(ch) ? "◌" + ch : ch;
+
+// ---- cells of block (turned) ----
+const ROT = rot180(BLOCK1);
+const CELLS = [];   // {row, side, col, off, cp, n}
+ROT.forEach((ln, r) => [0, 6].forEach((p, side) => CELLS.push({row: r, side, col: parseInt(ln.slice(p, p + 3), 16), off: parseInt(ln.slice(p + 3, p + 6), 16)})));
+CELLS.forEach(c => c.cp = c.col * 16 + c.off);
+const ORDER = [...CELLS.filter(c => c.side === 0), ...CELLS.filter(c => c.side === 1)];
+ORDER.forEach((c, i) => c.n = i + 1);
+
+// ---- rotation stage ----
+(function () {
+  const stage = document.getElementById("stage"), cap = document.getElementById("stagecap");
+  const S = 33, digits = [];
+  BLOCK1.forEach((ln, r) => [...ln].forEach((ch, c) => {
+    // position after 180: row 5-r, col 11-c
+    const rr = 5 - r, cc = 11 - c, k = cc % 6, side = cc < 6 ? "L" : "R";
+    let cls = (k < 3 ? "col" : "cnt") + side;
+    if (k === 0 || k === 3) cls = "z";
+    const d = document.createElement("div");
+    d.className = "d " + cls; d.textContent = ch; stage.appendChild(d);
+    digits.push({d, r, c});
+  }));
+  const caps = {
+    0: "As posted: 6 rows of 12. The zero columns stand at the right end of each three-digit group, so the groups read backwards.",
+    90: "Turned 90° right (the 2019 wiki grid, rows 6DB9B3 / 100010 / 000000 …). Each value now reads upwards. This turn is correct but hard to use.",
+    180: "Turned 180° (= the whole string reversed = Block 2). Each row reads left to right as [column][count] [column][count]."
+  };
+  function place(mode) {
+    let W = 12, H = 6;
+    digits.forEach(({d, r, c}) => {
+      let x, y;
+      if (mode === 0) { x = c; y = r; }
+      else if (mode === 180) { x = 11 - c; y = 5 - r; }
+      else { x = 5 - r; y = c; }           // 90° clockwise
+      d.style.left = (x * S) + "px"; d.style.top = (y * S) + "px";
+    });
+    if (mode === 90) { W = 6; H = 12; }
+    stage.style.width = (W * S) + "px"; stage.style.height = (H * S) + "px";
+    cap.textContent = caps[mode];
+    document.querySelectorAll("#rotbtns button").forEach(b => b.classList.toggle("on", +b.dataset.mode === mode));
+  }
+  document.querySelectorAll("#rotbtns button").forEach(b => b.onclick = () => place(+b.dataset.mode));
+  place(0);
+})();
+
+// ---- cells table ----
+(function () {
+  const t = document.getElementById("cellsTable");
+  let h = "<tr><th>Turned row</th><th>Left cell</th><th>col + count</th><th>=</th><th></th><th>Right cell</th><th>col + count</th><th>=</th><th></th></tr>";
+  ROT.forEach((ln, r) => {
+    const L = CELLS[r * 2], R = CELLS[r * 2 + 1];
+    const f = c => `<span class="tag t-col${c.side ? "R" : "L"}">${hex(c.col, 3)}</span><span class="tag t-cnt${c.side ? "R" : "L"}">${hex(c.off, 3)}</span>`;
+    const g = c => `${hex(c.col, 3)}0 + ${c.off}${c.off > 15 ? " <span class='bad' title='runs past F'>&#8627;</span>" : ""}`;
+    h += `<tr data-row="${r}"><td>${ln}</td><td>${f(L)}</td><td>${g(L)}</td><td>U+${hex(L.cp, 4)}</td><td class="glyph">${String.fromCodePoint(L.cp)}</td>` +
+         `<td>${f(R)}</td><td>${g(R)}</td><td>U+${hex(R.cp, 4)}</td><td class="glyph">${String.fromCodePoint(R.cp)}</td></tr>`;
+  });
+  t.innerHTML = h;
+  t.querySelectorAll("tr[data-row]").forEach(tr => tr.onclick = ev => {
+    const r = +tr.dataset.row, td = ev.target.closest("td"), idx = td ? [...tr.children].indexOf(td) : 0;
+    trace(CELLS[r * 2 + (idx >= 5 ? 1 : 0)]);
+    document.getElementById("chart").scrollIntoView({behavior: "smooth", block: "center"});
+  });
+})();
+
+// ---- unicode chart ----
+const COL0 = 0x42, NCOL = 15;
+const chartCells = {};
+(function () {
+  const ch = document.getElementById("chart");
+  let h = '<div class="h"></div>';
+  for (let k = 0; k < NCOL; k++) h += `<div class="h colh" data-col="${COL0 + k}">${hex(COL0 + k, 3)}</div>`;
+  for (let r = 0; r < 16; r++) {
+    h += `<div class="h">${hex(r, 1)}</div>`;
+    for (let k = 0; k < NCOL; k++) {
+      const cp = (COL0 + k) * 16 + r;
+      h += `<div class="c" id="u${cp}"><b>${show(String.fromCodePoint(cp))}</b><i>${hex(cp, 4)}</i></div>`;
+    }
+  }
+  ch.innerHTML = h;
+  for (let cp = COL0 * 16; cp < (COL0 + NCOL) * 16; cp++) chartCells[cp] = document.getElementById("u" + cp);
+  CELLS.forEach(c => chartCells[c.cp].onclick = () => trace(c));
+})();
+let timers = [];
+function clearChart() {
+  timers.forEach(clearTimeout); timers = [];
+  Object.values(chartCells).forEach(e => { e.classList.remove("path", "hit", "start"); e.querySelectorAll(".badge,.step").forEach(x => x.remove()); });
+  document.querySelectorAll(".chart .colh").forEach(e => e.classList.remove("act"));
+  document.querySelectorAll("#cellsTable tr").forEach(e => e.classList.remove("sel"));
+}
+function badge(c) { const b = document.createElement("span"); b.className = "badge"; b.textContent = c.n; chartCells[c.cp].appendChild(b); chartCells[c.cp].classList.add("hit"); }
+function showAll() { clearChart(); CELLS.forEach(badge); document.getElementById("readout").textContent = "The numbered cells are the twelve targets: 1–6 come from the left cells, 7–12 from the right cells. Click one to trace its count."; }
+function trace(c, done) {
+  clearChart();
+  document.querySelector(`#cellsTable tr[data-row="${c.row}"]`).classList.add("sel");
+  const ro = document.getElementById("readout"), base = c.col * 16;
+  chartCells[base].classList.add("start");
+  document.querySelector(`.chart .colh[data-col="${c.col}"]`).classList.add("act");
+  ro.innerHTML = `#${c.n}: start at the top of column ${hex(c.col, 3)}, count ${c.off} (hex ${hex(c.off, 2)}) …`;
+  for (let k = 0; k <= c.off; k++) timers.push(setTimeout(() => {
+    const e = chartCells[base + k]; e.classList.add("path");
+    const s = document.createElement("span"); s.className = "step"; s.textContent = k; e.appendChild(s);
+    if (k === 16) ro.innerHTML += ` passed F, carrying on at the top of column ${hex(c.col + 1, 3)} …`;
+    if (k === c.off) {
+      badge(c);
+      ro.innerHTML = `#${c.n}: column ${hex(c.col, 3)}, count ${hex(c.off, 3)} → ${hex(c.col, 3)}0 + ${c.off} = U+${hex(c.cp, 4)} <b style="font-family:var(--uni);font-size:1.2rem">${String.fromCodePoint(c.cp)}</b> (looks like “${LOOKS[c.cp]}”)` + (c.off > 15 ? " — fell past F into the next column" : "");
+      if (done) timers.push(setTimeout(done, 700));
+    }
+  }, 45 * k));
+}
+document.getElementById("showAll").onclick = showAll;
+document.getElementById("playAll").onclick = () => { let i = 0; const next = () => { if (i < ORDER.length) trace(ORDER[i++], next); else timers.push(setTimeout(showAll, 400)); }; next(); };
+showAll();
+
+// ---- words ----
+(function () {
+  const w = document.getElementById("words");
+  [ORDER.slice(0, 6), ORDER.slice(6)].forEach(list => {
+    w.innerHTML += '<div class="word">' + list.map(c => `<div class="w"><b>${String.fromCodePoint(c.cp)}</b><i>${LOOKS[c.cp]}</i><s>${hex(c.cp, 4)}</s></div>`).join("") + "</div>";
+  });
+})();
+
+// ---- char table ----
+(function () {
+  let h = "<tr><th>#</th><th>Cell</th><th>Column</th><th>Count</th><th>Code point</th><th>Char</th><th>Unicode name (Cyrillic …)</th><th>Looks like</th></tr>";
+  ORDER.forEach(c => {
+    h += `<tr><td class="mono">${c.n}</td><td class="mono">${c.side ? "right" : "left"}, row ${c.row + 1}</td><td class="mono">${hex(c.col, 3)}</td><td class="mono">${hex(c.off, 3)} = ${c.off}${c.off > 15 ? " ↳" : ""}</td>` +
+         `<td class="mono">U+${hex(c.cp, 4)}</td><td class="glyph">${String.fromCodePoint(c.cp)}</td><td class="small">${NAMES[c.cp]}</td><td class="pt">${LOOKS[c.cp]}</td></tr>`;
+  });
+  document.getElementById("charTable").innerHTML = h;
+})();
+
+// ---- reissue comparison ----
+(function () {
+  const rot = rot180(REISSUE);
+  document.getElementById("reissueRot").textContent = rot.join("\n");
+  const cps = rot.join("").split(/U/i).filter(Boolean).map(t => parseInt(t, 16));
+  let h = "<tr><th>#</th><th>Original block (column + count)</th><th>Reissue (U+)</th><th>Char</th><th>Match</th></tr>";
+  ORDER.forEach((c, i) => {
+    h += `<tr><td class="mono">${i + 1}</td><td class="mono">${hex(c.col, 3)} + ${hex(c.off, 3)} = U+${hex(c.cp, 4)}</td><td class="mono">U+${hex(cps[i], 4)}</td><td class="glyph">${String.fromCodePoint(cps[i])}</td><td class="${cps[i] === c.cp ? "ok" : "bad"}">${cps[i] === c.cp ? "✓" : "✗"}</td></tr>`;
+  });
+  document.getElementById("cmpTable").innerHTML = h;
+})();
+
+// ---- decoder ----
+function parseLines(text) {
+  let lines = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (lines.length === 1 && /\s/.test(lines[0])) lines = lines[0].split(/\s+/);
+  return lines.map(s => s.replace(/\s+/g, "").toUpperCase());
+}
+function decodeLines(lines, order, rule) {
+  if (lines.some(l => /U/.test(l))) {
+    const toks = lines.join("").split("U").filter(Boolean);
+    if (!toks.every(t => /^[0-9A-F]{1,6}$/.test(t))) throw new Error("bad U token");
+    return toks.map(t => parseInt(t, 16));
+  }
+  const rows = lines.map(l => {
+    if (!/^[0-9A-F]+$/.test(l) || l.length % 6) throw new Error(`row ${l} is not a multiple of 6 hex digits`);
+    const cs = []; for (let p = 0; p < l.length; p += 6) cs.push([parseInt(l.slice(p, p + 3), 16), parseInt(l.slice(p + 3, p + 6), 16)]);
+    return cs;
+  });
+  const seq = [];
+  if (order === "rows") rows.forEach(r => seq.push(...r));
+  else { const w = Math.max(...rows.map(r => r.length)); for (let k = 0; k < w; k++) rows.forEach(r => { if (r[k]) seq.push(r[k]); }); }
+  return seq.map(([col, off]) => rule === "wrap" ? col * 16 + (off % 16) : col * 16 + off);
+}
+const letterScore = cps => cps.filter(cp => cp <= 0x10FFFF && /\p{L}/u.test(String.fromCodePoint(cp))).length;
+function runDecode() {
+  const out = document.getElementById("decOut"), cpo = document.getElementById("decCp");
+  try {
+    const lines = parseLines(document.getElementById("decIn").value);
+    if (!lines.length) { out.textContent = ""; cpo.textContent = ""; return; }
+    const order = document.getElementById("decOrder").value, rule = document.getElementById("decRule").value, turn = document.getElementById("decTurn").value;
+    let note = "";
+    let cps;
+    if (turn === "yes") cps = decodeLines(rot180(lines), order, rule);
+    else if (turn === "no") cps = decodeLines(lines, order, rule);
+    else {
+      let a = null, b = null;
+      try { a = decodeLines(rot180(lines), order, rule); } catch (e) {}
+      try { b = decodeLines(lines, order, rule); } catch (e) {}
+      if (!a && !b) throw new Error("not a valid block");
+      if (a && (!b || letterScore(a) >= letterScore(b))) { cps = a; note = "auto: turned 180°"; } else { cps = b; note = "auto: read as given"; }
+    }
+    out.textContent = cps.map(cp => cp <= 0x10FFFF ? show(String.fromCodePoint(cp)) : "?").join("");
+    cpo.textContent = (note ? note + "\n" : "") + cps.map(cp => "U+" + hex(cp, 4) + (LOOKS[cp] ? "(" + LOOKS[cp] + ")" : "")).join(" ");
+  } catch (e) { out.textContent = ""; cpo.innerHTML = `<span class="bad">${e.message}</span>`; }
+}
+["decIn", "decTurn", "decOrder", "decRule"].forEach(id => document.getElementById(id).addEventListener("input", runDecode));
+document.getElementById("loadA").onclick = () => { document.getElementById("decIn").value = BLOCK1.join("\n"); runDecode(); };
+document.getElementById("loadB").onclick = () => { document.getElementById("decIn").value = BLOCK2.join("\n"); runDecode(); };
+document.getElementById("loadC").onclick = () => { document.getElementById("decIn").value = REISSUE.join("\n"); runDecode(); };
+document.getElementById("decIn").value = BLOCK1.join("\n"); runDecode();
+
+// ---- encoder ----
+function encode(text, fmt, colMode) {
+  const cps = [...text].map(ch => ch.codePointAt(0));
+  if (cps.some(cp => cp > 0xFFFF)) throw new Error("characters above U+FFFF need more than 3 column digits");
+  if (fmt === "u") {
+    const toks = cps.map(cp => "U" + hex(cp, 4)), lines = [];
+    for (let i = 0; i < toks.length; i += 3) lines.push(toks.slice(i, i + 3).join(""));
+    return rot180(lines);
+  }
+  const cell = cp => {
+    let col = cp >> 4;
+    if (colMode === "even") col &= ~1;
+    else if (colMode === "random") col = Math.max(0, col - Math.floor(Math.random() * 4));
+    return hex(col, 3) + hex(cp - col * 16, 3);
+  };
+  const half = Math.ceil(cps.length / 2), rows = [];
+  for (let i = 0; i < half; i++) rows.push(cell(cps[i]) + (i + half < cps.length ? cell(cps[i + half]) : ""));
+  return rot180(rows);
+}
+function runEncode() {
+  const text = document.getElementById("encIn").value, fmt = document.getElementById("encFmt").value, col = document.getElementById("encCol").value;
+  const out = document.getElementById("encOut"), chk = document.getElementById("encCheck");
+  try {
+    const lines = encode(text, fmt, col);
+    out.textContent = lines.join("\n");
+    const back = decodeLines(rot180(lines), "cols", "carry").map(cp => String.fromCodePoint(cp)).join("");
+    chk.innerHTML = back === text ? '<span class="ok">✓ decodes back to the input</span>' : `<span class="bad">✗ round trip gave ${back}</span>`;
+  } catch (e) { out.textContent = ""; chk.innerHTML = `<span class="bad">${e.message}</span>`; }
+}
+["encIn", "encFmt", "encCol"].forEach(id => document.getElementById(id).addEventListener("input", runEncode));
+document.getElementById("encGo").onclick = runEncode;
+runEncode();
+
+// ---- alternatives ----
+(function () {
+  const rows = [
+    ["Column + count, carry past F (this solution)", decodeLines(ROT, "cols", "carry")],
+    ["Wrap inside the column instead of carrying", decodeLines(ROT, "cols", "wrap")],
+    ["Read row by row instead of down the cells", decodeLines(ROT, "rows", "carry")],
+    ["No 180° turn", decodeLines(BLOCK1, "cols", "carry")],
+  ];
+  let h = "<tr><th>Reading</th><th>Result</th><th>Verdict</th></tr>";
+  rows.forEach(([l, cps], i) => {
+    const s = cps.map(cp => String.fromCodePoint(cp)).join("");
+    const verdict = ["reads BrokenRecord in look-alikes; matches the reissue",
+      "the six counts past F land on the wrong letters (e.g. Ӊ, Ш, Ӧ)",
+      "same letters, but the two words interleave: B R r e o c k o e r n d",
+      "CJK and Hangul, not Cyrillic: the turn is needed"][i];
+    h += `<tr${i === 0 ? ' style="font-weight:650"' : ""}><td>${l}</td><td class="glyph" style="font-size:1.1rem">${s}</td><td class="small">${verdict}</td></tr>`;
+  });
+  h += `<tr><td>Counts read as decimal</td><td colspan="2" class="small">impossible: the counts contain the hex digits B, C and D</td></tr>`;
+  document.getElementById("altTable").innerHTML = h;
+})();
+</script>
+</main>
+</body>
+</html>

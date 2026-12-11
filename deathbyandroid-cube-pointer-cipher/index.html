@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“A cipher I developed for the sole purpose of avoiding the methods I often see here”: cubed pointers + lossy letters, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --dim:#b9b9b0; --mark:#ffe28a;
+    --r1:#0b6e4f; --r4:#2f5fb3; --r25:#8a4fb8; --r100:#a4400f;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --dim:#55564f; --mark:#6b5a12;
+      --r1:#5fd1a2; --r4:#8fb4ff; --r25:#c99af0; --r100:#f0a070; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:.8rem;word-break:break-all;white-space:pre-wrap;max-height:13em;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .pt{font-family:var(--mono);font-weight:600;font-size:1rem;margin:6px 0 0;white-space:pre-wrap}
+  .pt i{font-style:normal;color:var(--accent)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);color:var(--fg);background:var(--card);font-size:.95rem}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  .formula{font-family:var(--mono);font-size:1.1rem;text-align:center;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+  .steps .card{margin:0}
+  .steps h3{margin:0 0 6px}
+  /* opening sentence chips */
+  .open{display:flex;flex-wrap:wrap;gap:10px 8px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+  .oc{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 7px;background:var(--bg);min-width:44px}
+  .oc .c{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .oc .d{font-family:var(--mono);font-weight:700;font-size:1.02rem}
+  .oc .b{font-size:.72rem;color:var(--muted)}
+  .oc .x{font-size:.68rem;color:var(--accent);font-family:var(--mono)}
+  .oc.br{border-color:var(--accent);background:var(--accent-bg)}
+  .oc.br .c{color:var(--accent);font-weight:600}
+  /* full stream */
+  .stream{font-family:var(--mono);font-size:.86rem;line-height:2;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:22em;overflow:auto}
+  .stream span.t{cursor:pointer;border-radius:3px;padding:1px 1px}
+  .stream span.t:hover{outline:1px solid var(--accent)}
+  .stream span.t.w{color:var(--fg)}
+  .stream span.t.r1{color:var(--r1);font-weight:600}
+  .stream span.t.r4{color:var(--r4);font-weight:600}
+  .stream span.t.r25{color:var(--r25);font-weight:600}
+  .stream span.t.r100{color:var(--r100);font-weight:600}
+  .stream span.t.sel{background:var(--accent-bg);outline:2px solid var(--accent)}
+  .stream span.t.src{background:var(--blue-bg)}
+  .stream mark{background:var(--mark);color:inherit;border-radius:2px}
+  .stream span.t.back{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+  .legend{font-size:.82rem;color:var(--muted);margin:6px 0}
+  .legend b{font-family:var(--mono)}
+  .detail{min-height:6em}
+  .detail .big{font-family:var(--mono);font-size:1.05rem;font-weight:700}
+  .cand{display:inline-block;font-family:var(--mono);padding:0 5px;border-radius:4px;margin:2px 2px;border:1px solid var(--line);font-size:.85rem}
+  .cand.win{background:var(--accent-bg);border-color:var(--accent);font-weight:700}
+  .cand small{color:var(--muted);font-weight:400}
+  button.cand{cursor:pointer;background:var(--card);color:var(--fg)}
+  .sym{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin:0 1px;background:var(--bg)}
+  .sym b{font-family:var(--mono)} .sym i{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+  .sym.br{background:var(--blue-bg);border-color:var(--blue)}
+  /* residue grid */
+  #grid svg{max-width:min(100%,620px);height:auto;display:block}
+  #grid rect{stroke:var(--bg);stroke-width:1}
+  /* key */
+  .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin:8px 0}
+  .kgrid div{background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;padding:3px 0}
+  .kgrid div b{display:block;font-family:var(--mono);font-size:1.05rem}
+  .kgrid div i{display:block;font-style:normal;font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+  .kgrid div.br{background:var(--blue-bg);border-color:var(--blue)}
+  .kgrid div.lost{background:var(--warn-bg);border-color:var(--warn)}
+  .kgrid div.inf{opacity:.55;border-style:dashed}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  input[type=number]{width:6em;font:inherit;font-size:.85rem;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);font-size:.88rem;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em;line-height:1.8}
+  .out .pb{background:var(--accent-bg);border-radius:3px;padding:0 2px;cursor:pointer;color:var(--accent);font-weight:600}
+  .out .pb.amb{background:var(--warn-bg);color:var(--warn)}
+  .out .pb.on{outline:2px solid var(--accent)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  details summary{cursor:pointer;color:var(--accent)}
+  .scroll{max-height:28em;overflow:auto;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;A cipher I developed for the sole purpose of avoiding the methods I often see here&rdquo;: solved</h1>
+<p class="sub" style="margin-top:-2px">Source: <a href="https://www.reddit.com/r/codes/comments/18nundj/a_cipher_i_developed_for_the_sole_purpose_of/">r/codes &ldquo;A cipher I developed for the sole purpose of avoiding the methods I often see here.&rdquo;</a>, posted by <a href="https://www.reddit.com/user/deathbyandroid/">u/deathbyandroid</a> on 2023-12-21 (flair &ldquo;Unsolved&rdquo;). The post gives the ciphertext, a trailing <code>{3, 1000}</code>, and some hints in the text (quoted below). In the Arctic Shift archive, read on 2026-12-10, the thread holds the AutoModerator notice, one question from u/codewarrior0, the author&rsquo;s reply with a hint, and a &ldquo;BACKUP OF MESSED UP CIPHER&rdquo; comment that repeats the same ciphertext. Nobody posted a solution. A later puzzle by the same author is solved in <a href="../deathbyandroid-bigram-cipher/">&ldquo;Another cipher for anyone interested in a challenge&rdquo;</a>.</p>
+
+<div class="card answer">
+  <div class="label">Answer</div>
+  <p>The plaintext is the <b>Babel fish entry</b> from Douglas Adams&rsquo;s <i>The Hitchhiker&rsquo;s Guide to the Galaxy</i> (1979), about 270 words, from &ldquo;The Babel fish is small, yellow and leech-like&hellip;&rdquo; to &ldquo;&hellip;on the next zebra crossing.&rdquo; The cipher throws letters away, so the opening decrypts to:</p>
+  <p class="pt">the bael fish <i>is</i> sml yelow and lechik <i>and</i> probaly <i>the</i> odest thing <i>in</i> <i>the</i> univers</p>
+  <p style="font-size:.92rem">Green words were sent as bracketed pointers to earlier text. Re-encrypting the passage with the method below reproduces <b>267/267 ciphertext tokens exactly</b>, once five small differences in the author&rsquo;s copy are applied (see <a href="#copy">The author&rsquo;s copy of the passage</a>). The book is under copyright, so this page quotes only its opening. The key, the ciphertext and the decoder below decode the rest.</p>
+</div>
+
+<h2 id="ct">Ciphertext (transcription)</h2>
+<p>Copied from the post&rsquo;s text (Reddit had escaped the brackets as <code>\[656\]</code>; the escapes are removed here). There are 267 tokens: 132 words made of letters and 135 bracketed numbers. The author&rsquo;s backup comment is identical.</p>
+<div class="ct" id="ctbox"></div>
+<p>Hints from the post and thread:</p>
+<blockquote>&ldquo;it uses some custom hash functions&hellip; of the 2 hash functions used, one doesn&rsquo;t need to be reversed for the problem to be solved, and for the other, you can find the underivable components in the cipher. To my knowledge, NEITHER of the functions results in any collisions you&rsquo;d see. The first one specifically, was implemented statically and was tested to ensure that sufficient information could be derived from the hashset.&rdquo;<br>&ldquo;the algorithm is also destructive, words cannot be entirely translated back to their English equivalents, however, it isn&rsquo;t enough that they are unrecognizable when in context.&rdquo;</blockquote>
+<blockquote>&ldquo;there are reoccurring words, and you can find them by solving the hashing function with the included variables and 2 other values you can derive from the cipher as is.&rdquo; (author&rsquo;s reply to u/codewarrior0)</blockquote>
+<p>The post opens with <code>V sbyybjrq gur ehyrf</code>, which is ROT13 for &ldquo;I followed the rules&rdquo;. It is not part of the cipher.</p>
+
+<h2 id="how">How it works</h2>
+<p>Each word is lower-cased, stripped of non-letters, and put through three steps. <code>S</code> is the ciphertext written so far, each token followed by one space.</p>
+<div class="steps">
+  <div class="card"><h3>1. Letter table</h3><p>Each letter becomes one of 26 symbols: the bare letters <code>a</code>&ndash;<code>t</code> or the bracketed letters <code>(a)</code>&ndash;<code>(f)</code>. This is the author&rsquo;s first hash, &ldquo;implemented statically&rdquo;: a fixed lookup table (see <a href="#key">Key</a>). No formula behind it was found. It is a plain substitution, so it &ldquo;doesn&rsquo;t need to be reversed&rdquo;; it can be solved like any other.</p></div>
+  <div class="card"><h3>2. Lossy de-duplication</h3><p>Symbols are appended one at a time, and a symbol is skipped if the word&rsquo;s cipher string already <i>contains</i> it. Repeated letters vanish (<code>babel</code> &rarr; <code>bael</code>). A bare <code>x</code> is also found inside <code>(x)</code>, so a letter is lost when its bracketed twin came earlier in the word: a after s, i after m, u after g (<code>small</code> &rarr; <code>sml</code>, <code>mind</code> &rarr; <code>mnd</code>, <code>language</code> &rarr; <code>lange</code>).</p></div>
+  <div class="card"><h3>3. Cubed repeat pointer</h3><p>If the word&rsquo;s cipher string already occurs anywhere in <code>S</code> (a <code>find</code>, so it can match inside a longer word), the word is written as a bracket. With <code>p</code> = the bracket&rsquo;s own position and <code>q</code> = the end of that first match, the value is below. <code>{3, 1000}</code> are the exponent and modulus; <code>p</code> and <code>q</code> are the &ldquo;2 other values you can derive from the cipher as is&rdquo;.</p></div>
+</div>
+<div class="formula">[ v ] &nbsp;with&nbsp; v = (p + q + 2)<sup>3</sup> mod 1000</div>
+<p><b>Decoding a bracket.</b> Take the cube roots <code>r</code> of <code>v</code> mod 1000. Then <code>q = r &minus; p &minus; 2</code> (mod 1000; the ciphertext is 1,953 characters long, so also try <code>q + 1000</code> while it stays before <code>p</code>). The pointer is a cipher string ending at <code>q</code> whose first occurrence in <code>S</code> starts where it does. The arithmetic does not fix its length, so context picks it. For example, the first bracket, <code>[656]</code> at <code>p = 18</code>, has roots 36, 286, 536 and 786. Root 36 gives <code>q = 16</code>, and the cipher string ending there is <code>d(b)</code> inside <code>sd(b)m</code> (&ldquo;fish&rdquo;), so the word is <b>is</b>.</p>
+<p>The same word gets a different number each time it comes back, because <code>p</code> grows. That is why no bracket value repeats in a pattern a codebook attack could use: &ldquo;the&rdquo; appears 12 times as 552, 0, 968, 625, 7, 248, &hellip;</p>
+
+<h2 id="viz">Visualizer</h2>
+<h3>Opening sentence</h3>
+<p>Top: the cipher token. Middle: what it decodes to. Bottom: the book&rsquo;s word. Bracketed tokens show the cube root and the position they point back to.</p>
+<div class="open" id="open"></div>
+
+<h3>Whole ciphertext: click any token</h3>
+<p class="legend">Letter words in plain text; bracket colour = how many cube roots its value has: <b style="color:var(--r1)">1 root</b> (62), <b style="color:var(--r4)">4 roots</b> (51, even values), <b style="color:var(--r25)">25 roots</b> (10, multiples of 5), <b style="color:var(--r100)">100 roots</b> (the twelve <code>[0]</code>). Clicking a bracket highlights its target in <span style="background:var(--mark)">yellow</span>. Clicking a word underlines every later bracket that points into it.</p>
+<div class="stream" id="stream"></div>
+<div class="card detail" id="detail"><span style="color:var(--muted)">Click a token above.</span></div>
+
+<h3>Why <code>{3, 1000}</code> means cubing</h3>
+<p>Only 505 of the numbers 0&ndash;999 are cubes mod 1000, yet all 97 distinct bracket values are among them (chance about 1.7&times;10<sup>&minus;29</sup> if the values were arbitrary). Each even value is a multiple of 8 and each multiple of 5 is a multiple of 125, which is what <i>x</i><sup>3</sup> does modulo 1000 = 2<sup>3</sup>&middot;5<sup>3</sup>. Grid below: one cell per residue 0&ndash;999, read left to right, 40 per row.</p>
+<div id="grid"></div>
+<p class="legend"><span style="display:inline-block;width:12px;height:12px;background:var(--line);vertical-align:-1px"></span> not a cube &nbsp; <span style="display:inline-block;width:12px;height:12px;background:var(--blue-bg);border:1px solid var(--blue);vertical-align:-1px"></span> cube, not used &nbsp; <span style="display:inline-block;width:12px;height:12px;background:var(--accent);vertical-align:-1px"></span> used in the ciphertext (darker = more often). Hover for details.</p>
+
+<h2 id="key">Key</h2>
+<p>Plain letter &rarr; cipher symbol. The table is complete except <b>j</b>, which never occurs in the passage. <code>e</code> is the only symbol the ciphertext never uses, so j &rarr; <code>e</code> is inferred. Bracketed symbols are blue. Orange letters are lost whenever their bracketed twin (shown) came earlier in the same word.</p>
+<div class="kgrid" id="kp"></div>
+<p>Cipher symbol &rarr; plain letter, in symbol order:</p>
+<div class="kgrid" id="kc"></div>
+<p class="mono" style="font-size:.85rem" id="kline"></p>
+
+<h2 id="solved">How it was solved</h2>
+<ol>
+<li><b>The brackets are cubes.</b> All 97 distinct values are cube residues mod 1000, so <code>{3, 1000}</code> is a public exponent and modulus, RSA-style. Cube roots mod 1000 are easy to take, though even values have 4 roots, multiples of 5 have 25, and multiples of 10 all cube to 0.</li>
+<li><b>The letter words are a substitution.</b> The 132 letter words use 25 of 26 symbols and none of them repeats. Repeated words are what the brackets carry. Simulated annealing with a 4-gram model that keeps word breaks reached the same key in 16 of 16 restarts. The output read &ldquo;the bael fish &hellip; sml yelow and lechik &hellip; probaly &hellip; odest thing&rdquo;, which is the Babel fish entry.</li>
+<li><b>The lossy rule.</b> Lining the output up with the book showed that the missing letters were repeats, plus a after s (9 times), i after m (9) and u after g (4). Those are exactly the pairs where a bare symbol (<code>b</code>, <code>d</code>, <code>f</code>) has its bracketed twin (<code>(b)</code>, <code>(d)</code>, <code>(f)</code>) already in the word. So the de-duplication is a substring test on the cipher string.</li>
+<li><b>The pointer.</b> In &ldquo;around it. It absorbs&rdquo; the two brackets <code>[977] [279]</code> are both &ldquo;it&rdquo;, with roots 353 and 359. The difference, 6, is the length of <code>[977]&nbsp;</code>, so the root is the bracket&rsquo;s position plus something. That something was the same for every repeat of a word (the &rarr; 5, is &rarr; 18, in &rarr; 97, and &rarr; 51), and it equals the end of the word&rsquo;s first match plus 2: <code>cmp</code> ends at 3, and <code>b(e)(a)</code> spans 42&ndash;49. &ldquo;is&rdquo; (18) ends at 16, inside <code>sd(b)m</code>: the search runs over the whole ciphertext string, not word by word.</li>
+<li><b>Check.</b> An encoder built from these rules reproduces all 267 tokens of the posted ciphertext from the passage, after the five differences below. All 135 brackets resolve to a cipher string that is a valid candidate for their value (<code>solve.py</code>).</li>
+</ol>
+
+<h2 id="copy">The author&rsquo;s copy of the passage</h2>
+<p>The encoder only matches the ciphertext exactly with a copy that differs from the book in these places. They are evidently quirks of the copy the author pasted in.</p>
+<ul>
+<li>&ldquo;thought frequencies with <b>the</b> nerve signals&rdquo; (the book has &ldquo;with nerve signals&rdquo;): token 66, <code>[0]</code>.</li>
+<li>An extra short word in &ldquo;some thinkers have chosen <b>?</b> to see it as a final&hellip;&rdquo;: token 156, <code>[0]</code>. Its value fits <i>the</i>, <i>it</i>, <i>not</i>, <i>if</i>, <i>any</i> and others, and context does not choose between them.</li>
+<li>&ldquo;It proves you exist, and therefore&rdquo; without the book&rsquo;s &ldquo;so&rdquo;, and &ldquo;gets killed&rdquo; without &ldquo;himself&rdquo;.</li>
+<li>Paragraph breaks are the literal characters <code>\r\n</code> with no space around them, so their letters r and n join the neighbouring words: <code>fish.\r\nNow</code> &rarr; <code>fishrnow</code>, <code>God.\r\nThe</code> &rarr; <code>godrnthe</code>, <code>nothing.\r\nBut</code> &rarr; <code>nothigrb</code>, <code>QED.\r\nOh</code> &rarr; <code>qedrnoh</code>, <code>logic.\r\nOh</code> &rarr; <code>logicrnh</code>.</li>
+<li>The text ends with a closing &rdquo; written as the escape <code>\xe2\x80\x9d</code>, whose letters x, e, x, x, d add &ldquo;xed&rdquo; to the last word: <code>crosingxed</code>. Together with the <code>\r\n</code>, this suggests the text was pasted from a Python bytes string.</li>
+</ul>
+
+<h2 id="lost">What can&rsquo;t be recovered</h2>
+<ul>
+<li><b>Letters.</b> 133 repeated letters and 22 collision losses (a &times;9, i &times;9, u &times;4). Capitals and punctuation are stripped. As the author said, the words stay readable in context.</li>
+<li><b>Pointer lengths.</b> A bracket fixes where its target <i>ends</i> (up to the choice of cube root), not where it starts. From the ciphertext alone, 24 brackets have a single candidate, 85 have 2&ndash;9 and 26 have 10 or more. The twelve <code>[0]</code> have 100 roots each and up to 116 candidates. 35 of the 135 pointers land inside a longer word (such as <code>is</code> inside <code>fish</code>), so &ldquo;whole earlier word&rdquo; is not always the answer. The decoder below picks automatically, preferring whole words and common words. That gets 115 of the 135 brackets right here; the rest need the sentence around them, and you can change any pick.</li>
+<li><b>Token 156</b>, the extra word above, and the symbol for <b>j</b>.</li>
+</ul>
+
+<details id="ptable"><summary>Pointer table: all 135 brackets (cipher side)</summary>
+<p style="font-size:.88rem">p = position of the bracket in the ciphertext; r = the cube root used; q = end of the target; target = the earlier cipher string (decode it with the key). &ldquo;inside&rdquo; = the target is part of a longer word. Cands = ciphertext-only candidates.</p>
+<div class="scroll"><table id="pt"><thead><tr><th>#</th><th class="m">token</th><th>p</th><th>roots</th><th>r</th><th>q</th><th class="m">target</th><th>where</th><th>cands</th></tr></thead><tbody></tbody></table></div>
+</details>
+
+<h2 id="tools">Encoder / decoder</h2>
+<p>Both run in the page. The encoder turns plain text into this cipher. The decoder takes any ciphertext in this format, including the posted one with <code>\[ \]</code> escapes and the <code>{3, 1000}</code> trailer. It decodes the letter words and resolves each bracket. Click a green bracket word to see its candidates and pick another. Orange ones had 10 or more candidates.</p>
+<div class="row">exponent <input type="number" id="pe" value="3" min="1"> modulus <input type="number" id="pm" value="1000" min="2" max="100000"> offset <input type="number" id="pk" value="2"></div>
+<label class="field" for="encin">Plain text</label>
+<textarea id="encin" rows="4">Every word seen before turns into a number in brackets. The number is the cube of two positions added together, so the same word gets a new number each time it comes back. Letters repeated inside one word are dropped, yet the words still read well in context.</textarea>
+<div class="row"><button id="encbtn">Encrypt &darr;</button><span id="encstat" style="color:var(--muted)"></span></div>
+<label class="field" for="decin">Ciphertext</label>
+<textarea id="decin" rows="5"></textarea>
+<div class="row"><button id="decbtn">Decrypt &darr;</button><span id="decstat" style="color:var(--muted)"></span></div>
+<div class="out" id="decout"></div>
+<div class="card" id="pick" style="display:none"></div>
+
+<h2 id="files">Files</h2>
+<ul>
+<li><code>solve.py</code>: cube test, key, ciphertext-only candidate search, the context-chosen pointer table, round-trip check, and <code>--verify FILE</code> to re-encrypt your own copy of the passage (prints only match counts). <code>--decode</code> prints the decoded words.</li>
+<li><code>work/ciphertext.txt</code>: the ciphertext as posted, escapes removed.</li>
+<li><code>work/results.json</code>, <code>work/solve_output.txt</code>: key, pointer table and check results.</li>
+<li><code>work/reddit_post_arctic_shift.json</code>, <code>work/reddit_comments_arctic_shift.json</code>: archive copies of the post and thread.</li>
+<li><code>work/build_report.py</code>, <code>work/template.html</code>, <code>work/common_words.txt</code>: build this page. The word list is used only to rank the decoder&rsquo;s bracket candidates.</li>
+</ul>
+</main>
+
+<script>
+const CT = "cmp obp(c) sd(b)m [656] (b)(d)(c) tp(c)hl b(e)(a) (c)pjmdn [0] qihob(c)t [552] h(a)p(b)c cmd(e)(f) [536] [0] f(e)dkpi(b) dc sp(a)(b) h(e) oibd(e)lkp p(e)i(f)t ipjdk(a) (e)hc sih(d) dc(b) hl(e) jbidp ofc [625] cmh(b)p bihf(e)(a) [977] [279] bo(b)hi [161] f(e)jh(b)d (d)p(e)cb(c) siprf(e)jd(b) [424] cmd(b) [375] [111] ch (e)hfid(b)m dc(b)p(c)s ldcm [817] cmp(e) pgjic(b) d(e)ch [968] (d)(e)(a) hs [704] [208] [296] cp(c)qbmdj (d)bcig shi(d)p(a) ot jh(d)o(e)(f) [625] jh(e)(b)df cmhf(f) [952] [0] [0] (e)pik (b)d(f)(e)(c) qdjnp(a) fq [344] [7] (b)qpjm jp(e)ci(b) [912] [248] [0] lmdj mb(b) (b)fq(c)dp(a) cmp(d) [544] qibjcd(c) fq(b)mhc [791] [97] [351] [309] cmb ds thf (b)cdjn [504] [384] [243] [671] thfi pbi [152] jb(e) d(e)(b)c(c)t f(e)(a)pi(b)c b(e)tcmd(f) (b)d(a) [969] [307] [133] [421] [337] [875] (c)b(e)(f)p [661] [117] qbcpi(e)(b) [229] bjcf(c)t mpbi (a)pjh [848] [167] [297] [232] [0] op(e) [768] [125] [659] [297] [117] [853] [349] sd(b)mi(e)hl [441] [0] (b)fjm [141] odabip(c)t d(d)qihob(c)p jhd(e)(a)p [733] [768] [875] (d)(e)(a)oh(f)(c)t f(b)ps(c) jhf(c)(a) mbkp pkh(c)(a) qfip(c)t [184] jmb(e)p [648] (b)h(d)p cmd(e)npi(b) [696] jmh(b)p(e) [0] [0] [341] [184] [744] [269] sd(e)b(c) [992] j(c)d(e)m(f) qihs [32] [391] (e)hpgd(b)cj [288] (f)h(a)i(e)cmp bi(f)(d)p(e)c (f)hp(b) (b)h(d)pcm(e)(f) (c)dnp [659] [704] ipsf(b) [264] qihkp [343] [896] [208] (b)t [152] [328] [208] (a)p(e)d(b) sbdcm [375] ldcmhf [248] [672] b(d) (e)hcmd(f)io [496] (d)b(e) [696] [239] [488] [473] [157] (a)pb (f)dkpblt d(b)(e)c [721] [23] [0] [816] [375] [591] [973] [296] [856] qihkp(b) [125] [283] [119] cmpish [649] [297] [943] bi(f)(d)p(e)c(b) [625] (a)h(e)c rp(a)i(e)hm (a)pbi [319] [856] [873] mb(a)(e)c [504] [301] [848] [663] qih(d)c(c)t kb(e)d(b)mp [107] [0] qfs [893] (c)h(f)dji(e)m [307] lb(b) pb(b)t [809] [832] [647] [216] [848] p(e)jhi [152] [87] [0] [599] [761] o(c)bjn [971] lmdcp [856] (f)pc(b) nd(c)p(a) [649] [961] (e)pgc apoib jih(b)d(e)(f)gp(a)";
+const RESOLVE = [[12, 4], [42, 7], [0, 3], [91, 4], [0, 3], [174, 6], [121, 2], [121, 2], [67, 4], [174, 6], [138, 10], [149, 9], [121, 2], [0, 3], [181, 5], [193, 5], [5, 1], [0, 3], [278, 13], [343, 4], [0, 3], [174, 6], [0, 3], [393, 2], [0, 3], [138, 7], [0, 3], [393, 2], [67, 4], [298, 6], [12, 4], [5, 1], [4, 6], [11, 6], [91, 4], [664, 3], [317, 2], [664, 3], [91, 4], [748, 5], [433, 6], [393, 2], [0, 3], [542, 7], [664, 3], [0, 3], [138, 10], [425, 7], [577, 4], [582, 5], [124, 5], [370, 6], [700, 4], [383, 9], [444, 2], [700, 4], [4, 6], [121, 2], [12, 4], [5, 1], [657, 3], [748, 11], [242, 4], [444, 2], [657, 3], [1072, 4], [0, 3], [317, 2], [212, 4], [121, 2], [583, 4], [5, 1], [42, 7], [393, 2], [0, 3], [393, 2], [298, 6], [12, 1], [317, 2], [657, 3], [12, 1], [1236, 7], [1251, 7], [433, 3], [1216, 4], [42, 7], [1398, 5], [12, 1], [1363, 4], [0, 3], [4, 6], [11, 6], [12, 4], [5, 1], [121, 2], [121, 2], [1062, 9], [168, 5], [1072, 4], [1077, 9], [444, 2], [1102, 7], [121, 2], [664, 3], [1236, 7], [42, 7], [444, 2], [700, 4], [187, 5], [664, 3], [1363, 4], [1251, 7], [12, 1], [477, 7], [393, 2], [657, 3], [42, 7], [91, 4], [5, 1], [393, 2], [657, 3], [1363, 4], [1453, 7], [42, 7], [433, 3], [42, 4], [1280, 8], [133, 4], [317, 2], [1339, 5], [657, 3], [12, 4], [42, 7], [133, 4], [0, 3]];
+const WORDS = "the of and to a in for is on that by this with i you it not or be are from at as your all have new more an was we will home can us about if page my has search free but our one other do no information time they site he up may what which their news out use any there see only so his when contact here business who web also now help get view online first am been would how were me services some these click its like service than find price date back top people had list name just over state year day into email two health world re next used go work last most products music buy data make them should product system post her city add policy number such please available copyright support message after best software then jan good video well where info rights public books high school through each links she review years order very privacy book items company read group need many user said de does set under general research university january mail full map reviews program life know games way days management part could great united hotel real item international center must store travel comments made development report off member details line terms before hotels did send right type because local those using results office education national car design take posted internet address community within states area want phone shipping reserved subject between forum family long based code show even black check special prices website index being women much sign file link open today technology south case project same pages version section own found sports house related security both county american photo game members power while care network down computer systems three total place end following download him without per access think north resources current posts big media law control water history pictures size art personal since including guide shop directory board location change white text small rating rate government children during return students shopping account times sites level digital profile previous form events love old john main call hours image department title description non insurance another why shall property class cd still money quality every listing content country private little visit save tools low reply customer december compare movies include college value article york man card jobs provide food source author different press learn sale around print course job canada process room stock training too credit point join science men categories advanced west sales look english left team estate box conditions select windows photos thread week category note live large gallery table register however june october november market library really action start series model features air industry plan human provided tv yes required second hot accessories cost movie forums march la september better say questions july yahoo going medical test friend come dec server pc study application cart staff articles san feedback again play looking issues april never users complete street topic comment financial things working against standard tax person below mobile less got blog party payment equipment login student let programs offers legal above recent park stores side act problem red give memory performance social august quote language story sell options experience rates create key body young america important field few east paper single ii age activities club example additional password latest something road gift question changes night ca hard texas oct pay four poker status browse issue range building seller court february always result audio light write war nov offer blue groups al easy given files event release analysis request fax china making picture needs possible might professional yet month major star areas future space committee hand sun cards problems london washington meeting rss become interest id child keep enter california share similar garden schools million added reference companies listed baby learning energy run delivery net popular term film stories put computers journal reports co try welcome central images president notice god original head radio until cell color self council away includes track australia discussion archive once others entertainment agreement format least society months log safety friends sure faq trade edition cars messages marketing tell further updated association able having provides david fun already green studies close common drive specific several gold feb living sep collection called short arts lot ask display limited powered solutions means director daily beach past natural whether due et electronics five upon period planning database says official weather mar land average done technical window france pro region island record direct microsoft conference environment records st district calendar costs style url front statement update parts aug ever downloads early miles sound resource present applications either ago document word works material bill apr written talk federal hosting rules final tickets thing centre requirements via cheap kids finance true minutes else mark third rock gifts europe reading topics bad individual tips plus auto cover usually edit together videos percent fast function fact unit getting global tech meet far economic en player projects lyrics often subscribe submit germany amount watch included feel though bank risk thanks everything deals various words linux jul production commercial james weight town heart advertising received choose treatment newsletter archives points knowledge magazine error camera jun girl currently construction toys registered clear golf receive domain methods chapter makes protection policies loan wide beauty manager india position taken sort listings models michael known half cases step engineering florida simple quick none wireless license paul friday lake whole annual published later basic sony shows corporate google church method purchase customers active response practice hardware figure materials fire holiday chat enough designed along among death writing speed countries loss face brand discount higher effects created remember standards oil bit yellow political increase advertise kingdom base near environmental thought stuff french storage oh japan doing loans shoes entry stay nature orders availability africa summary turn mean growth notes agency king monday european activity copy although drug pics western income force cash employment".split(" ");
+const BOOK0 = ["The","Babel","fish","is","small,","yellow","and","leech-like,","and","probably","the","oddest","thing","in","the","Universe."];
+const P2C = {a:"b",b:"o",c:"j",d:"(a)",e:"p",f:"s",g:"(f)",h:"m",i:"d",j:"e",k:"n",l:"(c)",m:"(d)",n:"(e)",o:"h",p:"q",q:"r",r:"i",s:"(b)",t:"c",u:"f",v:"k",w:"l",x:"g",y:"t",z:"a"};
+const C2P = {}; for (const k in P2C) C2P[P2C[k]] = k;
+const SYMS = "abcdefghijklmnopqrst".split("").concat(["(a)","(b)","(c)","(d)","(e)","(f)"]);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const units = s => s.match(/\([a-z]\)|[a-z]/g) || [];
+const plain = e => units(e).map(u => C2P[u] || "?").join("");
+function encword(w){ let e=""; for (const ch of w){ const s=P2C[ch]; if (s && !e.includes(s)) e+=s; } return e; }
+function modpow(b,e,m){ let r=1%m; b%=m; while(e>0){ if(e&1) r=r*b%m; b=b*b%m; e=Math.floor(e/2);} return r; }
+const rootCache = {};
+function rootsOf(v,E,M){ const key=E+","+M; if(!rootCache[key]){ const t={}; for(let x=0;x<M;x++){ const c=modpow(x,E,M); (t[c]=t[c]||[]).push(x);} rootCache[key]=t;} return rootCache[key][v]||[]; }
+const SEQ = /^(?:\([a-z]\)|[a-z])+$/;
+function candidates(S,v,E,M,K){
+  const p=S.length, out=[];
+  for (const r of rootsOf(v,E,M)){
+    let end=((r-p-K)%M+M)%M;
+    while(end<=p){
+      for(let j=end-1;j>=Math.max(0,end-40);j--){
+        const e=S.slice(j,end);
+        if (/[ \[\]]/.test(e)) break;
+        if (SEQ.test(e) && S.indexOf(e)===j) out.push({j,len:e.length,r,e,whole:(j===0||S[j-1]===" ")&&S[end]===" "});
+      }
+      end+=M;
+    }
+  }
+  return out;
+}
+function encrypt(text,E,M,K){
+  const out=[]; let S="";
+  for (const raw of text.split(/\s+/)){
+    const w=raw.toLowerCase().replace(/[^a-z]/g,""); if(!w) continue;
+    const e=encword(w), q0=S.indexOf(e), p=S.length;
+    const tok = q0>=0 ? "["+modpow(p+q0+e.length+K,E,M)+"]" : e;
+    out.push(tok); S+=tok+" ";
+  }
+  return out;
+}
+// ---- parse the posted ciphertext into tokens with offsets ----
+const TOK = CT.split(" ");
+const OFF = []; { let o=0; for (const t of TOK){ OFF.push(o); o+=t.length+1; } }
+const BR = []; // bracket info in order
+{ let S="", bi=0;
+  TOK.forEach((t,i)=>{
+    if (t[0]==="["){
+      const v=+t.slice(1,-1), [q0,n]=RESOLVE[bi];
+      const cands=candidates(S,v,3,1000,2);
+      const hit=cands.find(c=>c.j===q0&&c.len===n);
+      BR.push({i,bi,v,p:S.length,q0,n,r:hit?hit.r:null,cands,e:S.slice(q0,q0+n),whole:hit?hit.whole:false});
+      bi++;
+    }
+    S+=t+" ";
+  });
+}
+const BRbyTok = {}; BR.forEach(b=>BRbyTok[b.i]=b);
+const tokAt = pos => { let lo=0,hi=OFF.length-1; while(lo<hi){ const mid=(lo+hi+1)>>1; if(OFF[mid]<=pos) lo=mid; else hi=mid-1;} return lo; };
+
+// ---- transcription ----
+document.getElementById("ctbox").textContent = CT + " {3, 1000}";
+
+// ---- opening sentence ----
+{ const box=document.getElementById("open");
+  for (let i=0;i<16;i++){
+    const t=TOK[i], b=BRbyTok[i];
+    const d=document.createElement("div"); d.className="oc"+(b?" br":"");
+    let dec = b ? plain(b.e) : plain(t);
+    let extra = b ? `<span class="x">r=${b.r} &rarr; q=${b.q0+b.n} (#${tokAt(b.q0)})</span>` : `<span class="x" style="color:var(--muted)">#${i}</span>`;
+    d.innerHTML=`<span class="c">${esc(t)}</span><span class="d">${esc(dec)}</span><span class="b">${esc(BOOK0[i])}</span>${extra}`;
+    box.appendChild(d);
+  }
+}
+
+// ---- stream ----
+const stream=document.getElementById("stream"), detail=document.getElementById("detail");
+const spans=[];
+TOK.forEach((t,i)=>{
+  const s=document.createElement("span"); s.className="t";
+  const b=BRbyTok[i];
+  if (b){ const n=rootsOf(b.v,3,1000).length; s.classList.add(n===1?"r1":n===4?"r4":n===25?"r25":"r100"); }
+  else s.classList.add("w");
+  s.textContent=t; s.dataset.i=i; spans.push(s);
+  stream.appendChild(s); stream.appendChild(document.createTextNode(" "));
+});
+function clearMarks(){ spans.forEach((s,i)=>{ s.classList.remove("sel","src","back"); if (s.querySelector("mark")) s.textContent=TOK[i]; }); }
+function symHTML(e){ return units(e).map(u=>`<span class="sym${u.length>1?" br":""}"><b>${esc(u)}</b><i>${C2P[u]}</i></span>`).join(""); }
+function showToken(i){
+  clearMarks(); spans[i].classList.add("sel");
+  const b=BRbyTok[i], t=TOK[i];
+  if (b){
+    const roots=rootsOf(b.v,3,1000);
+    const ti=tokAt(b.q0), s=spans[ti], rel=b.q0-OFF[ti];
+    s.innerHTML=esc(TOK[ti].slice(0,rel))+"<mark>"+esc(TOK[ti].slice(rel,rel+b.n))+"</mark>"+esc(TOK[ti].slice(rel+b.n));
+    s.classList.add("src"); s.scrollIntoView({block:"nearest"});
+    const rlist = roots.length<=4 ? roots.map(r=>r===b.r?`<b>${r}</b>`:r).join(", ") : `${roots.length} roots (${roots.slice(0,4).join(", ")}, &hellip;), used <b>${b.r}</b>`;
+    const qraw=b.r-b.p-2, q=b.q0+b.n;
+    const cs=[...new Map(b.cands.map(c=>[c.j+","+c.len,c])).values()].sort((x,y)=>(y.whole-x.whole)||(y.len-x.len));
+    const shown=cs.slice(0,40).map(c=>`<span class="cand${c.j===b.q0&&c.len===b.n?" win":""}">${esc(c.e)} <small>${esc(plain(c.e))}</small></span>`).join("");
+    const note = b.i===156 ? `<p class="bad">Unresolved: an extra short word in the author&rsquo;s copy (&ldquo;have chosen ? to see&rdquo;). The table uses <code>cmp</code> only as a placeholder.</p>` : "";
+    detail.innerHTML=`<div class="big">#${i} ${esc(t)} &rarr; ${esc(plain(b.e))}</div>
+      <p>Written at <b>p = ${b.p}</b>. Cube roots of ${b.v} mod 1000: ${rlist}.<br>
+      q = r &minus; p &minus; 2 = ${b.r} &minus; ${b.p} &minus; 2 = ${qraw}${q!==qraw?` &equiv; <b>${q}</b> (mod 1000)`:""}: the target ends at ${q}.<br>
+      Target: <code>${esc(b.e)}</code> at ${b.q0}&ndash;${q}, ${b.whole?"the whole of":"inside"} token #${ti} <code>${esc(TOK[ti])}</code> ${symHTML(b.e)}</p>
+      ${note}<p style="font-size:.88rem;color:var(--muted)">Ciphertext-only candidates (${cs.length}${cs.length>40?", first 40 shown":""}):</p><div>${shown}</div>`;
+  } else {
+    const backs=BR.filter(x=>x.q0>=OFF[i]&&x.q0<OFF[i]+t.length);
+    backs.forEach(x=>spans[x.i].classList.add("back"));
+    detail.innerHTML=`<div class="big">#${i} ${esc(t)} &rarr; ${esc(plain(t))}</div>
+      <p>Written at p = ${OFF[i]}. ${symHTML(t)}</p>
+      <p>Not found earlier in the ciphertext, so it is spelled out. ${backs.length?`${backs.length} later bracket${backs.length>1?"s point":" points"} into it (underlined): ${backs.map(x=>`#${x.i} <code>${esc(TOK[x.i])}</code> = ${esc(plain(x.e))}`).join(", ")}.`:"No later bracket points into it."}</p>`;
+  }
+}
+stream.addEventListener("click",ev=>{ const s=ev.target.closest("span.t"); if(s) showToken(+s.dataset.i); });
+
+// ---- residue grid ----
+{ const used={}; BR.forEach(b=>used[b.v]=(used[b.v]||0)+1);
+  const cube=new Set(); for(let x=0;x<1000;x++) cube.add(modpow(x,3,1000));
+  const C=40, sz=16; let h=`<svg viewBox="0 0 ${C*sz} ${25*sz}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let v=0;v<1000;v++){
+    const x=(v%C)*sz, y=Math.floor(v/C)*sz;
+    let fill="var(--line)", op=1, tip=`${v}: not a cube`;
+    if(cube.has(v)){ fill="var(--blue-bg)"; tip=`${v}: cube of ${rootsOf(v,3,1000).length>4?rootsOf(v,3,1000).length+" numbers":rootsOf(v,3,1000).join(", ")}`; }
+    if(used[v]){ fill="var(--accent)"; op=Math.min(1,.45+.18*used[v]); tip+=`; used ${used[v]}×`; }
+    h+=`<rect x="${x}" y="${y}" width="${sz}" height="${sz}" fill="${fill}" fill-opacity="${op}"><title>${tip}</title></rect>`;
+  }
+  document.getElementById("grid").innerHTML=h+"</svg>";
+}
+
+// ---- key ----
+{ const lost={z:"(a)",a:"(b)",t:"(c)",i:"(d)",j:"(e)",u:"(f)"};
+  const kp=document.getElementById("kp");
+  for (const L of "abcdefghijklmnopqrstuvwxyz"){
+    const s=P2C[L], d=document.createElement("div");
+    d.className=(s.length>1?"br":"")+(lost[L]?" lost":"")+(L==="j"?" inf":"");
+    d.innerHTML=`<b>${L.toUpperCase()}</b><i>${esc(s)}</i>`+(lost[L]?`<i style="font-size:.62rem">lost after ${lost[L]}</i>`:"");
+    kp.appendChild(d);
+  }
+  const kc=document.getElementById("kc");
+  for (const s of SYMS){ const d=document.createElement("div"); d.className=(s.length>1?"br":"")+(s==="e"?" inf":""); d.innerHTML=`<b>${esc(s)}</b><i>${C2P[s].toUpperCase()}</i>`; kc.appendChild(d); }
+  document.getElementById("kline").textContent="cipher a–t, (a)–(f) = plain "+SYMS.map(s=>C2P[s].toUpperCase()).join("")+"   (j inferred)";
+}
+
+// ---- pointer table ----
+{ const tb=document.querySelector("#pt tbody");
+  BR.forEach((b,k)=>{
+    const ti=tokAt(b.q0), tr=document.createElement("tr");
+    const nc=new Set(b.cands.map(c=>c.j+","+c.len)).size;
+    tr.innerHTML=`<td>${b.i}</td><td class="m">${esc(TOK[b.i])}</td><td>${b.p}</td><td>${rootsOf(b.v,3,1000).length}</td><td>${b.r}</td><td>${b.q0+b.n}</td><td class="m">${esc(b.e)}</td><td>${b.whole?"word":"inside"} #${ti}</td><td>${nc}${b.i===156?" (unresolved)":""}</td>`;
+    tr.style.cursor="pointer"; tr.onclick=()=>{ showToken(b.i); stream.scrollIntoView({block:"center"}); };
+    tb.appendChild(tr);
+  });
+}
+
+// ---- encoder / decoder ----
+const params=()=>[+document.getElementById("pe").value, +document.getElementById("pm").value, +document.getElementById("pk").value];
+const RANK={}; WORDS.forEach((w,i)=>{ const f=plain(encword(w)); if(!(f in RANK)) RANK[f]=i+1; });
+function score(c){ return Math.log(RANK[plain(c.e)]||5000) + (c.whole?0:3) - 0.1*c.len; }
+let DEC=null;
+function doEncrypt(){
+  const [E,M,K]=params();
+  const toks=encrypt(document.getElementById("encin").value,E,M,K);
+  const nb=toks.filter(t=>t[0]==="[").length;
+  document.getElementById("decin").value=toks.join(" ")+` {${E}, ${M}}`;
+  document.getElementById("encstat").textContent=`${toks.length} tokens, ${nb} brackets`;
+  doDecrypt();
+}
+function doDecrypt(){
+  let [E,M,K]=params();
+  let txt=document.getElementById("decin").value.replace(/\\\[/g,"[").replace(/\\\]/g,"]").replace(/\\/g,"");
+  const m=txt.match(/\{\s*(\d+)\s*,\s*(\d+)\s*\}\s*$/);
+  if(m){ E=+m[1]; M=+m[2]; document.getElementById("pe").value=E; document.getElementById("pm").value=M; txt=txt.slice(0,m.index); }
+  if (M>100000){ document.getElementById("decstat").textContent="modulus too large"; return; }
+  const toks=txt.split(/\s+/).filter(Boolean);
+  let S=""; DEC=[];
+  for (const t of toks){
+    const mb=t.match(/^\[(\d+)\]$/);
+    if (mb){
+      const cs=[...new Map(candidates(S,+mb[1],E,M,K).map(c=>[c.j+","+c.len,c])).values()];
+      cs.sort((a,b)=>score(a)-score(b));
+      DEC.push({t,br:true,cs,pick:0});
+    } else DEC.push({t,br:false,w:SEQ.test(t)?plain(t):"?"+t+"?"});
+    S+=t+" ";
+  }
+  renderDec();
+}
+function renderDec(sel){
+  const out=document.getElementById("decout");
+  out.innerHTML=DEC.map((d,k)=>{
+    if(!d.br) return esc(d.w);
+    if(!d.cs.length) return `<span class="pb amb" data-k="${k}">${esc(d.t)}?</span>`;
+    return `<span class="pb${d.cs.length>=10?" amb":""}${k===sel?" on":""}" data-k="${k}">${esc(plain(d.cs[d.pick].e))}</span>`;
+  }).join(" ");
+  const nb=DEC.filter(d=>d.br).length, one=DEC.filter(d=>d.br&&d.cs.length===1).length, none=DEC.filter(d=>d.br&&!d.cs.length).length;
+  document.getElementById("decstat").textContent=`${DEC.length} tokens, ${nb} brackets (${one} with a single candidate${none?`, ${none} with none`:""})`;
+}
+document.getElementById("decout").addEventListener("click",ev=>{
+  const s=ev.target.closest(".pb"); if(!s) return;
+  const k=+s.dataset.k, d=DEC[k], box=document.getElementById("pick");
+  box.style.display="block";
+  box.innerHTML=`<div style="font-size:.88rem">Token ${k} <code>${esc(d.t)}</code>: ${d.cs.length} candidate${d.cs.length===1?"":"s"} (best first)</div>`+
+    d.cs.slice(0,60).map((c,n)=>`<button class="cand${n===d.pick?" win":""}" data-n="${n}">${esc(plain(c.e))} <small>${esc(c.e)}${c.whole?"":" (inside)"}</small></button>`).join("");
+  box.onclick=e2=>{ const b=e2.target.closest("button"); if(!b) return; d.pick=+b.dataset.n; renderDec(k); document.querySelector(`.pb[data-k="${k}"]`).click(); };
+  renderDec(k);
+});
+document.getElementById("encbtn").onclick=doEncrypt;
+document.getElementById("decbtn").onclick=doDecrypt;
+doEncrypt();
+</script>
+</body>
+</html>

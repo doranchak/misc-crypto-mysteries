@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“I created an encryption method… I want to see how powerful it is”: solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --mt:#2f5fb3; --lcg:#b5541a; --mwc:#7a3fb0; --rej:#b9b9b0;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --mt:#8fb4ff; --lcg:#f0a070; --mwc:#c9a0f0; --rej:#55564f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:.98rem;word-break:break-all;line-height:1.7}
+  .pt{font-weight:700;font-size:1.3rem;margin:6px 0 0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid var(--line);color:var(--fg)}
+  blockquote .who{display:block;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  .gen-MT{color:var(--mt)} .gen-LCG{color:var(--lcg)} .gen-MWC{color:var(--mwc)}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:baseline}
+  /* strip */
+  .strip{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:10px 0}
+  @media (max-width:760px){.strip{grid-template-columns:repeat(10,1fr)}}
+  .cell{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:2px 0;cursor:pointer;min-width:0}
+  .cell .h{font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+  .cell .ch{font-family:var(--mono);font-weight:700;font-size:1.05rem;line-height:1.25;white-space:pre}
+  .cell .k{font-family:var(--mono);font-size:.62rem}
+  .cell.pending .ch{color:var(--rej)}
+  .cell.sel{outline:3px solid var(--accent);outline-offset:1px}
+  .cell.just{background:var(--accent-bg)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  button{font:inherit;font-size:.9rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  input[type=range]{flex:1;min-width:180px}
+  .drawlog{font-family:var(--mono);font-size:.8rem;display:flex;flex-wrap:wrap;gap:2px;max-height:170px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .drawlog span{padding:0 3px;border-radius:3px}
+  .drawlog span.rej{color:var(--rej);text-decoration:line-through}
+  .drawlog span.cur{background:var(--accent-bg);outline:1px solid var(--accent)}
+  .detail{font-family:var(--mono);font-size:.92rem;min-height:1.6em}
+  svg text{fill:var(--muted);font:11px system-ui,sans-serif}
+  svg .ax{stroke:var(--line)}
+  textarea,input[type=text],input[type=number]{font-family:var(--mono);font-size:.9rem;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea{min-height:64px;resize:vertical}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .out{font-family:var(--mono);font-size:.9rem;word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:6px 8px;min-height:2.2em;white-space:pre-wrap}
+  .keytab{columns:4 180px;column-gap:18px;font-family:var(--mono);font-size:.82rem}
+  .keytab div{break-inside:avoid;padding:1px 0;border-bottom:1px dotted var(--line)}
+  .small{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>“I created an encryption method… I want to see how powerful it is”</h1>
+<p class="sub">Posted to <a href="https://www.reddit.com/r/codes/comments/3n0kn1/i_created_an_encryption_method_i_want_to_see_how/">r/codes</a> by <b>u/rayaman</b> on 30 September 2015. The thread got 15 comments and four hints, and nobody posted a solution. Solved here on 10 December 2026.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext (80 characters, “half the length of the hex”)</div>
+  <div class="pt" id="ptAnswer"></div>
+  <p style="margin-top:12px">Each byte is the character's ASCII code plus an <b>additive</b> from 1 to 80, each additive used once (hint 4). The additives are not random in practice. They come from the author's own no-duplicates random generator, <code>randomGen:newND(1, n, 1)</code>, in his public Lua library <a href="https://github.com/rayaman/bin/blob/master/bin/numbers/random.lua"><code>bin/numbers/random.lua</code></a>, seeded with the constant <b>1</b>. The same seed reproduces the thread's “Hint 3” example, and it turns all 80 bytes into printable text that reads as English.</p>
+</div>
+
+<h2>The ciphertext</h2>
+<div class="card">
+  <div class="label">As posted (between “Message Start:” and “Message End”, followed by “Good luck :)”)</div>
+  <div class="ct" id="ctRows"></div>
+  <p class="small">160 hex digits = 80 bytes. Hint 1 says the plaintext is half the length of the hex, so each byte is one character.</p>
+</div>
+
+<h2>The hints in the thread</h2>
+<blockquote><span class="who">u/rayaman · Hint 1 (in a spoiler tag)</span>“The answer is half the length of the hex”</blockquote>
+<blockquote><span class="who">u/rayaman · Hint 2, replying to u/jarxlots, who had converted the hex to raw bytes (“But that doesn't seem right.”)</span>“Btw this is a new method that dosen't use a preexisting method. The hex should be converted to a string as a value between 0 and 255. That is hint 2 … Also you are on a good path though”</blockquote>
+<blockquote><span class="who">u/rayaman · Hint 3</span>"496E74782335" converts to --&gt; "Hint 3"</blockquote>
+<blockquote><span class="who">u/rayaman · Hint 4, replying to u/APLA01</span>“lets say we have a message "Hint 4" this is what happens. ASCII codes are retrieved and are then modified. Each key is altered by adding 1 -&gt; the length of the initial message in. So "Hint 4" --&gt; {72,105,110,115,32,52} We have a length of 6 characters so 72 can become anywhere between 73 and 78. Each additive is used once though … Each additive is random though after the code is altered it is converted to hex. BTW this is the last hint.”</blockquote>
+<blockquote><span class="who">u/jadesmar asked: “Will the same plaintext always produce the same ciphertext and vice-versa?” · u/rayaman</span>“Yes it will always create the same ciphertext. There is also a decrypt function”</blockquote>
+<p>The author also promised to post the answer on 4 October 2015, but never did. Two clues matter most. Hint 3 is a known-plaintext pair, and it gives the additives directly: <span class="mono" id="h3need"></span>. The last answer says the “random” additives are <b>deterministic</b>, which points to a pseudo-random generator with a fixed seed.</p>
+
+<h2>Visualizer</h2>
+<p>Press <b>Play</b> to watch the author's generator run with seed 1. Each draw comes from one of three generators in turn: <span class="sw" style="background:var(--mt)"></span>a Mersenne twister (<span class="gen-MT">MT</span>), <span class="sw" style="background:var(--lcg)"></span>a 16-bit linear congruential generator (<span class="gen-LCG">LCG</span>) and <span class="sw" style="background:var(--mwc)"></span>a multiply-with-carry generator (<span class="gen-MWC">MWC</span>). A value that has already been used is thrown away and the next generator is asked. Each accepted value is the additive for the next character. Click a cell to see its arithmetic.</p>
+<div class="controls">
+  <button id="bPlay">Play</button><button id="bStep">Step</button><button id="bAll">Show all</button><button id="bReset">Reset</button>
+  <input type="range" id="slider" min="0" value="0">
+  <span class="mono small" id="stepLbl"></span>
+</div>
+<div class="strip" id="strip"></div>
+<div class="card"><div class="detail" id="detail">Click a cell.</div></div>
+<div class="label" style="margin-top:12px">Every draw of the generator, in order (struck out = duplicate, rejected)</div>
+<div class="drawlog" id="drawlog"></div>
+<p class="small" id="drawStats"></p>
+
+<h3>The additive permutation</h3>
+<p>Position in the message (x) against the additive used there (y), coloured by the generator that produced it. Hover a dot for details.</p>
+<div class="card"><svg id="scatter" viewBox="0 0 640 412" width="100%" role="img" aria-label="Scatter plot of message position against additive"></svg>
+<div class="small" id="hoverInfo">&nbsp;</div></div>
+
+<h2>Encoder / decoder</h2>
+<p>This uses the same generator, ported from the author's Lua. It is checked against an independent Python port on 30 (length, seed) pairs. With seed 1, encrypting “Hint 3” gives the thread's <code>496E74782335</code>.</p>
+<div class="two">
+  <div class="card">
+    <div class="label">Encrypt</div>
+    <textarea id="encIn">Hint 4</textarea>
+    <div class="controls"><label>Seed <input type="number" id="encSeed" value="1" style="width:110px"></label>
+      <label><input type="checkbox" id="encLen"> seed = message length (what <code>bin:getHash</code> does)</label></div>
+    <div class="out" id="encOut"></div>
+    <div class="small" id="encKey"></div>
+  </div>
+  <div class="card">
+    <div class="label">Decrypt</div>
+    <textarea id="decIn"></textarea>
+    <div class="controls"><label>Seed <input type="number" id="decSeed" value="1" style="width:110px"></label>
+      <label><input type="checkbox" id="decLen"> seed = message length</label></div>
+    <div class="out" id="decOut"></div>
+    <div class="small" id="decKey"></div>
+  </div>
+</div>
+
+<h2>How it was solved</h2>
+<ol>
+  <li><b>Structure from the hints.</b> The posted hex is 80 bytes, so the message has 80 characters. Each byte is <i>c</i><sub>i</sub> = <i>p</i><sub>i</sub> + <i>k</i><sub>i</sub>, where <i>k</i> is a permutation of 1…80. Summing gives a useful check: Σ<i>c</i> − 80·81/2 = <span id="sumline"></span>, so the plaintext's mean ASCII code is about 86, which fits mostly lower-case text with spaces and a few capitals. Bytes near the bottom of the range pin some characters: <span class="mono">0x25</span> (37) at position 62 can only be one of <span class="mono">space ! " # $</span>.</li>
+  <li><b>Blind attack (inconclusive).</b> I wrote a simulated-annealing solver (<a href="work/solve.c">work/solve.c</a>) whose state is the additive permutation itself. Each move swaps two additives, provided both characters stay printable, and the score comes from a cased character 5-gram model trained on 12 MB of Gutenberg text. On the real ciphertext its best outputs scored about −137, and the true message scores −160.7 under the same model, because “:)” and “...” are rare in books. So the best-scoring outputs were word salad that only partly matched the answer (at most 33 of 80 characters right). One short message under this scheme does not have a unique answer under n-gram statistics alone. That is the one way the scheme is genuinely strong, and it is why the generator itself had to be found.</li>
+  <li><b>Finding the generator.</b> “Each additive is random”, yet “it will always create the same ciphertext”, so a seeded pseudo-random generator was the likely source. u/rayaman is the GitHub user <a href="https://github.com/rayaman">rayaman</a>, a Lua developer. His <code>bin</code> (“Binary manIpulatioN”) library ships <a href="https://github.com/rayaman/bin/blob/master/bin/numbers/random.lua"><code>bin/numbers/random.lua</code></a>: RandomLua v0.3.1 (linux-man, 2011) wrapped in his own <code>randomGen</code>. Its <code>newND(a, b, s)</code> (“no duplicates”) cycles through the three generators, re-draws on any repeat and so yields exactly a permutation of a…b. The same library's <code>bin:getHash()</code> calls <code>randomGen:newND(1, size, size)</code>.</li>
+  <li><b>Matching the seed.</b> I ported the Lua code to Python bit for bit in IEEE doubles (<a href="work/randomgen.py">work/randomgen.py</a>), then scanned seeds 0–1000. Three seeds reproduce the Hint 3 additives <span class="mono">1 5 6 4 3 2</span> (seeds <span class="mono" id="h3seeds"></span>). That is about the 1.4 expected by chance, since six values have only 720 orders. Of those three, and of all 1,001 seeds tried, only seed <b>1</b> makes every one of the 80 posted bytes decrypt to printable ASCII (<span id="pseeds"></span>), and the result is the message above. Seed = length, as <code>getHash</code> uses, gives 23 unprintable bytes.</li>
+</ol>
+<div class="note">The 2015 program itself was not posted in the thread, and the library file on GitHub dates from 2017 (repository created June 2017). The match is still not a coincidence. One seed has to reproduce both the six-character example and a fully printable, grammatical 80-character message, and a wrong seed leaves 16 to 33 of the 80 bytes unprintable (24 on average over seeds 2–301). I could not run the original Lua here. <a href="work/lua_check.lua">work/lua_check.lua</a> runs the author's file under LuaJIT if you want to confirm it directly.</div>
+
+<h2>So how powerful is it?</h2>
+<ul>
+  <li><b>The key is fixed.</b> The seed is the constant 1, so every message of a given length gets the same additive sequence. One known message of length <i>n</i> breaks every other message of that length, and the Hint 3 pair does this for all six-character messages. Two messages of the same length give the difference of their plaintexts with no work at all.</li>
+  <li><b>Anyone with the program can read everything.</b> The author granted as much in the thread (“if the source for this was released it can easily be decrypted”). The generator code was later published in his open-source library.</li>
+  <li><b>Byte values leak.</b> The sum of all bytes gives the plaintext's average character code. Low bytes must be spaces or punctuation, and the highest bytes must be late-alphabet letters.</li>
+  <li><b>Long messages may break.</b> An additive can be as large as the length, so above about 130 characters a lower-case letter plus its additive can exceed 255 and no longer fit in a byte. u/jadesmar asked about this limit in the thread.</li>
+  <li><b>Its one real strength</b> is that a single short message is ambiguous under character statistics (step 2 above). That strength disappears once the generator is known, which is exactly what u/jadesmar warned about.</li>
+</ul>
+
+<h2>Full key (seed 1, length 80)</h2>
+<p>Position → hex byte − additive = character. The generator column shows which of the three produced the additive.</p>
+<div class="keytab" id="keytab"></div>
+<p class="small" style="margin-top:10px">Additives in order (copyable):</p>
+<div class="out" id="keyline"></div>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="source/reddit_post_3n0kn1.json">source/reddit_post_3n0kn1.json</a> and <a href="source/reddit_comments_3n0kn1.json">source/reddit_comments_3n0kn1.json</a>: the post and all 16 comments, from the Arctic Shift Reddit archive.</li>
+  <li><a href="source/rayaman_bin_numbers_random.lua">source/rayaman_bin_numbers_random.lua</a>: the author's generator (MIT, RandomLua by linux-man plus rayaman's <code>randomGen</code> wrapper), byte-identical in <code>rayaman/bin</code> and <code>rayaman/Love2Apk</code>.</li>
+  <li><a href="work/randomgen.py">work/randomgen.py</a> and <a href="work/randomgen.js">work/randomgen.js</a>: bit-exact ports. <a href="work/build_data.py">work/build_data.py</a> runs the seed scans and builds <a href="data.json">data.json</a>.</li>
+  <li><a href="work/solve.c">work/solve.c</a>: the blind permutation annealer, with planted-test helper <a href="work/plant.py">work/plant.py</a>. Its scores on the real ciphertext are in <a href="results/blind_anneal_scores.txt">results/blind_anneal_scores.txt</a>.</li>
+</ul>
+<p class="small">Source: <a href="https://www.reddit.com/r/codes/comments/3n0kn1/i_created_an_encryption_method_i_want_to_see_how/">reddit.com/r/codes/comments/3n0kn1</a>, posted by u/rayaman (2015-09-30 20:50 UTC). Commenters: u/jarxlots, u/Cassie_HU, u/APLA01, u/jadesmar.</p>
+</main>
+
+<script>
+// JavaScript port of rayaman's Lua bin/numbers/random.lua (RandomLua v0.3.1 + randomGen:newND).
+// JS numbers are IEEE doubles like Lua 5.1/LuaJIT numbers, so the float rounding in the
+// Mersenne-twister seeding is reproduced exactly.
+const RG = (() => {
+  const lmod = (a, b) => a - Math.floor(a / b) * b;
+  const normalize = n => lmod(n, 2147483648);
+  function bitAnd(a, b) { let r = 0;
+    for (let m = 0; m < 32; m++) { if (lmod(a, 2) === 1 && lmod(b, 2) === 1) r += 2 ** m;
+      if (lmod(a, 2) !== 0) a -= 1; if (lmod(b, 2) !== 0) b -= 1; a /= 2; b /= 2; }
+    return normalize(r); }
+  function bitXor(a, b) { let r = 0;
+    for (let m = 0; m < 32; m++) { if (lmod(a, 2) !== lmod(b, 2)) r += 2 ** m;
+      if (lmod(a, 2) !== 0) a -= 1; if (lmod(b, 2) !== 0) b -= 1; a /= 2; b /= 2; }
+    return normalize(r); }
+  function Twister(s) { this.mt = new Array(624).fill(0); this.index = 0;
+    const mt = this.mt; mt[0] = normalize(s);
+    for (let i = 1; i < 624; i++) mt[i] = normalize(1812433253 * bitXor(mt[i - 1], Math.floor(mt[i - 1] / 1073741824)) + i); }
+  Twister.prototype.random = function (a, b) { const mt = this.mt; let y;
+    if (this.index === 0) for (let i = 0; i < 624; i++) { y = lmod(mt[(i + 1) % 624], 2147483648);
+      mt[i] = bitXor(mt[(i + 397) % 624], Math.floor(y / 2)); if (lmod(y, 2) !== 0) mt[i] = bitXor(mt[i], 2567483615); }
+    y = mt[this.index];
+    y = bitXor(y, Math.floor(y / 2048));
+    y = bitXor(y, bitAnd(normalize(y * 128), 2636928640));
+    y = bitXor(y, bitAnd(normalize(y * 32768), 4022730752));
+    y = bitXor(y, Math.floor(y / 262144));
+    this.index = (this.index + 1) % 624;
+    return a + lmod(y, b - a + 1); };
+  function LCG(s) { this.x = normalize(s); }
+  LCG.prototype.random = function (a, b) { const y = lmod(1103515245 * this.x + 12345, 65536); this.x = y; return a + lmod(y, b - a + 1); };
+  function MWC(s) { this.c = 12345; this.x = normalize(s); }
+  MWC.prototype.random = function (a, b) { const t = 1103515245 * this.x + this.c, y = lmod(t, 65536);
+    this.x = y; this.c = Math.floor(t / 65536); return a + lmod(y, b - a + 1); };
+  // randomGen:newND(1, n, seed):nextInt() until all n values are drawn.
+  // Returns {key: additives in order, log: every draw [generator, value, rejected?]}
+  function newND(n, seed) {
+    const g = [new Twister(seed), new LCG(seed), new MWC(seed)], names = ['MT', 'LCG', 'MWC'];
+    const seen = new Set(), key = [], log = []; let pos = 0;
+    while (key.length < n) { const t = g[pos].random(1, n), gen = names[pos]; pos = (pos + 1) % 3;
+      if (seen.has(t)) { log.push([gen, t, 1]); continue; }
+      seen.add(t); key.push(t); log.push([gen, t, 0]); }
+    return { key, log };
+  }
+  return { newND };
+})();
+
+const D = {"hex":"937C997484388EB95AAA78927EB26482B18C9A2AA3A3843B87A08D6EAF9B6B4B54737BA0448CBF7060776C468D7C839F4FB484A38B7E6C5B529063A9AE2584BE736656C4AAA26E49928B58749D656F35","c":[147,124,153,116,132,56,142,185,90,170,120,146,126,178,100,130,177,140,154,42,163,163,132,59,135,160,141,110,175,155,107,75,84,115,123,160,68,140,191,112,96,119,108,70,141,124,131,159,79,180,132,163,139,126,108,91,82,144,99,169,174,37,132,190,115,102,86,196,170,162,110,73,146,139,88,116,157,101,111,53],"k":[75,23,45,8,21,24,37,69,58,62,9,35,19,63,68,22,72,33,53,10,42,52,15,27,32,49,25,78,70,39,74,43,13,4,12,60,36,34,80,14,64,61,67,38,57,20,26,44,47,71,31,66,29,11,76,18,50,40,2,51,73,5,17,79,6,1,54,77,59,48,3,41,30,28,56,16,46,55,65,7],"p":[72,101,108,108,111,32,105,116,32,108,111,111,107,115,32,108,105,107,101,32,121,111,117,32,103,111,116,32,105,116,33,32,71,111,111,100,32,106,111,98,32,58,41,32,84,104,105,115,32,109,101,97,110,115,32,73,32,104,97,118,101,32,115,111,109,101,32,119,111,114,107,32,116,111,32,100,111,46,46,46],"pt":"Hello it looks like you got it! Good job :) This means I have some work to do...","n":80,"log":[["MT",75,0],["LCG",23,0],["MWC",23,1],["MT",45,0],["LCG",8,0],["MWC",21,0],["MT",24,0],["LCG",37,0],["MWC",69,0],["MT",58,0],["LCG",62,0],["MWC",9,0],["MT",35,0],["LCG",19,0],["MWC",23,1],["MT",63,0],["LCG",68,0],["MWC",22,0],["MT",72,0],["LCG",33,0],["MWC",53,0],["MT",10,0],["LCG",42,0],["MWC",62,1],["MT",52,0],["LCG",15,0],["MWC",58,1],["MT",27,0],["LCG",32,0],["MWC",49,0],["MT",63,1],["LCG",45,1],["MWC",25,0],["MT",78,0],["LCG",70,0],["MWC",39,0],["MT",74,0],["LCG",43,0],["MWC",13,0],["MT",4,0],["LCG",12,0],["MWC",60,0],["MT",58,1],["LCG",9,1],["MWC",74,1],["MT",36,0],["LCG",34,0],["MWC",24,1],["MT",80,0],["LCG",23,1],["MWC",12,1],["MT",14,0],["LCG",72,1],["MWC",49,1],["MT",64,0],["LCG",21,1],["MWC",63,1],["MT",34,1],["LCG",14,1],["MWC",61,0],["MT",15,1],["LCG",67,0],["MWC",38,0],["MT",61,1],["LCG",68,1],["MWC",35,1],["MT",57,0],["LCG",33,1],["MWC",20,0],["MT",27,1],["LCG",26,0],["MWC",26,1],["MT",44,0],["LCG",47,0],["MWC",71,0],["MT",31,0],["LCG",32,1],["MWC",66,0],["MT",10,1],["LCG",29,0],["MWC",72,1],["MT",68,1],["LCG",22,1],["MWC",11,0],["MT",76,0],["LCG",75,1],["MWC",18,0],["MT",50,0],["LCG",60,1],["MWC",57,1],["MT",40,0],["LCG",9,1],["MWC",60,1],["MT",71,1],["LCG",2,0],["MWC",75,1],["MT",51,0],["LCG",39,1],["MWC",73,0],["MT",58,1],["LCG",24,1],["MWC",52,1],["MT",11,1],["LCG",5,0],["MWC",20,1],["MT",2,1],["LCG",14,1],["MWC",2,1],["MT",36,1],["LCG",19,1],["MWC",14,1],["MT",19,1],["LCG",52,1],["MWC",63,1],["MT",76,1],["LCG",49,1],["MWC",40,1],["MT",17,0],["LCG",10,1],["MWC",51,1],["MT",44,1],["LCG",79,0],["MWC",29,1],["MT",45,1],["LCG",32,1],["MWC",5,1],["MT",57,1],["LCG",45,1],["MWC",32,1],["MT",5,1],["LCG",6,0],["MWC",1,0],["MT",10,1],["LCG",43,1],["MWC",54,0],["MT",24,1],["LCG",76,1],["MWC",77,0],["MT",39,1],["LCG",73,1],["MWC",29,1],["MT",42,1],["LCG",18,1],["MWC",68,1],["MT",59,0],["LCG",23,1],["MWC",4,1],["MT",48,0],["LCG",24,1],["MWC",71,1],["MT",61,1],["LCG",5,1],["MWC",70,1],["MT",80,1],["LCG",78,1],["MWC",20,1],["MT",63,1],["LCG",3,0],["MWC",74,1],["MT",41,0],["LCG",20,1],["MWC",43,1],["MT",6,1],["LCG",17,1],["MWC",25,1],["MT",20,1],["LCG",58,1],["MWC",51,1],["MT",53,1],["LCG",31,1],["MWC",27,1],["MT",78,1],["LCG",32,1],["MWC",66,1],["MT",2,1],["LCG",29,1],["MWC",13,1],["MT",30,0],["LCG",6,1],["MWC",70,1],["MT",32,1],["LCG",11,1],["MWC",71,1],["MT",75,1],["LCG",28,0],["MWC",18,1],["MT",69,1],["LCG",41,1],["MWC",66,1],["MT",42,1],["LCG",50,1],["MWC",29,1],["MT",22,1],["LCG",23,1],["MWC",11,1],["MT",32,1],["LCG",56,0],["MWC",67,1],["MT",78,1],["LCG",69,1],["MWC",66,1],["MT",16,0],["LCG",30,1],["MWC",22,1],["MT",80,1],["LCG",51,1],["MWC",23,1],["MT",63,1],["LCG",68,1],["MWC",26,1],["MT",79,1],["LCG",1,1],["MWC",17,1],["MT",10,1],["LCG",42,1],["MWC",46,0],["MT",34,1],["LCG",31,1],["MWC",35,1],["MT",76,1],["LCG",64,1],["MWC",50,1],["MT",64,1],["LCG",61,1],["MWC",60,1],["MT",26,1],["LCG",22,1],["MWC",57,1],["MT",38,1],["LCG",75,1],["MWC",4,1],["MT",59,1],["LCG",12,1],["MWC",10,1],["MT",14,1],["LCG",73,1],["MWC",48,1],["MT",30,1],["LCG",66,1],["MWC",43,1],["MT",64,1],["LCG",71,1],["MWC",51,1],["MT",57,1],["LCG",72,1],["MWC",39,1],["MT",6,1],["LCG",69,1],["MWC",76,1],["MT",46,1],["LCG",46,1],["MWC",77,1],["MT",68,1],["LCG",3,1],["MWC",48,1],["MT",54,1],["LCG",4,1],["MWC",42,1],["MT",1,1],["LCG",17,1],["MWC",24,1],["MT",29,1],["LCG",10,1],["MWC",8,1],["MT",67,1],["LCG",47,1],["MWC",77,1],["MT",77,1],["LCG",80,1],["MWC",17,1],["MT",35,1],["LCG",45,1],["MWC",43,1],["MT",55,0],["LCG",54,1],["MWC",66,1],["MT",72,1],["LCG",75,1],["MWC",39,1],["MT",11,1],["LCG",12,1],["MWC",43,1],["MT",52,1],["LCG",73,1],["MWC",78,1],["MT",38,1],["LCG",18,1],["MWC",47,1],["MT",12,1],["LCG",55,1],["MWC",40,1],["MT",78,1],["LCG",56,1],["MWC",14,1],["MT",74,1],["LCG",69,1],["MWC",56,1],["MT",55,1],["LCG",30,1],["MWC",47,1],["MT",48,1],["LCG",67,1],["MWC",73,1],["MT",20,1],["LCG",20,1],["MWC",43,1],["MT",19,1],["LCG",33,1],["MWC",21,1],["MT",20,1],["LCG",58,1],["MWC",23,1],["MT",8,1],["LCG",31,1],["MWC",79,1],["MT",29,1],["LCG",32,1],["MWC",60,1],["MT",57,1],["LCG",61,1],["MWC",37,1],["MT",78,1],["LCG",22,1],["MWC",46,1],["MT",2,1],["LCG",75,1],["MWC",58,1],["MT",65,0],["LCG",44,1],["MWC",6,1],["MT",13,1],["LCG",57,1],["MWC",54,1],["MT",9,1],["LCG",18,1],["MWC",26,1],["MT",30,1],["LCG",71,1],["MWC",22,1],["MT",79,1],["LCG",72,1],["MWC",60,1],["MT",55,1],["LCG",53,1],["MWC",32,1],["MT",76,1],["LCG",78,1],["MWC",62,1],["MT",64,1],["LCG",35,1],["MWC",76,1],["MT",23,1],["LCG",20,1],["MWC",24,1],["MT",3,1],["LCG",1,1],["MWC",15,1],["MT",65,1],["LCG",26,1],["MWC",64,1],["MT",53,1],["LCG",31,1],["MWC",54,1],["MT",57,1],["LCG",64,1],["MWC",1,1],["MT",63,1],["LCG",45,1],["MWC",69,1],["MT",41,1],["LCG",6,1],["MWC",44,1],["MT",22,1],["LCG",11,1],["MWC",46,1],["MT",51,1],["LCG",28,1],["MWC",13,1],["MT",51,1],["LCG",41,1],["MWC",23,1],["MT",55,1],["LCG",50,1],["MWC",78,1],["MT",75,1],["LCG",55,1],["MWC",38,1],["MT",79,1],["LCG",56,1],["MWC",17,1],["MT",26,1],["LCG",53,1],["MWC",75,1],["MT",58,1],["LCG",30,1],["MWC",6,1],["MT",66,1],["LCG",51,1],["MWC",44,1],["MT",8,1],["LCG",68,1],["MWC",20,1],["MT",70,1],["LCG",1,1],["MWC",62,1],["MT",24,1],["LCG",58,1],["MWC",52,1],["MT",52,1],["LCG",79,1],["MWC",37,1],["MT",22,1],["LCG",32,1],["MWC",40,1],["MT",29,1],["LCG",77,1],["MWC",69,1],["MT",58,1],["LCG",6,1],["MWC",61,1],["MT",47,1],["LCG",43,1],["MWC",37,1],["MT",32,1],["LCG",44,1],["MWC",76,1],["MT",35,1],["LCG",57,1],["MWC",52,1],["MT",71,1],["LCG",34,1],["MWC",63,1],["MT",67,1],["LCG",55,1],["MWC",19,1],["MT",9,1],["LCG",8,1],["MWC",37,1],["MT",54,1],["LCG",53,1],["MWC",17,1],["MT",30,1],["LCG",30,1],["MWC",80,1],["MT",50,1],["LCG",35,1],["MWC",52,1],["MT",15,1],["LCG",52,1],["MWC",59,1],["MT",11,1],["LCG",1,1],["MWC",2,1],["MT",39,1],["LCG",10,1],["MWC",42,1],["MT",79,1],["LCG",47,1],["MWC",39,1],["MT",71,1],["LCG",80,1],["MWC",31,1],["MT",26,1],["LCG",61,1],["MWC",53,1],["MT",37,1],["LCG",38,1],["MWC",24,1],["MT",42,1],["LCG",11,1],["MWC",12,1],["MT",75,1],["LCG",76,1],["MWC",34,1],["MT",55,1],["LCG",73,1],["MWC",39,1],["MT",27,1],["LCG",50,1],["MWC",32,1],["MT",50,1],["LCG",7,0]],"draws":482,"rejected":402,"hint3_need":[1,5,6,4,3,2],"hint3_seeds_0_1000":[1,479,901],"printable_seeds_0_1000":[1],"posted":"2015-09-30 20:50 UTC","sum_c":10114,"sum_p":6874};
+(function () {
+  const $ = id => document.getElementById(id);
+  const n = D.n, hexU = D.hex.toUpperCase();
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const shown = ch => ch === ' ' ? '␣' : ch;
+  $('ptAnswer').textContent = D.pt;
+  // ciphertext rows of 20 bytes
+  let rows = ''; for (let i = 0; i < n; i += 20) rows += hexU.slice(2 * i, 2 * i + 40).replace(/(..)/g, '$1 ') + '<br>';
+  $('ctRows').innerHTML = rows;
+  $('h3need').textContent = D.hint3_need.join(' ');
+  $('h3seeds').textContent = D.hint3_seeds_0_1000.join(', ');
+  $('pseeds').textContent = 'all-printable seeds in 0–1000: ' + D.printable_seeds_0_1000.join(', ');
+  $('sumline').textContent = D.sum_c + ' − 3240 = ' + D.sum_p + ' = Σp';
+
+  // generator of each accepted additive
+  const genOf = {}; D.log.forEach(([g, v, r]) => { if (!r) genOf[v] = g; });
+  const drawIdx = []; D.log.forEach((d, i) => { if (!d[2]) drawIdx.push(i); }); // draw index of the j-th accepted value
+  const cssv = g => getComputedStyle(document.body).getPropertyValue('--' + g.toLowerCase());
+
+  // strip
+  const strip = $('strip'); const cells = [];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'cell pending';
+    d.innerHTML = `<span class="h">${hexU.slice(2 * i, 2 * i + 2)}</span><span class="ch">?</span><span class="k">&nbsp;</span>`;
+    d.onclick = () => select(i); strip.appendChild(d); cells.push(d);
+  }
+  let selected = -1, step = 0, timer = null;
+  function select(i) {
+    if (selected >= 0) cells[selected].classList.remove('sel');
+    selected = i; cells[i].classList.add('sel');
+    const k = D.k[i], g = genOf[k], ch = String.fromCharCode(D.p[i]);
+    $('detail').innerHTML = `position ${i + 1}: byte 0x${hexU.slice(2 * i, 2 * i + 2)} = ${D.c[i]} &nbsp;−&nbsp; additive <b class="gen-${g}">${k}</b> (draw #${drawIdx[i] + 1}, ${g}) &nbsp;=&nbsp; ${D.p[i]} = '<b>${esc(ch)}</b>'`;
+  }
+  // draw log
+  const dl = $('drawlog'); const spans = [];
+  D.log.forEach(([g, v, r], i) => { const s = document.createElement('span'); s.textContent = v; s.className = 'gen-' + g + (r ? ' rej' : ''); s.title = `draw ${i + 1}: ${g} → ${v}${r ? ' (duplicate, rejected)' : ''}`; dl.appendChild(s); spans.push(s); });
+  const cnt = { MT: [0, 0], LCG: [0, 0], MWC: [0, 0] }; D.log.forEach(([g, v, r]) => cnt[g][r]++);
+  $('drawStats').innerHTML = `${D.draws} draws to collect 80 distinct additives (${D.rejected} duplicates rejected). Accepted / rejected: ` +
+    ['MT', 'LCG', 'MWC'].map(g => `<span class="gen-${g}">${g} ${cnt[g][0]}/${cnt[g][1]}</span>`).join(' · ') + '.';
+  const slider = $('slider'); slider.max = D.log.length;
+  function render(s) {
+    step = s; slider.value = s;
+    let acc = 0; for (let i = 0; i < s; i++) if (!D.log[i][2]) acc++;
+    for (let i = 0; i < n; i++) {
+      const c = cells[i]; const on = i < acc;
+      c.classList.toggle('pending', !on); c.classList.toggle('just', on && i === acc - 1 && s < D.log.length);
+      c.querySelector('.ch').textContent = on ? shown(String.fromCharCode(D.p[i])) : '?';
+      const kk = c.querySelector('.k'); kk.textContent = on ? '−' + D.k[i] : ' '; kk.className = 'k' + (on ? ' gen-' + genOf[D.k[i]] : '');
+    }
+    spans.forEach((sp, i) => { sp.style.opacity = i < s ? 1 : .25; sp.classList.toggle('cur', i === s - 1); });
+    if (s > 0) spans[s - 1].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const last = s > 0 ? D.log[s - 1] : null;
+    $('stepLbl').textContent = `draw ${s}/${D.log.length}` + (last ? ` · ${last[0]} → ${last[1]}${last[2] ? ' (dup)' : ''}` : '') + ` · ${acc}/80 characters`;
+  }
+  slider.oninput = () => { stop(); render(+slider.value); };
+  function stop() { if (timer) { clearInterval(timer); timer = null; $('bPlay').textContent = 'Play'; } }
+  $('bPlay').onclick = () => { if (timer) return stop(); if (step >= D.log.length) render(0);
+    $('bPlay').textContent = 'Pause'; timer = setInterval(() => { if (step >= D.log.length) return stop(); render(step + 1); }, 45); };
+  $('bStep').onclick = () => { stop(); if (step < D.log.length) render(step + 1); };
+  $('bAll').onclick = () => { stop(); render(D.log.length); };
+  $('bReset').onclick = () => { stop(); render(0); };
+  render(D.log.length); select(0);
+
+  // scatter
+  const sv = $('scatter'), NS = 'http://www.w3.org/2000/svg';
+  const X = i => 50 + i * (570 / (n - 1)), Y = k => 370 - (k - 1) * (340 / (n - 1));
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const q in a) e.setAttribute(q, a[q]); sv.appendChild(e); return e; };
+  el('line', { x1: 50, y1: 370, x2: 620, y2: 370, class: 'ax' }); el('line', { x1: 50, y1: 30, x2: 50, y2: 370, class: 'ax' });
+  [1, 20, 40, 60, 80].forEach(v => { el('text', { x: X(v - 1), y: 388, 'text-anchor': 'middle' }).textContent = v; el('text', { x: 42, y: Y(v) + 4, 'text-anchor': 'end' }).textContent = v; });
+  el('text', { x: 335, y: 406, 'text-anchor': 'middle' }).textContent = 'position in message';
+  const yl = el('text', { x: 14, y: 200, 'text-anchor': 'middle', transform: 'rotate(-90 14 200)' }); yl.textContent = 'additive k';
+  for (let i = 0; i < n; i++) {
+    const g = genOf[D.k[i]];
+    const c = el('circle', { cx: X(i), cy: Y(D.k[i]), r: 5, fill: cssv(g), stroke: 'none', style: 'cursor:pointer' });
+    c.onmouseenter = () => { $('hoverInfo').innerHTML = `position ${i + 1} '${esc(String.fromCharCode(D.p[i]))}': additive ${D.k[i]} from <span class="gen-${g}">${g}</span>`; c.setAttribute('r', 8); };
+    c.onmouseleave = () => c.setAttribute('r', 5);
+    c.onclick = () => select(i);
+  }
+
+  // key table
+  $('keytab').innerHTML = D.k.map((k, i) => `<div>${String(i + 1).padStart(2, ' ')} ${hexU.slice(2 * i, 2 * i + 2)} −${String(k).padStart(2, ' ')} <span class="gen-${genOf[k]}">${genOf[k].padEnd(3, ' ')}</span> = ${esc(shown(String.fromCharCode(D.p[i])))}</div>`).join('').replace(/ (?= )/g, '&nbsp;');
+  $('keyline').textContent = D.k.join(' ');
+
+  // encoder / decoder
+  const te = new TextEncoder();
+  function enc() {
+    const bytes = Array.from(te.encode($('encIn').value)); const m = bytes.length;
+    const seed = $('encLen').checked ? m : +$('encSeed').value || 0;
+    if (!m) { $('encOut').textContent = ''; $('encKey').textContent = ''; return; }
+    const key = RG.newND(m, seed).key; const out = bytes.map((b, i) => b + key[i]);
+    const over = out.filter(v => v > 255).length;
+    $('encOut').textContent = out.map(v => v.toString(16).toUpperCase().padStart(2, '0')).join('');
+    $('encKey').textContent = `${m} bytes, seed ${seed}, additives: ${key.join(' ')}` + (over ? ` · warning: ${over} byte(s) exceed 255 and would not fit in a byte` : '');
+  }
+  function dec() {
+    const h = $('decIn').value.replace(/[^0-9a-fA-F]/g, '');
+    const m = Math.floor(h.length / 2); if (!m) { $('decOut').textContent = ''; $('decKey').textContent = ''; return; }
+    const seed = $('decLen').checked ? m : +$('decSeed').value || 0;
+    const key = RG.newND(m, seed).key; const vals = [];
+    for (let i = 0; i < m; i++) vals.push(parseInt(h.substr(2 * i, 2), 16) - key[i]);
+    const bad = vals.filter(v => v < 0 || v > 255).length;
+    let txt; try { txt = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(vals.map(v => v & 255))); }
+    catch (e) { txt = vals.map(v => (v >= 32 && v < 127) ? String.fromCharCode(v) : '·').join(''); }
+    $('decOut').textContent = txt;
+    const np = vals.filter(v => v < 32 || v > 126).length;
+    $('decKey').textContent = `${m} bytes, seed ${seed}` + (np ? ` · ${np} byte(s) outside printable ASCII (wrong seed?)` : ' · all printable') + (bad ? ` · ${bad} out of 0–255` : '');
+  }
+  $('decIn').value = D.hex;
+  ['encIn', 'encSeed', 'encLen'].forEach(id => $(id).addEventListener('input', enc));
+  ['decIn', 'decSeed', 'decLen'].forEach(id => $(id).addEventListener('input', dec));
+  enc(); dec();
+})();
+</script>
+</body>
+</html>

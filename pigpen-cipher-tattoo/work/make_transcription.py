@@ -1,5 +1,6 @@
-"""Fit the chosen reading of every word to the photo strip and write
-transcription.json (read by index.html) + img/proof_line4.png.
+"""My earlier partial reading (before u/GIRASOL-GRU posted the solution), in the
+sideways strip frame with the standard key: fit every word to the photo strip
+and write transcription.json, which build_report.py shows beside the solution.
 
   python3 make_transcription.py      (after pipeline.py)
 
@@ -11,7 +12,6 @@ report, confidence, alternatives, note).  Confidence:
 """
 import os, sys, json
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from fitword import region, fit_geo, init_geo, strip
@@ -80,34 +80,3 @@ for key, rd, disp, conf, alt, note in W:
                 'geo': {kk: round(float(v), 2) for kk, v in geo.items()}})
     print(key, rd, round(s, 4))
 json.dump(out, open(os.path.join(HERE, 'transcription.json'), 'w'), ensure_ascii=False, indent=1)
-
-# proof figure: line 4 photo / deconvolved / fitted std-pigpen rendering
-IMG = os.path.join(HERE, '..', 'img')
-a, b = 540, 2800
-plain = Image.open(os.path.join(IMG, 'm_g4.png')).crop((a, 10, b, 140))
-deco = Image.open(os.path.join(IMG, 'm16_4.png')).crop((a, 10, b, 140))
-syn = np.zeros((150, 2840))
-for w in out:
-    if w['line'] != 4 or w['key'] == '4.1':
-        continue
-    gg = dict(w['geo'])
-    syn = np.maximum(syn, render(w['render'], 2840, 150, **gg))
-synI = Image.fromarray((255 * (1 - syn)).astype(np.uint8)).crop((a, 10, b, 140))
-H = 130
-fig = Image.new('L', (b - a, 3 * H + 40), 255)
-for i, im in enumerate((plain, deco, synI)):
-    fig.paste(im, (0, i * H))
-d = ImageDraw.Draw(fig)
-try:
-    font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', 30)
-except OSError:
-    font = ImageFont.load_default()
-for w in out:
-    if w['line'] == 4 and w['key'] != '4.1':
-        cx = (w['geo']['x0'] + w['geo']['x1']) / 2 - a
-        t = w['text']
-        tw = d.textlength(t, font=font)
-        d.text((cx - tw / 2, 3 * H + 4), t, fill=0, font=font)
-fig = fig.resize((fig.width // 2, fig.height // 2), Image.LANCZOS)
-fig.save(os.path.join(IMG, 'proof_line4.png'))
-print('proof', fig.size)

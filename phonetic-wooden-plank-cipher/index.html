@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“I was given this cipher and told it was phonetic”: a carved plank, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --glyph:#3a2a17;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --glyph:#e9d9bf; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .pt{font-weight:700;font-size:1.3rem;margin:4px 0 0;letter-spacing:.04em}
+  .pt2{font-size:1.08rem;margin:2px 0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  td.big{font-weight:700;font-size:1.15rem}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  svg.g line, svg.g polyline, svg.g polygon, svg.g path{stroke:var(--glyph);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  svg.g circle{fill:var(--glyph)}
+  svg.g .unk{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+  svg.g text{fill:var(--muted);font:600 18px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+  /* photo overlay */
+  .photo{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .photo svg{width:100%;height:auto;display:block}
+  .photo rect.box{fill:transparent;stroke:rgba(255,255,255,0);stroke-width:1.2;cursor:pointer}
+  .photo rect.box:hover{stroke:#ffd34d}
+  .photo rect.box.same{stroke:#ffd34d;fill:rgba(255,211,77,.18)}
+  .photo rect.box.cur{stroke:#ff5a36;fill:rgba(255,90,54,.25);stroke-width:2}
+  .photo text.lab{font:700 13px system-ui,sans-serif;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3px;pointer-events:none}
+  .photo.nolab text.lab{display:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .info{font-size:.95rem;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card);min-height:2.4em;margin:8px 0}
+  /* transcription */
+  .lines{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .tline{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 12px}
+  .tword{display:flex;gap:1px}
+  .tile{display:flex;flex-direction:column;align-items:center;border-radius:6px;padding:2px 1px;cursor:pointer}
+  .tile:hover,.tile.same{background:var(--accent-bg)}
+  .tile .L{font-weight:700;font-size:.95rem;line-height:1.1}
+  .tile .c{font-family:var(--mono);font-size:.6rem;color:var(--muted)}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .gout{display:flex;flex-wrap:wrap;gap:4px 18px;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;min-height:3em}
+  .palette{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+  .palette button{display:flex;flex-direction:column;align-items:center;padding:3px 6px}
+  .palette button i{font-style:normal;font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+  .src{font-family:var(--mono);font-size:.84rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;I was given this cipher and told it was phonetic&rdquo;: solved</h1>
+<p class="sub">A wooden plank carved with 59 runic-looking signs in three lines, next to a drawing of a head with a spiral in it. The signs are a home-made alphabet for Spanish: one sign per sound, and the dots are fixed parts of the signs. The plank reads <b>&ldquo;Cuando logres descifrar este mensaje, probarás tu pensamiento crítico&rdquo;</b>. The word <i>descifrar</i> is carved as it is pronounced, <b>DESIFRAR</b>, which is what &ldquo;phonetic&rdquo; meant.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/ciphers/comments/dn11ab/i_was_given_this_cipher_and_told_it_was_phonetic/">r/ciphers &ldquo;I was given this cipher and told it was &lsquo;phonetic&rsquo;. I've tried most of the common methods, but I can't grasp anything. Any help?&rdquo;</a>, an image post by u/joe_becerra on 2019-10-25. The five comments guessed at cuneiform, runes, Mayan numerals and Cicada&nbsp;3301. Nobody posted a reading, and the thread got no follow-up. Solved here on 2026-12-10.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext, letter for letter (one sign = one sound)</div>
+  <div class="pt">KUANDO LOGRES DESIFRAR ESTE MENSAJE PROBARAS TU PENSAMIENTO KRITIKO</div>
+  <div class="label" style="margin-top:12px">Standard Spanish</div>
+  <div class="pt2">Cuando logres descifrar este mensaje, probarás tu pensamiento crítico.</div>
+  <div class="label" style="margin-top:12px">English</div>
+  <div class="pt2">&ldquo;When you manage to decipher this message, you will have put your critical thinking to the test.&rdquo;</div>
+  <p style="font-size:.9rem;margin-top:10px">The spiral-headed figure carved beside the text matches the message: a head with a spiral in it is a common picture for <i>pensamiento</i> (thinking). The /k/ of <i>cuando</i> and <i>crítico</i> is one sign (shown here as K), because the alphabet writes sounds, not spellings.</p>
+</div>
+
+<h2>The plank, with the reading laid over it</h2>
+<div class="photo" id="photo"><svg id="psvg" viewBox="205 272 750 168" aria-label="Photo of the carved plank with one box per sign"></svg></div>
+<div class="row">
+  <button id="tglLab">Hide letters</button>
+  <button id="prev">&larr; Previous sign</button><button id="next">Next sign &rarr;</button><button id="play">Play the message</button>
+  <span style="color:var(--muted);font-size:.85rem">Click any sign to see every place that sign occurs.</span>
+</div>
+<div class="info" id="info">Click a box on the photo or a sign below.</div>
+
+<h2>Transcription</h2>
+<p>The 59 signs as I read them from the photo (<a href="img/ksghtmhz5qu31.jpg">original image</a>, 1040&times;780, i.redd.it/ksghtmhz5qu31.jpg). The tags under each sign are the token names I used before the solution was known. Word breaks are the wide gaps on the plank.</p>
+<div class="lines" id="lines"></div>
+<div class="src" id="tokens"></div>
+
+<h2>Key table (complete)</h2>
+<p>18 distinct signs: all five Spanish vowels and 13 consonants. Signs for H, LL/Y, Ñ, CH, Z, V, W, X and Q do not occur on the plank, so they are unknown. A phonetic Spanish alphabet would not need several of them anyway: H is silent, Z/C sound like S, V sounds like B, and QU is /k/.</p>
+<table id="keytab">
+  <thead><tr><th>Sign</th><th>Description</th><th class="m">Tag</th><th>Letter</th><th>Sound (IPA)</th><th>Count</th><th>Words on the plank</th></tr></thead>
+  <tbody></tbody>
+</table>
+<p style="font-size:.9rem;color:var(--muted)">Possible design logic, a guess: the two nasals are the same V with one dot (N) or two dots (M). The two velars are the same bar with dots on the right, two for /k/ and one for /g/. L and J are the same backslash, with J adding a second dot. The rest show no obvious system.</p>
+
+<h2>How it was solved</h2>
+<ol>
+  <li><b>The dots belong to the signs.</b> Each shape always carries the same dots: every &Lambda; has one dot under it (6 of 6), every double bar has a dot between the bars (8 of 8), every hook has a dot above and a dot below (6 of 6), every bar-with-tick has a dot at the upper right (6 of 6), and every raised dash has a dot under it (4 of 4). If the dots were vowel marks or separate letters, they would vary. So each shape-plus-dots is one letter. That gives 18 signs, 59 tokens and 9 words, laid out as 6&nbsp;6&nbsp;8&nbsp;4 / 7&nbsp;8&nbsp;2 / 11&nbsp;7. A simple alphabet of that size points to a substitution of the Latin alphabet, so no further &ldquo;phonetic script&rdquo; layer is needed.</li>
+  <li><b>Vowels.</b> Sukhotin's algorithm (it finds the set of symbols that best alternate with the rest) picks out exactly five vowel signs: <span class="mono">|•|</span>, <span class="mono">Λ.</span>, <span class="mono">/:/</span>, <span class="mono">⊏</span>, <span class="mono">ï</span>. With those, the words get natural consonant&ndash;vowel shapes such as <span class="mono">cVccVcVccVc</span>. Five vowels and this consonant&ndash;vowel rhythm point to Spanish.</li>
+  <li><b>Cribs.</b> The 4-letter word <span class="mono">V c c V</span> with matching first and last letters, built from the most frequent sign, gives <b>ESTE</b>. The two-letter word then ends in the rare vowel, which gives <b>TU</b>. The last word has the shape <span class="mono">c c V T V c V</span>, with the first consonant repeated, which gives <b>CRITICO</b>. That fixes A, E, I, O, U, C(/k/), R, S and T. The rest follow directly: <b>CUANDO</b>, <b>MENSAJE</b>, <b>PENSAMIENTO</b>, then <b>LOGRES</b>, <b>PROBARAS</b> and the 8-sign <b>DESIFRAR</b>. All 59 tokens agree with one 18-letter key.</li>
+  <li><b>Blind check.</b> <a href="work/solve_mono.py">work/solve_mono.py</a> is a pattern-word solver. It assigns dictionary words to the cipher words under a consistent one-to-one key and ranks the results by word frequency, using the 50,000 most common Spanish words from the FrequencyWords lists (accents stripped). With the dictionary alone it finds <b>no</b> consistent reading (<a href="results/solver_es_dictionary_only.txt">log</a>), because <i>desifrar</i> is not a dictionary spelling. The same run on English also finds nothing. Adding just the word <i>desifrar</i> gives <b>exactly one</b> solution, the one above (<a href="results/solver_es_plus_desifrar.txt">log</a>).</li>
+  <li><b>Why &ldquo;phonetic&rdquo;.</b> <i>Descifrar</i> is carved D-E-S-I-F-R-A-R. In Latin American Spanish the <i>sc</i> of <i>descifrar</i> is a single /s/, and the plank writes it with one S sign. The two /k/ sounds in <i>cuando</i> and <i>crítico</i> use one sign, and the /x/ of <i>mensaje</i> has its own sign. So the maker wrote sounds, not standard spelling. That is why a plain dictionary attack misses by one word.</li>
+</ol>
+<div class="note">Reading notes. The sign I tag as <span class="mono">•\˙</span> (J, in MENSAJE) has an extra dot at the upper right that the L sign (<span class="mono">•\</span>, in LOGRES) lacks. Each occurs once, and the reading needs them to differ, which they do. The last sign of line&nbsp;3 word&nbsp;1 (O in PENSAMIENTO) is cramped and its lower dot runs into the stroke, but its shape matches the other three O's. A faint mark at the plank's top-right corner (above the last E of ESTE) looks like a knot or paint fleck, not a sign.</div>
+
+<h2>Encoder / decoder</h2>
+<h3>Spanish &rarr; plank signs</h3>
+<p>The text is first respelled phonetically: accents dropped; <i>qu</i>/hard <i>c</i>/<i>k</i> &rarr; K; soft <i>c</i>/<i>z</i>/<i>sc</i>(e,i) &rarr; S; <i>v</i> &rarr; B; soft <i>g</i>/<i>j</i> &rarr; J; <i>gu</i>(e,i) &rarr; G; silent <i>h</i> dropped; <i>x</i> &rarr; KS; <i>w</i> &rarr; U; <i>rr</i> &rarr; R. These rules go beyond what the plank shows. Sounds with no known sign (<i>ch, ll, y, ñ</i>) are drawn as dashed boxes.</p>
+<label class="field" for="enc">Spanish text</label>
+<textarea id="enc" rows="2">Cuando logres descifrar este mensaje probarás tu pensamiento crítico</textarea>
+<div class="label" style="margin-top:8px">Phonetic respelling</div>
+<div class="out" id="encResp"></div>
+<div class="label" style="margin-top:8px">Signs</div>
+<div class="gout" id="encOut"></div>
+
+<h3>Plank signs &rarr; letters</h3>
+<p>Click signs to build a message, or type letters/tags (e.g. <code>K U A N D O</code> or <code>Y2 IU LA</code>) in the box.</p>
+<div class="palette" id="palette"></div>
+<div class="row"><button id="decSpace">space</button><button id="decBack">&larr; delete</button><button id="decClear">clear</button><button id="decPlank">load the plank</button></div>
+<label class="field" for="dec">Sign tags / letters</label>
+<textarea id="dec" rows="2"></textarea>
+<div class="gout" id="decGlyphs"></div>
+<div class="label" style="margin-top:8px">Decoded</div>
+<div class="out" id="decOut"></div>
+
+<h2>Files and tools</h2>
+<ul>
+  <li><a href="results/transcription.txt">results/transcription.txt</a>: sign-by-sign transcription and shape legend; <a href="results/solution.txt">results/solution.txt</a>: the reading.</li>
+  <li><a href="work/glyphs.py">work/glyphs.py</a>: every sign with its line, word, letter and pixel box on the photo; <a href="work/overlay.py">work/overlay.py</a> draws the boxes for checking.</li>
+  <li><a href="work/sukhotin.py">work/sukhotin.py</a> &rarr; <a href="results/sukhotin_vowels.txt">results/sukhotin_vowels.txt</a>: vowel split and bigram counts.</li>
+  <li><a href="work/solve_mono.py">work/solve_mono.py</a>: dictionary pattern solver (branch-and-bound over word candidates, consistent bijective key).</li>
+  <li><a href="results/arctic_post.json">results/arctic_post.json</a>, <a href="results/arctic_comments.json">results/arctic_comments.json</a>: the post and its 5 comments as archived by Arctic Shift.</li>
+</ul>
+
+<h2>Sources and credits</h2>
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/ciphers/comments/dn11ab/i_was_given_this_cipher_and_told_it_was_phonetic/">reddit.com/r/ciphers/comments/dn11ab</a>, by <b>u/joe_becerra</b> (2019-10-25). Image: <a href="https://i.redd.it/ksghtmhz5qu31.jpg">i.redd.it/ksghtmhz5qu31.jpg</a>. The plank's maker is not named; the OP says only that he &ldquo;was given&rdquo; it and told it was phonetic.</li>
+  <li>Comments: <b>u/James-Kinley</b> (&ldquo;Isn't that cuneiform writings or something&rdquo;), <b>u/Starz6120</b> (cuneiform, a Mayan 7, runic and Mesopotamian characters), <b>u/forthealpacas</b> (&ldquo;Looks like the cipher cicada uses..&rdquo;, later &ldquo;just joking&rdquo;), <b>u/AlwaysDankrupt</b> (&ldquo;No it doesn't... lol&rdquo;). None of them proposed a reading.</li>
+  <li>Archive: <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a> API (post <code>/api/posts/ids?ids=dn11ab</code>, comments <code>/api/comments/search?link_id=dn11ab</code>).</li>
+  <li>Word frequencies: Hermit Dave, <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> (OpenSubtitles 2018 <code>es_50k.txt</code>, <code>en_50k.txt</code>).</li>
+  <li>Solution, transcription, tools and this page: this repository, 2026-12-10.</li>
+</ul>
+</main>
+
+<script>
+// ---------- sign shapes (40 x 60 box) ----------
+const SH = {
+  K:{d:'|:',  desc:'vertical bar, two dots on its right',               el:[['l',14,6,14,54],['c',26,18],['c',26,32]]},
+  U:{d:'ï',   desc:'short bar, two dots above it',                      el:[['l',20,22,20,54],['c',13,10],['c',27,10]]},
+  A:{d:'Λ.',  desc:'inverted V (often lambda-like), dot inside below',  el:[['l',20,6,6,54],['l',20,6,34,54],['c',20,46]]},
+  N:{d:'V.',  desc:'V, one dot below',                                  el:[['l',6,8,20,42],['l',34,8,20,42],['c',20,53]]},
+  M:{d:'V..', desc:'V, two dots below',                                 el:[['l',6,8,20,42],['l',34,8,20,42],['c',12,53],['c',28,53]]},
+  D:{d:'Δ',   desc:'triangle, no dots',                                 el:[['g','20,8 5,52 35,52']]},
+  O:{d:'/:/', desc:'two parallel slashes, two dots between them',       el:[['l',17,6,5,54],['l',35,6,23,54],['c',22,22],['c',18,38]]},
+  L:{d:'•\\', desc:'backslash, dot at lower left',                      el:[['l',11,6,31,54],['c',8,46]]},
+  J:{d:'•\\˙',desc:'backslash, dot at lower left and dot at upper right',el:[['l',11,6,31,54],['c',8,46],['c',31,20]]},
+  G:{d:'|•',  desc:'vertical bar, one dot on its right',                el:[['l',14,6,14,54],['c',26,26]]},
+  R:{d:'⊢˙',  desc:'bar with a tick to the right at mid-height, dot at upper right', el:[['l',12,6,12,54],['l',12,32,32,32],['c',26,18]]},
+  E:{d:'|•|', desc:'two bars, dot between them',                        el:[['l',8,6,8,54],['l',32,6,32,54],['c',20,30]]},
+  S:{d:'hook',desc:'“>”-like stroke whose lower arm curves down-left; dot above and dot below', el:[['l',6,22,32,32],['p','M24,29 Q11,35 10,52'],['c',19,10],['c',25,45]]},
+  I:{d:'⊏',   desc:'square bracket',                                    el:[['y','32,8 10,8 10,52 32,52']]},
+  F:{d:'•|•', desc:'bar, one dot on each side',                         el:[['l',20,6,20,54],['c',9,32],['c',31,32]]},
+  T:{d:'‾.',  desc:'short raised horizontal bar, dot below it',         el:[['l',6,22,34,22],['c',20,36]]},
+  P:{d:'⊓',   desc:'gate / pi shape',                                   el:[['y','8,54 8,8 32,8 32,54']]},
+  B:{d:'ᚨ',   desc:'stem with two branches sloping down to the right',  el:[['l',10,6,10,54],['l',10,8,30,26],['l',10,28,30,46]]},
+};
+const TAG = {K:'Y2',U:'IU',A:'LA',N:'V1',M:'V2',D:'DT',O:'SS',L:'BS',J:'BX',G:'B1',R:'FT',E:'HH',S:'HK',I:'CC',F:'DB',T:'TB',P:'PI',B:'AN'};
+const TAG2L = Object.fromEntries(Object.entries(TAG).map(([l,t])=>[t,l]));
+const IPA = {K:'/k/',U:'/u/',A:'/a/',N:'/n/',M:'/m/',D:'/d/',O:'/o/',L:'/l/',J:'/x/',G:'/ɡ/',R:'/ɾ/',E:'/e/',S:'/s/',I:'/i/',F:'/f/',T:'/t/',P:'/p/',B:'/b/'};
+const SPELL = {K:'K (c, qu)',J:'J (j, soft g)',B:'B (b, v)',S:'S (s, z, soft c)'};
+const NS='http://www.w3.org/2000/svg';
+function glyphSVG(L, h){
+  h = h||40; const s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox','0 0 40 60'); s.setAttribute('width',h*40/60); s.setAttribute('height',h); s.setAttribute('class','g');
+  if(!SH[L]){ const r=document.createElementNS(NS,'rect'); r.setAttribute('x',3);r.setAttribute('y',6);r.setAttribute('width',34);r.setAttribute('height',48);r.setAttribute('rx',4);r.setAttribute('class','unk'); s.appendChild(r);
+    const t=document.createElementNS(NS,'text'); t.setAttribute('x',20);t.setAttribute('y',30);t.textContent=L; if(L.length>1)t.setAttribute('style','font-size:13px'); s.appendChild(t); return s; }
+  for(const e of SH[L].el){ let n;
+    if(e[0]==='l'){n=document.createElementNS(NS,'line');['x1','y1','x2','y2'].forEach((a,i)=>n.setAttribute(a,e[i+1]));}
+    else if(e[0]==='c'){n=document.createElementNS(NS,'circle');n.setAttribute('cx',e[1]);n.setAttribute('cy',e[2]);n.setAttribute('r',3.6);}
+    else if(e[0]==='g'){n=document.createElementNS(NS,'polygon');n.setAttribute('points',e[1]);}
+    else if(e[0]==='y'){n=document.createElementNS(NS,'polyline');n.setAttribute('points',e[1]);}
+    else if(e[0]==='p'){n=document.createElementNS(NS,'path');n.setAttribute('d',e[1]);}
+    s.appendChild(n);}
+  return s;
+}
+// ---------- the plank: [line, word, letter, x0, x1] in source pixels ----------
+const ROWS={1:[289,331],2:[336,380],3:[383,430]};
+const G=[
+ [1,1,'K',219,234],[1,1,'U',243,265],[1,1,'A',272,299],[1,1,'N',299,327],[1,1,'D',328,357],[1,1,'O',357,383],
+ [1,2,'L',408,432],[1,2,'O',434,462],[1,2,'G',464,481],[1,2,'R',487,507],[1,2,'E',515,537],[1,2,'S',540,575],
+ [1,3,'D',578,612],[1,3,'E',614,636],[1,3,'S',639,668],[1,3,'I',671,698],[1,3,'F',698,716],[1,3,'R',720,742],[1,3,'A',742,769],[1,3,'R',776,800],
+ [1,4,'E',818,842],[1,4,'S',845,875],[1,4,'T',875,898],[1,4,'E',899,919],
+ [2,1,'M',239,272],[2,1,'E',275,297],[2,1,'N',300,326],[2,1,'S',326,354],[2,1,'A',354,375],[2,1,'J',378,409],[2,1,'E',409,431],
+ [2,2,'P',480,507],[2,2,'R',511,542],[2,2,'O',540,570],[2,2,'B',570,590],[2,2,'A',590,614],[2,2,'R',617,643],[2,2,'A',643,668],[2,2,'S',669,696],
+ [2,3,'T',739,768],[2,3,'U',768,791],
+ [3,1,'P',322,358],[3,1,'E',361,387],[3,1,'N',386,412],[3,1,'S',413,442],[3,1,'A',442,471],[3,1,'M',463,490],[3,1,'I',490,509],[3,1,'E',514,538],[3,1,'N',538,562],[3,1,'T',562,590],[3,1,'O',590,622],
+ [3,2,'K',645,663],[3,2,'R',669,693],[3,2,'I',697,717],[3,2,'T',717,747],[3,2,'I',751,773],[3,2,'K',774,793],[3,2,'O',793,833],
+];
+const WORDS={};G.forEach(([l,w,c],i)=>{const k=l+'-'+w;(WORDS[k]=WORDS[k]||[]).push(i);});
+const wordText=k=>WORDS[k].map(i=>G[i][2]).join('');
+// ---------- photo overlay ----------
+const psvg=document.getElementById('psvg');
+const img=document.createElementNS(NS,'image'); img.setAttribute('href','img/ksghtmhz5qu31.jpg'); img.setAttribute('x',0);img.setAttribute('y',0);img.setAttribute('width',1040);img.setAttribute('height',780); psvg.appendChild(img);
+const boxes=[], labs=[];
+G.forEach(([l,w,c,x0,x1],i)=>{const [y0,y1]=ROWS[l];
+  const r=document.createElementNS(NS,'rect'); r.setAttribute('x',x0);r.setAttribute('y',y0);r.setAttribute('width',x1-x0);r.setAttribute('height',y1-y0);r.setAttribute('rx',2);r.setAttribute('class','box');
+  r.addEventListener('click',()=>select(i)); psvg.appendChild(r); boxes.push(r);
+  const t=document.createElementNS(NS,'text'); t.setAttribute('x',(x0+x1)/2); t.setAttribute('y', l===3? y1+11 : y0-2); t.setAttribute('class','lab'); t.textContent=c; psvg.appendChild(t); labs.push(t);
+});
+const tiles=[]; let cur=-1;
+function select(i){
+  cur=i; const L=G[i][2];
+  boxes.forEach((b,j)=>b.setAttribute('class','box'+(j===i?' cur':(G[j][2]===L?' same':''))));
+  tiles.forEach((t,j)=>t.classList.toggle('same',G[j][2]===L));
+  const occ=G.filter(g=>g[2]===L).length; const k=G[i][0]+'-'+G[i][1];
+  const pos=WORDS[k].indexOf(i);
+  const wt=wordText(k); const marked=wt.slice(0,pos)+'['+wt[pos]+']'+wt.slice(pos+1);
+  document.getElementById('info').innerHTML=`Sign <b class="mono">${SH[L].d}</b> (${SH[L].desc}) = <b>${L}</b> ${IPA[L]}: occurs ${occ}&times; on the plank. This one is in line ${G[i][0]}, word ${G[i][1]}: <span class="mono">${marked}</span>.`;
+}
+document.getElementById('tglLab').onclick=e=>{const p=document.getElementById('photo');p.classList.toggle('nolab');e.target.textContent=p.classList.contains('nolab')?'Show letters':'Hide letters';};
+document.getElementById('next').onclick=()=>select((cur+1)%G.length);
+document.getElementById('prev').onclick=()=>select((cur-1+G.length)%G.length);
+let timer=null;
+document.getElementById('play').onclick=e=>{ if(timer){clearInterval(timer);timer=null;e.target.textContent='Play the message';return;}
+  e.target.textContent='Stop'; cur=-1; timer=setInterval(()=>{ if(cur>=G.length-1){clearInterval(timer);timer=null;e.target.textContent='Play the message';return;} select(cur+1);},450); };
+// ---------- transcription ----------
+const linesDiv=document.getElementById('lines');
+[1,2,3].forEach(l=>{const ld=document.createElement('div');ld.className='tline';
+  Object.keys(WORDS).filter(k=>+k.split('-')[0]===l).forEach(k=>{const wd=document.createElement('div');wd.className='tword';
+    WORDS[k].forEach(i=>{const L=G[i][2];const t=document.createElement('div');t.className='tile';t.appendChild(glyphSVG(L,40));
+      const b=document.createElement('div');b.className='L';b.textContent=L;t.appendChild(b);
+      const c=document.createElement('div');c.className='c';c.textContent=TAG[L];t.appendChild(c);
+      t.onclick=()=>select(i); tiles[i]=t; wd.appendChild(t);});
+    ld.appendChild(wd);});
+  linesDiv.appendChild(ld);});
+document.getElementById('tokens').textContent=[1,2,3].map(l=>'line '+l+':  '+Object.keys(WORDS).filter(k=>+k.split('-')[0]===l).map(k=>WORDS[k].map(i=>TAG[G[i][2]]).join(' ')).join('  /  ')).join('\n')
+ +'\n\n'+[1,2,3].map(l=>'line '+l+':  '+Object.keys(WORDS).filter(k=>+k.split('-')[0]===l).map(wordText).join(' ')).join('\n');
+// ---------- key table ----------
+const tb=document.querySelector('#keytab tbody');
+const order='AEIOUBDFGJKLMNPRST'.split('');
+order.forEach(L=>{const tr=document.createElement('tr');
+  const td0=document.createElement('td');td0.appendChild(glyphSVG(L,36));tr.appendChild(td0);
+  const occ=G.filter(g=>g[2]===L).length;
+  const ws=[...new Set(G.map((g,i)=>g[2]===L? (g[0]+'-'+g[1]) : null).filter(Boolean))].map(wordText).join(', ');
+  tr.insertAdjacentHTML('beforeend',`<td>${SH[L].desc}</td><td class="m">${TAG[L]}</td><td class="big">${SPELL[L]||L}</td><td class="m">${IPA[L]}</td><td>${occ}</td><td class="m">${ws}</td>`);
+  tb.appendChild(tr);});
+// ---------- encoder ----------
+function respell(s){
+  s=s.toLowerCase().normalize('NFD').replace(/[́̀̂̈]/g,'').normalize('NFC');
+  let o='';
+  for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1]||'',n2=s[i+2]||'';
+    if(c==='c'&&n==='h'){o+='{CH}';i++;continue;}
+    if(c==='l'&&n==='l'){o+='{LL}';i++;continue;}
+    if(c==='r'&&n==='r'){o+='r';i++;continue;}
+    if(c==='q'&&n==='u'&&'ei'.includes(n2)){o+='k';i++;continue;}
+    if(c==='q'){o+='k';continue;}
+    if(c==='g'&&n==='u'&&'ei'.includes(n2)){o+='g';i++;continue;}
+    if(c==='s'&&n==='c'&&'ei'.includes(n2)){o+='s';i++;continue;}
+    if(c==='c'){o+='ei'.includes(n)?'s':'k';continue;}
+    if(c==='g'){o+='ei'.includes(n)?'j':'g';continue;}
+    if(c==='z'){o+='s';continue;}
+    if(c==='v'){o+='b';continue;}
+    if(c==='h'){continue;}
+    if(c==='x'){o+='ks';continue;}
+    if(c==='w'){o+='u';continue;}
+    if(c==='y'){o+=(/[a-zñ]/.test(n)?'{Y}':'i');continue;}
+    if(c==='ñ'){o+='{Ñ}';continue;}
+    o+=c;}
+  return o.toUpperCase();
+}
+function tokensOf(r){const out=[];const re=/\{[^}]+\}|[A-ZÑ]|\s+|./g;let m;while((m=re.exec(r))){const t=m[0];if(/^\s+$/.test(t))out.push(' ');else if(t[0]==='{')out.push(t.slice(1,-1));else if(/[A-Z]/.test(t))out.push(t);}return out;}
+function renderGlyphs(el,toks){el.innerHTML='';let wd=null;
+  toks.forEach(t=>{if(t===' '){wd=null;return;} if(!wd){wd=document.createElement('div');wd.className='tword';el.appendChild(wd);} wd.appendChild(glyphSVG(t,36));});}
+function enc(){const r=respell(document.getElementById('enc').value);document.getElementById('encResp').textContent=r.replace(/\{([^}]+)\}/g,'[$1?]');renderGlyphs(document.getElementById('encOut'),tokensOf(r));}
+document.getElementById('enc').addEventListener('input',enc); enc();
+// ---------- decoder ----------
+const pal=document.getElementById('palette'), dec=document.getElementById('dec');
+order.forEach(L=>{const b=document.createElement('button');b.appendChild(glyphSVG(L,30));const i=document.createElement('i');i.textContent=TAG[L];b.appendChild(i);b.title=SH[L].desc;
+  b.onclick=()=>{dec.value=(dec.value.trim()?dec.value.replace(/\s*$/,' '):'')+TAG[L];decode();};pal.appendChild(b);});
+document.getElementById('decSpace').onclick=()=>{dec.value=dec.value.replace(/\s*$/,'')+' / ';decode();};
+document.getElementById('decBack').onclick=()=>{dec.value=dec.value.replace(/\s*\/?\s*$/,'').replace(/\s*\S+$/,'');decode();};
+document.getElementById('decClear').onclick=()=>{dec.value='';decode();};
+document.getElementById('decPlank').onclick=()=>{dec.value=Object.keys(WORDS).map(k=>WORDS[k].map(i=>TAG[G[i][2]]).join(' ')).join(' / ');decode();};
+function decode(){
+  const parts=dec.value.split('/');const toks=[];let txt=[];
+  parts.forEach(p=>{const ws=p.trim().split(/\s+/).filter(Boolean);
+    // "/" separates words; a tag (HH) or single letter (E) adds one sign to the current word;
+    // a run of letters that is not a tag (KUANDO) is a whole word of its own
+    let w='';
+    const flush=()=>{if(w){toks.push(' ');txt.push(w);w='';}};
+    ws.forEach(t=>{const T=t.toUpperCase();
+      if(TAG2L[T]){toks.push(TAG2L[T]);w+=TAG2L[T];}
+      else if(T.length===1){const ch=SH[T]?T:'?';toks.push(ch);w+=ch;}
+      else {flush();[...T].forEach(ch=>{const c=SH[ch]?ch:'?';toks.push(c);w+=c;});flush();}});
+    flush();});
+  renderGlyphs(document.getElementById('decGlyphs'),toks);
+  document.getElementById('decOut').textContent=txt.filter(Boolean).join(' ');
+}
+document.getElementById('dec').addEventListener('input',decode);
+document.getElementById('decPlank').click();
+</script>
+</body>
+</html>

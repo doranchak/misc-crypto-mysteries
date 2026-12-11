@@ -24,6 +24,9 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # Reports with no picture of their own: render them at 2x and crop.
 # name -> (report page, window height in CSS px)
 SHOTS = {
+    "sigaba-csp-889-part-3": ("sigaba-csp-889-part-3/index.html", 7400),
+    "conundra-rune-letter-count": ("conundra-rune-letter-count/index.html", 1000),
+    "random-cipher-challenge-ptr47": ("random-cipher-challenge-ptr47/index.html", 1600),
     "alan-benjy-challenge-cipher": ("alan-benjy-challenge-cipher/index.html", 2400),
     "cryptonomicon-club-cipher": ("cryptonomicon-club-cipher/index.html", 5200),
     "ajehals-hex-cipher": ("ajehals-hex-cipher/index.html", 1800),
@@ -55,11 +58,27 @@ SHOTS = {
     "youtube-transposition-comment": ("youtube-transposition-comment/index.html", 4800),
     "ginter-code-2015": ("ginter-code-2015/index.html", 3600),
     "gboard-symbol-keyboard-cipher": ("gboard-symbol-keyboard-cipher/index.html", 1800),
+    "keypad-drawn-letters": ("keypad-drawn-letters/index.html", 1800),
+    "rayaman-additive-permutation-cipher": ("rayaman-additive-permutation-cipher/index.html", 1800),
+    "deathbyandroid-bigram-cipher": ("deathbyandroid-bigram-cipher/index.html", 3200),
+    "decodeme-reversed-octal-hex-binary": ("decodeme-reversed-octal-hex-binary/index.html", 2000),
+    "deathbyandroid-life-of-pi-cipher": ("deathbyandroid-life-of-pi-cipher/index.html", 6000),
+    "deathbyandroid-cube-pointer-cipher": ("deathbyandroid-cube-pointer-cipher/index.html", 2600),
+    "heartbound-hard-to-starboard": ("heartbound-hard-to-starboard/index.html", 3400),
 }
 
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "sigaba-csp-889-part-3": ("shot:", (20, 4796, 1180, 5202), None),
+    "zweyte-silentium-dei-1798-book-cipher": ("zweyte-silentium-dei-1798-book-cipher/img/p83_key.jpg", (0, 0, 1248, 832), None),
+    "conundra-rune-letter-count": ("shot:", (120, 110, 1080, 750), None),
+    "tiny-usb-numbers-video": ("tiny-usb-numbers-video/img/reddit_preview_source_1918x1080.jpg", (300, 100, 1500, 900), None),
+    "murder-mystery-transposition-cipher": ("murder-mystery-transposition-cipher/img/ec1jel_original.jpg", (100, 0, 3100, 2000), None),
+    "paper-crane-fold-cipher": ("paper-crane-fold-cipher/results/thumb_composite.png", (0, 0, 1800, 1200), None),
+    "phonetic-wooden-plank-cipher": ("phonetic-wooden-plank-cipher/img/ksghtmhz5qu31.jpg", (215, 282, 575, 432), None),
+    "friends-fake-language-pangram": ("friends-fake-language-pangram/img/w4syye6v4u6i1.jpeg", (60, 90, 868, 630), None),
+    "random-cipher-challenge-ptr47": ("shot:", (105, 870, 1080, 1520), None),
     "boyfriend-weird-text-message": ("boyfriend-weird-text-message/screenshot.jpg", (140, 1110, 990, 1770), None),
     "crypto-number-table-challenge": ("crypto-number-table-challenge/images/Crypto-Number-Table-Varied.png", (0, 0, 667, 445), None),
     "ucl-brougham-1724-letter": ("ucl-brougham-1724-letter/images/photo1.jpg", (480, 250, 1380, 850), None),
@@ -173,12 +192,21 @@ SPEC = {
     "therese-terry-chess-cryptogram": ("therese-terry-chess-cryptogram/img/note_times1990_scan.jpg", (20, 40, 1440, 990), None),
     "cyrillic-unicode-shift-cipher": ("shot:", (120, 700, 480, 840), None),
     "gboard-symbol-keyboard-cipher": ("shot:", (122, 872, 437, 1082), None),
+    "keypad-drawn-letters": ("shot:", (126, 455, 736, 690), None),
+    "rayaman-additive-permutation-cipher": ("shot:", (118, 1470, 476, 1708), None),
+    "deathbyandroid-bigram-cipher": ("shot:", (135, 2146, 525, 2406), None),
+    "deathbyandroid-life-of-pi-cipher": ("shot:", (133, 5445, 553, 5705), None),
+    "deathbyandroid-cube-pointer-cipher": ("shot:", (133, 2010, 456, 2213), None),
+    "heartbound-hard-to-starboard": ("shot:", (520, 2834, 1080, 3207), None),
+    "decodeme-reversed-octal-hex-binary": ("shot:", (20, 1435, 560, 1795), None),
     "hamel-bruynincx-1737-cipher": ("hamel-bruynincx-1737-cipher/img/scan114_2000.jpg", (220, 280, 1000, 800), None),
     "fates-unwind-infinity-cipher": ("fates-unwind-infinity-cipher/img/cipher-page.jpg", (40, 0, 1020, 653), None),
     "lemko-genealogy-letter": ("lemko-genealogy-letter/img/scan_enhanced.jpg", (330, 225, 1180, 792), None),
     "andean-script-prayer-song": ("andean-script-prayer-song/img/prayer-song.png", (25, 30, 1155, 783), None),
     "evangylium-kryptos-cipher": ("evangylium-kryptos-cipher/img/ciphertext.png", (118, 290, 1045, 908), None),
-    "pigpen-cipher-tattoo": ("pigpen-cipher-tattoo/img/band_mirror.jpg", (1250, 100, 2266, 678), None),
+    "pigpen-cipher-tattoo": ("pigpen-cipher-tattoo/img/columns.jpg", (0, 380, 678, 832), None),
+    "osterspaziergang-faust-cipher": ("osterspaziergang-faust-cipher/data/zvx4f9by2m691.jpg", (150, 860, 1900, 1780), None),
+    "allspaugh-civil-war-diary-cipher": ("allspaugh-civil-war-diary-cipher/img/pages/p12.jpg", (565, 175, 955, 435), None),
 }
 
 

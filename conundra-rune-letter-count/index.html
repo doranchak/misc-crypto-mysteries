@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Conundra”: a rune string whose letter counts spell a link, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --bar:#2a8a66; --bar-hi:#0b4f39; --grid:#e6e6df; --hl:#ffe08a;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --rune: "Segoe UI Historic","Noto Sans Runic","Apple Symbols",serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --bar:#4fbf94; --bar-hi:#a6efce; --grid:#2c2e30; --hl:#7a5c00; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .pt{font-weight:700;font-size:1.3rem;margin:6px 0 0;letter-spacing:.03em}
+  .pt .sep{color:var(--muted);font-weight:400;padding:0 .35em}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)} td.r,th.r{text-align:right}
+  td.rn{font-family:var(--rune);font-size:1.35rem;line-height:1}
+  td.big{font-weight:700;font-size:1.05rem}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);color:var(--fg);background:var(--card)}
+  .runeblock{font-family:var(--rune);font-size:1.25rem;line-height:1.5;word-break:break-all;letter-spacing:.04em}
+  .latblock{font-family:var(--mono);font-size:.88rem;word-break:break-all;color:var(--muted)}
+  /* chart */
+  .chartwrap{position:relative}
+  svg.chart{width:100%;height:auto;display:block;overflow:visible}
+  svg.chart .grid{stroke:var(--grid);stroke-width:1}
+  svg.chart .axis{fill:var(--muted);font:12px system-ui,sans-serif}
+  svg.chart .base{stroke:var(--muted);stroke-width:1}
+  svg.chart .bar{fill:var(--bar)}
+  svg.chart .bar.sel{fill:var(--bar-hi)}
+  svg.chart .hit{fill:transparent;cursor:pointer}
+  svg.chart .lt{fill:var(--fg);font:700 18px var(--mono);text-anchor:middle}
+  svg.chart .rl{fill:var(--muted);font:16px var(--rune);text-anchor:middle}
+  svg.chart .val{fill:var(--muted);font:11px system-ui,sans-serif;text-anchor:middle}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.82rem;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap}
+  /* visualizer */
+  .grid32{display:grid;grid-template-columns:repeat(32,1fr);gap:1px;margin:10px 0;font-family:var(--rune);font-size:1.05rem;text-align:center}
+  .grid32 span{display:block;line-height:1.55;border-radius:3px;color:var(--muted)}
+  .grid32 span.seen{color:var(--fg)}
+  .grid32 span.hl{background:var(--hl);color:var(--fg)}
+  .grid32 span.cur{outline:2px solid var(--accent)}
+  .grid32.lat{font-family:var(--mono);font-size:.85rem}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  .controls input[type=range]{flex:1;min-width:220px}
+  button{font:inherit;font-size:.9rem;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  textarea,input[type=text],input[type=number]{width:100%;font-family:var(--mono);font-size:.92rem;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+  input[type=number]{width:90px}
+  textarea.rn{font-family:var(--rune);font-size:1.1rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}.grid32{grid-template-columns:repeat(16,1fr)}}
+  .out{font-family:var(--mono);font-size:.92rem;white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:2.4em;margin-top:6px}
+  .out.rn{font-family:var(--rune);font-size:1.1rem}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>“Conundra”: 544 runes whose letter counts spell a link</h1>
+<div class="sub">r/cryptograms post <a href="https://www.reddit.com/r/cryptograms/comments/g2t1wx/conundra/">g2t1wx</a> by u/I_is_paradoxical, 17 April 2020 · report 2026-12-11</div>
+
+<div class="card answer">
+  <div class="label">Solution</div>
+  <p class="pt">bit.ly/secondquark <span class="sep">→</span> www.con-undra.com</p>
+  <div class="chartwrap" id="heroWrap"><svg class="chart" id="hero" viewBox="0 0 960 300" role="img" aria-label="Bar chart of letter counts in descending order, b 64 down to k 4; the letters read bitlysecondquark"></svg><div class="tip" id="heroTip"></div></div>
+  <p>Read the runes as Latin letters, count each letter, and list the letters from most to least frequent. The 16 letters occur exactly <b>64, 60, 56, …, 8, 4</b> times (4 × 16 down to 4 × 1), so the ranking has no ties. It spells <code>bitlysecondquark</code>. The short link <code>https://bit.ly/secondquark</code> still works: it was created on 2 April 2020 and redirects (HTTP 301) to <code>https://www.con-undra.com/</code>, the site of the puzzle's namesake, “Conundra”. The order of the letters is a random shuffle and carries nothing else.</p>
+  <p>OP solved it himself the same day. His edit reads <i>“I've got it. basically it took the letter count which got a link.”</i>, but he never posted the link. I reconstructed the link above and checked where it leads. The site itself is gone: the domain is no longer registered, and neither the Wayback Machine nor Common Crawl has a copy.</p>
+</div>
+
+<h2>The post</h2>
+<p>From the Arctic Shift archive (the post is still up; it has one comment, by a deleted account, and that comment was removed in January 2022):</p>
+<blockquote>
+<p>Hey i was wondering if anyone here might see something i dont with this.</p>
+<p class="runeblock" id="postRunes"></p>
+<p>so this is what I have to work with its runic and it translates to the following</p>
+<p class="latblock" id="postLatin"></p>
+<p>literally no idea on where to go. its not a caesar cipher i know that. I do know that the answer is some type of url or discord invite code.</p>
+<p>Edit: I've got it. basically it took the letter count which got a link.</p>
+</blockquote>
+<p>The post doesn't say where OP got the runes. The title and the link target suggest that the puzzle was a stage of a small online puzzle hunt or ARG called “Conundra” at con-undra.com. I found no other trace of it on Reddit, in web search, or in the web archives.</p>
+
+<h2>Transcription</h2>
+<p>The string has 544 runes of 16 distinct kinds, written in the Unicode Runic block. OP's own Latin transliteration agrees with a fixed one-rune-one-letter table at all 544 positions (table below). Most of the signs are Elder Futhark letters. Three are extra signs that “English to runes” converters use for letters the futhark lacks or doubles: <span class="mono">ᚴ</span> (Younger Futhark kaun) for <b>k</b>, since <span class="mono">ᚲ</span> already stands for <b>c</b>, the Anglo-Saxon <span class="mono">ᛩ</span> for <b>q</b>, and <span class="mono">ᚤ</span> for <b>y</b>. The runes are just a font: they are a plain letter-for-letter stand-in for the Latin text, not a cipher.</p>
+
+<h2>How it works</h2>
+<ol>
+  <li><b>Transliterate</b> each rune to its Latin letter (or start from OP's Latin line).</li>
+  <li><b>Count</b> the letters. There are only 16 distinct letters, and every count is a multiple of 4: k 4, r 8, a 12, u 16, q 20, d 24, n 28, o 32, c 36, e 40, s 44, y 48, l 52, t 56, i 60, b 64. Together these use up all 544 = 4 × (1 + 2 + … + 16) characters exactly.</li>
+  <li><b>Sort</b> by count, highest first: <b>b i t l y s e c o n d q u a r k</b> → <code>bitly</code> + <code>secondquark</code>.</li>
+</ol>
+<p>The perfect staircase of counts (one step of 4 per rank) shows the design. Someone took the 16-letter message <code>bitlysecondquark</code> (no letter repeats), gave the letter at position <i>i</i> (counting from 1) (17 − <i>i</i>) × 4 copies, shuffled the bag and wrote it out in runes. Each quarter of the string has a different count profile (see <a href="results/solve_output.txt">solve_output.txt</a>), and the order in which letters first appear (<code>itobcyauskldnreq</code>) means nothing. The shuffle hides nothing more. A Caesar shift, which OP had already ruled out, would have changed which letters appear but not their counts, so frequency is the only channel.</p>
+
+<h2>Visualizer</h2>
+<p>Drag the slider to tally the runes one by one. The bars grow in rank order, so the link spells itself out under the chart. Click a bar (or a rune) to highlight every occurrence of that letter.</p>
+<div class="card">
+  <div class="controls">
+    <button id="playBtn">▶ Play</button>
+    <input type="range" id="scrub" min="0" max="544" value="544" aria-label="number of runes tallied">
+    <span class="mono" id="scrubLbl">544 / 544</span>
+    <button id="toggleScript">Show Latin</button>
+    <button id="clearHl">Clear highlight</button>
+  </div>
+  <div class="chartwrap" id="vizWrap"><svg class="chart" id="viz" viewBox="0 0 960 300" role="img" aria-label="Running tally of letter counts"></svg><div class="tip" id="vizTip"></div></div>
+  <div class="grid32" id="grid"></div>
+  <div class="mono" id="hlInfo" style="font-size:.88rem;color:var(--muted)"></div>
+</div>
+
+<h2>Full key table</h2>
+<p>Every rune in the string, its Unicode code point and name, the Latin letter (agrees with OP's transliteration everywhere), its count and its rank. Read the <b>Letter</b> column from top to bottom to get the answer.</p>
+<table id="keyTable">
+  <thead><tr><th class="r">Rank</th><th>Rune</th><th class="m">Code point</th><th>Unicode name</th><th>Letter</th><th class="r">Count</th><th class="r">= 4 ×</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2>Encoder / decoder</h2>
+<div class="two">
+  <div class="card">
+    <h3 style="margin-top:0">Decode (count and rank)</h3>
+    <p style="font-size:.9rem">Paste runes or Latin letters. The decoder converts runes to letters, counts them and reads the letters from most to least frequent. Ties are flagged.</p>
+    <textarea id="decIn" rows="5" class="rn"></textarea>
+    <div class="controls"><button id="decBtn">Decode</button><button id="decLoad">Load the puzzle</button></div>
+    <div class="out" id="decOut"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Encode (build a shuffled bag)</h3>
+    <p style="font-size:.9rem">Enter a message with no repeated letters (a–z only; other characters are dropped). Letter <i>i</i> of <i>n</i> gets (<i>n</i> + 1 − <i>i</i>) × <i>step</i> copies. The bag is shuffled with the seed and written in runes. Runes for f g h j m p v w x z don't occur in the puzzle; for those I chose the usual futhark signs.</p>
+    <input type="text" id="encIn" value="bitlysecondquark">
+    <div class="controls">step <input type="number" id="encStep" value="4" min="1" max="20"> seed <input type="number" id="encSeed" value="2020"> <button id="encBtn">Encode</button></div>
+    <div class="out rn" id="encOut"></div>
+    <div class="out" id="encLat" style="font-size:.8rem;color:var(--muted)"></div>
+  </div>
+</div>
+
+<h2>Where the link goes</h2>
+<ul>
+  <li><code>https://bit.ly/secondquark</code> returns <b>301 → https://www.con-undra.com/</b>, checked 2026-12-11. Bit.ly paths are case-sensitive: <code>SecondQuark</code>, <code>Secondquark</code>, <code>secondQuark</code> and <code>SECONDQUARK</code> all return 404. The all-lowercase form is the one the puzzle intends.</li>
+  <li>The Bitly info page (<a href="https://bit.ly/secondquark+">bit.ly/secondquark+</a>, saved as <a href="source/bitly_secondquark_info.html">source/bitly_secondquark_info.html</a>) shows the link was <b>created on 2 April 2020 at 00:10 UTC</b>, 15 days before OP's post.</li>
+  <li><code>con-undra.com</code> no longer resolves, and Verisign's RDAP lookup returns 404 (the domain is not registered). The Wayback Machine has no captures of <code>con-undra.com</code>, <code>*.con-undra.com</code> or <code>bit.ly/secondquark</code>. The Common Crawl indexes for 2020-16, 2020-40 and 2021-10 have none either (other 2020 indexes timed out). So what the site held, maybe a Discord invite as OP expected, is lost.</li>
+  <li>“Second quark” fits a physics theme, perhaps the second stage of a hunt. That is a guess: no other stage was found.</li>
+</ul>
+
+<h2>Credits and sources</h2>
+<ul>
+  <li><b>u/I_is_paradoxical</b> (OP) posted the runes and their transliteration, and solved it himself (“it took the letter count which got a link”). <a href="https://www.reddit.com/r/cryptograms/comments/g2t1wx/conundra/">reddit.com/r/cryptograms/comments/g2t1wx/conundra/</a>, posted 2020-04-17 02:15 UTC, edited 12:47 UTC.</li>
+  <li>The only comment (<code>hueix5t</code>, 2022-01-27) is by a deleted account and was removed, so its content is unknown. OP's other posts and comments (RWBY, AskReddit, Advice, Apex Legends, 2019–2020) contain no further Conundra stages.</li>
+  <li>Archive: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=g2t1wx">Arctic Shift post</a> and <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=g2t1wx&amp;limit=100">comments</a>, plus Arctic Shift and pullpush author/keyword searches for <i>conundra</i>, <i>con-undra</i> and <i>secondquark</i>.</li>
+  <li>Link check: <a href="https://bit.ly/secondquark">bit.ly/secondquark</a>, <a href="https://bit.ly/secondquark+">bit.ly/secondquark+</a>. Archive checks: web.archive.org CDX, index.commoncrawl.org, rdap.verisign.com.</li>
+  <li>The link reconstruction and redirect check, this report and the tools are by Claude (Anthropic), for this repository.</li>
+</ul>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="work/solve.py">work/solve.py</a>: builds the rune key, checks it against OP's transliteration, counts and ranks the letters, and tests the shuffle. Output: <a href="results/solve_output.txt">results/solve_output.txt</a>, <a href="results/results.json">results/results.json</a>.</li>
+  <li><a href="source/reddit_post_arctic_shift.json">source/reddit_post_arctic_shift.json</a>, <a href="source/reddit_comments_arctic_shift.json">source/reddit_comments_arctic_shift.json</a>: the post and its comments from Arctic Shift, fetched 2026-12-11.</li>
+  <li><a href="source/bitly_secondquark_info.html">source/bitly_secondquark_info.html</a>: the Bitly info page (target URL and creation date).</li>
+</ul>
+</main>
+
+<script>
+const RUNES = "ᛁᛏᛟᛒᚲᚤᚨᛁᚲᛒᛒᛁᛒᚲᚢᛋᛁᚴᛟᛋᚲᛁᚴᛚᚲᚲᚲᛏᛟᚤᛚᛞᛚᛒᚾᛒᛚᛞᛋᛟᛁᛋᛏᚤᛁᚤᛋᛁᚾᛚᛋᛚᛚᛁᚤᚨᛏᛚᛏᚱᛟᛖᛚᛏᛖᛁᛟᛒᛩᛞᛁᛚᛚᚱᛏᛁᛩᛋᛏᛏᛁᛋᚤᛚᛞᚢᚤᛁᛖᛞᛞᛒᛋᛖᛒᛋᛁᛒᛟᚨᚲᛋᛁᚱᛁᛏᛒᛚᛩᛏᛒᚲᛁᛒᚾᛁᛁᚴᛚᚲᚲᛋᛚᛒᚱᛁᛟᛟᚨᛟᚨᛩᛟᛏᛖᛖᛚᚤᛁᛖᛩᛒᛏᛚᚾᛁᛞᛋᛟᚾᛏᛁᛖᛒᛏᛒᛁᛁᚱᛒᚤᛏᚤᛒᛏᛁᛩᛞᚤᛏᚾᛟᚾᚾᛟᛋᛏᛒᛏᚾᛏᛁᛒᛁᚤᚾᛏᚲᚢᚤᚤᛁᚤᛒᛒᚲᚲᛁᛒᛖᛏᚨᛁᛋᚱᛋᛚᚾᛏᚲᛞᛒᛩᛁᚲᛏᛏᛏᛖᛋᚾᛁᚢᚢᚲᛖᛏᛟᚲᛒᛩᛒᚨᛋᛋᛚᛒᚤᛁᛞᚤᚤᚤᛏᛖᛚᛏᛏᛚᚾᚤᚤᛋᛋᚾᛒᛒᛁᚾᛚᛚᛖᛁᛁᚾᚾᛁᛚᛖᚤᛏᛟᛒᛟᛒᛚᛟᚲᛚᛚᛚᚱᚤᛞᛖᚤᛋᚤᛟᚤᛏᛩᛖᚾᛖᛩᛚᛏᚤᛟᛏᛩᛖᚢᛖᚲᛚᛟᛋᚤᛚᛚᛞᚤᚨᛏᛁᛏᛋᛚᛚᚲᛖᛏᛒᛚᛁᛏᛁᛒᚴᚤᛏᛖᛁᛋᛚᚤᛏᚢᛒᚲᛩᛏᛒᚢᛒᛁᛞᛏᚲᛒᚲᛒᚤᛋᛚᚤᛞᛏᛋᛒᛖᚤᛋᛩᛒᛏᛚᛋᚢᛟᚨᛖᛏᛖᚾᛚᛁᛁᛚᚱᚤᛩᚤᛞᛟᛁᛒᛖᛁᚨᛖᛒᚤᚢᛒᛋᚾᛁᛞᚾᛞᛚᛚᛩᛒᛒᚾᚾᚲᚨᛁᚲᚢᛋᚲᚲᛩᛋᛒᛞᛒᛖᛚᛩᛁᚢᛁᛏᛋᛏᛋᛒᛏᛋᛒᛒᛖᛋᛟᚲᚤᛚᛩᛁᚾᛞᛒᛞᛚᚤᛖᛏᛒᛒᚲᛏᛒᚤᛟᛁᛩᛋᛚᛋᛋᛁᚤᛋᚤᛖᛒᛋᚾᛋᛖᚾᛟᛁᛁᛚᛞᛏᚨᛒᚲᛚᛒᛚᚾᛞᛒᛏᛟᛖᛟᛞᚢᛖᚲᚲᚤᛖᛋᚲᛚᛁᚤᛖᛖᚾᛋᛩᛏᚤᛏᚲᛖᛁᛟᛁᛒᛒᚲᛖᛖᚢᛟᛒᛟᚤᚢᛏᚤᛚᛞᛒᛟᛚᛖᚤᚢᛒ";
+const OP_LATIN = "Itobcyaicbbibcusikosciklccctoyldlbnbldsoistyiysinlslliyatltroelteiobqdillrtiqsttisylduyieddbsebsiboacsiritblqtbcibniiklccslbriooaoaqoteelyieqbtlnidsontiebtbiirbytybtiqdytnonnostbtntibiyntcuyyiybbccibetaisrslntcdbqictttesniuucetocbqbasslbyidyyytelttlnyyssnbbinlleiinnileytobobloclllrydeysyoytqeneqltyotqeueclosylldyatitsllcetblitibkyteislytubcqtbubidtcbcbyslydtsbeysqbtlsuoaetenliilryqydoibeiaebyubsnidndllqbbnncaicusccqsbdbelqiuitstsbtsbbesocylqindbdlyetbbctbyoiqslssiysyebsnsenoiildtabclblndbtoeodueccyescliyeensqtytceioibbceeuoboyutyldboleyub";
+// rune -> letter, exactly as used in the puzzle (verified against OP_LATIN at all 544 positions)
+const KEY = {"ᚨ":"a","ᛒ":"b","ᚲ":"c","ᛞ":"d","ᛖ":"e","ᛁ":"i","ᚴ":"k","ᛚ":"l","ᚾ":"n","ᛟ":"o","ᛩ":"q","ᚱ":"r","ᛋ":"s","ᛏ":"t","ᚢ":"u","ᚤ":"y"};
+const NAMES = {"ᚨ":"ANSUZ A","ᛒ":"BERKANAN BEORC BJARKAN B","ᚲ":"KAUNA","ᛞ":"DAGAZ DAEG D","ᛖ":"EHWAZ EH E","ᛁ":"ISAZ IS ISS I","ᚴ":"KAUN K","ᛚ":"LAUKAZ LAGU LOGR L","ᚾ":"NAUDIZ NYD NAUD N","ᛟ":"OTHALAN ETHEL O","ᛩ":"Q","ᚱ":"RAIDO RAD REID R","ᛋ":"SIGEL LONG-BRANCH-SOL S","ᛏ":"TIWAZ TIR TYR T","ᚢ":"URUZ UR U","ᚤ":"Y"};
+// encoder-only extras (not in the puzzle): conventional futhark choices
+const EXTRA = {f:"ᚠ",g:"ᚷ",h:"ᚺ",j:"ᛃ",m:"ᛗ",p:"ᛈ",v:"ᚡ",w:"ᚹ",x:"ᛪ",z:"ᛉ"};
+const L2R = {}; for (const [r,l] of Object.entries(KEY)) L2R[l] = r; Object.assign(L2R, EXTRA);
+const R2L = {}; for (const [l,r] of Object.entries(L2R)) R2L[r] = l;
+
+const runes = Array.from(RUNES);
+const latin = runes.map(r => KEY[r]).join("");
+
+function counts(str){ const c = {}; for (const ch of str) c[ch] = (c[ch]||0)+1; return c; }
+const FULL = counts(latin);
+const ORDER = Object.keys(FULL).sort((a,b) => FULL[b]-FULL[a] || a.localeCompare(b));
+
+// ---- bar chart (single series, rank order fixed) ----
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function makeChart(svg, tip, wrap, onClick){
+  const W=960, H=300, L=40, R=10, T=14, B=56, max=64;
+  const pw=(W-L-R)/ORDER.length, bw=pw-10;
+  const y = v => T + (H-T-B) * (1 - v/max);
+  for (const g of [0,16,32,48,64]){ el("line",{x1:L,x2:W-R,y1:y(g),y2:y(g),class:g?"grid":"base"},svg); el("text",{x:L-6,y:y(g)+4,class:"axis","text-anchor":"end"},svg).textContent=g; }
+  const bars = {}, vals = {};
+  ORDER.forEach((l,i) => {
+    const x = L + i*pw + 5;
+    const p = el("path",{class:"bar",d:""},svg);
+    const v = el("text",{x:x+bw/2,y:y(0)-4,class:"val"},svg);
+    el("text",{x:x+bw/2,y:H-B+22,class:"lt"},svg).textContent = l;
+    el("text",{x:x+bw/2,y:H-B+44,class:"rl"},svg).textContent = L2R[l];
+    const hit = el("rect",{x:x-4,y:T,width:bw+8,height:H-T,class:"hit"},svg);
+    hit.addEventListener("mousemove", ev => {
+      const rc = wrap.getBoundingClientRect();
+      tip.style.display="block"; tip.style.left=(ev.clientX-rc.left+12)+"px"; tip.style.top=(ev.clientY-rc.top-30)+"px";
+      tip.innerHTML = `rank ${i+1} · <b>${l}</b> (${L2R[l]}) · ${hit.dataset.n||FULL[l]} of ${FULL[l]}`;
+    });
+    hit.addEventListener("mouseleave", () => tip.style.display="none");
+    if (onClick) hit.addEventListener("click", () => onClick(l));
+    bars[l] = {p, v, x, hit};
+  });
+  function set(c, sel){
+    for (const l of ORDER){
+      const n = c[l]||0, b = bars[l], top = y(n), base = y(0), r = Math.min(4, (base-top)/2, bw/2);
+      b.p.setAttribute("d", n ? `M${b.x},${base} V${top+r} Q${b.x},${top} ${b.x+r},${top} H${b.x+bw-r} Q${b.x+bw},${top} ${b.x+bw},${top+r} V${base} Z` : "");
+      b.p.setAttribute("class", "bar" + (sel===l ? " sel" : ""));
+      b.v.setAttribute("y", top-4); b.v.textContent = n || "";
+      b.hit.dataset.n = n;
+    }
+  }
+  return set;
+}
+
+const setHero = makeChart(document.getElementById("hero"), document.getElementById("heroTip"), document.getElementById("heroWrap"));
+setHero(FULL);
+
+// ---- post text ----
+document.getElementById("postRunes").textContent = RUNES;
+document.getElementById("postLatin").textContent = OP_LATIN;
+
+// ---- visualizer ----
+let sel = null, showLatin = false, upto = 544;
+const grid = document.getElementById("grid");
+const cells = runes.map((r,i) => { const s = document.createElement("span"); s.textContent = r; s.title = `#${i+1}: ${r} = ${KEY[r]}`; s.addEventListener("click", () => select(KEY[r])); grid.appendChild(s); return s; });
+const setViz = makeChart(document.getElementById("viz"), document.getElementById("vizTip"), document.getElementById("vizWrap"), l => select(l));
+function render(){
+  const c = counts(latin.slice(0, upto));
+  setViz(c, sel);
+  cells.forEach((s,i) => {
+    s.textContent = showLatin ? latin[i] : runes[i];
+    s.className = (i < upto ? "seen" : "") + (sel && latin[i]===sel ? " hl" : "") + (i === upto-1 ? " cur" : "");
+  });
+  grid.classList.toggle("lat", showLatin);
+  document.getElementById("scrubLbl").textContent = `${upto} / 544`;
+  const spelled = ORDER.map(l => (c[l]||0) === FULL[l] ? l : "·").join("");
+  document.getElementById("hlInfo").textContent = (sel ? `highlighted: ${sel} (${L2R[sel]}) × ${FULL[sel]}   ` : "") + `complete bars in rank order: ${spelled}`;
+}
+function select(l){ sel = (sel === l ? null : l); render(); }
+document.getElementById("scrub").addEventListener("input", e => { upto = +e.target.value; render(); });
+document.getElementById("toggleScript").addEventListener("click", e => { showLatin = !showLatin; e.target.textContent = showLatin ? "Show runes" : "Show Latin"; render(); });
+document.getElementById("clearHl").addEventListener("click", () => { sel = null; render(); });
+let timer = null;
+document.getElementById("playBtn").addEventListener("click", e => {
+  if (timer){ clearInterval(timer); timer = null; e.target.textContent = "▶ Play"; return; }
+  if (upto >= 544) upto = 0;
+  e.target.textContent = "❚❚ Pause";
+  timer = setInterval(() => { upto = Math.min(544, upto+4); document.getElementById("scrub").value = upto; render();
+    if (upto >= 544){ clearInterval(timer); timer = null; e.target.textContent = "▶ Play"; } }, 30);
+});
+render();
+
+// ---- key table ----
+const tb = document.querySelector("#keyTable tbody");
+ORDER.forEach((l,i) => {
+  const r = L2R[l], tr = document.createElement("tr");
+  tr.innerHTML = `<td class="r">${i+1}</td><td class="rn">${r}</td><td class="m">U+${r.codePointAt(0).toString(16).toUpperCase()}</td><td style="font-size:.8rem">RUNIC LETTER ${NAMES[r]}</td><td class="big m">${l}</td><td class="r">${FULL[l]}</td><td class="r">${FULL[l]/4}</td>`;
+  tb.appendChild(tr);
+});
+const tf = document.createElement("tr");
+tf.innerHTML = `<td></td><td></td><td></td><td><b>read down</b></td><td class="big m">${ORDER.join("")}</td><td class="r"><b>${latin.length}</b></td><td class="r">136</td>`;
+tb.appendChild(tf);
+
+// ---- decoder ----
+function decode(txt){
+  const letters = Array.from(txt).map(ch => R2L[ch] || ch.toLowerCase()).filter(ch => /[a-z]/.test(ch)).join("");
+  if (!letters) return "no letters or runes found";
+  const c = counts(letters);
+  const ord = Object.keys(c).sort((a,b) => c[b]-c[a] || a.localeCompare(b));
+  const ties = ord.filter((l,i) => i && c[ord[i-1]] === c[l]);
+  const lines = [];
+  lines.push(`${letters.length} letters, ${ord.length} distinct`);
+  lines.push(ord.map(l => `${l}:${c[l]}`).join("  "));
+  lines.push("");
+  lines.push("most → least frequent:  " + ord.join(""));
+  if (ord.join("").startsWith("bitly")) lines.push("→ https://bit.ly/" + ord.join("").slice(5));
+  lines.push(ties.length ? `ties (order arbitrary) at: ${ties.join(", ")}` : "no ties: the ranking is unambiguous");
+  return lines.join("\n");
+}
+document.getElementById("decLoad").addEventListener("click", () => { document.getElementById("decIn").value = RUNES; document.getElementById("decOut").textContent = decode(RUNES); });
+document.getElementById("decBtn").addEventListener("click", () => { document.getElementById("decOut").textContent = decode(document.getElementById("decIn").value); });
+
+// ---- encoder ----
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function encode(msg, step, seed){
+  const m = msg.toLowerCase().replace(/[^a-z]/g, "");
+  if (!m) return {err:"enter some letters"};
+  const dup = [...new Set(m)].filter(ch => m.indexOf(ch) !== m.lastIndexOf(ch));
+  if (dup.length) return {err:`repeated letter(s) ${dup.join(", ")}: a frequency ranking can only carry distinct letters`};
+  const bag = [];
+  Array.from(m).forEach((ch,i) => { for (let k=0; k<(m.length-i)*step; k++) bag.push(ch); });
+  const rnd = mulberry32(seed|0);
+  for (let i = bag.length-1; i > 0; i--){ const j = Math.floor(rnd()*(i+1)); [bag[i],bag[j]] = [bag[j],bag[i]]; }
+  return {lat: bag.join(""), rn: bag.map(ch => L2R[ch]).join("")};
+}
+function doEnc(){
+  const r = encode(document.getElementById("encIn").value, Math.max(1, +document.getElementById("encStep").value||1), +document.getElementById("encSeed").value||0);
+  document.getElementById("encOut").textContent = r.err ? "" : r.rn;
+  document.getElementById("encLat").innerHTML = r.err ? `<span class="bad">${r.err}</span>` : `${r.lat.length} letters: ${r.lat}<br><span class="ok">round trip: ${decode(r.rn).split("\n")[3]}</span>`;
+}
+document.getElementById("encBtn").addEventListener("click", doEnc);
+doEnc();
+document.getElementById("decLoad").click();
+</script>
+</body>
+</html>

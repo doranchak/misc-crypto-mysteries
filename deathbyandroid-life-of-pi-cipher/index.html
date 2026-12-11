@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“A new cipher I made based on the last”: word references + letter pairs + letter hash, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --vio:#7a3fb0; --vio-bg:#efe4fa; --dim:#b9b9b0;
+    --hl:#ffe08a;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --vio:#c9a2f0; --vio-bg:#2f2240; --dim:#55564f; --hl:#6b5a1c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:.8rem;word-break:break-all;white-space:pre-wrap;max-height:13em;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .pt{font-weight:600;font-size:1.02rem;letter-spacing:.01em;margin:6px 0 0;white-space:pre-wrap;font-family:var(--mono)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);color:var(--fg);background:var(--card);font-size:.95rem}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
+  .scroll{max-height:26em;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .scroll table th{position:sticky;top:0;background:var(--card)}
+  /* key grids */
+  .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;margin:8px 0}
+  .kgrid div{background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;padding:3px 0}
+  .kgrid div b{display:block;font-family:var(--mono);font-size:1.05rem}
+  .kgrid div i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .kgrid div.p{background:var(--warn-bg);border-color:var(--warn)}
+  .kgrid div.d{background:var(--accent-bg);border-color:var(--accent)}
+  .kgrid div.u{opacity:.45}
+  /* token chips */
+  .msg{display:flex;flex-wrap:wrap;gap:10px 10px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+  .w{display:flex;gap:2px;border-radius:6px;padding:2px;border:1px solid transparent}
+  .w.ref{cursor:pointer}
+  .w.ref:hover,.w.ref.sel{border-color:var(--blue);outline:2px solid var(--blue-bg)}
+  .lit{font-family:var(--mono);color:var(--muted);align-self:center;font-size:.9rem}
+  .tk{display:flex;flex-direction:column;align-items:center;border-radius:4px;padding:1px 3px;min-width:18px;background:var(--bg);border:1px solid var(--line)}
+  .tk b{font-size:.95rem;line-height:1.25;font-family:var(--mono);font-weight:600}
+  .tk i{font-style:normal;font-family:var(--mono);font-size:.62rem;color:var(--muted);line-height:1.1;white-space:nowrap}
+  .tk.par{background:var(--warn-bg);border-color:var(--warn)}
+  .tk.code{background:var(--accent-bg);border-color:var(--accent)}
+  .tk.code.amb{background:repeating-linear-gradient(45deg,var(--accent-bg),var(--accent-bg) 4px,var(--warn-bg) 4px,var(--warn-bg) 8px)}
+  .tk.refk{background:var(--blue-bg);border-color:var(--blue)}
+  .tk.refk.guess{border-style:dashed}
+  .tk.punc{background:transparent;border-color:transparent}
+  .legend{font-size:.82rem;color:var(--muted);margin:4px 0}
+  .legend span{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 12px;border:1px solid}
+  .bufview{font-family:var(--mono);font-size:.82rem;white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;max-height:16em;overflow:auto}
+  .bufview .tgt{background:var(--hl);outline:1px solid var(--warn)}
+  .bufview .src{background:var(--blue-bg);outline:1px solid var(--blue)}
+  .bufview .rf{color:var(--blue)}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);font-size:.85rem;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .steps{display:grid;grid-template-columns:200px 1fr;gap:6px 12px;font-size:.88rem;margin:10px 0}
+  .steps .sl{color:var(--muted)}
+  .steps .sv{font-family:var(--mono);font-size:.84rem;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+  .steps .sv .c{color:var(--accent);font-weight:700}
+  .steps .sv .r{color:var(--blue);font-weight:700}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .copy{font-family:var(--mono);font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap;word-break:break-word}
+  .amb{color:var(--warn)}
+  .guessw{text-decoration:underline dotted var(--warn)}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;A new cipher I made based on the last&rdquo;: solved</h1>
+<p class="sub">The message is the shipwreck scene that opens Part Two of Yann Martel&rsquo;s novel <i>Life of Pi</i> (2001), in which Pi shouts to Richard Parker to swim to the lifeboat. The cipher has five steps. Doubled letters are collapsed. A word that already occurs in the text written so far becomes <code>[n]</code>, the character offset of its first occurrence as a substring. Twelve letter pairs become numbers, with <i>sh</i> and <i>ea</i> both becoming <code>4</code>. Each remaining letter goes through a fixed substitution printed as <code>a</code>&ndash;<code>z</code> or <code>(a)</code>&ndash;<code>(z)</code>.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/codes/comments/18pzruq/a_new_cipher_i_made_based_on_the_last_can_you/">r/codes &ldquo;A new cipher I made based on the last. Can you decode it?&rdquo;</a>, posted by <b>u/deathbyandroid</b> on 2023-12-24 (flair &ldquo;Unsolved&rdquo;). The post is text only. The Arctic Shift archive copy, read on 2026-12-10, has five comments and no solution. A sister puzzle by the same poster, from June 2024, is solved in <a href="../deathbyandroid-bigram-cipher/">deathbyandroid-bigram-cipher</a>.</p>
+
+<div class="card answer">
+  <div class="label">Ciphertext (OP&rsquo;s text; Reddit&rsquo;s <code>\[</code> <code>\]</code> escapes removed)</div>
+  <div class="ct" id="ctext"></div>
+  <div class="label" style="margin-top:12px">Plaintext</div>
+  <p style="margin:2px 0 6px"><b>Yann Martel, <i>Life of Pi</i>, chapter&nbsp;37</b>: the passage from &ldquo;The ship sank.&rdquo; to &ldquo;&hellip; so little fish to catch?&rdquo; It has 416 words, the paragraph breaks are removed, and it uses straight quotes and hyphens where the book has dashes. The opening sentences decode like this:</p>
+  <div class="pt">the ship sank. it made a sound like a monstrous metalic burp.</div>
+  <div class="pt" style="font-weight:400;color:var(--muted);font-size:.9rem">restored: the ship sank. it made a sound like a monstrous metallic burp.</div>
+  <p style="font-size:.9rem;margin-top:10px">The rest of the passage is copyrighted, so this page does not print it. Every key needed to read it is in the tables below. To see the whole decryption, paste the ciphertext above into the <a href="#tools">decoder</a>.</p>
+</div>
+
+<div class="card">
+  <div class="label">Checks</div>
+  <ul>
+    <li>The text splits into <b>416 space-separated tokens</b>: 220 literal words and 196 <code>[n]</code> references to 65 different offsets.</li>
+    <li>All 196 references point <b>backwards</b>, and each points to the <b>first</b> place its word occurs in the text written so far. None of the 220 literal words occurs earlier, even as part of a longer word, which is why they stay literal.</li>
+    <li>Each of the 23 occurrences of code <code>4</code> gives a dictionary word for only one reading: 16 are <i>ea</i> and 7 are <i>sh</i>.</li>
+    <li><b>Round trip:</b> re-encrypting the decryption with the five steps below, in <a href="solve.py">solve.py</a> and in this page&rsquo;s own <a href="#tools">encoder</a>, gives back <b>all 3,121 characters</b> of the posted ciphertext exactly. <span id="jsRoundTrip"></span></li>
+  </ul>
+</div>
+
+<h2>The post</h2>
+<p>Under the ciphertext, OP wrote:</p>
+<blockquote>No one has solved the last cipher, but I decided to make this one and post it regardless because they&rsquo;re fun to make.<br><br>
+This cipher, like the last one, uses very similar techniques, which I will loosely cover to aid in its solution.<br><br>
+This cipher has four modular algorithms that work together for the final result you&rsquo;re seeing. The first two layers work on the plain text and work to destroy and obfuscate it. The third layer is a multistep scrambling algorithm which adds an extra layer of obfuscation using a new hash function on the plain text and then goes over the text one more time to scramble the alphabet with the same hash function as the last cipher. I don&rsquo;t expect either of those hashes to be undone, but I did expect them to be made useless by frequency analysis and reoccurrence, which is what the other layers and steps are meant to prevent. The last layer just &ldquo;flattens&rdquo; the output so it&rsquo;s more readable to humans. All of these steps except the destruction should be entirely possible to crack, I&rsquo;ve made sure not to include any underivable functions this time besides the ones that just scramble the 1:1 relationships in the text, a:d, e:w, etc.<br><br>
+This version also preserves punctuation. So, any punctuation you see was in the original text.</blockquote>
+<p>The post opens with <code>V sbyybjrq gur ehyrf</code>, ROT13 for &ldquo;I followed the rules&rdquo;, as OP&rsquo;s other posts do. &ldquo;The last cipher&rdquo; is OP&rsquo;s post of three days earlier, <a href="https://www.reddit.com/r/codes/comments/18nundj/">18nundj</a> (&ldquo;A cipher I developed for the sole purpose of avoiding the methods I often see here&rdquo;). That post also has letters in parentheses and <code>[n]</code> numbers.</p>
+<p>In the comments, u/timelyseeks guessed at RC4 and Italian. OP answered: &ldquo;It is in English! The original text is plaintext ascii, no encoding that I know of. Nothing you see is immediately convertable into english.&rdquo; u/AnimalCrossingFanMan joked that it &ldquo;obviously says &lsquo;secret code&rsquo;&rdquo;, and OP replied &ldquo;Eggsactly.&rdquo; Nobody posted a decryption.</p>
+<p><b>How OP&rsquo;s four layers seem to line up with the five steps.</b> Layers 1 and 2 (&ldquo;destroy and obfuscate&rdquo;) are the doubled-letter collapse (step 2) and the word references (step 3). Layer 3&rsquo;s &ldquo;new hash function&rdquo; is the pair code (step 4), which really is lossy, since <i>sh</i> and <i>ea</i> share a code. Its alphabet scramble is the letter substitution (step 5). Layer 4, the &ldquo;flattening&rdquo;, is the printed form: <code>(x)</code> for the upper half of the substitution&rsquo;s range, and <code>[n]</code> brackets. OP&rsquo;s &ldquo;a:d, e:w&rdquo; are only examples; the real key has a&rarr;a and e&rarr;g.</p>
+
+<h2>How it was solved</h2>
+<ol>
+  <li><b>Sort the symbols.</b> There are four kinds: plain lower-case letters; letters in parentheses, of which only six occur (<code>(a) (c) (d) (g) (h) (n)</code>); numbers inside words (<code>0 1 3 4 5 8 11 12 15 16 17</code>); and bracketed numbers <code>[n]</code> from 0 to 2372, which roughly increase through the text.</li>
+  <li><b>Crib &ldquo;the&rdquo;.</b> The text opens with <code>0g</code>, and <code>[0]</code> is the most common bracketed token (14 times). This gives <i>the</i> = <code>0g</code>, so 0&nbsp;=&nbsp;<i>th</i> and g&nbsp;=&nbsp;<i>e</i>. Then <code>0at</code>, <code>0i(n)</code> and <code>si0</code> read as <i>that</i>, <i>this</i> and <i>with</i>, and <code>kou</code> and <code>kg(n)</code> as <i>you</i> and <i>yes</i>.</li>
+  <li><b>Find the source.</b> <code>ri1ar(a) varmgr</code> decodes to <i>richard parker</i>. Together with <code>(n)4</code> = <i>sea</i>, <code>(c)ihgn16t</code> = <i>lifeboat</i> and later <i>tsimtsum</i> and <i>vishnu</i>, that pins the text to <i>Life of Pi</i>, where Pi watches the Tsimtsum sink and calls the tiger to the lifeboat.</li>
+  <li><b>Read the brackets as offsets.</b> With the passage aligned, <code>[10]</code> stands where the book has &ldquo;a&rdquo;, and character 10 of &ldquo;the ship sank.&rdquo; is the <i>a</i> of <i>sank</i>. <code>[6]</code> = &ldquo;I&rdquo; is the <i>i</i> of <i>ship</i>, and <code>[1]</code> = &ldquo;he&rdquo; is inside <i>the</i>. Every <code>[n]</code> fits once the count is made in the right version of the text: doubled letters already collapsed, letter pairs not yet coded, and earlier words already replaced by their <code>[n]</code> markers.</li>
+  <li><b>Check by re-encrypting.</b> Steps 1&ndash;5 below, applied to the decryption, reproduce the post exactly.</li>
+</ol>
+
+<h2>How it works</h2>
+<p><b>1. Lower case; line breaks deleted.</b> Paragraphs run together in the ciphertext, as in <code>satgr.i cr15(a)</code> (&ldquo;water.I cried&rdquo;). The break adds no character to the offsets. Capital letters are lost: the &ldquo;I&rdquo; of &ldquo;I saw&rdquo; is matched to the <i>i</i> in <i>ship</i>.</p>
+<p><b>2. Doubled letters collapsed</b>, in one left-to-right pass (<code>(.)\1 &rarr; \1</code>). <i>metallic</i> becomes <i>metalic</i>, <i>swimmer</i> <i>swimer</i>, <i>see</i> <i>se</i> and <i>been</i> <i>ben</i>. A single pass halves a long run, which explains <code>tr17g</code>: Pi&rsquo;s whistle &ldquo;TREEEEEE!&rdquo; becomes <i>treee!</i>, and later the leftover <i>ee</i> pair becomes 17. This step comes before step 3. <code>[68]</code> = &ldquo;thing&rdquo; lands on the <i>things</i> of the first paragraph only if <i>metallic</i> is counted as seven letters.</p>
+<p><b>3. Word references.</b> The text is split on spaces, so punctuation stays attached to its word. Each token is searched for in the output written so far, which already contains the earlier <code>[n]</code> markers. If it occurs anywhere, even inside a longer word, it is replaced by <code>[offset of the first match]</code>. Otherwise it is written out.</p>
+<ul>
+  <li>Matches can be <b>inside other words</b>: <code>[10]</code> &ldquo;a&rdquo; is in <i>sank</i>, <code>[181]</code> &ldquo;if&rdquo; in <i>lifeboat</i> (one after <code>[180]</code> &ldquo;life&rdquo;), <code>[235]</code> &ldquo;hard&rdquo; in <i>richard</i> (<code>[232]</code>), and <code>[54]</code> &ldquo;me&rdquo; in <i>metalic</i>.</li>
+  <li><b>Punctuation is part of the token.</b> &ldquo;parker,&rdquo; is <code>[240]</code> but &ldquo;parker?&rdquo; is <code>[325]</code>. The <i>second</i> &ldquo;Richard Parker?&rdquo; therefore has a literal <code>varmgr?</code>, because &ldquo;parker?&rdquo; had not been written yet. &ldquo;Allah protect me, Christ save me,&rdquo; uses <code>[1312]</code> (&ldquo;me,&rdquo;), not <code>[54]</code>.</li>
+  <li>A reference doesn&rsquo;t say <b>how long</b> the word is. <code>[524]</code> is both &ldquo;do&rdquo; and &ldquo;don&rsquo;t&rdquo;, and <code>[1662]</code> is both &ldquo;were&rdquo; and &ldquo;we&rdquo;. Punctuation after a referenced word is lost too. These are two of OP&rsquo;s &ldquo;destructions&rdquo;.</li>
+</ul>
+<p><b>4. Letter-pair codes</b>, for literal words only, matched greedily from the left. The offsets in step 3 count these pairs as two letters (otherwise <code>[10]</code> would be 8), so this step comes after it. The text uses 11 codes for 12 pairs:</p>
+<table><tr><th class="m">Code</th><th>Pair</th><th>Uses</th><th>Examples (literal words)</th></tr>
+<tr><td class="m"><b>0</b></td><td class="m">th</td><td>20</td><td>the, things, then, everything</td></tr>
+<tr><td class="m"><b>1</b></td><td class="m">ch</td><td>7</td><td>richard, childhood, christ, such</td></tr>
+<tr><td class="m"><b>3</b></td><td class="m">ck</td><td>4</td><td>stricken, kick</td></tr>
+<tr><td class="m"><b>4</b></td><td class="m">sh and ea</td><td>23</td><td>sh: ship, vanished, vishnu, shifting; ea: screaming, sea, heart, head</td></tr>
+<tr><td class="m"><b>5</b></td><td class="m">wh</td><td>5</td><td>whistle, what, where, why</td></tr>
+<tr><td class="m"><b>8</b></td><td class="m">ay</td><td>2</td><td>stay, way</td></tr>
+<tr><td class="m"><b>11</b></td><td class="m">ai</td><td>2</td><td>rain, pain</td></tr>
+<tr><td class="m"><b>12</b></td><td class="m">ue</td><td>2</td><td>value, question</td></tr>
+<tr><td class="m"><b>15</b></td><td class="m">ie</td><td>4</td><td>cried, believe, experienced, practicalities</td></tr>
+<tr><td class="m"><b>16</b></td><td class="m">oa</td><td>2</td><td>lifeboat</td></tr>
+<tr><td class="m"><b>17</b></td><td class="m">ee</td><td>2</td><td>treeeeee</td></tr>
+</table>
+<p>The pair codes are not a frequency list. Common pairs stay as letters: <i>er</i> 26&times;, <i>ng</i> 20&times;, <i>ou</i> 14&times;, <i>ar</i> 13&times;, <i>ow</i> 5&times;, <i>gh</i> 2&times; (in <i>nightmare</i>), <i>ey</i> 2&times; and <i>oi</i> 1&times;. <i>qu</i> is not coded either: <i>question</i> is <code>w12(n)tio(g)</code>, q&middot;<b>ue</b>&middot;s&middot;t&middot;io&middot;n. Codes 2, 6, 7, 9, 10, 13 and 14 never occur, so their pairs, if any, can&rsquo;t be recovered.</p>
+<p><b>5. Letter substitution</b> (OP&rsquo;s &ldquo;hash&rdquo;), for the letters left after step 4. Digits from step 4 and all punctuation pass through. The 26 letters map onto 20 symbols. For six symbols, a second letter is written with the symbol in parentheses: <i>d</i>&nbsp;=&nbsp;<code>(a)</code> beside <i>a</i>&nbsp;=&nbsp;<code>a</code>, <i>s</i>&nbsp;=&nbsp;<code>(n)</code> beside <i>b</i>&nbsp;=&nbsp;<code>n</code>, and so on. One way to read this: each letter gets a value from 0 to 51, and the flattening prints 0&ndash;25 as <code>a</code>&ndash;<code>z</code> and 26&ndash;51 as <code>(a)</code>&ndash;<code>(z)</code>. That is the &ldquo;value&rdquo; row below. No simple formula fits the values (quadratics mod m &le; 300 were tried), so the table is the key.</p>
+
+<h3>Worked example: the opening sentences</h3>
+<table><tr><th>Plaintext token</th><th class="m">Step 2</th><th>Step 3</th><th class="m">Step 4</th><th class="m">Step 5 (ciphertext)</th></tr>
+<tr><td class="m">the</td><td class="m">the</td><td>new &rarr; written out</td><td class="m"><b style="color:var(--accent)">0</b>e</td><td class="m"><b>0g</b></td></tr>
+<tr><td class="m">ship</td><td class="m">ship</td><td>new &rarr; written out</td><td class="m"><b style="color:var(--accent)">4</b>ip</td><td class="m"><b>4iv</b></td></tr>
+<tr><td class="m">sank.</td><td class="m">sank.</td><td>new &rarr; written out</td><td class="m">sank.</td><td class="m"><b>(n)a(g)m.</b></td></tr>
+<tr><td class="m">it</td><td class="m">it</td><td>new &rarr; written out</td><td class="m">it</td><td class="m"><b>it</b></td></tr>
+<tr><td class="m">made</td><td class="m">made</td><td>new &rarr; written out</td><td class="m">made</td><td class="m"><b>(d)a(a)g</b></td></tr>
+<tr><td class="m">a</td><td class="m">a</td><td><span style="color:var(--blue)"><b>[10]</b></span> <span style="color:var(--muted)">(in s<mark>a</mark>nk.)</span></td><td class="m">&ndash;</td><td class="m"><b>[10]</b></td></tr>
+<tr><td class="m">sound</td><td class="m">sound</td><td>new &rarr; written out</td><td class="m">sound</td><td class="m"><b>(n)ou(g)(a)</b></td></tr>
+<tr><td class="m">like</td><td class="m">like</td><td>new &rarr; written out</td><td class="m">like</td><td class="m"><b>(c)img</b></td></tr>
+<tr><td class="m">a</td><td class="m">a</td><td><span style="color:var(--blue)"><b>[10]</b></span> <span style="color:var(--muted)">(in s<mark>a</mark>nk.)</span></td><td class="m">&ndash;</td><td class="m"><b>[10]</b></td></tr>
+<tr><td class="m">monstrous</td><td class="m">monstrous</td><td>new &rarr; written out</td><td class="m">monstrous</td><td class="m"><b>(d)o(g)(n)trou(n)</b></td></tr>
+<tr><td class="m">metallic</td><td class="m">metalic</td><td>new &rarr; written out</td><td class="m">metalic</td><td class="m"><b>(d)gta(c)ic</b></td></tr>
+<tr><td class="m">burp.</td><td class="m">burp.</td><td>new &rarr; written out</td><td class="m">burp.</td><td class="m"><b>nurv.</b></td></tr>
+</table>
+
+<h2>Keys</h2>
+<h3>Letters (step 5), plaintext &rarr; ciphertext</h3>
+<div class="legend"><span style="background:var(--card);border-color:var(--line)"></span>printed as a plain letter<span style="background:var(--warn-bg);border-color:var(--warn)"></span>printed in parentheses (values 26&ndash;51)</div>
+<div class="kgrid" id="kPlain"></div>
+<h3>Letters, ciphertext &rarr; plaintext</h3>
+<div class="legend">Six cipher letters (<code>b e f p q y</code>) never occur.</div>
+<div class="kgrid" id="kCipher"></div>
+<div class="copy" id="keyCopy"></div>
+
+<h3>Word references (step 3), all 65 offsets</h3>
+<p>The last column gives the word that the offset falls in, as the step-3 text has it (doubled letters collapsed), with the matched characters highlighted. Restored spellings are in brackets.</p>
+<div class="scroll"><table><tr><th class="m">[n]</th><th>Token (step-3 form)</th><th>Uses</th><th>First occurrence, in the step-3 text</th></tr>
+<tr><td class="m"><b>[0]</b></td><td><code>the</code></td><td>14</td><td class="m"><mark>the</mark></td></tr>
+<tr><td class="m"><b>[1]</b></td><td><code>he</code></td><td>6</td><td class="m">t<mark>he</mark></td></tr>
+<tr><td class="m"><b>[6]</b></td><td><code>i</code></td><td>6</td><td class="m">sh<mark>i</mark>p</td></tr>
+<tr><td class="m"><b>[10]</b></td><td><code>a</code></td><td>10</td><td class="m">s<mark>a</mark>nk.</td></tr>
+<tr><td class="m"><b>[15]</b></td><td><code>it</code></td><td>2</td><td class="m"><mark>it</mark></td></tr>
+<tr><td class="m"><b>[18]</b></td><td><code>made</code></td><td>1</td><td class="m"><mark>made</mark></td></tr>
+<tr><td class="m"><b>[28]</b></td><td><code>so</code></td><td>2</td><td class="m"><mark>so</mark>und</td></tr>
+<tr><td class="m"><b>[45]</b></td><td><code>on</code></td><td>2</td><td class="m">m<mark>on</mark>strous</td></tr>
+<tr><td class="m"><b>[54]</b></td><td><code>me</code></td><td>4</td><td class="m"><mark>me</mark>talic</td></tr>
+<tr><td class="m"><b>[68]</b></td><td><code>thing</code></td><td>1</td><td class="m"><mark>thing</mark>s</td></tr>
+<tr><td class="m"><b>[70]</b></td><td><code>in</code></td><td>7</td><td class="m">th<mark>in</mark>gs</td></tr>
+<tr><td class="m"><b>[82]</b></td><td><code>at</code></td><td>2</td><td class="m"><mark>at</mark></td></tr>
+<tr><td class="m"><b>[89]</b></td><td><code>surface</code></td><td>1</td><td class="m"><mark>surface</mark></td></tr>
+<tr><td class="m"><b>[97]</b></td><td><code>and</code></td><td>13</td><td class="m"><mark>and</mark></td></tr>
+<tr><td class="m"><b>[109]</b></td><td><code>is</code></td><td>4</td><td class="m">van<mark>is</mark>hed.</td></tr>
+<tr><td class="m"><b>[116]</b></td><td><code>every</code></td><td>1</td><td class="m"><mark>every</mark>thing</td></tr>
+<tr><td class="m"><b>[127]</b></td><td><code>was</code></td><td>4</td><td class="m"><mark>was</mark></td></tr>
+<tr><td class="m"><b>[135]</b></td><td><code>am</code></td><td>2</td><td class="m">scre<mark>am</mark>ing:</td></tr>
+<tr><td class="m"><b>[146]</b></td><td><code>se</code> (see)</td><td>2</td><td class="m"><mark>se</mark>a,</td></tr>
+<tr><td class="m"><b>[161]</b></td><td><code>my</code></td><td>7</td><td class="m"><mark>my</mark></td></tr>
+<tr><td class="m"><b>[164]</b></td><td><code>hear</code></td><td>1</td><td class="m"><mark>hear</mark>t.</td></tr>
+<tr><td class="m"><b>[171]</b></td><td><code>from</code></td><td>2</td><td class="m"><mark>from</mark></td></tr>
+<tr><td class="m"><b>[180]</b></td><td><code>life</code></td><td>1</td><td class="m"><mark>life</mark>boat</td></tr>
+<tr><td class="m"><b>[181]</b></td><td><code>if</code></td><td>1</td><td class="m">l<mark>if</mark>eboat</td></tr>
+<tr><td class="m"><b>[216]</b></td><td><code>water</code></td><td>2</td><td class="m"><mark>water</mark>.i</td></tr>
+<tr><td class="m"><b>[232]</b></td><td><code>richard</code></td><td>5</td><td class="m">&quot;<mark>richard</mark></td></tr>
+<tr><td class="m"><b>[235]</b></td><td><code>hard</code></td><td>1</td><td class="m">&quot;ric<mark>hard</mark></td></tr>
+<tr><td class="m"><b>[240]</b></td><td><code>parker,</code></td><td>1</td><td class="m"><mark>parker,</mark></td></tr>
+<tr><td class="m"><b>[254]</b></td><td><code>that</code></td><td>2</td><td class="m"><mark>that</mark></td></tr>
+<tr><td class="m"><b>[259]</b></td><td><code>you</code></td><td>6</td><td class="m"><mark>you</mark>?</td></tr>
+<tr><td class="m"><b>[264]</b></td><td><code>it&#x27;s</code></td><td>3</td><td class="m"><mark>it&#x27;s</mark></td></tr>
+<tr><td class="m"><b>[280]</b></td><td><code>to</code></td><td>9</td><td class="m"><mark>to</mark></td></tr>
+<tr><td class="m"><b>[297]</b></td><td><code>this</code></td><td>2</td><td class="m"><mark>this</mark></td></tr>
+<tr><td class="m"><b>[298]</b></td><td><code>his</code></td><td>4</td><td class="m">t<mark>his</mark></td></tr>
+<tr><td class="m"><b>[307]</b></td><td><code>would</code></td><td>2</td><td class="m"><mark>would</mark></td></tr>
+<tr><td class="m"><b>[325]</b></td><td><code>parker?</code></td><td>3</td><td class="m"><mark>parker?</mark></td></tr>
+<tr><td class="m"><b>[437]</b></td><td><code>of</code></td><td>8</td><td class="m"><mark>of</mark></td></tr>
+<tr><td class="m"><b>[477]</b></td><td><code>vishnu,</code></td><td>1</td><td class="m"><mark>vishnu,</mark></td></tr>
+<tr><td class="m"><b>[505]</b></td><td><code>you,</code></td><td>2</td><td class="m"><mark>you,</mark></td></tr>
+<tr><td class="m"><b>[524]</b></td><td><code>do</code>, <code>don&#x27;t</code></td><td>2</td><td class="m"><mark>don&#x27;t</mark></td></tr>
+<tr><td class="m"><b>[530]</b></td><td><code>give</code></td><td>1</td><td class="m"><mark>give</mark></td></tr>
+<tr><td class="m"><b>[535]</b></td><td><code>up</code></td><td>1</td><td class="m"><mark>up</mark>,</td></tr>
+<tr><td class="m"><b>[605]</b></td><td><code>treee!</code> (treeeeee!)</td><td>7</td><td class="m"><mark>treee!</mark></td></tr>
+<tr><td class="m"><b>[688]</b></td><td><code>not</code></td><td>5</td><td class="m"><mark>not</mark></td></tr>
+<tr><td class="m"><b>[713]</b></td><td><code>had</code></td><td>1</td><td class="m"><mark>had</mark></td></tr>
+<tr><td class="m"><b>[729]</b></td><td><code>loked</code> (looked)</td><td>1</td><td class="m"><mark>loked</mark></td></tr>
+<tr><td class="m"><b>[763]</b></td><td><code>swiming</code> (swimming)</td><td>1</td><td class="m"><mark>swiming</mark></td></tr>
+<tr><td class="m"><b>[845]</b></td><td><code>hel</code> (hell)</td><td>1</td><td class="m"><mark>hel</mark>ples.&quot;richard</td></tr>
+<tr><td class="m"><b>[868]</b></td><td><code>can</code></td><td>2</td><td class="m"><mark>can</mark></td></tr>
+<tr><td class="m"><b>[886]</b></td><td><code>what</code></td><td>2</td><td class="m"><mark>what</mark></td></tr>
+<tr><td class="m"><b>[891]</b></td><td><code>has</code></td><td>1</td><td class="m"><mark>has</mark></td></tr>
+<tr><td class="m"><b>[913]</b></td><td><code>tel</code> (tell)</td><td>3</td><td class="m"><mark>tel</mark></td></tr>
+<tr><td class="m"><b>[984]</b></td><td><code>i&#x27;m</code></td><td>2</td><td class="m"><mark>i&#x27;m</mark></td></tr>
+<tr><td class="m"><b>[988]</b></td><td><code>stil</code> (still)</td><td>1</td><td class="m"><mark>stil</mark></td></tr>
+<tr><td class="m"><b>[1100]</b></td><td><code>are</code></td><td>2</td><td class="m">nightm<mark>are</mark>.</td></tr>
+<tr><td class="m"><b>[1312]</b></td><td><code>me,</code></td><td>2</td><td class="m"><mark>me,</mark></td></tr>
+<tr><td class="m"><b>[1359]</b></td><td><code>can&#x27;t</code></td><td>1</td><td class="m"><mark>can&#x27;t</mark></td></tr>
+<tr><td class="m"><b>[1420]</b></td><td><code>any</code></td><td>1</td><td class="m"><mark>any</mark></td></tr>
+<tr><td class="m"><b>[1479]</b></td><td><code>such</code></td><td>3</td><td class="m"><mark>such</mark></td></tr>
+<tr><td class="m"><b>[1662]</b></td><td><code>were</code>, <code>we</code></td><td>3</td><td class="m"><mark>were</mark></td></tr>
+<tr><td class="m"><b>[1695]</b></td><td><code>kep</code> (keep)</td><td>1</td><td class="m"><mark>kep</mark>t</td></tr>
+<tr><td class="m"><b>[1878]</b></td><td><code>kick!</code></td><td>1</td><td class="m"><mark>kick!</mark></td></tr>
+<tr><td class="m"><b>[2248]</b></td><td><code>reason</code></td><td>1</td><td class="m"><mark>reason</mark>,</td></tr>
+<tr><td class="m"><b>[2290]</b></td><td><code>than</code></td><td>1</td><td class="m"><mark>than</mark></td></tr>
+<tr><td class="m"><b>[2372]</b></td><td><code>why</code></td><td>2</td><td class="m"><mark>why</mark></td></tr>
+</table></div>
+
+<h3>Code 4, in order of occurrence</h3>
+<p class="copy">1&nbsp;<b>sh</b>&nbsp;(ship) &middot; 2&nbsp;<b>sh</b>&nbsp;(vanished) &middot; 3&nbsp;<b>ea</b>&nbsp;(screaming) &middot; 4&nbsp;<b>ea</b>&nbsp;(sea) &middot; 5&nbsp;<b>ea</b>&nbsp;(heart) &middot; 6&nbsp;<b>ea</b>&nbsp;(head) &middot; 7&nbsp;<b>sh</b>&nbsp;(vishnu) &middot; 8&nbsp;<b>ea</b>&nbsp;(please) &middot; 9&nbsp;<b>ea</b>&nbsp;(heard) &middot; 10&nbsp;<b>sh</b>&nbsp;(shifting) &middot; 11&nbsp;<b>ea</b>&nbsp;(dream) &middot; 12&nbsp;<b>ea</b>&nbsp;(real) &middot; 13&nbsp;<b>ea</b>&nbsp;(bear) &middot; 14&nbsp;<b>ea</b>&nbsp;(heart) &middot; 15&nbsp;<b>ea</b>&nbsp;(weak) &middot; 16&nbsp;<b>ea</b>&nbsp;(steadily) &middot; 17&nbsp;<b>ea</b>&nbsp;(beasts) &middot; 18&nbsp;<b>ea</b>&nbsp;(heaven) &middot; 19&nbsp;<b>ea</b>&nbsp;(reason) &middot; 20&nbsp;<b>sh</b>&nbsp;(shine) &middot; 21&nbsp;<b>sh</b>&nbsp;(shelter) &middot; 22&nbsp;<b>ea</b>&nbsp;(greater) &middot; 23&nbsp;<b>sh</b>&nbsp;(fish)</p>
+
+<h3>Restored doubled letters (step 2 is lossy)</h3>
+<p>Words where the collapsed form was restored using a dictionary and context. <i>god</i>&nbsp;&rarr;&nbsp;<i>good</i> and <i>son</i>&nbsp;&rarr;&nbsp;<i>soon</i> are cases where the collapsed form is itself a word. The number of E&rsquo;s in the whistle can&rsquo;t be recovered: five or six both collapse to <i>treee</i>.</p>
+<p class="copy">acount&nbsp;&rarr;&nbsp;account, alah&nbsp;&rarr;&nbsp;allah, alowed&nbsp;&rarr;&nbsp;allowed, ben&nbsp;&rarr;&nbsp;been, bubled&nbsp;&rarr;&nbsp;bubbled, childhod&nbsp;&rarr;&nbsp;childhood, dazling&nbsp;&rarr;&nbsp;dazzling, diping&nbsp;&rarr;&nbsp;dipping, fet&nbsp;&rarr;&nbsp;feet, fod&nbsp;&rarr;&nbsp;food, geting&nbsp;&rarr;&nbsp;getting, god&nbsp;&rarr;&nbsp;good, hapened&nbsp;&rarr;&nbsp;happened, hapy&nbsp;&rarr;&nbsp;happy, hel&nbsp;&rarr;&nbsp;hell, helples&nbsp;&rarr;&nbsp;helpless, kep&nbsp;&rarr;&nbsp;keep, litle&nbsp;&rarr;&nbsp;little, loked&nbsp;&rarr;&nbsp;looked, metalic&nbsp;&rarr;&nbsp;metallic, muhamad&nbsp;&rarr;&nbsp;muhammad, pul&nbsp;&rarr;&nbsp;pull, riping&nbsp;&rarr;&nbsp;ripping, se&nbsp;&rarr;&nbsp;see, sen&nbsp;&rarr;&nbsp;seen, smal&nbsp;&rarr;&nbsp;small, son&nbsp;&rarr;&nbsp;soon, stil&nbsp;&rarr;&nbsp;still, stired&nbsp;&rarr;&nbsp;stirred, strugling&nbsp;&rarr;&nbsp;struggling, sufer&nbsp;&rarr;&nbsp;suffer, swimer&nbsp;&rarr;&nbsp;swimmer, swiming&nbsp;&rarr;&nbsp;swimming, tel&nbsp;&rarr;&nbsp;tell, tosing&nbsp;&rarr;&nbsp;tossing, treee&nbsp;&rarr;&nbsp;treeeeee, worywart&nbsp;&rarr;&nbsp;worrywart, i&rsquo;l&nbsp;&rarr;&nbsp;i&rsquo;ll</p>
+
+<h2>Visualizer</h2>
+<p>Each ciphertext token is shown over its decoded value. Click or hover over a blue <code>[n]</code> reference to see where it points in the step-3 text below (yellow: the referenced characters; blue: the reference itself). The view shows whatever is in the decoder box below. It starts with the opening sentences; paste the full ciphertext there to see the rest.</p>
+<div class="legend"><span style="background:var(--bg);border-color:var(--line)"></span>letter<span style="background:var(--warn-bg);border-color:var(--warn)"></span>letter in parentheses<span style="background:var(--accent-bg);border-color:var(--accent)"></span>pair code<span style="background:var(--blue-bg);border-color:var(--blue)"></span><code>[n]</code> reference</div>
+<div class="msg" id="viz"></div>
+<div class="label">Step-3 text (what the offsets count), as rebuilt from the box below</div>
+<div class="bufview" id="bufview"></div>
+
+<h2 id="tools">Decoder and encoder</h2>
+<div class="card">
+  <div class="label">Decoder</div>
+  <label class="field" for="decIn">Ciphertext (paste the transcription from the top of the page to read it all)</label>
+  <textarea id="decIn" rows="5"></textarea>
+  <div class="row">
+    <label><input type="checkbox" id="optPost" checked> use this post&rsquo;s reference lengths and code-4 choices</label>
+    <label><input type="checkbox" id="optFix" checked> restore doubled letters</label>
+  </div>
+  <div class="out" id="decOut"></div>
+  <p style="font-size:.82rem;color:var(--muted)">Without the post&rsquo;s tables, a code 4 is shown as <span class="amb">&lsaquo;sh|ea&rsaquo;</span>. A reference whose length is unknown is read from its offset to the end of the word there, and is <span class="guessw">underlined</span>.</p>
+</div>
+<div class="card">
+  <div class="label">Encoder (OP&rsquo;s five steps)</div>
+  <label class="field" for="encIn">Plaintext</label>
+  <textarea id="encIn" rows="4"></textarea>
+  <div class="steps" id="encSteps"></div>
+  <div class="row"><button id="encToDec">Send the ciphertext to the decoder</button></div>
+</div>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="solve.py">solve.py</a> holds the complete key and the five-step encoder. It decrypts, checks the reference rules and the round trip, and writes <a href="results/results.json">results/results.json</a>. It prints statistics only; <code>--show</code> prints the decryption on your own terminal.</li>
+  <li><a href="work/ciphertext.txt">work/ciphertext.txt</a> is the ciphertext taken from the post&rsquo;s <code>selftext</code>. <a href="work/reddit_posts_arctic_shift.json">work/reddit_posts_arctic_shift.json</a> and <a href="work/reddit_comments_arctic_shift.json">work/reddit_comments_arctic_shift.json</a> are the Arctic Shift archive records of this post, OP&rsquo;s two earlier posts and this thread&rsquo;s comments.</li>
+  <li><a href="work/build_report.py">work/build_report.py</a> and <a href="work/template.html">work/template.html</a> build this page.</li>
+</ul>
+</main>
+<script>
+const D = {"ct": "0g 4iv (n)a(g)m. it (d)a(a)g [10] (n)ou(g)(a) (c)img [10] (d)o(g)(n)trou(n) (d)gta(c)ic nurv. 0i(g)(h)(n) nun(c)g(a) at [0] (n)urhacg a(g)(a) 0g(g) da(g)i4g(a). gdgrk0i(g)(h) sa(n) (n)cr4(d)i(g)(h): [0] (n)4, [0] si(g)(a), (d)k l4rt. hro(d) [0] (c)ihgn16t [6] (n)as (n)o(d)g0i(g)(h) [70] [0] satgr.i cr15(a), \"ri1ar(a) varmgr, [109] 0at kou? it'(n) [28] [235] to (n)g. ol, [254] 0i(n) r11(g) sou(c)(a) (n)tov! [232] varmgr? [232] [325] kg(n), [15] [109] kou!\"i cou(c)(a) [146] [298] l4(a). [1] [127] (n)tru(h)(c)i(g)(h) [280] (n)t8 [82] [0] [89] oh [0] satgr.\"jg(n)u(n), (d)ark, (d)ula(d)a(a) [97] di4(g)u, los (h)o(a) [280] [146] kou, [232] varmgr! (a)o(g)'t (h)idg uv, v(c)4(n)g. co(d)g [280] [0] (c)ihgn16t. [524] [259] [164] [297] 5i(n)t(c)g? tr17g! [605] [605] [259] l4r(a) ri(h)lt. (n)si(d), (n)si(d)! kou'rg [10] (n)tro(g)(h) (n)si(d)gr. [264] (g)ot [10] lu(g)(a)rg(a) hgt.\"lg la(a) (n)g(g) (d)g. [1] (c)omg(a) va(g)ic-(n)tri3g(g). [1] (n)tartg(a) (n)si(d)i(g)(h) [161] s8. [0] [216] anout li(d) [127] 4ihti(g)(h) si(c)(a)(c)k. [1] [729] (n)(d)a(c) [97] lg(c)v(c)g(n).\"ri1ar(a) [240] ca(g) [259] ng(c)15dg 5at la(n) lavg(g)g(a) [280] u(n)? tg(c) [54] [264] [10] na(a) (a)r4(d). [913] [54] [264] [688] r4(c). [913] [54] i'(d) (n)ti(c) [70] [161] nu(g)m [45] [0] t(n)i(d)t(n)u(d) [97] [984] to(n)i(g)(h) [97] tur(g)i(g)(h) [97] (n)o(g) i'(c) samg [535] [171] [297] (g)i(h)lt(d)arg. [913] [54] [984] [988] lavk. (d)o0gr, [161] tg(g)(a)gr (h)uar(a)ia(g) a(g)(h)g(c) [437] si(n)(a)o(d), 5grg [1100] [259] [97] [505] ha0gr, [161] (c)odi(g)(h) sorksart? [97] [505] radi, (a)az(c)i(g)(h) lgro [437] [161] 1i(c)(a)lo(a)? [477] vrg(n)grdg (d)g, a(c)al vrotgct [1312] 1ri(n)t (n)adg [1312] [6] ca(g)'t n4r it! [605] [605] tr17g!\"i [127] [688] sou(g)(a)g(a) [70] a(g)k vart [437] [161] no(a)k, nut [6] [713] (g)gdgr gxvgr15(g)cg(a) (n)u1 i(g)tg(g)(n)g v11(g), [1479] [10] rivi(g)(h) [437] [0] (g)grdg(n), [1479] [10] a1g [437] [0] l4rt.lg [307] [688] (d)amg it. [1] [307] (a)ros(g). [1] [127] lar(a)(c)k (d)odi(g)(h) horsar(a) [97] [298] (d)odg(d)g(g)t(n) sgrg s4m. [298] (g)o(n)g [97] (d)ou0 mgvt (a)ivi(g)(h) u(g)(a)grsatgr. o(g)(c)k [298] gkg(n) [1662] (n)t4(a)i(c)k [45] (d)g.\"5at [1100] [259] (a)oi(g)(h), [232] [325] [524] [259] (c)odg (c)ihg? [1695] [763] 0g(g)! [605] [605] [605] mi3 si0 kour (c)g(h)(n). mi3! [1878] mi3!\"lg (n)tirg(a) [70] [0] [216] [97] [18] [280] (n)si(d).\"a(g)(a) [886] [437] [161] gxtg(g)(a)g(a) ha(d)i(c)k-nir(a)(n), n4(n)t(n) [97] rgvti(c)g(n)? 0gk [280] ladg (a)ros(g)g(a). [116] (n)i(g)(h)(c)g [68] [6] da(c)12 [70] [180] [891] ng(g) (a)g(n)trokg(a). [97] [6] [135] a(c)osg(a) [688] gxv(c)a(g)atio(g)? [6] [135] [280] (n)uhgr [845] si0out [1420] acou(g)t [171] l4dg(g)? [70] [254] ca(n)g, [886] [109] [0] vurvo(n)g [437] r4(n)o(g), [232] [325] [109] [15] [688] (d)org 0a(g) [280] 4i(g)g [82] vractica(c)it15(n)-0g (h)gti(g)(h) [437] ho(a), c(c)o0i(g)(h) [97] 4g(c)tgr? 5k [1359] [2248] [530] (h)r4tgr a(g)(n)sgr(n)? [2372] [868] [1662] 0ros [10] w12(n)tio(g) hur0gr [2290] [1662] [868] vu(c) [70] [10] a(g)(n)sgr? [2372] [1479] [10] da(n)t (g)gt [181] 0grg'(n) [28] (c)it(c)g hi4 [280] cat1?\"", "enc": {"a": "a", "b": "n", "c": "c", "d": "(a)", "e": "g", "f": "h", "g": "(h)", "h": "l", "i": "i", "j": "j", "k": "m", "l": "(c)", "m": "(d)", "n": "(g)", "o": "o", "p": "v", "q": "w", "r": "r", "s": "(n)", "t": "t", "u": "u", "v": "d", "w": "s", "x": "x", "y": "k", "z": "z"}, "val": {"a": 0, "b": 13, "c": 2, "d": 26, "e": 6, "f": 7, "g": 33, "h": 11, "i": 8, "j": 9, "k": 12, "l": 28, "m": 29, "n": 32, "o": 14, "p": 21, "q": 22, "r": 17, "s": 39, "t": 19, "u": 20, "v": 3, "w": 18, "x": 23, "y": 10, "z": 25}, "digraphs": [["th", "0"], ["ch", "1"], ["ck", "3"], ["sh", "4"], ["ea", "4"], ["wh", "5"], ["ay", "8"], ["ai", "11"], ["ue", "12"], ["ie", "15"], ["oa", "16"], ["ee", "17"]], "ref": {"0": "the", "1": "he", "6": "i", "10": "a", "15": "it", "18": "made", "28": "so", "45": "on", "54": "me", "68": "thing", "70": "in", "82": "at", "89": "surface", "97": "and", "109": "is", "116": "every", "127": "was", "135": "am", "146": "se", "161": "my", "164": "hear", "171": "from", "180": "life", "181": "if", "216": "water", "232": "richard", "235": "hard", "240": "parker,", "254": "that", "259": "you", "264": "it's", "280": "to", "297": "this", "298": "his", "307": "would", "325": "parker?", "437": "of", "477": "vishnu,", "505": "you,", "524": "do", "530": "give", "535": "up", "605": "treee!", "688": "not", "713": "had", "729": "loked", "763": "swiming", "845": "hel", "868": "can", "886": "what", "891": "has", "913": "tel", "984": "i'm", "988": "stil", "1100": "are", "1312": "me,", "1359": "can't", "1420": "any", "1479": "such", "1662": "we", "1695": "kep", "1878": "kick!", "2248": "reason", "2290": "than", "2372": "why"}, "refOcc": {"524": ["do", "don't"], "1662": ["were", "we", "we"]}, "four": ["sh", "sh", "ea", "ea", "ea", "ea", "sh", "ea", "ea", "sh", "ea", "ea", "ea", "ea", "ea", "ea", "ea", "ea", "ea", "sh", "sh", "ea", "sh"], "fix": {"acount": "account", "alah": "allah", "alowed": "allowed", "bubled": "bubbled", "childhod": "childhood", "dazling": "dazzling", "diping": "dipping", "geting": "getting", "god": "good", "hapened": "happened", "hapy": "happy", "helples": "helpless", "litle": "little", "loked": "looked", "metalic": "metallic", "muhamad": "muhammad", "riping": "ripping", "smal": "small", "stil": "still", "stired": "stirred", "strugling": "struggling", "sufer": "suffer", "swimer": "swimmer", "swiming": "swimming", "tel": "tell", "tosing": "tossing", "worywart": "worrywart", "se": "see", "fet": "feet", "sen": "seen", "ben": "been", "son": "soon", "fod": "food", "pul": "pull", "l": "ll", "hel": "hell", "kep": "keep", "treee": "treeeeee"}, "defaultDec": "0g 4iv (n)a(g)m. it (d)a(a)g [10] (n)ou(g)(a) (c)img [10] (d)o(g)(n)trou(n) (d)gta(c)ic nurv.", "defaultEnc": "It was Christmas Eve, and the cipher maker shared a new puzzle. Each new word was written out, and each repeated word became a number."};
+const ENC = D.enc, DEC = {};
+for (const k in ENC) DEC[ENC[k]] = k;
+const DG = D.digraphs, DGDEC = {};
+for (const [d, c] of DG) (DGDEC[c] = DGDEC[c] || []).push(d);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('ctext').textContent = D.ct;
+
+/* ---------------- encoder (steps 1-5) ---------------- */
+const collapse = s => s.replace(/(.)\1/g, '$1');
+function digraphParts(tok) {
+  const out = []; let i = 0;
+  while (i < tok.length) {
+    let hit = null;
+    for (const [d, c] of DG) if (tok.startsWith(d, i)) { hit = [d, c]; break; }
+    if (hit) { out.push({code: hit[1], dg: hit[0]}); i += 2; } else { out.push({ch: tok[i]}); i++; }
+  }
+  return out;
+}
+const scramble = parts => parts.map(p => p.code !== undefined ? p.code : (ENC[p.ch] !== undefined ? ENC[p.ch] : p.ch)).join('');
+function encrypt(text) {
+  const s1 = text.toLowerCase().replace(/\r/g, '').replace(/\n/g, '');
+  const s2 = collapse(s1);
+  let buf = ''; const toks = [];
+  for (const tok of s2.split(' ')) {
+    if (buf) buf += ' ';
+    const f = tok ? buf.indexOf(tok) : -1;
+    if (f >= 0) { const e = '[' + f + ']'; buf += e; toks.push({ref: f, tok, emit: e}); }
+    else { buf += tok; const parts = digraphParts(tok); toks.push({ref: null, tok, parts, emit: scramble(parts)}); }
+  }
+  return {s1, s2, buf, toks, out: toks.map(t => t.emit).join(' ')};
+}
+
+/* ---------------- decoder ---------------- */
+function lexChunk(chunk) {
+  const units = []; const re = /\([a-z]\)|\d+|[a-z]|[\s\S]/g; let m;
+  while ((m = re.exec(chunk))) {
+    const t = m[0];
+    if (/^\d+$/.test(t)) {
+      let i = 0;
+      while (i < t.length) {
+        const two = t.substr(i, 2), one = t[i];
+        if (two.length === 2 && DGDEC[two]) { units.push({sym: two, kind: 'code', opts: DGDEC[two]}); i += 2; }
+        else if (DGDEC[one]) { units.push({sym: one, kind: 'code', opts: DGDEC[one]}); i += 1; }
+        else { units.push({sym: one, kind: 'other', opts: [one]}); i += 1; }
+      }
+    } else if (DEC[t] !== undefined) units.push({sym: t, kind: t[0] === '(' ? 'par' : 'let', opts: [DEC[t]]});
+    else units.push({sym: t, kind: 'other', opts: [t]});
+  }
+  return units;
+}
+function restoreWord(w) { return w.replace(/[a-z]+/g, p => D.fix[p] || p); }
+function decode(input, usePost, useFix) {
+  const text = input.replace(/\r/g, '').replace(/\s*\n\s*/g, ' ').trim();
+  const isPrefix = usePost && D.ct.startsWith(text);
+  const segs = []; const re = /\[\d+\]|[a-z0-9()]+|[\s\S]/g; let m; let k4 = 0;
+  while ((m = re.exec(text))) {
+    const s = m[0];
+    if (/^\[\d+\]$/.test(s)) segs.push({kind: 'ref', ct: s, n: +s.slice(1, -1), buf: s});
+    else if (/^[a-z0-9()]+$/.test(s)) {
+      const units = lexChunk(s); let b = '';
+      for (const u of units) {
+        if (u.opts.length > 1) { u.pick = isPrefix ? D.four[k4++] : null; b += u.pick || u.opts[0]; }
+        else b += u.opts[0];
+      }
+      segs.push({kind: 'lit', ct: s, units, buf: b});
+    } else segs.push({kind: 'p', ct: s, buf: s});
+  }
+  const buf = segs.map(s => s.buf).join('');
+  let pos = 0; const occ = {};
+  for (const s of segs) {
+    s.pos = pos;
+    if (s.kind === 'ref') {
+      const n = s.n; const k = occ[n] = (occ[n] || 0) + 1;
+      let word = null;
+      if (usePost) {
+        const cand = D.refOcc[n] ? D.refOcc[n][k - 1] : D.ref[n];
+        if (cand && buf.substr(n, cand.length) === cand && n < pos) word = cand;
+      }
+      if (word !== null) { s.word = word; s.sure = true; }
+      else if (n < pos) { const mm = /^[a-z0-9']+/.exec(buf.slice(n)); s.word = mm ? mm[0] : '?'; s.sure = false; }
+      else { s.word = '?'; s.sure = false; }
+    }
+    pos += s.buf.length;
+  }
+  return {segs, buf, isPrefix};
+}
+function litText(s, html) {
+  let out = '';
+  for (const u of s.units) {
+    if (u.opts.length > 1 && !u.pick) out += html ? '<span class="amb">&lsaquo;' + u.opts.join('|') + '&rsaquo;</span>' : '{' + u.opts.join('|') + '}';
+    else out += html ? esc(u.pick || u.opts[0]) : (u.pick || u.opts[0]);
+  }
+  return out;
+}
+function renderDecode() {
+  const usePost = document.getElementById('optPost').checked, useFix = document.getElementById('optFix').checked;
+  const r = decode(document.getElementById('decIn').value, usePost, useFix);
+  let html = '';
+  for (const s of r.segs) {
+    if (s.kind === 'lit') {
+      const plain = s.units.every(u => u.opts.length === 1 || u.pick);
+      html += plain && useFix && usePost ? esc(restoreWord(s.buf)) : litText(s, true);
+    } else if (s.kind === 'ref') {
+      const w = useFix && usePost ? restoreWord(s.word) : s.word;
+      html += s.sure ? esc(w) : '<span class="guessw" title="length unknown">' + esc(w) + '</span>';
+    } else html += esc(s.ct);
+  }
+  document.getElementById('decOut').innerHTML = html || '&nbsp;';
+  renderViz(r, usePost && useFix);
+}
+
+/* ---------------- visualizer ---------------- */
+let curViz = null;
+function renderViz(r, fix) {
+  curViz = r;
+  const box = document.getElementById('viz'); box.innerHTML = '';
+  let word = null;
+  const flush = () => { if (word) { box.appendChild(word); word = null; } };
+  r.segs.forEach((s, i) => {
+    if (s.kind === 'p' && /\s/.test(s.ct)) { flush(); return; }
+    if (!word) { word = document.createElement('div'); word.className = 'w'; }
+    if (s.kind === 'lit') {
+      for (const u of s.units) {
+        const d = document.createElement('div');
+        d.className = 'tk ' + (u.kind === 'code' ? 'code' + (u.opts.length > 1 ? ' amb' : '') : u.kind === 'par' ? 'par' : '');
+        const val = u.opts.length > 1 ? (u.pick || u.opts.join('|')) : u.opts[0];
+        d.innerHTML = '<b>' + esc(u.sym) + '</b><i>' + esc(val) + '</i>';
+        d.title = u.kind === 'code' ? 'pair code ' + u.sym + ' = ' + u.opts.join(' or ') : u.kind === 'par' ? 'letter in parentheses' : 'letter';
+        word.appendChild(d);
+      }
+    } else if (s.kind === 'ref') {
+      word.classList.add('ref'); word.dataset.seg = i;
+      const d = document.createElement('div'); d.className = 'tk refk' + (s.sure ? '' : ' guess');
+      d.innerHTML = '<b>' + esc(s.ct) + '</b><i>' + esc(fix ? restoreWord(s.word) : s.word) + '</i>';
+      d.title = 'first occurrence at offset ' + s.n;
+      word.appendChild(d);
+    } else {
+      const d = document.createElement('div'); d.className = 'tk punc';
+      d.innerHTML = '<b>' + esc(s.ct) + '</b><i>&nbsp;</i>'; word.appendChild(d);
+    }
+  });
+  flush();
+  box.querySelectorAll('.w.ref').forEach(w => {
+    const show = () => { box.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel')); w.classList.add('sel'); drawBuf(+w.dataset.seg); };
+    w.addEventListener('mouseenter', show); w.addEventListener('click', show);
+  });
+  drawBuf(null);
+}
+function drawBuf(segIdx) {
+  const r = curViz, el = document.getElementById('bufview');
+  if (!r) return;
+  const b = r.buf; let tgt = [-1, -1], src = [-1, -1];
+  if (segIdx !== null) {
+    const s = r.segs[segIdx];
+    tgt = [s.n, s.n + (s.word && s.word !== '?' ? s.word.length : 0)];
+    src = [s.pos, s.pos + s.buf.length];
+  }
+  const cut = new Set([0, b.length, ...tgt, ...src].filter(x => x >= 0 && x <= b.length));
+  const pts = [...cut].sort((x, y) => x - y); let html = '';
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], z = pts[i + 1], piece = esc(b.slice(a, z)).replace(/\[\d+\]/g, '<span class="rf">$&</span>');
+    if (a >= tgt[0] && z <= tgt[1] && tgt[1] > tgt[0]) html += '<span class="tgt">' + piece + '</span>';
+    else if (a >= src[0] && z <= src[1] && src[1] > src[0]) html += '<span class="src">' + piece + '</span>';
+    else html += piece;
+  }
+  el.innerHTML = html;
+  const t = el.querySelector('.tgt'); if (t) t.scrollIntoView({block: 'nearest'});
+}
+
+/* ---------------- encoder UI ---------------- */
+function renderEnc() {
+  const r = encrypt(document.getElementById('encIn').value);
+  const codeHtml = r.toks.map(t => t.ref !== null ? '<span class="r">[' + t.ref + ']</span>' :
+    t.parts.map(p => p.code !== undefined ? '<span class="c">' + p.code + '</span>' : esc(p.ch)).join('')).join(' ');
+  const refHtml = esc(r.buf).replace(/\[\d+\]/g, '<span class="r">$&</span>');
+  const rows = [
+    ['1. lower case, no line breaks', esc(r.s1)],
+    ['2. doubled letters collapsed', esc(r.s2)],
+    ['3. repeated tokens &rarr; [offset]', refHtml],
+    ['4. letter pairs &rarr; codes', codeHtml],
+    ['5. letter substitution = ciphertext', esc(r.out)],
+  ];
+  document.getElementById('encSteps').innerHTML = rows.map(([l, v]) => '<div class="sl">' + l + '</div><div class="sv">' + (v || '&nbsp;') + '</div>').join('');
+  return r.out;
+}
+
+/* ---------------- key grids ---------------- */
+(function keys() {
+  const kp = document.getElementById('kPlain'), kc = document.getElementById('kCipher');
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  for (const p of letters) {
+    const c = ENC[p], d = document.createElement('div');
+    d.className = c[0] === '(' ? 'p' : '';
+    d.innerHTML = '<i>' + p + '</i><b>' + c + '</b><i>' + D.val[p] + '</i>';
+    kp.appendChild(d);
+  }
+  for (const c of letters) {
+    for (const sym of [c, '(' + c + ')']) {
+      if (sym.length > 1 && DEC[sym] === undefined) continue;
+      const d = document.createElement('div');
+      if (DEC[sym] === undefined) d.className = 'u'; else if (sym[0] === '(') d.className = 'p';
+      d.innerHTML = '<i>' + sym + '</i><b>' + (DEC[sym] || '&ndash;') + '</b>';
+      kc.appendChild(d);
+    }
+  }
+  document.getElementById('keyCopy').textContent =
+    'plain  ' + letters.split('').join('   ') + '\ncipher ' + letters.split('').map(p => (ENC[p] + '   ').slice(0, 3)).join(' ') +
+    '\npairs  ' + DG.map(([d, c]) => d + '=' + c).join('  ');
+})();
+
+/* ---------------- wire up ---------------- */
+const decIn = document.getElementById('decIn'), encIn = document.getElementById('encIn');
+decIn.value = D.defaultDec; encIn.value = D.defaultEnc;
+decIn.addEventListener('input', renderDecode);
+document.getElementById('optPost').addEventListener('change', renderDecode);
+document.getElementById('optFix').addEventListener('change', renderDecode);
+encIn.addEventListener('input', renderEnc);
+document.getElementById('encToDec').addEventListener('click', () => { decIn.value = renderEnc(); renderDecode(); decIn.scrollIntoView({block: 'center'}); });
+renderEnc(); renderDecode();
+/* self-check: decode the post with the post tables, restore, re-encrypt, compare (nothing is displayed but the result) */
+(function selfCheck() {
+  const r = decode(D.ct, true, true);
+  const words = [];
+  for (const m of r.buf.matchAll(/\S+/g)) {
+    const seg = r.segs.find(s => s.kind === 'ref' && s.pos === m.index);
+    words.push(restoreWord(seg ? seg.word : m[0]));
+  }
+  const ok = encrypt(words.join(' ')).out === D.ct;
+  document.getElementById('jsRoundTrip').innerHTML = ok ? '<span class="ok">This page re-checks it on load: OK.</span>' : '<span class="bad">This page&rsquo;s own round-trip check failed.</span>';
+})();
+</script>
+</body>
+</html>

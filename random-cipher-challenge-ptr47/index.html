@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Random Cipher Challenge” (u/PTR47, 2015): running-difference cipher, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:1rem;word-break:break-all}
+  .pt{font-weight:700;font-size:1.25rem;margin:6px 0 0;letter-spacing:.03em}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  .steps3{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:10px 0}
+  .steps3 .st{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .steps3 .st b{display:block;color:var(--accent)}
+  .steps3 .arr{align-self:center;color:var(--muted);font-size:1.4rem}
+  /* visualizer */
+  .grid{display:flex;flex-wrap:wrap;gap:10px 14px;margin:12px 0;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .word{display:flex;gap:2px}
+  .cell{display:flex;flex-direction:column;align-items:center;width:30px;border-radius:6px;padding:2px 0;cursor:pointer;border:1px solid transparent}
+  .cell:hover{border-color:var(--line)}
+  .cell .c{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .cell .r{font-family:var(--mono);font-size:.8rem;color:var(--blue)}
+  .cell .p{font-weight:700;font-size:1.05rem;line-height:1.2}
+  .cell.hid .r,.cell.hid .p{visibility:hidden}
+  .cell.cur{background:var(--accent-bg);border-color:var(--accent)}
+  .cell.impl .c{font-style:italic}
+  .rowlabels{font-size:.8rem;color:var(--muted)}
+  .rowlabels span{display:inline-block;margin-right:16px}
+  .rowlabels i{font-style:normal;font-family:var(--mono)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .controls input[type=range]{flex:1;min-width:200px}
+  button{font:inherit;font-size:.9rem;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.92rem;margin:8px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card);white-space:pre-wrap}
+  textarea{width:100%;font-family:var(--mono);font-size:.9rem;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+  .out{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:2.4em;word-break:break-all;margin:6px 0}
+  .opts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.9rem;margin:6px 0}
+  .opts input[type=number]{width:60px}
+  .bar{display:inline-block;height:10px;background:var(--accent);border-radius:2px;vertical-align:middle}
+  .bar.lo{background:var(--muted)}
+  details summary{cursor:pointer;color:var(--accent)}
+  .keytbl td,.keytbl th{text-align:center;padding:3px 4px;font-family:var(--mono)}
+  .keytbl th:first-child,.keytbl td:first-child{text-align:left;font-family:system-ui,sans-serif;color:var(--muted)}
+  .chain td{font-family:var(--mono);text-align:center;padding:2px 4px}
+  .small{font-size:.86rem;color:var(--muted)}
+  .thread td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Random Cipher Challenge” — solved</h1>
+<p class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/3xfuo1/random_cipher_challenge/">3xfuo1</a> by u/PTR47, 2015-12-19 (first posted 2015-10-06 in r/FBYUIWQTRCF398t36271). 202 digits, no solution posted at the time. Solved 2026-12-10.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext (102 letters; the first, W, is implied by the start value 0)</div>
+  <div class="pt">WE HOPE THAT WHEN THE INSECTS TAKE OVER THE WORLD THEY WILL REMEMBER WITH GRATITUDE HOW WE TOOK THEM ALONG ON ALL OUR PICNICS</div>
+  <p class="small" style="margin-top:10px">This is a well-known one-line quip, usually credited to the American newspaper columnist <b>Bill Vaughan</b>. I found that credit only in quotation collections, not in a primary source.</p>
+</div>
+
+<div class="card">
+  <div class="label">Method (three steps, as the OP's hints say)</div>
+  <div class="steps3">
+    <div class="st"><b>1. Caesar +4</b>Each plaintext letter is shifted 4 places forward (W→A, E→I, H→L …).</div>
+    <div class="arr">→</div>
+    <div class="st"><b>2. Letter → number</b>A = 00, B = 01 … Z = 25.</div>
+    <div class="arr">→</div>
+    <div class="st"><b>3. Running difference</b>Each number is replaced by <i>this − previous</i> (mod 26). The first letter, W, becomes A = 00, so it serves as the starting value and is left out.</div>
+  </div>
+  <p><b>Decryption:</b> split the string into pairs, keep a running total mod 26 starting from 0, then shift each letter back by 4. No key is needed. The shift of 4 is the only free value, and the starting value 0 gives the expected W.</p>
+</div>
+
+<div class="card">
+  <div class="label">Ciphertext as posted (202 digits)</div>
+  <div class="ct" id="ctRaw"></div>
+</div>
+
+<h2>Visualizer: running sum, one pair at a time</h2>
+<p>Each column shows the <span class="mono" style="color:var(--muted)">cipher pair</span>, the <span class="mono" style="color:var(--blue)">running total mod 26 (as a letter)</span>, and the <b>plaintext letter</b>, which is that total shifted back by 4. The first column (in italics) is the implied start value 0 = A, which decodes to W. Click any column, drag the slider, or press play.</p>
+<div class="controls">
+  <button id="bPrev">◀</button><button id="bPlay">▶ play</button><button id="bNext">▶|</button>
+  <input type="range" id="slider" min="0" max="101" value="101">
+  <button id="bAll">show all</button>
+  <span class="small" id="pos"></span>
+</div>
+<div class="explain" id="explain"></div>
+<div class="grid" id="grid"></div>
+<div class="rowlabels"><span><i>08</i> = cipher pair</span><span><i style="color:var(--blue)">I</i> = running total</span><span><b>E</b> = plaintext (total − 4)</span></div>
+
+<h2>Transcription</h2>
+<p>The selftext is one unbroken run of 202 digits. It is identical in the 2015-10-06 r/FBYUIWQTRCF398t36271 post and the 2015-12-19 r/codes post. Read at even offsets, all 101 pairs fall in 00–25, and every value from 00 to 25 occurs. Read at odd offsets, 71 of the 100 pairs exceed 25, so the pair boundaries are certain. With A = 0 (as u/jimbojetset35 did), the pairs read:</p>
+<div class="card ct" id="ctLetters"></div>
+
+<h2>How it was found</h2>
+<ol>
+  <li><b>Pairs → letters.</b> The 101 letters have an index of coincidence of <b>1.01</b> (normalised: random ≈ 1.00, English ≈ 1.73). A plain substitution would keep the English value, so the outer layer must hide letter frequencies. The periodic IC shows no period from 2 to 15.</li>
+  <li><b>Scan simple numeric layers.</b> The hints said the last step works on numbers. So I tried keystreams and chaining rules that a hand-cipher maker could apply to a number list, and ranked each by the IC of the result (93 transforms, <code>work/solve.py</code>):
+    <table style="margin:8px 0;max-width:640px">
+      <tr><th>transform applied to the 101 numbers</th><th>IC</th><th></th></tr>
+      <tbody id="icTable"></tbody>
+    </table>
+    Only the <b>running sum</b> reaches English IC. The other transforms are noise. Progressive and quadratic keys, Fibonacci, prime, π and e digit keys all stay at 1.17 or below.</li>
+  <li><b>Read the running sum.</b> <span class="mono">ILSTIXLEXALIRXLIMRWIGX…</span> has English frequencies but the wrong alphabet. Of the 26 Caesar shifts, only −4 reads as English: <span class="mono">EHOPETHATWHENTHEINSECTS…</span>. Starting the sum at 0 gives one more letter in front, A − 4 = <b>W</b>, which completes “WE HOPE”.</li>
+  <li><b>Check by re-encrypting.</b> Caesar +4, then A0–Z25, then successive differences, reproduces all 202 digits exactly (<code>results/solve_output.txt</code>).</li>
+</ol>
+
+<h3>The OP's hints, explained</h3>
+<table>
+  <tr><th>Hint (u/PTR47, spoiler-tagged)</th><th>Meaning</th></tr>
+  <tr><td>“[the last step is Letter&gt;Number?] — unlikely to be the first or last step”</td><td>Letter → number is step 2, between the Caesar shift and the differencing.</td></tr>
+  <tr><td>“There will be 3 steps. Two of them are common encryptions. This was not done to FURTHER COMPLICATE or OBFUSCATE the primary cipher, but rather because both are required for cryptanalysis.”</td><td>The two common encryptions are the <b>Caesar shift</b> and <b>A1Z26-style numbering</b> (here A = 0). The primary cipher is the <b>running difference</b>. It needs numbers to do arithmetic. The Caesar shift is nearly invisible in differences (shifting every letter by the same amount cancels out). It only matters for the first value, and +4 makes the first letter W into A = 0, so the chain starts from zero. To decrypt you undo both: sum the numbers, then shift back by 4.</td></tr>
+  <tr><td>“The second step is letter&gt;number”</td><td>Confirms the order: letters → Caesar → numbers → differences.</td></tr>
+</table>
+
+<h3>Equivalent ways to describe the same cipher</h3>
+<ul>
+  <li><b>Plaintext autokey.</b> c<sub>i</sub> = p<sub>i</sub> − p<sub>i−1</sub> (mod 26) is an autokey cipher (variant-Beaufort form) whose key is the plaintext itself, delayed by one letter, with primer W. A Caesar shift cancels in the subtraction, so the step-1 shift only shows up through the starting value.</li>
+  <li><b>Atbash + Beaufort order.</b> Atbash (A↔Z), then A0–Z25, then <i>previous − current</i>, gives the same 202 digits. Atbash flips the sign of every difference, and taking previous − current flips it back. So the posted digits cannot tell this reading apart from Caesar +4, and both decrypt the same way: running sum, then −4.</li>
+  <li><b>Kept-first-value reading.</b> Equivalently, encrypt “EHOPE…” (without the W) with Caesar +4, keep the first number (08 = I) as is, and difference the rest. The digits are the same. The W only comes back because the chain starts at 0. Encrypting the full text with an implicit previous value 0 would give a leading <span class="mono">00</span>, and the posted string simply leaves it out.</li>
+</ul>
+
+<h2>Full key table</h2>
+<p>Steps 1 and 2 together (plaintext letter → Caesar +4 → number):</p>
+<div style="overflow-x:auto"><table class="keytbl" id="keyTbl"></table></div>
+<p>Step 3: c<sub>i</sub> = (n<sub>i</sub> − n<sub>i−1</sub>) mod 26 with n<sub>−1</sub> = n(W) = 0. Decryption: n<sub>i</sub> = (n<sub>i−1</sub> + c<sub>i</sub>) mod 26, then read n through the table above in reverse.</p>
+<details><summary>Full chain, all 102 letters (plaintext → +4 → number → difference = cipher pair)</summary>
+  <div style="overflow-x:auto"><table class="chain" id="chainTbl"></table></div>
+</details>
+
+<h2>Encoder / decoder</h2>
+<div class="card">
+  <div class="label">Decode digits</div>
+  <textarea id="decIn" rows="3"></textarea>
+  <div class="opts">
+    <label>Caesar shift back <input type="number" id="decShift" value="4" min="0" max="25"></label>
+    <label>start value <input type="number" id="decStart" value="0" min="0" max="25"></label>
+    <label><input type="checkbox" id="decShowStart" checked> show the letter for the start value</label>
+  </div>
+  <div class="out" id="decOut"></div>
+</div>
+<div class="card">
+  <div class="label">Encode text</div>
+  <textarea id="encIn" rows="3">We hope that when the insects take over the world they will remember with gratitude how we took them along on all our picnics.</textarea>
+  <div class="opts">
+    <label>Caesar shift <input type="number" id="encShift" value="4" min="0" max="25"></label>
+    <label><input type="checkbox" id="encDrop" checked> leave out the first letter's value, as the OP did (decodes exactly only when that value is 00)</label>
+  </div>
+  <div class="out" id="encOut"></div>
+  <div class="small" id="encCheck"></div>
+</div>
+
+<h2>The Reddit threads and credits</h2>
+<table class="thread">
+  <tr><th>When (UTC)</th><th>Who</th><th>What</th></tr>
+  <tr><td>2015-10-06 01:03</td><td>u/PTR47</td><td>First posting, “<a href="https://www.reddit.com/r/FBYUIWQTRCF398t36271/comments/3nncej/just_trying_something_out/">Just trying something out</a>” in r/FBYUIWQTRCF398t36271. The 18 comments are mostly chat with u/APLA01. PTR47: “I had the code above floating around in my head. I don't expect it will be terribly difficult, but I'm wondering how long it will take to solve.” and “No, it's all mine.” Nobody attempted it.</td></tr>
+  <tr><td>2015-12-19 06:31</td><td>u/PTR47</td><td>Reposted to r/codes as “<a href="https://www.reddit.com/r/codes/comments/3xfuo1/random_cipher_challenge/">Random Cipher Challenge</a>”: “I posted this two or so months ago on another sub, and it's never been solved.”</td></tr>
+  <tr><td>2015-12-19 13:13</td><td>u/probabilitydoughnut</td><td>Guessed: “The last step is Letter&gt;Number?” The right idea, but in the wrong position.</td></tr>
+  <tr><td>2015-12-19 15:05</td><td>u/PTR47</td><td>Hint: “unlikely to be the first or last step”.</td></tr>
+  <tr><td>2015-12-21 17:29</td><td>u/jimbojetset35</td><td>Split the digits into pairs 00–25 and read them as A = 0 letters (the correct first step back). Tried frequency analysis, Caesar, Atbash, rail fence, Vigenère, and wrapping/interleaving, but none of them worked.</td></tr>
+  <tr><td>2015-12-21 18:35</td><td>u/PTR47</td><td>Hints: “There will be 3 steps …” and “The second step is letter&gt;number”.</td></tr>
+</table>
+<p>That was all the activity. The thread was never flaired as solved and no plaintext was ever posted. The running-sum step and the Caesar −4 were found here, in 2026.</p>
+
+<h2>Files and tools</h2>
+<ul>
+  <li><code>work/solve.py</code>: pair split, IC scan of 93 numeric transforms, running sum, Caesar search, and forward re-encryption checks. Output in <code>results/solve_output.txt</code>.</li>
+  <li><code>source/</code>: Arctic Shift / pullpush JSON for the post, the comments and the original posting.</li>
+  <li>This page: the decoder and encoder run in plain JavaScript and rebuild every table from the 202 digits.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+  <li>u/PTR47, “Random Cipher Challenge”, r/codes, 2015-12-19: <a href="https://www.reddit.com/r/codes/comments/3xfuo1/random_cipher_challenge/">reddit.com/r/codes/comments/3xfuo1</a>. Comments by u/probabilitydoughnut, u/jimbojetset35 and u/PTR47.</li>
+  <li>u/PTR47, “Just trying something out”, r/FBYUIWQTRCF398t36271, 2015-10-06: <a href="https://www.reddit.com/r/FBYUIWQTRCF398t36271/comments/3nncej/just_trying_something_out/">reddit.com/r/FBYUIWQTRCF398t36271/comments/3nncej</a>. Chat with u/APLA01.</li>
+  <li>Archives used to fetch the threads: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=3xfuo1">Arctic Shift API</a> and <a href="https://api.pullpush.io/reddit/search/comment/?link_id=3xfuo1&amp;size=100">pullpush.io</a>.</li>
+  <li>Quote credited to Bill Vaughan in quotation collections, e.g. <a href="https://quotes.schollz.com/subject/insects">Quotation Explorer, “Insects”</a> and <a href="https://greatest-quotations.com/search/quotes-insects.html">greatest-quotations.com</a>. These are secondary sources, not a primary citation.</li>
+</ul>
+
+</main>
+<script>
+const CT = "0803070115151419190311230906142304050512241725010710201007091302142318180320181614232024120300061308180815031305121114251109191511010901030708000815210022091423081411032519082513110003062324192011212016";
+const SHIFT = 4;
+const WORDS = "WE HOPE THAT WHEN THE INSECTS TAKE OVER THE WORLD THEY WILL REMEMBER WITH GRATITUDE HOW WE TOOK THEM ALONG ON ALL OUR PICNICS".split(" ");
+const A = i => String.fromCharCode(65 + ((i % 26) + 26) % 26);
+const mod = x => ((x % 26) + 26) % 26;
+const pairs = s => { const d = s.replace(/\D/g, ""); const o = []; for (let i = 0; i + 1 < d.length; i += 2) o.push(+d.slice(i, i + 2)); return o; };
+
+function decode(digits, shift, start) {
+  const c = pairs(digits); let t = start; const run = [], pt = [];
+  for (const x of c) { t = mod(t + x); run.push(t); pt.push(A(t - shift)); }
+  return { c, run, pt: pt.join("") };
+}
+function encode(text, shift, drop) {
+  const L = text.toUpperCase().replace(/[^A-Z]/g, "");
+  const n = [...L].map(ch => mod(ch.charCodeAt(0) - 65 + shift));
+  const out = []; let prev = 0;
+  n.forEach((v, i) => { out.push(mod(v - prev)); prev = v; });
+  if (drop && out.length) out.shift();
+  return { L, n, digits: out.map(v => String(v).padStart(2, "0")).join("") };
+}
+
+// --- header blocks
+document.getElementById("ctRaw").textContent = CT;
+const D = decode(CT, SHIFT, 0);
+document.getElementById("ctLetters").textContent = D.c.map(A).join(" ");
+
+// --- IC table (values from work/solve.py)
+const ICS = [["running (cumulative) sum mod 26", 1.735], ["quadratic key −7·i²", 1.169], ["difference with lag 17", 1.164],
+  ["sum of neighbours, lag 17", 1.156], ["Fibonacci key", 1.128], ["raw pairs (no transform)", 1.014], ["English reference", 1.73]];
+document.getElementById("icTable").innerHTML = ICS.map(([n, v]) =>
+  `<tr><td>${n}</td><td class="m">${v.toFixed(3)}</td><td><span class="bar ${v > 1.5 ? "" : "lo"}" style="width:${Math.round((v - 0.8) * 160)}px"></span></td></tr>`).join("");
+
+// --- key table
+(function () {
+  let h = "<tr><th>plaintext</th>", m = "<tr><th>Caesar +4</th>", b = "<tr><th>number</th>";
+  for (let i = 0; i < 26; i++) { h += `<td>${A(i)}</td>`; m += `<td>${A(i + SHIFT)}</td>`; b += `<td>${String(mod(i + SHIFT)).padStart(2, "0")}</td>`; }
+  document.getElementById("keyTbl").innerHTML = h + "</tr>" + m + "</tr>" + b + "</tr>";
+})();
+
+// --- full chain table
+(function () {
+  const full = "W" + D.pt; const rows = [];
+  const E = encode(full, SHIFT, false);
+  for (let s = 0; s < full.length; s += 26) {
+    const idx = [...Array(Math.min(26, full.length - s)).keys()].map(k => k + s);
+    rows.push("<tr><th>#</th>" + idx.map(i => `<td class="small">${i}</td>`).join("") + "</tr>");
+    rows.push("<tr><th>plain</th>" + idx.map(i => `<td><b>${full[i]}</b></td>`).join("") + "</tr>");
+    rows.push("<tr><th>+4</th>" + idx.map(i => `<td>${A(E.n[i])}</td>`).join("") + "</tr>");
+    rows.push("<tr><th>n</th>" + idx.map(i => `<td>${String(E.n[i]).padStart(2, "0")}</td>`).join("") + "</tr>");
+    rows.push("<tr><th>cipher</th>" + idx.map(i => i === 0 ? `<td class="small">(00)</td>` : `<td style="color:var(--accent)">${String(D.c[i - 1]).padStart(2, "0")}</td>`).join("") + "</tr>");
+    rows.push("<tr><td colspan='27'>&nbsp;</td></tr>");
+  }
+  document.getElementById("chainTbl").innerHTML = rows.join("");
+})();
+
+// --- visualizer
+const grid = document.getElementById("grid");
+const cells = [];
+(function () {
+  // column 0 = implied start (W), columns 1..101 = pairs
+  let k = 0;
+  WORDS.forEach(w => {
+    const wd = document.createElement("div"); wd.className = "word";
+    for (let j = 0; j < w.length; j++, k++) {
+      const el = document.createElement("div"); el.className = "cell" + (k === 0 ? " impl" : "");
+      const cv = k === 0 ? "(0)" : String(D.c[k - 1]).padStart(2, "0");
+      const rv = k === 0 ? 0 : D.run[k - 1];
+      const pv = k === 0 ? A(-SHIFT) : D.pt[k - 1];
+      el.innerHTML = `<span class="c">${cv}</span><span class="r">${A(rv)}</span><span class="p">${pv}</span>`;
+      const idx = k; el.onclick = () => setPos(idx);
+      wd.appendChild(el); cells.push(el);
+    }
+    grid.appendChild(wd);
+  });
+})();
+const slider = document.getElementById("slider"), explain = document.getElementById("explain"), posEl = document.getElementById("pos");
+let cur = 101, timer = null;
+function setPos(i) {
+  cur = Math.max(0, Math.min(101, i)); slider.value = cur;
+  cells.forEach((el, k) => { el.classList.toggle("hid", k > cur); el.classList.toggle("cur", k === cur); });
+  posEl.textContent = `letter ${cur + 1} of 102`;
+  if (cur === 0) {
+    explain.textContent = "start: running total = 0 (A).  A − 4 = W   (implied first letter, not written in the ciphertext)";
+  } else {
+    const prev = cur === 1 ? 0 : D.run[cur - 2], c = D.c[cur - 1], t = D.run[cur - 1];
+    explain.textContent = `pair #${cur}: ${String(c).padStart(2, "0")}    total ${String(prev).padStart(2, "0")} (${A(prev)}) + ${String(c).padStart(2, "0")} = ${prev + c}` +
+      (prev + c >= 26 ? ` − 26 = ${t}` : "") + ` → ${A(t)}    ${A(t)} − 4 = ${D.pt[cur - 1]}\n` +
+      `so far: W${D.pt.slice(0, cur)}`;
+  }
+}
+slider.oninput = () => setPos(+slider.value);
+document.getElementById("bPrev").onclick = () => setPos(cur - 1);
+document.getElementById("bNext").onclick = () => setPos(cur + 1);
+document.getElementById("bAll").onclick = () => { stop(); setPos(101); };
+function stop() { if (timer) { clearInterval(timer); timer = null; document.getElementById("bPlay").textContent = "▶ play"; } }
+document.getElementById("bPlay").onclick = () => {
+  if (timer) { stop(); return; }
+  if (cur >= 101) setPos(0);
+  document.getElementById("bPlay").textContent = "❚❚ pause";
+  timer = setInterval(() => { if (cur >= 101) stop(); else setPos(cur + 1); }, 220);
+};
+setPos(101);
+
+// --- decoder / encoder
+const decIn = document.getElementById("decIn"); decIn.value = CT;
+function runDec() {
+  const sh = +document.getElementById("decShift").value || 0, st = +document.getElementById("decStart").value || 0;
+  const c = pairs(decIn.value); let t = st; let out = "";
+  const lead = A(st - sh);
+  for (const x of c) { t = mod(t + x); out += A(t - sh); }
+  document.getElementById("decOut").textContent = (document.getElementById("decShowStart").checked ? lead : "") + out;
+}
+["decIn", "decShift", "decStart", "decShowStart"].forEach(id => document.getElementById(id).addEventListener("input", runDec));
+const encIn = document.getElementById("encIn");
+function runEnc() {
+  const sh = +document.getElementById("encShift").value || 0, drop = document.getElementById("encDrop").checked;
+  const E = encode(encIn.value, sh, drop);
+  document.getElementById("encOut").textContent = E.digits;
+  document.getElementById("encCheck").textContent = E.digits === CT ? "✓ identical to u/PTR47's 202-digit ciphertext" : `${E.digits.length} digits`;
+}
+["encIn", "encShift", "encDrop"].forEach(id => document.getElementById(id).addEventListener("input", runEnc));
+runDec(); runEnc();
+</script>
+</body>
+</html>

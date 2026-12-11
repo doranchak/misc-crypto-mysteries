@@ -233,6 +233,26 @@ ctl_rows = ''.join(f'<tr><td class="n">{off}</td><td class="n">{d}</td><td class
 off_rows = ''.join(f'<tr><td class="n">{r[0]}</td><td class="mono">{r[1]}</td><td class="n">{r[2]}</td><td class="mono">{r[3]}</td></tr>'
                    for r in struct_rows if not r[4])
 
+# homophones by table row ("on les peut changer sept fois", P.S. of 6 Nov 1736)
+max_h = max(len(v) for v in by_letter.values())
+NUMW = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight'}
+same_row = []
+row_tab = []
+for l in sorted(by_letter, key=lambda x: (-len(by_letter[x]), x)):
+    cells = []
+    for r in range(7):
+        ns = [n for n in by_letter[l] if (n - 1) // 27 == r]
+        if len(ns) > 1:
+            same_row.append((l, r + 1, ns))
+        cells.append(f'<td class="mono{" dup" if len(ns) > 1 else ""}">{" ".join(map(str, ns))}</td>')
+    row_tab.append(f'<tr><td class="L">{l}</td><td class="n">{len(by_letter[l])}</td>' + ''.join(cells) + '</tr>')
+row_head = ''.join(f'<th>row {r + 1}<br>{r * 27 + 1}–{r * 27 + 27}</th>' for r in range(7))
+full_rows = [l for l in by_letter if len({(n - 1) // 27 for n in by_letter[l]}) == 7]
+
+NA33 = 'https://www.nationaalarchief.nl/onderzoeken/archief/1.02.20/invnr/%4033/file/NL-HaNA_1.02.20_33_'
+def scan(s, label=None):
+    return f'<a href="{NA33}{s:04d}">{label or f"scan {s}"}</a>'
+
 KEYJS = json.dumps({str(n): l for n, l in key.items()})
 OVJS = json.dumps(overlay, ensure_ascii=False)
 
@@ -321,6 +341,17 @@ table.kg td.unk{{background:var(--panel);opacity:.55}} table.kg td.empty{{backgr
 table.kg td.unc{{border:1px dashed var(--warn)}} table.kg td.null{{background:var(--bad-soft)}}
 table.kg td.same,.kn.same{{outline:2px solid var(--hl-line)}}
 .kn{{display:inline-block;margin:0 6px 2px 0}} .kn sup{{color:var(--muted);font-size:9px}}
+/* follow-up */
+td.dup{{background:var(--warn-soft)}}
+table.rt td{{text-align:center}} table.rt th{{text-align:center;text-transform:none;line-height:1.25}}
+.tl{{border-left:3px solid var(--line);margin:8px 0 0 6px;padding-left:18px}}
+.tl .it{{margin:0 0 22px;position:relative}}
+.tl .it:before{{content:"";position:absolute;left:-26px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--panel);border:3px solid var(--muted)}}
+.tl .it.hot:before{{border-color:var(--accent);background:var(--accent)}}
+.tl .d{{font-weight:600}} .tl .d .muted{{font-weight:400}}
+.tl .q{{font-family:Georgia,serif;font-style:italic;margin:3px 0}}
+.tl .en{{font-size:14px;color:var(--muted)}}
+.tl figure{{margin-top:6px;max-width:760px}}
 </style>
 </head>
 <body>
@@ -330,7 +361,7 @@ table.kg td.same,.kn.same{{outline:2px solid var(--hl-line)}}
 <a href="https://cyphersolver.com/solve/7101.html">Cyphersolver Unsolved Catalogue, no. 7101</a></div>
 <div class="status">Solved: homophonic letter cipher, numbers 1–186. {n_sense} of {n_groups} legible groups ({100*n_sense/n_groups:.1f}%) give sense</div>
 <nav class="toc"><a href="#text">Text</a><a href="#scan">Scan viewer</a><a href="#inter">Interlinear</a><a href="#key">Key</a>
-<a href="#how">How it was read</a><a href="#check">Checks</a><a href="#open">Open points</a><a href="#tool">Encoder/decoder</a><a href="#files">Files</a></nav>
+<a href="#how">How it was read</a><a href="#check">Checks</a><a href="#followup">Follow-up: other letters</a><a href="#open">Open points</a><a href="#tool">Encoder/decoder</a><a href="#files">Files</a></nav>
 </header>
 <main>
 
@@ -377,7 +408,7 @@ S<sup>t</sup> Petersbourg …</i></p>
 
 <section id="key">
 <h2>The key</h2>
-<p>A homophonic table: each number stands for one letter, and the common letters have up to eight numbers. {distinct} different
+<p>A homophonic table: each number stands for one letter, and the common letters have up to {NUMW[max_h]} numbers. {distinct} different
 numbers occur, from 1 to 186. Laid out in rows of 27, most letters stay in the same column from row to row (e in column 6,
 a in 10, d in 11, m in 18, l in 21, …), so the clerk's table was probably a grid with the alphabet in a fixed order. Rows 6 and 7
 are shifted by one or two places, and row 3 (55–81) has its own order. In rows 1, 2, 4 and 5, {struct_fit} of the {struct_tot}
@@ -454,6 +485,132 @@ it may be a slip for 30 (p in the same row).</p>
 </div>
 </section>
 
+<section id="followup">
+<h2>Follow-up: the other letters in inv. 33</h2>
+<p>After this reading was confirmed, Cyphersolver suggested the next place to look: the rest of inv. 33, 160 scans of
+Hamel Bruynincx's letters to Calkoen from 1734 to 1737. A second text in the same table would test the key and could settle 136 and 186.</p>
+<div class="note"><b>Result: there is no second cipher in the folder.</b> Scan 114 is the only enciphered passage. The letters do tell the
+story of the key, though. Calkoen asked for it. Hamel Bruynincx sent it on 6 November 1736 and wrote that it "can be changed seven
+times". Calkoen then wrote back in it: a letter of his from Pera dated 15 February 1737, "almost all in cipher", reached
+Vienna on 22 March. That letter is not in inv. 33, and none of the places where it or the key sheet may survive is online.</div>
+
+<h3>How the folder was checked</h3>
+<ul>
+<li>All 160 scans were downloaded at full resolution from the Nationaal Archief's IIIF server and laid out on contact sheets, six to a sheet.
+A block of dotted numbers like the one on scan 114 is easy to see at that size. There is no other.</li>
+<li>Scans 104–160 cover the time the key was in use, from letter no. 30 of 6 November 1736 (which carried it) to no. 16 of
+30 December 1737. Every written half-page was read again from the full-resolution file, including margins, P.S.s, sideways notes and
+additions between the lines. The only numbers are dates, letter numbers, receipt notes and counts of packets, troops and cannon.</li>
+<li>Scans 1–103 are letters written before the key was sent, so they cannot use it.</li>
+<li>The cipher on scan 114 stands alone. The clear text before it ends on scan 113, and the text after it carries on, in clear, on scan 115.</li>
+</ul>
+<p class="small">Notes for each scan, the quotations in full and the archive leads are in <a href="results/followup_inv33.txt">results/followup_inv33.txt</a>.</p>
+
+<h3>The key's history, from the letters</h3>
+<div class="tl">
+<div class="it"><div class="d">22 June 1736 <span class="muted">· no. 22, from Mannersdorf · {scan(75)}</span></div>
+<div class="q">Quant au Chiffre, dont nous pourrions avoir besoign, j'en prepareray un, apres mon retour a Vienne, et Vous l'envoyeray
+par la premiere occasion sûre, qui se presentera.</div>
+<div class="en">As for the cipher we might need, I will prepare one after I return to Vienna and send it to you by the first safe opportunity.</div>
+<figure><img src="img/f0075_chiffre.jpg" alt="Scan 75: Quant au Chiffre ..." loading="lazy"></figure></div>
+
+<div class="it"><div class="d">12 July 1736 <span class="muted">· no. 23, P.S. · {scan(79)}</span></div>
+<div class="q">P.S. Le Ciffre que j'ay dessein de vous envoyer, n'attend qu'aprez une occasion sûre, pour vous la pouvoir faire tenir.</div>
+<div class="en">The cipher I mean to send you is only waiting for a safe opportunity to get it to you.</div>
+<figure style="max-width:420px"><img src="img/f0079_ps.jpg" alt="Scan 79: P.S. Le Ciffre ..." loading="lazy"></figure></div>
+
+<div class="it"><div class="d">Later in July 1736 <span class="muted">· P.S. marked no. 25 · {scan(84)}</span></div>
+<div class="q">Je n'ose pas encore hazarder le Ciffre, mais dés qu'il se presentera, ou que vous m'indiquerez Monsieur une occasion sûre, je vous l'envoyeray.</div>
+<div class="en">I do not dare risk the cipher yet; as soon as a safe opportunity comes, or you tell me of one, I will send it. This letter itself went
+with an Imperial dispatch to Talman, the Emperor's resident at Constantinople, under cover of the commandant of Belgrade.</div>
+<figure style="max-width:560px"><img src="img/f0084_ciffre.jpg" alt="Scan 84: Je n'ose pas encore hazarder le Ciffre" loading="lazy"></figure></div>
+
+<div class="it hot"><div class="d">6 November 1736 <span class="muted">· no. 30, P.S. · {scan(106)}, left page</span></div>
+<div class="q">P.S. Vous trouverés encore cy joint, Monsieur, Les Chiffres, que vous m'aviés demandé, /: ayant jugé cette occasion pour la plus
+sûre :/ du reste on les peut changer sept fois comme vous voyez Monsieur.</div>
+<div class="en">You will also find enclosed, Sir, the ciphers you asked me for, as I judged this the safest opportunity. Besides, as you see,
+they can be changed seven times. (See the next part for what "seven times" matches in the table.)</div>
+<figure style="max-width:520px"><img src="img/f0106_chiffres.jpg" alt="Scan 106: P.S. ... Les Chiffres ... sept fois" loading="lazy"></figure></div>
+
+<div class="it"><div class="d">21 November 1736 <span class="muted">· no. 31 · {scan(106)}, right page, to {scan(107)}</span></div>
+<div class="q">Esperant cependant, que vous aurez bien reçu Mon Chiffre, que je vous ay envoyé par le Courrier de Mons.<sup>r</sup> Robinson,
+qui est parti d'icy le 6. de ce Mois, avec ma lettre et deux Paquets joints, sub N.<sup>o</sup> 30.</div>
+<div class="en">The key travelled with the courier of Thomas Robinson, the British envoy in Vienna.</div>
+<figure><img src="img/f0106_mon_chiffre.jpg" alt="Scan 106: vous aurez bien reçu Mon Chiffre" loading="lazy"></figure></div>
+
+<div class="it hot"><div class="d">15 January 1737 <span class="muted">· no. 2 · {scan(114)}</span></div>
+<div class="en" style="color:inherit">The passage read in this report: the only text in the key that survives in the folder.</div></div>
+
+<div class="it hot"><div class="d">15 February 1737 <span class="muted">· Calkoen at Pera, reported in no. 6 of 13 April · {scan(124)}–{scan(125, "125")}</span></div>
+<div class="en" style="color:inherit">The post at Paraćin had stripped the English courier of all his dispatches except those for England and for Robinson's
+secretary. Hamel Bruynincx and the secretary complained to Count Königsegg, President of the War Council. On 22 March the
+<i>Conseil de Guerre</i> sent on the packet "taken at the frontier from the English courier". In it was:</div>
+<div class="q">une lettre presque toutte en Chiffre [da]tée a Pera le 15. de fevr.<sup>er</sup>; avec deux autres datées de là le 24. de fevr.<sup>er</sup>;
+et une quatriéme fermée pour Mons.<sup>r</sup> Gallieri</div>
+<div class="en">a letter almost all in cipher, dated Pera 15 February, with two more of the 24th, and a fourth, sealed, for Mr Gallieri
+(probably Jacob Gallieris, the Dutch envoy at the Imperial Diet). So Calkoen used the table too.</div>
+<div class="twocol" style="margin-top:6px"><figure><img src="img/f0124_parakin.jpg" alt="Scan 124: the post at Parakin stripped the courier" loading="lazy">
+<figcaption>{scan(124)}: "Le Courrier avoit declaré qu'a Parakin la Poste l'avoit depoüillé de toutes ses Depeches …"</figcaption></figure>
+<figure><img src="img/f0125_conseil.jpg" alt="Scan 125: Le 22. de Mars suivant, le Conseill de Guerre m'envoya le même Paquet" loading="lazy">
+<figcaption>{scan(125)}: "Le 22. de Mars suivant, Le Conseill de Guerre m'envoya Le même Paquet …"</figcaption></figure></div>
+<figure><img src="img/f0125_pera.jpg" alt="Scan 125: une lettre presque toutte en Chiffre datée a Pera le 15. de fevr." loading="lazy"></figure></div>
+
+<div class="it"><div class="d">13 April 1737 <span class="muted">· no. 6 · {scan(125)}</span></div>
+<div class="q">Quant au Contenu de vôtre Lettre en Chiffre, je ne sçaurois, qu'en approuver extremement, et applaudir le contenu […]
+Et comme Vous m'en recommendez fort le secret, vous pouvez avoir l'Esprit en repos là dessus, que je n'en ay fait, ni feray autre usage,
+que pour le bien public, sans vous exposer a rien.</div>
+<div class="en">As for the content of your letter in cipher, I can only approve it highly […] and since you strongly urge secrecy, rest
+assured that I have made and will make no use of it except for the public good, without exposing you to anything.</div>
+<figure><img src="img/f0125_contenu1.jpg" alt="Scan 125: Quant au Contenu de vôtre Lettre en Chiffre" loading="lazy">
+<img src="img/f0125_contenu2.jpg" alt="Scan 125 right: je ne sçaurois, qu'en approuver extremement" loading="lazy" style="margin-top:4px;max-width:620px"></figure></div>
+
+<div class="it"><div class="d">May–December 1737 <span class="muted">· nos. 7–16 · scans 128–160</span></div>
+<div class="en" style="color:inherit">No further mention of the cipher. Carlson, enciphered on scan 114, is named in clear in no. 9 ({scan(133)}).
+Austria joined the war that July. By December the letters went by Poland and Dresden because the road through Turkey was "trop
+dangereux … De peur d'Interception, d'ouverture, et de distraction" ({scan(154)}).</div></div>
+</div>
+
+<h3>"On les peut changer sept fois"</h3>
+<p>The P.S. sent with the table says the ciphers "can be changed seven times", and the key fits that. The numbers go up to 186, which fills
+seven rows of 27 (1–189), and each row is close to a full alphabet. {' and '.join(f'<i>{l}</i>' for l in sorted(full_rows))} {'has' if len(full_rows) == 1 else 'have'} one number in each of the seven rows.
+No letter has more than {NUMW[max_h]} numbers. Only {NUMW[len(same_row)]} letters have two numbers in the same row:
+{'; '.join(f'<i>{l}</i> ({" and ".join(map(str, ns))}, row {r})' for l, r, ns in same_row)}. 50 is the off-pattern entry noted under Checks.
+So the table gives each letter up to seven numbers, one per row, and the encipherer may use any of them. That is a natural reading of
+<i>changer sept fois</i>. Rows 6 and 7 are little used in this letter, which is why most letters show five numbers or fewer here.</p>
+<div class="kgw"><table class="t rt"><tr><th>letter</th><th>numbers</th>{row_head}</tr>{''.join(row_tab)}</table></div>
+<p class="small muted">Shaded: two numbers for one letter in the same row.</p>
+
+<h3>Where the rest of the traffic may be</h3>
+<p>None of these items is digitised. The Nationaal Archief viewer lists them as physical only, with no scans, so they need a reading-room
+visit or a scan-on-demand order. In order of promise:</p>
+<table class="t">
+<tr><th>archive · inv.</th><th>what it is</th><th>what it may hold</th></tr>
+<tr><td>1.10.16.01 (Calkoen family) · 254</td><td>Calkoen's <i>verbaal</i> for 1737: minutes of his letters, with the numbered pieces he received</td>
+<td>His minute of the letter of 15 February 1737, perhaps in clear: a plaintext for the second cipher text, if that turns up</td></tr>
+<tr><td>1.10.16.01 · 401</td><td>Letters from Hamel Bruynincx, Dutch envoy in Vienna, 1728–1737, in Calkoen's own papers</td>
+<td>The key sheet sent on 6 November 1736, or Calkoen's working copy of it</td></tr>
+<tr><td>1.02.05 (Legatie Duitse Keizer) · 50, 51</td><td>Hamel Bruynincx's <i>verbalen</i> for 1736 and 1737 (vols. XLVIII, XLIX)</td>
+<td>The Vienna side: his drafts of the letters to Calkoen, and perhaps his decipherment of Calkoen's letter</td></tr>
+<tr><td>1.02.05 · 121</td><td>Ciphers "for his secret correspondence with the States-General and with other envoys of the Republic", 1739 and undated</td>
+<td>The legation's keys, inherited by Van Burmania; this table may be among them</td></tr>
+<tr><td>1.02.05 · 120</td><td>Draft decipherments of secret papers by secretary Dorte, 1741–1742</td>
+<td>Later, but shows the legation deciphering in house</td></tr>
+<tr><td>1.01.02 (States-General), Secrete kas</td><td>156 letters of Hamel Bruynincx to the States-General (count from Cyphersolver's survey of section VI.C)</td>
+<td>Letters to The Hague probably used the States-General's own keys, not this table</td></tr>
+</table>
+<p class="small">One more possibility, not checked: Calkoen's packet lay with the Imperial War Council from the seizure at Paraćin until
+22 March 1737. If Vienna's cipher office copied it, a copy could be in the Haus-, Hof- und Staatsarchiv.</p>
+
+<h3>Other cipher material nearby (other systems)</h3>
+<ul class="small">
+<li><b>1.02.20 inv. 17</b>, "Sleutels geheimschrift" (undated, digitised): Dutch nomenclators; a Latin table on scan 39 (<i>a</i> = 45, 66, 99);
+a French page-and-line code on scan 68; enciphered copies of 1715 on scans 106–107 and 116–128. None of it is this table. Frames 100–101 of the
+same folder are Cyphersolver's open catalogue no. 7133: an intercepted French dispatch of 30 April 1715 with about 300 number groups
+between clear French words. The keys kept in this folder may bear on it. It has nothing to do with Hamel Bruynincx's table and was not pursued here.</li>
+<li><b>1.02.20 inv. 9</b> (Hamel Bruynincx's letters of 1718): no cipher. Inv. 7 and 11 (minutes of 1701–1704 and 1718) date from long before this key.</li>
+</ul>
+</section>
+
 <section id="open">
 <h2>Open points</h2>
 <ul>
@@ -464,7 +621,9 @@ context. L07 <code>57 1· ▒ ·7 8? 103</code> should be <i>hommes</i>, but onl
 <li><b>“l'on croit icy, que la Russie;”</b> has no verb as written: the cipher stops at <i>Russie</i> and the clear text goes on <i>; Et que …</i>.</li>
 <li><b>The margin mark <code>/:54:/</code></b> before line L01 is in Dutch round brackets. 54 does not occur in the cipher; it is column 27 of row 2,
 a column with no letter in any row. It may be a paragraph or reference mark.</li>
-<li>Other letters in this correspondence (Calkoen papers, 1.10.16.01 inv. 401; the Vienna register, 1.02.05 inv. 51) probably use the same table and could confirm 136 and 186.</li>
+<li><b>No second text in this table is online.</b> The rest of inv. 33 has none (see <a href="#followup">Follow-up</a>). Calkoen's
+cipher letter of 15 February 1737, or the key sheet itself, would settle 136 and 186. They may be in the Calkoen papers (1.10.16.01 inv. 254, 401)
+or the Vienna legation archive (1.02.05 inv. 51, 121), none of which is digitised.</li>
 </ul>
 </section>
 
@@ -486,6 +645,8 @@ a column with no letter in any row. It may be a paragraph or reference mark.</li
 <li><a href="data/transcription.txt">data/transcription.txt</a>: transcription, one row per manuscript line, with pencil glosses</li>
 <li><a href="results/reading.txt">results/reading.txt</a>: groups, letters and reading per line · <a href="results/key.txt">results/key.txt</a> ·
 <a href="results/plaintext_fr.txt">plaintext_fr.txt</a> · <a href="results/translation_en.txt">translation_en.txt</a> · <a href="results/validation.txt">validation.txt</a></li>
+<li><a href="results/followup_inv33.txt">results/followup_inv33.txt</a>: the follow-up sweep of inv. 33, with notes for each scan, the passages about the cipher, and the archive leads;
+excerpts from the letters in img/f0075_chiffre.jpg … img/f0125_contenu2.jpg</li>
 <li><a href="data/NL-HaNA_1.02.20_33_0114.jpg">data/NL-HaNA_1.02.20_33_0114.jpg</a>: full-resolution scan from the Nationaal Archief IIIF server</li>
 <li>work/: <code>tx.py</code> (parser), <code>show.py</code> (decode with a key), <code>mkstream.py</code> + <code>azsolve.c</code> (solver), <code>consensus.py</code>, <code>agree.py</code>,
 <code>control.py</code>, <code>reading.py</code>, <code>build_report.py</code>; <code>key_seed.txt</code> (pencil + first cribs), <code>key_final.txt</code>; solver runs in work/runs/</li>

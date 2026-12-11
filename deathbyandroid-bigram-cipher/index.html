@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Another cipher for anyone interested in a challenge”: two-layer letter + pair code, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --dim:#b9b9b0;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --dim:#55564f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:.8rem;word-break:break-all;white-space:pre-wrap;max-height:11em;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .pt{font-weight:600;font-size:1.02rem;letter-spacing:.02em;margin:6px 0 0;white-space:pre-wrap}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);color:var(--fg);background:var(--card);font-size:.95rem}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  td.big{font-weight:700;font-size:1.05rem;font-family:var(--mono)}
+  tr.unk td{color:var(--muted)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  figure{margin:12px 0} figure img{max-width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  /* token chips */
+  .msg{display:flex;flex-wrap:wrap;gap:10px 12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+  .msg .brk{flex-basis:100%;height:4px}
+  .w{display:flex;gap:2px;cursor:pointer;border-radius:6px;padding:2px;border:1px solid transparent}
+  .w:hover{border-color:var(--accent)}
+  .w.sel{outline:3px solid var(--accent);outline-offset:1px}
+  .lit{font-family:var(--mono);color:var(--muted);align-self:center;font-size:.9rem}
+  .tk{display:flex;flex-direction:column;align-items:center;border-radius:4px;padding:1px 3px;min-width:18px;background:var(--bg);border:1px solid var(--line)}
+  .tk b{font-size:.95rem;line-height:1.25;font-family:var(--mono)}
+  .tk i{font-style:normal;font-family:var(--mono);font-size:.6rem;color:var(--muted);line-height:1.1}
+  .tk.pair{background:var(--accent-bg);border-color:var(--accent)}
+  .tk.pair i{color:var(--accent)}
+  .tk.punc{background:var(--blue-bg);border-color:var(--blue)}
+  .tk.unk{background:var(--warn-bg);border-color:var(--warn)}
+  .legend{font-size:.82rem;color:var(--muted);margin:4px 0}
+  .legend span{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 12px;border:1px solid}
+  /* trace */
+  .trace{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:.95rem}
+  .trace .stp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+  .trace .stp.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-bg)}
+  .trace .stp.future{opacity:.35}
+  .trace .toks{display:flex;gap:3px}
+  .trace .why{font-family:system-ui,sans-serif;font-size:.86rem;color:var(--muted)}
+  .trace .cands{font-family:system-ui,sans-serif;font-size:.8rem}
+  .cand{display:inline-block;font-family:var(--mono);padding:0 5px;border-radius:4px;margin:0 2px;border:1px solid var(--line)}
+  .cand.win{background:var(--accent-bg);border-color:var(--accent);font-weight:700}
+  .cand.lose{text-decoration:line-through;color:var(--muted)}
+  /* key grids */
+  .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;margin:8px 0}
+  .kgrid div{background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;padding:3px 0}
+  .kgrid div b{display:block;font-family:var(--mono);font-size:1.05rem}
+  .kgrid div i{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+  .kgrid div.p{background:var(--blue-bg);border-color:var(--blue)}
+  .kgrid div.u{opacity:.5}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent-bg);border-color:var(--accent)}
+  select{font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  .out{font-family:var(--mono);font-size:.85rem;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-all;min-height:2.6em}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .copy{font-family:var(--mono);font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Another cipher for anyone interested in a challenge&rdquo;: solved</h1>
+<p class="sub">Each <code>|n|</code> is one letter (A&nbsp;=&nbsp;0 &hellip; Z&nbsp;=&nbsp;25, then punctuation) and each <code>(n)</code> is one letter pair from a 30-entry table. Which pairs get packed follows a byte-pair-encoding rule: inside a word, the pair with the lowest code is merged first. The message is the opening of an Oregon State University press release about young Pacific cod and the Gulf of Alaska marine heat waves.</p>
+<p class="sub" style="margin-top:-8px">Source: <a href="https://www.reddit.com/r/codes/comments/1dqm5xm/another_cipher_for_anyone_interested_in_a/">r/codes &ldquo;Another cipher for anyone interested in a challenge.&rdquo;</a>, posted by u/deathbyandroid on 2024-06-28 (flair &ldquo;Unsolved&rdquo;). The post has an image of the ciphertext, a typed transcript and two spoilered hints (quoted below). In the Arctic Shift and PullPush archives, read on 2026-12-10, the thread holds only the AutoModerator notice and one removed comment, and no solution.</p>
+
+<div class="card answer">
+  <div class="label">Ciphertext (OP&rsquo;s transcript)</div>
+  <div class="ct" id="ctext"></div>
+  <div class="label" style="margin-top:12px">Plaintext</div>
+  <div class="pt">"DURING RECENT PERIODS OF UNUSUALLY WARM WATER IN THE GULF OF ALASKA, YOUNG PACIFIC COD IN NEAR SHORE SAFE HAVENS WHERE THEY TYPICALLY SPEND THEIR ADOLESCENCE DID NOT EXPERIENCE THE PROTECTIVE EFFECTS THOSE AREAS TYPICALLY PROVIDE, A NEW OREGON STATE UNIVERSITY STUDY FOUND.
+
+INSTEAD, DURING MARINE HEAT WAVES IN 2014–16 AND 2019, YOUNG COD IN THESE NEAR SHORE "NURSERIES" AROUND KODIAK ISLAND IN ALASKA EXPERIENCED SIGNIFICANT CHANGES IN THEIR ABUNDANCE, GROWTH RATES AND DIET, WITH RESEARCHERS ESTIMATING THAT ONLY THE LARGEST 15–25% OF THE ISLAND'S COD POPULATION SURVIVED THE SUMMER. EVEN AFTER THE HIGH TEMPERATURES SUBSIDED, THE COD HAVE YET TO RETURN TO PRE-HEAT WAVE SIZE AND DIET."</div>
+  <p style="font-size:.9rem;margin-top:10px">These are the first two paragraphs of the Oregon State University release <i>&ldquo;Pacific cod can&rsquo;t rely on coastal safe havens for protection during marine heat waves&rdquo;</i>, published 2024-06-27 (<a href="https://www.sciencedaily.com/releases/2024/06/240627172042.htm">ScienceDaily</a>, <a href="https://www.eurekalert.org/news-releases/1049757">EurekAlert!</a>). OP posted the cipher the next day. The decode matches the release letter for letter (564 letters and digits), including its two-word spelling &ldquo;near shore&rdquo;. The study is Thalmann et al., <i>Scientific Reports</i> 14 (2024), <a href="https://doi.org/10.1038/s41598-024-63897-w">doi:10.1038/s41598-024-63897-w</a>.</p>
+</div>
+
+<figure>
+  <img src="img/ciphertext.png" alt="Console screenshot of the ciphertext: numbers in vertical bars and in parentheses">
+  <figcaption>OP&rsquo;s image (1034&times;261). It agrees with the typed transcript; the decode above uses the transcript.</figcaption>
+</figure>
+
+<h3>OP&rsquo;s hints (spoilered in the post)</h3>
+<blockquote>There&rsquo;s 2 layers of &ldquo;encoding&rdquo; and their separation is defined by the symbols encapsulating the &ldquo;chunk&rdquo;, &ldquo;( )&rdquo; or &ldquo;| |&rdquo;.</blockquote>
+<blockquote>Pay attention to the limits of each layer. One layer is very easy to solve by paying attention to that detail.</blockquote>
+<p>The post ends with <code>V sbyybjrq gur ehyrf</code>, which is ROT13 for &ldquo;I followed the rules&rdquo;. It refers to the subreddit&rsquo;s posting rules, not the cipher; OP ends a 2025 post the same way.</p>
+
+<h2>How it works</h2>
+<p><b>Layer 1, <code>|n|</code>: one symbol, n&nbsp;=&nbsp;0&ndash;31.</b> 0&ndash;25 are A&ndash;Z, 26 is a comma, 27 a full stop and 31 a hyphen (28&ndash;30 never occur). This is the &ldquo;very easy&rdquo; layer from the hint: its range stops at 31, a few values past 25.</p>
+<p><b>Layer 2, <code>(n)</code>: one letter pair, n&nbsp;=&nbsp;0&ndash;29.</b> A fixed table of 30 pairs, such as (0)&nbsp;=&nbsp;AT, (2)&nbsp;=&nbsp;HE, (3)&nbsp;=&nbsp;TH. 22 of the codes are used and recovered below; the other 8 never appear.</p>
+<p><b>Which pairs are packed.</b> The encoder works word by word, like byte-pair encoding in a tokenizer. Start with single letters. Among the adjacent pairs that are in the table, merge the one with the <b>lowest code</b>, then repeat until no table pair is left. A merged pair can&rsquo;t take part in another merge, so a low code can block a higher one. Spaces, digits, quotes, apostrophes, % and the en dash are copied through unchanged.</p>
+
+<table>
+<tr><th>Word</th><th>Table pairs in it (code)</th><th>What happens</th><th class="m">Ciphertext</th></tr>
+<tr><td>THE</td><td>TH 3, HE 2</td><td>HE has the lower code, so it goes first; TH is then broken up</td><td class="m">|19|(2)</td></tr>
+<tr><td>THOSE</td><td>TH 3</td><td>only TH applies</td><td class="m">(3)|14||18||4|</td></tr>
+<tr><td>HEAT</td><td>HE 2, AT 0</td><td>AT, then HE: two pairs, no letters left</td><td class="m">(2)(0)</td></tr>
+<tr><td>STATE</td><td>ST 22, AT 0, TE 21</td><td>AT first, which blocks TE; then ST</td><td class="m">(22)(0)|4|</td></tr>
+<tr><td>INSTEAD</td><td>ST 22, TE 21, EA 26</td><td>TE (21) beats ST (22) and EA (26), and blocks both</td><td class="m">|8||13||18|(21)|0||3|</td></tr>
+<tr><td>RESEARCHERS</td><td>EA 26, CH 4, HE 2</td><td>HE first (blocks CH), then EA</td><td class="m">|17||4||18|(26)|17||2|(2)|17||18|</td></tr>
+</table>
+<p>This rule reproduces all 107 words exactly. Plain left-to-right matching (&ldquo;take a pair if the next two letters form one&rdquo;) gets 16 of them wrong. It would write THE as TH&middot;E and INSTEAD as I&middot;N&middot;ST&middot;EA&middot;D.</p>
+
+<h2>Visualizer</h2>
+<div class="row">
+  <span>Show:</span>
+  <button id="vBoth" class="on">letters + codes</button>
+  <button id="vLet">letters only</button>
+  <button id="vCode">codes only</button>
+</div>
+<div class="legend"><span style="background:var(--bg);border-color:var(--line)"></span>single letter <code>|n|</code><span style="background:var(--accent-bg);border-color:var(--accent)"></span>pair <code>(n)</code><span style="background:var(--blue-bg);border-color:var(--blue)"></span>punctuation <code>|26|</code> <code>|27|</code> <code>|31|</code></div>
+<div class="msg" id="msg"></div>
+<p class="legend" style="margin-left:0">Click any word to see how the encoder packs it, one merge at a time.</p>
+<div class="card">
+  <div class="row" style="margin-top:0"><b id="trWord">THE</b><button id="trPrev">&larr; back</button><button id="trNext">next merge &rarr;</button><button id="trAll">show all</button></div>
+  <div class="trace" id="trace"></div>
+</div>
+
+<h2>Key</h2>
+<h3>Layer 1: <code>|n|</code> single symbols</h3>
+<div class="kgrid" id="kLetters"></div>
+<h3>Layer 2: <code>(n)</code> letter pairs (lower code = merged first)</h3>
+<table id="kPairs"><tr><th class="m">Code</th><th>Pair</th><th>Uses</th><th>Seen in</th></tr></table>
+<h3>Copyable lookup</h3>
+<div class="copy" id="kCopy"></div>
+
+<h2>How it was solved</h2>
+<ol>
+<li><b>Split the layers.</b> Following the first hint, I read <code>|n|</code> and <code>(n)</code> as separate token types. There are 394 <code>|n|</code> tokens using 27 values from 0 to 31, and 83 <code>(n)</code> tokens using 22 values from 0 to 29.</li>
+<li><b>The easy layer.</b> A range that stops at 31, with 26 and 27 appearing only at the ends of words, points to A&nbsp;=&nbsp;0 &hellip; Z&nbsp;=&nbsp;25 plus punctuation. Reading only the <code>|n|</code> tokens gives &ldquo;DURING REC&middot;T PERIODS &middot; UNUSUA&middot;Y WARM W&middot;ER IN T&middot; GULF &middot; ALASKA,&rdquo;. Each gap is one <code>(n)</code> token.</li>
+<li><b>Fill the gaps.</b> Every gap takes exactly two letters: REC<u>EN</u>T, UNUSUA<u>LL</u>Y, PERIODS <u>OF</u>, W<u>AT</u>ER, T<u>HE</u>. Each code is used the same way everywhere, so cribs from one word carry over to the next (for example (0)&nbsp;=&nbsp;AT and (2)&nbsp;=&nbsp;HE give (2)(0)&nbsp;=&nbsp;HEAT in &ldquo;MARINE HEAT WAVES&rdquo;). All 22 codes fit every occurrence with no conflict.</li>
+<li><b>Find the source.</b> A search for the first sentence finds the OSU release from the day before the post. Its text matches the decode letter for letter.</li>
+<li><b>Explain the packing.</b> The same pair is sometimes packed and sometimes not: TH is (3) in THOSE but spelled out in THE. That ruled out a random choice and simple left-to-right matching, and the lowest-code-first rule fits all 107 words (table above). <code>solve.py</code> checks this.</li>
+</ol>
+
+<h2>What can&rsquo;t be recovered</h2>
+<p>Codes <b>8, 9, 11, 13, 14, 15, 17 and 18</b> are never used, nor are <code>|28|</code>&ndash;<code>|30|</code>. A table pair is always merged when it can be, so any pair that appears unmerged in the message is not in the table. That rules out 126 pairs, including IN, ER, RE, ES, ND and AR, the commonest pairs in English. So the table is not a frequency list. Each unused code could still hold any of the other <b>528</b> pairs: one of the many that never occur in the text, or one of the seven that occur only where a lower code always wins (EI, EY, HO, RA, TA, WH, WT).</p>
+<p>The recovered part shows some structure: the <i>x</i>H pairs TH, CH, SH and GH sit together at 3&ndash;6, and nine entries are two-letter words (AT, NO, HE, IT, IS, AN, TO, OF, ON). Neither pattern is enough to predict the missing codes. The table can&rsquo;t be completed without more ciphertext from OP.</p>
+
+<h2>Encoder / decoder</h2>
+<p>The encoder applies the lowest-code-first rule with the 22 known pairs. With OP&rsquo;s plaintext it rebuilds OP&rsquo;s ciphertext exactly. Unknown codes are shown as <code>&#x27E8;8&#x27E9;</code> by the decoder.</p>
+<label class="field" for="encIn">Plaintext</label>
+<textarea id="encIn" rows="4">The cod have yet to return to pre-heat wave size and diet.</textarea>
+<div class="row">
+  <button id="encGo">Encode &darr;</button>
+  <label>Packing rule <select id="encRule"><option value="bpe">lowest code first (OP)</option><option value="greedy">left-to-right greedy</option><option value="none">no pairs (letters only)</option></select></label>
+  <button id="encOP">load OP&rsquo;s plaintext</button>
+  <span id="encCheck"></span>
+</div>
+<div class="out" id="encOut"></div>
+<label class="field" for="decIn">Ciphertext</label>
+<textarea id="decIn" rows="4"></textarea>
+<div class="row">
+  <button id="decGo">Decode &darr;</button>
+  <button id="decOP">load OP&rsquo;s ciphertext</button>
+</div>
+<div class="out" id="decOut"></div>
+
+<h2>Files</h2>
+<ul>
+<li><code>solve.py</code>: parses the transcript, decodes it, checks the packing rule (107/107) and the source match, and works out which pairs could fill the unused codes. Writes <code>work/results.json</code>; its output is in <code>work/solve_output.txt</code>.</li>
+<li><code>work/ciphertext.txt</code>: OP&rsquo;s transcript as posted. <code>img/ciphertext.png</code>: OP&rsquo;s image.</li>
+<li><code>work/source_sciencedaily_2024-06-27.txt</code>: the two source paragraphs.</li>
+<li><code>work/reddit_post_arctic_shift.json</code>, <code>work/reddit_comments_pullpush.json</code>: archive copies of the post and thread.</li>
+</ul>
+</main>
+
+<script>
+const CT = "\"|3||20||17||8||13||6| |17||4||2|(7)|19| |15||4||17||8||14||3||18| (29) |20||13||20||18||20||0|(12)|24| |22||0||17||12| |22|(0)|4||17| |8||13| |19|(2) |6||20||11||5| (29) |0||11||0||18||10||0||26| |24|(25)|13||6| |15||0||2||8||5||8||2| |2||14||3| |8||13| |13|(26)|17| (5)|14||17||4| |18||0||5||4| |7||0||21|(7)|18| |22|(2)|17||4| |19|(2)|24| |19||24||15||8||2||0|(12)|24| |18||15|(7)|3| |19|(2)|8||17| |0||3||14||11||4||18||2|(7)|2||4| |3||8||3| (1)|19| |4||23||15||4||17||8|(7)|2||4| |19|(2) |15||17||14|(21)|2||19||8||21||4| |4|(23)|4||2||19||18| (3)|14||18||4| |0||17|(26)|18| |19||24||15||8||2||0|(12)|24| |15||17||14||21||8||3||4||26| |0| |13||4||22| |14||17||4||6|(27) (22)(0)|4| |20||13||8||21||4||17||18|(16)|24| (22)|20||3||24| |5|(25)|13||3||27|\n\n\n\n|8||13||18|(21)|0||3||26| |3||20||17||8||13||6| |12||0||17||8||13||4| (2)(0) |22||0||21||4||18| |8||13| 2014–16 (20)|3| 2019|26| |24|(25)|13||6| |2||14||3| |8||13| |19|(2)|18||4| |13|(26)|17| (5)|14||17||4| \"|13||20||17||18||4||17|(10)|18|\" |0||17|(25)|13||3| |10||14||3|(24)|10| (19)|11|(20)|3| |8||13| |0||11||0||18||10||0| |4||23||15||4||17||8|(7)|2||4||3| |18||8||6||13||8||5||8||2|(20)|19| (4)(20)|6||4||18| |8||13| |19|(2)|8||17| |0||1||20||13||3|(20)|2||4||26| |6||17||14||22|(3) |17|(0)|4||18| (20)|3| |3|(10)|19||26| |22||8|(3) |17||4||18|(26)|17||2|(2)|17||18| |4|(22)|8||12|(0)|8||13||6| (3)(0) (27)|11||24| |19|(2) |11||0||17||6||4|(22) 15–25% (29) |19|(2) (19)|11|(20)|3|'|18| |2||14||3| |15||14||15||20||11|(0)|8|(27) |18||20||17||21||8||21||4||3| |19|(2) |18||20||12||12||4||17||27| |4||21|(7) |0||5|(21)|17| |19|(2) |7||8|(6) (21)|12||15||4||17|(0)|20||17||4||18| |18||20||1||18||8||3||4||3||26| |19|(2) |2||14||3| |7||0||21||4| |24||4||19| (28) |17||4||19||20||17||13| (28) |15||17||4||31|(2)(0) |22||0||21||4| |18||8||25||4| (20)|3| |3|(10)|19||27|\"";
+const PUNCT = {26:",",27:".",31:"-"};
+const PAIRS = {0:"AT",1:"NO",2:"HE",3:"TH",4:"CH",5:"SH",6:"GH",7:"EN",10:"IE",12:"LL",16:"IT",19:"IS",20:"AN",21:"TE",22:"ST",23:"FF",24:"IA",25:"OU",26:"EA",27:"ON",28:"TO",29:"OF"};
+const UNUSED = [8,9,11,13,14,15,17,18];
+const RANK = {}; for (const k in PAIRS) RANK[PAIRS[k]] = +k;
+const SYM = {}; for (let i=0;i<26;i++) SYM[String.fromCharCode(65+i)] = i; for (const k in PUNCT) SYM[PUNCT[k]] = +k;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function tokenize(ct){
+  const out=[]; const re=/\|(\d+)\||\((\d+)\)|([\s\S])/g; let m;
+  while((m=re.exec(ct))){
+    if(m[1]!==undefined){const n=+m[1]; out.push({t:"L",n,s:n<26?String.fromCharCode(65+n):(PUNCT[n]??null)});}
+    else if(m[2]!==undefined){const n=+m[2]; out.push({t:"B",n,s:PAIRS[n]??null});}
+    else out.push({t:"O",s:m[3]});
+  }
+  return out;
+}
+function decode(ct){
+  return tokenize(ct).map(x => x.s!==null ? x.s : (x.t==="B" ? "⟨"+x.n+"⟩" : "⟨|"+x.n+"|⟩")).join("");
+}
+// packing rules on one run of encodable symbols
+function bpeSteps(word){
+  let sy=[...word]; const steps=[{tokens:sy.slice(),merged:null,cands:[]}];
+  for(;;){
+    const cands=[];
+    for(let i=0;i<sy.length-1;i++){const p=sy[i]+sy[i+1]; if(p in RANK && !cands.includes(p)) cands.push(p);}
+    if(!cands.length) return steps;
+    cands.sort((a,b)=>RANK[a]-RANK[b]);
+    const best=cands[0]; const out=[];
+    for(let i=0;i<sy.length;){ if(i<sy.length-1 && sy[i]+sy[i+1]===best){out.push(best);i+=2;} else {out.push(sy[i]);i++;} }
+    sy=out; steps.push({tokens:sy.slice(),merged:best,cands});
+  }
+}
+const bpe = w => bpeSteps(w).at(-1).tokens;
+function greedy(w){const o=[];for(let i=0;i<w.length;){if(w.slice(i,i+2) in RANK){o.push(w.slice(i,i+2));i+=2;}else{o.push(w[i]);i++;}}return o;}
+const tokStr = t => t.length===2 ? "("+RANK[t]+")" : "|"+SYM[t]+"|";
+function encode(text, rule){
+  const up=text.toUpperCase(); let out="";
+  up.replace(/[A-Z,.\-]+|[^A-Z,.\-]+/g, run => {
+    if(/^[A-Z,.\-]/.test(run)){
+      const segs = rule==="bpe" ? bpe(run) : rule==="greedy" ? greedy(run) : [...run];
+      out += segs.map(tokStr).join("");
+    } else out += run;
+    return run;
+  });
+  return out;
+}
+
+/* answer card */
+document.getElementById("ctext").textContent = CT;
+
+/* visualizer */
+const TOKS = tokenize(CT);
+const WORDS = []; // runs of encoded tokens
+(function build(){
+  const msg=document.getElementById("msg"); let cur=null, lit="";
+  const flushLit=()=>{ if(lit.trim()){const s=document.createElement("span");s.className="lit";s.textContent=lit.trim();msg.appendChild(s);} lit=""; };
+  const endWord=()=>{ cur=null; };
+  for(const x of TOKS){
+    if(x.t==="O"){
+      if(x.s==="\n"){ endWord(); flushLit(); if(msg.lastChild && !msg.lastChild.classList.contains("brk")){const b=document.createElement("div");b.className="brk";msg.appendChild(b);} continue; }
+      if(x.s===" "){ endWord(); flushLit(); continue; }
+      lit+=x.s; endWord(); continue;
+    }
+    flushLit();
+    if(!cur){ cur=document.createElement("div"); cur.className="w"; cur.dataset.i=WORDS.length; WORDS.push({el:cur,toks:[]}); msg.appendChild(cur);
+      cur.addEventListener("click",e=>selectWord(+e.currentTarget.dataset.i)); }
+    WORDS[+cur.dataset.i].toks.push(x);
+    const d=document.createElement("div");
+    d.className="tk"+(x.t==="B"?" pair":(x.n>=26?" punc":""))+(x.s===null?" unk":"");
+    d.innerHTML="<b>"+esc(x.s??"?")+"</b><i>"+(x.t==="B"?"("+x.n+")":"|"+x.n+"|")+"</i>";
+    cur.appendChild(d);
+  }
+  flushLit();
+})();
+function setView(v){
+  for(const id of ["vBoth","vLet","vCode"]) document.getElementById(id).classList.toggle("on", id===v);
+  document.querySelectorAll("#msg .tk b").forEach(b=>b.style.display = v==="vCode"?"none":"");
+  document.querySelectorAll("#msg .tk i").forEach(i=>{i.style.display = v==="vLet"?"none":""; i.style.fontSize = v==="vCode"?".8rem":"";});
+}
+["vBoth","vLet","vCode"].forEach(id=>document.getElementById(id).addEventListener("click",()=>setView(id)));
+
+let TR={steps:[],k:0,all:false};
+function tokChip(t, cls=""){
+  const pair=t.length===2, punc=!pair && SYM[t]>=26;
+  return `<div class="tk${pair?" pair":punc?" punc":""}${cls}"><b>${esc(t)}</b><i>${esc(tokStr(t))}</i></div>`;
+}
+function renderTrace(){
+  const box=document.getElementById("trace"); let h="";
+  TR.steps.forEach((s,k)=>{
+    const state = TR.all||k<=TR.k ? (k===TR.k&&!TR.all?" now":"") : " future";
+    let why;
+    if(k===0) why = "start: one token per letter";
+    else {
+      const c=s.cands.map((p,j)=>`<span class="cand ${j===0?"win":""}">${p} ${RANK[p]}</span>`).join("");
+      why = `<span class="cands">pairs available: ${c} &rarr; merge <b>${s.merged}</b> (lowest code)</span>`;
+    }
+    h+=`<div class="stp${state}"><span class="why">${k===0?"step 0":"merge "+k}</span><div class="toks">${s.tokens.map(t=>tokChip(t)).join("")}</div><span class="why">${why}</span></div>`;
+  });
+  const fin=TR.steps.at(-1);
+  const after=fin?fin.tokens:[];
+  // pairs present in the final string that are blocked
+  const blocked=[]; for(let i=0;i<after.length-1;i++){const p=after[i]+after[i+1]; if(p in RANK) blocked.push(p);}
+  const lost=[]; const w=TR.word||""; for(let i=0;i<w.length-1;i++){const p=w.slice(i,i+2); if(p in RANK && !after.includes(p) && !lost.includes(p)) lost.push(p);}
+  h+=`<div class="stp${TR.all||TR.k===TR.steps.length-1?"":" future"}"><span class="why">result</span><span>${esc(after.map(tokStr).join(""))}</span>${lost.length?`<span class="why">blocked: ${lost.map(p=>`<span class="cand lose">${p} ${RANK[p]}</span>`).join("")} (a letter was already used by a lower code)</span>`:""}</div>`;
+  box.innerHTML=h;
+}
+function selectWord(i){
+  WORDS.forEach(w=>w.el.classList.remove("sel"));
+  const W=WORDS[i]; W.el.classList.add("sel");
+  const word=W.toks.map(x=>x.s??"?").join("");
+  TR={steps:bpeSteps(word),k:0,all:false,word};
+  document.getElementById("trWord").textContent=word;
+  renderTrace();
+}
+document.getElementById("trNext").onclick=()=>{TR.all=false;TR.k=Math.min(TR.k+1,TR.steps.length-1);renderTrace();};
+document.getElementById("trPrev").onclick=()=>{TR.all=false;TR.k=Math.max(TR.k-1,0);renderTrace();};
+document.getElementById("trAll").onclick=()=>{TR.all=true;renderTrace();};
+// default: RESEARCHERS shows a block
+(function(){const i=WORDS.findIndex(w=>w.toks.map(x=>x.s).join("")==="RESEARCHERS"); selectWord(i<0?0:i); TR.all=true; renderTrace();})();
+
+/* key tables */
+(function(){
+  const g=document.getElementById("kLetters"); let h="";
+  for(let n=0;n<32;n++){const s=n<26?String.fromCharCode(65+n):PUNCT[n]; h+=`<div class="${n>=26?(s?"p":"p u"):""}"><b>${s?esc(s):"?"}</b><i>|${n}|</i></div>`;}
+  g.innerHTML=h;
+  const uses={}, seen={};
+  WORDS.forEach(W=>{const w=W.toks.map(x=>x.s).join("").replace(/[,.]+$/,""); W.toks.forEach(x=>{if(x.t==="B"){uses[x.n]=(uses[x.n]||0)+1; (seen[x.n]=seen[x.n]||[]); if(!seen[x.n].includes(w)) seen[x.n].push(w);}});});
+  const t=document.getElementById("kPairs");
+  for(let n=0;n<30;n++){
+    const tr=document.createElement("tr");
+    if(PAIRS[n]) tr.innerHTML=`<td class="m">(${n})</td><td class="big">${PAIRS[n]}</td><td>${uses[n]||0}</td><td>${seen[n].map(esc).join(", ")}</td>`;
+    else { tr.className="unk"; tr.innerHTML=`<td class="m">(${n})</td><td class="big">?</td><td>0</td><td>never used: any of 528 pairs fits</td>`; }
+    t.appendChild(tr);
+  }
+  const byPair=Object.keys(RANK).sort().map(p=>`${p}=(${RANK[p]})`).join("  ");
+  const byCode=Array.from({length:30},(_,n)=>`(${n})=${PAIRS[n]||"?"}`).join("  ");
+  document.getElementById("kCopy").textContent =
+    "letters: |n| = A0 B1 C2 ... Z25, |26|=,  |27|=.  |31|=-  (|28|..|30| unused)\n"+
+    "by code: "+byCode+"\n"+
+    "by pair: "+byPair;
+})();
+
+/* encoder / decoder */
+const OPPLAIN = decode(CT);
+function runEnc(){
+  const rule=document.getElementById("encRule").value, txt=document.getElementById("encIn").value;
+  const out=encode(txt,rule); document.getElementById("encOut").textContent=out;
+  const chk=document.getElementById("encCheck");
+  if(txt===OPPLAIN){ chk.innerHTML = out===CT ? '<span class="ok">identical to OP&rsquo;s ciphertext</span>' : '<span class="bad">differs from OP&rsquo;s ciphertext</span>'; }
+  else chk.textContent="";
+}
+document.getElementById("encGo").onclick=runEnc;
+document.getElementById("encRule").onchange=runEnc;
+document.getElementById("encOP").onclick=()=>{document.getElementById("encIn").value=OPPLAIN; runEnc();};
+document.getElementById("decGo").onclick=()=>{document.getElementById("decOut").textContent=decode(document.getElementById("decIn").value);};
+document.getElementById("decOP").onclick=()=>{document.getElementById("decIn").value=CT; document.getElementById("decGo").click();};
+runEnc();
+document.getElementById("decIn").value="(22)|20||3||24| |5|(25)|13||3||27|";
+document.getElementById("decGo").click();
+</script>
+</body>
+</html>

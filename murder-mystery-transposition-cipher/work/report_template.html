@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“How do u crack this code?”: a murder-mystery ransom note in a 6-column transposition, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --c0:#fde2e1; --c1:#fdf0c8; --c2:#dff3d8; --c3:#d9ecfb; --c4:#e8def8; --c5:#f9dcef;
+    --hl:#0b6e4f; --hlfg:#fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --c0:#4a2726; --c1:#4a4022; --c2:#29402a; --c3:#233a4d; --c4:#382c4d; --c5:#4a2740;
+      --hl:#5fd1a2; --hlfg:#0d1a14; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ptbig{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem;line-height:1.65}
+  .ptbig b.odd{color:var(--warn);text-decoration:underline;text-underline-offset:3px}
+  .hidden{font-family:var(--mono);font-weight:700;font-size:1.4rem;letter-spacing:.25em;color:var(--warn)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  td.big{font-weight:700;font-size:1.05rem;white-space:nowrap}
+  td.seg{word-break:break-all;font-size:.8rem;letter-spacing:.04em}
+  td.tl{white-space:pre;font-size:.98rem}
+  tr.odd td{background:var(--warn-bg)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  .photo{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .photo img{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8px}
+  .photo .txt{flex:1;min-width:260px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .c0{background:var(--c0)} .c1{background:var(--c1)} .c2{background:var(--c2)}
+  .c3{background:var(--c3)} .c4{background:var(--c4)} .c5{background:var(--c5)}
+  /* visualizer */
+  .vizwrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+  @media (max-width:760px){.vizwrap{grid-template-columns:1fr}}
+  .ctview{font-family:var(--mono);font-size:1.02rem;line-height:1.9;white-space:nowrap;overflow-x:auto}
+  .ctview .grp{margin-right:.8em}
+  .ch{display:inline-block;min-width:.62em;text-align:center;border-radius:3px;cursor:pointer}
+  .ch.on{background:var(--hl)!important;color:var(--hlfg);outline:2px solid var(--hl)}
+  .gridbox{height:430px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .grid{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:.95rem;width:auto;margin:0 auto}
+  .grid th{position:sticky;top:0;background:var(--card);text-align:center;padding:2px 6px;font-size:.75rem}
+  .grid td{padding:0 5px;text-align:center;border:none;border-radius:3px;cursor:pointer}
+  .grid td.rn{color:var(--muted);font-size:.7rem;cursor:default;text-align:right}
+  .grid td.on{background:var(--hl)!important;color:var(--hlfg)}
+  .ptview{font-family:var(--mono);font-size:1rem;line-height:1.9;word-break:break-all}
+  .ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .ctrl input[type=range]{flex:1;min-width:200px}
+  .explain{font-size:.95rem;margin:8px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card)}
+  button{font:inherit;font-size:.9rem;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  textarea{width:100%;font-family:var(--mono);font-size:.92rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  input[type=text],input[type=number]{font-family:var(--mono);font-size:.92rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  pre.out{white-space:pre-wrap;word-break:break-all;font-family:var(--mono);font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:3em;margin:6px 0}
+  .small{font-size:.85rem;color:var(--muted)}
+  blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid var(--line);color:var(--fg)}
+  blockquote .who{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>“How do u crack this code?” — a murder-mystery ransom note</h1>
+<p class="sub">Source: <a href="https://www.reddit.com/r/codebreaking/comments/ec1jel/how_do_u_crack_this_code/">r/codebreaking post ec1jel</a>, posted by u/Useless_star on 2019-12-17 (image only, no text). One month later the OP wrote that the sheet came from a murder-mystery game they had “never solved”, that they had worked it out, and that u/benm421 was right that it was a transposition. They never posted the plaintext or the key. This page gives both.</p>
+
+<div class="card answer">
+  <div class="label">Solved: columnar transposition, 6 columns, read in natural order 1-2-3-4-5-6 (438 = 6 × 73)</div>
+  <p class="ptbig" id="ptBig">{{PT_SPACED}}</p>
+  <p style="margin-top:12px">Five capital letters sit in places where no capital belongs: he<b>R</b>e, b<b>E</b>lieve, un<b>H</b>ealthy, medic<b>A</b>l, e<b>N</b>d. In order they spell</p>
+  <p class="hidden">R E H A N</p>
+  <p class="small">The other seven capitals are all normal sentence starts, including “I do not…”, “A medical…” and “Duncan, …”. In a murder-mystery handout, a name hidden this way is most likely the clue that identifies “The killer”. That reading is my interpretation. The OP never said what the answer of the game was.</p>
+</div>
+
+<h2>The sheet</h2>
+<div class="photo">
+  <a href="img/ec1jel_original.jpg"><img src="img/ec1jel_web.jpg" alt="Photo of a typed sheet: 18 lines of Courier text in five-letter groups starting 'Tamar ieaue eheoo nenef ehiol', ending 'lteD, cesye ok.', with a circled handwritten '116' and 'key ?' in the lower right corner"></a>
+  <div class="txt">
+    <p>The photo shows a typed page in Courier with 438 characters in groups of five, 25 to a line. It has 17 full lines and a last line of 13 characters, “lteD, cesye ok.”. The ciphertext keeps case and punctuation. Only the spaces between words were removed. You can see some English in it already: the capital <code>T</code> at the start, <code>cnnAA</code>, <code>rNea.</code> and <code>ucTln</code>. This is what made u/benm421 say transposition.</p>
+    <p>In the lower right corner, in pen, a circle holds what looks like <b>“116”</b> (or “‖6”, since the second stroke has a small hook) with “key ?” written under it. Whoever wrote it, the <b>6</b> matches the solution's six columns. If the strokes are meant as “1…6”, they would even describe the column order, 1 to 6. The exact meaning of the first two strokes is not certain.</p>
+    <p>The whole decrypt reads as clean English, so every character of the transcription below is confirmed. In particular, all the Courier <code>l</code>/<code>1</code> shapes are the letter <code>l</code>.</p>
+  </div>
+</div>
+
+<h2>How it works</h2>
+<ol>
+  <li>Write the plaintext without spaces (keep case and punctuation) in rows of <b>6</b>. The 438 characters fill exactly 73 rows.</li>
+  <li>Read column 1 from top to bottom, then column 2, and so on up to column 6. No keyword is used: the columns are taken in their natural order.</li>
+  <li>Type the result in groups of five, 25 characters per line.</li>
+</ol>
+<p>To decrypt, cut the ciphertext into six runs of 73 characters and read across them. In other words, plaintext letter <i>k</i> (counting from 0) is ciphertext letter <code>(k mod 6)·73 + ⌊k/6⌋</code>. Another way to say the same thing: read every 73rd character of the ciphertext, starting at positions 1, 2, 3 and so on.</p>
+<p><b>How it was found.</b> The letter counts look like English (e 47, o 38, n 34, t 34, a 31…), so the letters have only been moved around, not replaced. I tried columnar decryption with the natural column order for every width from 2 to 100 and scored each result by how many common English words it contains. Width 6 scored 217. The next best width scored 71. I also tried all 720 column orders for width 6, and the natural order 123456 won clearly (217 against 130 for the next one). The search is in <code>work/solve.py</code> and its output is in <code>results/solve_log.txt</code>. Try the “width scan” button in the decoder below to see it yourself.</p>
+
+<h2>Visualizer</h2>
+<p class="small">Each colour is one column of the 6-wide grid, which is one 73-letter run of the ciphertext. Move the slider or hover over any letter to follow it through the ciphertext, the grid and the plaintext.</p>
+<div class="ctrl">
+  <button id="play">▶ play</button>
+  <input type="range" id="step" min="0" max="437" value="0">
+  <span class="mono" id="stepLbl">1 / 438</span>
+</div>
+<div class="explain" id="explain"></div>
+<div class="vizwrap">
+  <div>
+    <div class="label">Ciphertext as typed (18 lines)</div>
+    <div class="card ctview" id="ctView"></div>
+    <div class="label">Plaintext (read across the rows of the grid)</div>
+    <div class="card ptview" id="ptView"></div>
+  </div>
+  <div>
+    <div class="label">Grid: 73 rows × 6 columns</div>
+    <div class="gridbox" id="gridBox"><table class="grid" id="grid"></table></div>
+  </div>
+</div>
+
+<h2>Transcription</h2>
+<p class="small">Typed text, transcribed from the 3120×4160 photo. The trailing pen annotation (circled “116 / key ?”) is not part of the ciphertext.</p>
+<table style="width:auto">
+<tr><th>line</th><th>ciphertext</th></tr>
+{{TRANS}}
+</table>
+
+<h2>Full key table</h2>
+<p>Width 6, column order <b>1 2 3 4 5 6</b>. In the typed text the column boundaries fall in the middle of groups. The table gives each column's 73 ciphertext letters and where they start and end on the sheet.</p>
+<table>
+<tr><th>column</th><th>read as</th><th>ct positions</th><th>starts at</th><th>ends at</th><th>its 73 letters (top to bottom of the grid)</th></tr>
+{{KEYTABLE}}
+</table>
+
+<h3>Capital letters in the plaintext</h3>
+<table>
+<tr><th>pt pos</th><th>grid row / col</th><th>ct pos</th><th>capital</th><th>word</th><th>status</th></tr>
+{{CAPROWS}}
+</table>
+<p>Taken in order, the misplaced capitals spell <b>REHAN</b>. The two capital As in the ciphertext group <code>cnnAA</code> are the “A” of “A medical” and the misplaced “A” of “medicAl”. They are six letters apart in the plaintext, so they end up next to each other in column 1.</p>
+
+<h2>Encoder / decoder</h2>
+<div class="card">
+  <textarea id="io" rows="6"></textarea>
+  <div class="ctrl">
+    <label>width <input type="number" id="w" value="6" min="2" max="200" style="width:5em"></label>
+    <label>column key (optional: digits like <code>312</code> or a keyword) <input type="text" id="key" value="" style="width:12em"></label>
+  </div>
+  <div class="ctrl">
+    <label><input type="checkbox" id="strip" checked> remove spaces &amp; newlines first</label>
+    <label><input type="checkbox" id="grp" checked> output in groups of 5 (25 per line)</label>
+  </div>
+  <div class="ctrl">
+    <button id="enc">Encrypt →</button>
+    <button id="dec">← Decrypt</button>
+    <button id="scan">Width scan (decrypt)</button>
+    <button id="loadC">load ciphertext</button>
+    <button id="loadP">load plaintext</button>
+  </div>
+  <pre class="out" id="out"></pre>
+  <p class="small">The key gives each column's rank: with key <code>312</code>, column 1 is read third, column 2 first and column 3 second. A keyword is ranked alphabetically, left to right for repeated letters. If you give a key, the width is its length. Leave the key empty to read the columns in their natural order, as on the sheet. A short last row is handled the usual way: the first columns get one letter more.</p>
+</div>
+
+<h2>The Reddit thread</h2>
+<blockquote>Given the punctuation and some areas looking Englishy, I wouldnt be surprised if this is a transposition cipher. That's where I'd start.<div class="who">u/benm421, 2019-12-18. He later linked <a href="http://practicalcryptography.com/ciphers/columnar-transposition-cipher/">practicalcryptography.com: columnar transposition</a> when the OP asked for more help.</div></blockquote>
+<blockquote>Looks like a Caesar cipher. Just try to brute force it with replacing each letter in that pattern.<div class="who">u/D-E-A-D-L-I-N-K, 2019-12-24 (this was wrong: no letters are substituted)</div></blockquote>
+<blockquote>Thanks you everyone I figured it out it was for a murder mystery I did long ago and never solved and found well clearing up so thanks and Benm421 you were right<div class="who">u/Useless_star (OP), 2020-01-16</div></blockquote>
+<blockquote>So what was the key word?<div class="who">u/Ad_Astra42Per_Aspera, 2020-05-17. Nobody answered. The answer is that there is no keyword: 6 columns read in order 1–6.</div></blockquote>
+<p class="small">The OP's other Reddit posts (LegalAdviceUK, owo, Cursed_Images) have nothing to do with this puzzle. I found no cross-posts of the sheet.</p>
+
+<h2>Sources &amp; credits</h2>
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/codebreaking/comments/ec1jel/how_do_u_crack_this_code/">https://www.reddit.com/r/codebreaking/comments/ec1jel/how_do_u_crack_this_code/</a> by <b>u/Useless_star</b>. Image: <a href="https://i.redd.it/bg02r59789541.jpg">https://i.redd.it/bg02r59789541.jpg</a>.</li>
+  <li><b>u/benm421</b> correctly identified the cipher type, and the OP confirmed it. <b>u/Useless_star</b> says they solved it on 2020-01-16 but did not post the solution. <b>u/D-E-A-D-L-I-N-K</b> and <b>u/Ad_Astra42Per_Aspera</b> also commented.</li>
+  <li>Thread data came from the Arctic Shift API (<a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=ec1jel">posts/ids?ids=ec1jel</a>) and pullpush (<a href="https://api.pullpush.io/reddit/search/comment/?link_id=ec1jel&amp;size=100">comment search</a>). Raw copies are in <code>results/</code>.</li>
+  <li>Transcription, decryption, the REHAN capitals reading and this page: my own work, 2026-12-11.</li>
+</ul>
+
+<h2>Files</h2>
+<ul>
+  <li><code>img/ec1jel_original.jpg</code>: the original photo (3120×4160). <code>img/ec1jel_web.jpg</code>: a smaller copy.</li>
+  <li><code>work/ciphertext.txt</code>: the transcription. <code>work/solve.py</code>: width scan, check of all 720 orders, capital analysis. <code>work/build_report.py</code> and <code>work/report_template.html</code>: build this page.</li>
+  <li><code>results/plaintext_raw.txt</code>, <code>results/solve_log.txt</code>, <code>results/reddit_post_ec1jel.json</code>, <code>results/reddit_comments_ec1jel.json</code>.</li>
+</ul>
+</main>
+
+<script>
+const CT_LINES = {{CTLINES_JSON}};
+const PT_SPACED = "{{PT_SPACED_JS}}";
+const CT = CT_LINES.join('').replace(/\s/g,'');
+const W = 6, R = CT.length / W;
+
+function rankKey(key){
+  key = key.trim();
+  if(!key) return null;
+  let toks;
+  if(/^[0-9 ,]+$/.test(key)){
+    toks = /[ ,]/.test(key) ? key.split(/[ ,]+/).filter(Boolean).map(Number) : key.split('').map(Number);
+  } else {
+    toks = key.toUpperCase().replace(/[^A-Z]/g,'').split('');
+  }
+  // rank (stable)
+  const idx = toks.map((t,i)=>i).sort((a,b)=> (toks[a]<toks[b]?-1:toks[a]>toks[b]?1:a-b));
+  const rank = new Array(toks.length);
+  idx.forEach((col,r)=>rank[col]=r);
+  return rank; // rank[col] = reading position
+}
+function readOrder(w, key){
+  const rank = rankKey(key);
+  if(!rank) return [...Array(w).keys()];
+  const order = new Array(rank.length);
+  rank.forEach((r,col)=>order[r]=col);
+  return order;
+}
+function colLens(n, w){
+  const rows = Math.ceil(n/w), full = n % w || w;
+  return [...Array(w).keys()].map(j => j < full ? rows : rows-1);
+}
+function encrypt(p, w, key){
+  const order = readOrder(w, key); w = order.length;
+  let s = '';
+  for(const j of order) for(let i=j;i<p.length;i+=w) s += p[i];
+  return s;
+}
+function decrypt(c, w, key){
+  const order = readOrder(w, key); w = order.length;
+  const lens = colLens(c.length, w), cols = {};
+  let p = 0;
+  for(const j of order){ cols[j] = c.slice(p, p+lens[j]); p += lens[j]; }
+  let s = '';
+  const rows = Math.ceil(c.length/w);
+  for(let i=0;i<rows;i++) for(let j=0;j<w;j++) if(i<lens[j]) s += cols[j][i];
+  return s;
+}
+const WORDS = "the and was she he his her that with for you this they have had not but were there when who will which would about be is a to of in".split(' ');
+function score(t){ t = t.toLowerCase(); let s=0; for(const w of WORDS){ let i=-1; while((i=t.indexOf(w,i+1))>=0) s+=w.length; } return s; }
+function group5(s){ const g = s.match(/.{1,5}/g)||[]; let out=''; g.forEach((x,i)=>{ out += x + ((i%5===4)?'\n':' '); }); return out.trim(); }
+
+// --- self-check ---
+const PT = decrypt(CT, 6, '');
+console.assert(PT === PT_SPACED.replace(/ /g,''), 'decrypt mismatch');
+console.assert(encrypt(PT, 6, '') === CT, 'encrypt mismatch');
+document.body.dataset.check = (PT === PT_SPACED.replace(/ /g,'') && encrypt(PT,6,'')===CT) ? 'ok' : 'FAIL';
+
+// --- visualizer ---
+const ctView = document.getElementById('ctView'), ptView = document.getElementById('ptView'), grid = document.getElementById('grid');
+const ctEls = [], ptEls = [], gEls = [];
+const colOfCt = p => Math.floor(p / R);
+let pos = 0;
+CT_LINES.forEach(line=>{
+  const div = document.createElement('div');
+  line.split(' ').forEach(g=>{
+    const gs = document.createElement('span'); gs.className='grp';
+    for(const ch of g){
+      const p = pos++;
+      const s = document.createElement('span'); s.className = 'ch c'+colOfCt(p); s.textContent = ch;
+      s.title = 'ct #' + (p+1) + ' (column ' + (colOfCt(p)+1) + ', row ' + (p % R + 1) + ')';
+      s.onmouseenter = () => setK((p % R) * W + colOfCt(p));
+      ctEls[p] = s; gs.appendChild(s);
+    }
+    div.appendChild(gs);
+  });
+  ctView.appendChild(div);
+});
+for(let k=0;k<PT.length;k++){
+  const s = document.createElement('span'); s.className = 'ch c'+(k%W); s.textContent = PT[k];
+  s.onmouseenter = () => setK(k); ptEls[k] = s; ptView.appendChild(s);
+}
+let hdr = '<tr><th></th>' + [...Array(W).keys()].map(j=>'<th><span class="sw c'+j+'"></span>'+(j+1)+'</th>').join('') + '</tr>';
+grid.innerHTML = hdr;
+for(let r=0;r<R;r++){
+  const tr = document.createElement('tr');
+  const rn = document.createElement('td'); rn.className='rn'; rn.textContent = r+1; tr.appendChild(rn);
+  for(let j=0;j<W;j++){
+    const k = r*W + j;
+    const td = document.createElement('td'); td.className = 'c'+j; td.textContent = PT[k];
+    td.onmouseenter = () => setK(k); gEls[k] = td; tr.appendChild(td);
+  }
+  grid.appendChild(tr);
+}
+const step = document.getElementById('step'), lbl = document.getElementById('stepLbl'), ex = document.getElementById('explain');
+let cur = -1;
+function setK(k){
+  if(cur >= 0){ ptEls[cur].classList.remove('on'); gEls[cur].classList.remove('on'); ctEls[(cur%W)*R + Math.floor(cur/W)].classList.remove('on'); }
+  cur = k;
+  const r = Math.floor(k/W), j = k % W, p = j*R + r;
+  ptEls[k].classList.add('on'); gEls[k].classList.add('on'); ctEls[p].classList.add('on');
+  step.value = k; lbl.textContent = (k+1) + ' / ' + PT.length;
+  const line = Math.floor(p/25)+1, grp = Math.floor((p%25)/5)+1, off = p%5+1;
+  ex.innerHTML = 'Plaintext character <b>#' + (k+1) + '</b> “<code>' + PT[k] + '</code>” sits in grid row <b>' + (r+1) + '</b>, column <b>' + (j+1) +
+    '</b>. Column ' + (j+1) + ' is ciphertext characters ' + (j*R+1) + '–' + ((j+1)*R) + ', and row ' + (r+1) + ' of it is ciphertext <b>#' + (p+1) +
+    '</b> (= ' + j + '·73 + ' + (r+1) + '), on line ' + line + ', group ' + grp + ', letter ' + off + ' of the sheet.';
+  const box = document.getElementById('gridBox'), cell = gEls[k];
+  const top = cell.offsetTop, h = box.clientHeight;
+  if(top < box.scrollTop + 24 || top > box.scrollTop + h - 30) box.scrollTop = top - h/2;
+}
+step.oninput = () => setK(+step.value);
+let timer = null;
+document.getElementById('play').onclick = function(){
+  if(timer){ clearInterval(timer); timer=null; this.textContent='▶ play'; return; }
+  this.textContent='⏸ pause';
+  timer = setInterval(()=>{ setK((cur+1) % PT.length); }, 140);
+};
+setK(0);
+
+// --- encoder / decoder ---
+const io = document.getElementById('io'), out = document.getElementById('out');
+function prep(){ let t = io.value; if(document.getElementById('strip').checked) t = t.replace(/\s+/g,''); return t; }
+function fmt(s){ return document.getElementById('grp').checked ? group5(s) : s; }
+function W_(){ return Math.max(2, +document.getElementById('w').value || 6); }
+document.getElementById('enc').onclick = () => { out.textContent = fmt(encrypt(prep(), W_(), document.getElementById('key').value)); };
+document.getElementById('dec').onclick = () => { out.textContent = decrypt(prep(), W_(), document.getElementById('key').value); };
+document.getElementById('scan').onclick = () => {
+  const c = prep(); const res = [];
+  for(let w=2; w<=Math.min(100, c.length-1); w++){ const t = decrypt(c, w, ''); res.push([score(t), w, t]); }
+  res.sort((a,b)=>b[0]-a[0]);
+  out.textContent = 'natural-order columnar, widths 2-100, ranked by common-word score:\n' +
+    res.slice(0,5).map(r=>'width ' + String(r[1]).padStart(3) + '  score ' + String(r[0]).padStart(4) + '  ' + r[2].slice(0,60)).join('\n');
+};
+document.getElementById('loadC').onclick = () => { io.value = CT_LINES.join('\n'); };
+document.getElementById('loadP').onclick = () => { io.value = PT_SPACED; };
+io.value = CT_LINES.join('\n');
+document.getElementById('dec').click();
+</script>
+</body>
+</html>

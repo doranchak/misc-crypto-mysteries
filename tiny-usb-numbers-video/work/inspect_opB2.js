@@ -1,0 +1,12 @@
+const { encode } = require('./chain.js');
+const fs = require('fs');
+const load = id => { const f = fs.readdirSync('source').find(x => x.startsWith('comment_' + id)); return fs.readFileSync('source/' + f, 'utf8').replace(/^\D*(Page|Pages)[^:]*:/, '').match(/\d+/g).map(Number).filter(n => n >= 1 && n <= 26); };
+const op = [...load('g6p3foh'), ...load('g6pcjvm'), ...load('g6pcnrg')];
+const tail = " saw was bleak and dark in time the mind grew with sadness there within the brew of madness the plans of schemes pulled at the reams of the man's most wicked dreams he stood in wa";
+const e = encode('xx' + tail + 'zzzz', 'B');
+const eS = e.join(' '); const k = eS.indexOf(op.slice(0, 60).join(' '));
+const off = eS.slice(0, k).split(' ').length - 1;
+let i = 0; while (e[off + i] === op[i]) i++;
+console.log('offset', off, 'first mismatch at op index', i);
+console.log('enc:', e.slice(off + i - 6, off + i + 14).join(' '));
+console.log('op :', op.slice(i - 6, i + 14).join(' '));

@@ -1,14 +1,61 @@
-"""Write ../index.html from transcription.json (run make_transcription.py first)."""
+"""Write ../index.html from solution_fit.json (the posted solution fitted to the
+photo, see solution_fit.py) and transcription.json (my earlier partial reading,
+from make_transcription.py)."""
 import os, json
 HERE = os.path.dirname(os.path.abspath(__file__))
-T = json.load(open(os.path.join(HERE, 'transcription.json')))
+SOL = json.load(open(os.path.join(HERE, 'solution_fit.json')))
+OLD = {w['key']: w for w in json.load(open(os.path.join(HERE, 'transcription.json')))}
+WORDS = json.load(open(os.path.join(HERE, 'words.json')))
+
+# how each segment is shown (the solver's spelling and punctuation)
+DISP = {'1.3': "J'IR", '1.8': 'RÊVES,', '2.2': 'THÉORIE,', '2.6': 'BAS,', '2.8': "N'",
+        '3.9': 'BIEN.', '4.4': 'VIE,', '4.9': 'RIEN.'}
+JOIN = {'1.3', '2.8'}          # no space after (J'IR|AI, N'|Y)
+NOTE = {
+    '1.1': 'my reading missed the dash in N',
+    '1.3': 'J, a small apostrophe mark, then IR. The J stands apart, so equal-width cells fit badly; J alone fits r = 0.862',
+    '2.2': 'I had guessed T’ENVIE: the H merged with the next box (a shared stroke), and I took the O for a wedge',
+    '2.4': 'Q U E = ⊓• &lt; □. Sideways, these strokes read ⊏• Λ □ (OVE)',
+    '3.5': 'same word as 2.4',
+    '3.6': 'I read five wedges here; the second glyph is the box letter O',
+    '4.4': 'V is the bottom wedge ∧. Sideways it turned into &lt;, so VIE could not fit',
+    '4.8': 'the solver’s G fits better than the corner my earlier fit drew: r = 0.883 against 0.844',
+}
+BASE = lambda c: chr(ord(c) - 9) if 'J' <= c <= 'R' else (chr(ord(c) - 4) if 'W' <= c <= 'Z' else c)
+
+T = []
+n = {'read': 0, 'glyphs': 0, 'missed': 0}
+better = 0
+for key, s in SOL.items():
+    o = OLD[key]
+    alts = [a.strip() for a in o['alt'].split(',') if a.strip()]
+    if o['text'].upper() == s['word'] and o['conf'] != 'low':
+        cat = 'read'
+    elif o['render'] == s['frame'] or s['frame'] in alts or (
+            len(o['render']) == len(s['frame']) and all(BASE(a) == BASE(b) for a, b in zip(o['render'], s['frame']))):
+        cat = 'glyphs'
+    else:
+        cat = 'missed'
+    n[cat] += 1
+    if s['score'] >= o['score'] - 0.005:
+        better += 1
+    note = NOTE.get(key, '')
+    if not note and cat == 'glyphs':
+        note = f'sideways I read these strokes as {o["render"]}'
+    if not note and cat == 'missed' and o['conf'] == 'low':
+        note = 'defocused far end' if key[0] == '1' or key in ('2.7', '2.8', '2.9', '2.10') else ''
+    T.append({'key': key, 'line': WORDS[key][0], 'xa': WORDS[key][1], 'xb': WORDS[key][2],
+              'word': s['word'], 'disp': DISP.get(key, s['word']), 'join': key in JOIN,
+              'frame': s['frame'], 'score': s['score'], 'geo': s['geo'],
+              'old': o['render'], 'old_text': o['text'], 'old_conf': o['conf'], 'old_score': o['score'],
+              'cat': cat, 'note': note})
 
 HTML = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pigpen cipher tattoo (r/codes) – partial decipherment</title>
+<title>Pigpen cipher tattoo (r/codes) – solved</title>
 <style>
 :root{
   --bg:#fbfaf7; --panel:#ffffff; --ink:#1f2328; --muted:#667085; --line:#e5e1d8; --soft:#f3f0e8;
@@ -33,7 +80,7 @@ h2{font-size:20px;margin:0 0 6px}
 h3{font-size:16px;margin:22px 0 6px}
 p{margin:6px 0 10px}
 a{color:var(--accent)}
-.status{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:6px 10px;font-weight:600;margin:10px 0 0}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:6px 10px;font-weight:600;margin:10px 0 0}
 nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 nav .in{max-width:1150px;margin:0 auto;padding:8px 24px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
 nav a{color:var(--muted);text-decoration:none} nav a:hover{color:var(--accent)}
@@ -57,11 +104,13 @@ code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
 figure{margin:10px 0}
 figure img{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
 figcaption{font-size:13px;color:var(--muted);margin-top:4px}
-.reading{font:600 18px/1.9 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
-.reading .ln{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}
-.reading .ln b{font:500 12px var(--mono);color:var(--muted);width:44px}
-.w{cursor:pointer;border-radius:4px;padding:0 3px}
-.w.high{color:var(--good)} .w.mid{color:var(--hl)} .w.low{color:var(--muted);font-weight:400}
+.plain{font:600 19px/1.75 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.plain .ln{display:flex;gap:2px 0;flex-wrap:wrap;align-items:baseline}
+.plain .ln b{font:500 12px var(--mono);color:var(--muted);width:76px;flex:none}
+.plain .en{font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted);margin:0 0 8px 76px}
+.w{cursor:pointer;border-radius:4px;padding:0 2px;margin-right:.55em}
+.w.j{margin-right:0}
+.w.read{color:var(--good)} .w.glyphs{color:var(--hl)} .w.missed{color:var(--warn)}
 .w:hover,.w.sel{background:var(--hl-soft)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:6px 0}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:currentColor}
@@ -69,132 +118,157 @@ figcaption{font-size:13px;color:var(--muted);margin-top:4px}
 .controls label{display:flex;gap:5px;align-items:center;cursor:pointer}
 button{font:13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover,button.on{border-color:var(--accent);color:var(--accent)}
-.strip{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;margin:6px 0}
-.strip svg{display:block;width:100%;height:auto}
-.det{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
-@media (max-width:900px){.det{grid-template-columns:1fr}}
-.det .zoom svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;display:block;margin-bottom:6px}
+.vz{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+@media (max-width:900px){.vz{grid-template-columns:1fr}}
+.cols{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.cols svg{display:block;width:100%;height:auto}
+.side{position:sticky;top:48px}
+.zoom svg{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin:0 auto 6px}
 .info h4{margin:0 0 4px;font:600 18px/1.35 var(--mono)}
 .info .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:10px}
-.conf{display:inline-block;font-size:11.5px;font-weight:600;border-radius:5px;padding:1px 7px;border:1px solid}
-.conf.high{color:var(--good);border-color:var(--good);background:var(--good-soft)}
-.conf.mid{color:var(--hl);border-color:var(--hl);background:var(--hl-soft)}
-.conf.low{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.cat{display:inline-block;font-size:11.5px;font-weight:600;border-radius:5px;padding:1px 7px;border:1px solid;white-space:nowrap}
+.cat.read{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+.cat.glyphs{color:var(--hl);border-color:var(--hl);background:var(--hl-soft)}
+.cat.missed{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
 textarea,input[type=text]{font:14px/1.4 var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
-textarea{min-height:70px;resize:vertical}
 .out{font:15px/1.45 var(--mono);min-height:40px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word}
-.pig{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto}
+.pig{background:#fff;color:#1f2328;border:1px solid var(--line);border-radius:8px;padding:8px;overflow:auto;max-height:640px}
 .pig svg{display:block}
 .keyt{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px}
 @media (max-width:800px){.keyt{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .keyt div{background:var(--panel);border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 2px;cursor:pointer}
 .keyt div:hover{border-color:var(--accent)}
+.keyt div.unused{opacity:.55}
 .keyt b{display:block;font:600 14px var(--mono)}
 .keyt small{display:block;font:12px var(--mono);color:var(--muted)}
-.ink{stroke:#1f2328} @media (prefers-color-scheme: dark){.ink{stroke:#e6e8ea}}
-.keyt svg,.pig svg{color:var(--ink)}
+.keyt svg{color:var(--ink)}
+.two{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.keyimg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:800px){.keyimg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
 <h1>Pigpen cipher tattoo<span class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/1ygzzx1/pigpen_cipher_tattoo_can_someone_decode_it/">“Pigpen cipher tattoo – can someone decode it?”</a> by <b>u/PresentAntelope2570</b>, 9 Dec 2026 (one blurry phone photo; no other context)</span></h1>
-<div class="status">Partly read. Standard pigpen in a mirror-image photo; the text is French and line 4 ends “… JE NE REGRETTE RIEN”.</div>
+<div class="status">Solved by u/GIRASOL-GRU in the thread. The text is French, written in pigpen down four columns, and ends “… car je ne regrette rien.”</div>
 </header>
 <nav><div class="in">
-<a href="#summary">Summary</a><a href="#reading">Reading</a><a href="#viz">Visualizer</a><a href="#proof">Line-4 check</a>
-<a href="#orient">Orientation</a><a href="#method">Method</a><a href="#table">Transcription</a><a href="#key">Key</a><a href="#tools">Encoder / decoder</a><a href="#open">Open questions</a><a href="#files">Files</a>
+<a href="#solution">Solution</a><a href="#key">Key</a><a href="#viz">Visualizer</a><a href="#check">Check against the photo</a>
+<a href="#earlier">My earlier reading</a><a href="#table">Transcription</a><a href="#tools">Encoder / decoder</a><a href="#files">Files</a>
 </div></nav>
 <main>
 
-<section id="summary">
-<h2>Summary</h2>
+<section id="solution">
+<h2>Solution</h2>
 <div class="cards">
-<div class="card"><b class="k">Cipher</b>The <b>standard pigpen key</b> (A–I in a #-grid, J–R the same with a dot, S–V in an X, W–Z the same with a dot). The artist draws the dots as short dashes. The letters touch, so neighbours share strokes.</div>
-<div class="card"><b class="k">Orientation</b>The photo is a <b>mirror image</b>, which is common with front cameras and photos taken in a mirror. Commas sit before words, and no language reads until the picture is flipped left–right. After flipping, the four lines read left→right, top→bottom.</div>
-<div class="card"><b class="k">Language</b><b>French.</b> Word 4.8 can only be <code>REGRETTE</code>: no other word in the 50k-word frequency lists of 13 languages fits its stroke pattern. Line 4 ends with the famous phrase <i>Je ne regrette rien</i> (“I regret nothing”).</div>
-<div class="card"><b class="k">How much is read</b>Line 4 is read from <code>ET</code> onward, and parts of lines 2–3 are read (<code>LARGE</code>, <code>ET</code>, <code>SE LASSE</code>). The far ends of lines 1–2 are too defocused to read letter by letter. Some clearly drawn words still have no French reading, such as <code>OVE</code> (twice).</div>
+<div class="card"><b class="k">Solver</b><b>u/GIRASOL-GRU</b> posted the plaintext and the key in the r/codes thread. I only checked their reading against the photo.</div>
+<div class="card"><b class="k">Layout</b>The text runs <b>top to bottom in four columns</b>, read left to right. The photo needs no mirroring: turned so that the columns run straight down, every glyph is upright.</div>
+<div class="card"><b class="k">Key</b>The usual pigpen grid (A–I, then J–R with a dot), drawn with short dashes for dots. The X is filled <b>T top, S left, U right, V bottom</b> (W X Y Z in the same places with a dot).</div>
+<div class="card"><b class="k">Language</b>French. The solver added accents, some punctuation and spacing for clarity. The two commas in column 2 are visible in the photo.</div>
 </div>
+<h3>Plaintext, column by column</h3>
+<p class="small muted">The solver’s text, split where the columns break. Colours compare it with my earlier partial reading (click a word to see it in the photo).</p>
+<div class="legend"><span style="color:var(--good)">I had read it (__NREAD__)</span><span style="color:var(--hl)">I had the right strokes but decoded them with the wrong key (__NGLYPHS__)</span><span style="color:var(--warn)">I had misread it, mostly in the blurred far ends (__NMISSED__)</span></div>
+<div class="plain" id="plainBox"></div>
+<div class="callout"><b>u/GIRASOL-GRU’s text:</b> “UN JOUR J’IRAI VIVRE DANS LES RÊVES, OU EN THÉORIE, PARCE QUE LA BAS, IL N’Y A PAS DE REGLES ET QUE TOUT SE PASSE BIEN. LIBRE ET EN VIE, CAR JE NE REGRETTE RIEN.”<br>
+<b>Their translation:</b> “Someday I’ll go live in my dreams, or, in theory, because there aren’t any rules there, and everything goes well. Free and alive, regretting nothing. Or something like that.”</div>
+<p class="small muted">More literally: “One day I will go and live in dreams, or in theory, because over there there are no rules and everything goes well. Free and alive, for I regret nothing.” <i>En vie</i> (alive) sounds the same as <i>envie</i> (desire).</p>
 </section>
 
-<section id="reading">
-<h2>Current reading</h2>
-<p class="small muted">Read in the mirrored photo with the standard key. Click a word to open it in the visualizer below. Lowercase words are stroke-level guesses only: each glyph is the best-fitting pigpen shape, and no French word fits the whole group.</p>
-<div class="legend"><span style="color:var(--good)">high: best fit and French in context</span><span style="color:var(--hl)">mid: strokes clear, dot or shared stroke leaves 2–3 readings</span><span style="color:var(--muted)">low: stroke guess</span></div>
-<div class="reading" id="readingBox"></div>
-<div class="goodbox"><b>Firm result:</b> “… <b>ET EN</b> U?E <b>PAR</b>(?) <b>JE NE REGRETTE RIEN</b>”. In the fitted rendering below, every stroke of the last four words matches the photo. <b>Partly read:</b> line 3 “LAS CE … ET OVE … SE LASSE …” and line 2 “EN … , LARGE OVE …”.</div>
+<section id="key">
+<h2>Key</h2>
+<div class="keyimg">
+<figure><img src="source/solution_key_girasol-gru.png" alt="u/GIRASOL-GRU's key: grid AJ BK CL / DM EN FO / GP HQ IR and X with TW top, SX left, UY right, VZ bottom"><figcaption>The key as u/GIRASOL-GRU posted it. Each cell holds the plain letter and the dotted letter.</figcaption></figure>
+<div>
+<p class="small muted">Each glyph is drawn as it appears when the columns run downward. Dotted letters use a short dash, as the tattoo does. Faded tiles mark letters the tattoo never uses (F K M W X Z), so the photo cannot confirm where they go. Click a letter to add it to the encoder.</p>
+<div class="keyt" id="keyt"></div>
+</div>
+</div>
 </section>
 
 <section id="viz">
 <h2>Visualizer</h2>
-<p class="small muted">Each line has been straightened along its curve and mirrored into reading orientation. Boxes are the word segments. The overlay is the chosen reading, rendered in standard pigpen at the position, size and slant fitted to the photo. Click a box for a 4× view and the alternatives.</p>
+<p class="small muted">These are the four columns of the tattoo. I straightened each one along its curve (<code>work/dewarp.py</code>) and stood them upright side by side, read top to bottom, left to right. The overlay is the solution drawn in the solver’s key, at the position, size and slant fitted to the photo. The boxes and labels use the colours of the plaintext above. Click a word for a close-up.</p>
 <div class="controls">
 <label><input type="radio" name="bg" value="m_g" checked> photo</label>
 <label><input type="radio" name="bg" value="m16_"> deconvolved (Richardson–Lucy, r=16)</label>
-<label><input type="checkbox" id="ov" checked> overlay fitted glyphs</label>
+<label><input type="checkbox" id="ov" checked> overlay solution glyphs</label>
 <label><input type="checkbox" id="bxs" checked> word boxes</label>
-<label><input type="checkbox" id="unm"> show as photographed (un-mirror)</label>
+<label><input type="checkbox" id="lbl" checked> labels</label>
 </div>
-<div id="strips"></div>
-<div class="det">
+<div class="vz">
+<div class="cols" id="cols"></div>
+<div class="side">
 <div class="zoom" id="zoom"></div>
 <div class="info panel" id="info"><p class="muted">Click a word.</p></div>
 </div>
+</div>
 </section>
 
-<section id="proof">
-<h2>Line-4 check: photo vs. fitted standard pigpen</h2>
-<figure><img src="img/proof_line4.png" alt="line 4 photo, deconvolved, and fitted pigpen rendering">
-<figcaption>Top: photo strip of line 4, mirrored. Middle: deconvolved. Bottom: the reading drawn in the standard key, with each word's box, slant and stroke width fitted to the photo by Nelder–Mead on blurred-image correlation. <code>U?E</code> is drawn as U-H-E, the shapes actually seen. <code>PAR</code> is drawn without the P dot, which the photo does not show clearly.</figcaption></figure>
-<table>
-<tr><th>Word</th><th>Reading</th><th>Fit r</th><th>Best rivals (fit r)</th></tr>
-<tr><td>4.6</td><td><b>JE</b></td><td class="n">0.912</td><td>AN 0.905 · AM 0.905 · AD 0.902 — same strokes, differ only in the dashes</td></tr>
-<tr><td>4.7</td><td><b>NE</b></td><td class="n">0.927</td><td>ME 0.898 · EN 0.893 · DE 0.871</td></tr>
-<tr><td>4.8</td><td><b>REGRETTE</b></td><td class="n">0.844</td><td>REGRESSE 0.822 · DEGRETTE 0.814 · REGRETTI 0.805 · REGRETTA 0.786</td></tr>
-<tr><td>4.9</td><td><b>RIEN</b></td><td class="n">0.903</td><td>IREN 0.889 · RIME 0.880 · RIDE 0.877</td></tr>
-<tr><td>4.4</td><td>U?E</td><td class="n">0.879</td><td>UIE 0.879 · URE 0.854 · YIE 0.853 · <b>VIE 0.818</b> · UNE 0.749</td></tr>
-<tr><td>4.5</td><td>PAR / GAR</td><td class="n">0.857</td><td>GAR 0.857 · PAR 0.834 · GAT 0.834 · CAR 0.806</td></tr>
+<section id="check">
+<h2>Check against the photo</h2>
+<p>I drew each solution word into its box in the solver’s key, fitted its position, size and slant with Nelder–Mead, and scored it by Pearson correlation <i>r</i> with the blurred photo, as before (<code>work/solution_fit.py</code>).</p>
+<ul>
+<li><b>Columns 3 and 4 are sharp, and the solution matches them.</b> Every word there fits within 0.005 of my earlier best reading, or better. In the __NGLYPHS__ words where I had the right strokes but the wrong key, the solution uses exactly those strokes.</li>
+<li><b>REGRETTE fits better with the solver’s key.</b> My earlier fit drew the G with the corner of a C, because in my sideways frame G and C swap. Drawn correctly, the word’s fit rises from r = 0.844 to 0.883.</li>
+<li><b>The blurred parts neither confirm nor contradict it.</b> In column 1 and in column 2 from THÉORIE on, my readings were shape guesses chosen to fit the blur. Most of them score a little higher than the solution there, by up to 0.06, and by 0.15 on the one-glyph boxes Y and A, where a blurred corner looks like a box. A few fit the solution better (UN, OU, N). In these words the solution rests on the French. The glyph counts support it: each word’s length is one of the counts I had estimated for its box before the solution was posted.</li>
+<li>Overall, __NBETTER__ of 37 words fit as well as my earlier best reading (within 0.005) or better.</li>
+</ul>
+</section>
+
+<section id="earlier">
+<h2>My earlier reading: what went wrong</h2>
+<p>Before the solution was posted, I had read “… ET EN U?E PAR JE NE REGRETTE RIEN” and pieces of two other lines. I couldn’t explain several clearly drawn words (OVE twice, U?E, an S–Z-only word, RECPES). All of these came from one wrong turn.</p>
+<div class="two">
+<figure><img src="img/columns.jpg" alt="the tattoo band turned so the four columns run downward"><figcaption>The way to read it: a crop of the posted photo, turned so the columns run downward. Glyphs are upright.</figcaption></figure>
+<div>
+<h3 style="margin-top:0">Orientation</h3>
+<p>I turned the photo so that the text ran <i>across</i>. That made it read right to left, with commas in front of words. I took that as a mirror-image photo and flipped it left to right. A quarter turn plus a flip is a <b>reflection across a diagonal</b>, so every glyph came out transposed, with its top and left sides swapped and its bottom and right sides swapped.</p>
+<figure><img src="img/band_mirror.jpg" alt="the tattoo band laid sideways and mirrored"><figcaption>My reading frame: the columns laid sideways and mirrored. Every glyph here is transposed.</figcaption></figure>
+<p>Under that reflection some pigpen letters keep their shape and others trade places:</p>
+<table style="max-width:640px">
+<tr><th>Look the same</th><td class="mono">A E I &nbsp; J N R &nbsp; S T</td></tr>
+<tr><th>Trade places</th><td class="mono">B↔D &nbsp; C↔G &nbsp; F↔H &nbsp; K↔M &nbsp; L↔P &nbsp; O↔Q &nbsp; U↔V &nbsp; W↔X &nbsp; Y↔Z</td></tr>
 </table>
-<p class="small muted">The dashes (dots) are weak evidence, because one blurred dash changes the correlation by only about 0.005–0.03. The reading rests on the stroke shapes. Stroke for stroke, <code>⌟□ □□ ⌜□⌝⌜□>>□ ⌜⌜□□</code> is exactly <i>je ne regrette rien</i>.</p>
-</section>
-
-<section id="orient">
-<h2>Orientation: the photo is mirrored</h2>
-<figure><img src="img/band.jpg" alt="tattoo band as photographed"><figcaption>As photographed: crop of the original 3120×4160 photo, rotated 56° so the lines run horizontally.</figcaption></figure>
-<figure><img src="img/band_mirror.jpg" alt="tattoo band mirrored"><figcaption>Mirrored left–right: reading orientation. The commas in line 2 now follow words, and line 4 ends ⌜□⌝⌜□>>□ (REGRETTE) ⌜⌜□□ (RIEN).</figcaption></figure>
-<p>Pigpen glyphs are not symmetric, so a mirrored photo swaps letters (A↔C, D↔F, G↔I, J↔L, M↔O, P↔R, T↔U, X↔Y) and reverses each line. Read unmirrored, the text is a string of non-words in every language tested. Read mirrored, it is French.</p>
-</section>
-
-<section id="method">
-<h2>Method</h2>
-<ol>
-<li><b>Geometry.</b> The tattoo runs around a curved torso, and the far end of each line is out of focus. I cropped the text, rotated it 56°, and straightened each of the four lines by resampling along a hand-placed centreline (<code>work/dewarp.py</code>). Every strip then shares one 2840×150 frame and is mirrored.</li>
-<li><b>Sharpening.</b> Richardson–Lucy deconvolution with a disk point-spread function (radius 16 px, 60 iterations; <code>work/rl.py</code>). It recovers the stroke corners and many of the dashes in the near half. Larger radii (22, 28) did not rescue the far end.</li>
-<li><b>Reading by synthesis.</b> <code>work/synth.py</code> draws any candidate pigpen word into a box (x-range, top, bottom, slant, stroke width), blurs it with the same disk, and scores the Pearson correlation with the photo. <code>work/fitword.py</code> fits the box by Nelder–Mead. <code>work/shapes.py</code> searches the 13 distinct shapes (9 grid + 4 X, dots ignored) for 1–8 glyphs per word, from several starting points (<code>shapes16.txt</code>).</li>
-<li><b>Dictionary scoring.</b> <code>work/dictscore.py</code> turns each fitted word box into linear stroke features and scores every word of matching length from the hermitdave 50k frequency lists in 13 languages (<code>dict16_view.txt</code>). <code>work/cand.py</code> re-fits the geometry for a hand-picked list of candidates (the numbers above).</li>
-<li><b>Language.</b> <code>work/langtest.py</code> turns the shape string of each confident word into a regular expression, allowing every letter the strokes permit (dot or no dot, shared strokes). The 8-glyph word 4.8 matches only French <code>REGRETTE</code>, and the neighbouring 4.6/4.7/4.9 then fall into place as <code>JE NE … RIEN</code>.</li>
+<p class="small muted">S and T only stayed put by accident. The reflection swaps the top and left wedges, and the solver’s key also has T and S the other way round from the key I assumed (S top, T left), so the two swaps cancel.</p>
+</div>
+</div>
+<p>That is why <b>JE</b>, <b>NE</b>, <b>RIEN</b>, <b>ET</b>, <b>EN</b> and <b>SE</b> still read correctly: all of their letters are in the first row of the table. REGRETTE has one letter from the second row, its G. The words I couldn’t explain were the right strokes read through the swapped letters:</p>
+<table style="max-width:760px">
+<tr><th>Box</th><th>My reading</th><th>Solution</th><th>Swaps</th></tr>
+<tr><td>2.4, 3.5</td><td class="mono">OVE</td><td class="mono"><b>QUE</b></td><td class="mono">O↔Q, V↔U</td></tr>
+<tr><td>2.3</td><td class="mono">LARGE</td><td class="mono"><b>PARCE</b></td><td class="mono">L↔P, G↔C</td></tr>
+<tr><td>3.1, 3.8</td><td class="mono">LAS, LASSE</td><td class="mono"><b>PAS, PASSE</b></td><td class="mono">L↔P</td></tr>
+<tr><td>3.2</td><td class="mono">CE / BE</td><td class="mono"><b>DE</b></td><td class="mono">B↔D</td></tr>
+<tr><td>3.3</td><td class="mono">RECPES</td><td class="mono"><b>REGLES</b></td><td class="mono">C↔G, P↔L</td></tr>
+<tr><td>4.1</td><td class="mono">PIDRE</td><td class="mono"><b>LIBRE</b></td><td class="mono">P↔L, D↔B</td></tr>
+<tr><td>4.4</td><td class="mono">U?E (UIE)</td><td class="mono"><b>VIE</b></td><td class="mono">U↔V</td></tr>
+<tr><td>4.5</td><td class="mono">GAR (shown as PAR)</td><td class="mono"><b>CAR</b></td><td class="mono">G↔C</td></tr>
+</table>
+<p>The dictionary test still found REGRETTE because its R, E and T look the same in both frames, and my stroke features were loose enough to let the G through.</p>
+<h3>What the earlier attempt did</h3>
+<ol class="small">
+<li><b>Geometry.</b> I cropped the text, turned it so the lines ran across, and straightened each one along a hand-placed centreline (<code>work/pipeline.py</code>, <code>work/dewarp.py</code>). The visualizer still uses these strips, stood back upright.</li>
+<li><b>Sharpening.</b> Richardson–Lucy deconvolution with a disk point-spread function (radius 16 px, 60 iterations; <code>work/rl.py</code>).</li>
+<li><b>Reading by synthesis.</b> I drew candidate pigpen words into each box, blurred them with the same disk, and fitted the box by correlation (<code>work/synth.py</code>, <code>work/fitword.py</code>). Then I searched glyph shapes (<code>work/shapes.py</code>) and scored words from 50k-word frequency lists in 13 languages (<code>work/dictscore.py</code>, <code>work/langtest.py</code>).</li>
+<li><b>What would have caught it:</b> I tried only “as photographed” and “mirrored”, both with the text running across. Testing all eight square symmetries against the dictionary step would also have tried the frame with the columns upright.</li>
 </ol>
-<div class="warnbox"><b>Shared strokes.</b> Touching glyphs merge: <code>□□</code> could be read as <code>□⊐</code>, <code>⊔□</code> as <code>⌞□</code>, and <code>⊓□</code> as <code>⌜□</code>. In the search such pairs score identically, so the reading uses the French context to choose. That is also why the stroke-guess letters in lines 1–3 should not be taken literally.</div>
 </section>
 
 <section id="table">
 <h2>Transcription</h2>
-<p class="small muted">Glyph notation (mirrored, as read): ⌟ ⊔ ⌞ / ⊐ □ ⊏ / ⌝ ⊓ ⌜ = A–I, with “•” (a dash in the tattoo) = J–R; V &gt; &lt; Λ = S T U V, with “•” = W X Y Z. Fit r = correlation of the fitted rendering with the photo strip.</p>
-<div style="overflow-x:auto"><table id="ttab"><tr><th>Word</th><th>Reading</th><th>Conf.</th><th>Alternatives</th><th>Glyphs / note</th><th>Fit r</th></tr></table></div>
-</section>
-
-<section id="key">
-<h2>Key (standard pigpen)</h2>
-<p class="small muted">Dotted letters are shown with a short dash, as the tattoo draws them. Click a letter to add it to the encoder.</p>
-<div class="keyt" id="keyt"></div>
+<p class="small muted">Glyphs in the solver’s key, read top to bottom: ⌟ ⊔ ⌞ / ⊐ □ ⊏ / ⌝ ⊓ ⌜ = A–I; X wedges ∨ (top) = T, &gt; (left) = S, &lt; (right) = U, ∧ (bottom) = V; “•” (a dash in the tattoo) = the dotted letter. “My reading” is in my old sideways frame; lowercase marks a stroke-level guess. Fit r is the correlation of the fitted rendering with the photo strip.</p>
+<div style="overflow-x:auto"><table id="ttab"><tr><th>Box</th><th>Solution</th><th>Glyphs (solver’s key)</th><th>My reading</th><th>Compared</th><th>Fit r<br>solution</th><th>Fit r<br>mine</th><th>Note</th></tr></table></div>
 </section>
 
 <section id="tools">
-<h2>Encoder / decoder</h2>
+<h2>Encoder / decoder (solver’s key)</h2>
 <div class="panel">
 <h3 style="margin-top:0">Encode text → pigpen</h3>
-<input type="text" id="enc" value="JE NE REGRETTE RIEN">
+<input type="text" id="enc" value="LIBRE ET EN VIE CAR JE NE REGRETTE RIEN">
 <div class="controls">
-<label><input type="checkbox" id="encMir"> mirror (as in the photo)</label>
+<label><input type="checkbox" id="encVert"> one column, top to bottom (as tattooed)</label>
 <label><input type="checkbox" id="encDot"> round dots instead of dashes</label>
 <label><input type="checkbox" id="encTouch" checked> letters touch (tattoo style)</label>
 </div>
@@ -202,36 +276,24 @@ textarea{min-height:70px;resize:vertical}
 </div>
 <div class="panel">
 <h3 style="margin-top:0">Decode glyph notation → text</h3>
-<p class="small muted">Type glyphs in the notation of the transcription table: <code>⌟ ⊔ ⌞ ⊐ □ ⊏ ⌝ ⊓ ⌜ V &gt; &lt; Λ</code>, followed by <code>•</code> (or <code>.</code>) for a dot or dash. Spaces separate words. ASCII stand-ins work too: <code>v &gt; &lt; ^</code>. Tick “mirrored input” to decode glyphs copied from the un-mirrored photo.</p>
-<div class="controls"><button data-g="⌟">⌟</button><button data-g="⊔">⊔</button><button data-g="⌞">⌞</button><button data-g="⊐">⊐</button><button data-g="□">□</button><button data-g="⊏">⊏</button><button data-g="⌝">⌝</button><button data-g="⊓">⊓</button><button data-g="⌜">⌜</button><button data-g="V">V</button><button data-g="&gt;">&gt;</button><button data-g="&lt;">&lt;</button><button data-g="Λ">Λ</button><button data-g="•">•</button><button data-g=" ">space</button><button id="decClr">clear</button>
-<label><input type="checkbox" id="decMir"> mirrored input</label></div>
-<input type="text" id="dec" value="⌟•□ □•□ ⌜•□⌝⌜•□>>□ ⌜•⌜□□•">
+<p class="small muted">Type glyphs in the notation of the transcription table, following a glyph with <code>•</code> (or <code>.</code>) for a dot or dash. Spaces separate words. ASCII stand-ins work too: <code>v</code> for ∨, <code>^</code> for ∧.</p>
+<div class="controls"><button data-g="⌟">⌟</button><button data-g="⊔">⊔</button><button data-g="⌞">⌞</button><button data-g="⊐">⊐</button><button data-g="□">□</button><button data-g="⊏">⊏</button><button data-g="⌝">⌝</button><button data-g="⊓">⊓</button><button data-g="⌜">⌜</button><button data-g="∨">∨</button><button data-g="&gt;">&gt;</button><button data-g="&lt;">&lt;</button><button data-g="∧">∧</button><button data-g="•">•</button><button data-g=" ">space</button><button id="decClr">clear</button></div>
+<input type="text" id="dec" value="⌞•⌜⊔⌜•□ □∨ □□• ∧⌜□ ⌞⌟⌜• ⌟•□ □•□ ⌜•□⌝⌜•□∨∨□ ⌜•⌜□□•">
 <div class="out" id="decOut"></div>
 </div>
-</section>
-
-<section id="open">
-<h2>Open questions</h2>
-<ul>
-<li><b><code>OVE</code> twice</b> (2.4, 3.5): ⊏• Λ □ is clearly drawn both times, but <i>ove</i> is not ordinary French. The nearest French word, <code>OSE</code> (“dare”), would need V (∨) where the photo shows Λ. Elsewhere the tattoo uses ∨ for S correctly (3.7 SE, 3.8 LASSE).</li>
-<li><b>4.4</b> reads U-H-E (◁⊓□). With 4.3 it would make <i>et en vie</i> / <i>et envie</i> if the first glyph were Λ (V) rather than &lt;. Line 2 does seem to have an ENVIE with a proper Λ (2.2 “T’ENVIE?”, one extra glyph). So 4.4 may be a slip by the tattoo artist or the designer, or the reading may be wrong.</li>
-<li><b>3.6</b> uses only X-shapes (&gt; Λ V &lt; &gt;), so it can only spell letters S–Z. No French word fits.</li>
-<li><b>Line 1</b> and the right half of line 2 are a wide, soft blur in the only photo. Their stroke guesses are not reliable enough to spell words.</li>
-<li>A sharper, unmirrored photo of the tattoo, or the source text from the owner, would settle all of these. The post has no comments besides the AutoModerator notice.</li>
-</ul>
 </section>
 
 <section id="files">
 <h2>Files</h2>
 <table>
 <tr><td><code>source/photo.jpeg</code></td><td>the posted photo (i.redd.it/r5m9hjrcfl6i1.jpeg); <code>source/reddit_post.json</code> post metadata</td></tr>
-<tr><td><code>work/pipeline.py</code></td><td>photo → rotated band → deconvolution → dewarped, mirrored strips <code>img/m_g{1-4}.png</code>, <code>img/m16_{1-4}.png</code></td></tr>
+<tr><td><code>source/solution_girasol-gru.txt</code>, <code>solution_key_girasol-gru.png</code></td><td>u/GIRASOL-GRU’s solution comment and key</td></tr>
+<tr><td><code>work/solution_fit.py</code> → <code>solution_fit.json</code></td><td>fits each solution word to its box (key converted to the sideways strip frame), with my earlier reading for comparison</td></tr>
+<tr><td><code>work/pipeline.py</code>, <code>dewarp.py</code>, <code>rl.py</code></td><td>photo → band → deconvolution → straightened sideways strips <code>img/m_g{1-4}.png</code>, <code>img/m16_{1-4}.png</code>; <code>img/columns.jpg</code> is the band turned upright</td></tr>
 <tr><td><code>work/synth.py</code>, <code>fitword.py</code></td><td>pigpen renderer, correlation score, geometry fit</td></tr>
-<tr><td><code>work/shapes.py</code> → <code>shapes16.txt/json</code></td><td>shape-level reading of every word, with per-glyph rivals and dot evidence</td></tr>
-<tr><td><code>work/dictscore.py</code> → <code>dict16_view.txt</code></td><td>dictionary scoring, 13 languages (set <code>WORDLISTS</code> to a folder of hermitdave <code>xx.txt</code> lists)</td></tr>
-<tr><td><code>work/cand.py</code>, <code>regex.py</code>, <code>langtest.py</code>, <code>xwords.py</code></td><td>candidate fitting, pattern search, language test, X-only words</td></tr>
-<tr><td><code>work/words.json</code></td><td>word segments (line, x-range in the strip frame)</td></tr>
-<tr><td><code>work/make_transcription.py</code> → <code>transcription.json</code>, <code>img/proof_line4.png</code></td><td>chosen readings, fitted, with confidence and notes</td></tr>
+<tr><td><code>work/shapes.py</code>, <code>dictscore.py</code>, <code>cand.py</code>, <code>regex.py</code>, <code>langtest.py</code>, <code>xwords.py</code></td><td>the earlier attempt: shape search, 13-language dictionary scoring, pattern search (<code>shapes16.*</code>, <code>dict16_view.txt</code>)</td></tr>
+<tr><td><code>work/words.json</code></td><td>word boxes (line, x-range in the strip frame)</td></tr>
+<tr><td><code>work/make_transcription.py</code> → <code>transcription.json</code></td><td>my earlier partial reading, fitted</td></tr>
 <tr><td><code>work/build_report.py</code></td><td>writes this page</td></tr>
 <tr><td><code>work/zoom.py</code></td><td>labelled zoom of any strip range (photo over deconvolved)</td></tr>
 </table>
@@ -242,13 +304,21 @@ textarea{min-height:70px;resize:vertical}
 const T = __DATA__;
 const GRID={A:'rb',B:'lrb',C:'lb',D:'trb',E:'trbl',F:'tlb',G:'tr',H:'tlr',I:'tl'};
 'JKLMNOPQR'.split('').forEach((c,i)=>GRID[c]=GRID['ABCDEFGHI'[i]]);
-const XS={S:'v',T:'>',U:'<',V:'^',W:'v',X:'>',Y:'<',Z:'^'};
+// X wedges: v = top, > = left, < = right, ^ = bottom
+const XS_STD={S:'v',T:'>',U:'<',V:'^',W:'v',X:'>',Y:'<',Z:'^'};   // key of the sideways strip frame (synth.py)
+const XS_SOL={T:'v',S:'>',U:'<',V:'^',W:'v',X:'>',Y:'<',Z:'^'};   // u/GIRASOL-GRU's key, upright
 const DOT=new Set('JKLMNOPQRWXYZ'.split(''));
-const SYM={A:'⌟',B:'⊔',C:'⌞',D:'⊐',E:'□',F:'⊏',G:'⌝',H:'⊓',I:'⌜',S:'V',T:'>',U:'<',V:'Λ'};
-const LET2SYM=c=>{const b=DOT.has(c)?String.fromCharCode(c.charCodeAt(0)-(c<'W'?9:4)):c;return (SYM[b]||c)+(DOT.has(c)?'•':'')};
+const FRAME={}; 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c=>FRAME[c]=c);
+['BD','CG','FH','KM','LP','OQ','UV','WX','YZ'].forEach(([a,b])=>{FRAME[a]=b;FRAME[b]=a;});
+const SYM={A:'⌟',B:'⊔',C:'⌞',D:'⊐',E:'□',F:'⊏',G:'⌝',H:'⊓',I:'⌜'};
+const XSYM={v:'∨','>':'>','<':'<','^':'∧'};
+function solSym(c){const b=DOT.has(c)&&c<'S'?String.fromCharCode(c.charCodeAt(0)-9):c;
+  return (SYM[b]||XSYM[XS_SOL[c]]||c)+(DOT.has(c)?'•':'');}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
-// polyline segments for one word in a box, same geometry as work/synth.py
+// polyline segments for one word in a box (same geometry as work/synth.py)
 function glyphSegs(word,g,opt={}){
+  const XS=opt.key==='sol'?XS_SOL:XS_STD;
   const n=word.length,w=(g.x1-g.x0)/n,yc=(g.yt+g.yb)/2,sh=g.shear||0;
   const P=(x,y)=>[x+sh*(yc-y),y]; const segs=[];
   for(let i=0;i<n;i++){
@@ -270,109 +340,119 @@ function glyphSegs(word,g,opt={}){
   }
   return segs;
 }
-function segsSVG(segs,sw,cls,col){
+function segsSVG(segs,sw,col){
   return segs.map(s=>s.dot?`<circle cx="${s.dot[0].toFixed(1)}" cy="${s.dot[1].toFixed(1)}" r="${(sw*.8).toFixed(1)}" fill="${col||'currentColor'}"/>`
-    :`<polyline points="${s.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col||'currentColor'}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="square"${cls?` class="${cls}"`:''}/>`).join('');
+    :`<polyline points="${s.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col||'currentColor'}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="square"/>`).join('');
 }
-const COL={high:'#2f9e5b',mid:'#257de0',low:'#d08a12'};
-let bg='m_g', ov=true, bxs=true, unm=false, sel=null;
-function stripSVG(k,x0=0,x1=2840,big=false){
+const COL={read:'#2f9e5b',glyphs:'#257de0',missed:'#d08a12'};
+const CATL={read:'read before',glyphs:'right strokes, wrong key',missed:'misread'};
+const TR='matrix(0 1 1 0 0 0)';   // strip frame (x along the line) -> upright column
+const CW=150, LW=165;
+let bg='m_g', ov=true, bxs=true, lbl=true, sel=null;
+
+function stripG(k,big){   // one sideways strip, drawn in strip coordinates
   const ws=T.filter(w=>w.line===k);
-  const tr=unm?`transform="translate(2840,0) scale(-1,1)"`:'';
-  let s=`<svg viewBox="${x0} 0 ${x1-x0} 150" xmlns="http://www.w3.org/2000/svg"><g ${tr}><image href="img/${bg}${k}.png" x="0" y="0" width="2840" height="150"/>`;
-  if(ov) ws.forEach(w=>{s+=`<g opacity="${big?.55:.6}">`+segsSVG(glyphSegs(w.render,w.geo),big?4:6,'',COL[w.conf])+'</g>';});
-  if(bxs&&!big) ws.forEach(w=>{s+=`<rect data-k="${w.key}" x="${w.xa-8}" y="8" width="${w.xb-w.xa+16}" height="134" rx="6" fill="${sel===w.key?'rgba(37,125,224,.18)':'transparent'}" stroke="${COL[w.conf]}" stroke-width="${sel===w.key?5:2.5}" stroke-dasharray="${w.conf==='low'?'10 6':''}" style="cursor:pointer"/>`;});
-  s+='</g>';
-  if(!big){ ws.forEach(w=>{const cx=unm?2840-(w.xa+w.xb)/2:(w.xa+w.xb)/2;
-    s+=`<text x="${cx}" y="146" font-size="15" text-anchor="middle" fill="#555">${w.key}</text>`;}); }
-  return s+'</svg>';
+  let s=`<image href="img/${bg}${k}.png" x="0" y="0" width="2840" height="150"/>`;
+  if(ov) ws.forEach(w=>{s+=`<g opacity="${big?.55:.6}">`+segsSVG(glyphSegs(w.frame,w.geo),big?4:6,COL[w.cat])+'</g>';});
+  if(bxs&&!big) ws.forEach(w=>{s+=`<rect data-k="${w.key}" x="${w.xa-8}" y="8" width="${w.xb-w.xa+16}" height="134" rx="6" fill="${sel===w.key?'rgba(37,125,224,.18)':'transparent'}" stroke="${COL[w.cat]}" stroke-width="${sel===w.key?5:2.5}" stroke-dasharray="${w.cat==='missed'?'10 6':''}" style="cursor:pointer"/>`;});
+  return s;
 }
-function drawStrips(){
-  const el=document.getElementById('strips'); let h='';
-  for(let k=1;k<=4;k++) h+=`<div class="small muted">Line ${k}</div><div class="strip">${stripSVG(k)}</div>`;
-  el.innerHTML=h;
-  el.querySelectorAll('rect[data-k]').forEach(r=>r.addEventListener('click',()=>pick(r.dataset.k)));
-  if(sel) drawDetail();
+function drawCols(){
+  const W=4*(CW+LW); let s=`<svg viewBox="0 0 ${W} 2840" xmlns="http://www.w3.org/2000/svg">`;
+  for(let k=1;k<=4;k++){const off=(k-1)*(CW+LW);
+    s+=`<g transform="translate(${off},0) ${TR}">${stripG(k,false)}</g>`;
+    s+=`<text x="${off+CW+12}" y="44" font-size="26" fill="#888">column ${k}</text>`;
+    if(lbl) T.filter(w=>w.line===k).forEach(w=>{const y=(w.geo.x0+w.geo.x1)/2;
+      s+=`<text data-k="${w.key}" x="${off+CW+12}" y="${(y+11).toFixed(0)}" font-size="32" font-weight="${sel===w.key?700:600}" fill="${COL[w.cat]}" style="cursor:pointer;font-family:ui-monospace,Menlo,monospace">${esc(w.disp)}</text>`;});
+  }
+  s+='</svg>';
+  const el=document.getElementById('cols'); el.innerHTML=s;
+  el.querySelectorAll('[data-k]').forEach(r=>r.addEventListener('click',()=>pick(r.dataset.k)));
 }
 function drawDetail(){
   const w=T.find(x=>x.key===sel); if(!w) return;
-  let a=w.xa-40,b=w.xb+40; if(unm){[a,b]=[2840-b,2840-a];}
-  const save=bg; let z='';
-  for(const b2 of ['m_g','m16_']){bg=b2; z+=stripSVG(w.line,a,b,true);} bg=save;
-  document.getElementById('zoom').innerHTML=z+`<div class="small muted">top: photo · bottom: deconvolved · overlay: fitted reading “${w.render}”</div>`;
-  const glyphs=w.render.split('').map(LET2SYM).join(' ');
-  document.getElementById('info').innerHTML=`<h4>${w.key} · ${w.text}</h4><span class="conf ${w.conf}">${w.conf}</span>
-   <div class="lbl">Glyphs drawn for the fit</div><div class="mono">${glyphs}</div>
-   <div class="lbl">Note</div><div>${w.note||'—'}</div>
-   <div class="lbl">Alternatives</div><div class="mono">${w.alt||'—'}</div>
-   <div class="lbl">Fit</div><div>r = ${w.score.toFixed(3)} · box x ${w.geo.x0.toFixed(0)}–${w.geo.x1.toFixed(0)}, slant ${w.geo.shear.toFixed(2)}</div>`;
+  const a=w.xa-40,b=w.xb+40,save=bg; let g='';
+  ['m_g','m16_'].forEach((p,i)=>{bg=p; g+=`<g transform="translate(${i*(CW+16)},0) ${TR}">${stripG(w.line,true)}</g>`;}); bg=save;
+  document.getElementById('zoom').innerHTML=`<svg viewBox="0 ${a} ${2*CW+16} ${b-a}" width="${2*CW+16}" height="${b-a}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`+
+    `<div class="small muted" style="text-align:center">left: photo · right: deconvolved${ov?' · overlay: solution':''}</div>`;
+  document.getElementById('info').innerHTML=`<h4>${w.key} · ${esc(w.disp)}</h4><span class="cat ${w.cat}">${CATL[w.cat]}</span>
+   <div class="lbl">Glyphs, top to bottom (solver’s key)</div><div class="mono">${esc(w.word.split('').map(solSym).join(' '))}</div>
+   <div class="lbl">My earlier reading (sideways frame)</div><div class="mono">${esc(w.old_text)} <span class="muted">(${w.old_conf} confidence; drawn as ${esc(w.old)})</span></div>
+   <div class="lbl">Fit r</div><div>solution ${w.score.toFixed(3)} · my reading ${w.old_score.toFixed(3)}</div>
+   ${w.note?`<div class="lbl">Note</div><div>${w.note}</div>`:''}`;
   document.querySelectorAll('.w').forEach(e=>e.classList.toggle('sel',e.dataset.k===sel));
 }
-function pick(k){sel=k;drawStrips();drawDetail();}
-document.querySelectorAll('input[name=bg]').forEach(r=>r.addEventListener('change',e=>{bg=e.target.value;drawStrips();}));
-document.getElementById('ov').addEventListener('change',e=>{ov=e.target.checked;drawStrips();});
-document.getElementById('bxs').addEventListener('change',e=>{bxs=e.target.checked;drawStrips();});
-document.getElementById('unm').addEventListener('change',e=>{unm=e.target.checked;drawStrips();});
+function pick(k){sel=k;drawCols();drawDetail();}
+document.querySelectorAll('input[name=bg]').forEach(r=>r.addEventListener('change',e=>{bg=e.target.value;drawCols();drawDetail();}));
+document.getElementById('ov').addEventListener('change',e=>{ov=e.target.checked;drawCols();drawDetail();});
+document.getElementById('bxs').addEventListener('change',e=>{bxs=e.target.checked;drawCols();});
+document.getElementById('lbl').addEventListener('change',e=>{lbl=e.target.checked;drawCols();});
 
-// reading + table
+// plaintext + table
 (function(){
-  const r=document.getElementById("readingBox"); let h="";
-  const comma={'2.2':',','2.6':','};
-  for(let k=1;k<=4;k++){h+=`<div class="ln"><b>line ${k}</b>`;
-    T.filter(w=>w.line===k).forEach(w=>{h+=`<span class="w ${w.conf}" data-k="${w.key}" title="${w.key}">${w.text}${comma[w.key]||''}</span>`;});
-    h+='</div>';}
+  const EN={1:'One day I will go and live in dreams, or',2:'in theory, because over there there are',3:'no rules and everything goes well.',4:'Free and alive, for I regret nothing.'};
+  const r=document.getElementById('plainBox'); let h='';
+  for(let k=1;k<=4;k++){h+=`<div class="ln"><b>column ${k}</b>`;
+    T.filter(w=>w.line===k).forEach(w=>{h+=`<span class="w ${w.cat}${w.join?' j':''}" data-k="${w.key}" title="${w.key}: ${CATL[w.cat]}">${esc(w.disp)}</span>`;});
+    h+=`</div><div class="en">${EN[k]}</div>`;}
   r.innerHTML=h;
   r.querySelectorAll('.w').forEach(e=>e.addEventListener('click',()=>{pick(e.dataset.k);document.getElementById('viz').scrollIntoView();}));
   const t=document.getElementById('ttab');
   T.forEach(w=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="mono">${w.key}</td><td class="mono"><b>${w.text}</b></td><td><span class="conf ${w.conf}">${w.conf}</span></td><td class="mono">${w.alt||''}</td><td>${w.note}</td><td class="n">${w.score.toFixed(3)}</td>`;
+    tr.innerHTML=`<td class="mono">${w.key}</td><td class="mono"><b>${esc(w.disp)}</b></td><td class="mono">${esc(w.word.split('').map(solSym).join(' '))}</td><td class="mono">${esc(w.old_text)}</td><td><span class="cat ${w.cat}">${CATL[w.cat]}</span></td><td class="n">${w.score.toFixed(3)}</td><td class="n">${w.old_score.toFixed(3)}</td><td class="small">${w.note||''}</td>`;
     tr.style.cursor='pointer'; tr.addEventListener('click',()=>{pick(w.key);document.getElementById('viz').scrollIntoView();});
     t.appendChild(tr);});
 })();
 
-// key table
+// drawing words: upright solver's key across, or one column down (drawn in the strip frame, then transposed)
 function wordSVG(text,opt={}){
   const cw=34,ch=40,gap=opt.touch?0:12,sw=3.5,pad=6; let x=pad,parts=[];
   const words=text.toUpperCase().replace(/[^A-Z ]/g,'').split(/ +/).filter(Boolean);
-  words.forEach(wd=>{const g={x0:x,x1:x+wd.length*(cw+gap)-gap,yt:pad,yb:pad+ch,shear:0};
-    if(opt.touch) parts.push(segsSVG(glyphSegs(wd,g,opt),sw));
-    else wd.split('').forEach((c,i)=>{const gx={x0:x+i*(cw+gap),x1:x+i*(cw+gap)+cw,yt:pad,yb:pad+ch,shear:0};parts.push(segsSVG(glyphSegs(c,gx,opt),sw));});
+  const o={round:opt.round,key:opt.vert?'std':'sol'};
+  words.forEach(wd=>{const t=opt.vert?wd.split('').map(c=>FRAME[c]).join(''):wd;
+    const g={x0:x,x1:x+t.length*(cw+gap)-gap,yt:pad,yb:pad+ch,shear:0};
+    if(opt.touch) parts.push(segsSVG(glyphSegs(t,g,o),sw));
+    else t.split('').forEach((c,i)=>{const gx={x0:x+i*(cw+gap),x1:x+i*(cw+gap)+cw,yt:pad,yb:pad+ch,shear:0};parts.push(segsSVG(glyphSegs(c,gx,o),sw));});
     x=g.x1+cw*.9;});
-  const W=Math.max(x,60),H=ch+2*pad;
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"${opt.mir?' style="transform:scaleX(-1)"':''}>${parts.join('')}</svg>`;
+  const L=Math.max(x,60),H=ch+2*pad;
+  if(opt.vert) return `<svg width="${H}" height="${L}" viewBox="0 0 ${H} ${L}" xmlns="http://www.w3.org/2000/svg"><g transform="${TR}">${parts.join('')}</g></svg>`;
+  return `<svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
 }
 (function(){
+  const used=new Set(T.map(w=>w.word).join('').split(''));
   const k=document.getElementById('keyt');
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c=>{const d=document.createElement('div');
-    d.innerHTML=`<b>${c}</b>${wordSVG(c,{})}<small>${LET2SYM(c)}</small>`;
+    if(!used.has(c)) d.className='unused';
+    d.title=used.has(c)?c:`${c} does not occur in the tattoo`;
+    d.innerHTML=`<b>${c}</b>${wordSVG(c,{})}<small>${esc(solSym(c))}</small>`;
     d.addEventListener('click',()=>{const e=document.getElementById('enc');e.value+=c;enc();});k.appendChild(d);});
 })();
 function enc(){
-  const o={mir:document.getElementById('encMir').checked,round:document.getElementById('encDot').checked,touch:document.getElementById('encTouch').checked};
+  const o={vert:document.getElementById('encVert').checked,round:document.getElementById('encDot').checked,touch:document.getElementById('encTouch').checked};
   document.getElementById('encOut').innerHTML=wordSVG(document.getElementById('enc').value,o);
 }
-['enc','encMir','encDot','encTouch'].forEach(id=>document.getElementById(id).addEventListener('input',enc)); enc();
+['enc','encVert','encDot','encTouch'].forEach(id=>document.getElementById(id).addEventListener('input',enc)); enc();
 
-// decoder
-const S2L={'⌟':'A','⊔':'B','⌞':'C','⊐':'D','□':'E','⊏':'F','⌝':'G','⊓':'H','⌜':'I','V':'S','v':'S','∨':'S','>':'T','<':'U','Λ':'V','^':'V','∧':'V'};
-const MIR={'⌟':'⌞','⌞':'⌟','⊐':'⊏','⊏':'⊐','⌝':'⌜','⌜':'⌝','>':'<','<':'>'};
+// decoder (solver's key)
+const S2L={'⌟':'A','⊔':'B','⌞':'C','⊐':'D','□':'E','⊏':'F','⌝':'G','⊓':'H','⌜':'I','∨':'T','v':'T','V':'T','>':'S','<':'U','∧':'V','^':'V','Λ':'V'};
+const XDOT={T:'W',S:'X',U:'Y',V:'Z'};
 function dec(){
-  let s=document.getElementById('dec').value; const mir=document.getElementById('decMir').checked;
-  // tokenise: glyph + optional dot
+  const s=document.getElementById('dec').value;
   const words=s.trim().split(/\s+/).map(w=>{const tk=[];for(const ch of w){if(ch==='•'||ch==='.'||ch==='·'){if(tk.length)tk[tk.length-1].d=true;}else tk.push({g:ch,d:false});}return tk;});
-  const out=(mir?words.reverse().map(w=>w.reverse()):words).map(w=>w.map(t=>{let g=mir?(MIR[t.g]||t.g):t.g;const L=S2L[g];if(!L)return '?';
-    if(!t.d)return L; return L<'S'?String.fromCharCode(L.charCodeAt(0)+9):String.fromCharCode(L.charCodeAt(0)+4);}).join('')).join(' ');
-  document.getElementById('decOut').textContent=out;
+  document.getElementById('decOut').textContent=words.map(w=>w.map(t=>{const L=S2L[t.g];if(!L)return '?';
+    if(!t.d)return L; return XDOT[L]||String.fromCharCode(L.charCodeAt(0)+9);}).join('')).join(' ');
 }
 document.getElementById('dec').addEventListener('input',dec);
-document.getElementById('decMir').addEventListener('change',dec);
 document.querySelectorAll('button[data-g]').forEach(b=>b.addEventListener('click',()=>{const e=document.getElementById('dec');e.value+=b.dataset.g;dec();}));
 document.getElementById('decClr').addEventListener('click',()=>{document.getElementById('dec').value='';dec();});
 dec();
-drawStrips(); pick('4.8');
+drawCols(); pick('4.8');
 </script>
 </body>
 </html>
 '''
-open(os.path.join(HERE, '..', 'index.html'), 'w').write(HTML.replace('__DATA__', json.dumps(T, ensure_ascii=False)))
-print('wrote index.html')
+out = (HTML.replace('__DATA__', json.dumps(T, ensure_ascii=False))
+       .replace('__NREAD__', str(n['read'])).replace('__NGLYPHS__', str(n['glyphs']))
+       .replace('__NMISSED__', str(n['missed'])).replace('__NBETTER__', str(better)))
+open(os.path.join(HERE, '..', 'index.html'), 'w').write(out)
+print('wrote index.html', n, 'better-or-equal', better)
