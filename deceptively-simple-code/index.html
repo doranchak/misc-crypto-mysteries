@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“A deceptively simple code”: one Replicator generation of ZULU, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --lav:#8e9aaf; --off:#2a1b1f; --gold:#f2c218; --gut:#efe7d6;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --off:#0e0a0c; --gut:#2b2820; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  pre{font-family:var(--mono);font-size:.9rem;line-height:1.25;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .pt{font-weight:800;font-size:2rem;margin:2px 0 6px;letter-spacing:.12em;font-family:var(--mono)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)} td.r,th.r{text-align:right}
+  tr.hit td{background:var(--accent-bg);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);background:var(--card)}
+  img.src{max-width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  /* cell grids */
+  .bm{display:inline-grid;grid-template-columns:repeat(17,var(--cs,22px));gap:2px;padding:4px;background:var(--line);border-radius:6px}
+  .bm div{width:var(--cs,22px);height:var(--cs,22px);border-radius:2px;background:var(--off)}
+  .bm div.on{background:var(--lav)}
+  .bm.g0 div{background:var(--card)}
+  .bm.g0 div.gut{background:var(--gut)}
+  .bm.g0 div.on{background:var(--gold)}
+  .bm.edit div{cursor:pointer}
+  .bm.edit div:hover{outline:2px solid var(--accent)}
+  .bm div.diff{outline:3px solid var(--warn);outline-offset:-3px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:10px 0}
+  .flow .arrow{font-size:.9rem;color:var(--muted);text-align:center;line-height:1.25}
+  .flow .arrow b{display:block;font-size:1.6rem;color:var(--fg)}
+  .cap{font-size:.8rem;color:var(--muted);margin-top:3px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  .controls input[type=range]{flex:1;min-width:200px}
+  button,select{font:inherit;font-size:.9rem;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  input[type=text]{font-family:var(--mono);font-size:1.1rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);width:8em;text-transform:uppercase;letter-spacing:.12em}
+  .out{font-family:var(--mono);font-size:.95rem;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:2.4em;margin-top:6px}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:820px){.two{grid-template-columns:1fr} .bm{--cs:15px !important}}
+  .fontgrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .fontgrid .g{display:flex;flex-direction:column;align-items:center;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .fontgrid .bm{--cs:7px;gap:1px;padding:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>“A deceptively simple code”: one Replicator generation of <span class="mono">ZULU</span></h1>
+<div class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/1yi23sd/">1yi23sd</a> by u/Time-Hyena-7102, 10 December 2026 (removed by the moderators a few hours later) · report 2026-12-11</div>
+
+<div class="card answer">
+  <div class="label">Solution</div>
+  <p class="pt">ZULU</p>
+  <div class="flow">
+    <div><div class="bm g0" id="heroG0" style="--cs:20px"></div><div class="cap">Generation 0: “ZULU” in a 3×5 pixel font, 1-cell gutters (hidden)</div></div>
+    <div class="arrow"><b>→</b>one step of<br><span class="mono">B1357/S1357</span><br>(Replicator)</div>
+    <div><div class="bm" id="heroG1" style="--cs:20px"></div><div class="cap">Generation 1: the lavender-grey pattern that was posted</div></div>
+  </div>
+  <p>The lavender-grey pattern is a 17×7 cell grid. It is <b>one generation</b> of the Life-like cellular automaton <span class="mono">B1357/S1357</span> (“Replicator”), started from the word <b>ZULU</b> drawn in a 3×5 pixel font. Under that rule a cell is alive in the next generation exactly when an <b>odd</b> number of its 8 neighbours are alive; its own state does not count. That makes each step a linear map over GF(2) (arithmetic mod 2), so the step can be undone by solving 119 linear equations mod 2. Doing that gives a preimage with all 59 gutter cells blank and the letters <b>Z U L U</b> in the four 3×5 slots. Running the rule forward from ZULU gives the posted grid exactly: <b>0 of 119 cells differ</b>.</p>
+</div>
+
+<h2>1. Source</h2>
+<p>The post was removed by the moderators (Rule #5, “ciphertext too short”), so the text below comes from the archived post record (<a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1yi23sd">Arctic Shift</a>; front-end copy at <a href="https://undelete.pullpush.io/r/codes/comments/1yi23sd/?show=all&amp;sort=top">undelete.pullpush.io</a>). Image: <a href="https://i.redd.it/ylgzyevgsu6i1.png">i.redd.it/ylgzyevgsu6i1.png</a> (1457×600 px).</p>
+<blockquote>
+<b>A deceptively simple code</b><br>
+The plaintext is a four-character alphanumeric string. That's all!<br><br>
+As a hint: the actual image has no steganography or anything like that. I just thought it would be less boring -- the puzzle can be solved with only the pattern in lavender-grey.<br><br>
+Another hint: <b>think visually, but don't think visually</b>. You will need to crack it with mathematics (it isn't like, a hidden picture or something) but your usual methods might fail.<br><br>
+</blockquote>
+<figure><img class="src" src="img/ylgzyevgsu6i1.png" alt="Posted image: a 17 by 7 grid of lavender-grey cells over a dark-orange sunset photograph"><figcaption>The posted image. Only the lavender-grey cells matter, as the OP says. The sunset photo behind them is decoration.</figcaption></figure>
+<p>The thread had only two comments: AutoModerator’s standard reply and the <span class="mono">codes-ModTeam</span> removal notice. Nobody posted a solution. The OP’s other archived posts (articles on Kircher’s <i>Cabala Saracenica</i> and Latin geomancy in r/AcademicEsoteric and r/occultlibrary) and comments (r/ClaudeAI) contain no hint or answer.</p>
+
+<h2>2. Transcription</h2>
+<p>The image splits exactly into 17 columns × 7 rows of ≈85.7-px cells. Edge detection on the lavender colour (RGB 142,154,175) finds boundaries only at multiples of 85.7 px, and every cell is either fully lavender or fully background, with no ambiguous cells (<code>work/transcribe.py</code>). Here <code>#</code> is lavender-grey (alive) and <code>.</code> is background (dead):</p>
+<div class="two">
+<pre id="transTxt"></pre>
+<div><div class="bm" id="transGrid" style="--cs:18px"></div></div>
+</div>
+<p>There are 54 live cells out of 119. As numbers, the columns read top to bottom are 121, 52, 119, 22, 18, 100, 5, 100, <b>0</b>, 100, 95, 2, 90, 100, 5, 100, 93. Column 8 is completely empty.</p>
+
+<h2>3. Method</h2>
+<h3>3.1 The rule</h3>
+<p><span class="mono">B1357/S1357</span> uses Life notation: a dead cell is <b>B</b>orn with 1, 3, 5 or 7 live neighbours, and a live cell <b>S</b>urvives with 1, 3, 5 or 7. Since birth and survival use the same odd counts, the next state of a cell is simply</p>
+<pre>next[r][c] = (sum of the 8 neighbours of [r][c]) mod 2       (cells outside the 17×7 field are dead)</pre>
+<p>LifeWiki calls this rule <a href="https://conwaylife.com/wiki/OCA:Replicator">Replicator</a>: because it is XOR-linear, every pattern eventually makes copies of itself. Linearity also makes the step easy to reverse. The new grid is <i>A</i>·<i>x</i> (mod 2), where <i>x</i> is the old grid flattened to 119 bits and <i>A</i> is the 119×119 neighbour matrix. Running the rule <i>backward</i> means solving <i>A</i>·<i>x</i> = <i>g</i> with Gaussian elimination over GF(2). That is the “mathematics” the OP asked for. The “usual methods” do not work here. A run backward through Conway’s Life (B3/S23) needs a search or a SAT solver, and staring at the picture shows nothing, as the hint warns.</p>
+<h3>3.2 Solving</h3>
+<ul>
+<li>On a 7×17 field with dead outside cells, <i>A</i> has rank 118, so the kernel has dimension 1. The only non-zero pattern that maps to all-dead is a lattice of every other cell in every other row (cells where both the row and the column index are even). So every grid that has a preimage has exactly two of them.</li>
+<li>For the posted grid the two preimages are (a) <b>ZULU</b> in a 3×5 font, with rows 0 and 6 and columns 0, 4, 8, 12 and 16 all blank (59 gutter cells, all zero), and (b) the same plus the lattice, which puts 18 live cells in the border rows. Only (a) can be the original.</li>
+<li>The result is the same if the field wraps around as a torus.</li>
+</ul>
+<pre id="preTxt"></pre>
+<p>The four slots read <b>Z</b> (<code>### ..# .#. #.. ###</code>), <b>U</b> (<code>#.# #.# #.# #.# ###</code>), <b>L</b> (<code>#.. #.. #.. #.. ###</code>) and <b>U</b>. The first glyph is Z, not 2: a 3×5 “2” has a full middle bar (for example <code>##. ..# ### #.. ###</code>), and this glyph has a diagonal.</p>
+
+<h3>3.3 Annotated image</h3>
+<figure><img class="src" src="img/zulu_overlay.png" alt="Posted image with the generation-0 cells of ZULU drawn as gold squares over the grid"><figcaption>The gold squares are the hidden generation-0 cells that spell ZULU. Each lavender cell is lit because an odd number of gold squares touch it, counting diagonals and not counting the cell itself.</figcaption></figure>
+
+<h2>4. Evidence and controls</h2>
+<ul>
+<li><b>Exact forward match.</b> One step of <span class="mono">B1357/S1357</span> from the ZULU bitmap gives the posted grid with 0 of 119 cells different. The control rules started from the same bitmap do not: Conway’s Life B3/S23 gives 46 mismatches, Fredkin’s B1357/S02468 (parity including the centre cell) 38, HighLife B36/S23 53 and Seeds B2/S 80 (<code>results/verify.txt</code>).</li>
+<li><b>Chance level.</b> A random 7×17 pattern almost never has a preimage with all 59 gutter cells blank. The odds are about 2·2<sup>−59</sup> ≈ 3.5×10<sup>−18</sup>, and a Monte Carlo test found 0 such cases in 10<sup>6</sup> random cosets (<code>results/controls.txt</code>). Even before reading the letters, blank gutters are proof enough.</li>
+<li><b>Battery of other linear maps.</b> The same backward solve was tried with 15 neighbourhood kernels (each with and without the centre cell, and Moore, von Neumann, diagonal, line and shift kernels), two boundary types and 1–3 steps: 90 tests in all. Only the 8-neighbour parity map gave blank gutters. The best of the other 89 tests still had 16 live gutter cells (<code>results/linear_inv.txt</code>).</li>
+</ul>
+<table id="batt">
+<tr><th>kernel (one step)</th><th>dead boundary</th><th>torus</th></tr>
+</table>
+<p style="font-size:.85rem;color:var(--muted)">Each entry is the smallest number of live gutter cells over all preimages (0 means a clean 3×5-font bitmap). “none” means the grid is not in the image of that map.</p>
+
+<h2>5. Interactive decoder / encoder</h2>
+<div class="two">
+<div class="card">
+  <div class="label">Decoder: run the rule backward</div>
+  <p style="font-size:.9rem">Click cells to edit the grid. It starts as the posted pattern. The decoder solves <i>A</i>·<i>x</i> = <i>g</i> over GF(2) and reads the 3×5 slots of the preimage that has blank gutters.</p>
+  <div class="bm edit" id="decIn" style="--cs:16px"></div>
+  <div class="controls"><button id="decSolve">Run backward</button><button id="decReset">Reset to posted grid</button><button id="decClear">Clear</button></div>
+  <div class="bm g0" id="decOutA" style="--cs:16px"></div>
+  <div class="bm g0" id="decOutB" style="--cs:16px;margin-top:6px"></div>
+  <div class="out" id="decMsg"></div>
+</div>
+<div class="card">
+  <div class="label">Encoder: write 4 characters, step forward</div>
+  <p style="font-size:.9rem">Type up to 4 characters (A–Z, 0–9). They are drawn in the 3×5 font and stepped forward with the chosen rule. With Replicator at generation 1, “ZULU” reproduces the posted grid. Cells that differ from it are outlined.</p>
+  <div class="controls"><input type="text" id="encTxt" value="ZULU" maxlength="4">
+    <select id="encRule">
+      <option value="1357/1357" selected>B1357/S1357 Replicator</option>
+      <option value="1357/02468">B1357/S02468 Fredkin</option>
+      <option value="3/23">B3/S23 Life</option>
+      <option value="36/23">B36/S23 HighLife</option>
+    </select></div>
+  <div class="controls">generation <input type="range" id="encGen" min="0" max="12" value="1"> <span class="mono" id="encGenLbl">1</span></div>
+  <div class="bm" id="encOut" style="--cs:16px"></div>
+  <div class="out" id="encMsg"></div>
+</div>
+</div>
+<h3>The 3×5 font used by the encoder</h3>
+<p style="font-size:.9rem">Z, U and L are exactly the glyphs found in the puzzle. The rest is a common 3×5 alphabet, with O/0, I/1, S/5 and Z/2 drawn differently so the decoder can tell them apart.</p>
+<div class="fontgrid" id="fontGrid"></div>
+
+<h2>6. How it was found</h2>
+<ol>
+<li><b>First tests (negative).</b> I read the columns as 7-bit ASCII and 7-segment codes, and the rows as bytes. I also turned the 119-bit grid into integers in 16 reading orders and factored them in base 36. None of this gave anything (<code>work/numbers.py</code>, <code>work/structure.py</code>). I then took the rows, and separately the columns, as successive generations of a 1-D automaton (first- or second-order, radius 1 or 2, several boundary types). Every combination had conflicts, so the grid is not a space-time diagram (<code>work/ca_check.py</code>, <code>work/ca_check2.py</code>).</li>
+<li><b>The geometry clue.</b> 17 = 1 + 4×(3+1) and 7 = 1 + 5 + 1, which is exactly four 3×5 glyphs with 1-cell gutters. The fully empty column 8 sits right on a gutter. Together with “think visually, but don’t” and “I followed the rules”, this suggested a bitmap of four characters that had been put through a rule.</li>
+<li><b>Linear inversion with a gutter score.</b> For each candidate linear map I solved for all preimages over GF(2) and counted the live cells left in the 59 gutter positions (<code>work/linear_inv.py</code>). The 8-neighbour parity map (= <span class="mono">B1357/S1357</span>) scored 0, and its preimage reads ZULU. A forward run confirmed the result cell by cell (<code>work/verify.py</code>).</li>
+</ol>
+<p><b>The hints, explained.</b> “Think visually”: the original <i>is</i> a picture, text in a pixel font. “But don’t think visually”: what was posted is the next generation, which looks like nothing. “Crack it with mathematics … your usual methods might fail”: the step is undone with linear algebra mod 2, not by searching backward through Life. “I followed the rules” (ROT13): a cellular-automaton <i>rule</i>.</p>
+
+<h2>7. Files</h2>
+<ul>
+<li><code>img/ylgzyevgsu6i1.png</code>: posted image. <code>img/zulu_overlay.png</code>: the image with the generation-0 cells overlaid.</li>
+<li><code>results/grid.json</code>: transcription. <code>results/preimage_zulu.json</code>: generation 0. <code>results/verify.txt</code>, <code>results/controls.txt</code>, <code>results/linear_inv.txt</code>.</li>
+<li><code>work/transcribe.py</code>, <code>work/linear_inv.py</code>, <code>work/verify.py</code>, <code>work/controls.py</code>, <code>work/make_figures.py</code>, and the negative tests <code>work/ca_check.py</code>, <code>work/ca_check2.py</code>, <code>work/numbers.py</code>, <code>work/structure.py</code>.</li>
+</ul>
+
+<h2>8. Credits</h2>
+<ul>
+<li>Puzzle by Reddit user <b>u/Time-Hyena-7102</b>: r/codes <a href="https://www.reddit.com/r/codes/comments/1yi23sd/">“A deceptively simple code”</a> (removed by the moderators). The thread had only the AutoModerator and <span class="mono">codes-ModTeam</span> comments, and no other solution was posted.</li>
+<li>Post text and comments recovered via <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a> and <a href="https://undelete.pullpush.io/r/codes/comments/1yi23sd/?show=all&amp;sort=top">undelete.pullpush.io</a>.</li>
+<li>Rule background: LifeWiki, <a href="https://conwaylife.com/wiki/OCA:Replicator">Replicator (B1357/S1357)</a>.</li>
+<li>Solved and written up on 2026-12-11.</li>
+</ul>
+</main>
+
+<script>
+const R = 7, C = 17, N = R*C;
+const POSTED = [
+ "#.#..#.#.##.##.##",
+ "###..#.#.#...#.#.",
+ "#####.....#.#...#",
+ "#.........#.#...#",
+ ".###.###.##..####",
+ "..###.....###....",
+ "#.#...#...#...#.#"];
+const toGrid = rows => rows.map(r => [...r].map(ch => ch === '#' ? 1 : 0));
+const posted = toGrid(POSTED);
+const FONT = {
+ A:[".#.","#.#","###","#.#","#.#"], B:["##.","#.#","##.","#.#","##."], C:[".##","#..","#..","#..",".##"],
+ D:["##.","#.#","#.#","#.#","##."], E:["###","#..","##.","#..","###"], F:["###","#..","##.","#..","#.."],
+ G:[".##","#..","#.#","#.#",".##"], H:["#.#","#.#","###","#.#","#.#"], I:["###",".#.",".#.",".#.","###"],
+ J:["..#","..#","..#","#.#",".#."], K:["#.#","#.#","##.","#.#","#.#"], L:["#..","#..","#..","#..","###"],
+ M:["#.#","###","###","#.#","#.#"], N:["##.","#.#","#.#","#.#","#.#"], O:[".#.","#.#","#.#","#.#",".#."],
+ P:["##.","#.#","##.","#..","#.."], Q:[".#.","#.#","#.#","##.",".##"], R:["##.","#.#","##.","#.#","#.#"],
+ S:[".##","#..",".#.","..#","##."], T:["###",".#.",".#.",".#.",".#."], U:["#.#","#.#","#.#","#.#","###"],
+ V:["#.#","#.#","#.#","#.#",".#."], W:["#.#","#.#","###","###","#.#"], X:["#.#","#.#",".#.","#.#","#.#"],
+ Y:["#.#","#.#",".#.",".#.",".#."], Z:["###","..#",".#.","#..","###"],
+ "0":["###","#.#","#.#","#.#","###"], "1":[".#.","##.",".#.",".#.","###"], "2":["##.","..#","###","#..","###"],
+ "3":["###","..#",".##","..#","###"], "4":["#.#","#.#","###","..#","..#"], "5":["###","#..","###","..#","###"],
+ "6":["###","#..","###","#.#","###"], "7":["###","..#","..#",".#.",".#."], "8":["###","#.#","###","#.#","###"],
+ "9":["###","#.#","###","..#","###"], " ":["...","...","...","...","..."]
+};
+const isGutter = (r,c) => r===0 || r===R-1 || c%4===0;
+function render(word){
+  const g = Array.from({length:R},()=>Array(C).fill(0));
+  [...word.toUpperCase().padEnd(4,' ').slice(0,4)].forEach((ch,k)=>{
+    const gl = FONT[ch] || FONT[' '];
+    gl.forEach((row,r)=>[...row].forEach((v,c)=>{ g[1+r][1+4*k+c] = v==='#'?1:0; }));
+  });
+  return g;
+}
+function nbCount(g,r,c){ let n=0; for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc)continue; const rr=r+dr,cc=c+dc; if(rr>=0&&rr<R&&cc>=0&&cc<C) n+=g[rr][cc]; } return n; }
+function step(g,B,S){ return g.map((row,r)=>row.map((v,c)=>{ const n=nbCount(g,r,c); return (v? S.includes(n) : B.includes(n)) ? 1 : 0; })); }
+function draw(el, g, opts={}){
+  el.innerHTML='';
+  g.forEach((row,r)=>row.forEach((v,c)=>{
+    const d=document.createElement('div');
+    if(v) d.className='on';
+    if(opts.g0 && !v && isGutter(r,c)) d.className='gut';
+    if(opts.ref && opts.ref[r][c]!==v) d.classList.add('diff');
+    if(opts.click) d.onclick=()=>opts.click(r,c);
+    el.appendChild(d);
+  }));
+}
+const txt = g => g.map(r=>r.map(v=>v?'#':'.').join('')).join('\n');
+// ---- GF(2) solve of A x = g (8-neighbour parity, dead boundary)
+function solve(g){
+  const M=[]; // rows: equation for cell i, augmented
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const row=new Uint8Array(N+1);
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc)continue; const rr=r+dr,cc=c+dc; if(rr>=0&&rr<R&&cc>=0&&cc<C) row[rr*C+cc]=1; }
+    row[N]=g[r][c]; M.push(row);
+  }
+  const piv=[]; let rk=0;
+  for(let col=0;col<N;col++){
+    let p=-1; for(let i=rk;i<N;i++) if(M[i][col]){p=i;break;}
+    if(p<0) continue;
+    [M[rk],M[p]]=[M[p],M[rk]];
+    for(let i=0;i<N;i++) if(i!==rk && M[i][col]) for(let j=col;j<=N;j++) M[i][j]^=M[rk][j];
+    piv.push(col); rk++;
+  }
+  for(let i=rk;i<N;i++) if(M[i][N]) return null;
+  const x=new Uint8Array(N); piv.forEach((col,i)=>x[col]=M[i][N]);
+  const free=[]; for(let col=0;col<N;col++) if(!piv.includes(col)) free.push(col);
+  const kern=free.map(f=>{ const v=new Uint8Array(N); v[f]=1; piv.forEach((col,i)=>v[col]=M[i][f]); return v; });
+  const sols=[x]; kern.forEach(k=>{ const n=sols.length; for(let s=0;s<n;s++) sols.push(sols[s].map((v,i)=>v^k[i])); });
+  return sols.map(s=>Array.from({length:R},(_,r)=>Array.from(s.slice(r*C,(r+1)*C))));
+}
+function gutterOnes(g){ let n=0; g.forEach((row,r)=>row.forEach((v,c)=>{ if(v&&isGutter(r,c)) n++; })); return n; }
+function readSlots(g){
+  let s=''; for(let k=0;k<4;k++){
+    const gl=[]; for(let r=0;r<5;r++){ let row=''; for(let c=0;c<3;c++) row+=g[1+r][1+4*k+c]?'#':'.'; gl.push(row); }
+    const key=gl.join('|'); const hit=Object.keys(FONT).find(ch=>FONT[ch].join('|')===key);
+    s += hit===undefined ? '?' : (hit===' ' ? '_' : hit);
+  } return s;
+}
+// ---- hero + transcription
+draw(document.getElementById('heroG0'), render('ZULU'), {g0:true});
+draw(document.getElementById('heroG1'), posted);
+document.getElementById('transTxt').textContent = 'col 00000000001111111\n    01234567890123456\n' + POSTED.map((r,i)=>'r'+i+'  '+r).join('\n');
+draw(document.getElementById('transGrid'), posted);
+const pre = solve(posted);
+document.getElementById('preTxt').textContent = pre.map((p,i)=>`preimage ${'ab'[i]}  (live gutter cells: ${gutterOnes(p)})\n`+txt(p)).join('\n\n');
+// ---- battery table (from results/linear_inv.txt, steps = 1)
+const BATT=[["8 neighbours, no centre (= B1357/S1357)","0","0",1],["8 neighbours + centre","none","31"],["4 neighbours, no centre","24","25"],["4 neighbours + centre (Lights Out)","none","34"],
+ ["4 diagonals + centre","25","30"],["4 diagonals, no centre","none","none"],["horizontal 1×3","none","30"],["vertical 3×1","30","30"],
+ ["left+right, no centre","none","17"],["up+down, no centre","none","none"],["self + right","26","25"],["self + left","29","22"],["self + down","28","none"],["self + up","29","none"],["2×2 block","27","none"]];
+const bt=document.getElementById('batt');
+BATT.forEach(([k,a,b,hit])=>{ const tr=document.createElement('tr'); if(hit) tr.className='hit'; tr.innerHTML=`<td>${k}</td><td class="m">${a}</td><td class="m">${b}</td>`; bt.appendChild(tr); });
+// ---- decoder
+let dec = posted.map(r=>r.slice());
+const decIn=document.getElementById('decIn');
+function redrawDec(){ draw(decIn, dec, {click:(r,c)=>{ dec[r][c]^=1; redrawDec(); }}); }
+function runDec(){
+  const sols=solve(dec); const A=document.getElementById('decOutA'), B=document.getElementById('decOutB'), msg=document.getElementById('decMsg');
+  if(!sols){ A.innerHTML=''; B.innerHTML=''; msg.innerHTML='<span class="bad">No preimage:</span> this grid cannot be produced by one B1357/S1357 step on a 7×17 dead-bordered field.'; return; }
+  sols.sort((p,q)=>gutterOnes(p)-gutterOnes(q));
+  draw(A, sols[0], {g0:true}); draw(B, sols[1], {g0:true});
+  const gz=gutterOnes(sols[0]);
+  msg.innerHTML = `2 preimages (kernel dimension 1). Upper: ${gz} live gutter cells` + (gz===0 ? ` &rarr; reads <span class="ok">${readSlots(sols[0])}</span>` : ' (not a clean 3×5 text bitmap)') + `. Lower: ${gutterOnes(sols[1])} live gutter cells.`;
+}
+document.getElementById('decSolve').onclick=runDec;
+document.getElementById('decReset').onclick=()=>{ dec=posted.map(r=>r.slice()); redrawDec(); runDec(); };
+document.getElementById('decClear').onclick=()=>{ dec=dec.map(r=>r.map(()=>0)); redrawDec(); runDec(); };
+redrawDec(); runDec();
+// ---- encoder
+function runEnc(){
+  const w=document.getElementById('encTxt').value.toUpperCase().replace(/[^A-Z0-9 ]/g,'');
+  const [b,s]=document.getElementById('encRule').value.split('/'); const B=[...b].map(Number), S=[...s].map(Number);
+  const n=+document.getElementById('encGen').value; document.getElementById('encGenLbl').textContent=n;
+  let g=render(w); for(let i=0;i<n;i++) g=step(g,B,S);
+  draw(document.getElementById('encOut'), g, n===0?{g0:true}:{ref:posted});
+  let diff=0; g.forEach((row,r)=>row.forEach((v,c)=>{ if(v!==posted[r][c]) diff++; }));
+  document.getElementById('encMsg').innerHTML = `"${w.padEnd(4,' ')}" &rarr; generation ${n}: ${diff} of 119 cells differ from the posted grid` + (diff===0?' <span class="ok">(exact match)</span>':'');
+}
+['encTxt','encRule','encGen'].forEach(id=>document.getElementById(id).addEventListener('input',runEnc));
+runEnc();
+// ---- font chart
+const fg=document.getElementById('fontGrid');
+Object.keys(FONT).filter(k=>k!==' ').forEach(ch=>{
+  const wrap=document.createElement('div'); wrap.className='g';
+  const bm=document.createElement('div'); bm.className='bm g0'; bm.style.gridTemplateColumns='repeat(3,7px)';
+  FONT[ch].forEach(row=>[...row].forEach(v=>{ const d=document.createElement('div'); if(v==='#') d.className='on'; bm.appendChild(d); }));
+  wrap.appendChild(bm); const l=document.createElement('span'); l.textContent=ch; wrap.appendChild(l); fg.appendChild(wrap);
+});
+</script>
+</body>
+</html>

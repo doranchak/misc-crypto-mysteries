@@ -28,6 +28,8 @@ SHOTS = {
     "conundra-rune-letter-count": ("conundra-rune-letter-count/index.html", 1000),
     "random-cipher-challenge-ptr47": ("random-cipher-challenge-ptr47/index.html", 1600),
     "alan-benjy-challenge-cipher": ("alan-benjy-challenge-cipher/index.html", 2400),
+    "good-luck-with-this-cipher": ("good-luck-with-this-cipher/index.html", 1000),
+    "memeland-treasure-chest-question": ("memeland-treasure-chest-question/index.html", 1000),
     "cryptonomicon-club-cipher": ("cryptonomicon-club-cipher/index.html", 5200),
     "ajehals-hex-cipher": ("ajehals-hex-cipher/index.html", 1800),
     "brainrot-code": ("brainrot-code/index.html", 1800),
@@ -207,6 +209,11 @@ SPEC = {
     "pigpen-cipher-tattoo": ("pigpen-cipher-tattoo/img/columns.jpg", (0, 380, 678, 832), None),
     "osterspaziergang-faust-cipher": ("osterspaziergang-faust-cipher/data/zvx4f9by2m691.jpg", (150, 860, 1900, 1780), None),
     "allspaugh-civil-war-diary-cipher": ("allspaugh-civil-war-diary-cipher/img/pages/p12.jpg", (565, 175, 955, 435), None),
+    "deceptively-simple-code": ("deceptively-simple-code/img/zulu_overlay.png", (0, 0, 900, 600), None),
+    "good-luck-with-this-cipher": ("shot:", (95, 30, 1105, 560), None),
+    "paradigm-kryptos-ctf": ("paradigm-kryptos-ctf/img/site_puzzles.png", (630, 195, 1235, 600), None),
+    "memeland-treasure-chest-question": ("shot:", (130, 400, 550, 680), None),
+    "ten-k-ciphers-xd": ("ten-k-ciphers-xd/img/fandom/BO3RevelationsCipher14.png", (100, 88, 550, 388), None),
 }
 
 
