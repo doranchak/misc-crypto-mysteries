@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Official* Shape of 2027: regions in a triangle with n points on two sides (OEIS A332953)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f6fd0; --blue-bg:#dce8fb; --grey-bg:#ececec;
+    --surface-1:#ffffff; --ink:#1d1d1b; --chord:#26241f; --inactive:#ebebe6; --grid:#e6e6e0;
+    --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600;
+    --series-5:#ee7fac; --series-6:#008a17; --series-7:#6a4ce2; --series-8:#ec4647;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) { color-scheme: dark;
+      --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1d2b44; --grey-bg:#2a2b2d;
+      --surface-1:#191919; --ink:#efefef; --chord:#d8d8d0; --inactive:#2c2c2c; --grid:#2e2e2e;
+      --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05;
+      --series-5:#e24d8b; --series-6:#0aac23; --series-7:#9887ef; --series-8:#eb6263; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:42px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1.02rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.22rem;font-weight:600;margin:2px 0 10px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .info{background:var(--blue-bg);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .formula{font-family:var(--mono);font-size:.95rem;background:var(--grey-bg);border-radius:6px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:pre}
+  table{border-collapse:collapse;width:100%;font-size:.86rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  td.m{font-family:var(--mono);font-size:.82rem}
+  #termsTable td,#termsTable th{white-space:nowrap}
+  .scroll{overflow-x:auto}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  li{margin:3px 0}
+  figure{margin:14px 0} figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+  .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+  .kpi .v{font-size:1.35rem;font-weight:650;font-variant-numeric:tabular-nums}
+  .kpi .k{font-size:.78rem;color:var(--muted)}
+  button,select,input[type=number]{font:inherit;font-size:.86rem;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  button{cursor:pointer} button:hover{border-color:var(--accent)}
+  input[type=number]{width:4.5em}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--accent)}
+  .ok{color:var(--accent);font-weight:600}
+  /* small multiples */
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;font-size:.85rem}
+  .mini canvas{width:100%;height:auto;display:block}
+  /* visualizer */
+  #viz .ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;font-size:.88rem}
+  #viz .ctl label{color:var(--muted)}
+  #viz .ctl input[type=range]{width:160px;vertical-align:middle}
+  .vwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  @media (max-width:860px){.vwrap{grid-template-columns:1fr}}
+  .cbox{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--surface-1);overflow:hidden;touch-action:none}
+  .cbox canvas{position:absolute;left:0;top:0}
+  .cbox .zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:3}
+  .cbox .zb button{width:32px;padding:3px 0}
+  #tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:.8rem;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:4;max-width:290px}
+  .side .card{padding:10px 12px;margin:0 0 10px}
+  .side h4{margin:0 0 6px;font-size:.9rem}
+  .ptab td{padding:3px 4px;border:none;font-size:.82rem}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px}
+  .bar{height:8px;border-radius:0 4px 4px 0;background:var(--muted);opacity:.55}
+  .stat{display:grid;grid-template-columns:auto auto;gap:1px 10px;font-size:.82rem}
+  .stat div:nth-child(odd){color:var(--muted)}
+  .stat div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+  #selinfo{font-size:.82rem}
+  #selinfo .mono{font-size:.78rem}
+  .hint{font-size:.8rem;color:var(--muted)}
+  svg text{fill:var(--muted);font-size:11px;font-family:system-ui,sans-serif}
+  .chartbox{position:relative}
+  .ctip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.78rem;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+
+<h1>The Official* Shape of 2027: count the regions when every point on two sides of a triangle is joined</h1>
+<p class="sub">A geometry mystery from a YouTube Short by Ayliean (Ayliean MacDonald), posted 13 December 2026. Report written 14 December 2026.</p>
+
+<div class="card answer">
+  <div class="label">Result</div>
+  <div class="pt">2027 reproduced exactly. The puzzle is OEIS <a href="https://oeis.org/A332953">A332953</a> at n&nbsp;=&nbsp;10, and no closed formula is known.</div>
+  <p><b>The figure.</b> Take an isosceles triangle and divide each of its two equal sides into <i>n</i> equal parts. That puts <i>n</i> points on each side (the base corners included, the apex not). Join every point to every other point and count the regions inside the triangle. Joining two points on the same side just redraws that side, so the figure consists of the <i>n</i>² segments that join a left-side point to a right-side point. One of them is the base.</p>
+  <p><b>n&nbsp;=&nbsp;10 gives 2027.</b> If no three segments ever met at one point, there would be 10² + C(10,2)² = 100 + 2025 = <b>2125</b> regions. With equal spacing, 74 points have exactly 3 segments through them and 8 points have 4. Each such point loses C(m−1,2) regions, so 2125 − (74·1 + 8·3) = 2125 − 98 = <b>2027</b>. The other counts all match OEIS: 1858 vertices (<a href="https://oeis.org/A333026">A333026</a>), 3884 edges (<a href="https://oeis.org/A333027">A333027</a>), and 556 triangles, 1294 quadrilaterals, 160 pentagons, 16 hexagons and 1 heptagon (<a href="https://oeis.org/A333025">A333025</a>).</p>
+  <p><b>The general n.</b> The sequence runs 1, 5, 18, 52, 125, 257, 486, 832, 1333, <b>2027</b>, 3048, … It is OEIS <b>A332953</b>, by Scott R. Shannon and N. J. A. Sloane (March 2020), whose entry says: “The terms are from numeric computation – no formula for a(n) is currently known.” I computed it exactly for n = 1…130. The terms for 71–130 go beyond the published b-file, which stops at 70. Here is what can be said in general:</p>
+  <ul>
+    <li><b>Exact identity:</b> a(n) = n² + Σ<sub>P</sub>(m<sub>P</sub> − 1), where the sum runs over the interior crossing points P and m<sub>P</sub> is the number of segments through P.</li>
+    <li><b>Generic upper bound:</b> a(n) ≤ n² + C(n,2)² = n²(n² − 2n + 5)/4. Equality holds exactly for n ≤ 5. This formula was conjectured in 2013 for the actual count (<a href="https://oeis.org/A125641">A125641</a>) and refuted at n = 6.</li>
+    <li><b>When segments meet:</b> the segment from the a-th point on one side to the b-th point on the other passes through (x, y) exactly when (a − x)(b − y) = xy. So coincidences are integer points on hyperbolas, a divisor-type problem. Under duality the segments become the points (1/a, 1/b) of a “harmonic grid”, and coincidences become collinear points.</li>
+    <li><b>A provable step at primes (my observation):</b> for prime p, a(p) = a(p−1) + (p−1)³ + 2p − 1, because no segment that ends at the p-th point can pass through a multiple point.</li>
+    <li><b>A solved twin:</b> put the points at 1, 1/2, …, 1/n instead of equally spaced and the problem is solved. By a projective map it becomes the regular drawing of K(n,n), and a(n) = n² + Σ<sub>gcd(i,j)=1</sub>(n−i)(n−j) (<a href="https://oeis.org/A332358">A332358</a>; Legendre 2009, Griffiths 2010, Alekseyev–Basova–Zolotykh 2015). The difference is that the twin's dual grid is the integer lattice, while the equally spaced case gives the harmonic grid. That is why the twin has a totient formula and the original does not.</li>
+  </ul>
+  <p style="margin-bottom:0"><a href="#viz">Jump to the interactive visualizer ↓</a> (choose n, colour and browse the regions, highlight the multiple points)</p>
+</div>
+
+<h2 id="source">The source</h2>
+<p>The YouTube Short is <a href="https://www.youtube.com/shorts/h15Sn3PrNk8"><b>“The Official* Shape of 2027”</b></a> by <b>Ayliean</b> (<a href="https://www.youtube.com/@Ayliean">@Ayliean</a>, Ayliean MacDonald, <a href="https://ayliean.com">ayliean.com</a>). It is 70 seconds long and was uploaded 2026-12-13. She draws an isosceles triangle, marks 10 points on each equal side (pink arrows), and joins them all with a ruler. Then she asks “How many LINES?” and “How many REGIONS?”, shows a card reading <b>2027</b>, and ends with “OPEN PROBLEM ALERT!”. Her video description says:</p>
+<blockquote class="card" style="font-size:.92rem">*As far as I'm aware there is no such thing as an official shape for each year, so I'm just saying this one is it. Officially, on this channel.<br><br>This is based off the OEIS sequence A332953<br><br>You should absolutely draw this and show me, I also think it would be a good last day of term lesson for practicing use of a ruler - only took me about 20 mins to draw :)</blockquote>
+<div class="grid4">
+  <figure><img src="img/frame_46s.jpg" alt="Finished ruler drawing: isosceles triangle with 10 pink-arrowed points on each equal side, all joined; apex region shaded pink and a rainbow fan of regions at the bottom right"><figcaption>0:46: the finished figure. Count the arrows: 10 per side, with the base corners included and the apex excluded.</figcaption></figure>
+  <figure><img src="img/frame_50s.jpg" alt="Hands holding a black card reading 2027 over the drawing"><figcaption>0:50: the answer card, “2027”.</figcaption></figure>
+  <figure><img src="img/frame_62s.jpg" alt="Black card reading OPEN PROBLEM ALERT over the drawing"><figcaption>1:02: “OPEN PROBLEM ALERT!”</figcaption></figure>
+  <figure><img src="img/frame_3s.jpg" alt="Colourful version of the same figure drawn in white and coloured pencil on black paper"><figcaption>0:03: a coloured version on black paper.</figcaption></figure>
+</div>
+<p class="hint">Frames grabbed with yt-dlp + ffmpeg from the public Short; the description was read from the page's <code>shortDescription</code> field.</p>
+
+<h3>Which reading gives 2027?</h3>
+<p>“Each of two sides has 10 points; connecting every point to every other point gives 2027 regions.” I computed each plausible reading exactly:</p>
+<div class="scroll"><table>
+<tr><th>reading</th><th class="r">regions</th><th>verdict</th></tr>
+<tr><td>Each equal side divided into <b>10 equal parts</b>: 10 points per side (base corners included, apex excluded), all joined</td><td class="r"><b>2027</b></td><td class="ok">matches the video (and A332953(10))</td></tr>
+<tr><td>10 points per side counting the apex (9 parts)</td><td class="r">1333</td><td>no</td></tr>
+<tr><td>10 points strictly inside each side (11 parts)</td><td class="r">3048</td><td>no</td></tr>
+<tr><td>10 points per side in general position (no three segments concurrent)</td><td class="r">2125</td><td>no: this is the upper bound n² + C(n,2)²</td></tr>
+<tr><td>10 points per side at harmonic positions 1, 1/2, …, 1/10</td><td class="r">1563</td><td>no (A332358)</td></tr>
+<tr><td>all three sides divided into 10 parts (equilateral, A092867)</td><td class="r">14556</td><td>no</td></tr>
+</table></div>
+<p>The pink arrows in the video sit at the 10 division points of each side, including the two base corners. The base itself carries no extra points. The figure is therefore exactly A332953 with n = 10.</p>
+
+<h2 id="small">Trivial cases first</h2>
+<p>Write L1…Ln for the points on the left side and R1…Rn for those on the right, numbered from the apex. The base is Ln–Rn. Below are n = 1…8, drawn by the same exact engine as the visualizer. Colours show the number of sides of each region, and white dots mark points where three or more segments meet. Click any panel to open it in the visualizer.</p>
+<div class="grid4" id="minis"></div>
+<ul>
+  <li><b>n = 1:</b> the only segment is the base, so there is <b>1</b> region, the triangle.</li>
+  <li><b>n = 2:</b> L1–R1 cuts off the apex triangle. Below it, L1–R2 and L2–R1 cross once and cut the remaining trapezoid into 4 triangles, giving 1 + 4 = <b>5</b>.</li>
+  <li><b>n = 3, 4, 5:</b> <b>18, 52, 125</b>. Every crossing is still a simple crossing of two segments, so the count follows n² + C(n,2)² exactly.</li>
+  <li><b>n = 6:</b> the generic formula predicts 261, but the true count is <b>257</b>. Four points appear where three segments meet: (3/2, 3/2) on L2–R6, L3–R3, L6–R2; (2, 2) on L3–R6, L4–R4, L6–R3; and the mirror pair (12/5, 6/5) and (6/5, 12/5). Each costs one region. In coordinates, Lk = (k, 0) and Rk = (0, k).</li>
+  <li><b>n = 7:</b> 486 = 490 − 4. No new coincidences appear, because 7 is prime (see the theorem below).</li>
+</ul>
+
+<h2 id="terms">The numbers, n = 1…130</h2>
+<p>All counts are exact (integer arithmetic). For n ≤ 70 they agree term by term with the OEIS b-files of Lars Blomberg for regions (A332953), vertices (A333026) and edges (A333027). For n ≤ 40 my polygon counts also agree with his k-gon table (A333025). Rows 71–130 are new. <b>D(n)</b> is the deficit, generic − actual = Σ<sub>P</sub> C(m<sub>P</sub>−1, 2). The <b>m=k</b> columns count interior points where exactly k segments meet. Prime n are shaded: at a prime, D does not change.</p>
+<div class="row" style="margin:6px 0"><button id="moreRows">Show all 130 rows</button> <a href="results/terms.csv">terms.csv</a> · <a href="results/regions_equal_1_130.txt">raw C output</a></div>
+<div class="scroll" style="max-height:560px;overflow-y:auto;border:1px solid var(--line);border-radius:8px"><table id="termsTable"></table></div>
+
+<h3>How the deficit grows</h3>
+<div class="grid2">
+  <div class="card chartbox"><div class="label">Increment of the deficit, D(n) − D(n−1)</div><svg id="chInc" width="100%" height="230"></svg><div class="ctip" id="ctInc"></div>
+    <p class="hint" style="margin:4px 0 0">Bars are zero at every prime n (small ticks below the axis). That is proven below. Every composite n ≥ 6 up to 130 adds new coincidences; that part is empirical.</p></div>
+  <div class="card chartbox"><div class="label">Share of the generic count lost, D(n) / (n² + C(n,2)²)</div><svg id="chRatio" width="100%" height="230"></svg><div class="ctip" id="ctRatio"></div>
+    <p class="hint" style="margin:4px 0 0">The loss peaks at about 5 % (n = 16) and then slowly falls, reaching 2.0 % at n = 130. Empirically D(n) ≈ 0.027·n³·(ln n)², so a(n) ~ n⁴/4 looks likely, but this is not proven.</p></div>
+</div>
+
+<h2 id="math">Why it works, and what can be proved</h2>
+
+<h3>1. Model and crossings</h3>
+<p>Counting regions is unchanged by affine maps, so the isosceles triangle can be straightened to the right triangle with apex O = (0,0) and the points Lk = (k, 0), Rk = (0, k) for k = 1…n. Segment S(a,b) = La–Rb is the line <span class="mono">x/a + y/b = 1</span>. Two segments S(a₁,b₁) and S(a₂,b₂) cross inside the triangle if and only if <span class="mono">(a₁−a₂)(b₁−b₂) &lt; 0</span>, at</p>
+<div class="formula">x = a₁a₂(b₁−b₂) / (a₂b₁ − a₁b₂),   y = b₁b₂(a₂−a₁) / (a₂b₁ − a₁b₂).</div>
+<p>Any two left points and any two right points give exactly one crossing pair, so there are always <b>C(n,2)²</b> crossing pairs (2025 for n = 10). The video's “How many LINES?” card has no written answer. Counting distinct straight lines gives n² + 2 = <b>102</b>: the 100 segments between the two sides, one of which is the base, plus the two equal sides themselves.</p>
+
+<h3>2. The region identity (exact, any n)</h3>
+<p>Draw the segments one at a time. The base adds nothing. Every other segment runs from side to side. If it meets the earlier segments at k distinct interior points, it cuts k + 1 regions in two. A point P where m<sub>P</sub> segments meet is “met” once by each of the segments drawn after the first one through it. So</p>
+<div class="formula">a(n) = 1 + (n² − 1) + Σ_P (m_P − 1) = n² + Σ_P (m_P − 1)
+     = n² + C(n,2)² − Σ_P C(m_P − 1, 2).</div>
+<p>Euler's formula V − E + F = 1 gives the same result, and my program checks both. For n = 10: V = 21 boundary + 1837 interior = 1858, E = 3884, and F = 3884 − 1858 + 1 = 2027.</p>
+
+<h3>3. The generic formula and its history</h3>
+<p>If no three segments are concurrent (every m<sub>P</sub> = 2), the count is <b>n² + C(n,2)² = n²(n² − 2n + 5)/4</b>: 1, 5, 18, 52, 125, 261, 490, 848, 1377, 2125, … This always bounds a(n) from above. Randomly perturbed points attain it, and I checked this exactly for n ≤ 40. The same numbers happen to be OEIS <a href="https://oeis.org/A125641">A125641</a> (|n + i·C(n,2)|²). In 2013 <b>César Eliud Lozada</b> conjectured there that they also count the regions made by joining the lattice points on the x and y axes, which is this exact figure. In March 2020 <b>Scott R. Shannon</b> noted the conjecture fails for n &gt; 5, and A332953 was created with the true values.</p>
+
+<h3>4. When do three segments meet? Hyperbolas, divisors and a harmonic grid</h3>
+<p>The point (x₀, y₀) lies on S(a,b) exactly when x₀/a + y₀/b = 1, that is</p>
+<div class="formula">(a − x₀)(b − y₀) = x₀·y₀ .</div>
+<p>So the segments through a point correspond to integer points (a, b) ∈ [1, n]² on one rectangular hyperbola. For integer x₀, y₀ these are the factorizations x₀y₀ = d·e with x₀ + d ≤ n and y₀ + e ≤ n. Take the 4-fold point (4, 3) at n = 10: 12 = 2·6 = 3·4 = 4·3 = 6·2, which gives the segments L6–R9, L7–R7, L8–R6 and L10–R5. Counting regions is therefore a problem about integer points on many hyperbolas at once, in the same family as divisor sums. That is a good reason to expect no polynomial or simple totient formula.</p>
+<p>Duality says the same thing differently. Send the segment x/a + y/b = 1 to the point (1/a, 1/b). Segments through a common point become collinear points, on lines of negative slope. Then Σ<sub>P</sub>(m<sub>P</sub> − 1) counts the pairs of points of the <b>harmonic grid</b> H<sub>n</sub> = {(1/a, 1/b)} that are neighbours on such a line:</p>
+<div class="formula">a(n) = n² + #{ neighbouring pairs of H_n on lines of negative slope }.</div>
+<details><summary>All 82 multiple points for n = 10 (74 triple, 8 quadruple), with their segments and hyperbolas</summary>
+<div class="scroll"><table id="mp10"></table></div></details>
+
+<h3>5. The solved twin: harmonic points and K(n,n)</h3>
+<p>Now put the side points at 1, 1/2, …, 1/n instead. The segment from (1/a, 0) to (0, 1/b) is the line ax + by = 1, and its dual point is (a, b), so the dual grid is now the ordinary integer lattice. Two lattice points are neighbours on a line exactly when their difference (i, −j) is primitive, gcd(i, j) = 1, and there are (n−i)(n−j) such pairs for each direction. This gives the closed form</p>
+<div class="formula">a_harmonic(n) = n² + Σ_{1≤i,j≤n−1, gcd(i,j)=1} (n − i)(n − j)  = 1, 5, 17, 47, 105, 215, 381, …  (A332358)</div>
+<p>I verified this against my exact counts for n ≤ 60. It is a known, proven result. The projective map (x, y) ↦ ((1−y)/(x+1), y/(x+1)) of Blomberg, Shannon &amp; Sloane (their eq. 3.1, credited to Max Alekseyev) sends the regular drawing of K(n,n) between two parallel lines to this harmonic triangle, with the apex at infinity. The count is then Griffiths' (2010) region count for K(n,n), with Legendre (2009) for the crossings, and Alekseyev, Basova &amp; Zolotykh (2015, Thm. 13) for the triangle. They also proved that every cell is a triangle or a quadrilateral.</p>
+<p>The same map works in the other direction. <b>Ayliean's figure is the projective image of K(n,n) drawn between two parallel lines with harmonically spaced points</b>, plus one cell at the apex. The visualizer's “two parallel lines” view shows this. So equal spacing on one picture is harmonic spacing on the other. The lattice side has a totient formula. The side with Ayliean's equally spaced figure is open, because its dual is the harmonic grid.</p>
+
+<h3>6. A theorem at primes (proved here)</h3>
+<p><b>Claim.</b> If p is prime, no segment with an endpoint at Lp or Rp passes through a point where three or more segments meet. Hence D(p) = D(p−1) and</p>
+<div class="formula">a(p) = a(p−1) + (p−1)³ + 2p − 1     (e.g. a(11) = 2027 + 1000 + 21 = 3048).</div>
+<p><b>Proof.</b> Suppose S(p, b₁), S(a₂, b₂) and S(a₃, b₃) meet at one interior point. Concurrent segments cross pairwise, so the a's are distinct and the b's are distinct. That gives a₂, a₃ &lt; p. Also b₁ &lt; p, because S(p,p) is the base and crosses nothing. Concurrency means the dual points (1/aᵢ, 1/bᵢ) are collinear. Clearing denominators in the 3×3 determinant gives</p>
+<div class="formula">a₂a₃b₁(b₃ − b₂) − p·b₂b₃(a₃ − a₂) + p·b₁(a₃b₂ − a₂b₃) = 0,</div>
+<p>so p | a₂a₃b₁(b₃ − b₂). But every factor is a non-zero integer of absolute value below p, which is impossible. The same argument works for Rp by symmetry. The new segments at step p therefore only add simple crossings, and a(p) − a(p−1) equals the generic increment (n² + C(n,2)²) − ((n−1)² + C(n−1,2)²) = (p−1)³ + 2p − 1. ∎ The data confirm this at all 31 primes up to 127. I did not find this observation in the OEIS entry or in the papers below, though it is elementary.</p>
+
+<h3>7. Proven, conjectured, empirical</h3>
+<ul>
+  <li><b>Proven:</b> the region identity and the upper bound n² + C(n,2)², with equality iff no three segments are concurrent. The figure for n contains the figure for n − 1, so D(n) never decreases. Since D(5) = 0 and D(6) = 4, equality holds iff n ≤ 5. Also C(n,2)² crossing pairs, the hyperbola/duality criterion, the prime step, and the full formula for the harmonic twin (published).</li>
+  <li><b>Open:</b> a closed formula for a(n), or for the number of vertices or k-gons (A332953, A333025–A333027). The OEIS entry says no formula is known, and Ayliean calls it an open problem. I found none either.</li>
+  <li><b>Empirical (n ≤ 130):</b> D(n) increases at every composite n ≥ 6. D(n)/(n³ ln² n) stays between 0.025 and 0.029 for 40 ≤ n ≤ 130. That suggests the share of regions lost to coincidences tends to 0, so that a(n) ~ n⁴/4. For comparison, the harmonic twin loses about 1 − 6/π² ≈ 39 % of the generic count.</li>
+</ul>
+
+<h2 id="viz">Visualizer</h2>
+<p>Every crossing point is computed exactly as a fraction, so points where several segments meet are merged correctly and the region counts are exact. Each region is coloured by its number of sides. You can <b>hover</b> over a region or a multiple point for details, <b>click</b> to select, <b>scroll or pinch</b> to zoom and <b>drag</b> to pan. Use <b>←/→</b> or the browse buttons to step through the regions. The tiny regions crowd into the two base corners, so zoom in there.</p>
+<div id="viz">
+<div class="ctl">
+  <span><label for="nR">n</label> <input type="range" id="nR" min="1" max="40" value="10"> <input type="number" id="nN" min="1" max="40" value="10"></span>
+  <span><label for="spacing">points</label> <select id="spacing">
+    <option value="equal">equally spaced (video, A332953)</option>
+    <option value="harmonic">harmonic 1, 1/2, …, 1/n (A332358)</option>
+    <option value="generic">random / generic (upper bound)</option></select>
+    <button id="reseed" title="new random placement">↻</button></span>
+  <span><label for="view">view</label> <select id="view">
+    <option value="tri">triangle</option>
+    <option value="par">two parallel lines (projective image)</option></select></span>
+</div>
+<div class="ctl">
+  <label><input type="checkbox" id="showChords" checked> segments</label>
+  <label><input type="checkbox" id="showMulti" checked> multiple points (≥ 3 segments)</label>
+  <label><input type="checkbox" id="showLabels" checked> point labels</label>
+  <label><input type="checkbox" id="autoZoom" checked> zoom to selected region</label>
+  <span class="hint" id="busy"></span>
+</div>
+<div class="vwrap">
+  <div>
+    <div class="cbox" id="cbox"><canvas id="cv0"></canvas><canvas id="cv1"></canvas><div id="tip"></div>
+      <div class="zb"><button id="zin" title="zoom in">+</button><button id="zout" title="zoom out">−</button><button id="zfit" title="fit">⤢</button></div></div>
+    <p class="hint" id="viewnote"></p>
+  </div>
+  <div class="side">
+    <div class="card"><h4>Counts</h4><div class="stat" id="stats"></div></div>
+    <div class="card"><h4>Regions by number of sides <span class="hint">(click to filter)</span></h4>
+      <table class="ptab" id="ptab"></table>
+      <div class="row" style="margin-top:4px"><button id="fAll">all</button> <button id="fNone">none</button></div></div>
+    <div class="card"><h4>Browse regions</h4>
+      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button id="prev">◀</button><button id="next">▶</button><button id="rand">random</button>
+        <select id="order"><option value="pos">top → bottom</option><option value="area">smallest first</option><option value="areaDesc">largest first</option><option value="sides">most sides first</option></select>
+      </div>
+      <div id="selinfo" style="margin-top:6px" class="hint">Click a region, or press ▶.</div></div>
+  </div>
+</div>
+</div>
+
+<h2 id="lit">What is it called? Literature and related problems</h2>
+<p>The figure has no catchy standard name. In the OEIS it is <b>A332953</b>: “the number of regions formed inside an isosceles triangle by straight line segments mutually connecting all vertices and all points that divide the two equal length sides into n equal parts”. The entry gives an equivalent form, “the regions formed when all the integer points along the x and y axes with 0 ≤ x ≤ n and 0 ≤ y ≤ n are joined”. It belongs to the family of planar graphs that Blomberg, Shannon and Sloane call <b>“stained glass windows”</b>: a polygon with evenly spaced points on its edges and every pair of points joined. Most of those problems are unsolved. In graph-drawing terms, it is a straight-line drawing of the complete bipartite graph K(n,n), plus the apex, with the two vertex classes on two intersecting lines.</p>
+<ul>
+  <li><b>A332953</b> regions, <b>A333025</b> k-gon counts, <b>A333026</b> vertices, <b>A333027</b> edges, all by Scott R. Shannon &amp; N. J. A. Sloane (Mar 2020). The b-files to n = 70 are by Lars Blomberg. Shannon's illustrations, including n = 10, are linked from <a href="https://oeis.org/A332953">A332953</a>.</li>
+  <li><b>A125641</b> (Gary W. Adamson, 2006): n²(n²−2n+5)/4. It contains César Eliud Lozada's 2013 conjecture and Shannon's 2020 refutation, and gives the generic count.</li>
+  <li><b>Harmonic twin, solved:</b> <a href="https://oeis.org/A332358">A332358</a>/<a href="https://oeis.org/A332357">A332357</a> (N. J. A. Sloane, 2020). M. A. Alekseyev, M. Basova, N. Yu. Zolotykh, “<a href="https://doi.org/10.1137/140978090">On the minimal teaching sets of two-dimensional threshold functions</a>”, SIAM J. Discrete Math. 29 (2015) 157–165, Thm. 13.</li>
+  <li><b>Regular drawing of K(n,n), solved:</b> S. Legendre, “<a href="https://cs.uwaterloo.ca/journals/JIS/VOL12/Legendre/legendre2.html">The number of crossings in a regular drawing of the complete bipartite graph</a>”, J. Integer Sequences 12 (2009) 09.5.5 (<a href="https://oeis.org/A159065">A159065</a>). M. Griffiths, “<a href="https://cs.uwaterloo.ca/journals/JIS/VOL13/Griffiths2/griffiths.html">Counting the regions in a regular drawing of K<sub>n,n</sub></a>”, J. Integer Sequences 13 (2010) 10.8.5 (<a href="https://oeis.org/A290131">A290131</a>, <a href="https://oeis.org/A306302">A306302</a>).</li>
+  <li>L. Blomberg, S. R. Shannon, N. J. A. Sloane, “<a href="https://arxiv.org/abs/2009.07918">Graphical Enumeration and Stained Glass Windows, 1: Rectangular Grids</a>”, arXiv:2009.07918 (Integers, Ron Graham memorial volume, 2021). §3 defines the isosceles-triangle graph IT(n), which is the harmonic twin, and gives the projective map to K(n,n). The announced Part 2 (“Polygons, frames, crosses, etc.”) was listed as “in preparation”, and I could not find it published.</li>
+  <li><b>Regular polygon with all diagonals:</b> B. Poonen, M. Rubinstein, “The number of intersection points made by the diagonals of a regular polygon”, SIAM J. Discrete Math. 11 (1998) 135–156 (<a href="https://oeis.org/A007678">A007678</a>). This is the classic solved member of the family, where the coincidences are classified by trigonometric diophantine equations.</li>
+  <li><b>Triangle with all three sides divided:</b> <a href="https://oeis.org/A092867">A092867</a> (Hugo Pfoertner, 2004; k-gons A331911 by Shannon &amp; Sloane). It is also open. Its general-position version is A367117.</li>
+</ul>
+
+<h2 id="how">How it was found</h2>
+<ol>
+  <li>I fetched the Short's page and parsed its embedded JSON (title, channel, upload date, <code>shortDescription</code>). The description names A332953. I downloaded the video with yt-dlp, extracted frames with ffmpeg and counted the arrows: 10 per side, with the base corners included and the apex excluded.</li>
+  <li>I wrote an exact counter in C (<a href="work/regions.c">work/regions.c</a>). For every segment it collects the reduced fractions of its crossings, sorts them, and reads multiplicities from the runs. Then it applies V − E + F = 1 and checks against n² + Σ(m−1). It covers n = 1…130 in about 20 minutes, plus generic and harmonic modes. All terms to n = 70 match the OEIS b-files.</li>
+  <li>The visualizer's engine (<a href="work/arrangement.js">work/arrangement.js</a>) builds the full planar map with exact integer keys and walks the faces. Its node test (<a href="work/arrangement_test.js">arrangement_test.js</a>, <a href="work/polygons.js">polygons.js</a>) reproduces A332953 and the k-gon table A333025 for n ≤ 40, the generic formula, and A332358 with only triangles and quadrilaterals.</li>
+  <li><a href="work/render_png.py">work/render_png.py</a> draws the static n = 10 picture <a href="img/n10_regions.png">img/n10_regions.png</a>. <a href="work/multipoints.py">work/multipoints.py</a> lists the multiple points with exact Fractions and asserts the hyperbola identity for each. <a href="work/assemble.py">work/assemble.py</a> runs all the consistency checks (prime step, composite increases, harmonic formula) and writes <a href="results/terms.json">results/terms.json</a>. <a href="work/build_report.py">work/build_report.py</a> assembles this page.</li>
+  <li>Literature: the OEIS entries and their cross-references, the Blomberg–Shannon–Sloane paper, and the JIS papers of Legendre and Griffiths.</li>
+</ol>
+
+<h2 id="credits">Credits</h2>
+<ul>
+  <li><b>Ayliean (Ayliean MacDonald)</b>: the drawing, the 2027 framing and the video, <a href="https://www.youtube.com/shorts/h15Sn3PrNk8">youtube.com/shorts/h15Sn3PrNk8</a>, channel <a href="https://www.youtube.com/@Ayliean">@Ayliean</a>.</li>
+  <li><b>Scott R. Shannon</b> and <b>N. J. A. Sloane</b>: A332953, A333025–A333027 and the illustrations. <b>Lars Blomberg</b>: b-files to n = 70.</li>
+  <li><b>César Eliud Lozada</b>: the 2013 conjecture in A125641. <b>Gary W. Adamson</b>, T. D. Noe, R. J. Mathar, Gary Detlefs: A125641 and its formulas.</li>
+  <li><b>Max Alekseyev</b>, M. Basova, N. Yu. Zolotykh; <b>Stéphane Legendre</b>; <b>Martin Griffiths</b>; Lars Blomberg, Scott R. Shannon, N. J. A. Sloane: the solved harmonic / K(n,n) case and the projective map. Andrei Zabolotskii: the A332358 = A306302 + 1 link. Chai Wah Wu: the totient formulas in A290131 and A159065.</li>
+  <li>Bjorn Poonen and Michael Rubinstein (regular polygons); Hugo Pfoertner (A092867).</li>
+  <li>Computation, proofs of the prime step and the duality reformulation, the visualizer and this report: produced with Claude (Anthropic) for this collection.</li>
+</ul>
+</main>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+const TERMS = /*__TERMS__*/null;
+const MP10 = /*__MP10__*/null;
+</script>
+<script>
+(function(){
+'use strict';
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x) => x.toLocaleString('en-US');
+const C2 = (n) => n * (n - 1) / 2;
+const gcd = Arr.gcd;
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? String(p) : p + '/' + q; }
+function sideColor(k) { return css('--series-' + Math.min(Math.max(k - 2, 1), 8)); }
+const KNAME = {3: 'triangles', 4: 'quadrilaterals', 5: 'pentagons', 6: 'hexagons', 7: 'heptagons', 8: 'octagons', 9: '9-gons', 10: 'with 10+ sides'};
+const kname = (k) => KNAME[k] || (k + '-gons');
+const sideClass = (k) => Math.min(k, 10);
+
+/* ================= terms table ================= */
+(function terms() {
+  const T = $('termsTable');
+  let maxm = 3; TERMS.rows.forEach(r => Object.keys(r.mult).forEach(m => maxm = Math.max(maxm, +m)));
+  let showAll = false;
+  function render() {
+    let h = '<thead><tr><th class="r">n</th><th class="r">regions a(n)</th><th class="r">generic n²+C(n,2)²</th><th class="r">deficit D(n)</th><th class="r">vertices</th><th class="r">edges</th><th class="r">interior points</th>';
+    for (let m = 3; m <= maxm; m++) h += '<th class="r">m=' + m + '</th>';
+    h += '<th>k-gons (k = 3, 4, 5, …)</th><th>OEIS</th></tr></thead><tbody>';
+    TERMS.rows.forEach(r => {
+      if (!showAll && r.n > 40) return;
+      const st = r.prime ? ' style="background:var(--grey-bg)"' : '';
+      h += '<tr' + st + '><td class="r">' + r.n + '</td><td class="r"><b>' + fmt(r.a) + '</b></td><td class="r">' + fmt(r.generic) + '</td><td class="r">' + fmt(r.deficit) + '</td><td class="r">' + fmt(r.V) + '</td><td class="r">' + fmt(r.E) + '</td><td class="r">' + fmt(r.interior) + '</td>';
+      for (let m = 3; m <= maxm; m++) h += '<td class="r">' + (r.mult[m] ? fmt(r.mult[m]) : '') + '</td>';
+      h += '<td class="m">' + (r.polys ? r.polys.join(' ') : '') + '</td><td>' + (r.oeis === true ? '<span class="ok">✓</span>' : r.oeis === false ? '✗' : '<span class="hint">new</span>') + '</td></tr>';
+    });
+    T.innerHTML = h + '</tbody>';
+  }
+  render();
+  $('moreRows').onclick = () => { showAll = !showAll; $('moreRows').textContent = showAll ? 'Show n ≤ 40 only' : 'Show all 130 rows'; render(); };
+})();
+
+/* ================= n = 10 multiple points ================= */
+(function mp() {
+  let h = '<tr><th>#</th><th>point (x, y)</th><th class="r">m</th><th>segments through it (Lk = (k,0), Rk = (0,k))</th><th>hyperbola (a − x)(b − y) = xy</th></tr>';
+  MP10.forEach((e, i) => { h += '<tr><td>' + (i + 1) + '</td><td class="m">(' + e.x + ', ' + e.y + ')</td><td class="r">' + e.m + '</td><td class="m">' + e.chords.map(c => 'L' + c[0] + '–R' + c[1]).join(', ') + '</td><td class="m">' + e.hyperbola + '</td></tr>'; });
+  $('mp10').innerHTML = h;
+})();
+
+/* ================= charts ================= */
+function lineBarChart(svgId, tipId, data, opts) {
+  const svg = $(svgId), tip = $(tipId);
+  const W = svg.clientWidth || 460, H = 230, L = 46, R = 10, Tp = 10, B = 34;
+  const xs = data.map(d => d.x), ys = data.map(d => d.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = opts.ymax || Math.max(...ys) * 1.05;
+  const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => Tp + (1 - y / y1) * (H - Tp - B);
+  let s = '';
+  const ticks = opts.yticks;
+  ticks.forEach(t => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + css('--grid') + '"/>' + '<text x="' + (L - 5) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + opts.yfmt(t) + '</text>'; });
+  [x0, 20, 40, 60, 80, 100, 120, x1].filter((v, i, a) => v >= x0 && v <= x1 && a.indexOf(v) === i).forEach(t => { s += '<text x="' + X(t) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + t + '</text>'; });
+  s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 3) + '" text-anchor="middle">n</text>';
+  const col = css('--series-1');
+  if (opts.type === 'bar') {
+    const bw = Math.max(1, (W - L - R) / data.length - 1);
+    data.forEach(d => { const h = Y(0) - Y(d.y); if (h > 0) s += '<rect x="' + (X(d.x) - bw / 2) + '" y="' + Y(d.y) + '" width="' + bw + '" height="' + h + '" fill="' + col + '" rx="' + Math.min(2, bw / 2) + '"/>'; if (d.prime) s += '<line x1="' + X(d.x) + '" x2="' + X(d.x) + '" y1="' + (Y(0) + 2) + '" y2="' + (Y(0) + 7) + '" stroke="' + css('--ink') + '" stroke-width="1"/>'; });
+  } else {
+    s += '<path d="' + data.map((d, i) => (i ? 'L' : 'M') + X(d.x).toFixed(1) + ',' + Y(d.y).toFixed(1)).join('') + '" fill="none" stroke="' + col + '" stroke-width="2"/>';
+  }
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="' + css('--muted') + '"/>';
+  s += '<line id="' + svgId + 'x" x1="0" x2="0" y1="' + Tp + '" y2="' + Y(0) + '" stroke="' + css('--muted') + '" stroke-dasharray="3 3" visibility="hidden"/><circle id="' + svgId + 'c" r="4" fill="' + col + '" stroke="' + css('--surface-1') + '" stroke-width="2" visibility="hidden"/>';
+  svg.innerHTML = s;
+  svg.onmousemove = (ev) => {
+    const r = svg.getBoundingClientRect(), mx = ev.clientX - r.left;
+    let best = data[0]; data.forEach(d => { if (Math.abs(X(d.x) - mx) < Math.abs(X(best.x) - mx)) best = d; });
+    const xl = $(svgId + 'x'), c = $(svgId + 'c');
+    xl.setAttribute('x1', X(best.x)); xl.setAttribute('x2', X(best.x)); xl.setAttribute('visibility', 'visible');
+    c.setAttribute('cx', X(best.x)); c.setAttribute('cy', Y(best.y)); c.setAttribute('visibility', 'visible');
+    tip.style.display = 'block'; tip.innerHTML = opts.tip(best);
+    tip.style.left = Math.min(X(best.x) + 10, W - 170) + 'px'; tip.style.top = '30px';
+  };
+  svg.onmouseleave = () => { tip.style.display = 'none'; $(svgId + 'x').setAttribute('visibility', 'hidden'); $(svgId + 'c').setAttribute('visibility', 'hidden'); };
+}
+function drawCharts() {
+  const rows = TERMS.rows;
+  const inc = rows.filter(r => r.n >= 2).map((r, i) => ({ x: r.n, y: r.deficit - rows[i].deficit, prime: r.prime, r }));
+  lineBarChart('chInc', 'ctInc', inc, { type: 'bar', yticks: [0, 20000, 40000, 60000], yfmt: (t) => t ? (t / 1000) + 'k' : '0',
+    tip: (d) => 'n = ' + d.x + (d.prime ? ' (prime)' : '') + ': D(n) − D(n−1) = <b>' + fmt(d.y) + '</b>' });
+  const rat = rows.filter(r => r.n >= 1).map(r => ({ x: r.n, y: 100 * r.deficit / r.generic, r }));
+  lineBarChart('chRatio', 'ctRatio', rat, { type: 'line', ymax: 5.5, yticks: [0, 1, 2, 3, 4, 5], yfmt: (t) => t + '%',
+    tip: (d) => 'n = ' + d.x + ': D = ' + fmt(d.r.deficit) + ' of ' + fmt(d.r.generic) + ' = <b>' + d.y.toFixed(2) + ' %</b>' });
+}
+drawCharts();
+
+/* ================= geometry for both views ================= */
+// World coordinates: triangle view 1000 x 1150; parallel view 1000 x 520.
+const TRI = { apex: [500, 40], bl: [40, 1110], br: [960, 1110], W: 1000, H: 1150 };
+const PAR = { W: 1000, H: 520, x0: 60, x1: 940, ytop: 70, ybot: 450 };
+
+function computeScene(n, spacing, view, seed) {
+  const cfg = Arr.config(n, spacing, seed);
+  const A = Arr.build(cfg.segs);
+  const nv = A.nv;
+  // triangle coordinates (u along the left side, v along the right side; corners at u=1 / v=1)
+  const tu = new Float64Array(nv), tv = new Float64Array(nv);
+  const atInf = new Uint8Array(nv);
+  for (let i = 0; i < nv; i++) {
+    if (cfg.model === 'axes') { tu[i] = A.vx[i] / cfg.sx; tv[i] = A.vy[i] / cfg.sy; }
+    else { const X = A.vx[i], Y = A.vy[i]; tu[i] = (1 - Y) / X; tv[i] = Y / X; }
+  }
+  const wx = new Float64Array(nv), wy = new Float64Array(nv);
+  const triW = (u, v) => [TRI.apex[0] + u * (TRI.bl[0] - TRI.apex[0]) + v * (TRI.br[0] - TRI.apex[0]), TRI.apex[1] + u * (TRI.bl[1] - TRI.apex[1]) + v * (TRI.br[1] - TRI.apex[1])];
+  let Xmax = 2;
+  for (let i = 0; i < nv; i++) { const X = cfg.model === 'parallel' ? A.vx[i] : 1 / (tu[i] + tv[i]); if (isFinite(X)) Xmax = Math.max(Xmax, X); }
+  const parW = (X, Y) => [PAR.x0 + (X - 1) / (Xmax - 1) * (PAR.x1 - PAR.x0), PAR.ytop + Y * (PAR.ybot - PAR.ytop)];
+  for (let i = 0; i < nv; i++) {
+    let p;
+    if (view === 'tri') p = triW(tu[i], tv[i]);
+    else if (cfg.model === 'parallel') p = parW(A.vx[i], A.vy[i]);
+    else { const s = tu[i] + tv[i]; if (s === 0) { atInf[i] = 1; p = [NaN, NaN]; } else p = parW(1 / s, tv[i] / s); }
+    wx[i] = p[0]; wy[i] = p[1];
+  }
+  // faces -> flat arrays
+  const faces = [];
+  for (const f of A.faces) {
+    if (f.v.some(v => atInf[v])) continue; // the apex cell sits at infinity in the parallel view of the axes model
+    faces.push({ v: f.v, s: f.s, sides: f.sides, synth: false });
+  }
+  let extraFace = null;
+  if (cfg.model === 'parallel' && view === 'tri') {
+    // apex cell: apex, L(1/n), R(1/n) -- not part of the K(n,n) model, added explicitly
+    extraFace = { v: null, poly: [triW(0, 0), triW(1 / n, 0), triW(0, 1 / n)], tri: [[0, 0], [1 / n, 0], [0, 1 / n]], sides: 3, synth: true };
+    faces.push(extraFace);
+  }
+  // polygon world coords, bbox, area in triangle units (fraction of the triangle)
+  for (const f of faces) {
+    if (!f.synth) { f.poly = f.v.map(v => [wx[v], wy[v]]); f.tri = f.v.map(v => [tu[v], tv[v]]); }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, cx = 0, cy = 0, ar = 0;
+    for (const p of f.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); cx += p[0]; cy += p[1]; }
+    const t = f.tri; for (let k = 0; k < t.length; k++) { const a = t[k], b = t[(k + 1) % t.length]; ar += a[0] * b[1] - b[0] * a[1]; }
+    f.bb = [x0, y0, x1, y1]; f.c = [cx / f.poly.length, cy / f.poly.length]; f.area = Math.abs(ar); // triangle area = 1/2 -> fraction = |2A|/1
+  }
+  // multiple points: interior vertices with >= 3 chords
+  const multi = [];
+  for (let i = 0; i < nv; i++) {
+    if (A.vChords[i] < 3 || atInf[i]) continue;
+    const interior = cfg.model === 'axes' ? (A.vX[i] > 0 && A.vY[i] > 0) : (A.vY[i] > 0 && A.vY[i] < A.vD[i]);
+    if (interior) multi.push(i);
+  }
+  // chords as world segments
+  const segW = cfg.segs.map(s => {
+    let p, q;
+    if (cfg.model === 'axes') {
+      const pu = s.p[0] / cfg.sx, pv = s.p[1] / cfg.sy, qu = s.q[0] / cfg.sx, qv = s.q[1] / cfg.sy;
+      if (view === 'tri') { p = triW(pu, pv); q = triW(qu, qv); }
+      else { if (pu + pv === 0 || qu + qv === 0) return null; p = parW(1 / (pu + pv), pv / (pu + pv)); q = parW(1 / (qu + qv), qv / (qu + qv)); }
+    } else {
+      if (view === 'tri') { p = triW((1 - s.p[1]) / s.p[0], s.p[1] / s.p[0]); q = triW((1 - s.q[1]) / s.q[0], s.q[1] / s.q[0]); }
+      else { p = parW(s.p[0], s.p[1]); q = parW(s.q[0], s.q[1]); }
+    }
+    return [p[0], p[1], q[0], q[1]];
+  });
+  const W = view === 'tri' ? TRI.W : PAR.W, H = view === 'tri' ? TRI.H : PAR.H;
+  return { n, spacing, view, cfg, A, faces, multi, wx, wy, tu, tv, segW, W, H, triW, parW, extraFace, atInf };
+}
+
+/* ---- labels for chords and exact coordinates ---- */
+function ptLabel(sc, side, k) { // side 'L' or 'R', index in model
+  if (sc.spacing === 'harmonic') return side + (k === 1 ? '1' : '1/' + k);
+  return side + k;
+}
+function segLabel(sc, si) {
+  const s = sc.cfg.segs[si];
+  if (!s.chord) return sc.cfg.model === 'axes' ? (s.p[1] === 0 && s.q[1] === 0 ? 'left side' : 'right side') : (s.p[1] === 0 ? 'left side' : 'right side');
+  const [a, b] = s.tag;
+  const lab = ptLabel(sc, 'L', a) + '–' + ptLabel(sc, 'R', b);
+  const isBase = sc.spacing === 'harmonic' ? (a === 1 && b === 1) : (a === sc.n && b === sc.n);
+  return isBase ? 'base (' + lab + ')' : lab;
+}
+function exactCoord(sc, v) {
+  const A = sc.A;
+  if (sc.spacing === 'equal') return '(' + frac(A.vX[v], A.vD[v]) + ', ' + frac(A.vY[v], A.vD[v]) + ')';
+  if (sc.spacing === 'harmonic') { const X = A.vX[v], Y = A.vY[v], D = A.vD[v]; return '(' + frac(D - Y, X) + ', ' + frac(Y, X) + ')'; }
+  return '(' + (A.vx[v] / 1000).toFixed(4) + ', ' + (A.vy[v] / 1000).toFixed(4) + ')';
+}
+function coordNote(sc) {
+  if (sc.spacing === 'equal') return 'exact coordinates in the frame Lk = (k, 0), Rk = (0, k)';
+  if (sc.spacing === 'harmonic') return 'exact coordinates in the frame L(1/k) = (1/k, 0), R(1/k) = (0, 1/k)';
+  return 'coordinates in the frame Lk ≈ (k, 0), Rk ≈ (0, k) (random offsets)';
+}
+
+/* ================= small multiples ================= */
+function drawStatic(canvas, sc, px) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = px, h = Math.round(px * sc.H / sc.W);
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr * w / sc.W, 0, 0, dpr * w / sc.W, 0, 0);
+  ctx.fillStyle = css('--surface-1'); ctx.fillRect(0, 0, sc.W, sc.H);
+  for (const f of sc.faces) { ctx.beginPath(); f.poly.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = sideColor(f.sides); ctx.fill(); }
+  ctx.strokeStyle = css('--chord'); ctx.lineWidth = 1.2 * sc.W / w;
+  ctx.beginPath(); for (const s of sc.segW) if (s) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); } ctx.stroke();
+  ctx.lineWidth = 2 * sc.W / w; ctx.beginPath(); ctx.moveTo(...TRI.apex); ctx.lineTo(...TRI.bl); ctx.lineTo(...TRI.br); ctx.closePath(); ctx.stroke();
+  for (const v of sc.multi) { ctx.beginPath(); ctx.arc(sc.wx[v], sc.wy[v], 3.2 * sc.W / w, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.2 * sc.W / w; ctx.stroke(); }
+}
+(function minis() {
+  const box = $('minis');
+  for (let n = 1; n <= 8; n++) {
+    const sc = computeScene(n, 'equal', 'tri', 1);
+    const d = document.createElement('div'); d.className = 'mini';
+    const c = document.createElement('canvas'); d.appendChild(c);
+    const g = n * n + C2(n) ** 2, a = sc.faces.length;
+    const t = document.createElement('div'); t.innerHTML = '<b>n = ' + n + '</b>: ' + a + (a === 1 ? ' region' : ' regions') + (a < g ? ' <span class="hint">(generic ' + g + ')</span>' : '') + (sc.multi.length ? '<br><span class="hint">' + sc.multi.length + ' multiple points</span>' : '<br><span class="hint">no multiple points</span>');
+    d.appendChild(t); box.appendChild(d);
+    drawStatic(c, sc, 220);
+    d.style.cursor = 'pointer'; d.title = 'open in the visualizer';
+    d.onclick = () => { setN(n); $('spacing').value = 'equal'; $('view').value = 'tri'; recompute(); $('viz').scrollIntoView({ behavior: 'smooth' }); };
+  }
+})();
+
+/* ================= interactive visualizer ================= */
+const cbox = $('cbox'), cv0 = $('cv0'), cv1 = $('cv1'), tip = $('tip');
+const V = { sc: null, z: 1, tx: 0, ty: 0, fitZ: 1, cw: 600, ch: 600, filter: new Set(), sel: -1, hov: -1, selPt: -1, hovPt: -1, order: [], oi: -1, grid: null, paths: null, snap: null, timer: 0, seed: 1 };
+function setN(n) { n = Math.max(1, Math.min(40, n | 0)); $('nR').value = n; $('nN').value = n; }
+
+function layout() {
+  const w = cbox.clientWidth;
+  const sc = V.sc; const aspect = sc ? sc.H / sc.W : 1.15;
+  const h = Math.round(Math.min(w * aspect, Math.max(420, window.innerHeight * 0.82)));
+  cbox.style.height = h + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  for (const c of [cv0, cv1]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+  V.cw = w; V.ch = h;
+  if (!V.snap) V.snap = document.createElement('canvas');
+  V.snap.width = cv0.width; V.snap.height = cv0.height;
+}
+function fit() {
+  const sc = V.sc; const z = Math.min(V.cw / sc.W, V.ch / sc.H);
+  V.fitZ = z; V.z = z; V.tx = (V.cw - sc.W * z) / 2; V.ty = (V.ch - sc.H * z) / 2;
+}
+function buildPaths() {
+  const sc = V.sc, byK = new Map(), grey = new Path2D();
+  for (const f of sc.faces) {
+    const k = sideClass(f.sides);
+    const p = V.filter.has(k) ? (byK.get(k) || (byK.set(k, new Path2D()), byK.get(k))) : grey;
+    const P = f.poly; p.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) p.lineTo(P[i][0], P[i][1]); p.closePath();
+  }
+  const ch = new Path2D(), bd = new Path2D();
+  sc.cfg.segs.forEach((s, i) => { const w = sc.segW[i]; if (!w) return; const P = s.chord ? ch : bd; P.moveTo(w[0], w[1]); P.lineTo(w[2], w[3]); });
+  V.paths = { byK, grey, ch, bd };
+}
+function buildGrid() {
+  const sc = V.sc, G = 160, gx = sc.W / G, gy = sc.H / G;
+  const cnt = new Int32Array(G * G + 1);
+  const rng = sc.faces.map(f => { const i0 = Math.max(0, Math.floor(f.bb[0] / gx)), i1 = Math.min(G - 1, Math.floor(f.bb[2] / gx)), j0 = Math.max(0, Math.floor(f.bb[1] / gy)), j1 = Math.min(G - 1, Math.floor(f.bb[3] / gy)); return [i0, i1, j0, j1]; });
+  rng.forEach(([i0, i1, j0, j1]) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cnt[j * G + i + 1]++; });
+  for (let k = 1; k <= G * G; k++) cnt[k] += cnt[k - 1];
+  const fillp = cnt.slice(0, G * G), items = new Int32Array(cnt[G * G]);
+  rng.forEach(([i0, i1, j0, j1], f) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) items[fillp[j * G + i]++] = f; });
+  V.grid = { G, gx, gy, start: cnt, items };
+}
+function inPoly(P, x, y) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+  }
+  return c;
+}
+function faceAt(wxp, wyp) {
+  const g = V.grid; if (!g) return -1;
+  const i = Math.floor(wxp / g.gx), j = Math.floor(wyp / g.gy);
+  if (i < 0 || j < 0 || i >= g.G || j >= g.G) return -1;
+  const c = j * g.G + i; let best = -1;
+  for (let k = g.start[c]; k < g.start[c + 1]; k++) { const f = g.items[k], F = V.sc.faces[f]; const b = F.bb; if (wxp < b[0] || wxp > b[2] || wyp < b[1] || wyp > b[3]) continue; if (inPoly(F.poly, wxp, wyp)) { best = f; break; } }
+  return best;
+}
+function pointAt(sx, sy) {
+  if (!$('showMulti').checked) return -1;
+  const sc = V.sc; let best = -1, bd = 9;
+  for (const v of sc.multi) { const dx = sc.wx[v] * V.z + V.tx - sx, dy = sc.wy[v] * V.z + V.ty - sy; const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = v; } }
+  return best;
+}
+
+function renderFull() {
+  const sc = V.sc, ctx = cv0.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv0.width, cv0.height);
+  ctx.fillStyle = css('--surface-1'); ctx.fillRect(0, 0, cv0.width, cv0.height);
+  ctx.setTransform(dpr * V.z, 0, 0, dpr * V.z, dpr * V.tx, dpr * V.ty);
+  ctx.fillStyle = css('--inactive'); ctx.fill(V.paths.grey);
+  for (const [k, p] of V.paths.byK) { ctx.fillStyle = sideColor(k); ctx.globalAlpha = 0.88; ctx.fill(p); }
+  ctx.globalAlpha = 1;
+  const px = 1 / V.z;
+  if ($('showChords').checked) { ctx.strokeStyle = css('--chord'); ctx.lineWidth = (sc.n > 25 ? 0.35 : sc.n > 12 ? 0.6 : 0.9) * px * Math.min(3, Math.max(1, V.z / V.fitZ / 3)); ctx.stroke(V.paths.ch); }
+  ctx.strokeStyle = css('--ink'); ctx.lineWidth = 2 * px; ctx.stroke(V.paths.bd);
+  if (sc.view === 'tri') { ctx.beginPath(); ctx.moveTo(...TRI.apex); ctx.lineTo(...TRI.bl); ctx.lineTo(...TRI.br); ctx.closePath(); ctx.stroke(); }
+  // screen-space overlays
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if ($('showMulti').checked) {
+    const big = V.z / V.fitZ > 6;
+    for (const v of sc.multi) {
+      const x = sc.wx[v] * V.z + V.tx, y = sc.wy[v] * V.z + V.ty; if (x < -10 || y < -10 || x > V.cw + 10 || y > V.ch + 10) continue;
+      const m = sc.A.vChords[v], r = Math.min(9, 1.3 + 0.9 * m) * (sc.n > 25 && !big ? 0.6 : 1);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#1d1d1b'; ctx.stroke();
+      if (big) { ctx.fillStyle = '#1d1d1b'; ctx.font = '600 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m, x, y + 0.5); }
+    }
+  }
+  if ($('showLabels').checked && sc.n <= 24) drawLabels(ctx);
+  // snapshot
+  const sctx = V.snap.getContext('2d'); sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, V.snap.width, V.snap.height); sctx.drawImage(cv0, 0, 0);
+  V.snapT = { z: V.z, tx: V.tx, ty: V.ty };
+  renderOverlay();
+}
+function drawLabels(ctx) {
+  const sc = V.sc, n = sc.n;
+  ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui'; ctx.textBaseline = 'middle';
+  const S = (p) => [p[0] * V.z + V.tx, p[1] * V.z + V.ty];
+  const placed = [];
+  const free = (x, y) => { for (const q of placed) if (Math.abs(q[0] - x) < 22 && Math.abs(q[1] - y) < 12) return false; placed.push([x, y]); return true; };
+  for (let k = 1; k <= n; k++) {
+    let pl, pr;
+    if (sc.cfg.model === 'axes') {
+      const A = sc.cfg.A, B = sc.cfg.B, sx = sc.cfg.sx, sy = sc.cfg.sy;
+      if (sc.view === 'tri') { pl = sc.triW(A[k] / sx, 0); pr = sc.triW(0, B[k] / sy); }
+      else { pl = sc.parW(sx / A[k], 0); pr = sc.parW(sy / B[k], 1); }
+    } else {
+      if (sc.view === 'tri') { pl = sc.triW(1 / k, 0); pr = sc.triW(0, 1 / k); }
+      else { pl = sc.parW(k, 0); pr = sc.parW(k, 1); }
+    }
+    const a = S(pl), b = S(pr);
+    if (sc.view === 'tri') { ctx.textAlign = 'right'; if (free(a[0] - 6, a[1])) ctx.fillText(ptLabel(sc, 'L', k), a[0] - 6, a[1]); ctx.textAlign = 'left'; if (free(b[0] + 6, b[1])) ctx.fillText(ptLabel(sc, 'R', k), b[0] + 6, b[1]); }
+    else { ctx.textAlign = 'center'; if (free(a[0], a[1] - 12)) ctx.fillText(ptLabel(sc, 'L', k), a[0], a[1] - 12); if (free(b[0], b[1] + 12)) ctx.fillText(ptLabel(sc, 'R', k), b[0], b[1] + 12); }
+  }
+}
+function quickRender() {
+  const ctx = cv0.getContext('2d'), dpr = window.devicePixelRatio || 1, s = V.snapT; if (!s) return renderFull();
+  const r = V.z / s.z;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = css('--surface-1'); ctx.fillRect(0, 0, cv0.width, cv0.height);
+  ctx.setTransform(r, 0, 0, r, (V.tx - s.tx * r) * dpr, (V.ty - s.ty * r) * dpr); ctx.drawImage(V.snap, 0, 0);
+  renderOverlay();
+  clearTimeout(V.timer); V.timer = setTimeout(renderFull, V.sc.faces.length > 60000 ? 260 : 90);
+}
+function renderOverlay() {
+  const sc = V.sc, ctx = cv1.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv1.width, cv1.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const S = (p) => [p[0] * V.z + V.tx, p[1] * V.z + V.ty];
+  const outline = (f, col, w, fill) => { const P = sc.faces[f].poly.map(S); ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); };
+  if (V.selPt >= 0) {
+    ctx.lineWidth = 2.2; ctx.strokeStyle = css('--series-8');
+    for (const si of sc.A.vSegs[V.selPt]) { const w = sc.segW[si]; if (!w) continue; const a = S([w[0], w[1]]), b = S([w[2], w[3]]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    const p = S([sc.wx[V.selPt], sc.wy[V.selPt]]); ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 7); ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  if (V.sel >= 0) {
+    const f = sc.faces[V.sel], b = f.bb, sz = Math.max(b[2] - b[0], b[3] - b[1]) * V.z;
+    outline(V.sel, '#000', 3.2, 'rgba(0,0,0,0.25)'); outline(V.sel, '#fff', 1.2);
+    if (sz < 14) { const c = S(f.c); ctx.beginPath(); ctx.arc(c[0], c[1], 16, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke(); }
+  }
+  if (V.hov >= 0 && V.hov !== V.sel) outline(V.hov, '#000', 1.8, 'rgba(255,255,255,0.35)');
+  if (V.hovPt >= 0) { const p = S([sc.wx[V.hovPt], sc.wy[V.hovPt]]); ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke(); }
+}
+
+function stats() {
+  const sc = V.sc, n = sc.n, A = sc.A;
+  const extra = sc.cfg.model === 'parallel' ? 1 : 0; // the apex cell/vertex not in the K(n,n) model
+  const F = A.faces.length + extra, Vt = A.nv + extra, Et = A.nEdges + 2 * extra;
+  const gen = n * n + C2(n) ** 2;
+  const mult = {}; let interior = 0;
+  for (let i = 0; i < A.nv; i++) { const isInt = sc.cfg.model === 'axes' ? (A.vX[i] > 0 && A.vY[i] > 0) : (A.vY[i] > 0 && A.vY[i] < A.vD[i]); if (!isInt) continue; interior++; const m = A.vChords[i]; if (m >= 3) mult[m] = (mult[m] || 0) + 1; }
+  let D = 0; for (const m in mult) D += mult[m] * (m - 1) * (m - 2) / 2;
+  let check = '';
+  if (sc.spacing === 'equal') { const r = TERMS.rows[n - 1]; check = r && r.a === F ? '<span class="ok">✓ A332953(' + n + ')</span>' : '✗'; }
+  else if (sc.spacing === 'harmonic') { let s = n * n; for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) if (gcd(i, j) === 1) s += (n - i) * (n - j); check = s === F ? '<span class="ok">✓ n²+Σ(n−i)(n−j)</span>' : '✗ ' + s; }
+  else check = F === gen ? '<span class="ok">✓ = generic</span>' : '<span>has coincidences</span>';
+  let h = '<div>regions</div><div><b>' + fmt(F) + '</b></div><div>check</div><div>' + check + '</div>' +
+    '<div>generic n²+C(n,2)²</div><div>' + fmt(gen) + '</div><div>deficit Σ C(m−1,2)</div><div>' + fmt(gen - F) + (gen - F === D ? '' : ' (≠' + D + ')') + '</div>' +
+    '<div>vertices / edges</div><div>' + fmt(Vt) + ' / ' + fmt(Et) + '</div><div>crossing pairs</div><div>' + fmt(C2(n) ** 2) + '</div>' +
+    '<div>interior points</div><div>' + fmt(interior) + '</div>';
+  const mk = Object.keys(mult).sort((a, b) => a - b);
+  if (mk.length) h += '<div>multiple points (≥ 3)</div><div>' + fmt(mk.reduce((t, m) => t + mult[m], 0)) + '</div>';
+  mk.forEach(m => { h += '<div>· where ' + m + ' meet</div><div>' + fmt(mult[m]) + '</div>'; });
+  $('stats').innerHTML = h;
+  const note = [];
+  if (sc.view === 'par' && sc.cfg.model === 'axes') note.push('Projective view: the map (x, y) ↦ (1/(x+y), y/(x+y)) sends the apex to infinity. The equally spaced points become harmonically spaced on two parallel lines (n/k for k = 1…n), and the apex cell (1 region) lies at infinity, so ' + fmt(sc.faces.length) + ' cells are drawn.');
+  if (sc.view === 'par' && sc.cfg.model === 'parallel') note.push('This is the regular drawing of K(n,n) between two parallel lines (Legendre, Griffiths). Read as the triangle with points at 1, 1/2, …, 1/n, the region count includes the apex cell at infinity: ' + fmt(sc.faces.length) + ' cells drawn + 1.');
+  if (sc.view === 'tri' && sc.cfg.model === 'parallel') note.push('Points at 1, 1/2, …, 1/n on each side. Every region is a triangle or a quadrilateral (Alekseyev–Basova–Zolotykh, Thm. 13).');
+  if (sc.spacing === 'generic') note.push('Random placement (exact integers): no three segments are concurrent, so the count equals the generic formula.');
+  if (sc.spacing === 'equal' && sc.view === 'tri') note.push('Ayliean\'s figure. White dots mark points where three or more segments meet. Hover over one to see its hyperbola, and click it to highlight its segments.');
+  $('viewnote').textContent = note.join(' ');
+}
+function polyTable() {
+  const sc = V.sc, cnt = new Map();
+  for (const f of sc.faces) { const k = sideClass(f.sides); cnt.set(k, (cnt.get(k) || 0) + 1); }
+  const ks = [...cnt.keys()].sort((a, b) => a - b), max = Math.max(...cnt.values());
+  let h = '';
+  ks.forEach(k => { const on = V.filter.has(k); h += '<tr data-k="' + k + '" style="cursor:pointer;opacity:' + (on ? 1 : 0.45) + '"><td><input type="checkbox" ' + (on ? 'checked' : '') + ' tabindex="-1"></td><td><span class="sw" style="background:' + sideColor(k) + '"></span> ' + kname(k) + '</td><td class="r">' + fmt(cnt.get(k)) + '</td><td style="width:70px"><div class="bar" style="width:' + Math.max(2, 70 * cnt.get(k) / max) + 'px"></div></td></tr>'; });
+  $('ptab').innerHTML = h;
+  $('ptab').querySelectorAll('tr').forEach(tr => tr.onclick = () => { const k = +tr.dataset.k; if (V.filter.has(k)) V.filter.delete(k); else V.filter.add(k); refilter(); });
+  V.kinds = ks;
+}
+function refilter() { buildPaths(); polyTable(); buildOrder(); renderFull(); }
+function buildOrder() {
+  const sc = V.sc, ord = [];
+  sc.faces.forEach((f, i) => { if (V.filter.has(sideClass(f.sides))) ord.push(i); });
+  const o = $('order').value, F = sc.faces;
+  if (o === 'pos') ord.sort((a, b) => (F[a].c[1] - F[b].c[1]) || (F[a].c[0] - F[b].c[0]));
+  else if (o === 'area') ord.sort((a, b) => F[a].area - F[b].area);
+  else if (o === 'areaDesc') ord.sort((a, b) => F[b].area - F[a].area);
+  else ord.sort((a, b) => (F[b].sides - F[a].sides) || (F[a].c[1] - F[b].c[1]));
+  V.order = ord; V.oi = V.sel >= 0 ? ord.indexOf(V.sel) : -1;
+}
+function select(f, zoom) {
+  V.sel = f; V.selPt = -1; V.oi = V.order.indexOf(f);
+  const sc = V.sc;
+  if (f < 0) { $('selinfo').innerHTML = '<span class="hint">Click a region, or press ▶.</span>'; renderOverlay(); return; }
+  const F = sc.faces[f];
+  let h = '<div><b>Region ' + (V.oi >= 0 ? (V.oi + 1) + ' of ' + fmt(V.order.length) : '(filtered out)') + '</b> · <span class="sw" style="background:' + sideColor(F.sides) + '"></span> ' + F.sides + ' sides</div>';
+  h += '<div>area: ' + (F.area * 100 < 0.01 ? (F.area * 100).toExponential(2) : (F.area * 100).toFixed(3)) + ' % of the triangle</div>';
+  if (F.synth) h += '<div>the apex cell, bounded by L1/' + sc.n + '–R1/' + sc.n + ' and the two sides</div>';
+  else {
+    const sides = []; let last = -1;
+    F.s.forEach(si => { if (si !== last) sides.push(si); last = si; });
+    if (sides.length > 1 && sides[0] === sides[sides.length - 1]) sides.pop();
+    const labs = sides.map(si => segLabel(sc, si)).filter((l, i, a) => i === 0 || l !== a[i - 1]);
+    if (labs.length > 1 && labs[0] === labs[labs.length - 1]) labs.pop();
+    h += '<div style="margin-top:4px">sides lie on: <span class="mono">' + labs.join(', ') + '</span></div>';
+    const corners = F.v.filter((v, i) => { const a = F.s[(i - 1 + F.s.length) % F.s.length], b = F.s[i]; return a !== b; });
+    h += '<div style="margin-top:4px">corners (' + coordNote(sc) + '):<br><span class="mono">' + corners.map(v => exactCoord(sc, v) + (sc.A.vChords[v] >= 3 && sc.multi.includes(v) ? '<sup>' + sc.A.vChords[v] + '</sup>' : '')).join('<br>') + '</span></div>';
+  }
+  $('selinfo').innerHTML = h;
+  if (zoom && $('autoZoom').checked) zoomTo(F);
+  else renderOverlay();
+}
+function zoomTo(F) {
+  const b = F.bb, w = Math.max(b[2] - b[0], 1e-9), h = Math.max(b[3] - b[1], 1e-9);
+  const onScreen = Math.max(w, h) * V.z;
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  let z = V.z;
+  if (onScreen < 40 || onScreen > V.cw * 0.9) z = Math.min(V.cw / w, V.ch / h) * 0.18;
+  z = Math.max(V.fitZ, Math.min(z, V.fitZ * 4000));
+  const sx = cx * V.z + V.tx, sy = cy * V.z + V.ty;
+  if (z === V.z && sx > 20 && sy > 20 && sx < V.cw - 20 && sy < V.ch - 20) { renderOverlay(); return; }
+  V.z = z; V.tx = V.cw / 2 - cx * z; V.ty = V.ch / 2 - cy * z; renderFull();
+}
+function step(d) { if (!V.order.length) return; let i = V.oi + d; if (i < 0) i = V.order.length - 1; if (i >= V.order.length) i = 0; select(V.order[i], true); }
+
+function pointInfo(v) {
+  const sc = V.sc, A = sc.A, segs = A.vSegs[v].filter(si => sc.cfg.segs[si].chord);
+  let h = '<b>' + segs.length + ' segments meet</b> at ' + exactCoord(sc, v) + '<br><span class="mono">' + segs.map(si => segLabel(sc, si)).join(', ') + '</span>';
+  if (sc.spacing === 'equal') { const x = frac(A.vX[v], A.vD[v]), y = frac(A.vY[v], A.vD[v]); const xy = frac(A.vX[v] * A.vY[v], A.vD[v] * A.vD[v]); h += '<br>all (a, b) on (a − ' + x + ')(b − ' + y + ') = ' + xy; }
+  return h + '<br><span class="hint">loses C(' + (segs.length - 1) + ',2) = ' + ((segs.length - 1) * (segs.length - 2) / 2) + ' region(s) vs. generic</span>';
+}
+
+function recompute() {
+  const n = +$('nN').value, spacing = $('spacing').value, view = $('view').value;
+  $('busy').textContent = n > 25 ? 'computing…' : '';
+  $('reseed').disabled = spacing !== 'generic';
+  setTimeout(() => {
+    const t0 = performance.now();
+    V.sc = computeScene(n, spacing, view, V.seed);
+    V.sel = -1; V.hov = -1; V.selPt = -1; V.hovPt = -1;
+    if (!V.filter.size || V.filterAuto) { V.filter = new Set([3, 4, 5, 6, 7, 8, 9, 10]); V.filterAuto = true; }
+    layout(); fit(); buildPaths(); buildGrid(); polyTable(); buildOrder(); stats(); renderFull(); select(-1);
+    $('busy').textContent = 'computed in ' + Math.round(performance.now() - t0) + ' ms';
+  }, 10);
+}
+
+/* events */
+$('nR').oninput = () => { $('nN').value = $('nR').value; clearTimeout(V.rt); V.rt = setTimeout(recompute, 120); };
+$('nN').onchange = () => { setN(+$('nN').value); recompute(); };
+$('spacing').onchange = recompute; $('view').onchange = recompute;
+$('reseed').onclick = () => { V.seed = (V.seed * 7919 + 17) % 100003; recompute(); };
+['showChords', 'showMulti', 'showLabels'].forEach(id => $(id).onchange = renderFull);
+$('fAll').onclick = () => { V.filter = new Set([3, 4, 5, 6, 7, 8, 9, 10]); V.filterAuto = true; refilter(); };
+$('fNone').onclick = () => { V.filter = new Set(); V.filterAuto = false; refilter(); };
+$('ptab').addEventListener('click', () => { V.filterAuto = false; });
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('rand').onclick = () => { if (V.order.length) select(V.order[Math.floor(Math.random() * V.order.length)], true); };
+$('order').onchange = () => { buildOrder(); select(V.sel, false); };
+$('zin').onclick = () => zoomAt(V.cw / 2, V.ch / 2, 1.6); $('zout').onclick = () => zoomAt(V.cw / 2, V.ch / 2, 1 / 1.6);
+$('zfit').onclick = () => { fit(); renderFull(); };
+function zoomAt(sx, sy, k) {
+  const z = Math.max(V.fitZ * 0.5, Math.min(V.z * k, V.fitZ * 5000)); k = z / V.z;
+  V.tx = sx - (sx - V.tx) * k; V.ty = sy - (sy - V.ty) * k; V.z = z; quickRender();
+}
+cv1.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv1.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018))); }, { passive: false });
+let drag = null;
+cv1.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty, moved: false }; cv1.setPointerCapture(e.pointerId); });
+cv1.addEventListener('pointermove', (e) => {
+  const r = cv1.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (drag.moved) { V.tx = drag.tx + dx; V.ty = drag.ty + dy; tip.style.display = 'none'; quickRender(); return; } }
+  const pt = pointAt(sx, sy);
+  const f = pt >= 0 ? -1 : faceAt((sx - V.tx) / V.z, (sy - V.ty) / V.z);
+  if (pt !== V.hovPt || f !== V.hov) { V.hovPt = pt; V.hov = f; renderOverlay(); }
+  if (pt >= 0) tip.innerHTML = pointInfo(pt);
+  else if (f >= 0) { const F = V.sc.faces[f]; const oi = V.order.indexOf(f); tip.innerHTML = '<b>' + F.sides + '-sided</b> region' + (oi >= 0 ? ' #' + (oi + 1) : '') + '<br>area ' + (F.area * 100 < 0.01 ? (F.area * 100).toExponential(2) : (F.area * 100).toFixed(3)) + ' % of the triangle<br><span class="hint">click to select</span>'; }
+  if (pt >= 0 || f >= 0) { tip.style.display = 'block'; tip.style.left = Math.min(sx + 14, V.cw - 240) + 'px'; tip.style.top = Math.min(sy + 14, V.ch - 90) + 'px'; } else tip.style.display = 'none';
+});
+cv1.addEventListener('pointerup', (e) => {
+  const was = drag; drag = null; if (was && was.moved) { clearTimeout(V.timer); renderFull(); return; }
+  const r = cv1.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const pt = pointAt(sx, sy);
+  if (pt >= 0) { V.selPt = pt; V.sel = -1; $('selinfo').innerHTML = pointInfo(pt); renderOverlay(); return; }
+  const f = faceAt((sx - V.tx) / V.z, (sy - V.ty) / V.z); select(f, false);
+});
+cv1.addEventListener('pointerleave', () => { tip.style.display = 'none'; V.hov = -1; V.hovPt = -1; renderOverlay(); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const r = $('viz').getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
+  if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
+});
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (!V.sc) return; layout(); fit(); renderFull(); drawCharts(); }, 150); });
+recompute();
+})();
+</script>
+</body>
+</html>

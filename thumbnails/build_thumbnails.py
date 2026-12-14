@@ -238,6 +238,8 @@ SPEC = {
     "music-based-cipher-organ-staves": ("shot:", (536, 4060, 1014, 4366), None),
     "pithsts-fake-word-generator": ("pithsts-fake-word-generator/img/9y3n26eyqmy81.png", (75, 190, 545, 335), None),
     "decode-this-mess-braille-morse-base64": ("shot:", (108, 150, 640, 505), None),
+    "custom-symbol-language-encryption": ("custom-symbol-language-encryption/img/r55b2elmrg7i1.jpeg", (270, 960, 2070, 2160), None),
+    "two-sides-points-regions-2027": ("two-sides-points-regions-2027/img/n10_regions.png", (40, 30, 960, 1120), None),
     "umbrae-nearly-black-image": ("umbrae-nearly-black-image/img/bright_x20.png", (240, 600, 838, 900), (0, 0, 0)),
 }
 

@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Official* Shape of 2027: regions in a triangle with n points on two sides (OEIS A332953)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f6fd0; --blue-bg:#dce8fb; --grey-bg:#ececec;
+    --surface-1:#ffffff; --ink:#1d1d1b; --chord:#26241f; --inactive:#ebebe6; --grid:#e6e6e0;
+    --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600;
+    --series-5:#ee7fac; --series-6:#008a17; --series-7:#6a4ce2; --series-8:#ec4647;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) { color-scheme: dark;
+      --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1d2b44; --grey-bg:#2a2b2d;
+      --surface-1:#191919; --ink:#efefef; --chord:#d8d8d0; --inactive:#2c2c2c; --grid:#2e2e2e;
+      --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05;
+      --series-5:#e24d8b; --series-6:#0aac23; --series-7:#9887ef; --series-8:#eb6263; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:42px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1.02rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.22rem;font-weight:600;margin:2px 0 10px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .info{background:var(--blue-bg);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .formula{font-family:var(--mono);font-size:.95rem;background:var(--grey-bg);border-radius:6px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:pre}
+  table{border-collapse:collapse;width:100%;font-size:.86rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  td.m{font-family:var(--mono);font-size:.82rem}
+  #termsTable td,#termsTable th{white-space:nowrap}
+  .scroll{overflow-x:auto}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  li{margin:3px 0}
+  figure{margin:14px 0} figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+  .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+  .kpi .v{font-size:1.35rem;font-weight:650;font-variant-numeric:tabular-nums}
+  .kpi .k{font-size:.78rem;color:var(--muted)}
+  button,select,input[type=number]{font:inherit;font-size:.86rem;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  button{cursor:pointer} button:hover{border-color:var(--accent)}
+  input[type=number]{width:4.5em}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--accent)}
+  .ok{color:var(--accent);font-weight:600}
+  /* small multiples */
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;font-size:.85rem}
+  .mini canvas{width:100%;height:auto;display:block}
+  /* visualizer */
+  #viz .ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;font-size:.88rem}
+  #viz .ctl label{color:var(--muted)}
+  #viz .ctl input[type=range]{width:160px;vertical-align:middle}
+  .vwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  @media (max-width:860px){.vwrap{grid-template-columns:1fr}}
+  .cbox{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--surface-1);overflow:hidden;touch-action:none}
+  .cbox canvas{position:absolute;left:0;top:0}
+  .cbox .zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:3}
+  .cbox .zb button{width:32px;padding:3px 0}
+  #tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:.8rem;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:4;max-width:290px}
+  .side .card{padding:10px 12px;margin:0 0 10px}
+  .side h4{margin:0 0 6px;font-size:.9rem}
+  .ptab td{padding:3px 4px;border:none;font-size:.82rem}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px}
+  .bar{height:8px;border-radius:0 4px 4px 0;background:var(--muted);opacity:.55}
+  .stat{display:grid;grid-template-columns:auto auto;gap:1px 10px;font-size:.82rem}
+  .stat div:nth-child(odd){color:var(--muted)}
+  .stat div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+  #selinfo{font-size:.82rem}
+  #selinfo .mono{font-size:.78rem}
+  .hint{font-size:.8rem;color:var(--muted)}
+  svg text{fill:var(--muted);font-size:11px;font-family:system-ui,sans-serif}
+  .chartbox{position:relative}
+  .ctip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.78rem;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+
+<h1>The Official* Shape of 2027: count the regions when every point on two sides of a triangle is joined</h1>
+<p class="sub">A geometry mystery from a YouTube Short by Ayliean (Ayliean MacDonald), posted 13 December 2026. Report written 14 December 2026.</p>
+
+<div class="card answer">
+  <div class="label">Result</div>
+  <div class="pt">2027 reproduced exactly. The puzzle is OEIS <a href="https://oeis.org/A332953">A332953</a> at n&nbsp;=&nbsp;10, and no closed formula is known.</div>
+  <p><b>The figure.</b> Take an isosceles triangle and divide each of its two equal sides into <i>n</i> equal parts. That puts <i>n</i> points on each side (the base corners included, the apex not). Join every point to every other point and count the regions inside the triangle. Joining two points on the same side just redraws that side, so the figure consists of the <i>n</i>² segments that join a left-side point to a right-side point. One of them is the base.</p>
+  <p><b>n&nbsp;=&nbsp;10 gives 2027.</b> If no three segments ever met at one point, there would be 10² + C(10,2)² = 100 + 2025 = <b>2125</b> regions. With equal spacing, 74 points have exactly 3 segments through them and 8 points have 4. Each such point loses C(m−1,2) regions, so 2125 − (74·1 + 8·3) = 2125 − 98 = <b>2027</b>. The other counts all match OEIS: 1858 vertices (<a href="https://oeis.org/A333026">A333026</a>), 3884 edges (<a href="https://oeis.org/A333027">A333027</a>), and 556 triangles, 1294 quadrilaterals, 160 pentagons, 16 hexagons and 1 heptagon (<a href="https://oeis.org/A333025">A333025</a>).</p>
+  <p><b>The general n.</b> The sequence runs 1, 5, 18, 52, 125, 257, 486, 832, 1333, <b>2027</b>, 3048, … It is OEIS <b>A332953</b>, by Scott R. Shannon and N. J. A. Sloane (March 2020), whose entry says: “The terms are from numeric computation – no formula for a(n) is currently known.” I computed it exactly for n = 1…130. The terms for 71–130 go beyond the published b-file, which stops at 70. Here is what can be said in general:</p>
+  <ul>
+    <li><b>Exact identity:</b> a(n) = n² + Σ<sub>P</sub>(m<sub>P</sub> − 1), where the sum runs over the interior crossing points P and m<sub>P</sub> is the number of segments through P.</li>
+    <li><b>Generic upper bound:</b> a(n) ≤ n² + C(n,2)² = n²(n² − 2n + 5)/4. Equality holds exactly for n ≤ 5. This formula was conjectured in 2013 for the actual count (<a href="https://oeis.org/A125641">A125641</a>) and refuted at n = 6.</li>
+    <li><b>When segments meet:</b> the segment from the a-th point on one side to the b-th point on the other passes through (x, y) exactly when (a − x)(b − y) = xy. So coincidences are integer points on hyperbolas, a divisor-type problem. Under duality the segments become the points (1/a, 1/b) of a “harmonic grid”, and coincidences become collinear points.</li>
+    <li><b>A provable step at primes (my observation):</b> for prime p, a(p) = a(p−1) + (p−1)³ + 2p − 1, because no segment that ends at the p-th point can pass through a multiple point.</li>
+    <li><b>A solved twin:</b> put the points at 1, 1/2, …, 1/n instead of equally spaced and the problem is solved. By a projective map it becomes the regular drawing of K(n,n), and a(n) = n² + Σ<sub>gcd(i,j)=1</sub>(n−i)(n−j) (<a href="https://oeis.org/A332358">A332358</a>; Legendre 2009, Griffiths 2010, Alekseyev–Basova–Zolotykh 2015). The difference is that the twin's dual grid is the integer lattice, while the equally spaced case gives the harmonic grid. That is why the twin has a totient formula and the original does not.</li>
+  </ul>
+  <p style="margin-bottom:0"><a href="#viz">Jump to the interactive visualizer ↓</a> (choose n, colour and browse the regions, highlight the multiple points)</p>
+</div>
+
+<h2 id="source">The source</h2>
+<p>The YouTube Short is <a href="https://www.youtube.com/shorts/h15Sn3PrNk8"><b>“The Official* Shape of 2027”</b></a> by <b>Ayliean</b> (<a href="https://www.youtube.com/@Ayliean">@Ayliean</a>, Ayliean MacDonald, <a href="https://ayliean.com">ayliean.com</a>). It is 70 seconds long and was uploaded 2026-12-13. She draws an isosceles triangle, marks 10 points on each equal side (pink arrows), and joins them all with a ruler. Then she asks “How many LINES?” and “How many REGIONS?”, shows a card reading <b>2027</b>, and ends with “OPEN PROBLEM ALERT!”. Her video description says:</p>
+<blockquote class="card" style="font-size:.92rem">*As far as I'm aware there is no such thing as an official shape for each year, so I'm just saying this one is it. Officially, on this channel.<br><br>This is based off the OEIS sequence A332953<br><br>You should absolutely draw this and show me, I also think it would be a good last day of term lesson for practicing use of a ruler - only took me about 20 mins to draw :)</blockquote>
+<div class="grid4">
+  <figure><img src="img/frame_46s.jpg" alt="Finished ruler drawing: isosceles triangle with 10 pink-arrowed points on each equal side, all joined; apex region shaded pink and a rainbow fan of regions at the bottom right"><figcaption>0:46: the finished figure. Count the arrows: 10 per side, with the base corners included and the apex excluded.</figcaption></figure>
+  <figure><img src="img/frame_50s.jpg" alt="Hands holding a black card reading 2027 over the drawing"><figcaption>0:50: the answer card, “2027”.</figcaption></figure>
+  <figure><img src="img/frame_62s.jpg" alt="Black card reading OPEN PROBLEM ALERT over the drawing"><figcaption>1:02: “OPEN PROBLEM ALERT!”</figcaption></figure>
+  <figure><img src="img/frame_3s.jpg" alt="Colourful version of the same figure drawn in white and coloured pencil on black paper"><figcaption>0:03: a coloured version on black paper.</figcaption></figure>
+</div>
+<p class="hint">Frames grabbed with yt-dlp + ffmpeg from the public Short; the description was read from the page's <code>shortDescription</code> field.</p>
+
+<h3>Which reading gives 2027?</h3>
+<p>“Each of two sides has 10 points; connecting every point to every other point gives 2027 regions.” I computed each plausible reading exactly:</p>
+<div class="scroll"><table>
+<tr><th>reading</th><th class="r">regions</th><th>verdict</th></tr>
+<tr><td>Each equal side divided into <b>10 equal parts</b>: 10 points per side (base corners included, apex excluded), all joined</td><td class="r"><b>2027</b></td><td class="ok">matches the video (and A332953(10))</td></tr>
+<tr><td>10 points per side counting the apex (9 parts)</td><td class="r">1333</td><td>no</td></tr>
+<tr><td>10 points strictly inside each side (11 parts)</td><td class="r">3048</td><td>no</td></tr>
+<tr><td>10 points per side in general position (no three segments concurrent)</td><td class="r">2125</td><td>no: this is the upper bound n² + C(n,2)²</td></tr>
+<tr><td>10 points per side at harmonic positions 1, 1/2, …, 1/10</td><td class="r">1563</td><td>no (A332358)</td></tr>
+<tr><td>all three sides divided into 10 parts (equilateral, A092867)</td><td class="r">14556</td><td>no</td></tr>
+</table></div>
+<p>The pink arrows in the video sit at the 10 division points of each side, including the two base corners. The base itself carries no extra points. The figure is therefore exactly A332953 with n = 10.</p>
+
+<h2 id="small">Trivial cases first</h2>
+<p>Write L1…Ln for the points on the left side and R1…Rn for those on the right, numbered from the apex. The base is Ln–Rn. Below are n = 1…8, drawn by the same exact engine as the visualizer. Colours show the number of sides of each region, and white dots mark points where three or more segments meet. Click any panel to open it in the visualizer.</p>
+<div class="grid4" id="minis"></div>
+<ul>
+  <li><b>n = 1:</b> the only segment is the base, so there is <b>1</b> region, the triangle.</li>
+  <li><b>n = 2:</b> L1–R1 cuts off the apex triangle. Below it, L1–R2 and L2–R1 cross once and cut the remaining trapezoid into 4 triangles, giving 1 + 4 = <b>5</b>.</li>
+  <li><b>n = 3, 4, 5:</b> <b>18, 52, 125</b>. Every crossing is still a simple crossing of two segments, so the count follows n² + C(n,2)² exactly.</li>
+  <li><b>n = 6:</b> the generic formula predicts 261, but the true count is <b>257</b>. Four points appear where three segments meet: (3/2, 3/2) on L2–R6, L3–R3, L6–R2; (2, 2) on L3–R6, L4–R4, L6–R3; and the mirror pair (12/5, 6/5) and (6/5, 12/5). Each costs one region. In coordinates, Lk = (k, 0) and Rk = (0, k).</li>
+  <li><b>n = 7:</b> 486 = 490 − 4. No new coincidences appear, because 7 is prime (see the theorem below).</li>
+</ul>
+
+<h2 id="terms">The numbers, n = 1…130</h2>
+<p>All counts are exact (integer arithmetic). For n ≤ 70 they agree term by term with the OEIS b-files of Lars Blomberg for regions (A332953), vertices (A333026) and edges (A333027). For n ≤ 40 my polygon counts also agree with his k-gon table (A333025). Rows 71–130 are new. <b>D(n)</b> is the deficit, generic − actual = Σ<sub>P</sub> C(m<sub>P</sub>−1, 2). The <b>m=k</b> columns count interior points where exactly k segments meet. Prime n are shaded: at a prime, D does not change.</p>
+<div class="row" style="margin:6px 0"><button id="moreRows">Show all 130 rows</button> <a href="results/terms.csv">terms.csv</a> · <a href="results/regions_equal_1_130.txt">raw C output</a></div>
+<div class="scroll" style="max-height:560px;overflow-y:auto;border:1px solid var(--line);border-radius:8px"><table id="termsTable"></table></div>
+
+<h3>How the deficit grows</h3>
+<div class="grid2">
+  <div class="card chartbox"><div class="label">Increment of the deficit, D(n) − D(n−1)</div><svg id="chInc" width="100%" height="230"></svg><div class="ctip" id="ctInc"></div>
+    <p class="hint" style="margin:4px 0 0">Bars are zero at every prime n (small ticks below the axis). That is proven below. Every composite n ≥ 6 up to 130 adds new coincidences; that part is empirical.</p></div>
+  <div class="card chartbox"><div class="label">Share of the generic count lost, D(n) / (n² + C(n,2)²)</div><svg id="chRatio" width="100%" height="230"></svg><div class="ctip" id="ctRatio"></div>
+    <p class="hint" style="margin:4px 0 0">The loss peaks at about 5 % (n = 16) and then slowly falls, reaching 2.0 % at n = 130. Empirically D(n) ≈ 0.027·n³·(ln n)², so a(n) ~ n⁴/4 looks likely, but this is not proven.</p></div>
+</div>
+
+<h2 id="math">Why it works, and what can be proved</h2>
+
+<h3>1. Model and crossings</h3>
+<p>Counting regions is unchanged by affine maps, so the isosceles triangle can be straightened to the right triangle with apex O = (0,0) and the points Lk = (k, 0), Rk = (0, k) for k = 1…n. Segment S(a,b) = La–Rb is the line <span class="mono">x/a + y/b = 1</span>. Two segments S(a₁,b₁) and S(a₂,b₂) cross inside the triangle if and only if <span class="mono">(a₁−a₂)(b₁−b₂) &lt; 0</span>, at</p>
+<div class="formula">x = a₁a₂(b₁−b₂) / (a₂b₁ − a₁b₂),   y = b₁b₂(a₂−a₁) / (a₂b₁ − a₁b₂).</div>
+<p>Any two left points and any two right points give exactly one crossing pair, so there are always <b>C(n,2)²</b> crossing pairs (2025 for n = 10). The video's “How many LINES?” card has no written answer. Counting distinct straight lines gives n² + 2 = <b>102</b>: the 100 segments between the two sides, one of which is the base, plus the two equal sides themselves.</p>
+
+<h3>2. The region identity (exact, any n)</h3>
+<p>Draw the segments one at a time. The base adds nothing. Every other segment runs from side to side. If it meets the earlier segments at k distinct interior points, it cuts k + 1 regions in two. A point P where m<sub>P</sub> segments meet is “met” once by each of the segments drawn after the first one through it. So</p>
+<div class="formula">a(n) = 1 + (n² − 1) + Σ_P (m_P − 1) = n² + Σ_P (m_P − 1)
+     = n² + C(n,2)² − Σ_P C(m_P − 1, 2).</div>
+<p>Euler's formula V − E + F = 1 gives the same result, and my program checks both. For n = 10: V = 21 boundary + 1837 interior = 1858, E = 3884, and F = 3884 − 1858 + 1 = 2027.</p>
+
+<h3>3. The generic formula and its history</h3>
+<p>If no three segments are concurrent (every m<sub>P</sub> = 2), the count is <b>n² + C(n,2)² = n²(n² − 2n + 5)/4</b>: 1, 5, 18, 52, 125, 261, 490, 848, 1377, 2125, … This always bounds a(n) from above. Randomly perturbed points attain it, and I checked this exactly for n ≤ 40. The same numbers happen to be OEIS <a href="https://oeis.org/A125641">A125641</a> (|n + i·C(n,2)|²). In 2013 <b>César Eliud Lozada</b> conjectured there that they also count the regions made by joining the lattice points on the x and y axes, which is this exact figure. In March 2020 <b>Scott R. Shannon</b> noted the conjecture fails for n &gt; 5, and A332953 was created with the true values.</p>
+
+<h3>4. When do three segments meet? Hyperbolas, divisors and a harmonic grid</h3>
+<p>The point (x₀, y₀) lies on S(a,b) exactly when x₀/a + y₀/b = 1, that is</p>
+<div class="formula">(a − x₀)(b − y₀) = x₀·y₀ .</div>
+<p>So the segments through a point correspond to integer points (a, b) ∈ [1, n]² on one rectangular hyperbola. For integer x₀, y₀ these are the factorizations x₀y₀ = d·e with x₀ + d ≤ n and y₀ + e ≤ n. Take the 4-fold point (4, 3) at n = 10: 12 = 2·6 = 3·4 = 4·3 = 6·2, which gives the segments L6–R9, L7–R7, L8–R6 and L10–R5. Counting regions is therefore a problem about integer points on many hyperbolas at once, in the same family as divisor sums. That is a good reason to expect no polynomial or simple totient formula.</p>
+<p>Duality says the same thing differently. Send the segment x/a + y/b = 1 to the point (1/a, 1/b). Segments through a common point become collinear points, on lines of negative slope. Then Σ<sub>P</sub>(m<sub>P</sub> − 1) counts the pairs of points of the <b>harmonic grid</b> H<sub>n</sub> = {(1/a, 1/b)} that are neighbours on such a line:</p>
+<div class="formula">a(n) = n² + #{ neighbouring pairs of H_n on lines of negative slope }.</div>
+<details><summary>All 82 multiple points for n = 10 (74 triple, 8 quadruple), with their segments and hyperbolas</summary>
+<div class="scroll"><table id="mp10"></table></div></details>
+
+<h3>5. The solved twin: harmonic points and K(n,n)</h3>
+<p>Now put the side points at 1, 1/2, …, 1/n instead. The segment from (1/a, 0) to (0, 1/b) is the line ax + by = 1, and its dual point is (a, b), so the dual grid is now the ordinary integer lattice. Two lattice points are neighbours on a line exactly when their difference (i, −j) is primitive, gcd(i, j) = 1, and there are (n−i)(n−j) such pairs for each direction. This gives the closed form</p>
+<div class="formula">a_harmonic(n) = n² + Σ_{1≤i,j≤n−1, gcd(i,j)=1} (n − i)(n − j)  = 1, 5, 17, 47, 105, 215, 381, …  (A332358)</div>
+<p>I verified this against my exact counts for n ≤ 60. It is a known, proven result. The projective map (x, y) ↦ ((1−y)/(x+1), y/(x+1)) of Blomberg, Shannon &amp; Sloane (their eq. 3.1, credited to Max Alekseyev) sends the regular drawing of K(n,n) between two parallel lines to this harmonic triangle, with the apex at infinity. The count is then Griffiths' (2010) region count for K(n,n), with Legendre (2009) for the crossings, and Alekseyev, Basova &amp; Zolotykh (2015, Thm. 13) for the triangle. They also proved that every cell is a triangle or a quadrilateral.</p>
+<p>The same map works in the other direction. <b>Ayliean's figure is the projective image of K(n,n) drawn between two parallel lines with harmonically spaced points</b>, plus one cell at the apex. The visualizer's “two parallel lines” view shows this. So equal spacing on one picture is harmonic spacing on the other. The lattice side has a totient formula. The side with Ayliean's equally spaced figure is open, because its dual is the harmonic grid.</p>
+
+<h3>6. A theorem at primes (proved here)</h3>
+<p><b>Claim.</b> If p is prime, no segment with an endpoint at Lp or Rp passes through a point where three or more segments meet. Hence D(p) = D(p−1) and</p>
+<div class="formula">a(p) = a(p−1) + (p−1)³ + 2p − 1     (e.g. a(11) = 2027 + 1000 + 21 = 3048).</div>
+<p><b>Proof.</b> Suppose S(p, b₁), S(a₂, b₂) and S(a₃, b₃) meet at one interior point. Concurrent segments cross pairwise, so the a's are distinct and the b's are distinct. That gives a₂, a₃ &lt; p. Also b₁ &lt; p, because S(p,p) is the base and crosses nothing. Concurrency means the dual points (1/aᵢ, 1/bᵢ) are collinear. Clearing denominators in the 3×3 determinant gives</p>
+<div class="formula">a₂a₃b₁(b₃ − b₂) − p·b₂b₃(a₃ − a₂) + p·b₁(a₃b₂ − a₂b₃) = 0,</div>
+<p>so p | a₂a₃b₁(b₃ − b₂). But every factor is a non-zero integer of absolute value below p, which is impossible. The same argument works for Rp by symmetry. The new segments at step p therefore only add simple crossings, and a(p) − a(p−1) equals the generic increment (n² + C(n,2)²) − ((n−1)² + C(n−1,2)²) = (p−1)³ + 2p − 1. ∎ The data confirm this at all 31 primes up to 127. I did not find this observation in the OEIS entry or in the papers below, though it is elementary.</p>
+
+<h3>7. Proven, conjectured, empirical</h3>
+<ul>
+  <li><b>Proven:</b> the region identity and the upper bound n² + C(n,2)², with equality iff no three segments are concurrent. The figure for n contains the figure for n − 1, so D(n) never decreases. Since D(5) = 0 and D(6) = 4, equality holds iff n ≤ 5. Also C(n,2)² crossing pairs, the hyperbola/duality criterion, the prime step, and the full formula for the harmonic twin (published).</li>
+  <li><b>Open:</b> a closed formula for a(n), or for the number of vertices or k-gons (A332953, A333025–A333027). The OEIS entry says no formula is known, and Ayliean calls it an open problem. I found none either.</li>
+  <li><b>Empirical (n ≤ 130):</b> D(n) increases at every composite n ≥ 6. D(n)/(n³ ln² n) stays between 0.025 and 0.029 for 40 ≤ n ≤ 130. That suggests the share of regions lost to coincidences tends to 0, so that a(n) ~ n⁴/4. For comparison, the harmonic twin loses about 1 − 6/π² ≈ 39 % of the generic count.</li>
+</ul>
+
+<h2 id="viz">Visualizer</h2>
+<p>Every crossing point is computed exactly as a fraction, so points where several segments meet are merged correctly and the region counts are exact. Each region is coloured by its number of sides. You can <b>hover</b> over a region or a multiple point for details, <b>click</b> to select, <b>scroll or pinch</b> to zoom and <b>drag</b> to pan. Use <b>←/→</b> or the browse buttons to step through the regions. The tiny regions crowd into the two base corners, so zoom in there.</p>
+<div id="viz">
+<div class="ctl">
+  <span><label for="nR">n</label> <input type="range" id="nR" min="1" max="40" value="10"> <input type="number" id="nN" min="1" max="40" value="10"></span>
+  <span><label for="spacing">points</label> <select id="spacing">
+    <option value="equal">equally spaced (video, A332953)</option>
+    <option value="harmonic">harmonic 1, 1/2, …, 1/n (A332358)</option>
+    <option value="generic">random / generic (upper bound)</option></select>
+    <button id="reseed" title="new random placement">↻</button></span>
+  <span><label for="view">view</label> <select id="view">
+    <option value="tri">triangle</option>
+    <option value="par">two parallel lines (projective image)</option></select></span>
+</div>
+<div class="ctl">
+  <label><input type="checkbox" id="showChords" checked> segments</label>
+  <label><input type="checkbox" id="showMulti" checked> multiple points (≥ 3 segments)</label>
+  <label><input type="checkbox" id="showLabels" checked> point labels</label>
+  <label><input type="checkbox" id="autoZoom" checked> zoom to selected region</label>
+  <span class="hint" id="busy"></span>
+</div>
+<div class="vwrap">
+  <div>
+    <div class="cbox" id="cbox"><canvas id="cv0"></canvas><canvas id="cv1"></canvas><div id="tip"></div>
+      <div class="zb"><button id="zin" title="zoom in">+</button><button id="zout" title="zoom out">−</button><button id="zfit" title="fit">⤢</button></div></div>
+    <p class="hint" id="viewnote"></p>
+  </div>
+  <div class="side">
+    <div class="card"><h4>Counts</h4><div class="stat" id="stats"></div></div>
+    <div class="card"><h4>Regions by number of sides <span class="hint">(click to filter)</span></h4>
+      <table class="ptab" id="ptab"></table>
+      <div class="row" style="margin-top:4px"><button id="fAll">all</button> <button id="fNone">none</button></div></div>
+    <div class="card"><h4>Browse regions</h4>
+      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button id="prev">◀</button><button id="next">▶</button><button id="rand">random</button>
+        <select id="order"><option value="pos">top → bottom</option><option value="area">smallest first</option><option value="areaDesc">largest first</option><option value="sides">most sides first</option></select>
+      </div>
+      <div id="selinfo" style="margin-top:6px" class="hint">Click a region, or press ▶.</div></div>
+  </div>
+</div>
+</div>
+
+<h2 id="lit">What is it called? Literature and related problems</h2>
+<p>The figure has no catchy standard name. In the OEIS it is <b>A332953</b>: “the number of regions formed inside an isosceles triangle by straight line segments mutually connecting all vertices and all points that divide the two equal length sides into n equal parts”. The entry gives an equivalent form, “the regions formed when all the integer points along the x and y axes with 0 ≤ x ≤ n and 0 ≤ y ≤ n are joined”. It belongs to the family of planar graphs that Blomberg, Shannon and Sloane call <b>“stained glass windows”</b>: a polygon with evenly spaced points on its edges and every pair of points joined. Most of those problems are unsolved. In graph-drawing terms, it is a straight-line drawing of the complete bipartite graph K(n,n), plus the apex, with the two vertex classes on two intersecting lines.</p>
+<ul>
+  <li><b>A332953</b> regions, <b>A333025</b> k-gon counts, <b>A333026</b> vertices, <b>A333027</b> edges, all by Scott R. Shannon &amp; N. J. A. Sloane (Mar 2020). The b-files to n = 70 are by Lars Blomberg. Shannon's illustrations, including n = 10, are linked from <a href="https://oeis.org/A332953">A332953</a>.</li>
+  <li><b>A125641</b> (Gary W. Adamson, 2006): n²(n²−2n+5)/4. It contains César Eliud Lozada's 2013 conjecture and Shannon's 2020 refutation, and gives the generic count.</li>
+  <li><b>Harmonic twin, solved:</b> <a href="https://oeis.org/A332358">A332358</a>/<a href="https://oeis.org/A332357">A332357</a> (N. J. A. Sloane, 2020). M. A. Alekseyev, M. Basova, N. Yu. Zolotykh, “<a href="https://doi.org/10.1137/140978090">On the minimal teaching sets of two-dimensional threshold functions</a>”, SIAM J. Discrete Math. 29 (2015) 157–165, Thm. 13.</li>
+  <li><b>Regular drawing of K(n,n), solved:</b> S. Legendre, “<a href="https://cs.uwaterloo.ca/journals/JIS/VOL12/Legendre/legendre2.html">The number of crossings in a regular drawing of the complete bipartite graph</a>”, J. Integer Sequences 12 (2009) 09.5.5 (<a href="https://oeis.org/A159065">A159065</a>). M. Griffiths, “<a href="https://cs.uwaterloo.ca/journals/JIS/VOL13/Griffiths2/griffiths.html">Counting the regions in a regular drawing of K<sub>n,n</sub></a>”, J. Integer Sequences 13 (2010) 10.8.5 (<a href="https://oeis.org/A290131">A290131</a>, <a href="https://oeis.org/A306302">A306302</a>).</li>
+  <li>L. Blomberg, S. R. Shannon, N. J. A. Sloane, “<a href="https://arxiv.org/abs/2009.07918">Graphical Enumeration and Stained Glass Windows, 1: Rectangular Grids</a>”, arXiv:2009.07918 (Integers, Ron Graham memorial volume, 2021). §3 defines the isosceles-triangle graph IT(n), which is the harmonic twin, and gives the projective map to K(n,n). The announced Part 2 (“Polygons, frames, crosses, etc.”) was listed as “in preparation”, and I could not find it published.</li>
+  <li><b>Regular polygon with all diagonals:</b> B. Poonen, M. Rubinstein, “The number of intersection points made by the diagonals of a regular polygon”, SIAM J. Discrete Math. 11 (1998) 135–156 (<a href="https://oeis.org/A007678">A007678</a>). This is the classic solved member of the family, where the coincidences are classified by trigonometric diophantine equations.</li>
+  <li><b>Triangle with all three sides divided:</b> <a href="https://oeis.org/A092867">A092867</a> (Hugo Pfoertner, 2004; k-gons A331911 by Shannon &amp; Sloane). It is also open. Its general-position version is A367117.</li>
+</ul>
+
+<h2 id="how">How it was found</h2>
+<ol>
+  <li>I fetched the Short's page and parsed its embedded JSON (title, channel, upload date, <code>shortDescription</code>). The description names A332953. I downloaded the video with yt-dlp, extracted frames with ffmpeg and counted the arrows: 10 per side, with the base corners included and the apex excluded.</li>
+  <li>I wrote an exact counter in C (<a href="work/regions.c">work/regions.c</a>). For every segment it collects the reduced fractions of its crossings, sorts them, and reads multiplicities from the runs. Then it applies V − E + F = 1 and checks against n² + Σ(m−1). It covers n = 1…130 in about 20 minutes, plus generic and harmonic modes. All terms to n = 70 match the OEIS b-files.</li>
+  <li>The visualizer's engine (<a href="work/arrangement.js">work/arrangement.js</a>) builds the full planar map with exact integer keys and walks the faces. Its node test (<a href="work/arrangement_test.js">arrangement_test.js</a>, <a href="work/polygons.js">polygons.js</a>) reproduces A332953 and the k-gon table A333025 for n ≤ 40, the generic formula, and A332358 with only triangles and quadrilaterals.</li>
+  <li><a href="work/render_png.py">work/render_png.py</a> draws the static n = 10 picture <a href="img/n10_regions.png">img/n10_regions.png</a>. <a href="work/multipoints.py">work/multipoints.py</a> lists the multiple points with exact Fractions and asserts the hyperbola identity for each. <a href="work/assemble.py">work/assemble.py</a> runs all the consistency checks (prime step, composite increases, harmonic formula) and writes <a href="results/terms.json">results/terms.json</a>. <a href="work/build_report.py">work/build_report.py</a> assembles this page.</li>
+  <li>Literature: the OEIS entries and their cross-references, the Blomberg–Shannon–Sloane paper, and the JIS papers of Legendre and Griffiths.</li>
+</ol>
+
+<h2 id="credits">Credits</h2>
+<ul>
+  <li><b>Ayliean (Ayliean MacDonald)</b>: the drawing, the 2027 framing and the video, <a href="https://www.youtube.com/shorts/h15Sn3PrNk8">youtube.com/shorts/h15Sn3PrNk8</a>, channel <a href="https://www.youtube.com/@Ayliean">@Ayliean</a>.</li>
+  <li><b>Scott R. Shannon</b> and <b>N. J. A. Sloane</b>: A332953, A333025–A333027 and the illustrations. <b>Lars Blomberg</b>: b-files to n = 70.</li>
+  <li><b>César Eliud Lozada</b>: the 2013 conjecture in A125641. <b>Gary W. Adamson</b>, T. D. Noe, R. J. Mathar, Gary Detlefs: A125641 and its formulas.</li>
+  <li><b>Max Alekseyev</b>, M. Basova, N. Yu. Zolotykh; <b>Stéphane Legendre</b>; <b>Martin Griffiths</b>; Lars Blomberg, Scott R. Shannon, N. J. A. Sloane: the solved harmonic / K(n,n) case and the projective map. Andrei Zabolotskii: the A332358 = A306302 + 1 link. Chai Wah Wu: the totient formulas in A290131 and A159065.</li>
+  <li>Bjorn Poonen and Michael Rubinstein (regular polygons); Hugo Pfoertner (A092867).</li>
+  <li>Computation, proofs of the prime step and the duality reformulation, the visualizer and this report: produced with Claude (Anthropic) for this collection.</li>
+</ul>
+</main>
+
+<script>
+/*
+ * arrangement.js -- exact planar arrangement of line segments with integer endpoints.
+ * Used by the report's visualizer (inlined into index.html) and testable with node:
+ *     node arrangement_test.js
+ *
+ * Exactness: every crossing point is stored as a reduced integer triple (X, Y, D) meaning
+ * (X/D, Y/D); all intermediate products stay below 2^53 for the model sizes used here
+ * (|coordinates| <= ~4.1e4), so points where several segments meet are merged exactly.
+ * Orientation tests use integer direction vectors (exact); only drawing uses floats.
+ */
+(function (root) {
+  'use strict';
+
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { const t = a % b; a = b; b = t; }
+    return a;
+  }
+
+  /*
+   * segs: array of {p:[x,y], q:[x,y], tag:any, chord:bool}
+   * returns {nv, vX, vY, vD, vx, vy, vChords, vSegs, faces:[{v:[...], he:[segIndex...], sides}], nEdges}
+   */
+  function build(segs) {
+    const S = segs.length;
+    const keyOf = new Map();
+    const vX = [], vY = [], vD = [], vx = [], vy = [];
+    function addV(X, Y, D) {
+      const g = gcd(gcd(X, Y), D);
+      if (g > 1) { X /= g; Y /= g; D /= g; }
+      const k = X + ',' + Y + ',' + D;
+      let id = keyOf.get(k);
+      if (id === undefined) {
+        id = vX.length; keyOf.set(k, id);
+        vX.push(X); vY.push(Y); vD.push(D); vx.push(X / D); vy.push(Y / D);
+      }
+      return id;
+    }
+    const px = new Float64Array(S), py = new Float64Array(S), dx = new Float64Array(S), dy = new Float64Array(S);
+    const lists = new Array(S);
+    for (let i = 0; i < S; i++) {
+      const s = segs[i];
+      px[i] = s.p[0]; py[i] = s.p[1]; dx[i] = s.q[0] - s.p[0]; dy[i] = s.q[1] - s.p[1];
+      const a = addV(s.p[0], s.p[1], 1), b = addV(s.q[0], s.q[1], 1);
+      lists[i] = [0, 1, a, 1, 1, b]; // flat triples (tnum, tden, vid)
+    }
+    // bounding boxes for a cheap reject
+    const x0 = new Float64Array(S), x1 = new Float64Array(S), y0 = new Float64Array(S), y1 = new Float64Array(S);
+    for (let i = 0; i < S; i++) {
+      x0[i] = Math.min(px[i], px[i] + dx[i]); x1[i] = Math.max(px[i], px[i] + dx[i]);
+      y0[i] = Math.min(py[i], py[i] + dy[i]); y1[i] = Math.max(py[i], py[i] + dy[i]);
+    }
+    for (let i = 0; i < S; i++) {
+      const pix = px[i], piy = py[i], dxi = dx[i], dyi = dy[i], Li = lists[i];
+      for (let j = i + 1; j < S; j++) {
+        if (x1[j] < x0[i] || x0[j] > x1[i] || y1[j] < y0[i] || y0[j] > y1[i]) continue;
+        const dxj = dx[j], dyj = dy[j];
+        let den = dxi * dyj - dyi * dxj;
+        if (den === 0) continue; // parallel (no collinear overlaps in our inputs)
+        const wx = px[j] - pix, wy = py[j] - piy;
+        let tn = wx * dyj - wy * dxj, un = wx * dyi - wy * dxi;
+        if (den < 0) { den = -den; tn = -tn; un = -un; }
+        if (tn < 0 || tn > den || un < 0 || un > den) continue;
+        const vid = addV(pix * den + tn * dxi, piy * den + tn * dyi, den);
+        Li.push(tn, den, vid);
+        lists[j].push(un, den, vid);
+      }
+    }
+    const nv = vX.length;
+    // per segment: sort points along it, dedupe, emit edges
+    const eU = [], eV = [], eS = [];
+    const vChords = new Int32Array(nv), vSegsCount = new Int32Array(nv);
+    const vSegs = new Array(nv);
+    for (let i = 0; i < S; i++) {
+      const L = lists[i], m = L.length / 3;
+      const idx = new Array(m);
+      for (let k = 0; k < m; k++) idx[k] = k;
+      idx.sort((a, b) => {
+        const ta = L[3 * a] / L[3 * a + 1], tb = L[3 * b] / L[3 * b + 1];
+        if (L[3 * a + 2] === L[3 * b + 2]) return 0;
+        if (Math.abs(ta - tb) > 1e-12) return ta - tb;
+        const l = BigInt(L[3 * a]) * BigInt(L[3 * b + 1]), r = BigInt(L[3 * b]) * BigInt(L[3 * a + 1]);
+        return l < r ? -1 : l > r ? 1 : 0;
+      });
+      let prev = -1;
+      for (let k = 0; k < m; k++) {
+        const v = L[3 * idx[k] + 2];
+        if (v === prev) continue;
+        if (prev >= 0) { eU.push(prev); eV.push(v); eS.push(i); }
+        prev = v;
+        vSegsCount[v]++;
+        if (segs[i].chord) vChords[v]++;
+        (vSegs[v] || (vSegs[v] = [])).push(i);
+      }
+      lists[i] = null;
+    }
+    const E = eU.length;
+    // half-edges: 2e = u->v (dir +d), 2e+1 = v->u (dir -d)
+    const heTo = new Int32Array(2 * E), heFrom = new Int32Array(2 * E);
+    const heDx = new Float64Array(2 * E), heDy = new Float64Array(2 * E);
+    const deg = new Int32Array(nv);
+    for (let e = 0; e < E; e++) {
+      const s = eS[e];
+      heFrom[2 * e] = eU[e]; heTo[2 * e] = eV[e]; heDx[2 * e] = dx[s]; heDy[2 * e] = dy[s];
+      heFrom[2 * e + 1] = eV[e]; heTo[2 * e + 1] = eU[e]; heDx[2 * e + 1] = -dx[s]; heDy[2 * e + 1] = -dy[s];
+      deg[eU[e]]++; deg[eV[e]]++;
+    }
+    const start = new Int32Array(nv + 1);
+    for (let v = 0; v < nv; v++) start[v + 1] = start[v] + deg[v];
+    const fill = start.slice(0, nv);
+    const out = new Int32Array(2 * E);
+    for (let h = 0; h < 2 * E; h++) out[fill[heFrom[h]]++] = h;
+    const half = (h) => (heDy[h] < 0 || (heDy[h] === 0 && heDx[h] < 0)) ? 1 : 0;
+    const posInV = new Int32Array(2 * E);
+    for (let v = 0; v < nv; v++) {
+      const a = start[v], b = start[v + 1];
+      const arr = Array.prototype.slice.call(out, a, b);
+      arr.sort((h1, h2) => {
+        const d = half(h1) - half(h2);
+        if (d) return d;
+        const c = heDx[h1] * heDy[h2] - heDy[h1] * heDx[h2];
+        return c > 0 ? -1 : c < 0 ? 1 : 0;
+      });
+      for (let k = 0; k < arr.length; k++) { out[a + k] = arr[k]; posInV[arr[k]] = k; }
+    }
+    // next(h): at v = to(h), twin = h^1; take the outgoing edge just before twin in CCW order
+    const visited = new Uint8Array(2 * E);
+    const faces = [];
+    let outer = -1, minArea = Infinity;
+    for (let h0 = 0; h0 < 2 * E; h0++) {
+      if (visited[h0]) continue;
+      const vs = [], hs = [];
+      let h = h0, area = 0, guard = 0;
+      do {
+        visited[h] = 1;
+        vs.push(heFrom[h]); hs.push(h);
+        const v = heTo[h], t = h ^ 1, a = start[v], d = start[v + 1] - a;
+        const k = posInV[t];
+        h = out[a + ((k - 1 + d) % d)];
+        if (++guard > 1e7) throw new Error('face walk runaway');
+      } while (h !== h0);
+      for (let k = 0; k < vs.length; k++) {
+        const a = vs[k], b = vs[(k + 1) % vs.length];
+        area += vx[a] * vy[b] - vx[b] * vy[a];
+      }
+      area /= 2;
+      // corners = vertices where the boundary actually turns (exact integer test)
+      let sides = 0;
+      for (let k = 0; k < hs.length; k++) {
+        const hin = hs[(k - 1 + hs.length) % hs.length], hout = hs[k];
+        if (heDx[hin] * heDy[hout] - heDy[hin] * heDx[hout] !== 0) sides++;
+      }
+      faces.push({ v: vs, s: hs.map((x) => eS[x >> 1]), sides: sides, area: area });
+      if (area < minArea) { minArea = area; outer = faces.length - 1; }
+    }
+    faces.splice(outer, 1);
+    return { nv, vX, vY, vD, vx, vy, vChords, vSegsCount, vSegs, faces, nEdges: E };
+  }
+
+  /* ---------- the configurations ---------- */
+  // simple deterministic PRNG for the "generic" placement
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /*
+   * model 'axes': apex (0,0), side points (A[a],0) and (0,B[b]); chords (A[a],0)-(0,B[b]); sides cut into pieces.
+   *   spacing 'equal' -> A[a]=B[b]=a (Ayliean / A332953); 'generic' -> a*K + jitter.
+   * model 'parallel': points (i,0) and (j,1), i,j = 1..n, chords between them; the two lines cut into pieces
+   *   between consecutive points.  This is the regular drawing of K(n,n) (BC(1,n-1)), and, after the
+   *   projective map (X,Y) -> ((1-Y)/X, Y/X), the triangle with points at 1, 1/2, ..., 1/n (A332358).
+   */
+  function config(n, spacing, seed) {
+    const segs = [];
+    if (spacing === 'harmonic') {
+      for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) segs.push({ p: [i, 0], q: [j, 1], tag: [i, j], chord: true });
+      for (let i = 1; i < n; i++) {
+        segs.push({ p: [i, 0], q: [i + 1, 0], tag: null, chord: false });
+        segs.push({ p: [i, 1], q: [i + 1, 1], tag: null, chord: false });
+      }
+      return { model: 'parallel', segs, sx: 1, sy: 1, A: null, B: null };
+    }
+    const A = [0], B = [0];
+    let K = 1;
+    if (spacing === 'generic') {
+      K = 1000;
+      const rnd = mulberry32(seed || 12345);
+      for (let i = 1; i <= n; i++) { A.push(i * K + Math.round((rnd() - 0.5) * 600)); B.push(i * K + Math.round((rnd() - 0.5) * 600)); }
+    } else {
+      for (let i = 1; i <= n; i++) { A.push(i); B.push(i); }
+    }
+    for (let a = 1; a <= n; a++) for (let b = 1; b <= n; b++) segs.push({ p: [A[a], 0], q: [0, B[b]], tag: [a, b], chord: true });
+    for (let i = 0; i < n; i++) {
+      segs.push({ p: [A[i], 0], q: [A[i + 1], 0], tag: null, chord: false });
+      segs.push({ p: [0, B[i]], q: [0, B[i + 1]], tag: null, chord: false });
+    }
+    return { model: 'axes', segs, sx: A[n], sy: B[n], A, B };
+  }
+
+  root.Arr = { build, config, gcd };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+const TERMS = {"rows":[{"n":1,"a":1,"generic":1,"deficit":0,"V":3,"E":3,"crossings":0,"interior":0,"multi":0,"mult":{},"polys":[1],"oeis":true,"harmonic":1,"prime":false},{"n":2,"a":5,"generic":5,"deficit":0,"V":6,"E":10,"crossings":1,"interior":1,"multi":0,"mult":{},"polys":[5],"oeis":true,"harmonic":5,"prime":true},{"n":3,"a":18,"generic":18,"deficit":0,"V":16,"E":33,"crossings":9,"interior":9,"multi":0,"mult":{},"polys":[14,3,1],"oeis":true,"harmonic":17,"prime":true},{"n":4,"a":52,"generic":52,"deficit":0,"V":45,"E":96,"crossings":36,"interior":36,"multi":0,"mult":{},"polys":[29,19,4],"oeis":true,"harmonic":47,"prime":false},{"n":5,"a":125,"generic":125,"deficit":0,"V":111,"E":235,"crossings":100,"interior":100,"multi":0,"mult":{},"polys":[50,66,9],"oeis":true,"harmonic":105,"prime":true},{"n":6,"a":257,"generic":261,"deficit":4,"V":230,"E":486,"crossings":225,"interior":217,"multi":4,"mult":{"3":4},"polys":[81,164,12],"oeis":true,"harmonic":215,"prime":false},{"n":7,"a":486,"generic":490,"deficit":4,"V":448,"E":933,"crossings":441,"interior":433,"multi":4,"mult":{"3":4},"polys":[134,313,37,2],"oeis":true,"harmonic":381,"prime":true},{"n":8,"a":832,"generic":848,"deficit":16,"V":769,"E":1600,"crossings":784,"interior":752,"multi":16,"mult":{"3":16},"polys":[219,546,60,7],"oeis":true,"harmonic":649,"prime":false},{"n":9,"a":1333,"generic":1377,"deficit":44,"V":1229,"E":2561,"crossings":1296,"interior":1210,"multi":40,"mult":{"3":38,"4":2},"polys":[359,853,112,9],"oeis":true,"harmonic":1029,"prime":false},{"n":10,"a":2027,"generic":2125,"deficit":98,"V":1858,"E":3884,"crossings":2025,"interior":1837,"multi":82,"mult":{"3":74,"4":8},"polys":[556,1294,160,16,1],"oeis":true,"harmonic":1563,"prime":false},{"n":11,"a":3048,"generic":3146,"deficit":98,"V":2860,"E":5907,"crossings":3025,"interior":2837,"multi":82,"mult":{"3":74,"4":8},"polys":[779,1940,283,43,3],"oeis":true,"harmonic":2257,"prime":true},{"n":12,"a":4304,"generic":4500,"deficit":196,"V":4007,"E":8310,"crossings":4356,"interior":3982,"multi":160,"mult":{"3":142,"4":18},"polys":[1105,2780,360,53,6],"oeis":true,"harmonic":3209,"prime":false},{"n":13,"a":6057,"generic":6253,"deficit":196,"V":5737,"E":11793,"crossings":6084,"interior":5710,"multi":160,"mult":{"3":142,"4":18},"polys":[1540,3750,670,91,5,1],"oeis":true,"harmonic":4385,"prime":true},{"n":14,"a":8167,"generic":8477,"deficit":310,"V":7724,"E":15890,"crossings":8281,"interior":7695,"multi":244,"mult":{"3":214,"4":28,"5":2},"polys":[2087,5064,873,132,11],"oeis":true,"harmonic":5925,"prime":false},{"n":15,"a":10749,"generic":11250,"deficit":501,"V":10115,"E":20863,"crossings":11025,"interior":10084,"multi":383,"mult":{"3":330,"4":49,"5":4},"polys":[2806,6625,1144,164,7,3],"oeis":true,"harmonic":7793,"prime":false},{"n":16,"a":13929,"generic":14656,"deficit":727,"V":13074,"E":27002,"crossings":14400,"interior":13041,"multi":549,"mult":{"3":476,"4":65,"5":6,"6":2},"polys":[3715,8516,1447,232,17,2],"oeis":true,"harmonic":10053,"prime":false},{"n":17,"a":18058,"generic":18785,"deficit":727,"V":17172,"E":35229,"crossings":18496,"interior":17137,"multi":549,"mult":{"3":476,"4":65,"5":6,"6":2},"polys":[4749,10778,2175,311,37,8],"oeis":true,"harmonic":12745,"prime":true},{"n":18,"a":22664,"generic":23733,"deficit":1069,"V":21454,"E":44117,"crossings":23409,"interior":21417,"multi":800,"mult":{"3":694,"4":95,"5":5,"6":6},"polys":[6073,13477,2669,402,31,12],"oeis":true,"harmonic":16061,"prime":false},{"n":19,"a":28533,"generic":29602,"deficit":1069,"V":27288,"E":55820,"crossings":29241,"interior":27249,"multi":800,"mult":{"3":694,"4":95,"5":5,"6":6},"polys":[7548,16771,3492,652,59,11],"oeis":true,"harmonic":19881,"prime":true},{"n":20,"a":34981,"generic":36500,"deficit":1519,"V":33332,"E":68312,"crossings":36100,"interior":33291,"multi":1097,"mult":{"3":932,"4":145,"5":12,"6":8},"polys":[9385,20488,4274,740,86,8],"oeis":true,"harmonic":24487,"prime":false},{"n":21,"a":42519,"generic":44541,"deficit":2022,"V":40413,"E":82931,"crossings":44100,"interior":40370,"multi":1444,"mult":{"3":1220,"4":194,"5":20,"6":10},"polys":[11600,24694,5227,898,82,16,2],"oeis":true,"harmonic":29749,"prime":false},{"n":22,"a":51425,"generic":53845,"deficit":2420,"V":48944,"E":100368,"crossings":53361,"interior":48899,"multi":1726,"mult":{"3":1460,"4":228,"5":26,"6":12},"polys":[13959,29927,6294,1111,106,25,2,1],"oeis":true,"harmonic":35799,"prime":false},{"n":23,"a":62118,"generic":64538,"deficit":2420,"V":59594,"E":121711,"crossings":64009,"interior":59547,"multi":1726,"mult":{"3":1460,"4":228,"5":26,"6":12},"polys":[16670,35763,8016,1486,153,26,2,2],"oeis":true,"harmonic":42649,"prime":true},{"n":24,"a":73473,"generic":76752,"deficit":3279,"V":70213,"E":143685,"crossings":76176,"interior":70164,"multi":2288,"mult":{"3":1919,"4":317,"5":29,"6":22,"7":1},"polys":[20050,42074,9496,1635,167,45,4,2],"oeis":true,"harmonic":50649,"prime":false},{"n":25,"a":86768,"generic":90625,"deficit":3857,"V":82983,"E":169750,"crossings":90000,"interior":82932,"multi":2700,"mult":{"3":2289,"4":345,"5":33,"6":32,"7":1},"polys":[23718,49593,11154,2032,221,38,10,2],"oeis":true,"harmonic":59545,"prime":false},{"n":26,"a":101902,"generic":106301,"deficit":4399,"V":97608,"E":199509,"crossings":105625,"interior":97555,"multi":3094,"mult":{"3":2625,"4":399,"5":37,"6":28,"7":5},"polys":[27746,58177,13283,2348,284,52,8,4],"oeis":true,"harmonic":69701,"prime":false},{"n":27,"a":118695,"generic":123930,"deficit":5235,"V":113672,"E":232366,"crossings":123201,"interior":113617,"multi":3664,"mult":{"3":3117,"4":461,"5":45,"6":30,"7":11},"polys":[32444,67565,15543,2728,334,69,10,0,2],"oeis":true,"harmonic":80993,"prime":false},{"n":28,"a":137138,"generic":143668,"deficit":6530,"V":131032,"E":268169,"crossings":142884,"interior":130975,"multi":4503,"mult":{"3":3817,"4":566,"5":65,"6":40,"7":15},"polys":[37777,77974,17840,3074,390,69,12,2],"oeis":true,"harmonic":93655,"prime":false},{"n":29,"a":159147,"generic":165677,"deficit":6530,"V":152986,"E":312132,"crossings":164836,"interior":152927,"multi":4503,"mult":{"3":3817,"4":566,"5":65,"6":40,"7":15},"polys":[43640,89474,21519,3940,466,85,18,5],"oeis":true,"harmonic":107597,"prime":true},{"n":30,"a":181752,"generic":190125,"deficit":8373,"V":174088,"E":355839,"crossings":189225,"interior":174027,"multi":5672,"mult":{"3":4781,"4":731,"5":85,"6":52,"7":19,"8":4},"polys":[50383,102079,24335,4334,520,80,17,4],"oeis":true,"harmonic":123375,"prime":false},{"n":31,"a":208813,"generic":217186,"deficit":8373,"V":201090,"E":409902,"crossings":216225,"interior":201027,"multi":5672,"mult":{"3":4781,"4":731,"5":85,"6":52,"7":19,"8":4},"polys":[57713,115906,29129,5273,676,85,27,4],"oeis":true,"harmonic":140489,"prime":true},{"n":32,"a":237209,"generic":247040,"deficit":9831,"V":228295,"E":465503,"crossings":246016,"interior":228230,"multi":6578,"mult":{"3":5525,"4":855,"5":111,"6":58,"7":19,"8":10},"polys":[65665,131608,33138,5935,722,112,26,3],"oeis":true,"harmonic":159705,"prime":false},{"n":33,"a":268614,"generic":279873,"deficit":11259,"V":258467,"E":527080,"crossings":278784,"interior":258400,"multi":7556,"mult":{"3":6355,"4":973,"5":133,"6":62,"7":21,"8":12},"polys":[74714,148589,37504,6792,835,147,28,5],"oeis":true,"harmonic":180697,"prime":false},{"n":34,"a":303718,"generic":315877,"deficit":12159,"V":292726,"E":596443,"crossings":314721,"interior":292657,"multi":8242,"mult":{"3":6959,"4":1051,"5":133,"6":64,"7":21,"8":14},"polys":[84281,167811,42557,7820,1019,191,26,13],"oeis":true,"harmonic":203685,"prime":false},{"n":35,"a":340882,"generic":355250,"deficit":14368,"V":328080,"E":668961,"crossings":354025,"interior":328009,"multi":9668,"mult":{"3":8155,"4":1232,"5":158,"6":80,"7":27,"8":12,"9":4},"polys":[95143,188084,47504,8792,1108,209,34,8],"oeis":true,"harmonic":228625,"prime":false},{"n":36,"a":380811,"generic":398196,"deficit":17385,"V":365633,"E":746443,"crossings":396900,"interior":365560,"multi":11490,"mult":{"3":9626,"4":1501,"5":213,"6":94,"7":30,"8":20,"9":6},"polys":[106855,210215,52892,9352,1222,222,44,9],"oeis":true,"harmonic":255893,"prime":false},{"n":37,"a":427540,"generic":444925,"deficit":17385,"V":412291,"E":839830,"crossings":443556,"interior":412216,"multi":11490,"mult":{"3":9626,"4":1501,"5":213,"6":94,"7":30,"8":20,"9":6},"polys":[119273,234822,60473,11122,1511,263,60,16],"oeis":true,"harmonic":285153,"prime":true},{"n":38,"a":477134,"generic":495653,"deficit":18519,"V":460834,"E":937967,"crossings":494209,"interior":460757,"multi":12354,"mult":{"3":10398,"4":1583,"5":215,"6":102,"7":26,"8":24,"9":6},"polys":[132785,261491,68205,12555,1715,295,66,18,4],"oeis":true,"harmonic":317401,"prime":false},{"n":39,"a":530047,"generic":550602,"deficit":20555,"V":512016,"E":1042062,"crossings":549081,"interior":511937,"multi":13720,"mult":{"3":11524,"4":1795,"5":233,"6":104,"7":32,"8":24,"9":8},"polys":[147931,289635,76154,13927,1956,336,82,24,2],"oeis":true,"harmonic":352097,"prime":false},{"n":40,"a":585625,"generic":610000,"deficit":24375,"V":564546,"E":1150170,"crossings":608400,"interior":564465,"multi":16134,"mult":{"3":13544,"4":2091,"5":302,"6":117,"7":34,"8":34,"9":10,"10":2},"polys":[164443,319867,83599,15169,2073,363,76,31,4],"oeis":true,"harmonic":389577,"prime":false},{"n":41,"a":649706,"generic":674081,"deficit":24375,"V":628548,"E":1278253,"crossings":672400,"interior":628465,"multi":16134,"mult":{"3":13544,"4":2091,"5":302,"6":117,"7":34,"8":34,"9":10,"10":2},"polys":null,"oeis":true,"harmonic":429625,"prime":true},{"n":42,"a":714452,"generic":743085,"deficit":28633,"V":690003,"E":1404454,"crossings":741321,"interior":689918,"multi":18662,"mult":{"3":15607,"4":2425,"5":379,"6":157,"7":39,"8":38,"9":11,"10":6},"polys":null,"oeis":true,"harmonic":473353,"prime":false},{"n":43,"a":788625,"generic":817258,"deficit":28633,"V":764093,"E":1552717,"crossings":815409,"interior":764006,"multi":18662,"mult":{"3":15607,"4":2425,"5":379,"6":157,"7":39,"8":38,"9":11,"10":6},"polys":null,"oeis":true,"harmonic":519729,"prime":true},{"n":44,"a":864790,"generic":896852,"deficit":32062,"V":837469,"E":1702258,"crossings":894916,"interior":837380,"multi":20853,"mult":{"3":17417,"4":2718,"5":445,"6":167,"7":45,"8":40,"9":15,"10":6},"polys":null,"oeis":true,"harmonic":570163,"prime":false},{"n":45,"a":945231,"generic":982125,"deficit":36894,"V":914061,"E":1859291,"crossings":980100,"interior":913970,"multi":23933,"mult":{"3":20020,"4":3086,"5":505,"6":193,"7":54,"8":50,"9":13,"10":12},"polys":null,"oeis":true,"harmonic":623853,"prime":false},{"n":46,"a":1034739,"generic":1073341,"deficit":38602,"V":1002002,"E":2036740,"crossings":1071225,"interior":1001909,"multi":25241,"mult":{"3":21186,"4":3212,"5":517,"6":197,"7":48,"8":56,"9":11,"10":14},"polys":null,"oeis":true,"harmonic":681087,"prime":false},{"n":47,"a":1132168,"generic":1170770,"deficit":38602,"V":1099340,"E":2231507,"crossings":1168561,"interior":1099245,"multi":25241,"mult":{"3":21186,"4":3212,"5":517,"6":197,"7":48,"8":56,"9":11,"10":14},"polys":null,"oeis":true,"harmonic":741889,"prime":true},{"n":48,"a":1230320,"generic":1274688,"deficit":44368,"V":1193040,"E":2423359,"crossings":1272384,"interior":1192943,"multi":28684,"mult":{"3":23975,"4":3714,"5":619,"6":221,"7":57,"8":62,"9":18,"10":16,"11":2},"polys":null,"oeis":true,"harmonic":807545,"prime":false},{"n":49,"a":1338157,"generic":1385377,"deficit":47220,"V":1298466,"E":2636622,"crossings":1382976,"interior":1298367,"multi":30674,"mult":{"3":25749,"4":3872,"5":653,"6":233,"7":57,"8":70,"9":22,"10":16,"11":2},"polys":null,"oeis":true,"harmonic":876785,"prime":false},{"n":50,"a":1450767,"generic":1503125,"deficit":52358,"V":1406987,"E":2857753,"crossings":1500625,"interior":1406886,"multi":33942,"mult":{"3":28517,"4":4242,"5":735,"6":265,"7":61,"8":70,"9":32,"10":14,"11":6},"polys":null,"oeis":true,"harmonic":951015,"prime":false},{"n":51,"a":1572324,"generic":1628226,"deficit":55902,"V":1525529,"E":3097852,"crossings":1625625,"interior":1525426,"multi":36396,"mult":{"3":30595,"4":4572,"5":763,"6":269,"7":75,"8":64,"9":36,"10":16,"11":6},"polys":null,"oeis":true,"harmonic":1029301,"prime":false},{"n":52,"a":1700035,"generic":1760980,"deficit":60945,"V":1649185,"E":3349219,"crossings":1758276,"interior":1649080,"multi":39579,"mult":{"3":33203,"4":5011,"5":867,"6":291,"7":77,"8":64,"9":44,"10":16,"11":4,"12":2},"polys":null,"oeis":true,"harmonic":1112379,"prime":false},{"n":53,"a":1840748,"generic":1901693,"deficit":60945,"V":1789795,"E":3630542,"crossings":1898884,"interior":1789688,"multi":39579,"mult":{"3":33203,"4":5011,"5":867,"6":291,"7":77,"8":64,"9":44,"10":16,"11":4,"12":2},"polys":null,"oeis":true,"harmonic":1199977,"prime":true},{"n":54,"a":1982916,"generic":2050677,"deficit":67761,"V":1926649,"E":3909564,"crossings":2047761,"interior":1926540,"multi":43766,"mult":{"3":36667,"4":5561,"5":982,"6":331,"7":73,"8":70,"9":50,"10":24,"11":6,"12":2},"polys":null,"oeis":true,"harmonic":1293755,"prime":false},{"n":55,"a":2134391,"generic":2208250,"deficit":73859,"V":2073237,"E":4207627,"crossings":2205225,"interior":2073126,"multi":47662,"mult":{"3":39945,"4":6015,"5":1074,"6":389,"7":79,"8":76,"9":50,"10":24,"11":6,"12":4},"polys":null,"oeis":true,"harmonic":1392069,"prime":false},{"n":56,"a":2292100,"generic":2374736,"deficit":82636,"V":2224121,"E":4516220,"crossings":2371600,"interior":2224008,"multi":53119,"mult":{"3":44557,"4":6642,"5":1186,"6":461,"7":89,"8":80,"9":60,"10":32,"11":8,"12":4},"polys":null,"oeis":true,"harmonic":1496263,"prime":false},{"n":57,"a":2463281,"generic":2550465,"deficit":87184,"V":2391435,"E":4854715,"crossings":2547216,"interior":2391320,"multi":56293,"mult":{"3":47249,"4":7076,"5":1210,"6":469,"7":103,"8":78,"9":60,"10":34,"11":10,"12":4},"polys":null,"oeis":true,"harmonic":1605609,"prime":false},{"n":58,"a":2645951,"generic":2735773,"deficit":89822,"V":2571716,"E":5217666,"crossings":2732409,"interior":2571599,"multi":58307,"mult":{"3":49047,"4":7272,"5":1218,"6":475,"7":105,"8":80,"9":60,"10":36,"11":10,"12":4},"polys":null,"oeis":true,"harmonic":1720935,"prime":false},{"n":59,"a":2841180,"generic":2931002,"deficit":89822,"V":2766830,"E":5608009,"crossings":2927521,"interior":2766711,"multi":58307,"mult":{"3":49047,"4":7272,"5":1218,"6":475,"7":105,"8":80,"9":60,"10":36,"11":10,"12":4},"polys":null,"oeis":true,"harmonic":1841941,"prime":true},{"n":60,"a":3034049,"generic":3136500,"deficit":102451,"V":2950429,"E":5984477,"crossings":3132900,"interior":2950308,"multi":65267,"mult":{"3":54489,"4":8395,"5":1476,"6":555,"7":128,"8":96,"9":53,"10":56,"11":11,"12":8},"polys":null,"oeis":true,"harmonic":1970597,"prime":false},{"n":61,"a":3250170,"generic":3352621,"deficit":102451,"V":3166431,"E":6416600,"crossings":3348900,"interior":3166308,"multi":65267,"mult":{"3":54489,"4":8395,"5":1476,"6":555,"7":128,"8":96,"9":53,"10":56,"11":11,"12":8},"polys":null,"oeis":true,"harmonic":null,"prime":true},{"n":62,"a":3474520,"generic":3579725,"deficit":105205,"V":3388258,"E":6862777,"crossings":3575881,"interior":3388133,"multi":67413,"mult":{"3":56417,"4":8595,"5":1490,"6":553,"7":130,"8":98,"9":53,"10":56,"11":13,"12":8},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":63,"a":3702295,"generic":3818178,"deficit":115883,"V":3607666,"E":7309960,"crossings":3814209,"interior":3607539,"multi":74165,"mult":{"3":62165,"4":9319,"5":1666,"6":621,"7":136,"8":116,"9":47,"10":68,"11":17,"12":10},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":64,"a":3943619,"generic":4068352,"deficit":124733,"V":3842081,"E":7785699,"crossings":4064256,"interior":3841952,"multi":79695,"mult":{"3":66851,"4":9925,"5":1826,"6":661,"7":152,"8":126,"9":55,"10":60,"11":23,"12":16},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":65,"a":4197106,"generic":4330625,"deficit":133519,"V":4088521,"E":8285626,"crossings":4326400,"interior":4088390,"multi":85363,"mult":{"3":71613,"4":10625,"5":1944,"6":729,"7":156,"8":138,"9":55,"10":62,"11":21,"12":18,"13":2},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":66,"a":4459758,"generic":4605381,"deficit":145623,"V":4341920,"E":8801677,"crossings":4601025,"interior":4341787,"multi":92611,"mult":{"3":77623,"4":11483,"5":2150,"6":871,"7":166,"8":152,"9":55,"10":60,"11":29,"12":18,"13":4},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":67,"a":4747387,"generic":4893010,"deficit":145623,"V":4629418,"E":9376804,"crossings":4888521,"interior":4629283,"multi":92611,"mult":{"3":77623,"4":11483,"5":2150,"6":871,"7":166,"8":152,"9":55,"10":60,"11":29,"12":18,"13":4},"polys":null,"oeis":true,"harmonic":null,"prime":true},{"n":68,"a":5039757,"generic":5193908,"deficit":154151,"V":4914873,"E":9954629,"crossings":5189284,"interior":4914736,"multi":98187,"mult":{"3":82313,"4":12169,"5":2264,"6":949,"7":166,"8":150,"9":65,"10":56,"11":31,"12":18,"13":6},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":69,"a":5348128,"generic":5508477,"deficit":160349,"V":5217947,"E":10566074,"crossings":5503716,"interior":5217808,"multi":102595,"mult":{"3":86103,"4":12713,"5":2314,"6":951,"7":186,"8":144,"9":71,"10":58,"11":29,"12":18,"13":8},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":70,"a":5660534,"generic":5837125,"deficit":176591,"V":5518091,"E":11178624,"crossings":5832225,"interior":5517950,"multi":112210,"mult":{"3":94014,"4":13975,"5":2583,"6":1037,"7":227,"8":172,"9":71,"10":70,"11":25,"12":22,"13":14},"polys":null,"oeis":true,"harmonic":null,"prime":false},{"n":71,"a":6003675,"generic":6180266,"deficit":176591,"V":5861093,"E":11864767,"crossings":6175225,"interior":5860950,"multi":112210,"mult":{"3":94014,"4":13975,"5":2583,"6":1037,"7":227,"8":172,"9":71,"10":70,"11":25,"12":22,"13":14},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":72,"a":6343418,"generic":6538320,"deficit":194902,"V":6187128,"E":12530545,"crossings":6533136,"interior":6186983,"multi":122897,"mult":{"3":102783,"4":15324,"5":2954,"6":1172,"7":240,"8":192,"9":73,"10":88,"11":29,"12":22,"13":18,"14":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":73,"a":6716811,"generic":6911713,"deficit":194902,"V":6560378,"E":13277188,"crossings":6906384,"interior":6560231,"multi":122897,"mult":{"3":102783,"4":15324,"5":2954,"6":1172,"7":240,"8":192,"9":73,"10":88,"11":29,"12":22,"13":18,"14":2},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":74,"a":7102133,"generic":7300877,"deficit":198744,"V":6942219,"E":14044351,"crossings":7295401,"interior":6942070,"multi":125881,"mult":{"3":105483,"4":15574,"5":2976,"6":1174,"7":248,"8":188,"9":79,"10":84,"11":33,"12":22,"13":18,"14":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":75,"a":7492661,"generic":7706250,"deficit":213589,"V":7321271,"E":14813931,"crossings":7700625,"interior":7321120,"multi":135069,"mult":{"3":113207,"4":16659,"5":3217,"6":1248,"7":276,"8":196,"9":97,"10":86,"11":39,"12":16,"13":22,"14":6},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":76,"a":7904225,"generic":8128276,"deficit":224051,"V":7724336,"E":15628560,"crossings":8122500,"interior":7724183,"multi":141935,"mult":{"3":118931,"4":17591,"5":3355,"6":1294,"7":290,"8":204,"9":95,"10":84,"11":45,"12":18,"13":20,"14":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":77,"a":8329335,"generic":8567405,"deficit":238070,"V":8138394,"E":16467728,"crossings":8561476,"interior":8138239,"multi":150865,"mult":{"3":126497,"4":18628,"5":3524,"6":1400,"7":306,"8":224,"9":105,"10":82,"11":49,"12":22,"13":20,"14":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":78,"a":8769265,"generic":9024093,"deficit":254828,"V":8565463,"E":17334727,"crossings":9018009,"interior":8565306,"multi":161011,"mult":{"3":134945,"4":19780,"5":3876,"6":1540,"7":336,"8":236,"9":99,"10":92,"11":55,"12":20,"13":22,"14":10},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":79,"a":9243974,"generic":9498802,"deficit":254828,"V":9040017,"E":18283990,"crossings":9492561,"interior":9039858,"multi":161011,"mult":{"3":134945,"4":19780,"5":3876,"6":1540,"7":336,"8":236,"9":99,"10":92,"11":55,"12":20,"13":22,"14":10},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":80,"a":9715021,"generic":9992000,"deficit":276979,"V":9494301,"E":19209321,"crossings":9985600,"interior":9494140,"multi":174247,"mult":{"3":145886,"4":21467,"5":4264,"6":1659,"7":391,"8":246,"9":107,"10":106,"11":57,"12":30,"13":16,"14":18},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":81,"a":10212826,"generic":10504161,"deficit":291335,"V":9980917,"E":20193742,"crossings":10497600,"interior":9980754,"multi":183277,"mult":{"3":153570,"4":22447,"5":4488,"6":1743,"7":421,"8":254,"9":113,"10":112,"11":53,"12":36,"13":22,"14":18},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":82,"a":10739586,"generic":11035765,"deficit":296179,"V":10503294,"E":21242879,"crossings":11029041,"interior":10503129,"multi":187077,"mult":{"3":157028,"4":22755,"5":4500,"6":1761,"7":417,"8":256,"9":117,"10":114,"11":51,"12":38,"13":20,"14":20},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":83,"a":11291119,"generic":11587298,"deficit":296179,"V":11054664,"E":22345782,"crossings":11580409,"interior":11054497,"multi":187077,"mult":{"3":157028,"4":22755,"5":4500,"6":1761,"7":417,"8":256,"9":117,"10":114,"11":51,"12":38,"13":20,"14":20},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":84,"a":11835488,"generic":12159252,"deficit":323764,"V":11578876,"E":23414363,"crossings":12152196,"interior":11578707,"multi":202563,"mult":{"3":169548,"4":24876,"5":4971,"6":2016,"7":464,"8":292,"9":121,"10":110,"11":70,"12":54,"13":13,"14":28},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":85,"a":12413421,"generic":12752125,"deficit":338704,"V":12144764,"E":24558184,"crossings":12744900,"interior":12144593,"multi":212427,"mult":{"3":177978,"4":25972,"5":5161,"6":2122,"7":488,"8":296,"9":125,"10":120,"11":64,"12":58,"13":13,"14":30},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":86,"a":13022675,"generic":13366421,"deficit":343746,"V":12749447,"E":25772121,"crossings":13359025,"interior":12749274,"multi":216379,"mult":{"3":181560,"4":26300,"5":5189,"6":2132,"7":482,"8":304,"9":125,"10":118,"11":68,"12":56,"13":15,"14":30},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":87,"a":13649502,"generic":14002650,"deficit":353148,"V":13368193,"E":27017694,"crossings":13995081,"interior":13368018,"multi":223259,"mult":{"3":187638,"4":26970,"5":5279,"6":2146,"7":504,"8":304,"9":129,"10":114,"11":70,"12":60,"13":15,"14":28,"15":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":88,"a":14285213,"generic":14661328,"deficit":376115,"V":13986372,"E":28271584,"crossings":14653584,"interior":13986195,"multi":237255,"mult":{"3":199439,"4":28533,"5":5613,"6":2334,"7":561,"8":332,"9":128,"10":128,"11":80,"12":56,"13":17,"14":32,"15":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":89,"a":14966862,"generic":15342977,"deficit":376115,"V":14667846,"E":29634707,"crossings":15335056,"interior":14667667,"multi":237255,"mult":{"3":199439,"4":28533,"5":5613,"6":2334,"7":561,"8":332,"9":128,"10":128,"11":80,"12":56,"13":17,"14":32,"15":2},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":90,"a":15638614,"generic":16048125,"deficit":409511,"V":15315110,"E":30953723,"crossings":16040025,"interior":15314929,"multi":256176,"mult":{"3":214792,"4":31065,"5":6255,"6":2576,"7":632,"8":370,"9":137,"10":132,"11":82,"12":74,"13":21,"14":30,"15":10},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":91,"a":16347577,"generic":16777306,"deficit":429729,"V":16008192,"E":32355768,"crossings":16769025,"interior":16008009,"multi":269066,"mult":{"3":225774,"4":32467,"5":6525,"6":2756,"7":640,"8":392,"9":155,"10":128,"11":88,"12":76,"13":23,"14":32,"15":10},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":92,"a":17085967,"generic":17531060,"deficit":445093,"V":16733939,"E":33819905,"crossings":17522596,"interior":16733754,"multi":279554,"mult":{"3":234790,"4":33627,"5":6731,"6":2824,"7":664,"8":398,"9":157,"10":132,"11":80,"12":84,"13":25,"14":30,"15":10,"16":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":93,"a":17853858,"generic":18309933,"deficit":456075,"V":17492429,"E":35346286,"crossings":18301284,"interior":17492242,"multi":287522,"mult":{"3":241756,"4":34485,"5":6823,"6":2862,"7":664,"8":406,"9":163,"10":122,"11":86,"12":84,"13":29,"14":30,"15":10,"16":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":94,"a":18652570,"generic":19114477,"deficit":461907,"V":18285820,"E":36938389,"crossings":19105641,"interior":18285631,"multi":292176,"mult":{"3":246008,"4":34853,"5":6837,"6":2876,"7":666,"8":402,"9":169,"10":124,"11":84,"12":84,"13":29,"14":32,"15":10,"16":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":95,"a":19465175,"generic":19945250,"deficit":480075,"V":19083756,"E":38548930,"crossings":19936225,"interior":19083565,"multi":304204,"mult":{"3":256272,"4":36191,"5":7105,"6":2986,"7":694,"8":408,"9":179,"10":124,"11":82,"12":84,"13":33,"14":32,"15":12,"16":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":96,"a":20289511,"generic":20802816,"deficit":513305,"V":19883164,"E":40172674,"crossings":20793600,"interior":19882971,"multi":323981,"mult":{"3":272845,"4":38385,"5":7713,"6":3250,"7":776,"8":424,"9":180,"10":154,"11":65,"12":88,"13":49,"14":32,"15":14,"16":6},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":97,"a":21174440,"generic":21687745,"deficit":513305,"V":20767902,"E":41942341,"crossings":21678336,"interior":20767707,"multi":323981,"mult":{"3":272845,"4":38385,"5":7713,"6":3250,"7":776,"8":424,"9":180,"10":154,"11":65,"12":88,"13":49,"14":32,"15":14,"16":6},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":98,"a":22064534,"generic":22600613,"deficit":536079,"V":21640205,"E":43704738,"crossings":22591009,"interior":21640008,"multi":338529,"mult":{"3":285357,"4":39895,"5":7991,"6":3394,"7":824,"8":458,"9":186,"10":162,"11":63,"12":82,"13":59,"14":36,"15":16,"16":6},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":99,"a":22976068,"generic":23542002,"deficit":565934,"V":22528831,"E":45504898,"crossings":23532201,"interior":22528632,"multi":356969,"mult":{"3":300974,"4":41924,"5":8445,"6":3604,"7":875,"8":504,"9":183,"10":178,"11":75,"12":88,"13":59,"14":32,"15":22,"16":6},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":100,"a":23912376,"generic":24512500,"deficit":600124,"V":23439319,"E":47351694,"crossings":24502500,"interior":23439118,"multi":377542,"mult":{"3":318183,"4":44362,"5":8999,"6":3818,"7":954,"8":538,"9":194,"10":186,"11":91,"12":86,"13":59,"14":38,"15":22,"16":12},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":101,"a":24912577,"generic":25512701,"deficit":600124,"V":24439321,"E":49351897,"crossings":25502500,"interior":24439118,"multi":377542,"mult":{"3":318183,"4":44362,"5":8999,"6":3818,"7":954,"8":538,"9":194,"10":186,"11":91,"12":86,"13":59,"14":38,"15":22,"16":12},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":102,"a":25914488,"generic":26543205,"deficit":628717,"V":25419041,"E":51333528,"crossings":26532801,"interior":25418836,"multi":395311,"mult":{"3":333041,"4":46491,"5":9455,"6":4060,"7":982,"8":582,"9":194,"10":188,"11":91,"12":92,"13":57,"14":40,"15":24,"16":12,"17":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":103,"a":26975901,"generic":27604618,"deficit":628717,"V":26480251,"E":53456151,"crossings":27594009,"interior":26480044,"multi":395311,"mult":{"3":333041,"4":46491,"5":9455,"6":4060,"7":982,"8":582,"9":194,"10":188,"11":91,"12":92,"13":57,"14":40,"15":24,"16":12,"17":2},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":104,"a":28036469,"generic":28697552,"deficit":661083,"V":27516100,"E":55552568,"crossings":28686736,"interior":27515891,"multi":415145,"mult":{"3":349833,"4":48663,"5":9889,"6":4340,"7":1064,"8":618,"9":210,"10":188,"11":105,"12":98,"13":55,"14":40,"15":26,"16":14,"17":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":105,"a":29115386,"generic":29822625,"deficit":707239,"V":28560814,"E":57676199,"crossings":29811600,"interior":28560603,"multi":441912,"mult":{"3":371720,"4":52270,"5":10636,"6":4649,"7":1170,"8":643,"9":255,"10":200,"11":112,"12":110,"13":47,"14":50,"15":28,"16":18,"17":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":106,"a":30265824,"generic":30980461,"deficit":714637,"V":29704577,"E":59970400,"crossings":30969225,"interior":29704364,"multi":447760,"mult":{"3":377066,"4":52732,"5":10648,"6":4655,"7":1182,"8":647,"9":259,"10":200,"11":112,"12":110,"13":49,"14":48,"15":30,"16":18,"17":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":107,"a":31457053,"generic":32171690,"deficit":714637,"V":30895595,"E":62352647,"crossings":32160241,"interior":30895380,"multi":447760,"mult":{"3":377066,"4":52732,"5":10648,"6":4655,"7":1182,"8":647,"9":259,"10":200,"11":112,"12":110,"13":49,"14":48,"15":30,"16":18,"17":4},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":108,"a":32637813,"generic":33396948,"deficit":759135,"V":32043335,"E":64681147,"crossings":33385284,"interior":32043118,"multi":473785,"mult":{"3":398659,"4":55890,"5":11397,"6":4923,"7":1351,"8":673,"9":283,"10":204,"11":120,"12":122,"13":51,"14":48,"15":38,"16":18,"17":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":109,"a":33897742,"generic":34656877,"deficit":759135,"V":33303049,"E":67200790,"crossings":34644996,"interior":33302830,"multi":473785,"mult":{"3":398659,"4":55890,"5":11397,"6":4923,"7":1351,"8":673,"9":283,"10":204,"11":120,"12":122,"13":51,"14":48,"15":38,"16":18,"17":8},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":110,"a":35150346,"generic":35952125,"deficit":801779,"V":34523755,"E":69674100,"crossings":35940025,"interior":34523534,"multi":499016,"mult":{"3":419684,"4":58860,"5":12133,"6":5217,"7":1424,"8":761,"9":272,"10":224,"11":142,"12":132,"13":53,"14":48,"15":32,"16":26,"17":6,"18":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":111,"a":36467267,"generic":37283346,"deficit":816079,"V":35828365,"E":72295631,"crossings":37271025,"interior":35828142,"multi":509564,"mult":{"3":429002,"4":59904,"5":12263,"6":5251,"7":1428,"8":773,"9":274,"10":216,"11":152,"12":128,"13":57,"14":50,"15":32,"16":26,"17":6,"18":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":112,"a":37786038,"generic":38651200,"deficit":865162,"V":37110594,"E":74896631,"crossings":38638656,"interior":37110369,"multi":538378,"mult":{"3":452841,"4":63449,"5":13174,"6":5533,"7":1543,"8":829,"9":294,"10":240,"11":134,"12":148,"13":65,"14":52,"15":36,"16":30,"17":8,"18":2},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":113,"a":39191191,"generic":40056353,"deficit":865162,"V":38515524,"E":77706714,"crossings":40043584,"interior":38515297,"multi":538378,"mult":{"3":452841,"4":63449,"5":13174,"6":5533,"7":1543,"8":829,"9":294,"10":240,"11":134,"12":148,"13":65,"14":52,"15":36,"16":30,"17":8,"18":2},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":114,"a":40599781,"generic":41499477,"deficit":899696,"V":39897229,"E":80497009,"crossings":41486481,"interior":39897000,"multi":560056,"mult":{"3":471109,"4":65911,"5":13772,"6":5753,"7":1615,"8":863,"9":298,"10":250,"11":132,"12":152,"13":71,"14":52,"15":34,"16":32,"17":8,"18":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":115,"a":42055715,"generic":42981250,"deficit":925535,"V":41332154,"E":83387868,"crossings":42968025,"interior":41331923,"multi":577499,"mult":{"3":486137,"4":67772,"5":14118,"6":5887,"7":1657,"8":883,"9":298,"10":254,"11":128,"12":154,"13":81,"14":52,"15":32,"16":34,"17":8,"18":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":116,"a":43554151,"generic":44502356,"deficit":948205,"V":42811849,"E":86365999,"crossings":44488900,"interior":42811616,"multi":593175,"mult":{"3":499659,"4":69512,"5":14390,"6":5985,"7":1675,"8":893,"9":302,"10":254,"11":134,"12":156,"13":83,"14":52,"15":34,"16":32,"17":10,"18":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":117,"a":45073802,"generic":46063485,"deficit":989683,"V":44299704,"E":89373505,"crossings":46049796,"interior":44299469,"multi":618896,"mult":{"3":521616,"4":72118,"5":15072,"6":6273,"7":1744,"8":961,"9":315,"10":278,"11":136,"12":154,"13":95,"14":52,"15":32,"16":34,"17":12,"18":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":118,"a":46667074,"generic":47665333,"deficit":998259,"V":45885195,"E":92552268,"crossings":47651409,"interior":45884958,"multi":625760,"mult":{"3":527930,"4":72604,"5":15106,"6":6293,"7":1744,"8":969,"9":311,"10":280,"11":138,"12":156,"13":89,"14":58,"15":32,"16":34,"17":12,"18":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":119,"a":48276589,"generic":49308602,"deficit":1032013,"V":47467973,"E":95744561,"crossings":49294441,"interior":47467734,"multi":647700,"mult":{"3":546722,"4":74942,"5":15596,"6":6481,"7":1804,"8":1007,"9":331,"10":288,"11":140,"12":152,"13":89,"14":66,"15":30,"16":32,"17":16,"18":4},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":120,"a":49888671,"generic":50994000,"deficit":1105329,"V":49027514,"E":98916184,"crossings":50979600,"interior":49027273,"multi":688010,"mult":{"3":579395,"4":80141,"5":17062,"6":7097,"7":1948,"8":1106,"9":365,"10":328,"11":123,"12":182,"13":83,"14":84,"15":32,"16":40,"17":16,"18":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":121,"a":51597048,"generic":52722241,"deficit":1125193,"V":50719492,"E":102316539,"crossings":52707600,"interior":50719249,"multi":702004,"mult":{"3":591923,"4":81265,"5":17242,"6":7181,"7":1986,"8":1116,"9":373,"10":338,"11":121,"12":196,"13":83,"14":84,"15":32,"16":40,"17":16,"18":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":122,"a":53359710,"generic":54494045,"deficit":1134335,"V":52473829,"E":105833538,"crossings":54479161,"interior":52473584,"multi":709394,"mult":{"3":598749,"4":81771,"5":17288,"6":7171,"7":1990,"8":1128,"9":377,"10":338,"11":117,"12":200,"13":85,"14":82,"15":34,"16":40,"17":16,"18":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":123,"a":55158525,"generic":56310138,"deficit":1151613,"V":54257747,"E":109416271,"crossings":56295009,"interior":54257500,"multi":722216,"mult":{"3":610099,"4":83037,"5":17432,"6":7195,"7":2012,"8":1136,"9":381,"10":332,"11":123,"12":200,"13":83,"14":86,"15":36,"16":40,"17":16,"18":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":124,"a":56994077,"generic":58171252,"deficit":1177175,"V":56072042,"E":113066118,"crossings":58155876,"interior":56071793,"multi":740166,"mult":{"3":625785,"4":84797,"5":17764,"6":7327,"7":2024,"8":1146,"9":395,"10":330,"11":125,"12":192,"13":93,"14":84,"15":36,"16":44,"17":16,"18":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":125,"a":58868984,"generic":60078125,"deficit":1209141,"V":57921538,"E":116790521,"crossings":60062500,"interior":57921287,"multi":761318,"mult":{"3":644241,"4":86735,"5":18276,"6":7459,"7":2076,"8":1158,"9":417,"10":340,"11":139,"12":180,"13":105,"14":82,"15":36,"16":46,"17":20,"18":8},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":126,"a":60749076,"generic":62031501,"deficit":1282425,"V":59747868,"E":120496943,"crossings":62015625,"interior":59747615,"multi":803449,"mult":{"3":678949,"4":92015,"5":19506,"6":8017,"7":2223,"8":1260,"9":472,"10":354,"11":134,"12":186,"13":113,"14":96,"15":40,"16":46,"17":24,"18":14},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":127,"a":62749705,"generic":64032130,"deficit":1282425,"V":61748246,"E":124497950,"crossings":64016001,"interior":61747991,"multi":803449,"mult":{"3":678949,"4":92015,"5":19506,"6":8017,"7":2223,"8":1260,"9":472,"10":354,"11":134,"12":186,"13":113,"14":96,"15":40,"16":46,"17":24,"18":14},"polys":null,"oeis":null,"harmonic":null,"prime":true},{"n":128,"a":64753301,"generic":66080768,"deficit":1327467,"V":63717149,"E":128470449,"crossings":66064384,"interior":63716892,"multi":831757,"mult":{"3":703215,"4":94905,"5":20214,"6":8255,"7":2339,"8":1288,"9":500,"10":366,"11":134,"12":192,"13":111,"14":100,"15":52,"16":42,"17":28,"18":16},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":129,"a":66831564,"generic":68178177,"deficit":1346613,"V":65778917,"E":132610480,"crossings":68161536,"interior":65778658,"multi":845973,"mult":{"3":715809,"4":96299,"5":20358,"6":8309,"7":2355,"8":1286,"9":512,"10":360,"11":140,"12":192,"13":115,"14":96,"15":56,"16":40,"17":28,"18":18},"polys":null,"oeis":null,"harmonic":null,"prime":false},{"n":130,"a":68917386,"generic":70325125,"deficit":1407739,"V":67818625,"E":136736010,"crossings":70308225,"interior":67818364,"multi":882872,"mult":{"3":746858,"4":100461,"5":21322,"6":8717,"7":2517,"8":1382,"9":494,"10":410,"11":154,"12":192,"13":112,"14":98,"15":63,"16":44,"17":28,"18":16,"19":4},"polys":null,"oeis":null,"harmonic":null,"prime":false}],"checks":{"A332953_match":true,"A333026_match":true,"A333027_match":true,"A333025_match_n_le_40":true,"oeis_terms_checked":70,"A332358_match":true,"harmonic_formula":true,"generic_formula":true,"region_identity":true,"crossings_C(n,2)^2":true,"prime_step":true,"composite_increases_n_ge_6":true}};
+const MP10 = [{"x":"10/3","y":"4/3","m":4,"chords":[[4,8],[5,4],[6,3],[10,2]],"hyperbola":"(a - 10/3)(b - 4/3) = 40/9"},{"x":"5/2","y":"3/2","m":4,"chords":[[3,9],[4,4],[5,3],[10,2]],"hyperbola":"(a - 5/2)(b - 3/2) = 15/4"},{"x":"3","y":"2","m":4,"chords":[[4,8],[5,5],[6,4],[9,3]],"hyperbola":"(a - 3)(b - 2) = 6"},{"x":"3/2","y":"5/2","m":4,"chords":[[2,10],[3,5],[4,4],[9,3]],"hyperbola":"(a - 3/2)(b - 5/2) = 15/4"},{"x":"2","y":"3","m":4,"chords":[[3,9],[4,6],[5,5],[8,4]],"hyperbola":"(a - 2)(b - 3) = 6"},{"x":"4","y":"3","m":4,"chords":[[6,9],[7,7],[8,6],[10,5]],"hyperbola":"(a - 4)(b - 3) = 12"},{"x":"4/3","y":"10/3","m":4,"chords":[[2,10],[3,6],[4,5],[8,4]],"hyperbola":"(a - 4/3)(b - 10/3) = 40/9"},{"x":"3","y":"4","m":4,"chords":[[5,10],[6,8],[7,7],[9,6]],"hyperbola":"(a - 3)(b - 4) = 12"},{"x":"20/3","y":"1/3","m":3,"chords":[[7,7],[8,2],[10,1]],"hyperbola":"(a - 20/3)(b - 1/3) = 20/9"},{"x":"63/11","y":"4/11","m":3,"chords":[[6,8],[7,2],[9,1]],"hyperbola":"(a - 63/11)(b - 4/11) = 252/121"},{"x":"24/5","y":"2/5","m":3,"chords":[[5,10],[6,2],[8,1]],"hyperbola":"(a - 24/5)(b - 2/5) = 48/25"},{"x":"9/2","y":"1/2","m":3,"chords":[[5,5],[6,2],[9,1]],"hyperbola":"(a - 9/2)(b - 1/2) = 9/4"},{"x":"15/2","y":"1/2","m":3,"chords":[[8,8],[9,3],[10,2]],"hyperbola":"(a - 15/2)(b - 1/2) = 15/4"},{"x":"40/11","y":"6/11","m":3,"chords":[[4,6],[5,2],[8,1]],"hyperbola":"(a - 40/11)(b - 6/11) = 240/121"},{"x":"30/7","y":"4/7","m":3,"chords":[[5,4],[6,2],[10,1]],"hyperbola":"(a - 30/7)(b - 4/7) = 120/49"},{"x":"14/5","y":"3/5","m":3,"chords":[[3,9],[4,2],[7,1]],"hyperbola":"(a - 14/5)(b - 3/5) = 42/25"},{"x":"28/5","y":"3/5","m":3,"chords":[[6,9],[7,3],[8,2]],"hyperbola":"(a - 28/5)(b - 3/5) = 84/25"},{"x":"8/3","y":"2/3","m":3,"chords":[[3,6],[4,2],[8,1]],"hyperbola":"(a - 8/3)(b - 2/3) = 16/9"},{"x":"10/3","y":"2/3","m":3,"chords":[[4,4],[5,2],[10,1]],"hyperbola":"(a - 10/3)(b - 2/3) = 20/9"},{"x":"14/3","y":"2/3","m":3,"chords":[[5,10],[6,3],[7,2]],"hyperbola":"(a - 14/3)(b - 2/3) = 28/9"},{"x":"18/7","y":"5/7","m":3,"chords":[[3,5],[4,2],[9,1]],"hyperbola":"(a - 18/7)(b - 5/7) = 90/49"},{"x":"24/13","y":"10/13","m":3,"chords":[[2,10],[3,2],[8,1]],"hyperbola":"(a - 24/13)(b - 10/13) = 240/169"},{"x":"9/5","y":"4/5","m":3,"chords":[[2,8],[3,2],[9,1]],"hyperbola":"(a - 9/5)(b - 4/5) = 36/25"},{"x":"30/17","y":"14/17","m":3,"chords":[[2,7],[3,2],[10,1]],"hyperbola":"(a - 30/17)(b - 14/17) = 420/289"},{"x":"70/13","y":"12/13","m":3,"chords":[[6,9],[7,4],[10,2]],"hyperbola":"(a - 70/13)(b - 12/13) = 840/169"},{"x":"4","y":"1","m":3,"chords":[[5,5],[6,3],[8,2]],"hyperbola":"(a - 4)(b - 1) = 4"},{"x":"9/2","y":"1","m":3,"chords":[[5,10],[6,4],[9,2]],"hyperbola":"(a - 9/2)(b - 1) = 9/2"},{"x":"6","y":"1","m":3,"chords":[[7,7],[8,4],[9,3]],"hyperbola":"(a - 6)(b - 1) = 6"},{"x":"35/8","y":"9/8","m":3,"chords":[[5,9],[7,3],[10,2]],"hyperbola":"(a - 35/8)(b - 9/8) = 315/64"},{"x":"30/7","y":"8/7","m":3,"chords":[[5,8],[6,4],[10,2]],"hyperbola":"(a - 30/7)(b - 8/7) = 240/49"},{"x":"12/5","y":"6/5","m":3,"chords":[[3,6],[4,3],[6,2]],"hyperbola":"(a - 12/5)(b - 6/5) = 72/25"},{"x":"21/4","y":"5/4","m":3,"chords":[[6,10],[7,5],[9,3]],"hyperbola":"(a - 21/4)(b - 5/4) = 105/16"},{"x":"5/3","y":"4/3","m":3,"chords":[[2,8],[3,3],[5,2]],"hyperbola":"(a - 5/3)(b - 4/3) = 20/9"},{"x":"18/7","y":"10/7","m":3,"chords":[[3,10],[4,4],[9,2]],"hyperbola":"(a - 18/7)(b - 10/7) = 180/49"},{"x":"3/2","y":"3/2","m":3,"chords":[[2,6],[3,3],[6,2]],"hyperbola":"(a - 3/2)(b - 3/2) = 9/4"},{"x":"5","y":"3/2","m":3,"chords":[[6,9],[8,4],[10,3]],"hyperbola":"(a - 5)(b - 3/2) = 15/2"},{"x":"21/5","y":"8/5","m":3,"chords":[[5,10],[7,4],[9,3]],"hyperbola":"(a - 21/5)(b - 8/5) = 168/25"},{"x":"4/3","y":"5/3","m":3,"chords":[[2,5],[3,3],[8,2]],"hyperbola":"(a - 4/3)(b - 5/3) = 20/9"},{"x":"14/17","y":"30/17","m":3,"chords":[[1,10],[2,3],[7,2]],"hyperbola":"(a - 14/17)(b - 30/17) = 420/289"},{"x":"4/5","y":"9/5","m":3,"chords":[[1,9],[2,3],[8,2]],"hyperbola":"(a - 4/5)(b - 9/5) = 36/25"},{"x":"16/5","y":"9/5","m":3,"chords":[[4,9],[5,5],[8,3]],"hyperbola":"(a - 16/5)(b - 9/5) = 144/25"},{"x":"10/13","y":"24/13","m":3,"chords":[[1,8],[2,3],[10,2]],"hyperbola":"(a - 10/13)(b - 24/13) = 240/169"},{"x":"2","y":"2","m":3,"chords":[[3,6],[4,4],[6,3]],"hyperbola":"(a - 2)(b - 2) = 4"},{"x":"4","y":"2","m":3,"chords":[[5,10],[6,6],[8,4]],"hyperbola":"(a - 4)(b - 2) = 8"},{"x":"6","y":"2","m":3,"chords":[[8,8],[9,6],[10,5]],"hyperbola":"(a - 6)(b - 2) = 12"},{"x":"16/7","y":"15/7","m":3,"chords":[[3,9],[4,5],[8,3]],"hyperbola":"(a - 16/7)(b - 15/7) = 240/49"},{"x":"15/7","y":"16/7","m":3,"chords":[[3,8],[5,4],[9,3]],"hyperbola":"(a - 15/7)(b - 16/7) = 240/49"},{"x":"6/5","y":"12/5","m":3,"chords":[[2,6],[3,4],[6,3]],"hyperbola":"(a - 6/5)(b - 12/5) = 72/25"},{"x":"3","y":"5/2","m":3,"chords":[[4,10],[6,5],[8,4]],"hyperbola":"(a - 3)(b - 5/2) = 15/2"},{"x":"9/2","y":"5/2","m":3,"chords":[[6,10],[7,7],[9,5]],"hyperbola":"(a - 9/2)(b - 5/2) = 45/4"},{"x":"5/7","y":"18/7","m":3,"chords":[[1,9],[2,4],[5,3]],"hyperbola":"(a - 5/7)(b - 18/7) = 90/49"},{"x":"10/7","y":"18/7","m":3,"chords":[[2,9],[4,4],[10,3]],"hyperbola":"(a - 10/7)(b - 18/7) = 180/49"},{"x":"20/7","y":"18/7","m":3,"chords":[[4,9],[5,6],[8,4]],"hyperbola":"(a - 20/7)(b - 18/7) = 360/49"},{"x":"2/3","y":"8/3","m":3,"chords":[[1,8],[2,4],[6,3]],"hyperbola":"(a - 2/3)(b - 8/3) = 16/9"},{"x":"10/3","y":"8/3","m":3,"chords":[[5,8],[6,6],[10,4]],"hyperbola":"(a - 10/3)(b - 8/3) = 80/9"},{"x":"3/5","y":"14/5","m":3,"chords":[[1,7],[2,4],[9,3]],"hyperbola":"(a - 3/5)(b - 14/5) = 42/25"},{"x":"18/7","y":"20/7","m":3,"chords":[[4,8],[6,5],[9,4]],"hyperbola":"(a - 18/7)(b - 20/7) = 360/49"},{"x":"5/2","y":"3","m":3,"chords":[[4,8],[5,6],[10,4]],"hyperbola":"(a - 5/2)(b - 3) = 15/2"},{"x":"9/5","y":"16/5","m":3,"chords":[[3,8],[5,5],[9,4]],"hyperbola":"(a - 9/5)(b - 16/5) = 144/25"},{"x":"2/3","y":"10/3","m":3,"chords":[[1,10],[2,5],[4,4]],"hyperbola":"(a - 2/3)(b - 10/3) = 20/9"},{"x":"8/3","y":"10/3","m":3,"chords":[[4,10],[6,6],[8,5]],"hyperbola":"(a - 8/3)(b - 10/3) = 80/9"},{"x":"6/11","y":"40/11","m":3,"chords":[[1,8],[2,5],[6,4]],"hyperbola":"(a - 6/11)(b - 40/11) = 240/121"},{"x":"1","y":"4","m":3,"chords":[[2,8],[3,6],[5,5]],"hyperbola":"(a - 1)(b - 4) = 4"},{"x":"2","y":"4","m":3,"chords":[[4,8],[6,6],[10,5]],"hyperbola":"(a - 2)(b - 4) = 8"},{"x":"8/5","y":"21/5","m":3,"chords":[[3,9],[4,7],[10,5]],"hyperbola":"(a - 8/5)(b - 21/5) = 168/25"},{"x":"4/7","y":"30/7","m":3,"chords":[[1,10],[2,6],[4,5]],"hyperbola":"(a - 4/7)(b - 30/7) = 120/49"},{"x":"8/7","y":"30/7","m":3,"chords":[[2,10],[4,6],[8,5]],"hyperbola":"(a - 8/7)(b - 30/7) = 240/49"},{"x":"9/8","y":"35/8","m":3,"chords":[[2,10],[3,7],[9,5]],"hyperbola":"(a - 9/8)(b - 35/8) = 315/64"},{"x":"1/2","y":"9/2","m":3,"chords":[[1,9],[2,6],[5,5]],"hyperbola":"(a - 1/2)(b - 9/2) = 9/4"},{"x":"1","y":"9/2","m":3,"chords":[[2,9],[4,6],[10,5]],"hyperbola":"(a - 1)(b - 9/2) = 9/2"},{"x":"5/2","y":"9/2","m":3,"chords":[[5,9],[7,7],[10,6]],"hyperbola":"(a - 5/2)(b - 9/2) = 45/4"},{"x":"2/3","y":"14/3","m":3,"chords":[[2,7],[3,6],[10,5]],"hyperbola":"(a - 2/3)(b - 14/3) = 28/9"},{"x":"2/5","y":"24/5","m":3,"chords":[[1,8],[2,6],[10,5]],"hyperbola":"(a - 2/5)(b - 24/5) = 48/25"},{"x":"3/2","y":"5","m":3,"chords":[[3,10],[4,8],[9,6]],"hyperbola":"(a - 3/2)(b - 5) = 15/2"},{"x":"5/4","y":"21/4","m":3,"chords":[[3,9],[5,7],[10,6]],"hyperbola":"(a - 5/4)(b - 21/4) = 105/16"},{"x":"12/13","y":"70/13","m":3,"chords":[[2,10],[4,7],[9,6]],"hyperbola":"(a - 12/13)(b - 70/13) = 840/169"},{"x":"3/5","y":"28/5","m":3,"chords":[[2,8],[3,7],[9,6]],"hyperbola":"(a - 3/5)(b - 28/5) = 84/25"},{"x":"4/11","y":"63/11","m":3,"chords":[[1,9],[2,7],[8,6]],"hyperbola":"(a - 4/11)(b - 63/11) = 252/121"},{"x":"1","y":"6","m":3,"chords":[[3,9],[4,8],[7,7]],"hyperbola":"(a - 1)(b - 6) = 6"},{"x":"2","y":"6","m":3,"chords":[[5,10],[6,9],[8,8]],"hyperbola":"(a - 2)(b - 6) = 12"},{"x":"1/3","y":"20/3","m":3,"chords":[[1,10],[2,8],[7,7]],"hyperbola":"(a - 1/3)(b - 20/3) = 20/9"},{"x":"1/2","y":"15/2","m":3,"chords":[[2,10],[3,9],[8,8]],"hyperbola":"(a - 1/2)(b - 15/2) = 15/4"}];
+</script>
+<script>
+(function(){
+'use strict';
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x) => x.toLocaleString('en-US');
+const C2 = (n) => n * (n - 1) / 2;
+const gcd = Arr.gcd;
+function frac(p, q) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? String(p) : p + '/' + q; }
+function sideColor(k) { return css('--series-' + Math.min(Math.max(k - 2, 1), 8)); }
+const KNAME = {3: 'triangles', 4: 'quadrilaterals', 5: 'pentagons', 6: 'hexagons', 7: 'heptagons', 8: 'octagons', 9: '9-gons', 10: 'with 10+ sides'};
+const kname = (k) => KNAME[k] || (k + '-gons');
+const sideClass = (k) => Math.min(k, 10);
+
+/* ================= terms table ================= */
+(function terms() {
+  const T = $('termsTable');
+  let maxm = 3; TERMS.rows.forEach(r => Object.keys(r.mult).forEach(m => maxm = Math.max(maxm, +m)));
+  let showAll = false;
+  function render() {
+    let h = '<thead><tr><th class="r">n</th><th class="r">regions a(n)</th><th class="r">generic n²+C(n,2)²</th><th class="r">deficit D(n)</th><th class="r">vertices</th><th class="r">edges</th><th class="r">interior points</th>';
+    for (let m = 3; m <= maxm; m++) h += '<th class="r">m=' + m + '</th>';
+    h += '<th>k-gons (k = 3, 4, 5, …)</th><th>OEIS</th></tr></thead><tbody>';
+    TERMS.rows.forEach(r => {
+      if (!showAll && r.n > 40) return;
+      const st = r.prime ? ' style="background:var(--grey-bg)"' : '';
+      h += '<tr' + st + '><td class="r">' + r.n + '</td><td class="r"><b>' + fmt(r.a) + '</b></td><td class="r">' + fmt(r.generic) + '</td><td class="r">' + fmt(r.deficit) + '</td><td class="r">' + fmt(r.V) + '</td><td class="r">' + fmt(r.E) + '</td><td class="r">' + fmt(r.interior) + '</td>';
+      for (let m = 3; m <= maxm; m++) h += '<td class="r">' + (r.mult[m] ? fmt(r.mult[m]) : '') + '</td>';
+      h += '<td class="m">' + (r.polys ? r.polys.join(' ') : '') + '</td><td>' + (r.oeis === true ? '<span class="ok">✓</span>' : r.oeis === false ? '✗' : '<span class="hint">new</span>') + '</td></tr>';
+    });
+    T.innerHTML = h + '</tbody>';
+  }
+  render();
+  $('moreRows').onclick = () => { showAll = !showAll; $('moreRows').textContent = showAll ? 'Show n ≤ 40 only' : 'Show all 130 rows'; render(); };
+})();
+
+/* ================= n = 10 multiple points ================= */
+(function mp() {
+  let h = '<tr><th>#</th><th>point (x, y)</th><th class="r">m</th><th>segments through it (Lk = (k,0), Rk = (0,k))</th><th>hyperbola (a − x)(b − y) = xy</th></tr>';
+  MP10.forEach((e, i) => { h += '<tr><td>' + (i + 1) + '</td><td class="m">(' + e.x + ', ' + e.y + ')</td><td class="r">' + e.m + '</td><td class="m">' + e.chords.map(c => 'L' + c[0] + '–R' + c[1]).join(', ') + '</td><td class="m">' + e.hyperbola + '</td></tr>'; });
+  $('mp10').innerHTML = h;
+})();
+
+/* ================= charts ================= */
+function lineBarChart(svgId, tipId, data, opts) {
+  const svg = $(svgId), tip = $(tipId);
+  const W = svg.clientWidth || 460, H = 230, L = 46, R = 10, Tp = 10, B = 34;
+  const xs = data.map(d => d.x), ys = data.map(d => d.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = opts.ymax || Math.max(...ys) * 1.05;
+  const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => Tp + (1 - y / y1) * (H - Tp - B);
+  let s = '';
+  const ticks = opts.yticks;
+  ticks.forEach(t => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + css('--grid') + '"/>' + '<text x="' + (L - 5) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + opts.yfmt(t) + '</text>'; });
+  [x0, 20, 40, 60, 80, 100, 120, x1].filter((v, i, a) => v >= x0 && v <= x1 && a.indexOf(v) === i).forEach(t => { s += '<text x="' + X(t) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + t + '</text>'; });
+  s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 3) + '" text-anchor="middle">n</text>';
+  const col = css('--series-1');
+  if (opts.type === 'bar') {
+    const bw = Math.max(1, (W - L - R) / data.length - 1);
+    data.forEach(d => { const h = Y(0) - Y(d.y); if (h > 0) s += '<rect x="' + (X(d.x) - bw / 2) + '" y="' + Y(d.y) + '" width="' + bw + '" height="' + h + '" fill="' + col + '" rx="' + Math.min(2, bw / 2) + '"/>'; if (d.prime) s += '<line x1="' + X(d.x) + '" x2="' + X(d.x) + '" y1="' + (Y(0) + 2) + '" y2="' + (Y(0) + 7) + '" stroke="' + css('--ink') + '" stroke-width="1"/>'; });
+  } else {
+    s += '<path d="' + data.map((d, i) => (i ? 'L' : 'M') + X(d.x).toFixed(1) + ',' + Y(d.y).toFixed(1)).join('') + '" fill="none" stroke="' + col + '" stroke-width="2"/>';
+  }
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="' + css('--muted') + '"/>';
+  s += '<line id="' + svgId + 'x" x1="0" x2="0" y1="' + Tp + '" y2="' + Y(0) + '" stroke="' + css('--muted') + '" stroke-dasharray="3 3" visibility="hidden"/><circle id="' + svgId + 'c" r="4" fill="' + col + '" stroke="' + css('--surface-1') + '" stroke-width="2" visibility="hidden"/>';
+  svg.innerHTML = s;
+  svg.onmousemove = (ev) => {
+    const r = svg.getBoundingClientRect(), mx = ev.clientX - r.left;
+    let best = data[0]; data.forEach(d => { if (Math.abs(X(d.x) - mx) < Math.abs(X(best.x) - mx)) best = d; });
+    const xl = $(svgId + 'x'), c = $(svgId + 'c');
+    xl.setAttribute('x1', X(best.x)); xl.setAttribute('x2', X(best.x)); xl.setAttribute('visibility', 'visible');
+    c.setAttribute('cx', X(best.x)); c.setAttribute('cy', Y(best.y)); c.setAttribute('visibility', 'visible');
+    tip.style.display = 'block'; tip.innerHTML = opts.tip(best);
+    tip.style.left = Math.min(X(best.x) + 10, W - 170) + 'px'; tip.style.top = '30px';
+  };
+  svg.onmouseleave = () => { tip.style.display = 'none'; $(svgId + 'x').setAttribute('visibility', 'hidden'); $(svgId + 'c').setAttribute('visibility', 'hidden'); };
+}
+function drawCharts() {
+  const rows = TERMS.rows;
+  const inc = rows.filter(r => r.n >= 2).map((r, i) => ({ x: r.n, y: r.deficit - rows[i].deficit, prime: r.prime, r }));
+  lineBarChart('chInc', 'ctInc', inc, { type: 'bar', yticks: [0, 20000, 40000, 60000], yfmt: (t) => t ? (t / 1000) + 'k' : '0',
+    tip: (d) => 'n = ' + d.x + (d.prime ? ' (prime)' : '') + ': D(n) − D(n−1) = <b>' + fmt(d.y) + '</b>' });
+  const rat = rows.filter(r => r.n >= 1).map(r => ({ x: r.n, y: 100 * r.deficit / r.generic, r }));
+  lineBarChart('chRatio', 'ctRatio', rat, { type: 'line', ymax: 5.5, yticks: [0, 1, 2, 3, 4, 5], yfmt: (t) => t + '%',
+    tip: (d) => 'n = ' + d.x + ': D = ' + fmt(d.r.deficit) + ' of ' + fmt(d.r.generic) + ' = <b>' + d.y.toFixed(2) + ' %</b>' });
+}
+drawCharts();
+
+/* ================= geometry for both views ================= */
+// World coordinates: triangle view 1000 x 1150; parallel view 1000 x 520.
+const TRI = { apex: [500, 40], bl: [40, 1110], br: [960, 1110], W: 1000, H: 1150 };
+const PAR = { W: 1000, H: 520, x0: 60, x1: 940, ytop: 70, ybot: 450 };
+
+function computeScene(n, spacing, view, seed) {
+  const cfg = Arr.config(n, spacing, seed);
+  const A = Arr.build(cfg.segs);
+  const nv = A.nv;
+  // triangle coordinates (u along the left side, v along the right side; corners at u=1 / v=1)
+  const tu = new Float64Array(nv), tv = new Float64Array(nv);
+  const atInf = new Uint8Array(nv);
+  for (let i = 0; i < nv; i++) {
+    if (cfg.model === 'axes') { tu[i] = A.vx[i] / cfg.sx; tv[i] = A.vy[i] / cfg.sy; }
+    else { const X = A.vx[i], Y = A.vy[i]; tu[i] = (1 - Y) / X; tv[i] = Y / X; }
+  }
+  const wx = new Float64Array(nv), wy = new Float64Array(nv);
+  const triW = (u, v) => [TRI.apex[0] + u * (TRI.bl[0] - TRI.apex[0]) + v * (TRI.br[0] - TRI.apex[0]), TRI.apex[1] + u * (TRI.bl[1] - TRI.apex[1]) + v * (TRI.br[1] - TRI.apex[1])];
+  let Xmax = 2;
+  for (let i = 0; i < nv; i++) { const X = cfg.model === 'parallel' ? A.vx[i] : 1 / (tu[i] + tv[i]); if (isFinite(X)) Xmax = Math.max(Xmax, X); }
+  const parW = (X, Y) => [PAR.x0 + (X - 1) / (Xmax - 1) * (PAR.x1 - PAR.x0), PAR.ytop + Y * (PAR.ybot - PAR.ytop)];
+  for (let i = 0; i < nv; i++) {
+    let p;
+    if (view === 'tri') p = triW(tu[i], tv[i]);
+    else if (cfg.model === 'parallel') p = parW(A.vx[i], A.vy[i]);
+    else { const s = tu[i] + tv[i]; if (s === 0) { atInf[i] = 1; p = [NaN, NaN]; } else p = parW(1 / s, tv[i] / s); }
+    wx[i] = p[0]; wy[i] = p[1];
+  }
+  // faces -> flat arrays
+  const faces = [];
+  for (const f of A.faces) {
+    if (f.v.some(v => atInf[v])) continue; // the apex cell sits at infinity in the parallel view of the axes model
+    faces.push({ v: f.v, s: f.s, sides: f.sides, synth: false });
+  }
+  let extraFace = null;
+  if (cfg.model === 'parallel' && view === 'tri') {
+    // apex cell: apex, L(1/n), R(1/n) -- not part of the K(n,n) model, added explicitly
+    extraFace = { v: null, poly: [triW(0, 0), triW(1 / n, 0), triW(0, 1 / n)], tri: [[0, 0], [1 / n, 0], [0, 1 / n]], sides: 3, synth: true };
+    faces.push(extraFace);
+  }
+  // polygon world coords, bbox, area in triangle units (fraction of the triangle)
+  for (const f of faces) {
+    if (!f.synth) { f.poly = f.v.map(v => [wx[v], wy[v]]); f.tri = f.v.map(v => [tu[v], tv[v]]); }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, cx = 0, cy = 0, ar = 0;
+    for (const p of f.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); cx += p[0]; cy += p[1]; }
+    const t = f.tri; for (let k = 0; k < t.length; k++) { const a = t[k], b = t[(k + 1) % t.length]; ar += a[0] * b[1] - b[0] * a[1]; }
+    f.bb = [x0, y0, x1, y1]; f.c = [cx / f.poly.length, cy / f.poly.length]; f.area = Math.abs(ar); // triangle area = 1/2 -> fraction = |2A|/1
+  }
+  // multiple points: interior vertices with >= 3 chords
+  const multi = [];
+  for (let i = 0; i < nv; i++) {
+    if (A.vChords[i] < 3 || atInf[i]) continue;
+    const interior = cfg.model === 'axes' ? (A.vX[i] > 0 && A.vY[i] > 0) : (A.vY[i] > 0 && A.vY[i] < A.vD[i]);
+    if (interior) multi.push(i);
+  }
+  // chords as world segments
+  const segW = cfg.segs.map(s => {
+    let p, q;
+    if (cfg.model === 'axes') {
+      const pu = s.p[0] / cfg.sx, pv = s.p[1] / cfg.sy, qu = s.q[0] / cfg.sx, qv = s.q[1] / cfg.sy;
+      if (view === 'tri') { p = triW(pu, pv); q = triW(qu, qv); }
+      else { if (pu + pv === 0 || qu + qv === 0) return null; p = parW(1 / (pu + pv), pv / (pu + pv)); q = parW(1 / (qu + qv), qv / (qu + qv)); }
+    } else {
+      if (view === 'tri') { p = triW((1 - s.p[1]) / s.p[0], s.p[1] / s.p[0]); q = triW((1 - s.q[1]) / s.q[0], s.q[1] / s.q[0]); }
+      else { p = parW(s.p[0], s.p[1]); q = parW(s.q[0], s.q[1]); }
+    }
+    return [p[0], p[1], q[0], q[1]];
+  });
+  const W = view === 'tri' ? TRI.W : PAR.W, H = view === 'tri' ? TRI.H : PAR.H;
+  return { n, spacing, view, cfg, A, faces, multi, wx, wy, tu, tv, segW, W, H, triW, parW, extraFace, atInf };
+}
+
+/* ---- labels for chords and exact coordinates ---- */
+function ptLabel(sc, side, k) { // side 'L' or 'R', index in model
+  if (sc.spacing === 'harmonic') return side + (k === 1 ? '1' : '1/' + k);
+  return side + k;
+}
+function segLabel(sc, si) {
+  const s = sc.cfg.segs[si];
+  if (!s.chord) return sc.cfg.model === 'axes' ? (s.p[1] === 0 && s.q[1] === 0 ? 'left side' : 'right side') : (s.p[1] === 0 ? 'left side' : 'right side');
+  const [a, b] = s.tag;
+  const lab = ptLabel(sc, 'L', a) + '–' + ptLabel(sc, 'R', b);
+  const isBase = sc.spacing === 'harmonic' ? (a === 1 && b === 1) : (a === sc.n && b === sc.n);
+  return isBase ? 'base (' + lab + ')' : lab;
+}
+function exactCoord(sc, v) {
+  const A = sc.A;
+  if (sc.spacing === 'equal') return '(' + frac(A.vX[v], A.vD[v]) + ', ' + frac(A.vY[v], A.vD[v]) + ')';
+  if (sc.spacing === 'harmonic') { const X = A.vX[v], Y = A.vY[v], D = A.vD[v]; return '(' + frac(D - Y, X) + ', ' + frac(Y, X) + ')'; }
+  return '(' + (A.vx[v] / 1000).toFixed(4) + ', ' + (A.vy[v] / 1000).toFixed(4) + ')';
+}
+function coordNote(sc) {
+  if (sc.spacing === 'equal') return 'exact coordinates in the frame Lk = (k, 0), Rk = (0, k)';
+  if (sc.spacing === 'harmonic') return 'exact coordinates in the frame L(1/k) = (1/k, 0), R(1/k) = (0, 1/k)';
+  return 'coordinates in the frame Lk ≈ (k, 0), Rk ≈ (0, k) (random offsets)';
+}
+
+/* ================= small multiples ================= */
+function drawStatic(canvas, sc, px) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = px, h = Math.round(px * sc.H / sc.W);
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr * w / sc.W, 0, 0, dpr * w / sc.W, 0, 0);
+  ctx.fillStyle = css('--surface-1'); ctx.fillRect(0, 0, sc.W, sc.H);
+  for (const f of sc.faces) { ctx.beginPath(); f.poly.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = sideColor(f.sides); ctx.fill(); }
+  ctx.strokeStyle = css('--chord'); ctx.lineWidth = 1.2 * sc.W / w;
+  ctx.beginPath(); for (const s of sc.segW) if (s) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); } ctx.stroke();
+  ctx.lineWidth = 2 * sc.W / w; ctx.beginPath(); ctx.moveTo(...TRI.apex); ctx.lineTo(...TRI.bl); ctx.lineTo(...TRI.br); ctx.closePath(); ctx.stroke();
+  for (const v of sc.multi) { ctx.beginPath(); ctx.arc(sc.wx[v], sc.wy[v], 3.2 * sc.W / w, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.2 * sc.W / w; ctx.stroke(); }
+}
+(function minis() {
+  const box = $('minis');
+  for (let n = 1; n <= 8; n++) {
+    const sc = computeScene(n, 'equal', 'tri', 1);
+    const d = document.createElement('div'); d.className = 'mini';
+    const c = document.createElement('canvas'); d.appendChild(c);
+    const g = n * n + C2(n) ** 2, a = sc.faces.length;
+    const t = document.createElement('div'); t.innerHTML = '<b>n = ' + n + '</b>: ' + a + (a === 1 ? ' region' : ' regions') + (a < g ? ' <span class="hint">(generic ' + g + ')</span>' : '') + (sc.multi.length ? '<br><span class="hint">' + sc.multi.length + ' multiple points</span>' : '<br><span class="hint">no multiple points</span>');
+    d.appendChild(t); box.appendChild(d);
+    drawStatic(c, sc, 220);
+    d.style.cursor = 'pointer'; d.title = 'open in the visualizer';
+    d.onclick = () => { setN(n); $('spacing').value = 'equal'; $('view').value = 'tri'; recompute(); $('viz').scrollIntoView({ behavior: 'smooth' }); };
+  }
+})();
+
+/* ================= interactive visualizer ================= */
+const cbox = $('cbox'), cv0 = $('cv0'), cv1 = $('cv1'), tip = $('tip');
+const V = { sc: null, z: 1, tx: 0, ty: 0, fitZ: 1, cw: 600, ch: 600, filter: new Set(), sel: -1, hov: -1, selPt: -1, hovPt: -1, order: [], oi: -1, grid: null, paths: null, snap: null, timer: 0, seed: 1 };
+function setN(n) { n = Math.max(1, Math.min(40, n | 0)); $('nR').value = n; $('nN').value = n; }
+
+function layout() {
+  const w = cbox.clientWidth;
+  const sc = V.sc; const aspect = sc ? sc.H / sc.W : 1.15;
+  const h = Math.round(Math.min(w * aspect, Math.max(420, window.innerHeight * 0.82)));
+  cbox.style.height = h + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  for (const c of [cv0, cv1]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+  V.cw = w; V.ch = h;
+  if (!V.snap) V.snap = document.createElement('canvas');
+  V.snap.width = cv0.width; V.snap.height = cv0.height;
+}
+function fit() {
+  const sc = V.sc; const z = Math.min(V.cw / sc.W, V.ch / sc.H);
+  V.fitZ = z; V.z = z; V.tx = (V.cw - sc.W * z) / 2; V.ty = (V.ch - sc.H * z) / 2;
+}
+function buildPaths() {
+  const sc = V.sc, byK = new Map(), grey = new Path2D();
+  for (const f of sc.faces) {
+    const k = sideClass(f.sides);
+    const p = V.filter.has(k) ? (byK.get(k) || (byK.set(k, new Path2D()), byK.get(k))) : grey;
+    const P = f.poly; p.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) p.lineTo(P[i][0], P[i][1]); p.closePath();
+  }
+  const ch = new Path2D(), bd = new Path2D();
+  sc.cfg.segs.forEach((s, i) => { const w = sc.segW[i]; if (!w) return; const P = s.chord ? ch : bd; P.moveTo(w[0], w[1]); P.lineTo(w[2], w[3]); });
+  V.paths = { byK, grey, ch, bd };
+}
+function buildGrid() {
+  const sc = V.sc, G = 160, gx = sc.W / G, gy = sc.H / G;
+  const cnt = new Int32Array(G * G + 1);
+  const rng = sc.faces.map(f => { const i0 = Math.max(0, Math.floor(f.bb[0] / gx)), i1 = Math.min(G - 1, Math.floor(f.bb[2] / gx)), j0 = Math.max(0, Math.floor(f.bb[1] / gy)), j1 = Math.min(G - 1, Math.floor(f.bb[3] / gy)); return [i0, i1, j0, j1]; });
+  rng.forEach(([i0, i1, j0, j1]) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cnt[j * G + i + 1]++; });
+  for (let k = 1; k <= G * G; k++) cnt[k] += cnt[k - 1];
+  const fillp = cnt.slice(0, G * G), items = new Int32Array(cnt[G * G]);
+  rng.forEach(([i0, i1, j0, j1], f) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) items[fillp[j * G + i]++] = f; });
+  V.grid = { G, gx, gy, start: cnt, items };
+}
+function inPoly(P, x, y) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+  }
+  return c;
+}
+function faceAt(wxp, wyp) {
+  const g = V.grid; if (!g) return -1;
+  const i = Math.floor(wxp / g.gx), j = Math.floor(wyp / g.gy);
+  if (i < 0 || j < 0 || i >= g.G || j >= g.G) return -1;
+  const c = j * g.G + i; let best = -1;
+  for (let k = g.start[c]; k < g.start[c + 1]; k++) { const f = g.items[k], F = V.sc.faces[f]; const b = F.bb; if (wxp < b[0] || wxp > b[2] || wyp < b[1] || wyp > b[3]) continue; if (inPoly(F.poly, wxp, wyp)) { best = f; break; } }
+  return best;
+}
+function pointAt(sx, sy) {
+  if (!$('showMulti').checked) return -1;
+  const sc = V.sc; let best = -1, bd = 9;
+  for (const v of sc.multi) { const dx = sc.wx[v] * V.z + V.tx - sx, dy = sc.wy[v] * V.z + V.ty - sy; const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = v; } }
+  return best;
+}
+
+function renderFull() {
+  const sc = V.sc, ctx = cv0.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv0.width, cv0.height);
+  ctx.fillStyle = css('--surface-1'); ctx.fillRect(0, 0, cv0.width, cv0.height);
+  ctx.setTransform(dpr * V.z, 0, 0, dpr * V.z, dpr * V.tx, dpr * V.ty);
+  ctx.fillStyle = css('--inactive'); ctx.fill(V.paths.grey);
+  for (const [k, p] of V.paths.byK) { ctx.fillStyle = sideColor(k); ctx.globalAlpha = 0.88; ctx.fill(p); }
+  ctx.globalAlpha = 1;
+  const px = 1 / V.z;
+  if ($('showChords').checked) { ctx.strokeStyle = css('--chord'); ctx.lineWidth = (sc.n > 25 ? 0.35 : sc.n > 12 ? 0.6 : 0.9) * px * Math.min(3, Math.max(1, V.z / V.fitZ / 3)); ctx.stroke(V.paths.ch); }
+  ctx.strokeStyle = css('--ink'); ctx.lineWidth = 2 * px; ctx.stroke(V.paths.bd);
+  if (sc.view === 'tri') { ctx.beginPath(); ctx.moveTo(...TRI.apex); ctx.lineTo(...TRI.bl); ctx.lineTo(...TRI.br); ctx.closePath(); ctx.stroke(); }
+  // screen-space overlays
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if ($('showMulti').checked) {
+    const big = V.z / V.fitZ > 6;
+    for (const v of sc.multi) {
+      const x = sc.wx[v] * V.z + V.tx, y = sc.wy[v] * V.z + V.ty; if (x < -10 || y < -10 || x > V.cw + 10 || y > V.ch + 10) continue;
+      const m = sc.A.vChords[v], r = Math.min(9, 1.3 + 0.9 * m) * (sc.n > 25 && !big ? 0.6 : 1);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#1d1d1b'; ctx.stroke();
+      if (big) { ctx.fillStyle = '#1d1d1b'; ctx.font = '600 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m, x, y + 0.5); }
+    }
+  }
+  if ($('showLabels').checked && sc.n <= 24) drawLabels(ctx);
+  // snapshot
+  const sctx = V.snap.getContext('2d'); sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, V.snap.width, V.snap.height); sctx.drawImage(cv0, 0, 0);
+  V.snapT = { z: V.z, tx: V.tx, ty: V.ty };
+  renderOverlay();
+}
+function drawLabels(ctx) {
+  const sc = V.sc, n = sc.n;
+  ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui'; ctx.textBaseline = 'middle';
+  const S = (p) => [p[0] * V.z + V.tx, p[1] * V.z + V.ty];
+  const placed = [];
+  const free = (x, y) => { for (const q of placed) if (Math.abs(q[0] - x) < 22 && Math.abs(q[1] - y) < 12) return false; placed.push([x, y]); return true; };
+  for (let k = 1; k <= n; k++) {
+    let pl, pr;
+    if (sc.cfg.model === 'axes') {
+      const A = sc.cfg.A, B = sc.cfg.B, sx = sc.cfg.sx, sy = sc.cfg.sy;
+      if (sc.view === 'tri') { pl = sc.triW(A[k] / sx, 0); pr = sc.triW(0, B[k] / sy); }
+      else { pl = sc.parW(sx / A[k], 0); pr = sc.parW(sy / B[k], 1); }
+    } else {
+      if (sc.view === 'tri') { pl = sc.triW(1 / k, 0); pr = sc.triW(0, 1 / k); }
+      else { pl = sc.parW(k, 0); pr = sc.parW(k, 1); }
+    }
+    const a = S(pl), b = S(pr);
+    if (sc.view === 'tri') { ctx.textAlign = 'right'; if (free(a[0] - 6, a[1])) ctx.fillText(ptLabel(sc, 'L', k), a[0] - 6, a[1]); ctx.textAlign = 'left'; if (free(b[0] + 6, b[1])) ctx.fillText(ptLabel(sc, 'R', k), b[0] + 6, b[1]); }
+    else { ctx.textAlign = 'center'; if (free(a[0], a[1] - 12)) ctx.fillText(ptLabel(sc, 'L', k), a[0], a[1] - 12); if (free(b[0], b[1] + 12)) ctx.fillText(ptLabel(sc, 'R', k), b[0], b[1] + 12); }
+  }
+}
+function quickRender() {
+  const ctx = cv0.getContext('2d'), dpr = window.devicePixelRatio || 1, s = V.snapT; if (!s) return renderFull();
+  const r = V.z / s.z;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = css('--surface-1'); ctx.fillRect(0, 0, cv0.width, cv0.height);
+  ctx.setTransform(r, 0, 0, r, (V.tx - s.tx * r) * dpr, (V.ty - s.ty * r) * dpr); ctx.drawImage(V.snap, 0, 0);
+  renderOverlay();
+  clearTimeout(V.timer); V.timer = setTimeout(renderFull, V.sc.faces.length > 60000 ? 260 : 90);
+}
+function renderOverlay() {
+  const sc = V.sc, ctx = cv1.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv1.width, cv1.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const S = (p) => [p[0] * V.z + V.tx, p[1] * V.z + V.ty];
+  const outline = (f, col, w, fill) => { const P = sc.faces[f].poly.map(S); ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); };
+  if (V.selPt >= 0) {
+    ctx.lineWidth = 2.2; ctx.strokeStyle = css('--series-8');
+    for (const si of sc.A.vSegs[V.selPt]) { const w = sc.segW[si]; if (!w) continue; const a = S([w[0], w[1]]), b = S([w[2], w[3]]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    const p = S([sc.wx[V.selPt], sc.wy[V.selPt]]); ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 7); ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  if (V.sel >= 0) {
+    const f = sc.faces[V.sel], b = f.bb, sz = Math.max(b[2] - b[0], b[3] - b[1]) * V.z;
+    outline(V.sel, '#000', 3.2, 'rgba(0,0,0,0.25)'); outline(V.sel, '#fff', 1.2);
+    if (sz < 14) { const c = S(f.c); ctx.beginPath(); ctx.arc(c[0], c[1], 16, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke(); }
+  }
+  if (V.hov >= 0 && V.hov !== V.sel) outline(V.hov, '#000', 1.8, 'rgba(255,255,255,0.35)');
+  if (V.hovPt >= 0) { const p = S([sc.wx[V.hovPt], sc.wy[V.hovPt]]); ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke(); }
+}
+
+function stats() {
+  const sc = V.sc, n = sc.n, A = sc.A;
+  const extra = sc.cfg.model === 'parallel' ? 1 : 0; // the apex cell/vertex not in the K(n,n) model
+  const F = A.faces.length + extra, Vt = A.nv + extra, Et = A.nEdges + 2 * extra;
+  const gen = n * n + C2(n) ** 2;
+  const mult = {}; let interior = 0;
+  for (let i = 0; i < A.nv; i++) { const isInt = sc.cfg.model === 'axes' ? (A.vX[i] > 0 && A.vY[i] > 0) : (A.vY[i] > 0 && A.vY[i] < A.vD[i]); if (!isInt) continue; interior++; const m = A.vChords[i]; if (m >= 3) mult[m] = (mult[m] || 0) + 1; }
+  let D = 0; for (const m in mult) D += mult[m] * (m - 1) * (m - 2) / 2;
+  let check = '';
+  if (sc.spacing === 'equal') { const r = TERMS.rows[n - 1]; check = r && r.a === F ? '<span class="ok">✓ A332953(' + n + ')</span>' : '✗'; }
+  else if (sc.spacing === 'harmonic') { let s = n * n; for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) if (gcd(i, j) === 1) s += (n - i) * (n - j); check = s === F ? '<span class="ok">✓ n²+Σ(n−i)(n−j)</span>' : '✗ ' + s; }
+  else check = F === gen ? '<span class="ok">✓ = generic</span>' : '<span>has coincidences</span>';
+  let h = '<div>regions</div><div><b>' + fmt(F) + '</b></div><div>check</div><div>' + check + '</div>' +
+    '<div>generic n²+C(n,2)²</div><div>' + fmt(gen) + '</div><div>deficit Σ C(m−1,2)</div><div>' + fmt(gen - F) + (gen - F === D ? '' : ' (≠' + D + ')') + '</div>' +
+    '<div>vertices / edges</div><div>' + fmt(Vt) + ' / ' + fmt(Et) + '</div><div>crossing pairs</div><div>' + fmt(C2(n) ** 2) + '</div>' +
+    '<div>interior points</div><div>' + fmt(interior) + '</div>';
+  const mk = Object.keys(mult).sort((a, b) => a - b);
+  if (mk.length) h += '<div>multiple points (≥ 3)</div><div>' + fmt(mk.reduce((t, m) => t + mult[m], 0)) + '</div>';
+  mk.forEach(m => { h += '<div>· where ' + m + ' meet</div><div>' + fmt(mult[m]) + '</div>'; });
+  $('stats').innerHTML = h;
+  const note = [];
+  if (sc.view === 'par' && sc.cfg.model === 'axes') note.push('Projective view: the map (x, y) ↦ (1/(x+y), y/(x+y)) sends the apex to infinity. The equally spaced points become harmonically spaced on two parallel lines (n/k for k = 1…n), and the apex cell (1 region) lies at infinity, so ' + fmt(sc.faces.length) + ' cells are drawn.');
+  if (sc.view === 'par' && sc.cfg.model === 'parallel') note.push('This is the regular drawing of K(n,n) between two parallel lines (Legendre, Griffiths). Read as the triangle with points at 1, 1/2, …, 1/n, the region count includes the apex cell at infinity: ' + fmt(sc.faces.length) + ' cells drawn + 1.');
+  if (sc.view === 'tri' && sc.cfg.model === 'parallel') note.push('Points at 1, 1/2, …, 1/n on each side. Every region is a triangle or a quadrilateral (Alekseyev–Basova–Zolotykh, Thm. 13).');
+  if (sc.spacing === 'generic') note.push('Random placement (exact integers): no three segments are concurrent, so the count equals the generic formula.');
+  if (sc.spacing === 'equal' && sc.view === 'tri') note.push('Ayliean\'s figure. White dots mark points where three or more segments meet. Hover over one to see its hyperbola, and click it to highlight its segments.');
+  $('viewnote').textContent = note.join(' ');
+}
+function polyTable() {
+  const sc = V.sc, cnt = new Map();
+  for (const f of sc.faces) { const k = sideClass(f.sides); cnt.set(k, (cnt.get(k) || 0) + 1); }
+  const ks = [...cnt.keys()].sort((a, b) => a - b), max = Math.max(...cnt.values());
+  let h = '';
+  ks.forEach(k => { const on = V.filter.has(k); h += '<tr data-k="' + k + '" style="cursor:pointer;opacity:' + (on ? 1 : 0.45) + '"><td><input type="checkbox" ' + (on ? 'checked' : '') + ' tabindex="-1"></td><td><span class="sw" style="background:' + sideColor(k) + '"></span> ' + kname(k) + '</td><td class="r">' + fmt(cnt.get(k)) + '</td><td style="width:70px"><div class="bar" style="width:' + Math.max(2, 70 * cnt.get(k) / max) + 'px"></div></td></tr>'; });
+  $('ptab').innerHTML = h;
+  $('ptab').querySelectorAll('tr').forEach(tr => tr.onclick = () => { const k = +tr.dataset.k; if (V.filter.has(k)) V.filter.delete(k); else V.filter.add(k); refilter(); });
+  V.kinds = ks;
+}
+function refilter() { buildPaths(); polyTable(); buildOrder(); renderFull(); }
+function buildOrder() {
+  const sc = V.sc, ord = [];
+  sc.faces.forEach((f, i) => { if (V.filter.has(sideClass(f.sides))) ord.push(i); });
+  const o = $('order').value, F = sc.faces;
+  if (o === 'pos') ord.sort((a, b) => (F[a].c[1] - F[b].c[1]) || (F[a].c[0] - F[b].c[0]));
+  else if (o === 'area') ord.sort((a, b) => F[a].area - F[b].area);
+  else if (o === 'areaDesc') ord.sort((a, b) => F[b].area - F[a].area);
+  else ord.sort((a, b) => (F[b].sides - F[a].sides) || (F[a].c[1] - F[b].c[1]));
+  V.order = ord; V.oi = V.sel >= 0 ? ord.indexOf(V.sel) : -1;
+}
+function select(f, zoom) {
+  V.sel = f; V.selPt = -1; V.oi = V.order.indexOf(f);
+  const sc = V.sc;
+  if (f < 0) { $('selinfo').innerHTML = '<span class="hint">Click a region, or press ▶.</span>'; renderOverlay(); return; }
+  const F = sc.faces[f];
+  let h = '<div><b>Region ' + (V.oi >= 0 ? (V.oi + 1) + ' of ' + fmt(V.order.length) : '(filtered out)') + '</b> · <span class="sw" style="background:' + sideColor(F.sides) + '"></span> ' + F.sides + ' sides</div>';
+  h += '<div>area: ' + (F.area * 100 < 0.01 ? (F.area * 100).toExponential(2) : (F.area * 100).toFixed(3)) + ' % of the triangle</div>';
+  if (F.synth) h += '<div>the apex cell, bounded by L1/' + sc.n + '–R1/' + sc.n + ' and the two sides</div>';
+  else {
+    const sides = []; let last = -1;
+    F.s.forEach(si => { if (si !== last) sides.push(si); last = si; });
+    if (sides.length > 1 && sides[0] === sides[sides.length - 1]) sides.pop();
+    const labs = sides.map(si => segLabel(sc, si)).filter((l, i, a) => i === 0 || l !== a[i - 1]);
+    if (labs.length > 1 && labs[0] === labs[labs.length - 1]) labs.pop();
+    h += '<div style="margin-top:4px">sides lie on: <span class="mono">' + labs.join(', ') + '</span></div>';
+    const corners = F.v.filter((v, i) => { const a = F.s[(i - 1 + F.s.length) % F.s.length], b = F.s[i]; return a !== b; });
+    h += '<div style="margin-top:4px">corners (' + coordNote(sc) + '):<br><span class="mono">' + corners.map(v => exactCoord(sc, v) + (sc.A.vChords[v] >= 3 && sc.multi.includes(v) ? '<sup>' + sc.A.vChords[v] + '</sup>' : '')).join('<br>') + '</span></div>';
+  }
+  $('selinfo').innerHTML = h;
+  if (zoom && $('autoZoom').checked) zoomTo(F);
+  else renderOverlay();
+}
+function zoomTo(F) {
+  const b = F.bb, w = Math.max(b[2] - b[0], 1e-9), h = Math.max(b[3] - b[1], 1e-9);
+  const onScreen = Math.max(w, h) * V.z;
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  let z = V.z;
+  if (onScreen < 40 || onScreen > V.cw * 0.9) z = Math.min(V.cw / w, V.ch / h) * 0.18;
+  z = Math.max(V.fitZ, Math.min(z, V.fitZ * 4000));
+  const sx = cx * V.z + V.tx, sy = cy * V.z + V.ty;
+  if (z === V.z && sx > 20 && sy > 20 && sx < V.cw - 20 && sy < V.ch - 20) { renderOverlay(); return; }
+  V.z = z; V.tx = V.cw / 2 - cx * z; V.ty = V.ch / 2 - cy * z; renderFull();
+}
+function step(d) { if (!V.order.length) return; let i = V.oi + d; if (i < 0) i = V.order.length - 1; if (i >= V.order.length) i = 0; select(V.order[i], true); }
+
+function pointInfo(v) {
+  const sc = V.sc, A = sc.A, segs = A.vSegs[v].filter(si => sc.cfg.segs[si].chord);
+  let h = '<b>' + segs.length + ' segments meet</b> at ' + exactCoord(sc, v) + '<br><span class="mono">' + segs.map(si => segLabel(sc, si)).join(', ') + '</span>';
+  if (sc.spacing === 'equal') { const x = frac(A.vX[v], A.vD[v]), y = frac(A.vY[v], A.vD[v]); const xy = frac(A.vX[v] * A.vY[v], A.vD[v] * A.vD[v]); h += '<br>all (a, b) on (a − ' + x + ')(b − ' + y + ') = ' + xy; }
+  return h + '<br><span class="hint">loses C(' + (segs.length - 1) + ',2) = ' + ((segs.length - 1) * (segs.length - 2) / 2) + ' region(s) vs. generic</span>';
+}
+
+function recompute() {
+  const n = +$('nN').value, spacing = $('spacing').value, view = $('view').value;
+  $('busy').textContent = n > 25 ? 'computing…' : '';
+  $('reseed').disabled = spacing !== 'generic';
+  setTimeout(() => {
+    const t0 = performance.now();
+    V.sc = computeScene(n, spacing, view, V.seed);
+    V.sel = -1; V.hov = -1; V.selPt = -1; V.hovPt = -1;
+    if (!V.filter.size || V.filterAuto) { V.filter = new Set([3, 4, 5, 6, 7, 8, 9, 10]); V.filterAuto = true; }
+    layout(); fit(); buildPaths(); buildGrid(); polyTable(); buildOrder(); stats(); renderFull(); select(-1);
+    $('busy').textContent = 'computed in ' + Math.round(performance.now() - t0) + ' ms';
+  }, 10);
+}
+
+/* events */
+$('nR').oninput = () => { $('nN').value = $('nR').value; clearTimeout(V.rt); V.rt = setTimeout(recompute, 120); };
+$('nN').onchange = () => { setN(+$('nN').value); recompute(); };
+$('spacing').onchange = recompute; $('view').onchange = recompute;
+$('reseed').onclick = () => { V.seed = (V.seed * 7919 + 17) % 100003; recompute(); };
+['showChords', 'showMulti', 'showLabels'].forEach(id => $(id).onchange = renderFull);
+$('fAll').onclick = () => { V.filter = new Set([3, 4, 5, 6, 7, 8, 9, 10]); V.filterAuto = true; refilter(); };
+$('fNone').onclick = () => { V.filter = new Set(); V.filterAuto = false; refilter(); };
+$('ptab').addEventListener('click', () => { V.filterAuto = false; });
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('rand').onclick = () => { if (V.order.length) select(V.order[Math.floor(Math.random() * V.order.length)], true); };
+$('order').onchange = () => { buildOrder(); select(V.sel, false); };
+$('zin').onclick = () => zoomAt(V.cw / 2, V.ch / 2, 1.6); $('zout').onclick = () => zoomAt(V.cw / 2, V.ch / 2, 1 / 1.6);
+$('zfit').onclick = () => { fit(); renderFull(); };
+function zoomAt(sx, sy, k) {
+  const z = Math.max(V.fitZ * 0.5, Math.min(V.z * k, V.fitZ * 5000)); k = z / V.z;
+  V.tx = sx - (sx - V.tx) * k; V.ty = sy - (sy - V.ty) * k; V.z = z; quickRender();
+}
+cv1.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv1.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018))); }, { passive: false });
+let drag = null;
+cv1.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty, moved: false }; cv1.setPointerCapture(e.pointerId); });
+cv1.addEventListener('pointermove', (e) => {
+  const r = cv1.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (drag.moved) { V.tx = drag.tx + dx; V.ty = drag.ty + dy; tip.style.display = 'none'; quickRender(); return; } }
+  const pt = pointAt(sx, sy);
+  const f = pt >= 0 ? -1 : faceAt((sx - V.tx) / V.z, (sy - V.ty) / V.z);
+  if (pt !== V.hovPt || f !== V.hov) { V.hovPt = pt; V.hov = f; renderOverlay(); }
+  if (pt >= 0) tip.innerHTML = pointInfo(pt);
+  else if (f >= 0) { const F = V.sc.faces[f]; const oi = V.order.indexOf(f); tip.innerHTML = '<b>' + F.sides + '-sided</b> region' + (oi >= 0 ? ' #' + (oi + 1) : '') + '<br>area ' + (F.area * 100 < 0.01 ? (F.area * 100).toExponential(2) : (F.area * 100).toFixed(3)) + ' % of the triangle<br><span class="hint">click to select</span>'; }
+  if (pt >= 0 || f >= 0) { tip.style.display = 'block'; tip.style.left = Math.min(sx + 14, V.cw - 240) + 'px'; tip.style.top = Math.min(sy + 14, V.ch - 90) + 'px'; } else tip.style.display = 'none';
+});
+cv1.addEventListener('pointerup', (e) => {
+  const was = drag; drag = null; if (was && was.moved) { clearTimeout(V.timer); renderFull(); return; }
+  const r = cv1.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const pt = pointAt(sx, sy);
+  if (pt >= 0) { V.selPt = pt; V.sel = -1; $('selinfo').innerHTML = pointInfo(pt); renderOverlay(); return; }
+  const f = faceAt((sx - V.tx) / V.z, (sy - V.ty) / V.z); select(f, false);
+});
+cv1.addEventListener('pointerleave', () => { tip.style.display = 'none'; V.hov = -1; V.hovPt = -1; renderOverlay(); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const r = $('viz').getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
+  if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
+});
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (!V.sc) return; layout(); fit(); renderFull(); drawCharts(); }, 150); });
+recompute();
+})();
+</script>
+</body>
+</html>
