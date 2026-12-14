@@ -1,0 +1,16 @@
+import base64, json, sys, os
+here=os.path.dirname(os.path.abspath(__file__))
+ct=open(os.path.join(here,'ciphertext_queue.txt')).read().strip()
+L1=base64.b64decode(ct, validate=True)
+print('layer1 bytes', len(L1)); print(repr(L1[:60]))
+txt=L1.decode('ascii')
+toks=txt.split(' ')
+print('hex tokens', len(toks), 'distinct', sorted(set(toks)))
+L2=bytes(int(t,16) for t in toks)
+s=L2.decode('utf-8')
+print('utf8 chars', len(s))
+from collections import Counter
+print(Counter(s))
+open(os.path.join(here,'../results/layer1_hex.txt'),'w').write(txt)
+open(os.path.join(here,'../results/layer2_braille.txt'),'w',encoding='utf-8').write(s)
+print(s)

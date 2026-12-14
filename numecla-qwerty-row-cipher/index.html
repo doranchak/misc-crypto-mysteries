@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“I made my own cipher!” (Numecla) — solved: QWERTY keyboard-row cipher</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --r0:#ffe3c4; --r0b:#d9893a; --rA:#d6e4ff; --rAb:#4a73c9; --rB:#f1dcff; --rBb:#9a55c9;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --r0:#5a3b17; --r0b:#e0a060; --rA:#24385e; --rAb:#8fb4ff; --rB:#43275a; --rBb:#d29cff; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:30px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-family:var(--mono);font-size:1.1rem;font-weight:600;margin-top:4px;word-break:break-word}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  .src{font-family:var(--mono);font-size:.86rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-all}
+  /* keyboard */
+  .kb{display:flex;flex-direction:column;gap:7px;margin:14px 0 6px;user-select:none}
+  .kbrow{display:flex;gap:6px;align-items:center}
+  .kbrow .rl{width:92px;flex:none;font-size:.72rem;color:var(--muted);text-align:right;padding-right:6px;line-height:1.15}
+  .key{width:62px;height:62px;flex:none;border-radius:9px;border:2px solid var(--line);background:var(--card);
+       display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .1s}
+  .key .L{font-size:1.45rem;font-weight:700;line-height:1}
+  .key .C{font-family:var(--mono);font-size:.95rem;font-weight:700;margin-top:4px}
+  .key.num{background:transparent;border-style:dashed;height:44px}
+  .key.num .L{font-size:1.2rem;color:var(--muted)}
+  .key.r0{background:var(--r0);border-color:var(--r0b)} .key.r0 .C{color:var(--r0b)}
+  .key.rA{background:var(--rA);border-color:var(--rAb)} .key.rA .C{color:var(--rAb)}
+  .key.rB{background:var(--rB);border-color:var(--rBb)} .key.rB .C{color:var(--rBb)}
+  .key.anchor{box-shadow:0 0 0 3px var(--fg) inset}
+  .key.hot{transform:scale(1.12);box-shadow:0 0 0 3px var(--accent)}
+  .key.unused{opacity:.45}
+  .ind1{width:22px;flex:none} .ind2{width:44px;flex:none}
+  @media (max-width:760px){ .key{width:40px;height:46px} .key .L{font-size:1.05rem} .key .C{font-size:.7rem} .kbrow .rl{width:56px;font-size:.6rem} .ind1{width:12px} .ind2{width:24px} }
+  /* token strip */
+  .strip{display:flex;flex-wrap:wrap;gap:3px 3px;margin:10px 0;font-family:var(--mono)}
+  .tk{display:flex;flex-direction:column;align-items:center;min-width:26px;border:1px solid var(--line);border-radius:5px;padding:2px 2px;background:var(--card);cursor:default}
+  .tk span{display:block;height:20px;line-height:20px;font-size:.88rem}
+  .tk .c{font-weight:700} .tk .p{color:var(--accent);font-weight:700}
+  .tk.r0{background:var(--r0)} .tk.rA{background:var(--rA)} .tk.rB{background:var(--rB)}
+  .tk.sp{border:none;background:none;min-width:12px}
+  .tk.pu{border:none;background:none;min-width:10px}
+  .tk.br{flex-basis:100%;height:6px;border:none;background:none;padding:0}
+  textarea{width:100%;font-family:var(--mono);font-size:.92rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);min-height:74px}
+  .out{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;white-space:pre-wrap;word-break:break-word}
+  .tbl2{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;font-family:var(--mono);font-size:.85rem;margin:8px 0}
+  .tbl2 div{border:1px solid var(--line);border-radius:5px;text-align:center;padding:3px 0;background:var(--card)}
+  .tbl2 div b{display:block;font-size:1rem}
+  .tbl2 .r0{background:var(--r0)} .tbl2 .rA{background:var(--rA)} .tbl2 .rB{background:var(--rB)}
+  @media (max-width:760px){.tbl2{grid-template-columns:repeat(7,1fr)}}
+  .pill{display:inline-block;padding:0 7px;border-radius:9px;font-size:.78rem;font-weight:600}
+  .pill.ok{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent)}
+  tr.best td{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“I made my own cipher!” — solved: the <em>Numecla</em> keyboard-row cipher</h1>
+<div class="sub">r/ciphers post <a href="https://www.reddit.com/r/ciphers/comments/1yjjqz5/i_made_my_own_cipheri_did_it_a_bit_quickly_i_just/">1yjjqz5</a> by u/elmaxi95xd, 13 Dec 2026 (flair “Challenge”). Report written 2026-12-13.</div>
+
+<div class="card answer">
+  <div class="label">Plaintext <span class="pill ok">fully decoded · exact round trip</span></div>
+  <div class="pt">Decipher me, you probably don't know this, but my name is Numecla.<br><br>The following will show you some garbage text: qwoqwiairbirwautwbqyeauwoiebriweawet</div>
+  <p style="margin-top:12px"><b>Method.</b> Each letter is written as its position on a QWERTY keyboard. A bare digit stands for the key <b>just below that digit</b>, so the number row maps onto the top letter row (1→Q, 2→W … 0→P). A digit followed by <b>A</b> counts along <b>the row that contains the A key</b> (1A=A, 2A=S … 9A=L). A digit followed by <b>B</b> counts along <b>the row that contains the B key</b> (1B=Z, 2B=X … 7B=M). That is what OP's spoiler hint meant: “xA and xB are actually something real”. The A and B are real keys that name the home row and the bottom row.</p>
+  <p>Those three rows have 10 + 9 + 7 = 26 keys, so each letter has exactly one code. No key word, no homophones. The tail after “garbage text:” really is garbage: random-looking digits, mostly from the number row. It decodes to the letter string shown, and none of the second-layer tests below turned it into English.</p>
+</div>
+
+<div class="kb" id="kb" aria-label="QWERTY keyboard with the cipher codes"></div>
+<p class="sub" style="font-size:.85rem">Dashed boxes: the number-row digits. Each coloured key shows its letter and its cipher code. The outlined A and B keys are the “something real” from the hint: they name the rows that the A and B suffixes refer to. Faded keys (J, Z, V; Q appears only in the garbage tail) do not occur in the message proper. Hover a token below to light up its key.</p>
+
+<h2>1. Source material</h2>
+<p>The post is text only, with no images or gallery. Selftext as archived by Arctic Shift (the post is flagged as edited, and this is the archived copy):</p>
+<div class="src">I'm not going to deliver the actual encryption, just an encrypted text with it, its encrypted in english and hint: &gt;!xA and xB are actually something real!&lt;.
+
+3A33B806A34 7B3, 697 0495B1A5B9A6 3A96B'5 8A6B92 56A82A, 5B75 7B6 6B1A7B3 82A 6B77B33B9A1A.
+
+56A3 4A99A9A9286B5A 289A9A 2A6A92 697 2A97B3 5A1A45B1A5A3 532B5: 1291281A845B8421A7525B1631A729835B48231A235</div>
+<p>Title: “I made my own cipher!I did it a bit quickly, I just want to know if it's easy to decipher :D”. The <code>&gt;!…!&lt;</code> marks are Reddit spoiler tags around the hint.</p>
+<h3>Thread and author history (checked 2026-12-13)</h3>
+<ul>
+  <li>Thread comments (Arctic Shift <code>comments/search?link_id=1yjjqz5</code>; Pullpush returned none): AutoModerator's standard notice, and u/ASGTTEOT: “Never mind”. That looks like a retracted attempt. <b>Nobody in the thread had posted a solution</b> when this report was written.</li>
+  <li>u/elmaxi95xd has only this one post in the archive and no comments. There are no crossposts, follow-ups or answers in r/codes, r/Cipher or r/Decoders.</li>
+  <li>Raw JSON saved in <code>results/source/</code>.</li>
+</ul>
+
+<h2>2. Transcription and tokens</h2>
+<p>The ciphertext is typed, so nothing needs to be read off an image. The only judgement call is how to split it into tokens. I read every digit, plus an optional following <code>A</code> or <code>B</code>, as one symbol: regex <code>\d[AB]?</code>. That gives <b>125 tokens</b> of <b>23 distinct</b> kinds. Spaces, commas, the apostrophe, the full stop and the colon are kept as they are. Under this split, word lengths and punctuation look like English straight away: <code>3A 9 6B ' 5</code> has the shape of “don't”, <code>697</code> appears twice, and the sentence ends in “:” followed by a run of digits.</p>
+<div class="strip" id="strip"></div>
+<p class="sub" style="font-size:.85rem">Top line: cipher token. Bottom line: decoded letter. Colour shows the keyboard row: <span class="pill" style="background:var(--r0)">bare digit = top row</span> <span class="pill" style="background:var(--rA)">xA = A row</span> <span class="pill" style="background:var(--rB)">xB = B row</span></p>
+
+<h2>3. Full key table</h2>
+<h3>Symbol → letter</h3>
+<div class="tbl2" id="s2l"></div>
+<h3>Letter → symbol</h3>
+<div class="tbl2" id="l2s"></div>
+<table style="width:auto;margin-top:10px">
+<tr><th>Token</th><th>Count in post</th><th>Letter</th></tr>
+<tbody id="freq"></tbody>
+</table>
+
+<h2>4. How it was found</h2>
+<ol>
+  <li><b>Tokenise.</b> With <code>\d[AB]?</code> tokens, the 23 symbol types fit a simple substitution of an English text. OP said the text is English.</li>
+  <li><b>Pattern word.</b> <code>4A 9 9A 9A 9 2 8 6B 5A</code> is a 9-letter word with the shape <i>x A B B A y z u v</i>. The common English word with that shape is <b>following</b>. That fixes 9=O, 9A=L, 2=W, 8=I, 6B=N, 5A=G, 4A=F.</li>
+  <li><b>Chain.</b> <code>2 8 9A 9A</code> = W I L L → <b>will</b>. <code>2A 6A 9 2</code> = ? ? O W → <b>show</b>. <code>5 6A 3</code> before “following” → <b>the</b>. <code>6 9 7</code> → <b>you</b>. <code>2A 9 7B 3</code> → <b>some</b>. <code>5A 1A 4 5B 1A 5A 3</code> → <b>garbage</b>. <code>5 3 2B 5</code> → <b>text</b>. The first sentence then reads at once: <b>decipher me, you probably don't know this, but my name is Numecla.</b></li>
+  <li><b>Recognise the system.</b> The bare digits now read 2=W, 3=E, 4=R, 5=T, 6=Y, 7=U, 8=I, 9=O, 0=P: the QWERTY top row, each letter sitting under its digit. The A-suffixed codes give A=1A, S=2A, D=3A, F=4A, G=5A, H=6A, K=8A, L=9A: the home row, counted from A. The B-suffixed codes give C=3B, B=5B, N=6B, M=7B: the bottom row, counted from Z. The rule also fixes the remaining codes: 2B=X (seen once, in “text”), 1=Q (seen only in the garbage tail), and 7A=J, 1B=Z, 4B=V, which never occur.</li>
+  <li><b>Read the hint.</b> “xA and xB are actually something real” fits this rule exactly. <i>A</i> and <i>B</i> are not abstract markers. They are the actual A and B keys, and each one names the keyboard row it sits on.</li>
+</ol>
+
+<h2>5. Evidence and checks</h2>
+<ul>
+  <li><b>Every token decodes</b>, and every word is a real English word apart from the self-declared name “Numecla”. Re-encoding the plaintext with the keyboard rule gives back OP's ciphertext <b>character for character</b>, including punctuation and the garbage tail (<code>work/decode.py</code> asserts the round trip).</li>
+  <li><b>The construction is natural.</b> 10 + 9 + 7 keys gives exactly 26 letters, one code each. Nothing had to be invented to make the key fit.</li>
+  <li><b>The name.</b> “my name is <b>Numecla</b>” (<code>6B 7 7B 3 3B 9A 1A</code>) is presumably what OP calls the cipher. It is not a typo of any English word. <i>Speculation only:</i> it may blend <i>num(ber)</i> with Spanish <i>tecla</i> (“key”), which would fit a number-to-key cipher. Nothing in the post confirms this.</li>
+</ul>
+<h3>Is the “garbage text” hiding a second layer?</h3>
+<p>The tail <code>1291281A845B8421A7525B1631A729835B48231A235</code> is 36 tokens. 34 are bare digits, plus five 1A and four 5B. It decodes to <code>qwoqwiairbirwautwbqyeauwoiebriweawet</code>, which the plaintext itself calls garbage. To be thorough, I scored simple transforms with a quadgram log-frequency model (average per quadgram, built from Norvig's <code>count_1w</code> top-50k words) and compared them with English and shuffled controls of the same kind. Script: <code>work/garbage_check.py</code>. Output: <code>results/garbage_check.txt</code>.</p>
+<table style="width:auto">
+<tr><th>Text / transform</th><th>avg log-score</th></tr>
+<tr><td>English reference sentences (4)</td><td>−14.6 … −16.6</td></tr>
+<tr><td>Shuffled English letters (200)</td><td>mean −21.9, max −17.7</td></tr>
+<tr><td>garbage as decoded</td><td>−23.4</td></tr>
+<tr><td>best Caesar shift / reversed + best Caesar</td><td>−22.9 / −22.7</td></tr>
+<tr><td>Atbash</td><td>−25.3</td></tr>
+<tr><td>keyboard neighbour shift −2 / −1 / +1 / +2</td><td>−24.7 / −25.0 / −18.9 / −23.2</td></tr>
+<tr><td>bare digits read on the A row / B row</td><td>−24.2 / −25.3</td></tr>
+<tr><td>every 2nd / every 3rd letter (all offsets)</td><td>−20.8 … −25.3</td></tr>
+</table>
+<p>All of these fall inside the shuffled-letters range or below it. None comes close to English. (The +1 neighbour shift scores best, but it is still within noise and gives no words.) The tail is consistent with keys hit at random, mostly along the number row, so I am treating it as the decoy OP says it is.</p>
+
+<h2>6. Interactive decoder / encoder</h2>
+<div class="card">
+  <div class="label">Ciphertext → plaintext</div>
+  <textarea id="cin">3A33B806A34 7B3, 697 0495B1A5B9A6 3A96B'5 8A6B92 56A82A, 5B75 7B6 6B1A7B3 82A 6B77B33B9A1A.
+
+56A3 4A99A9A9286B5A 289A9A 2A6A92 697 2A97B3 5A1A45B1A5A3 532B5: 1291281A845B8421A7525B1631A729835B48231A235</textarea>
+  <div class="out" id="cout"></div>
+  <div class="label" style="margin-top:14px">Plaintext → ciphertext</div>
+  <textarea id="pin">The A and B keys were the hint all along.</textarea>
+  <div class="out" id="pout"></div>
+</div>
+
+<h2>7. Credits and sources</h2>
+<ul>
+  <li>Puzzle and hint: <b>u/elmaxi95xd</b>, <a href="https://www.reddit.com/r/ciphers/comments/1yjjqz5/i_made_my_own_cipheri_did_it_a_bit_quickly_i_just/">r/ciphers 1yjjqz5</a> (2026-12-13 02:08 UTC).</li>
+  <li>Thread participants: u/ASGTTEOT (comment “Never mind”) and AutoModerator. No solution had been posted in the thread. The decryption in this report is my own.</li>
+  <li>Archives: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1yjjqz5">Arctic Shift post record</a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1yjjqz5&amp;limit=100">Arctic Shift comments</a>, <a href="https://api.pullpush.io/reddit/search/comment/?link_id=1yjjqz5&amp;size=100">Pullpush comments</a> (empty).</li>
+  <li>Word frequencies for the garbage check: Peter Norvig, <a href="https://norvig.com/ngrams/">count_1w.txt</a>.</li>
+  <li>Files: <code>work/ciphertext.txt</code>, <code>work/decode.py</code>, <code>work/garbage_check.py</code>, <code>results/plaintext.txt</code>, <code>results/garbage_check.txt</code>, <code>results/source/*.json</code>.</li>
+</ul>
+
+</main>
+<script>
+const ROWS = {'':'qwertyuiop', 'A':'asdfghjkl', 'B':'zxcvbnm'};
+const DIG = '1234567890';
+const CLS = {'':'r0','A':'rA','B':'rB'};
+const L2S = {}; const S2L = {};
+for (const r in ROWS) [...ROWS[r]].forEach((ch,i)=>{ const code = DIG[i]+r; L2S[ch]=code; S2L[code]=ch; });
+function decode(s){ return s.replace(/\d[AB]?/g, t => S2L[t] || t); }
+function encode(s){ return [...s].map(c => L2S[c.toLowerCase()] || c).join(''); }
+const CT = document.getElementById('cin').value;
+const toks = CT.match(/\d[AB]?/g);
+const counts = {}; toks.forEach(t => counts[t]=(counts[t]||0)+1);
+// message-proper usage (exclude garbage tail) for fading keys
+const msg = CT.split(':')[0];
+const used = new Set(msg.match(/\d[AB]?/g));
+
+// keyboard
+const kb = document.getElementById('kb');
+function mkRow(label, indentCls, keys){
+  const row = document.createElement('div'); row.className='kbrow';
+  const l = document.createElement('div'); l.className='rl'; l.innerHTML=label; row.appendChild(l);
+  if (indentCls){ const sp=document.createElement('div'); sp.className=indentCls; row.appendChild(sp); }
+  keys.forEach(k=>row.appendChild(k)); kb.appendChild(row);
+}
+mkRow('number row', '', [...DIG].map(d=>{ const k=document.createElement('div'); k.className='key num'; k.innerHTML='<span class="L">'+d+'</span>'; return k; }));
+for (const r of ['', 'A', 'B']){
+  const keys = [...ROWS[r]].map((ch,i)=>{
+    const code = DIG[i]+r; const k=document.createElement('div');
+    k.className='key '+CLS[r]+((ch==='a'||ch==='b')?' anchor':'')+(used.has(code)?'':' unused');
+    k.id='key-'+code; k.title=code+' = '+ch.toUpperCase()+' ('+(counts[code]||0)+'× in post)';
+    k.innerHTML='<span class="L">'+ch.toUpperCase()+'</span><span class="C">'+code+'</span>'; return k; });
+  mkRow(r===''?'bare digit<br>(top row)':(r==='A'?'xA: row of<br>the A key':'xB: row of<br>the B key'), r===''?'':(r==='A'?'ind1':'ind2'), keys);
+}
+
+// token strip
+const strip = document.getElementById('strip');
+const re = /\d[AB]?|\n+|./g; let m;
+while ((m = re.exec(CT))){
+  const t = m[0]; const d = document.createElement('div');
+  if (/^\d/.test(t)){ const r = t.slice(1); d.className='tk '+CLS[r];
+    d.innerHTML='<span class="c">'+t+'</span><span class="p">'+S2L[t]+'</span>';
+    d.addEventListener('mouseenter',()=>document.getElementById('key-'+t).classList.add('hot'));
+    d.addEventListener('mouseleave',()=>document.getElementById('key-'+t).classList.remove('hot'));
+  } else if (t[0]==='\n'){ d.className='tk br'; }
+  else if (t===' '){ d.className='tk sp'; }
+  else { d.className='tk pu'; d.innerHTML='<span class="c">'+t+'</span><span class="p">'+t+'</span>'; }
+  strip.appendChild(d);
+}
+
+// key tables
+const s2l = document.getElementById('s2l');
+for (const r of ['', 'A', 'B']) [...ROWS[r]].forEach((ch,i)=>{ const code=DIG[i]+r;
+  const d=document.createElement('div'); d.className=CLS[r]; d.innerHTML='<b>'+code+'</b>'+ch.toUpperCase(); s2l.appendChild(d); });
+const l2s = document.getElementById('l2s');
+[...'abcdefghijklmnopqrstuvwxyz'].forEach(ch=>{ const code=L2S[ch]; const r=code.slice(1);
+  const d=document.createElement('div'); d.className=CLS[r]; d.innerHTML='<b>'+ch.toUpperCase()+'</b>'+code; l2s.appendChild(d); });
+const freq = document.getElementById('freq');
+Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).forEach(([t,c])=>{
+  const tr=document.createElement('tr'); tr.innerHTML='<td class="mono">'+t+'</td><td>'+c+'</td><td>'+S2L[t].toUpperCase()+'</td>'; freq.appendChild(tr); });
+
+// live decoder/encoder
+const cin=document.getElementById('cin'), cout=document.getElementById('cout');
+const pin=document.getElementById('pin'), pout=document.getElementById('pout');
+function upd(){ cout.textContent=decode(cin.value); pout.textContent=encode(pin.value); }
+cin.addEventListener('input',upd); pin.addEventListener('input',upd); upd();
+</script>
+</body>
+</html>

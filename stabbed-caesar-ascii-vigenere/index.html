@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Hint: How many times was he stabbed?” — solved (Caesar 23 → ASCII → Vigenère)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --l1:#ffe3c4; --l2:#d6e4ff; --l3:#f1dcff; --blood:#a3171e;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --l1:#5a3b17; --l2:#24385e; --l3:#43275a; --blood:#ff7a7f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:30px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-family:var(--mono);font-size:1.12rem;font-weight:600;margin-top:4px;word-break:break-word}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.86rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  tr.hit td{background:var(--accent-bg);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  .src{font-family:var(--mono);font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto}
+  .src .cap{background:var(--l1);font-weight:700}
+  /* layer cake */
+  .cake{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 6px}
+  @media (max-width:760px){.cake{grid-template-columns:1fr 1fr}}
+  .tier{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);position:relative}
+  .tier .h{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tier .m{font-weight:700;margin:2px 0 6px}
+  .tier .x{font-family:var(--mono);font-size:.78rem;line-height:1.35;word-break:break-all}
+  .tier.t0{border-color:var(--blood)} .tier.t0 .m{color:var(--blood)}
+  .tier.t1{background:var(--l1)} .tier.t2{background:var(--l2)} .tier.t3{background:var(--l3)}
+  .knife{font-size:2.1rem;font-weight:800;color:var(--blood);font-family:Georgia,serif;line-height:1}
+  /* vigenere strip */
+  .strip{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0;font-family:var(--mono)}
+  .col{display:flex;flex-direction:column;align-items:center;min-width:24px;border:1px solid var(--line);border-radius:5px;padding:2px 1px;background:var(--card)}
+  .col span{display:block;height:19px;line-height:19px;font-size:.9rem}
+  .col .c{font-weight:700} .col .k{color:#2f5fb3} .col .p{color:var(--accent);font-weight:700}
+  .col.gap{border:none;background:none;min-width:8px}
+  .col.lab{border:none;background:none;align-items:flex-end;padding-right:4px}
+  .col.lab span{font-size:.66rem;color:var(--muted);font-family:system-ui,sans-serif}
+  @media (prefers-color-scheme: dark){.col .k{color:#8fb4ff}}
+  table.tab{width:auto;font-family:var(--mono);font-size:.74rem}
+  table.tab td,table.tab th{border:1px solid var(--line);padding:1px 4px;text-align:center}
+  table.tab th{background:var(--card)}
+  table.tab td.key{background:var(--l3);font-weight:700}
+  .scroll{overflow-x:auto}
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],input[type=number],textarea{font-family:var(--mono);font-size:.88rem;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea{width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);font-size:.85rem;padding:9px 11px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.4em}
+  .bar{display:inline-block;height:11px;background:var(--accent);border-radius:2px;vertical-align:middle}
+  .bar.lo{background:var(--muted);opacity:.5}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Hint: How many times was he stabbed? (good luck folks)&rdquo; &mdash; solved</h1>
+<p class="sub">A three-layer puzzle posted to r/ciphers by u/ASGTTEOT. Layer 1 is a Caesar shift of <b>23</b>, the number of times Julius Caesar was stabbed. Layer 2 is a list of <code>char(NN)</code> ASCII codes (the in-text hint is &ldquo;ask a key&rdquo;, a pun on ASCII). Layer 3 is a Vigen&egrave;re cipher (&ldquo;a vinegar&rdquo;). Its key, <b>OKUGOOD</b>, is spelled by the capital letters of layer 1. The last line is the address of the poster's webcomic.</p>
+
+<div class="cake">
+  <div class="tier t0"><div class="h">ciphertext</div><div class="m">as posted</div><div class="x">ixvbo Lkb! lHxv lhxv vlR'ob DLLA xq qefp! &hellip; xph x hbv.(87)zexo(79)zexo(65)zexo(72) &hellip;</div></div>
+  <div class="tier t1"><div class="h">layer 1 &middot; Caesar</div><div class="m"><span class="knife">23</span> stab wounds</div><div class="x">layer One! oKay okay yoU're GOOD at this! hint for layer two: ask a key.(87)char(79)char(65)&hellip;</div></div>
+  <div class="tier t2"><div class="h">layer 2 &middot; &ldquo;ask a key&rdquo; = ASCII</div><div class="m">char(87) = W &hellip;</div><div class="x">WOAH OK LAYER 2 NICE I USED TO THINK THIS ONE WAS CALLED A VINEGAR LOOK AT CAPS ON LAYER ONE QYHMFOWG IIA KCQ &hellip;</div></div>
+  <div class="tier t3"><div class="h">layer 3 &middot; &ldquo;vinegar&rdquo; = Vigen&egrave;re</div><div class="m">key O&middot;K&middot;U&middot;G&middot;O&middot;O&middot;D</div><div class="x">CONGRATS YOU WON CHECK OUT MY WEBCOMIC AS WELL IF YA WANNA NOT FORCING HTTPS&hellip;</div></div>
+</div>
+
+<div class="card answer">
+  <div class="label">Final plaintext (layer 3, word breaks as in the ciphertext; the unbroken tail split by me)</div>
+  <div class="pt">CONGRATS YOU WON CHECK OUT MY WEBCOMIC AS WELL IF YA WANNA NOT FORCING HTTPS ASIMPLEGUIDETOTHEENDOFTIME NEOCITIES ORG</div>
+  <p style="margin-top:10px">So the answer is <a href="https://asimpleguidetotheendoftime.neocities.org/">https://asimpleguidetotheendoftime.neocities.org</a>. That is the poster's webcomic <i>A Simple Guide To The End Of Time</i>, and the username ASGTTEOT is its initials. The page was live when I checked on 2026-12-13. Its page title is &ldquo;A Simple Guide To The End Of Time (((TITLE PAGE)))&rdquo;. &ldquo;Not forcing&rdquo; means &ldquo;I'm not forcing you&rdquo; to visit.</p>
+  <p><b>Status: solved.</b> u/betamark3 solved it first, about 1&frac12; hours after it was posted (see <a href="#thread">thread</a>). They did not post the decryption. The decryption on this page was worked out independently and checked by the scripts in <code>work/</code>.</p>
+</div>
+
+<h2 id="source">Source</h2>
+<ul>
+  <li>Original post: <a href="https://www.reddit.com/r/ciphers/comments/1yj997k/hint_how_many_times_was_he_stabbed_good_luck_folks/">r/ciphers 1yj997k</a>, &ldquo;Hint: How many times was he stabbed? (good luck folks)&rdquo;, posted by <b>u/ASGTTEOT</b> on 2026-12-12 at 17:39:55 UTC. The puzzle is all in the selftext. There are no images or links.</li>
+  <li>Crosspost: <a href="https://www.reddit.com/r/Cipher/comments/1yj99fe/hint_how_many_times_was_he_stabbed_good_luck_folks/">r/Cipher 1yj99fe</a>, posted 14 s later. It is a link post back to 1yj997k with an empty selftext and 0 comments.</li>
+  <li>Post records and comments were fetched from the Arctic Shift archive API (<code>api/posts/ids</code>, <code>api/comments/search?link_id=</code>). Copies are in <code>results/posts.json</code>, <code>results/c_1yj997k.json</code> and <code>results/c_1yj99fe.json</code>. The raw selftext is in <code>results/selftext_raw.txt</code>.</li>
+</ul>
+<h3>Raw selftext (verbatim)</h3>
+<p>Word breaks in the code part are written as <code>space U+2000 (EN QUAD) space</code>. Here they are shown as <code>&#9251;</code>. Capitals are highlighted because they turn out to be the layer-3 key.</p>
+<div class="src" id="rawsrc"></div>
+
+<h2 id="layer1">Layer 1 &mdash; Caesar shift 23 (&ldquo;how many times was he stabbed?&rdquo;)</h2>
+<p>Ancient accounts (Suetonius, <i>Divus Julius</i> 82; Plutarch) say Julius Caesar was stabbed 23 times on the Ides of March, 44&nbsp;BC. The puzzle was enciphered by moving every letter <b>23 places forward</b> (a&rarr;x, b&rarr;y, c&rarr;z, d&rarr;a, &hellip;). Case is kept, and digits, brackets and punctuation are left as they are. Moving 23 forward is the same as moving 3 back. To decrypt, move each letter 3 forward (or 23 back). Even the word <code>char</code> was shifted, which is why the ciphertext says <code>zexo</code>.</p>
+<div class="card">
+  <div class="label">Layer 1 key table (plain &rarr; cipher, shift +23; read upward to decrypt)</div>
+  <div class="scroll"><table class="tab" id="caesarTab"></table></div>
+</div>
+<div class="card">
+  <div class="label">Decrypted prose of layer 1</div>
+  <div class="out" id="l1prose"></div>
+  <p style="font-size:.9rem">The rest of layer 1 is <code>char(NN)</code> groups. The very first group, <code>(87)</code>, has no <code>char</code> in front of it, only the full stop that ends &ldquo;ask a key.&rdquo;. The poster seems to have dropped one <code>char</code> there by accident.</p>
+</div>
+
+<h2 id="layer2">Layer 2 &mdash; ASCII codes (&ldquo;ask a key&rdquo;)</h2>
+<p>&ldquo;Ask a key&rdquo; sounds like &ldquo;ASCII&rdquo;. The notation <code>char(NN)</code> is the BASIC / SQL / Excel function that turns a character code into a character. All 171 codes in the post are between 65 and 90, so every one is a capital letter A&ndash;Z. The only character that was not encoded is the literal digit <code>2</code> in &ldquo;LAYER 2&rdquo;.</p>
+<div class="card">
+  <div class="label">Layer 2 key table: code &rarr; letter (and how often each code is used)</div>
+  <div class="scroll"><table class="tab" id="asciiTab"></table></div>
+</div>
+<div class="card">
+  <div class="label">Layer 2 decoded</div>
+  <div class="out" id="l2out"></div>
+</div>
+
+<h2 id="layer3">Layer 3 &mdash; Vigen&egrave;re (&ldquo;a vinegar&rdquo;), key from the capitals of layer 1</h2>
+<p>&ldquo;Vinegar&rdquo; is a well-known mishearing of Vigen&egrave;re. &ldquo;Look at caps on layer one&rdquo;: the decrypted layer-1 prose has seven capital letters, which read <b>O</b>ne, o<b>K</b>ay, yo<b>U</b>'re, <b>GOOD</b>. That gives the key <b>OKUGOOD</b> (&ldquo;OK U GOOD&rdquo;). It is a standard Vigen&egrave;re: plain = cipher &minus; key (mod 26). The key is applied to letters only and keeps running across the word breaks.</p>
+<div class="card">
+  <div class="label">Alignment of all 100 letters (cipher / key / plain)</div>
+  <div class="strip" id="strip"></div>
+</div>
+<div class="card">
+  <div class="label">Layer 3 key table: the Vigen&egrave;re rows for O, K, U, G, D (plain &rarr; cipher)</div>
+  <div class="scroll"><table class="tab" id="vigTab"></table></div>
+  <p style="font-size:.88rem">Key position 1&ndash;7 = O(14) K(10) U(20) G(6) O(14) O(14) D(3). To decrypt, find the cipher letter in the key's row and read the plain letter from the header.</p>
+</div>
+
+<h2 id="evidence">Evidence and controls</h2>
+<div class="card">
+  <h3 style="margin-top:0">Layer 1: is 23 really the shift?</h3>
+  <p>For each of the 26 possible shifts I undid it on the prose part (before the first <code>(87)</code>) and measured the chi-square distance from English letter frequencies (lower is better). Shift 23 wins clearly. The runner-up, shift 3 (chi-square 121.3), decrypts to gibberish (Shift 3 comes second because it is the mirror image of 23.ldquo;fusyl Ihy! iEusShift 3 comes second because it is the mirror image of 23.hellip;Shift 3 comes second because it is the mirror image of 23.rdquo;). Also, <code>char</code>&rarr;<code>zexo</code> happens only with shift 23.</p>
+  <div class="scroll"><table id="chiTab"></table></div>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Layer 3: can the key be found without the hint?</h3>
+  <p>I used the 100 letters of layer 3 and computed the average index of coincidence of the columns for each period from 1 to 14. English is about 0.066 and random text about 0.038. The peaks are at period <b>7</b> and its double, 14. Elsewhere the values stay near 0.045. If you guess each of the 7 columns separately by chi-square (about 14 letters per column), you get <b>OOUGOOD</b>. Six of the seven letters are right, from the ciphertext alone. So the capitals hint is consistent with the statistics.</p>
+  <div class="scroll"><table id="icTab"></table></div>
+</div>
+
+<h2 id="decoder">Interactive decoder / encoder</h2>
+<div class="card">
+  <div class="label">Decoder (all three layers, live)</div>
+  <label class="field">Ciphertext (pre-filled with the post)</label>
+  <textarea id="dIn" rows="5"></textarea>
+  <div class="row">
+    <label>Stab count (Caesar shift used to encrypt) <input type="number" id="dK" value="23" min="0" max="25" style="width:70px"></label>
+    <label>Vigen&egrave;re key <input type="text" id="dKey" value="" placeholder="auto: capitals of layer 1" style="width:200px"></label>
+    <button id="dReset">Reset to post</button>
+  </div>
+  <div class="label">Layer 1</div><div class="out" id="dL1"></div>
+  <div class="label" style="margin-top:8px">Layer 2</div><div class="out" id="dL2"></div>
+  <div class="label" style="margin-top:8px">Layer 3 (Vigen&egrave;re-decrypted part after &ldquo;LAYER ONE&rdquo;, or all of layer 2 if that marker is missing)</div><div class="out" id="dL3"></div>
+</div>
+<div class="card">
+  <div class="label">Encoder (makes a puzzle in the same three-layer format)</div>
+  <label class="field">Layer-1 prose (its capital letters become the Vigen&egrave;re key)</label>
+  <input type="text" id="eProse" style="width:100%" value="layer One! oKay okay yoU're GOOD at this! hint for layer two: ask a key.">
+  <label class="field">Layer-2 message (A&ndash;Z and spaces; letters become char(NN))</label>
+  <input type="text" id="eMsg" style="width:100%" value="WOAH OK LAYER 2 NICE I USED TO THINK THIS ONE WAS CALLED A VINEGAR LOOK AT CAPS ON LAYER ONE">
+  <label class="field">Secret (Vigen&egrave;re-encrypted, then appended to the layer-2 message)</label>
+  <input type="text" id="eSecret" style="width:100%" value="CONGRATS YOU WON CHECK OUT MY WEBCOMIC AS WELL IF YA WANNA NOT FORCING HTTPSASIMPLEGUIDETOTHEENDOFTIMENEOCITIESORG">
+  <div class="row"><label>Stab count <input type="number" id="eK" value="23" min="0" max="25" style="width:70px"></label><span id="eKeyShow" class="mono"></span></div>
+  <div class="out" id="eOut"></div>
+  <p style="font-size:.85rem" id="eCheck"></p>
+</div>
+
+<h2 id="how">How it was found</h2>
+<ol>
+  <li>The title asks &ldquo;how many times was he stabbed?&rdquo; The usual answer is Julius Caesar, 23 times, which points to a Caesar shift of 23. Undoing a shift of 23 (moving each letter 3 forward) turned the first sentence into &ldquo;layer One! oKay okay yoU're GOOD at this!&rdquo; on the first try. It also turned every <code>zexo</code> into <code>char</code>.</li>
+  <li>&ldquo;Hint for layer two: ask a key&rdquo; plus <code>char(87)char(79)&hellip;</code> means ASCII. Converting the codes gave the English message &ldquo;WOAH OK LAYER 2 NICE &hellip; A VINEGAR LOOK AT CAPS ON LAYER ONE&rdquo;, followed by 100 letters of gibberish.</li>
+  <li>The capitals of the layer-1 prose are O, K, U, G, O, O, D. Vigen&egrave;re decryption with OKUGOOD gave &ldquo;CONGRATS YOU WON &hellip;&rdquo; and the neocities address straight away. Afterwards, the period-7 IC peak and the 6/7 blind key recovery confirmed this key independently.</li>
+</ol>
+
+<h2 id="thread">Thread, other posts and credits</h2>
+<ul>
+  <li><b>u/ASGTTEOT</b> created the puzzle. They also make the webcomic <a href="https://asimpleguidetotheendoftime.neocities.org/">A Simple Guide To The End Of Time</a> and run r/ASGT. Their other posts are mostly promotion for the webcomic in r/WebComic, r/IMadeThis, r/interactivefiction and similar subreddits from 2026-11-25 on. None of them hold a hint for this puzzle. The next day (2026-12-13) they posted a separate puzzle, <a href="https://www.reddit.com/r/ciphers/comments/1yjx4p1/weird_cipher_thing_i_had_in_a_dream/">&ldquo;Weird cipher thing i had in a dream&rdquo; (r/ciphers 1yjx4p1)</a>, about a shifted-alphabet table. It is not part of this puzzle.</li>
+  <li><b>u/betamark3</b> was the first solver. At 19:06 UTC, about 1&frac12; h after the post, they commented: &ldquo;i did it at work, It was very entertaining, thank you! Your page is very psychedelic; when I get off work I'll check out what this webcomic thing is all about&rdquo;. Mentioning the page and the webcomic shows they reached the final URL. The OP replied &ldquo;Thanks!&rdquo; and at 21:58 UTC commented &ldquo;Solved!&rdquo;, which set the post flair.</li>
+  <li>Other comments: only the AutoModerator. The r/Cipher crosspost has no comments.</li>
+  <li>Data sources: <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a> Reddit archive. Pullpush returned no comments for these threads.</li>
+</ul>
+
+<h2 id="files">Files</h2>
+<ul>
+  <li><code>work/decode.py</code>: undoes the Caesar layer and decodes the char(NN) codes from <code>results/posts.json</code>.</li>
+  <li><code>work/l3.py</code>: Vigen&egrave;re, Beaufort and variant trials with the candidate keys.</li>
+  <li><code>results/op_posts.json</code>: the OP's post history (Arctic Shift), checked for related hints.</li>
+  <li><code>work/evidence.py</code>: chi-square over all 26 shifts, IC by period, blind per-column key recovery, and the final decryption. Output in <code>results/evidence.json</code>.</li>
+</ul>
+<p class="sub" style="margin-top:30px">Report written 2026-12-13.</p>
+</main>
+
+<script>
+const RAW = "ixvbo Lkb! lHxv lhxv vlR'ob DLLA xq qefp! efkq clo ixvbo qtl: xph x hbv.(87)zexo(79)zexo(65)zexo(72) \u2000 zexo(79)zexo(75) \u2000 zexo(76)zexo(65)zexo(89)zexo(69)zexo(82) \u2000 2 \u2000 zexo(78)zexo(73)zexo(67)zexo(69) \u2000 zexo(73) \u2000 zexo(85)zexo(83)zexo(69)zexo(68) \u2000 zexo(84)zexo(79) \u2000 zexo(84)zexo(72)zexo(73)zexo(78)zexo(75) \u2000 zexo(84)zexo(72)zexo(73)zexo(83) \u2000 zexo(79)zexo(78)zexo(69) \u2000 zexo(87)zexo(65)zexo(83) \u2000 zexo(67)zexo(65)zexo(76)zexo(76)zexo(69)zexo(68) \u2000 zexo(65) \u2000 zexo(86)zexo(73)zexo(78)zexo(69)zexo(71)zexo(65)zexo(82) \u2000 zexo(76)zexo(79)zexo(79)zexo(75) \u2000 zexo(65)zexo(84) \u2000 zexo(67)zexo(65)zexo(80)zexo(83) \u2000 zexo(79)zexo(78) \u2000 zexo(76)zexo(65)zexo(89)zexo(69)zexo(82) \u2000 zexo(79)zexo(78)zexo(69) \u2000 zexo(81)zexo(89)zexo(72)zexo(77)zexo(70)zexo(79)zexo(87)zexo(71) \u2000 zexo(73)zexo(73)zexo(65) \u2000 zexo(75)zexo(67)zexo(81) \u2000 zexo(81)zexo(82)zexo(89)zexo(73)zexo(89) \u2000 zexo(67)zexo(88)zexo(72) \u2000 zexo(87)zexo(83) \u2000 zexo(67)zexo(83)zexo(80)zexo(70)zexo(67)zexo(87)zexo(67)zexo(73) \u2000 zexo(79)zexo(71) \u2000 zexo(90)zexo(83)zexo(86)zexo(70) \u2000 zexo(79)zexo(84) \u2000 zexo(77)zexo(68) \u2000 zexo(75)zexo(75)zexo(72)zexo(84)zexo(79) \u2000 zexo(66)zexo(82)zexo(72) \u2000 zexo(80)zexo(73)zexo(88)zexo(81)zexo(87)zexo(81)zexo(85) \u2000 zexo(82)zexo(78)zexo(90)zexo(68)zexo(71)zexo(68)zexo(71)zexo(83)zexo(71)zexo(86)zexo(90)zexo(83)zexo(74)zexo(73)zexo(83)zexo(88)zexo(75)zexo(72)zexo(67)zexo(87)zexo(86)zexo(79)zexo(89)zexo(84)zexo(82)zexo(67)zexo(73)zexo(72)zexo(83)zexo(71)zexo(75)zexo(66)zexo(83)zexo(82)zexo(81)zexo(83)zexo(78)zexo(79)zexo(83)zexo(71)zexo(82)zexo(70)zexo(81)";
+const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function shift(s, k){ k=((k%26)+26)%26; let o=''; for(const ch of s){ const c=ch.charCodeAt(0);
+  if(c>=97&&c<=122) o+=String.fromCharCode((c-97+k)%26+97); else if(c>=65&&c<=90) o+=String.fromCharCode((c-65+k)%26+65); else o+=ch; } return o; }
+function vigDec(ct, key){ key=key.toUpperCase().replace(/[^A-Z]/g,''); if(!key) return ct; let o='',i=0;
+  for(const ch of ct){ if(/[A-Z]/.test(ch)){ o+=A[(A.indexOf(ch)-A.indexOf(key[i%key.length])+26)%26]; i++; } else o+=ch; } return o; }
+function vigEnc(pt, key){ key=key.toUpperCase().replace(/[^A-Z]/g,''); if(!key) return pt; let o='',i=0;
+  for(const ch of pt.toUpperCase()){ if(/[A-Z]/.test(ch)){ o+=A[(A.indexOf(ch)+A.indexOf(key[i%key.length]))%26]; i++; } else o+=ch; } return o; }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function layers(raw, k, keyOverride){
+  const l1 = shift(raw, -k);
+  const cut = l1.indexOf('(');
+  const prose = cut>=0 ? l1.slice(0,cut) : l1;
+  const caps = (prose.match(/[A-Z]/g)||[]).join('');
+  const l2 = l1.replace(/(?:char)?\((\d+)\)/g,(m,n)=>String.fromCharCode(+n)).replace(/\s* \s*/g,' ');
+  const m = l2.match(/LAYER ONE\s+(.*)$/s);
+  const ct = (m ? m[1] : l2.slice(cut>=0?cut:0)).replace(/\s+/g,' ').trim();
+  const key = (keyOverride||'').trim() || caps;
+  return {l1, prose, caps, l2, ct, key, pt: vigDec(ct, key)};
+}
+const L = layers(RAW, 23, '');
+
+// raw source with highlighted caps (prose part) and visible en quads
+(function(){
+  const cut = RAW.indexOf('(');
+  let h = '';
+  [...RAW].forEach((ch,i)=>{ if(ch===' ') h+='&#9251;'; else if(i<cut && /[A-Z]/.test(ch)) h+='<span class="cap">'+esc(ch)+'</span>'; else h+=esc(ch); });
+  document.getElementById('rawsrc').innerHTML = h;
+})();
+// caesar table
+(function(){
+  let r1='<tr><th>plain</th>'+[...A].map(c=>'<th>'+c.toLowerCase()+'</th>').join('')+'</tr>';
+  let r2='<tr><th>cipher</th>'+[...A].map(c=>'<td>'+shift(c,23).toLowerCase()+'</td>').join('')+'</tr>';
+  document.getElementById('caesarTab').innerHTML=r1+r2;
+  const p = L.prose.replace(/[A-Z]/g, c=>'\u0001'+c+'\u0002');
+  document.getElementById('l1prose').innerHTML = esc(p).replace(/\u0001/g,'<span style="background:var(--l1);font-weight:700">').replace(/\u0002/g,'</span>');
+})();
+// ascii table
+(function(){
+  const l1 = shift(RAW,-23); const cnt={}; (l1.match(/\((\d+)\)/g)||[]).forEach(m=>{const n=+m.slice(1,-1); cnt[n]=(cnt[n]||0)+1;});
+  let r1='<tr><th>code</th>', r2='<tr><th>letter</th>', r3='<tr><th>uses</th>';
+  for(let n=65;n<=90;n++){ r1+='<th>'+n+'</th>'; r2+='<td><b>'+String.fromCharCode(n)+'</b></td>'; r3+='<td>'+(cnt[n]||0)+'</td>'; }
+  document.getElementById('asciiTab').innerHTML=r1+'</tr>'+r2+'</tr>'+r3+'</tr>';
+  document.getElementById('l2out').textContent = L.l2.slice(L.l2.indexOf('ask a key.')+10).trim();
+})();
+// vigenere strip and table
+(function(){
+  const s=document.getElementById('strip'); let html='<div class="col lab"><span>cipher</span><span>key</span><span>plain</span></div>'; let i=0;
+  for(const ch of L.ct){ if(ch===' '){ html+='<div class="col gap"></div>'; continue; }
+    const k=L.key[i%L.key.length]; html+='<div class="col" title="'+ch+' - '+k+'('+A.indexOf(k)+') = '+vigDec(ch,k)+'"><span class="c">'+ch+'</span><span class="k">'+k+'</span><span class="p">'+vigDec(ch,k)+'</span></div>'; i++; }
+  s.innerHTML=html;
+  let t='<tr><th>key \\ plain</th>'+[...A].map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+  for(const k of 'OKUGD'){ t+='<tr><td class="key">'+k+' ('+A.indexOf(k)+')</td>'+[...A].map(c=>'<td>'+vigEnc(c,k)+'</td>').join('')+'</tr>'; }
+  document.getElementById('vigTab').innerHTML=t;
+})();
+// evidence tables
+(function(){
+  const chi=[[0,1025.8],[1,311.4],[2,1572.0],[3,121.3],[4,403.8],[5,1080.4],[6,343.8],[7,1185.3],[8,563.5],[9,203.7],[10,335.9],[11,758.6],[12,2247.8],[13,267.1],[14,1495.5],[15,611.6],[16,273.5],[17,1060.3],[18,538.6],[19,270.6],[20,219.6],[21,1337.2],[22,1158.6],[23,70.4],[24,2280.5],[25,252.4]];
+  let h='<tr><th>encryption shift</th><th>chi-square (lower = more English)</th><th>prose decrypted with this shift (first 24 chars)</th></tr>';
+  const prose=RAW.slice(0,RAW.indexOf('('));
+  chi.forEach(([k,v])=>{ h+='<tr'+(k===23?' class="hit"':'')+'><td>'+k+'</td><td><span class="bar'+(k===23?'':' lo')+'" style="width:'+Math.round(Math.min(v,2300)/2300*160)+'px"></span> '+v+'</td><td class="mono">'+(k===23||k===3?esc(shift(prose,-k).slice(0,24)):'&mdash;')+'</td></tr>'; });
+  document.getElementById('chiTab').innerHTML=h;
+  const ic=[[1,0.0455],[2,0.0473],[3,0.0489],[4,0.0433],[5,0.0421],[6,0.0501],[7,0.0628],[8,0.0549],[9,0.0498],[10,0.0467],[11,0.0485],[12,0.042],[13,0.0339],[14,0.0621]];
+  let g='<tr><th>period</th><th>mean column IC</th></tr>';
+  ic.forEach(([p,v])=>{ g+='<tr'+(p===7||p===14?' class="hit"':'')+'><td>'+p+'</td><td><span class="bar'+(p===7||p===14?'':' lo')+'" style="width:'+Math.round(v/0.07*200)+'px"></span> '+v.toFixed(4)+'</td></tr>'; });
+  document.getElementById('icTab').innerHTML=g;
+})();
+// decoder
+const dIn=document.getElementById('dIn'), dK=document.getElementById('dK'), dKey=document.getElementById('dKey');
+function runDec(){ const r=layers(dIn.value, +dK.value||0, dKey.value);
+  document.getElementById('dL1').textContent=r.l1; document.getElementById('dL2').textContent=r.l2;
+  document.getElementById('dL3').textContent='key = '+r.key+'\n'+r.pt; }
+dIn.value=RAW; [dIn,dK,dKey].forEach(e=>e.addEventListener('input',runDec));
+document.getElementById('dReset').onclick=()=>{dIn.value=RAW; dK.value=23; dKey.value=''; runDec();};
+runDec();
+// encoder
+function runEnc(){ const prose=document.getElementById('eProse').value, msg=document.getElementById('eMsg').value.toUpperCase(),
+  sec=document.getElementById('eSecret').value.toUpperCase(), k=+document.getElementById('eK').value||0;
+  const key=(prose.match(/[A-Z]/g)||[]).join('');
+  document.getElementById('eKeyShow').textContent='Vigenère key from capitals: '+(key||'(none)');
+  const l2=(msg+' '+vigEnc(sec,key)).trim();
+  let body='';
+  for(const ch of l2){ if(/[A-Z]/.test(ch)) body+='char('+ch.charCodeAt(0)+')'; else if(ch===' ') body+='   '; else body+=ch; }
+  const out=shift(prose+body, k);
+  document.getElementById('eOut').textContent=out;
+  const back=layers(out,k,'');
+  const ok = back.pt.replace(/[^A-Z]/g,'')===sec.replace(/[^A-Z]/g,'');
+  let msgTxt='Round-trip check: '+(ok ? 'decodes back correctly.' : 'the decoder looks for the words "LAYER ONE" right before the secret to find layer 3 automatically.');
+  if(out===RAW.replace('.(87)','.'+shift('char',k)+'(87)')) msgTxt+=' Output is character-for-character identical to the post, apart from the one "char" the poster left out before (87).';
+  document.getElementById('eCheck').textContent=msgTxt;
+}
+['eProse','eMsg','eSecret','eK'].forEach(id=>document.getElementById(id).addEventListener('input',runEnc));
+runEnc();
+</script>
+</body>
+</html>

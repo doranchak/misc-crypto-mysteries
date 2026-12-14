@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Somebody asked me to decode this mess”: solved (Base64 → hex → Braille → Morse → hex → Base64)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --bad:#b3261e; --bad-bg:#fde3e0;
+    --hi:#ffe3a8; --dot:#1d1d1b; --nodot:#e4e4dc;
+    --l0:#eef0ea; --l1:#ffe3c4; --l2:#d6e4ff; --l3:#f1dcff; --l4:#fff3c2;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --bad:#ff8a80; --bad-bg:#43201c;
+      --hi:#5a4512; --dot:#e8e8e3; --nodot:#323437;
+      --l0:#26282b; --l1:#5a3b17; --l2:#24385e; --l3:#43275a; --l4:#4a4214; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:30px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.6rem;font-weight:700;font-family:var(--mono);margin:2px 0 4px;word-break:break-all}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.c,th.c{text-align:center} td.r,th.r{text-align:right}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  li{margin:3px 0}
+  pre.src{font-family:var(--mono);font-size:.78rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-all;line-height:1.5;margin:6px 0;max-height:240px;overflow:auto}
+  .scroll{overflow-x:auto}
+  /* chain */
+  .chain{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 6px}
+  @media (max-width:860px){.chain{grid-template-columns:1fr 1fr 1fr}}
+  .tier{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);position:relative}
+  .tier .h{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tier .m{font-weight:700;margin:2px 0 4px;font-size:.92rem}
+  .tier .x{font-family:var(--mono);font-size:.74rem;line-height:1.35;word-break:break-all}
+  .tier.t0{background:var(--l0)} .tier.t1{background:var(--l1)} .tier.t2{background:var(--l2)} .tier.t3{background:var(--l3)} .tier.t4{background:var(--l4)} .tier.t5{background:var(--accent-bg);border-color:var(--accent)}
+  /* braille cell drawing */
+  .bc{display:inline-grid;grid-template-columns:repeat(2,var(--d,5px));grid-template-rows:repeat(3,var(--d,5px));gap:calc(var(--d,5px)*.55);padding:calc(var(--d,5px)*.45);vertical-align:middle;border-radius:3px}
+  .bc i{display:block;border-radius:50%;background:var(--nodot)}
+  .bc i.on{background:var(--dot)}
+  .bc.blank{background:transparent;outline:1px dashed var(--line);outline-offset:-1px}
+  .bline{display:flex;gap:1px;align-items:center}
+  /* hero braille wall */
+  .wallcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+  .wall{display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:repeat(12,auto);grid-auto-flow:column;gap:3px 16px;justify-content:space-between}
+  .wl{display:grid;grid-template-columns:18px 158px 22px 14px;align-items:center;gap:4px;font-family:var(--mono);font-size:.82rem}
+  .wl .n{color:var(--muted);text-align:right;font-size:.7rem}
+  .wl .x{color:var(--muted)}
+  .wl .c{font-weight:700;color:var(--accent);font-size:.95rem}
+  @media (max-width:860px){.wall{grid-template-columns:repeat(2,auto);grid-template-rows:repeat(24,auto)}}
+  .bk{font-family:"Apple Braille","Segoe UI Symbol","DejaVu Sans",sans-serif}
+  /* morse glyphs */
+  .mg{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
+  .mg i{display:inline-block;background:currentColor;border-radius:3px;height:6px}
+  .mg i.dot{width:6px} .mg i.dash{width:16px}
+  .mgsep{display:inline-block;width:12px}
+  /* visualizer table */
+  #vt td{padding:3px 8px}
+  #vt td:nth-child(3){white-space:nowrap}
+  #vt tr{cursor:pointer}
+  #vt tr.sel td{background:var(--hi)}
+  #vt tr:hover td{background:var(--l0)}
+  #vt tr.sel:hover td{background:var(--hi)}
+  #vt td.hx{font-family:var(--mono);font-weight:700}
+  #vt td.ch{font-family:var(--mono);font-weight:700;color:var(--accent)}
+  #vt td.bad{color:var(--bad);background:var(--bad-bg)}
+  .vgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:860px){.vgrid{grid-template-columns:1fr}}
+  .sticky{position:sticky;top:10px}
+  .slice{font-family:var(--mono);font-size:.78rem;word-break:break-all;line-height:1.45;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-height:150px;overflow:auto}
+  .slice mark{background:var(--hi);color:inherit;border-radius:2px}
+  .slice .dim{color:var(--muted)}
+  .quart{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .q{border:1px solid var(--line);border-radius:6px;padding:3px 6px;text-align:center;background:var(--card);font-family:var(--mono);font-size:.82rem}
+  .q .a{letter-spacing:.08em}
+  .q .b{color:var(--accent);font-weight:700;white-space:pre}
+  .q span.on{background:var(--hi);border-radius:2px}
+  .q.on{border-color:var(--warn)}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:.8rem;margin:2px 3px 2px 0;background:var(--card)}
+  button,select{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  textarea{width:100%;min-height:110px;font-family:var(--mono);font-size:.8rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px}
+  input[type=text]{font-family:var(--mono);font-size:.9rem;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);width:100%}
+  .steps .st{border-left:4px solid var(--line);padding:4px 10px;margin:8px 0}
+  .steps .st .h{font-size:.8rem;color:var(--muted)}
+  .steps .st.done{border-color:var(--accent)}
+  .ok{color:var(--accent);font-weight:700} .no{color:var(--bad);font-weight:700}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid var(--line);background:var(--card)}
+  .small{font-size:.86rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Somebody asked me to decode this mess”</h1>
+<div class="sub">r/Cipher post <code>1ercn6g</code> by u/KetanSadheora, 2024-08-13 (later deleted by the poster) · report written 2026-12-14</div>
+
+<div class="card answer">
+      <div class="label">Solved: decoded text</div>
+      <div class="pt">CITS1003{5up3r_ultr4_53cr3t_c0d3}</div>
+      <p style="margin:2px 0 0">“super ultra secret code” in leetspeak. It is a capture-the-flag answer string (a “flag”) in the <code>CITS1003{…}</code> format used by <b>CITS1003 Introduction to Cybersecurity</b>, a first-year course at the University of Western Australia. The decoded bytes end in a line feed (<code>\n</code>), as you get when the flag is piped through <code>echo</code>.</p>
+    </div>
+
+<div class="wallcard">
+  <div class="label">Layer 2 as posted: the 48 Braille lines. Each is read as Morse, then as a hex byte, giving one Base64 character</div>
+  <div class="wall" id="wall"></div>
+  <div class="small" style="margin-top:6px">Each cell is drawn as its 2×3 dot grid (filled = raised dot). <span class="bk">⠨</span> (dots 4-6) = Morse dot, <span class="bk">⠤</span> (dots 3-6) = Morse dash, dashed box = blank cell <span class="bk">⠀</span> (gap between letters). Reading the column of characters gives <code>Q0lUUzEwMDN7NXVwM3JfdWx0cjRfNTNjcjN0X2MwZDN9Cg==</code>.</div>
+</div>
+
+<p>The 5,888-character “base64” is six plain encodings stacked on top of each other. None of them uses a key:</p>
+    <ol>
+      <li><b>Base64</b> → 4,415 ASCII characters: 1,472 hex bytes separated by spaces (<code>e2 a0 a8 e2 a0 a8 …</code>).</li>
+      <li><b>Hex → bytes, read as UTF-8</b> → 522 characters: 475 Unicode Braille cells (only <span class="bk">⠨</span>, <span class="bk">⠤</span> and the blank <span class="bk">⠀</span>) in 48 lines.</li>
+      <li><b>Braille → ASCII</b> (standard North American <i>Braille ASCII</i>): <span class="bk">⠨</span> (dots 4-6) = “<code>.</code>”, <span class="bk">⠤</span> (dots 3-6) = “<code>-</code>”, <span class="bk">⠀</span> = space.</li>
+      <li><b>Morse code</b>: spaces separate letters and line breaks separate words. Each line holds exactly two hex digits: <code>51 30 6C 55 55 7A …</code></li>
+      <li><b>Hex → ASCII</b> → <code>Q0lUUzEwMDN7NXVwM3JfdWx0cjRfNTNjcjN0X2MwZDN9Cg==</code></li>
+      <li><b>Base64</b> → <code>CITS1003{5up3r_ultr4_53cr3t_c0d3}</code> + line feed.</li>
+    </ol>
+<p>Check: encoding the flag again through this chain gives the posted string <b>byte for byte</b> (all 5,888 characters). Using the other dot/dash assignment produces invalid Morse and text that isn't hex (see <a href="#controls">controls</a>).</p>
+
+<div class="chain" id="chain"></div>
+
+<h2 id="source">Source post</h2>
+<div class="card">
+  <table>
+    <tr><th style="width:150px">Title</th><td>Somebody asked me to decode this mess</td></tr>
+    <tr><th>Subreddit</th><td>r/Cipher</td></tr>
+    <tr><th>Author</th><td>u/KetanSadheora</td></tr>
+    <tr><th>Posted</th><td>2024-08-13 16:40:16 UTC (created_utc 1723567216). Arctic Shift flags the post as <code>removal_type: deleted</code>, <code>was_deleted_later: true</code>. When it was archived again on 2024-08-15 07:22 UTC, it had already been deleted.</td></tr>
+    <tr><th>URL</th><td><a href="https://www.reddit.com/r/Cipher/comments/1ercn6g/somebody_asked_me_to_decode_this_mess/">reddit.com/r/Cipher/comments/1ercn6g/somebody_asked_me_to_decode_this_mess/</a> (now shows as <a href="https://www.reddit.com/r/Cipher/comments/1ercn6g/deleted_by_user/">“deleted_by_user”</a>)</td></tr>
+    <tr><th>Archive view</th><td><a href="https://undelete.pullpush.io/r/Cipher/comments/1ercn6g/?show=all&amp;sort=top">undelete.pullpush.io/r/Cipher/comments/1ercn6g</a></td></tr>
+    <tr><th>Archive data</th><td><a href="https://api.pullpush.io/reddit/search/submission/?ids=1ercn6g">Pullpush submission</a> · <a href="https://api.pullpush.io/reddit/search/comment/?link_id=1ercn6g&amp;size=100">Pullpush comments</a> · <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ercn6g">Arctic Shift post</a> · <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1ercn6g&amp;limit=100">Arctic Shift comments</a> (copies saved in <code>work/archive/</code>)</td></tr>
+  </table>
+</div>
+<h3>Body (verbatim)</h3>
+<pre class="src" id="body"></pre>
+<p>…followed by a blank line and <i>“It looks like a base64”</i>.</p>
+<p><b>Copy check.</b> The string pasted into the queue (<code>work/ciphertext_queue.txt</code>) is identical to the first line of the archived selftext: 5,888 = 5,888 characters, <b>0 differences</b>. The Pullpush and Arctic Shift copies of the selftext are also identical to each other (5,912 characters including the trailing note).</p>
+
+<h3>Comments (1)</h3>
+<blockquote><b>u/YefimShifrin</b> · 2024-08-13 17:11:38 UTC · score 3<br>From CITS1003?</blockquote>
+<p>That guess is correct: the decoded flag begins <code>CITS1003{</code>. Nobody in the thread posted the decoded text.</p>
+
+<h3>Related posts</h3>
+<ul>
+  <li>About 23 minutes earlier the same poster submitted <a href="https://www.reddit.com/r/codes/comments/1erc22o/">r/codes 1erc22o “This seems a tough one”</a> (2024-08-13 16:16:47 UTC). Its body only survives as <code>[removed]</code>. u/codes-ModTeam commented: <i>“Your post was removed for breaking <b>Rule #7 (No Ciphers from Ongoing Contests)</b>”</i>. (<a href="https://api.pullpush.io/reddit/search/comment/?link_id=1erc22o&amp;size=100">archived comments</a>)</li>
+  <li>An earlier CITS1003 example is <a href="https://www.reddit.com/r/codes/comments/11mlcwx/puzzle/">r/codes 11mlcwx “puzzle”</a> by u/EzMode420 (2023-03-09; body removed). u/YefimShifrin asked <i>“Is this from a CTF?”</i>, and u/Askin1 replied <i>“Considering the flag starts with "CITS1003", this is valid question. Just tell your friend that you don't want to do homework for them.”</i> In this course the challenges are apparently phrased as “a friend sent you this”, which matches this post’s “Somebody asked me to decode this mess”.</li>
+</ul>
+<div class="note">Context: this is very probably a lab or project challenge from UWA’s CITS1003 course. The post went up during UWA Semester 2, 2024, and r/codes removed its twin as a “cipher from an ongoing contest”. This report was written more than two years later. Decoding it needs only standard encodings, which CyberChef handles in seconds.</div>
+
+<h2 id="viz">Layer-by-layer visualizer</h2>
+<p>Click a line, or use the ↑/↓ keys, to follow that line through every layer. The right panel highlights the Base64 characters of the post that encode the line, the hex text and UTF-8 bytes it decodes to, its Braille cells, the Morse letters and hex byte, and the flag characters that byte feeds into.</p>
+<div class="row">
+  <label><input type="checkbox" id="swap"> Swap the assignment (<span class="bk">⠨</span> = dash, <span class="bk">⠤</span> = dot). This is the control; invalid Morse and non-hex results are shown in red.</label>
+</div>
+<div class="vgrid">
+  <div class="scroll"><table id="vt"><thead><tr><th class="r">#</th><th>Braille (layer 2)</th><th>Morse (layer 3)</th><th class="c">hex</th><th class="c">char</th></tr></thead><tbody></tbody></table></div>
+  <div class="sticky" id="detail"></div>
+</div>
+<h3>Layer 4 → 5: the 48 Base64 characters in quartets, with the bytes each quartet decodes to</h3>
+<div class="quart" id="quart"></div>
+
+<h2 id="keys">Full key tables</h2>
+<div class="vgrid">
+<div>
+<h3>Layer 1 → 2: hex byte tokens (1,472 tokens, 6 distinct values)</h3>
+<table id="t1"><thead><tr><th>token</th><th class="r">count</th><th>role in UTF-8</th></tr></thead><tbody></tbody></table>
+<h3>Layer 2 → 3: Braille ASCII (every symbol in the text)</h3>
+<table id="t2"><thead><tr><th>cell</th><th>code point</th><th>dots</th><th>Braille ASCII</th><th>Morse role</th><th class="r">count</th></tr></thead><tbody></tbody></table>
+<p class="small">Braille ASCII (the BRF/North American computer-braille table) assigns 64 ASCII characters to the 64 six-dot cells U+2800–U+283F. In it, “-” is dots 3-6 and “.” is dots 4-6. The mapping is not something we had to choose: <span class="bk">⠤</span> and <span class="bk">⠨</span> simply <i>are</i> “-” and “.” in that table. CyberChef’s “To Braille” operation uses this same table.</p>
+</div>
+<div>
+<h3>Layer 3 → 4: Morse (all 16 hex digits, with counts in the text)</h3>
+<table id="t3"><thead><tr><th class="c">digit</th><th>Morse</th><th>as Braille</th><th class="r">count</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+
+<h2 id="controls">Evidence and controls</h2>
+<ul>
+  <li><b>Every layer is fully consumed with nothing left over.</b> Base64 gives 4,415 bytes, exactly 1,472 × 3 − 1 (two hex digits plus a space per byte). Those 1,472 bytes are valid UTF-8 and contain 475 three-byte Braille cells (1,425 bytes) and 47 line feeds. Every cell is one of 3 code points. Each of the 48 lines has exactly 2 Morse letters. All 96 Morse letters are valid and all are hex digits (0–9, A–E; B and F never occur). The 48 bytes are printable Base64 with correct <code>==</code> padding, and that Base64 decodes to clean ASCII.</li>
+  <li><b>Dot/dash swapped (<span class="bk">⠨</span> = dash, <span class="bk">⠤</span> = dot):</b> 1 of 96 Morse letters is invalid (<code>.-.-</code>, line 3). Another 17 lines contain N, T or W, so 18 of the 48 lines aren’t hex at all. The other 30 give bytes such as 0x06, 0x85 and 0x00, and none of them is a Base64 character. That assignment is rejected (tick the checkbox above to see it).</li>
+  <li><b>Round trip:</b> <code>work/encode.py</code>, and the encoder below, take <code>CITS1003{5up3r_ultr4_53cr3t_c0d3}</code> + LF. They apply To Base64 → To Hex (space) → To Morse (letter = space, word = line feed) → Braille ASCII → To Hex (space) → To Base64 and reproduce the posted 5,888 characters <b>exactly</b>. Those are CyberChef’s default settings for each operation, so the puzzle was most likely built by stacking six CyberChef operations.</li>
+</ul>
+<p id="selfcheck" class="small"></p>
+
+<h2 id="tool">Decoder / encoder</h2>
+<div class="card">
+  <div class="label">Auto-peel decoder</div>
+  <p class="small">Paste any text. At each step the decoder tries Braille ASCII, then Morse, then spaced or plain hex, then Base64, and keeps going until no rule applies or the result looks like binary junk.</p>
+  <textarea id="din" spellcheck="false"></textarea>
+  <div class="row"><button class="primary" id="dgo">Peel</button><button id="dload">Load the post’s string</button><button id="dclr">Clear</button></div>
+  <div class="steps" id="dout"></div>
+</div>
+<div class="card">
+  <div class="label">Encoder (the same six-layer chain)</div>
+  <div class="row" style="flex-wrap:nowrap"><input type="text" id="ein" value="CITS1003{5up3r_ultr4_53cr3t_c0d3}"></div>
+  <div class="row"><label><input type="checkbox" id="elf" checked> append line feed (as <code>echo</code> does)</label>
+    <label><input type="checkbox" id="esw"> swap dot/dash cells</label>
+    <button class="primary" id="ego">Encode</button></div>
+  <div id="eres" class="small"></div>
+  <pre class="src" id="eout"></pre>
+</div>
+
+<h2 id="how">How it was found</h2>
+<ol>
+  <li>Pullpush and Arctic Shift both preserved the deleted post, with identical selftext, its title, its author and its single comment. The string in the queue matches it character for character.</li>
+  <li>Base64-decoding gives readable ASCII: lowercase hex bytes separated by spaces, using only <code>e2 a0 a8/a4/80</code> and <code>0a</code>. <code>e2 a0 xx</code> is the UTF-8 form of a character in U+2800–U+283F, the Braille Patterns block.</li>
+  <li>The UTF-8 text is 48 lines. Each line has a group of 5 cells, a blank cell, and a group of 1–5 cells, using only two non-blank cells. Groups of five marks are typical of Morse digits. The first group of every line read as a Morse digit (5, 3, 6, 4, 7) when ⠨ = dot, and the second group gave 0–9 or A–F. So each line is one hex byte. Then we saw that this is not an arbitrary choice: in Braille ASCII ⠨ is literally “.” and ⠤ is “-”.</li>
+  <li>The 48 hex bytes spell <code>Q0lU…Cg==</code>. <code>Q0lU</code> is the Base64 form of “CIT”, which matched the commenter’s hint. Decoding gives the flag.</li>
+  <li>We re-encoded the flag to prove the recipe exactly (above).</li>
+</ol>
+<p class="small">Equivalent CyberChef operation list for decoding (not run here; the Python and in-page JavaScript decoders implement the same steps): From Base64 → From Hex (delimiter Space) → From Braille → From Morse Code (letter delimiter Space, word delimiter Line feed) → From Hex (Auto) → From Base64.</p>
+
+<h2 id="credits">Credits and sources</h2>
+<ul>
+  <li><b>u/KetanSadheora</b> posted the string (r/Cipher <a href="https://www.reddit.com/r/Cipher/comments/1ercn6g/somebody_asked_me_to_decode_this_mess/">1ercn6g</a>; also r/codes <a href="https://www.reddit.com/r/codes/comments/1erc22o/">1erc22o</a>, removed by the moderators).</li>
+  <li><b>u/YefimShifrin</b> correctly identified the source in the only comment (“From CITS1003?”).</li>
+  <li><b>u/codes-ModTeam</b> wrote the Rule #7 removal notice on 1erc22o. <b>u/EzMode420</b>, <b>u/Askin1</b> and <b>u/YefimShifrin</b> are in the 2023 CITS1003 thread <a href="https://www.reddit.com/r/codes/comments/11mlcwx/puzzle/">r/codes 11mlcwx</a>, cited here for context.</li>
+  <li>Archives: <a href="https://pullpush.io/">Pullpush</a> (<a href="https://undelete.pullpush.io/r/Cipher/comments/1ercn6g/?show=all&amp;sort=top">undelete view</a>) and <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a>.</li>
+  <li>Decoding, controls, round-trip proof and this report: this repository (2026-12-14). Nobody posted the decoded text in the thread.</li>
+</ul>
+<h3>Files</h3>
+<ul class="small">
+  <li><code>work/ciphertext_queue.txt</code>: the 5,888-character string as given. <code>work/archive/*.json</code>: the Pullpush and Arctic Shift records for this post, the r/codes twin 1erc22o and the 2023 thread 11mlcwx.</li>
+  <li><code>work/peel.py</code> (layers 0→2), <code>work/peel2.py</code> (Morse, both assignments → layers 4–5), <code>work/transcribe.py</code>, <code>work/encode.py</code> (round trip), <code>work/build_report.py</code> (fills <code>work/report_template.html</code> with the ciphertext → <code>index.html</code>).</li>
+  <li><code>results/layer1_hex.txt</code>, <code>layer2_braille.txt</code>, <code>layer3_morse_hex.txt</code>, <code>layer4_ascii.txt</code>, <code>plaintext.txt</code>, <code>transcription.txt</code> (line by line: Braille | Morse | hex | char).</li>
+</ul>
+
+</main>
+<script>
+const CT = "__CT__";
+const BRAILLE_ASCII = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
+const MORSE = {'.-':'A','-...':'B','-.-.':'C','-..':'D','.':'E','..-.':'F','--.':'G','....':'H','..':'I','.---':'J','-.-':'K','.-..':'L','--':'M','-.':'N','---':'O','.--.':'P','--.-':'Q','.-.':'R','...':'S','-':'T','..-':'U','...-':'V','.--':'W','-..-':'X','-.--':'Y','--..':'Z',
+ '-----':'0','.----':'1','..---':'2','...--':'3','....-':'4','.....':'5','-....':'6','--...':'7','---..':'8','----.':'9','.-.-.-':'.','--..--':',','..--..':'?','-..-.':'/','-...-':'=','.-.-.':'+','-....-':'-','---...':':','.----.':"'",'-.--.':'(','-.--.-':')','.-..-.':'"','.--.-.':'@'};
+const TOMORSE = {}; for (const [k,v] of Object.entries(MORSE)) TOMORSE[v]=k;
+const DOT='\u2828', DASH='\u2824', BLANK='\u2800';
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function b64ToBytes(s){ const bin = atob(s.replace(/\s+/g,'')); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+function bytesToB64(u){ let s=''; for (const b of u) s+=String.fromCharCode(b); return btoa(s); }
+const latin1 = u => Array.from(u, b => String.fromCharCode(b)).join('');
+const utf8dec = u => new TextDecoder('utf-8',{fatal:true}).decode(u);
+const utf8enc = s => new TextEncoder().encode(s);
+const hex2 = b => b.toString(16).padStart(2,'0');
+
+// ---------- peel the post ----------
+const L1bytes = b64ToBytes(CT);              // 4415 bytes
+const L1 = latin1(L1bytes);                  // "e2 a0 a8 ..."
+const L1tok = L1.split(' ');
+const L2bytes = new Uint8Array(L1tok.map(t => parseInt(t,16)));
+const L2 = utf8dec(L2bytes);                 // braille text
+const LINES = L2.split('\n');
+// map each line to its byte range in L2bytes, char range in L1, char range in CT
+const lineInfo = []; { let bpos = 0;
+  LINES.forEach((ln, i) => {
+    const nb = utf8enc(ln).length; const start = bpos, end = bpos + nb + (i < LINES.length-1 ? 1 : 0);
+    lineInfo.push({start, end}); bpos = end; }); }
+function readLine(ln, swap){
+  const groups = ln.split(BLANK);
+  const ms = groups.map(g => Array.from(g).map(c => (c===DOT) !== swap ? '.' : '-').join(''));
+  const letters = ms.map(m => MORSE[m] || '?');
+  const hx = letters.join('');
+  const ok = /^[0-9A-F]{2}$/.test(hx);
+  return {groups, ms, letters, hx, ok, ch: ok ? String.fromCharCode(parseInt(hx,16)) : '?'};
+}
+const READ = LINES.map(l => readLine(l,false));
+const L4 = READ.map(r => r.ch).join('');
+const L5bytes = b64ToBytes(L4);
+const L5 = latin1(L5bytes);
+
+// ---------- drawing helpers ----------
+function cellHTML(c, d){
+  const cp = c.codePointAt(0) - 0x2800; let h = `<span class="bc${cp===0?' blank':''}"${d?` style="--d:${d}px"`:''} title="U+${(0x2800+cp).toString(16).toUpperCase()}">`;
+  // grid order row-major: (1,4),(2,5),(3,6)
+  for (const dot of [1,4,2,5,3,6]) h += `<i class="${(cp>>(dot-1))&1?'on':''}"></i>`;
+  return h + '</span>';
+}
+const lineHTML = (ln, d) => '<span class="bline">' + Array.from(ln).map(c => cellHTML(c,d)).join('') + '</span>';
+const morseHTML = ms => ms.map(m => '<span class="mg">' + Array.from(m).map(x => `<i class="${x==='.'?'dot':'dash'}"></i>`).join('') + '</span>').join('<span class="mgsep"></span>');
+
+// hero wall
+document.querySelectorAll('.bk').forEach(e => { e.title = e.textContent; e.innerHTML = cellHTML(e.textContent, 4); });
+$('wall').innerHTML = LINES.map((l,i) => `<div class="wl"><span class="n">${i+1}</span>${lineHTML(l, 3.8)}<span class="x">${READ[i].hx}</span><span class="c">${esc(READ[i].ch)}</span></div>`).join('');
+// body
+$('body').textContent = CT;
+// chain
+const tiers = [
+  ['t0','Layer 0','Base64 (posted)', `${CT.length.toLocaleString()} chars`, CT.slice(0,36)+'…'],
+  ['t1','Layer 1','hex bytes, spaced', `${L1.length.toLocaleString()} chars = ${L1tok.length.toLocaleString()} bytes`, L1.slice(0,36)+'…'],
+  ['t2','Layer 2','UTF-8 Braille', `${Array.from(L2).length} chars, ${LINES.length} lines`, LINES[0]+' '+LINES[1]],
+  ['t3','Layer 3','Morse (Braille ASCII)', `96 letters, 2 per line`, READ.slice(0,3).map(r=>r.ms.join(' ')).join(' / ')],
+  ['t4','Layer 4','hex → ASCII', `${L4.length} chars`, L4],
+  ['t5','Layer 5','Base64 → flag', `${L5bytes.length} bytes`, L5.replace('\n','⏎')],
+];
+$('chain').innerHTML = tiers.map(t => `<div class="tier ${t[0]}"><div class="h">${t[1]}</div><div class="m">${t[2]}</div><div class="small">${t[3]}</div><div class="x">${esc(t[4])}</div></div>`).join('');
+
+// ---------- visualizer ----------
+let sel = 0, swap = false;
+function renderTable(){
+  const rows = LINES.map((l,i) => {
+    const r = readLine(l, swap);
+    const bad = !r.ok;
+    const mtxt = r.ms.map((m,j) => `<span title="${m}">${morseHTML([m])} <b class="mono"${MORSE[m]?'':' style="color:var(--bad)"'}>${r.letters[j]}</b></span>`).join('<span class="mgsep"></span>');
+    return `<tr data-i="${i}" class="${i===sel?'sel':''}"><td class="r small">${i+1}</td><td>${lineHTML(l,3.8)}</td><td>${mtxt}</td><td class="c hx${bad?' bad':''}">${r.hx}</td><td class="c ch${bad?' bad':''}">${bad?'✗':esc(r.ch)}</td></tr>`;
+  });
+  $('vt').tBodies[0].innerHTML = rows.join('');
+}
+function hlSlice(text, a, b, pad){
+  const s0 = Math.max(0, a - pad), s1 = Math.min(text.length, b + pad);
+  return (s0>0?'<span class="dim">…</span>':'') + esc(text.slice(s0,a)) + '<mark>' + esc(text.slice(a,b)) + '</mark>' + esc(text.slice(b,s1)) + (s1<text.length?'<span class="dim">…</span>':'');
+}
+function renderDetail(){
+  const i = sel, l = LINES[i], r = readLine(l, swap), info = lineInfo[i];
+  // bytes [start,end) of L2bytes -> L1 chars [3*start, 3*end-1) -> CT chars
+  const a1 = 3*info.start, b1 = Math.min(L1.length, 3*info.end - 1);
+  const a0 = Math.floor(a1/3)*4, b0 = Math.ceil(b1/3)*4;
+  const bytes = Array.from(L2bytes.slice(info.start, info.end), hex2).join(' ');
+  const q = Math.floor(i/4);
+  const outA = q*3, outB = Math.min(L5bytes.length, q*3+3);
+  $('detail').innerHTML = `
+   <div class="card" style="margin-top:0">
+    <div class="label">Line ${i+1} of ${LINES.length}</div>
+    <div class="h small">Layer 0: Base64 chars ${a0}–${b0-1} of the post</div>
+    <div class="slice">${hlSlice(CT, a0, b0, 24)}</div>
+    <div class="h small" style="margin-top:6px">Layer 1: hex text chars ${a1}–${b1-1}</div>
+    <div class="slice">${hlSlice(L1, a1, b1, 18)}</div>
+    <div class="h small" style="margin-top:6px">Layer 2: UTF-8 bytes ${info.start}–${info.end-1} → ${Array.from(l).length} Braille cells${i<LINES.length-1?' + line feed':''}</div>
+    <div class="slice">${bytes}</div>
+    <div style="margin:8px 0">${lineHTML(l, 7)}</div>
+    <div class="h small">Layer 3: Braille ASCII → Morse</div>
+    <div class="mono" style="font-size:1.05rem">${r.groups.map(g => esc(Array.from(g).map(c => (c===DOT)!==swap?'.':'-').join(''))).join('&nbsp;&nbsp;')} &nbsp;→&nbsp; <b>${r.letters.join(' ')}</b></div>
+    <div class="h small" style="margin-top:6px">Layer 4: hex byte → ASCII</div>
+    <div class="mono" style="font-size:1.05rem">${r.ok ? `0x${r.hx} → <b>“${esc(r.ch)}”</b> (character ${i+1} of the 48-char Base64)` : '<span class="no">not a hex byte — this assignment fails</span>'}</div>
+    <div class="h small" style="margin-top:6px">Layer 5: quartet ${q+1} (<span class="mono">${esc(L4.slice(q*4,q*4+4))}</span>) → output bytes ${outA}–${outB-1}</div>
+    <div class="mono" style="font-size:1.05rem">${esc(L5.slice(0,outA))}<mark>${esc(L5.slice(outA,outB).replace('\n','⏎'))}</mark>${esc(L5.slice(outB).replace('\n','⏎'))}</div>
+   </div>`;
+  // quartets
+  const qs = [];
+  for (let k=0;k<L4.length/4;k++){
+    const s = L4.slice(k*4,k*4+4); const out = L5.slice(k*3,k*3+3).replace('\n','⏎');
+    const aa = Array.from(s).map((c,j) => `<span class="${k*4+j===i?'on':''}">${esc(c)}</span>`).join('');
+    qs.push(`<div class="q${k===q?' on':''}"><div class="a">${aa}</div><div class="b">${esc(out)}</div></div>`);
+  }
+  $('quart').innerHTML = qs.join('');
+  document.querySelectorAll('#vt tbody tr').forEach(tr => tr.classList.toggle('sel', +tr.dataset.i===sel));
+}
+$('vt').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr){ sel = +tr.dataset.i; renderDetail(); }});
+document.addEventListener('keydown', e => {
+  if (e.target.matches('textarea,input')) return;
+  if (e.key==='ArrowDown' && sel<LINES.length-1){ sel++; renderDetail(); e.preventDefault(); }
+  if (e.key==='ArrowUp' && sel>0){ sel--; renderDetail(); e.preventDefault(); }
+});
+$('swap').addEventListener('change', e => { swap = e.target.checked; renderTable(); renderDetail(); });
+renderTable(); renderDetail();
+
+// ---------- key tables ----------
+{
+  const cnt = {}; L1tok.forEach(t => cnt[t]=(cnt[t]||0)+1);
+  const role = {'e2':'lead byte of every Braille cell (U+2800–U+283F = E2 A0 80–E2 A0 BF)','a0':'2nd byte of every Braille cell','a8':'3rd byte → U+2828 ⠨','a4':'3rd byte → U+2824 ⠤','80':'3rd byte → U+2800 ⠀ (blank)','0a':'line feed'};
+  $('t1').tBodies[0].innerHTML = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(t => `<tr><td class="mono">${t}</td><td class="r">${cnt[t]}</td><td>${role[t]||''}</td></tr>`).join('');
+  const cc = {}; for (const c of L2) cc[c]=(cc[c]||0)+1;
+  const rows = [[DOT,'4-6'],[DASH,'3-6'],[BLANK,'none']].map(([c,d]) => { const cp=c.codePointAt(0); const a = BRAILLE_ASCII[cp-0x2800];
+    return `<tr><td style="white-space:nowrap">${cellHTML(c,6)}</td><td class="mono">U+${cp.toString(16).toUpperCase()}</td><td>${d}</td><td class="mono">“${a===' '?'space':a}”</td><td>${a==='.'?'dot':a==='-'?'dash':'letter gap'}</td><td class="r">${cc[c]}</td></tr>`; });
+  rows.push(`<tr><td class="mono">LF</td><td class="mono">U+000A</td><td></td><td class="mono">line feed</td><td>word gap (one per hex byte)</td><td class="r">${cc['\n']}</td></tr>`);
+  $('t2').tBodies[0].innerHTML = rows.join('');
+  const dc = {}; for (const r of READ) for (const L of r.letters) dc[L]=(dc[L]||0)+1;
+  $('t3').tBodies[0].innerHTML = '0123456789ABCDEF'.split('').map(d => { const m = TOMORSE[d];
+    const br = Array.from(m).map(x => x==='.'?DOT:DASH).join('');
+    return `<tr${dc[d]?'':' style="color:var(--muted)"'}><td class="c mono"><b>${d}</b></td><td>${morseHTML([m])} <span class="mono small">${m}</span></td><td>${lineHTML(br,4)}</td><td class="r">${dc[d]||0}</td></tr>`; }).join('');
+}
+
+// ---------- generic peeler ----------
+function tryStep(s){
+  const t = s.trim();
+  if (!t) return null;
+  // Braille → ASCII
+  if (/^[\u2800-\u283F\s]+$/.test(t) && /[\u2801-\u283F]/.test(t))
+    return ['Braille ASCII → text', Array.from(s).map(c => { const k=c.codePointAt(0)-0x2800; return (k>=0&&k<64)?BRAILLE_ASCII[k]:c; }).join('').replace(/\s+$/,'')];
+  // Morse
+  if (/^[.\-\s\/]+$/.test(t) && /[.\-]/.test(t)){
+    const words = t.split(/\s*[\n\/]\s*|\s{3,}/).filter(w=>w);
+    let bad=0; const out = words.map(w => w.trim().split(/\s+/).map(m => MORSE[m] || (bad++,'?')).join(''));
+    if (bad > out.join('').length/4) return null;
+    return [`Morse → text (${bad} invalid)`, out.join(' ')];
+  }
+  // hex (spaced or plain)
+  const hx = t.replace(/\s+/g,'');
+  if (/^[0-9a-fA-F]+$/.test(hx) && hx.length%2===0 && (/\s/.test(t) || hx.length>=8)){
+    const u = new Uint8Array(hx.match(/../g).map(x=>parseInt(x,16)));
+    let txt; try { txt = utf8dec(u); } catch(e) { txt = null; }
+    if (txt !== null && /^[\s\S]*$/.test(txt) && !/[\x00-\x08\x0e-\x1f]/.test(txt)) return ['hex → bytes → UTF-8', txt];
+  }
+  // base64
+  const b = t.replace(/\s+/g,'');
+  if (/^[A-Za-z0-9+/]+={0,2}$/.test(b) && b.length%4===0 && b.length>=8){
+    let u; try { u = b64ToBytes(b); } catch(e) { return null; }
+    let txt; try { txt = utf8dec(u); } catch(e) { return null; }
+    if (/[\x00-\x08\x0e-\x1f]/.test(txt)) return null;
+    return ['Base64 → UTF-8', txt];
+  }
+  return null;
+}
+function peel(){
+  let s = $('din').value; const out = [];
+  out.push(`<div class="st"><div class="h">input · ${Array.from(s).length} chars</div><pre class="src">${esc(s.slice(0,600))}${s.length>600?'…':''}</pre></div>`);
+  for (let k=0;k<20;k++){
+    const r = tryStep(s); if (!r) break;
+    s = r[1];
+    out.push(`<div class="st"><div class="h">step ${k+1}: ${r[0]} · ${Array.from(s).length} chars</div><pre class="src">${esc(s.slice(0,600))}${s.length>600?'…':''}</pre></div>`);
+  }
+  out[out.length-1] = out[out.length-1].replace('class="st"','class="st done"');
+  out.push(`<p class="small">Stopped: no further layer applies.</p>`);
+  $('dout').innerHTML = out.join('');
+}
+$('dgo').onclick = peel;
+$('dload').onclick = () => { $('din').value = CT; peel(); };
+$('dclr').onclick = () => { $('din').value=''; $('dout').innerHTML=''; };
+if (location.hash === '#peel') { $('din').value = CT; peel(); }
+
+// ---------- encoder ----------
+function encode(pt, lf, sw){
+  const l5 = utf8enc(pt + (lf?'\n':''));
+  const l4 = bytesToB64(l5);
+  const l3 = Array.from(utf8enc(l4), hex2).join(' ');
+  const morse = l3.split(' ').map(w => Array.from(w.toUpperCase()).map(c => TOMORSE[c]).join(' ')).join('\n');
+  const l2 = Array.from(morse).map(c => c==='.' ? (sw?DASH:DOT) : c==='-' ? (sw?DOT:DASH) : c===' ' ? BLANK : c).join('');
+  const l1 = Array.from(utf8enc(l2), hex2).join(' ');
+  return bytesToB64(utf8enc(l1));
+}
+function runEnc(){
+  const out = encode($('ein').value, $('elf').checked, $('esw').checked);
+  $('eout').textContent = out;
+  $('eres').innerHTML = `${out.length.toLocaleString()} characters · ` + (out===CT ? '<span class="ok">identical to the post’s string</span>' : 'differs from the post’s string');
+}
+$('ego').onclick = runEnc; runEnc();
+$('selfcheck').innerHTML = `In-page self-check (computed when the page loads): decoded flag = <code>${esc(L5.replace('\n','\\n'))}</code>; re-encoding it reproduces the post: ` + (encode('CITS1003{5up3r_ultr4_53cr3t_c0d3}', true, false)===CT ? '<span class="ok">yes</span>' : '<span class="no">no</span>') + `; swapped assignment: ${LINES.map(l=>readLine(l,true)).filter(r=>!r.ok).length} of 48 lines fail.`;
+</script>
+</body>
+</html>

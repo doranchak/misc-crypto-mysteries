@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montecrypto &#8211; ARGSS Write-Up | ziot</title>
+<link rel="pingback" href="https://buer.haus/xmlrpc.php">
+<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<link rel='dns-prefetch' href='//s.w.org' />
+<link rel="alternate" type="application/rss+xml" title="ziot &raquo; Feed" href="https://buer.haus/feed/" />
+<link rel="alternate" type="application/rss+xml" title="ziot &raquo; Comments Feed" href="https://buer.haus/comments/feed/" />
+<link rel="alternate" type="application/rss+xml" title="ziot &raquo; Montecrypto &#8211; ARGSS Write-Up Comments Feed" href="https://buer.haus/2018/04/24/montecrypto-argss-write-up/feed/" />
+		<script type="text/javascript">
+			window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/2.2.1\/72x72\/","ext":".png","svgUrl":"https:\/\/s.w.org\/images\/core\/emoji\/2.2.1\/svg\/","svgExt":".svg","source":{"concatemoji":"https:\/\/buer.haus\/wp-includes\/js\/wp-emoji-release.min.js?ver=4.7.2"}};
+			!function(a,b,c){function d(a){var b,c,d,e,f=String.fromCharCode;if(!k||!k.fillText)return!1;switch(k.clearRect(0,0,j.width,j.height),k.textBaseline="top",k.font="600 32px Arial",a){case"flag":return k.fillText(f(55356,56826,55356,56819),0,0),!(j.toDataURL().length<3e3)&&(k.clearRect(0,0,j.width,j.height),k.fillText(f(55356,57331,65039,8205,55356,57096),0,0),b=j.toDataURL(),k.clearRect(0,0,j.width,j.height),k.fillText(f(55356,57331,55356,57096),0,0),c=j.toDataURL(),b!==c);case"emoji4":return k.fillText(f(55357,56425,55356,57341,8205,55357,56507),0,0),d=j.toDataURL(),k.clearRect(0,0,j.width,j.height),k.fillText(f(55357,56425,55356,57341,55357,56507),0,0),e=j.toDataURL(),d!==e}return!1}function e(a){var c=b.createElement("script");c.src=a,c.defer=c.type="text/javascript",b.getElementsByTagName("head")[0].appendChild(c)}var f,g,h,i,j=b.createElement("canvas"),k=j.getContext&&j.getContext("2d");for(i=Array("flag","emoji4"),c.supports={everything:!0,everythingExceptFlag:!0},h=0;h<i.length;h++)c.supports[i[h]]=d(i[h]),c.supports.everything=c.supports.everything&&c.supports[i[h]],"flag"!==i[h]&&(c.supports.everythingExceptFlag=c.supports.everythingExceptFlag&&c.supports[i[h]]);c.supports.everythingExceptFlag=c.supports.everythingExceptFlag&&!c.supports.flag,c.DOMReady=!1,c.readyCallback=function(){c.DOMReady=!0},c.supports.everything||(g=function(){c.readyCallback()},b.addEventListener?(b.addEventListener("DOMContentLoaded",g,!1),a.addEventListener("load",g,!1)):(a.attachEvent("onload",g),b.attachEvent("onreadystatechange",function(){"complete"===b.readyState&&c.readyCallback()})),f=c.source||{},f.concatemoji?e(f.concatemoji):f.wpemoji&&f.twemoji&&(e(f.twemoji),e(f.wpemoji)))}(window,document,window._wpemojiSettings);
+		</script>
+		<style type="text/css">
+img.wp-smiley,
+img.emoji {
+	display: inline !important;
+	border: none !important;
+	box-shadow: none !important;
+	height: 1em !important;
+	width: 1em !important;
+	margin: 0 .07em !important;
+	vertical-align: -0.1em !important;
+	background: none !important;
+	padding: 0 !important;
+}
+</style>
+<link rel='stylesheet' id='wp-syntax-css-css'  href='https://buer.haus/wp-content/plugins/wp-syntax/css/wp-syntax.css?ver=1.1' type='text/css' media='all' />
+<link rel='stylesheet' id='big-brother-style-css'  href='https://buer.haus/wp-content/themes/big-brother-wpcom/style.css?ver=4.7.2' type='text/css' media='all' />
+<link rel='stylesheet' id='big-brother-gentium-css'  href='https://fonts.googleapis.com/css?family=Gentium+Basic%3A400%2C700%2C400italic%2C700italic&#038;ver=4.7.2' type='text/css' media='all' />
+<link rel='stylesheet' id='big-brother-open-sans-css'  href='https://fonts.googleapis.com/css?family=Open+Sans%3A400%2C800&#038;ver=4.7.2' type='text/css' media='all' />
+<link rel='stylesheet' id='genericons-css'  href='https://buer.haus/wp-content/themes/big-brother-wpcom/genericons/genericons.css?ver=3.0.3' type='text/css' media='all' />
+<script type='text/javascript' src='https://buer.haus/wp-includes/js/jquery/jquery.js?ver=1.12.4'></script>
+<script type='text/javascript' src='https://buer.haus/wp-includes/js/jquery/jquery-migrate.min.js?ver=1.4.1'></script>
+<link rel='https://api.w.org/' href='https://buer.haus/wp-json/' />
+<link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://buer.haus/xmlrpc.php?rsd" />
+<link rel="wlwmanifest" type="application/wlwmanifest+xml" href="https://buer.haus/wp-includes/wlwmanifest.xml" /> 
+<link rel='prev' title='Escalating XSS in PhantomJS Image Rendering to SSRF/Local-File Read' href='https://buer.haus/2017/06/29/escalating-xss-in-phantomjs-image-rendering-to-ssrflocal-file-read/' />
+<link rel='next' title='H1-5411 CTF Write-up by erbbysam and ziot' href='https://buer.haus/2018/10/08/h1-5411-ctf-write-up-by-erbbysam-and-ziot/' />
+<link rel="canonical" href="https://buer.haus/2018/04/24/montecrypto-argss-write-up/" />
+<link rel='shortlink' href='https://buer.haus/?p=625' />
+<link rel="alternate" type="application/json+oembed" href="https://buer.haus/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbuer.haus%2F2018%2F04%2F24%2Fmontecrypto-argss-write-up%2F" />
+<link rel="alternate" type="text/xml+oembed" href="https://buer.haus/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fbuer.haus%2F2018%2F04%2F24%2Fmontecrypto-argss-write-up%2F&#038;format=xml" />
+<link rel="icon" type="image/png" href="/images/zfavico.png" />
+<link rel="stylesheet" type="text/css" media="screen" href="https://cdn.jsdelivr.net/gh/google/code-prettify@master/styles/sunburst.css" />
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/prettify/188.0.0/prettify.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+
+<script>
+$(document).ready( function(){
+    $('code').parent('pre').addClass('prettyprint');
+    prettyPrint();
+});
+</script>
+
+</head>
+
+<body class="post-template-default single single-post postid-625 single-format-standard">
+
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-77514149-1', 'auto');
+  ga('send', 'pageview');
+
+</script>
+
+
+<div id="page" class="hfeed site">
+		<header id="masthead" class="site-header clearfix" role="banner">
+				<div class="site-branding">
+						<h1 class="site-title"><a href="https://buer.haus/" rel="home"><img src="/images/ziot-transparent-logo-green.png" style="width: 300px;"></a></h1>
+			<h2 class="site-description"></h2>
+		</div>
+
+		<nav id="site-navigation" class="main-navigation nav-horizontal" role="navigation">
+			<h1 class="menu-toggle">Menu</h1>
+			<a class="skip-link screen-reader-text" href="#content">Skip to content</a>
+
+			<div class="menu-topnav-container"><ul id="menu-topnav" class="menu"><li id="menu-item-67" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-67"><a href="https://buer.haus/">BLOG</a></li>
+<li id="menu-item-64" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-64"><a href="https://buer.haus/resume/">RESUME</a></li>
+<li id="menu-item-1449" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1449"><a href="https://x.com/bbuerhaus">TWITTER</a></li>
+</ul></div>		</nav><!-- #site-navigation -->
+	</header><!-- #masthead -->
+
+	<div id="content" class="site-content clearfix">
+    
+    <div class="back"><a href="/">&lt; Back</a></div>
+    
+	<div class="primary content-area">
+		<main id="main" class="site-main" role="main">
+
+		
+			<div class="article-wrapper">
+				
+<article id="post-625" class="post-625 post type-post status-publish format-standard hentry category-crypto category-puzzles tag-argss tag-bitcoin tag-crypto tag-gemroseaccent tag-lemon tag-montecrypto">
+	<header class="entry-header">
+					<h1 class="entry-title">Montecrypto &#8211; ARGSS Write-Up</h1>
+				
+        <div class="entry-meta">
+			
+                        
+			<span class="posted-on"><time class="entry-date published" datetime="2018-04-24T19:30:40+00:00">April 24, 2018</time><time class="updated" datetime="2024-02-25T08:34:02+00:00">February 25, 2024</time></span>
+		</div><!-- .entry-meta -->
+	</header><!-- .entry-header -->
+
+	<div class="entry-content">
+		
+        <style type="text/css">
+.toc { margin-bottom: 25px; float: left; width: 100%; }
+.toc .line {
+float: left;
+clear: both;
+width: 100%;
+padding: 4px;
+border-bottom: 1px solid #000;
+}
+.toc .left {
+float: left;
+}
+.toc .right {
+float: right;
+}
+.entry-content h1 {
+margin-top: 35px;
+margin-bottom: 10px;
+padding: 5px;
+border-bottom: 1px solid #000;
+clear: both;
+background: #EEE;
+}
+.entry-content img {
+margin: 0 auto;
+text-align: center;
+margin: 10px;
+}
+.entry-content .credit {
+text-align: center;
+font-style: italic;
+font-size: 90%;
+color: #999;
+}
+.enigma {
+border: 1px solid #ccc;
+padding: 25px;
+margin-bottom: 25px;
+}
+.enigma .solve {
+font-weight: bold;
+color: #38761d;
+font-size: 18px;
+}
+.enigma .c3 {
+font-style: italic;
+color: #999;
+}
+.entry-content code {
+color: #FFFFFF !important;
+}
+.box {
+color: #FFFFFF;
+font-size: 1em;
+text-align: left;
+width: 95%;
+margin: 1em auto;
+padding: 1em;
+white-space: pre-wrap;
+background-color: #000;
+border-radius: 8px;
+word-wrap: break-word;
+}
+.box br {
+display: none;
+}
+.highlight {
+background: #e6b8af;
+}
+</style>
+<div class="montecrypto">
+<h1>Montecrypto: The Bitcoin Enigma</h1>
+<p>A solve diary & challenge-by-challenge walkthrough by the crew who cracked it</p>
+<p><center><img title="" src="/wp-content/uploads/montecrypto/image28.jpg" alt="" width="50%" /></center></p>
+<p>ARG Solving Station: <strong>Luigy, en, JTobcat, ziot, motive, Askin, lucifers_cat</strong><br />
+Special thanks to: Austin, nsnc, pipecork</p>
+<p>Meet us and learn more in ARGSS <a href="https://discord.me/arg_solving_station">https://discord.me/arg_solving_station</a></p>
+<p><span id="more-625"></span></p>
+<p><meta property="og:image" content="https://buer.haus/wp-content/uploads/montecrypto/image28.jpg"><br />
+<meta property="og:description" content="The Full in-depth solution for the Montecrypto Crypto Puzzle"></p>
+<h2>Solvers</h2>
+<ul class="c22 lst-kix_u8txrm5a3r0u-0 start">
+<li class="c2 c14"><span class="c9 c33"><a class="c4" href="https://twitter.com/jtobcat">@JTobcat</a></span></li>
+<li class="c2 c14"><span class="c9 c33"><a class="c4" href="https://twitter.com/bbuerhaus">@bbuerhaus</a></span><span class="c25"> - ziot</span></li>
+<li class="c2 c14"><span class="c9 c33"><a class="c4" href="https://twitter.com/hackerswhoblaze">@hackerswhoblaze</a></span><span class="c25"> - en</span></li>
+<li class="c2 c14"><span class="c25"><a href="https://twitter.com/leemsparks">@leemsparks</a> - motive</span></li>
+<li class="c2 c14"><span class="c25">Askin</span></li>
+<li class="c2 c14"><span class="c9 c33"><a class="c4" href="https://twitter.com/luigyGT">@Luigy</a></span></li>
+<li class="c2 c14"><span class="c25">Lucifers_cat</span></li>
+<li class="c2 c14"><span class="c33">and others on the </span><span class="c9 c33"><a class="c4" href="https://discord.me/arg_solving_station">ARGSS Discord</a></span></li>
+</ul>
+<h1 id="h.4fzuzkpmx0ps" class="c44"><span class="c45 c49">Summary</span></h1>
+<p class="c2"><span class="c9"><a class="c4" href="http://store.steampowered.com/app/768750/MonteCrypto_The_Bitcoin_Enigma/">MonteCrypto </a></span><span class="c1">is a UE4 crypto puzzle game that launched on Steam February 20, 2018. You are tasked with completing 24 Enigma puzzles to obtain words used to open a cryptocurrency wallet containing a 1 Bitcoin prize.</span></p>
+<p class="c2"><span class="c1">Upon entering the game, you land in a lobby with three exits. As soon as you walk through one of the exits, it begins a 60 minute timer that forces the game to restart when the time runs out.</span></p>
+<p class="c2"><span class="c1">The objective is to use any means necessary to collect the Enigma solutions and figure out how to unlock the Bitcoin wallet. This extended as far as hacking the game client and finding ways to solve broken puzzles.</span></p>
+<p class="c2"><span class="c1">This write-up is a journey of the tools we used, the technical approach we took to solve each Enigma, and some of the mistakes we made along the way.</span></p>
+<h1>Table of Contents</h1>
+<div class="toc">
+<div class="line">
+<div class="left"><a class="c4" href="#h.4fzuzkpmx0ps">Summary</a></div>
+<div class="right"><a class="c4" href="#h.4fzuzkpmx0ps">2</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.chtdpedaa0uw">TOOLS USED FOR SOLVING</a></div>
+<div class="right"><a class="c4" href="#h.chtdpedaa0uw">4</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.gaarhi3ml613">TIMELINE</a></div>
+<div class="right"><a class="c4" href="#h.gaarhi3ml613">5</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.2ez9cz5ah5ok">The Game Map</a></div>
+<div class="right"><a class="c4" href="#h.2ez9cz5ah5ok">6</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.ilm4uyw0u0h9">PI SEQUENCE ORDER</a></div>
+<div class="right"><a class="c4" href="#h.ilm4uyw0u0h9">9</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.nply38281p5h">ENIGMAS</a></div>
+<div class="right"><a class="c4" href="#h.nply38281p5h">10</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.p2zyxkwubgc8">Enigma 1</a></div>
+<div class="right"><a class="c4" href="#h.p2zyxkwubgc8">10</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.bylnbbpl1eob">Enigma 2</a></div>
+<div class="right"><a class="c4" href="#h.bylnbbpl1eob">13</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.7gf51ldwx2jv">Enigma 3</a></div>
+<div class="right"><a class="c4" href="#h.7gf51ldwx2jv">17</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.rkuehnobq3um">Enigma 4</a></div>
+<div class="right"><a class="c4" href="#h.rkuehnobq3um">20</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.sy4y7tgb1szw">Enigma 5</a></div>
+<div class="right"><a class="c4" href="#h.sy4y7tgb1szw">23</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.84yzcwqblxm1">Enigma 6</a></div>
+<div class="right"><a class="c4" href="#h.84yzcwqblxm1">25</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.ffw9elm0phjh">Enigma 7</a></div>
+<div class="right"><a class="c4" href="#h.ffw9elm0phjh">27</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.ty67tijyjnc8">Enigma 8</a></div>
+<div class="right"><a class="c4" href="#h.ty67tijyjnc8">29</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.w3rm2oli8y7k">Enigma 9</a></div>
+<div class="right"><a class="c4" href="#h.w3rm2oli8y7k">31</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.2efud6pa2at">Enigma 10</a></div>
+<div class="right"><a class="c4" href="#h.2efud6pa2at">34</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.676eiyh9vkrr">Enigma 11</a></div>
+<div class="right"><a class="c4" href="#h.676eiyh9vkrr">38</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.oupsvwyvuk0o">Enigma 12</a></div>
+<div class="right"><a class="c4" href="#h.oupsvwyvuk0o">42</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.vzoxgn4u1uq3">Enigma 13</a></div>
+<div class="right"><a class="c4" href="#h.vzoxgn4u1uq3">43</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.ljexlu3q0bpt">Enigma 14</a></div>
+<div class="right"><a class="c4" href="#h.ljexlu3q0bpt">44</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.p43asarbazfu">Enigma 15</a></div>
+<div class="right"><a class="c4" href="#h.p43asarbazfu">45</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.1k0lun2ouxpx">Enigma 16</a></div>
+<div class="right"><a class="c4" href="#h.1k0lun2ouxpx">46</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.um6qw8req3lh">Enigma 17</a></div>
+<div class="right"><a class="c4" href="#h.um6qw8req3lh">47</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.qwqx7h7uw85b">Enigma 18</a></div>
+<div class="right"><a class="c4" href="#h.qwqx7h7uw85b">49</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.ufya537hv001">Enigma 19</a></div>
+<div class="right"><a class="c4" href="#h.ufya537hv001">50</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.rxm7144ppbdu">Enigma 20</a></div>
+<div class="right"><a class="c4" href="#h.rxm7144ppbdu">54</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.xb7hpnknqjbo">Enigma 21</a></div>
+<div class="right"><a class="c4" href="#h.xb7hpnknqjbo">58</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.moayi78q38fb">Enigma 22</a></div>
+<div class="right"><a class="c4" href="#h.moayi78q38fb">59</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.j4wicxmp9nd7">Enigma 23</a></div>
+<div class="right"><a class="c4" href="#h.j4wicxmp9nd7">60</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.vhy7ecfg7dh1">Enigma 24</a></div>
+<div class="right"><a class="c4" href="#h.vhy7ecfg7dh1">62</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.eq0eunbws3x2">Final Solve Steps / MonteCrypto Solution</a></div>
+<div class="right"><a class="c4" href="#h.eq0eunbws3x2">65</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.adzgafd1teig">ADDITIONAL FLAVOR PUZZLES</a></div>
+<div class="right"><a class="c4" href="#h.adzgafd1teig">66</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.2ykhz2vgdzdo">Compasses and Skulls</a></div>
+<div class="right"><a class="c4" href="#h.2ykhz2vgdzdo">66</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.ucajvenfkjpz">Appendix A - Wallet bruting</a></div>
+<div class="right"><a class="c4" href="#h.ucajvenfkjpz">67</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.75md9o3db5wr">Appendix B - Biham and Kocher’s Known Plaintext Attack</a></div>
+<div class="right"><a class="c4" href="#h.75md9o3db5wr">70</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.926e34b9mcgt">Appendix C - Disassembling UE4 Blueprints</a></div>
+<div class="right"><a class="c4" href="#h.926e34b9mcgt">73</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#h.jzrpr2almlm3">Appendix D - important.jpg</a></div>
+<div class="right"><a class="c4" href="#h.jzrpr2almlm3">75</a></div>
+</div>
+<div class="line">
+<div class="left"><a class="c4" href="#hax">Appendix E - Our Thoughts on Hacking the Client</a></div>
+<div class="right"><a class="c4" href="#h.jzrpr2almlm3">76</a></div>
+</div>
+</div>
+<h1 id="#h.chtdpedaa0uw">TOOLS USED FOR SOLVING</h1>
+<h3>Ninjaripper</h3>
+<p><a class="c4" href="https://gamebanana.com/tools/5638">https://gamebanana.com/tools/5638</a><br />
+A tool that we used for ripping images from memory</p>
+<h3>Cheatengine</h3>
+<p>We used this for teleporting and dumping data from game memory early on.</p>
+<h3>Austin’s dll</h3>
+<p>Austin in the GameDetective community created a dll that did a lot of useful things. While some of it just made traversing the game 9000+ times tolerable, it also made one of the puzzles solvable. Without the ability to dump objects and teleport to them, it is likely that only a very few amount of teams would have solved the Spirit cave due to a bug that put all of the spirits outside of the game hallways in inaccessible areas.</p>
+<ul class="c22 lst-kix_1j8m5stks33q-0 start">
+<li class="c2 c14"><span class="c1">Anti-tp bypass</span></li>
+<li class="c2 c14"><span class="c1">noclip</span></li>
+<li class="c2 c14"><span class="c1">Game object dumper</span></li>
+<li class="c2 c14"><span class="c1">Dumped all of the disassembled code for Blueprints</span></li>
+</ul>
+<h3>Umodel</h3>
+<p><a class="c4" href="http://www.gildor.org/en/projects/umodel">http://www.gildor.org/en/projects/umodel</a><br />
+This tools lets you load Unreal umodel 3d assets and 2d textures</p>
+<h3>Quickbms</h3>
+<p><a class="c4" href="http://aluigi.altervista.org/quickbms.htm">http://aluigi.altervista.org/quickbms.htm</a><br />
+A tool for extracting Unreal pak files. Using the Unreal Editor 4 script we were able to extract all the files from the MonteCrypto pak file.</p>
+<h3>Forensically</h3>
+<p><a class="c4" href="https://29a.ch/photo-forensics/">https://29a.ch/photo-forensics/</a></span></p>
+<p>Really useful for quickly spotting weird shit in images without a lot of effort.</p>
+<h3><a class="c4" href="#h.h2vxkqrnf659">Password Generator</a></h3>
+<p>Script we wrote to generate possible wallet passwords using our ordering theory, or every possible order. Handles words we’re not sure about either.</p>
+<h1 id="h.gaarhi3ml613">TIMELINE</h1>
+<p>An approximate timeline of our Enigma solves:</p>
+<ul class="c22 lst-kix_wlf0fyr4ba4x-0 start">
+<li class="c2 c14"><span class="c1">(Day 1) 13 - Frog Pond  / Jumping</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 17 - QR Codes</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 16 - Achievement</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 22 - Binary Window</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 14 - Server Room</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 6 - Office</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 18 - Blue Room</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 12 - Goblin Statue</span></li>
+<li class="c2 c14"><span class="c1">(Day 1) 23 - Painter</span></li>
+<li class="c2 c14"><span class="c1">(Day 2) 15 - White Lights</span></li>
+<li class="c2 c14"><span class="c1">(Day 3) 3 - Floating Crystal</span></li>
+<li class="c2 c14"><span class="c1">(Day 3) 24 - Sun Cave</span></li>
+<li class="c2 c14"><span class="c1">(Day 3) 21 - Vault</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 19 - Candle Cave</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 8 - Skull Room</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 5 - Lullaby</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 10 - Library</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 4 - Invisible Staircase</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 7 - Floor Pits-words mined day 1, solved via pi deduction</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 9 - Zelda Forest-words mined day 1, solved via pi deduction</span></li>
+<li class="c2 c14"><span class="c1">(Day 4) 1 - Epilepsy-words mined day 1, solved via pi deduction</span></li>
+<li class="c2 c14"><span class="c1">(Day 14) 11 - Rain</span></li>
+<li class="c2 c14"><span class="c1">(Day 22) 20 - Who Am I?</span></li>
+<li class="c2 c14"><span class="c1">(Day 63) 2 - Forest / Outside</li>
+</ul>
+<h1 id="h.2ez9cz5ah5ok">The Game Map</h1>
+<p class="c2"><span class="c1">Our first few maps were Photoshop-fu via pulling together screenshots of each others maps as we blindly ran around the maze with one hour-timers preventing us from getting big areas of the maze mapped without needing to retrace our steps. Many times...</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 694.67px;"><img style="width: 624.00px; height: 694.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image16.png" alt="" /></span></p>
+<p class="c2"><span class="c1">After we realized that the maze extends beyond the confines of the in-game map, this effort quickly diminished and was replaced by mapping it by hand in a Google Spreadsheet, which took 3 people the better part of a week to complete:</span></p>
+<p class="c2"><span class="c1">Doing this was made easier by a few realizations about how the maze was built as we traversed through it:</span></p>
+<ul class="c22 lst-kix_y1949kyfcnjv-0 start">
+<li class="c2 c14"><span class="c1">The maze corridors are always odd lengths</span></li>
+<li class="c2 c14"><span class="c1">A turn was never made without some length of corridor after the turn</span></li>
+<li class="c2 c14"><span class="c1">There are never greater than one distance gaps between parallel corridors</span></li>
+<li class="c2 c14"><span class="c1">Other than enigma rooms, there are no large empty spaces</span></li>
+</ul>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 624.00px;"><img style="width: 624.00px; height: 624.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image61.png" alt="" /></span></p>
+<p class="c2 c24"><span class="c6">A labor of love - the maze mapped out by hand in a Google Spreadsheet.</span></p>
+<p class="c2 c24"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 154.50px; height: 146.55px;"><img style="width: 154.50px; height: 146.55px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image35.png" alt="" /></span></p>
+<p class="c2 c62"><span class="c21">The map’s legend.  We started to list out the locations of all “NOT THAT WAY” mayor appearances as well as the locations of all compasses and skull bookshelves.</span></p>
+<h1 id="h.ilm4uyw0u0h9" class="c44"><span class="c45 c49">PI SEQUENCE ORDER</span></h1>
+<p class="c2"><span class="c1">One of the first things we discovered in this game when roaming through the halls is that all of the dead-ends contain a creature that shouts “NOT THAT WAY!”. This event occurs as you approach the wall with a small slide opening and the creature briefly shouting at you before closing it. No one really knows what this creature is, but some guessed that this might be The Mayor.</span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 432.11px; height: 425.50px;"><img style="width: 432.11px; height: 425.50px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image43.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c1">Inside of the room, there is a terminal on the side that is somewhat obscured unless you look closely. The way the game works, it loads in a tiny room that is hidden above the lobby when you approach those dead-ends. By noclipping you can trivially fly into the tiny room and see the terminal.</span></p>
+<p class="c2">The terminal says: <span class="c21">Pi 121-144</span><span class="c1">.</span></p>
+<p class="c2">Taking the numbers of Pi starting at index 121 and going up until 144 gives you the following numbers: <span class="c6">093844609550582231725359</span></p>
+<p class="c2"><span class="c1">This gives us 24 numbers, the same number of Enigma/solutions in the game.</span></p>
+<p class="c2"><span class="c1">It was clear very early on that this was likely the order we needed to use to both validate some of our solutions and give a primary sort order to solution words for the wallet password.</span></p>
+<div class="enigmas">
+<h1 id="h.nply38281p5h" class="c44">ENIGMAS</h1>
+<p>The Enigma solves below are not in the order that we solved them but the linear order based on the room numbers in the game.</p>
+<div class="enigma">
+<h2 id="h.p2zyxkwubgc8">Enigma 1</h2>
+<p class="c2"><span class="c28">Room Nickname: Epilepsy</span></p>
+<p class="c2"><span class="c1">The four possible answers from the game files:</span></p>
+<ul class="c22 lst-kix_vgl2h968lhmv-0 start">
+<li class="c2 c14"><span class="c1">5-mzuzwana</span></li>
+<li class="c2 c14"><span class="c1">7-random</span></li>
+<li class="c2 c14"><span class="c1">2-bushido</span></li>
+<li class="c2 c14"><span class="c1">63-monaci</span></li>
+</ul>
+<p class="c2"><span class="c1">Several members of our team were hesitant to try anything in-game in this room, and for good reason. It is a maze within the maze, made out of invisible walls that trigger strobing lights when you touch them. This could cause serious harm to anyone with epilepsy. </span></p>
+<p class="c2"><span class="c1">Here is a map of the “maze inside of the maze”:</span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 284.00px; height: 306.00px;"><img style="width: 284.00px; height: 306.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image77.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Even though we had four possible answers for this room from the game files, we needed to rule out red herrings sooner or later and solve this room in the, what we thought, intended way.</span></p>
+<p class="c2"><span class="c1">After enduring those strobing lights for what felt like an eternity for the eyes, one of our members found a trigger spot in the back of the room which turned off all lights in the entire maze and gave us, what we called, the “victory sound”, but sadly no solution, yet. </span></p>
+<p class="c2">After a while we figured out that there is a cube floating below the room, not visible for anyone who is playing the game without cheats, which had the four possible answers from the game files on it:</p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 352.00px;"><img style="width: 624.00px; height: 352.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image70.png" alt="" /></span></p>
+<p class="c2"><span class="c1">We got one step closer to verifying our hypothesis, but we were still missing something.</span></p>
+<p class="c2">It turned out that we needed to run the game with the unpacked .pak file and delete the “BP_Black” files to see the correct solution projected to the top of the room - <span class="c21">5 mzuzwana</span><span class="c1">.</span></p>
+<h3 id="h.z7fbqedmy17c" class="c40"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image13.png" alt="" /></span></h3>
+<p class="c2"><span class="c23 c21 solve">Solution: 5 mzuzwana</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.bylnbbpl1eob" class="c15">Enigma 2</h2>
+<p class="c2"><span class="c3">Room Nickname: Forest / Outside</span></p>
+<p class="c2"><span class="c1">A few hours after we got teleport / noclip cheats working we found the forest but had no idea where to start with it.  It was the antithesis of low-hanging-fruit and quickly got put on the backburner until we had more information to work with.  Little did we know that it would stay there until the end of the hunt.</span></p>
+<p class="c2"><span class="c1">The terminal text:</span></p>
+<div class="box">Y is sluggish in the sea;<br />
+Try and try again;<br />
+When and where the least expected;</div>
+<p class="c2"><span class="c1">When you enter the forest from the stairs, this is what you see:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image19.jpg" alt="" /></span></p>
+<p class="c2"><span class="c1">It’s a pretty overwhelming sight as you start to trek through the forest and realize there are over a hundred candles scattered across the area.</span></p>
+<p class="c2"><span class="c1">Using no-clip we could quickly see a top-down view of the forest:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 365.33px;"><img style="width: 624.00px; height: 365.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image68.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Also being able to remove game files, we could see the area without all of the foliage:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 365.33px;"><img style="width: 624.00px; height: 365.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image64.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Using similar tricks to datamine info from the game files, we were able to see the Enigma file names and object names contained inside of the files. We discovered that there was a single candle/blueprint named BP_Actionable_CandleEn2.</span></p>
+<p class="c2"><span class="c1">Using Austin’s DLL we were also able to dump all the object locations from memory so we could teleport directly to that candle eliminating the efforts of having to click every single candle in the forest.</span></p>
+<p class="c2"><span class="c1">Clicking the candle played the victory noise which enabled a PostProcess effect for around 60 seconds. This gave everything a slight blue outline until the timer expired and would disappear.</span></p>
+<p class="c2"><span class="c1">It’s also worth mentioning that the forest contained four boulders with PhysX enabled on them. As you enter the forest, walking over one of the candles enables the PhysX on it and it starts to roll down a hill in front of you.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 365.33px;"><img style="width: 624.00px; height: 365.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image23.png" alt="" /></span></p>
+<p class="c2"><span class="c1">We tried many things over the span of a couple weeks, going as far as teleporting or rolling the rocks to different areas or on top of every candle. In the end, these rocks were red herrings that were not used in the solution.</span></p>
+<p class="c2"><span class="c1">Eventually @1nvisible#9872 in GD noticed that the PostProcess overlay was adding single pixel dots to the top left of the screen. </span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 65.33px;"><img style="width: 624.00px; height: 65.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image60.png" alt="" /></span></p>
+<p class="c2"><span class="c1">It required a specific resolution and looking at certain areas such as the sky to visibly see the dots in the correct format. This is what it looked like when you extracted it correctly:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 74.67px;"><img style="width: 624.00px; height: 74.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image3.png" alt="" /></span></p>
+<div class="credit">Credits: 1nvisible/GameDetectives</div>
+<p class="c2">We immediately jumped to the conclusion that this was either morse code or ternary, but neither of those produced useful output. Treating it as morse with an invisible 5 dot starting sequence gave us a 5, which we thought was on the right track. <span class="c9"><a class="c4" href="https://i.imgur.com/5aBftnt.png">We started applying every possible decoding scheme</a></span><span class="c1">. On the far side we’ve got CNTYHJT, which is off from the correct decoding by one character. This is because there is an invisible dot at the end we didn’t consider. Treating that invisible dot as a “.” gives us CNTYHJN -- which is the intended decoding.</span></p>
+<p class="c2">Months later, while shooting the shit with pipecork/nsnc (as we ran <span class="c9"><a class="c4" href="http://420blaze.in">420blaze.in</a></span>), we were discussing outside. They were confident in their solve and told us rot13(CNTYHJN) = pagluwa, which translates to spit -- and if we translate “spit” back to the original language, we get that word back perfectly. This was the last Engima we needed; We used it to crack the Bitcoin wallet shortly after.</p>
+<p class="c2"><span class="c1">It’s funny how a single pixel mistake kept us from solving something many would consider a trivial crypto puzzle. Here is some insight into what our outside doc looked like:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 285.33px;"><img style="width: 624.00px; height: 285.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image67.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Solve:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 62.67px;"><img style="width: 624.00px; height: 62.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image73.png" alt="" /></span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 5 pagluwa</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.7gf51ldwx2jv"><span class="c10">Enigma 3</h2>
+<p class="c2"><span class="c3">Room Nickname: Floating Crystal</span></p>
+<p class="c2"><span class="c1">Terminal text:</span></p>
+<div class="box">In the race for success,<br />
+speed is less important than stamina.</div>
+<p class="c2"><span class="c1">When you enter this Enigma room, there is a giant floating crystal that makes noises as you get close to it. When you walk into the crystal, it would make a glass shattering noise. A new crystal will spawn in a random location in the room. If you do not break it quickly enough, the Enigma resets. You have to continue shattering these crystals for approximately 15 minutes until you get a victory sound. After that, a long base64 looking string appears in the room.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image24.png" alt="" /></span></p>
+<p class="c2"><span class="c1">As with the other Enigmas that displayed strings in the game, the string was easily datamined from the Enigma blueprint files. We already extracted this string including two other red herrings. We didn’t figure out how to use the string until after we solved the Enigma ingame.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 410.67px;"><img style="width: 624.00px; height: 410.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image52.png" alt="" /></span></p>
+<p class="c2"><span class="c1">This string turned out to be a password for one of the zips in the game files. When you extract the zip, you are given the following image:</span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 256.00px; height: 256.00px;"><img style="width: 256.00px; height: 256.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image65.png" alt="" /></span></p>
+<p class="c2"><span class="c1">The solution to this Enigma turned out to be 2 tuhinga. We never figured out what “boili Frennez Al-Mar” meant. The only thing we noticed is that boili could have meant “boile, fish bait made of red herrings.” If this is the case, we never figured out what red herring it was referencing other than possibly the final zip that was never opened.</span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 2 tuhinga</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.rkuehnobq3um" class="c15"><span class="c10">Enigma 4</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Invisible Stairs</span></p>
+<p class="c2"><span class="c1">When you enter this room there is a small platform up some stairs with an opening on it. Eventually you realize you can walk out and there are invisible stairs leading you upwards. There is music playing that gets louder and then you fall to the ground and the music ends. The trick to this room becomes evident quickly. As you walk up the invisible stairs, the music gets louder as you get closer to the edge. So all you have to do is move slowly and listen to the music.</span></p>
+<p class="c2"><span class="c1">That doesn’t sound too bad, until you realize there is a 60 minute time limit and it takes a little bit of time to run to the room. Thankfully, we used Cheatengine (and austin.dll) to disable the timer entirely.</span></p>
+<p class="c2"><span class="c1">Even after people spent hours trying to run through the room legitimately, they always seemed to fall. Eventually, people tried to just teleport to the top, but it didn’t work. It turned out there was a checkpoint system that made sure you hit all of them in the correct order. So people turned to teleporting every x,y,z of the room until the hit the top, but that didn’t work either.</span></p>
+<p class="c2"><span class="c1">With some effort, the community found out they could make the stairs visible. This next screenshot will you show our pain.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 460.00px;"><img style="width: 624.00px; height: 460.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image63.png" alt="" /></span></p>
+<div class="credit">Image credit: <a class="c4" href="http://twitch.tv/qberty1337">http://twitch.tv/qberty1337</a></div>
+<p class="c2"><span class="c1">Notice the false paths? Notice the jumps? Probably the most evil puzzle ever made.</span></p>
+<p class="c2"><span class="c1">The community eventually powered through it and solved it (without the 60 minute timer active).</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 361.33px;"><img style="width: 624.00px; height: 361.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image66.jpg" alt="" /></span></p>
+<p class="c2"><span class="c1">Funny enough, this string was extracted probably a month prior to the solve. Like some of the other Enigmas, there were some strings in the uasset files. The BP_En4Manager.uexp file contained multiple strings such as:</span></p>
+<ul class="c22 lst-kix_ab6niz4xq2o2-0 start">
+<li class="c2 c14"><span class="c1">Gimmeahug</span></li>
+<li class="c2 c14"><span class="c1">Doyouwanttoworkforus</span></li>
+<li class="c2 c14"><span class="c1">Jobwelldone</span></li>
+<li class="c2 c14"><span class="c1">Areyoutired?</span></li>
+<li class="c2 c14"><span class="c1">Rickandmortyforever.com</span></li>
+</ul>
+<p class="c2"><span class="c1">I’m sure other teams had realized earlier on that jobwelldone was a password for one of the three zips in the game asset files. We did not make the connection until after jobwelldone was posted as a solution.</span></p>
+<p class="c2"><span class="c1">This led to a new image:</span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 512.00px; height: 512.00px;"><img style="width: 512.00px; height: 512.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image6.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Giving us the solution 3-kohokohta for this Enigma.</span></p>
+<p class="c2"><span class="c1">Interestingly, the image retrieved from solving Enigma 3 fits perfectly inside the gray area of this solve image.  Many attempts were made to manipulate the two images together using steganography software, methods like xor, adding byte values between the images etc, but nothing came of this.  It’s either a coincidence, red herring, or some flavor that we never solved.</span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 3 kohokohta</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.sy4y7tgb1szw">Enigma 5</h2>
+<p class="c2"><span class="c3">Room Nickname: Lullaby / Fairy</span></p>
+<p class="c2"><span class="c1">The Lullaby room contained high piles of books and a cone light in the center of the room. </span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image59.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c1">When you stand in the light, it plays audio for a bit until it finishes. After that you gain a flashlight and a little wisp begins to fly around the room. You have to track the wisp with the flashlight for around 30-45 minutes.</span></p>
+<p class="c2"><span class="c1">I had a video link on Twitch of someone completing this room but it has since been deleted.</span></p>
+<p class="c2"><span class="c1"><br />
+After you successfully track the wisp long enough, it plays the success audio and another audio file plays in the background. This second audio file contains Spectrogram steganography with the solution words.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 276.00px;"><img style="width: 624.00px; height: 276.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image48.png" alt="" /></span></p>
+<div class="credit">Image credit: Trailbl4z3r from GameDiscord</div>
+<p class="c2"><span class="c1">Using a tool such as Sonic Visualiser or Audacity, you can find the Spectro fairly trivially. The hard part was trying to trace out the word because it is hard to see.</span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 2 ondiep</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.84yzcwqblxm1" class="c15">Enigma 6</h2>
+<p class="c2"><span class="c3">Room Nickname: Office</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image53.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c1">This Enigma was probably one of the more interesting ones that required effort outside of the game to solve. Our team had eyes on MonteCrypto prior to it launching so we were already looking for clues on their website and social media.</span></p>
+<p class="c2"><span class="c1">The MonteCrypto website is hosted on Github:</span></p>
+<ul class="c22 lst-kix_v6huuuv33mu8-0 start">
+<li class="c2 c14"><span class="c9"><a class="c4" href="http://montecrypto-game.github.io/">http://montecrypto-game.github.io/</a></span></li>
+</ul>
+<p class="c2"><span class="c1">So we started to investigate the repository on Github:</span></p>
+<ul class="c22 lst-kix_6p3bsihba5a8-0 start">
+<li class="c2 c14"><span class="c9"><a class="c4" href="https://github.com/montecrypto-game/montecrypto-game.github.io">https://github.com/montecrypto-game/montecrypto-game.github.io</a></span></li>
+</ul>
+<p class="c2">Looking at the <span class="c9"><a class="c4" href="https://github.com/montecrypto-game/montecrypto-game.github.io/commits/master">commit history</a></span><span class="c1"> we see multiple changes to a file called 21.html. These changes that look like the following:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 248.00px;"><img style="width: 624.00px; height: 248.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image26.png" alt="" /></span></p>
+<p class="c2"><span class="c1">We didn’t know what it meant prior to the game going live, but we already had it documented. By the time we reached the office Enigma in the game, the answer was pretty clear.</span></p>
+<p class="c2"><span class="c1">The terminal text read:</span></p>
+<div class="box">A very very long time ago, Rai had left me an important message...<br />
+I must have kept a note of it, but where?</div>
+<p class="c2"><span class="c1">In this commit on Github, we can see the answer:</span></p>
+<p class="c2"><span class="c9"><a class="c4" href="https://github.com/montecrypto-game/montecrypto-game.github.io/commit/3e64758479f49d273cd7b2e979a32e70378e9d59%23diff-2c54dd4f6d3b8154f30f974cfd3446ef">https://github.com/montecrypto-game/montecrypto-game.github.io/commit/3e64758479f49d273cd7b2e979a32e70378e9d59#diff-2c54dd4f6d3b8154f30f974cfd3446ef</a></span></p>
+<p class="c2"><span class="c1">+        &lt;img date='a very very long time ago' title='confidential' clue='5 persamaan' height='100%' width='50%'/&gt; </span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 5 persamaan</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.ffw9elm0phjh">Enigma 7</h2>
+<p class="c2"><span class="c3">Room Nickname: Floor Pit</span></p>
+<p class="c2"><span class="c1">The Floor pit enigma was a room containing small pits that would show you a word when you fell into them. Without noclip/teleport, this meant you had to restart the game and run back to the room to collect all of the words.</span></p>
+<p class="c2"><span class="c1">The terminal text for this Enigma:</span></p>
+<div class="box">Even Luther Cary, my old friend, couldn't compete (and he held the record!).<br />
+Try it yourself.<br />
+But don't miss a turn.</div>
+<p class="c2"><span class="c1">Some of the pits had wooden planks over them which made it impossible to get the words out without noclip. We assumed that the answer was one with the planks on top of it.</span></p>
+<p class="c2"><span class="c1">Luther Cary was an olympian runner that held records for track and field athletics. We quickly noticed that if you were fast enough, one of the planks had no collision on it. It wasn’t until we got access to the blueprint disassembly that we figured out the answer.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image57.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c1">Part of the pits disassembly code:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 389.33px;"><img style="width: 624.00px; height: 389.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image25.png" alt="" /></span></p>
+<p class="c2"><span class="c1">This confirmed that if you reached the room within a certain amount of time, the sm_plank game objects above one of the pits would lack collision. After that time limit, the planks would gain collision preventing you from falling into it (without noclip). Validating our theory and knowing we needed an 8, it gave us the solution we needed.</span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 8 perro</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.ty67tijyjnc8" class="c15"><span class="c10">Enigma 8</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Skull Room</span></p>
+<p class="c2"><span class="c1">This is one of the more interesting Enigmas in the MonteCrypto game. It did not take long for people to stumble into the Skull room as it’s fairly close to the lobby. This led the entire room being filled with message signs everywhere.</span></p>
+<div class="box">When their time come,<br />
+The dead will answer;<br />
+Letters, Number,<br />
+Letters & Numbers,<br />
+Entered without feedback.</div>
+<p class="c2"><span class="c1">At exactly 03:33:00 AM (system clock, so you could change it) for a brief second textures would appear on every surface of the room.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 364.00px;"><img style="width: 624.00px; height: 364.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image79.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Creepy, right?</span></p>
+<p class="c2"><span class="c1">Unlike some of the other Enigmas where you could rip strings directly from the uasset/uexp files, we had to pull these strings directly from the game memory.</span></p>
+<p class="c2">Using the terminal text, you can guess that we had to input the string back into the game. Using a script, we send only the key inputs from the string on the ceiling (letters only) and<span class="c1"> floor (numbers only).</span></p>
+<p class="c2"><span class="c1">Our first attempt to run this script resulted in it opening up UI elements like the map and causing the player to move around the map, since we were pressing valid key inputs.  As an extra added step that was likely unnecessary, we ended up changing our keybindings to F1-F12 keys to prevent them from interrupting the input.  The “entered without feedback” part of the hint led us to believe this was necessary. </span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 366.67px;"><img style="width: 624.00px; height: 366.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image18.png" alt="" /></span></p>
+<p class="c2"><span class="c21 c23 solve">Solution: 6 okpu</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.w3rm2oli8y7k" class="c15"><span class="c10">Enigma 9</span></h2>
+<p class="c2"><span class="c28">Room Nickname: Zelda Forest</span></p>
+<p class="c2"><span class="c1">Enigma 9 is a giant steel tower that you enter through a doorway.  Inside the first room you have three doors in front of you and one door behind you. If you go through the door behind you, you leave the Enigma and everything resets. When you move through the other three doors, you find yourself in a room similar to the one you just came from. We nicknamed this the Zelda Forest after a similar puzzle in the Nintendo 64 Legend of Zelda: Ocarina of Time.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image20.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=File:4_Doors.jpg%26filetimestamp=20180224013406%26">https://wiki.gamedetectives.net/index.php?title=File:4_Doors.jpg</a></div>
+<p class="c2"><span class="c1">We were able to solve this one a bit earlier than the public discords did. We discovered one of the blueprint files for en9 (BP_En9Manager.uexp) contained the following string:</span></p>
+<div class="box">33111221221312121122231322333232112213233332212331131212332333311212222111222121323212121221122111322113212332112121131312211121233323131233222232323222321232333321</div>
+<p class="c2"><span class="c1">Using a text or hex editor you could discover it trivially:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 122.67px;"><img style="width: 624.00px; height: 122.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image47.png" alt="" /></span></p>
+<p class="c2"><span class="c1">After assigning 1 to the left door, 2 to the middle door, and 3 to the right door, we followed this path start to finish until the last doorway played the victory sound. After that, each room lit up super bright and the ground textures changed.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 365.33px;"><img style="width: 624.00px; height: 365.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image58.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Through three of the doors, you could see that there were 3 different ground textures. If you went through one of the doors, the puzzle reset. You either had to take pictures from the doorway or use noclip to get a clear view of it.</span></p>
+<p class="c2"><span class="c1">These dots on the ground were braille that gave you the room solve when translated</span></p>
+<p class="c2"><span class="c1">This was a solve that had already been extracted within the first day of the game being live, but like some of the other Enigmas it had a few red herrings with it.</span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 504.00px;"><img style="width: 624.00px; height: 504.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image1.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Two of the braille images in the game data turned out to be red herrings.</span></p>
+<ul class="c22 lst-kix_y5g2ocotascc-0 start">
+<li class="c2 c14"><span class="c1">1 - boutil - Red Herring</span></li>
+<li class="c2 c14"><span class="c1">5 - jaojet - Red Herring</span></li>
+<li class="c2 c14"><span class="c1">9 - ogles - Solve</span></li>
+</ul>
+<p class="c2"><span class="c1">We never figured out if there was something in the game that told you which direction to go allowing you to solve it using only in-game mechanics.</span></p>
+<p class="c2"><span class="c21 c23 solve">Solution: 9 ogles</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.2efud6pa2at" class="c15"><span class="c10">Enigma 10</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Library</span></p>
+<p class="c2"><span class="c1">As you enter this Enigma you go into a multi-level library with stairs leading down to a table and terminal at the bottom. The terminal text hints at what you need to do.</span></p>
+<div class="box">This manor isn't a safe place to be alone;<br />
+Paths unlock when people come together;<br />
+Only through shared efforts will you get closer<br />
+To shed the light on the unknown</div>
+<p class="c2"><span class="c1">Throughout the library there are empty plaques on all the walls similar to the one you saw in the lobby at the beginning of the game. The terminal text and these plaque hinted that the community needed to come together to solve this room.</span></p>
+<p class="c2"><span class="c1">An individual player can only have one active sign at any given time, that means we needed a bunch of players to put signs on all of the plaques until it triggered the next step.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image40.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c1">Once the condition was met, it would play a victory sound as soon as all the signs loaded. Given that there were thousands of signs in the game at this point, this could take up to 30-40 minutes for whatever reason.</span></p>
+<p class="c2"><span class="c1">Here comes the fun part. This Enigma is actually broken and required a bit of datamining and hacking the game client to solve it. After the victory sound, nothing happens.</span></p>
+<p class="c2"><span class="c1">Looking through the game files you’ll notice there are references to horse sculptures that are nowhere to be found in the library.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 101.33px;"><img style="width: 624.00px; height: 101.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image49.png" alt="" /></span></p>
+<p class="c2"><span class="c1">One of the members of our team happened to notice three horse statues were appearing near 0,0,0 xyz.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image37.png" alt="" /></span></p>
+<p class="c19"><span class="c1">You can see the three horses at the bottom right of this screenshot</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 494.67px;"><img style="width: 624.00px; height: 494.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image46.png" alt="" /></span></p>
+<p class="c19">A close-up inspection of the horse statues using noclip</p>
+<p class="c2"><span class="c1">This led us to investigating the horse textures in the game assets.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 502.67px;"><img style="width: 624.00px; height: 502.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image27.png" alt="" /></span></p>
+<p class="c2"><span class="c1">The problem is, there are three different textures (HorseSculpture, HorseSculpture1, HorseSculpture2) with three different solves on them. Like the other Enigmas, any dataminable answer had multiple red herrings with them.</span></p>
+<p class="c2"><span class="c1">In the game itself, you couldn’t actually see the word on any of the models. We were only able to see the word via UE Viewer. One theory is that the horse statues were meant to be on the table in the library and a light in there would expose the word. Either way, we were able to determine the solution based on the pi sequence order. We needed a 7.</span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 7 beunghar</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.676eiyh9vkrr" class="c15"><span class="c10">Enigma 11</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Raining / Temple</span></p>
+<p class="c2"><span class="c1">This is probably the only room that was originally intended to utilize cheating to solve as indicated by the enigma text.</span></p>
+<div class="box">Honesty is for the most part less profitable than dishonesty.</div>
+<p class="c2"><span class="c1">Using no-clip and walking through the wall, you would see a series of signs on the backside of the wall that show 50280.0. </span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image38.png" alt="" /></span></p>
+<p class="c2"><span class="c1">This was giving you a Z coordinate that you needed to get to cheating allowing your character to teleport upwards.  Z-axis teleportation was the only type of teleportation allowed by the game that didn’t result in your character resetting back to the lobby. </span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 366.67px;"><img style="width: 624.00px; height: 366.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image17.png" alt="" /></span></p>
+<p class="c2">Once entering the rain temple you could walk onto the platform to make a series of 5 16x16 pixel grids appear, with one being located on a low pedestal above the other.  Many ideas were tried here such as XORing the grids together, ignoring all but the changed pixels between grids, or trying to merge the grids into a valid QR or datamatrix. We even extracted the blinking light from the statue as binary to use the grids as an XOR mask on them to see if anything appeared.</p>
+<p class="c2">The 16x16 pixel grid on the center pedestal was the only important grid in this room (T_0 for reference). T_1-4 were most likely put in the files as red herrings to force you to go to the temple and see which grid was important. We guessed that you decode the black/white as binary starting from the top left and going to the bottom right. Converting that binary to a string gives a result like this, where <span class="highlight">\x##</span><span class="c1"> corresponds to a byte that falls outside the printable ASCII range:</span></p>
+<div class="box">
+<p class="c19"><span class="c46">10+1[1&gt;5</span><span class="highlight">\x82</span><span class="c46">&gt;</span><span class="highlight">\x80</span><span class="c46">+2&lt;1-1]</span><span class="highlight">\x85</span><span class="c46">3</span><span class="highlight">\x82</span><span class="c46">.</span><span class="highlight">\x85</span><span class="c46">11</span><span class="highlight">\x94</span><span class="c46">3</span><span class="highlight">\x8f\x95\x8e</span><span class="c63 c46 c37">1</span></p>
+</div>
+<p class="c19">(Code to convert the T0 directly from image to a string, <span class="c9"><a class="c4" href="http://archive.is/4olAw">http://archive.is/4olAw</a></span><span class="c1">)</span></p>
+<p class="c2">The appearance of +,-,[,],&gt;,. strongly hints at the <span class="c9"><a class="c4" href="https://esolangs.org/wiki/Brainfuck">brainfuck esoteric language</a></span>. In this case there’s numbers before the brainfuck operators, which was a strong hint at <span class="c9"><a class="c4" href="https://codegolf.stackexchange.com/questions/146911/rle-brainfuck-dialect">Run Length Encoded brainfuck</a></span><span class="c1"> (ie. 10+ means print ++++++++++).  </span></p>
+<p class="c2"><span class="c1">Now, the unprintable bytes need to be resolved. Note that the string is 32 bytes long. Also note that the unprintable bytes are all values between \x80 and \x80+32. That sounds like a text compression algorithm already. So, pretend the string starts at index \x80 -- the unprintable bytes are now an index into that string. To resolve them, you take the byte at string[index] and string[index+1] -- then replace the unprintable byte with those two characters. (ie. \x82 tells you to use the third character from the string, in this case a + and combine it with the next character that appears after it, which was a 1, to get +1).  Therefore you get the encoding for unprintable characters below:</span></p>
+<div class="box">\x80 = 10<br />
+\x82 = +1<br />
+\x85 = 1&gt;<br />
+\x8E = 1-<br />
+\x8F = -1<br />
+\x94 = \x82. = +1.    ← Look! You had to resolve this one twice.<br />
+\x95 = .\x85 = .1     ← \x85 is a “following” byte, so it is resolved to 1 char</div>
+<p class="c2"><span class="c1">This gives the final string of:</span></p>
+<p class="c2"><span class="c63 c46 c37">10+1[1&gt;5+1&gt;10+2&lt;1-1]1&gt;3+1.1&gt;11+1.3-1.11-1.</span></p>
+<p class="c2"><span class="c1">Which expands to the final brainfuck program:</span></p>
+<p class="c2"><span class="c63 c46 c37">++++++++++[&gt;+++++&gt;++++++++++&lt;&lt;-]+++.&gt;+++++++++++.---.-----------.</span></p>
+<p class="c2"><span class="c1">You can run that program and get the final word, but below we’ll try to explain it:</span></p>
+<div class="box">++++++++++           set cell #0 to 10<br />
+[<br />
+&gt;+++++           add 5 to cell #1<br />
+&gt;++++++++++      add 10 to cell #2<br />
+&lt;&lt;-              Decrement the loop counter in Cell #0<br />
+]                    Loop till cell #0 is zero; number of iterations is 10</div>
+<p>At this point we have:</p>
+<pre>
+Cell No :        0   1   2
+Contents:        0   50  100
+Pointer :        ^
+</pre>
+<div class="box">&gt;+++.                   add 3 to cell #1 (=53) and output char '5'<br />
+&gt;+++++++++++.           add 11 to cell #2 (=111) and output char 'o'<br />
+---.                    subtract 3 from cell #2 (=108) and output char 'l'<br />
+-----------.            subtract 11 from cell #2 (=97) and output char 'a'
+</div>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 97.33px;"><img style="width: 624.00px; height: 97.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image44.png" alt="" /></span></p>
+<p class="c2"><span class="c33 c21 c55 solve">Solution: 5 ola</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.oupsvwyvuk0o" class="c15"><span class="c10">Enigma 12</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Goblin Statue</span></p>
+<p class="c2">If you followed the MonteCrypto twitter account (<span class="c9"><a class="c4" href="https://twitter.com/MontecryptoGame">@MontecryptoGame</a></span><span class="c1">) you noticed they tweeted a bunch of pictures of #themayor. Each of the pictures in these tweets contained a word at the bottom right of them.</span></p>
+<p class="c2"><span class="c1">As you get to the Goblin Statue / Mayor Room, you find a statue sitting on a table. When you click on them, it opens your browser to one of those tweets randomly.</span></p>
+<p>The terminal text hints at which one you need to find:</p>
+<div class="box">Finding the good one amongst the liars,<br />
+To be left alone that's what he desires;<br />
+The final answer is hidden in plain sight,<br />
+With the help of the bird it should be alright.</div>
+<p class="c2"><span class="c1">There were a lot of good theories on this which reduced it down to two possible answers. We disregarded these because we knew that once we had all of the words that we could figure out which one it was based on the number we had left in the pi sequence order.</span></p>
+<p>2-reproduckja - <a class="c4" href="https://twitter.com/MontecryptoGame/status/964464404598272000">https://twitter.com/MontecryptoGame/status/964464404598272000</a></p>
+<ul class="c22 lst-kix_ekj908wjjwvh-1 start">
+<li class="c2 c51">"I would if I could, I remember saying. And then I sold them all."</li>
+</ul>
+<p>0-jaojenn - <a class="c4" href="https://twitter.com/MontecryptoGame/status/964465837372354560">https://twitter.com/MontecryptoGame/status/964465837372354560</a></p>
+<ul class="c22 lst-kix_ekj908wjjwvh-1 start">
+<li class="c2 c51"><span class="c1">“"Leave me alone now!"”</span></li>
+</ul>
+<p class="c2"><span class="c1">The answer turned out to be: 2-reproduckja</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 474.67px;"><img style="width: 624.00px; height: 474.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image29.jpg" alt="" /></span></p>
+<p class="c2"><span class="c33 c21 c55 solve">Solution: 2 reproduckja</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.vzoxgn4u1uq3" class="c15"><span class="c10">Enigma 13</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Frog Pond / Jumping</span></p>
+<p class="c2"><span class="c1">This was one of the first Enigmas in the game that was fairly trivial. The Frog Pond enigma could be considered the “tutorial” enigma. All you had to do was jump across a bunch of pillars to get a solve string at the end.</span></p>
+<p class="c2"><span class="c1">Terminal text:</span></p>
+<div class="box">Like frogs from nenuphars,<br />
+jump from rock to rock.<br />
+If fall you do, find the stairs and start over.<br />
+Soon enough the secret will be yours.</div>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 349.33px;"><img style="width: 624.00px; height: 349.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image22.png" alt="" /></span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 0 construct</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.ljexlu3q0bpt" class="c15"><span class="c10">Enigma 14</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Server Room</span></p>
+<p class="c2"><span class="c1">This was one of the first rooms we encountered before using no-clip and flying/teleporting. There are 8 computers in this room which produce audio when clicking on it. You had to click on them in the correct order - I UPLOADED MYSELF IN THE MAZE’S COMPUTER THE CIRCUITS ARE MY VEINS AND THE POWER IS MY BLOOD - to get the solution.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 357.33px;"><img style="width: 624.00px; height: 357.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image14.png" alt="" /></span></p>
+<p class="c2"><span class="c1">On a side note: Much later on we realized that the asset which handles the blinking on the computers in this room is reused in eenigma 11 on the blinking statue, so we ruled it out as a red herring.</span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 9 istisna</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.p43asarbazfu" class="c15"><span class="c10">Enigma 15</span></h2>
+<p class="c2"><span class="c3">Room Nickname: White Lights</span></p>
+<p class="c2">This is a really interesting puzzle that was solved by the GameDetective community before we even looked at it. It involved playing a small riddle game using game save files on your computer. I recommend reading the detailed write-up on the wiki:</p>
+<p class="c2"><span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma%23Robot">https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma#Robot</a></span></p>
+<p class="c2"><span class="c33 c21 c55 solve">Solution: 5 velte</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.1k0lun2ouxpx" class="c15"><span class="c10">Enigma 16</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Achievement</span></p>
+<p class="c2"><span class="c1">The solve for this enigma is printed on a hidden achievement icon that is obtained through doing a specific action in the game.  The game came with Steam achievements but there are a few that are secret. Using a Steam achievement unlocker or just viewing it on some of the Steam achievement/stat sites, you quickly figure it out:  That said, even though this Enigma is easily solvable using an out-of game method, we pretty quickly on the first day of the game’s release found how to unlock it legitimately.</span></p>
+<p class="c2"><span class="c1">When you enter this enigma room you’re presented with the text:</span></p>
+<div class="box">Just like platform 9 3/4,<br />
+Towards the door go forth;<br />
+Physical illusions,<br />
+everywhere in this maze;<br />
+Don't let yourself be fooled,<br />
+you will be amazed.</div>
+<p class="c2"><span class="c1">This is a reference to the Harry Potter series where at King’s Cross station in London Hogwarts Express passengers are able to run through walls to reach the hidden platform.  We needed to do just that.  Running straight through the wall down the corridor to the right of the console allows you to pass through it and unlock the hidden achievement with the solve to this enigma.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image74.png" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 170.67px;"><img style="width: 624.00px; height: 170.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image42.png" alt="" /></span></p>
+<p class="c19">Source: <span class="c9"><a class="c4" href="https://steamdb.info/app/768750/stats/">https://steamdb.info/app/768750/stats/</a></span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 8 optree</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.um6qw8req3lh" class="c15"><span class="c10">Enigma 17</span></h2>
+<p class="c2"><span class="c3">Room Nickname: QR Code</span></p>
+<p class="c2"><span class="c1">This is another one of the early Enigmas that you reach from the lobby. As you enter the room, you come across a terminal and a door.</span></p>
+<p class="c2"><span class="c1">Terminal text</span></p>
+<div class="box">Transcendental yet widely used,<br />
+On March 14th it gets amused.<br />
+Add an E an you can eat it<br />
+Keep it in mind, later you will need it.</div>
+<p class="c2"><span class="c1">Clicking on the door, it asks you for the solution to the riddle which is “Pi.”</span></p>
+<ul class="c22 lst-kix_96812gs6xczw-0 start">
+<li class="c2 c14"><span class="c1">March 14th = pi day (3/14)</span></li>
+<li class="c2 c14"><span class="c1">Add an e and you can eat it (pie)</span></li>
+<li class="c2 c14"><span class="c1">Keep it in mind, later you will need it (the pi digit sequence for the wallet order).</span></li>
+</ul>
+<p class="c2"><span class="c1">When you get through the door, you see a QR code giving you the solution.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 442.67px;"><img style="width: 624.00px; height: 442.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image34.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c23 c21 solve">Solution: 3 prevoditi</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.qwqx7h7uw85b" class="c15"><span class="c10">Enigma 18</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Blue Room</span></p>
+<p class="c2"><span class="c1">The enigma text terminal when approaching this room reads:</span></p>
+<div class="box">Find your path amongst the invisible forces.<br />
+Once the red is reached, the goal is almost accomplished.<br />
+One that would need additional clues for this one should reconsider actually winning the prize.</div>
+<p class="c2"><span class="c1">Inside the room ahead is an area that is completely rendered in blue textures and thusly very difficult to distinguish what is a wall vs ground, etc.. when moving around it in 3D space.  On the opposite side of the room is a red platform, and between you and said platform is an invisible bridge and underneath it a pit that leads back to the start of the room.</span></p>
+<p class="c2"><span class="c1">Carefully traversing and falling lots of down into the pit, we were able to reach the red platform.</span></p>
+<p class="c2"><span class="c1">Upon reaching the platform a long deep sound plays.  After some manipulation of this sound in Audacity we realized that it is an extremely slowed down audio of someone speaking the answer to the enigma.</span></p>
+<p class="c2"><span class="c1">Here’s a video of the puzzle:</span></p>
+<ul class="c22 lst-kix_8vomk6nx9rnv-0 start">
+<li class="c40 c14"><a class="c4" href="https://streamable.com/l47i5">https://streamable.com/l47i5</a></li>
+</ul>
+<p class="c2"><span class="c1">Since we likely sped up audio to not exactly its original form, it wasn’t completely clear what was being said - There was lots of debate over whether the audio here was saying NODO, NOVO, or NOTO.  After some more Audacity-fu we were able to get a version that was leaning 80% towards NODO, but even then since we weren’t sure, when we reached the final step of entering our answers into the BTC transaction, we had to consider NOVO or NOTO as possible replacements for this solve.</span></p>
+<p class="c2"><span class="c1">Turns out nodo was correct.</span></p>
+<p class="c2"><span class="c21 c23 solve">Solution: 0 nodo</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.ufya537hv001" class="c15"><span class="c10">Enigma 19</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Candle Cave / Spirits</span></p>
+<p class="c2"><span class="c1">This room evaded us for a very long time.  And it turns out that it’s because it’s completely and utterly broken.</span></p>
+<p class="c2"><span class="c1">Terminal text:</span></p>
+<div class="box">Spirited machines ought to exist<br />
+Those who are correctly equipped<br />
+Can follow them as they communicate<br />
+At last are rewarded those who wait</div>
+<p class="c2"><span class="c1">Entering this room does not trigger anything to happen, nor does moving around it.  For a while we were concerned that not getting here legitimately was the problem, but doing so many times did not result in anything new either.</span></p>
+<p class="c2">Delving into the game data for this enigma we discovered a strings in \CryptoChallenge\Content\CryptoChallenge\Enigmas\Logic\En19\BP_En19Manager.uexp that showed the text <span class="c21">PLEASEBEQUIETANDTAKEAREST</span> and ASCII art of the text <span class="c21">0 colle</span>.</p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 237.33px;"><img style="width: 624.00px; height: 237.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image10.png" alt="" /></span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 332.00px;"><img style="width: 624.00px; height: 332.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image31.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Though we found this ascii art text in the game data, as with all of the puzzles we did not know if it was a red herring or the actual solution, so we set out to figure out how to actually solve the room in the game.</span></p>
+<p class="c2"><span class="c1">We had two conclusions going in to the room based on the hint given on the console and from data mining the files:</span></p>
+<ol class="c22 lst-kix_sfly61gggf6j-0 start" start="1">
+<li class="c2 c14"><span class="c1">You’re going to need some “special equipment” to solve this one</span></li>
+<li class="c2 c14"><span class="c1">There’s going to be some waiting involved.</span></li>
+</ol>
+<p class="c2"><span class="c1">Since the room appears to have a cube-shaped forcefield around it, the working theory for a long time was you needed to use a VR rig.  We’d already seem a puzzle that required a controlled, and we didn’t think it was much of a stretch that other hardware might be required as well.</span></p>
+<p class="c2"><span class="c1">By default, the game doesn’t boot up properly when either an Oculus or Vive headset is enabled in steam, but after some coercion with command line arguments, we got it to work.  The game doesn’t really support this, and making our way legitimately back to the cave was difficult since the UI for opening the trivia doors doesn't work properly with the headset on.  Once we arrived there though, it didn’t seem to trigger anything or make any difference.  Finally, after laying down on the floor to “take a rest” with the VR gear on produced no changes, we gave up on that idea.</span></p>
+<p class="c2"><span class="c1">But, we knew that vibration was involved somehow.  The same vibractor references in the game files that we had seen in Enigma 20 were in this blueprint as well.  So we dropped the Vive and picked up the controller again.</span></p>
+<p class="c2"><span class="c1">The breakthrough with this puzzle was when we were able to use a tool written by Austin to display every active entity that the game currently has spawned.</span></p>
+<p class="c2"><span class="c1">Using this tool, we could see that after entering the candle cave, there was one en19_Vibractor active on the map.  The problem?  Its location was not only outside of the confines of the cave, but outside the entire maze.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 334.67px;"><img style="width: 624.00px; height: 334.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image80.png" alt="" /></span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 571.00px; height: 70.00px;"><img style="width: 571.00px; height: 70.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image11.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Using Austin’s tool to teleport to this location (making sure we have Noclip turned on also so that we don’t fall to our death and reset) we hear the same glass smashing sound that we heard when solving Enigma 3.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 274.00px; height: 66.00px;"><img style="width: 274.00px; height: 66.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image78.png" alt="" /></span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 330.67px;"><img style="width: 624.00px; height: 330.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image33.png" alt="" /></span></p>
+<p class="c2"><span class="c1">At this point in the blackness of space, you see nothing, but repeating the process above we found that another vibractor had spawned at another unreachable location:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 383.00px; height: 121.00px;"><img style="width: 383.00px; height: 121.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image45.png" alt="" /></span></p>
+<p class="c2"><span class="c1">This time it’s named ‘1’ instead of ‘0’ so we know we’re on to something.  After repeating this 25 times the location resets back to 0.  But we hadn’t figured anything else out.  That’s where a controller came in to the picture.</span></p>
+<p class="c2"><span class="c1">motive drew the short straw since he was the only one with a controller.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 406.00px; height: 51.00px;"><img style="width: 406.00px; height: 51.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image56.png" alt="" /></span></p>
+<p class="c2">Repeating the process above 25 times with a controller plugged in causes it to vibrate in morse code with the following message: <span class="c11">.--./.-.././.-/..././-..././--.-/..-/.././-/.-/-./-../-/.-/-.-/./.-/.-././.../-</span></p>
+<p class="c2"><span class="c11">Which translates to PLEASEBEQUIETANDTAKEAREST</span></p>
+<p class="c2"><span class="c11">At this point, the controller is vibrating constantly.</span></p>
+<p class="c2"><span class="c11">Being careful to not cross over the cube around the confines of the cave (making sure the teleport back into the center of it).  We did just that.  Unplugged microphone from the system in case being quiet was actually necessary, and did not move an inch.  After 10 minutes, the controller slowly stops vibrating and the success sound plays.  Displaying the message floating in the room:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 218.67px;"><img style="width: 624.00px; height: 218.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image36.png" alt="" /></span></p>
+<p class="c19"><span class="c11">Yes, that’s a really long single line string containing ASCII art.</span></p>
+<p class="c2"><span class="c11">This confirmed the theory that the ASCII art found previously in the game files was the real solution.</span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 0 colle</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.rxm7144ppbdu" class="c15"><span class="c10">Enigma 20</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Who Am I?</span></p>
+<p class="c2"><span class="c1">When you get to this Enigma, you see a single door and the Enigma terminal with some text on it.</span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 494.35px; height: 417.50px;"><img style="width: 494.35px; height: 417.50px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image50.png" alt="" /></span></p>
+<p class="c2"><span class="c1">When you try to open the door, it prompts you with “Who am I?”</span></p>
+<p class="c2"><span class="c1">The answer to this door may have actually been quite difficult if the answer wasn’t easily grabbed from the WB_Question20.uasset file.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 301.33px;"><img style="width: 624.00px; height: 301.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image41.png" alt="" /></span></p>
+<p class="c2"><span class="c1">There were references to SteamId in this uasset file which was not found in any other uasset/blueprint file data that we had at the time. Grabbing the SteamID 64 from our account and inputting it as the answer unlocked the door.</span></p>
+<p class="c2"><span class="c1">Going into the room, there are a couple of game objects but nothing interesting. It wasn’t until going through the game files a bit more and noticing Enigma 20 had a file called BP_Vib.uexp containing references to Unreal controller functions such as EDynamicForceFeedbackAction. At this point we realized that controller vibration was likely at play in this Enigma.</span></p>
+<p class="c2">Coming back and opening the door again with a controller we <span class="c1">noticed the controller vibrated a message. We eventually were able to extract it out with an unconventional method - since it vibrated too quickly to jot down the morse code in real time, motive used his microphone to record the sound of his controller vibrating which we then played back slower so that we could transcribe the message. The vibration turned out to be morse code that we had already extracted from the BP_Vib.uexp file earlier on.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 112.00px;"><img style="width: 624.00px; height: 112.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image12.png" alt="" /></span></p>
+<div class="box">.---- / ..-. --- .-. -.-. . / .- -. -.. / .... . .- .-. - / .- -... --- ...- . / .- .-.. .-.. / . .-.. ... . / -... .-. .. -. --. / .--. . .- -.-. . / .- -. -.. / .-.. --- ...- . / .-. . .- -.. / .-- .... --- / -.-- --- ..- / .- .-. . / .. -. / . ...- . .-. -.-- / .. -. ... - .- -. - / -.- -. --- .-- / - .... -.-- ... . .-.. ..-. / --- .-. / -.. .. . / - .-. -.-- .. -. --.</div>
+<p class="c2"><span class="c1">This decodes into:</span></p>
+<p class="c2"><span class="c1">1 FORCE AND HEART ABOVE ALL ELSE BRING PEACE AND LOVE READ WHO YOU ARE IN EVERY INSTANT KNOW THYSELF OR DIE TRYING </span></p>
+<p class="c2"><span class="c1">This was odd for two reasons:</span></p>
+<ul class="c22 lst-kix_9z2zy6upctgf-0 start">
+<li class="c2 c14"><span class="c1">Knowing the pi sequence order and having solved a good portion of the Enigmas at this point, we had not found a solve with a 1 in it yet. We knew we needed at least one 1-[word] if our pi sequence order theory was right. (Weak guess: 1-FORCE)</span></li>
+<li class="c2 c14"><span class="c1">None of the other Enigma solves had lengthy messages like this which really weakened our confidence that 1-FORCE was the answer.</span></li>
+</ul>
+<p class="c2"><span class="c1">The MonteCrypto team later tweeted an odd message:</span></p>
+<p class="c2"><span class="c9"><a class="c4" href="https://twitter.com/MontecryptoGame/status/967431857028648961">https://twitter.com/MontecryptoGame/status/967431857028648961</a></span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 483.37px; height: 369.50px;"><img style="width: 483.37px; height: 369.50px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image9.png" alt="" /></span></p>
+<p class="c2">The binary translated into “mutu kokarin” which is Hausuan for <span class="c21">die trying</span>.<span class="c21"> </span><span class="c1">This was a direct reference to the morse output in this Enigma. The numbers below were in a list format so we figured we needed to make a list of some sort.</span></p>
+<p class="c2">At this point we couldn’t make sense of it and moved on for awhile. It wasn’t until a month or so later while discussing the tweet in one of the MonteCrypto D<span class="c1">iscord channels did we realize what the numbers meant.</span></p>
+<p class="c2">Credits to <span class="c21">Tsalnor </span><span class="c1">for the late night discussion that led to this solve with his breakthrough.</span></p>
+<p class="c2"><span class="c1">Each line with a number was telling you the length of which to split the string obtained from the morse output.</span></p>
+<div class="box">1<br />
+15 FORCE AND HEART<br />
+14 ABOVE ALL ELSE<br />
+20 BRING PEACE AND LOVE<br />
+16 READ WHO YOU ARE<br />
+16 IN EVERY INSTANT<br />
+12 KNOW THYSELF<br />
+13 OR DIE TRYING</div>
+<p class="c2"><span class="c1">Reading the first letter of each line gives you: 1FABRIKO.</span></p>
+<p class="c2">To shine some light on Tsalnor, this mad man solved it initially without even using the tweet<span class="c1">. We were just discussing how we would split each line up and he did it perfectly. This is how it felt to solve Enigmas in this game:</span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 425.00px; height: 524.00px;"><img style="width: 425.00px; height: 524.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image71.png" alt="" /></span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 1 fabriko</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.xb7hpnknqjbo" class="c15"><span class="c10">Enigma 21</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Vault</span></p>
+<p class="c2"><span class="c1">The Enigma for this Room was:</span></p>
+<div class="box">Everyday, the same routine...<br />
+Accuracy is what matters at the end of the day.</div>
+<p class="c2">This was one <span class="c1">of the biggest rooms, and ended up being solved by trying the same method used in the Skull room. You had to be in the room at the exact time of 03:33 am and one of the doors would open. On the ground there would be a set of books. At first the books do not look like anything. After you return at the same time the next few days, more books are added on the ground. Eventually you could read the next word “3siya.”</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image69.png" alt="" /></span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 3 siya</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.moayi78q38fb" class="c15"><span class="c10">Enigma 22</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Binary Window</span></p>
+<p class="c2"><span class="c1">This room was a relatively straightforward room to solve.  The enigma states. </span></p>
+<div class="box">When back against the wall,<br />
+What seems like an obstacle,<br />
+Could very well be passable.</div>
+<p>One of the hallways next to this terminal appears to be a deadend. There were some hidden doorways in the game that allowed you to run through the walls. This one however had collision and you could not run through it. You had to heed the tips of the terminal and move backwards to get through it.</p>
+<p class="c2"><span class="c1">Inside the room if you peer through the window you can see a string of binary (you had to do some guessing for the digits blocked by the window pane).  But you should get: 00110100 01110101 01101011 01110101 01101110 01100111 01110001 01110101 01100010 01110101 01111010 01100001 01101110 01100001.  Which translates to 4ukungqubuzana.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 376.00px; height: 273.00px;"><img style="width: 376.00px; height: 273.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image21.png" alt="" /></span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 4 ukungqubuzana</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.j4wicxmp9nd7" class="c15"><span class="c10">Enigma 23</span></h2>
+<p class="c2"><span class="c28">Room Nickname: Painter</span></p>
+<p class="c2">The Painter room was modeled after the Van Gogh painting <span class="c9 c57"><a class="c4" href="https://en.wikipedia.org/wiki/Bedroom_in_Arles">Bedroom in Arles</a></span><span class="c57">. </span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 350.67px;"><img style="width: 624.00px; height: 350.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image30.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c1">The terminal text read as the following:</span></p>
+<div class="box">Several suns are shining,<br />
+TEN of which are dying.<br />
+As our universe continues to expand,<br />
+You are here trying to understand.<br />
+Sent to us from an unknown entity,<br />
+Terrorising our friends and families<br />
+In TEN MINUTES he burnt our symphony;<br />
+La-Mar, the one and only,<br />
+Lurking in the sky and our city.</div>
+<p class="c2"><span class="c1">The first letter in each line spells out “STAY STILL.” Given the TEN MINUTES in caps, it was clear the solve was to stand still and not move for 10 minutes. Doing so resulted in the solve being painted across the ceiling and wall.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 500.00px;"><img style="width: 624.00px; height: 500.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image15.jpg" alt="" /></span></p>
+<div class="credit">Image credits: <span class="c9"><a class="c4" href="https://wiki.gamedetectives.net/index.php?title=MonteCrypto_-_The_Bitcoin_Enigma">GameDetective Wiki</a></div>
+<p class="c2"><span class="c23 c21 solve">Solution: 4 bakar</span></p>
+</div>
+<div class="enigma">
+<h2 id="h.vhy7ecfg7dh1" class="c15"><span class="c10">Enigma 24</span></h2>
+<p class="c2"><span class="c3">Room Nickname: Sun Cave</span></p>
+<p class="c2"><span class="c1">Enigma 24 is a small cave-like room with a god-ray sun shaft beaming down onto the enigma’s terminal.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 389.33px;"><img style="width: 624.00px; height: 389.33px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image62.png" alt="" /></span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 388.00px;"><img style="width: 624.00px; height: 388.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image51.png" alt="" /></span></p>
+<p class="c2"><span class="c1">This was one that we solved some time before the public discord channels figured out what was going on and another example of how it was nerve racking and frustrating to watch them catch up as we struggled on the final two puzzles in the rain room and forest/outside.</span></p>
+<p class="c2"><span class="c1">The text on the console reads:</span></p>
+<div class="box">I remember it was a code...<br />
+Yes that’s it: “lake waves”<br />
+Was it in German?  Or Chinese?<br />
+Not sure, I can’t seem to remember.</div>
+<p class="c2">From this clue we knew that we needed to translate the “lake waves” text into some language that made more sense to the puzzle that likely <span class="c57">wasn’t </span><span class="c1">German or Chinese.  </span></p>
+<p class="c2">We made the connection pretty quickly after someone called out that “waves” in Japanese is “nami” and that instantly connected us with the word “code” in the clue to the Ko<span class="c21">nami </span><span class="c1">Code.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 44.00px;"><img style="width: 624.00px; height: 44.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image4.png" alt="" /></span></p>
+<p class="c2">We also almost simultaneously noticed the Konami code listed in the bp files <span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 527.00px; height: 403.00px;"><img style="width: 527.00px; height: 403.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image76.png" alt="" /></span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 338.00px; height: 54.00px;"><img style="width: 338.00px; height: 54.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image39.png" alt="" /></span></p>
+<p class="c2"><span class="c1">Entering into the room and typing out the Konami code using the arrow keys (udlr) and ‘b’ and ‘a’ on the keyboard played the success sound and triggered the message:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 390.67px;"><img style="width: 624.00px; height: 390.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image72.png" alt="" /></span></p>
+<p class="c2"><span class="c23 c21 solve">Solution: 9 gull</span></p>
+</div>
+<h1 id="h.eq0eunbws3x2" class="c15"><span class="c10">Final Solve Steps / MonteCrypto Solution</span></h1>
+<p class="c2"><span class="c1">Having the pi sequence order, number-word solutions, and wallet files. We ran Hashcat with all of the possible permutations until we got a hit. Using that, we were able to use the Bitcoin Core to extract the Bitcoin prize out of the wallet.</span></p>
+<p class="c2">Proof:<br />
+<span class="c9"><a class="c4" href="https://live.blockcypher.com/btc/tx/b02f1aea315f677d98427ca0bd8c48e3cc5a7225a72436b1dfc2c163f69e02f0/">https://live.blockcypher.com/btc/tx/b02f1aea315f677d98427ca0bd8c48e3cc5a7225a72436b1dfc2c163f69e02f0/</a></span></p>
+<p class="c19"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 426.67px;"><img style="width: 624.00px; height: 426.67px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image75.png" alt="" /></span></p>
+<p class="c2"><span class="c45 c38">The final password and solve for MonteCrypto:</span></p>
+<p class="c2 c62"><span class="c38">construct istisna prevoditi optree bakar ukungqubuzana okpu colle gull velte mzuzwana nodo persamaan perro tuhinga reprodukcja siya fabriko beunghar ondiep ola kohokohta pagluwa ogles</span></p>
+<p class="c2">See <span class="c9 c13"><a class="c4" href="#h.ucajvenfkjpz">Appendix A - Wallet bruting</a></span><span class="c13"> </span><span class="c38">for how we bruteforced the final solution from all the possible permutations from the above list.</span></p>
+<h1 id="h.adzgafd1teig" class="c44"><span class="c45 c49">ADDITIONAL FLAVOR PUZZLES</span></h1>
+<p class="c2"><span class="c1">Though we did not know this until much later in the solving process after lots of time had been sunk into them, the following puzzles and findings in the maze appear to be lore / flavor only and are note unnecessary for solving the main enigmas.</span></p>
+<h2 id="h.2ykhz2vgdzdo" class="c15"><span class="c10">Compasses and Skulls</span></h2>
+<p class="c2"><span class="c1">The game included small compasses you could click on that would play audio files. There were also shrines that had skulls on them that would play lore audio when you clicked them. Both of these turned out to be entirely for achievements, game lore, or ciphered troll messages that did not appear to be related to the puzzles for the wallet. We’re not going to bother writing up information on them due to this.</span></p>
+<h2 id="h.ucajvenfkjpz" class="c15"><span class="c10">Appendix A - Wallet bruting</span></h2>
+<h3 id="h.i348sdd25sou" class="c40"><span class="c32">Setup</span></h3>
+<p class="c2"><span class="c1">john1.8J1-bc1bbc96f (john-jumbo bleeding) and 3 previous versions were used to convert wallet.dat, the zip files, and the dmg file to a brutable hash format for both John The Ripper (JTR) and hashcat. These are bitcoin2john.py, zip2john.exe, and dmg2john.exe.</span></p>
+<h3 id="h.h2vxkqrnf659" class="c40"><span class="c32">Generating wallet passwords</span></h3>
+<p class="c2"><span class="c1">We weren’t sure on a few words. We also weren’t sure about the final password being the order of the enigmas. Here’s the script we wrote to generate those permutations:</span></p>
+<p class="c2"><span class="c9"><a class="c4" href="http://archive.is/o7mk9">http://archive.is/o7mk9</a></span></p>
+<p class="c2"><span class="c1">Here’s what the final solve looked like:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 804.50px;"><img style="width: 624.00px; height: 804.50px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image7.png" alt="" /></span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 324.00px;"><img style="width: 624.00px; height: 324.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image2.png" alt="" /></span><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 360.00px;"><img style="width: 624.00px; height: 360.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image32.png" alt="" /></span></p>
+<h3 id="h.4nnlvc268tzm" class="c40"><span class="c32">Stats</span></h3>
+<p class="c2">We ran the generator to brute a bunch of ideas that didn’t pan out for enigma words. We also ran JTR against the zip files with multiple wordlists + dive rulesets. At one point we ran strings against all extracted assets and passed that as a wordlist (<span class="c21">this solves the first two zips</span>)<span class="c1">.</span></p>
+<p class="c2"><span class="c1">Discussed below, we ran our B&K attack on iteratively lower numbers of known plaintext on 100 cores for 48 hours. Only the three keys were recovered.</span></p>
+<h2 id="h.75md9o3db5wr" class="c15"><span class="c10">Appendix B - Biham and Kocher’s Known Plaintext Attack</span></h2>
+<p class="c2">Enigma 3 and 4 produced passwords to two zip files in MonteCrypto. Having only one challenge left (Enigma 2), we had one zip without a password as well. This is “dexterandalmar.zip,” it contained a file named “important.jpg”. By viewing the file headers, we could identify that it was made using p7zip-full on a unix distro. frVersion was 0x314, but the zip format does a bitwise and of this value with 0xFF to determine the proper version of 0x14.  So after <span class="c9"><a class="c4" href="https://sourceforge.net/p/sevenzip/bugs/1019/">googling around</a></span><span class="c1"> for the number, it’s apparently the bitwise or of 0x14 and 0x300 -- 0x300 indicating it’s from the unix distro of 7zip. Who would’ve thought.</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 312.00px;"><img style="width: 624.00px; height: 312.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image55.png" alt="" /></span></p>
+<p class="c2"><span class="c9"><a class="c4" href="http://uvalight.net/~delaat/rp/2014-2015/p57/report.pdf">Biham and Kocher’s Known Plaintext attack</a></span> <span class="c1">is the first thing that comes to mind when seeing pkzip-encrypted files. The idea is simple -- if you know 13 bytes of the original file before encryption, you can apply this attack to brute force the 12 byte encryption key. How many bytes of the original file do we know? Well, we collected every JPEG we could find associated with montecrypto. Here’s what the header bytes of some of them look like:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 610.00px; height: 348.00px;"><img style="width: 610.00px; height: 348.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image8.png" alt="" /></span></p>
+<p class="c2"><span class="c1">You can immediately see there is a “JFIF” header, followed by an “Exif” header. Looking at all of the JFIF headers from JPEGs related to MonteCrypto, the first 21 bytes had only 3 variations. So we probably know 21 bytes of the original file, right?</span></p>
+<p class="c2"><span class="c1">Not quite.</span></p>
+<p class="c2">The “plaintext” or original file here is compressed <span class="c21">before</span><span class="c1"> it is encrypted with PKZIP. So those 21 bytes represent a smaller number of bytes before encryption. You might think -- oh, well just try to zip those bytes without a password! That could get you the bytes before encryption. However, 7zip and friends have an optimization to prevent “compressing” files that are too small to be effectively compressed by the DEFLATE algorithm. It won’t even attempt to compress the data. </span></p>
+<p class="c2"><span class="c1">Your options are now:</span></p>
+<ul class="c22 lst-kix_j9yibpkr9isu-0 start">
+<li class="c2 c14"><span class="c1">Write your own DEFLATE implementation.</span></li>
+<li class="c2 c14"><span class="c1">Patch that optimization out and recompile.</span></li>
+</ul>
+<ul class="c22 lst-kix_j9yibpkr9isu-1 start">
+<li class="c2 c51"><span class="c1">This was a pain and a waste of time.</span></li>
+</ul>
+<ul class="c22 lst-kix_j9yibpkr9isu-0">
+<li class="c2 c14"><span class="c1">Find a DEFLATE library that will actually compress the data.</span></li>
+</ul>
+<ul class="c22 lst-kix_j9yibpkr9isu-1 start">
+<li class="c2 c51"><span class="c1">Python ended up doing it with some coercion</span></li>
+</ul>
+<p class="c2">This is the part where there’s more bad news. <span class="c21">DEFLATE compressed data is different depending on the bytes that follow</span><span class="c1">. We don’t know what bytes could follow our 21 bytes. So, if we just append some null bytes…. Python will give us something that looks correct. </span></p>
+<div class="box">
+<p class="c2"><span class="c63 c46 c37">&gt;&gt;&gt; import zlib<br />
+&gt;&gt;&gt; with open("bytes.bin","r") as fh: dat = fh.read(); do = zlib.compressobj(6, zlib.DEFLATED, -15); d = do.compress(dat+”\x00”*30);</span></p>
+<p class="c2"><span class="c63 c46 c37">&gt;&gt;&gt; print(repr(dat))</span></p>
+</div>
+<p class="c2"><span class="c1">We actually notice several more possible variations of JPEG header (such as JPEGs that start with EXIF before JFIF). So we are down to a few possibilities:</span></p>
+<div class="box">03/13/2018  04:58  21 21bytes_a_compressed<br />
+03/13/2018  04:58 PM                21 21bytes_c_compressed<br />
+03/13/2018  04:59 PM                21 21bytes_e_compressed<br />
+03/13/2018  04:58 PM                35 exif_40_bytes_compressed<br />
+03/13/2018  05:01 PM                46 exif_64_bytes_presskitsandgithub_compressed<br />
+03/13/2018  04:49 PM                14 thirteen_bytes_b_compressed<br />
+03/13/2018  04:48 PM                14 thirteen_bytes_compressed<br />
+03/14/2018  10:26 PM                13 twelve_compressed<br />
+               8 File(s)            185 bytes</div>
+<p class="c2">So, we have our compressed “plaintext” bytes! Now we can use a pre-written tool such as <span class="c9"><a class="c4" href="https://github.com/kimci86/bkcrack">bkcrack</a></span> or <span class="c9"><a class="c4" href="https://github.com/mferland/libzc/tree/master/yazc">yazc</a></span><span class="c1">. These tools implement the B&K attack to reduce the space of possible encryption keys. They then attempt each, and see if they match up to the known plaintext. Plug everything in, bkcrack will quickly produce a key:</span></p>
+<div class="box">[Tue Mar 13 18:29:07 DST 2018] Starting /compressed_testcases/21bytes_e_compressed<br />
+Generated 4194304 Z values.<br />
+[18:29:07] Z reduction using 9 extra bytes of known plaintext<br />
+100.0 % (9 / 9)<br />
+712488 values remaining.<br />
+[18:29:08] Attack on 712488 Z values at index 11<br />
+63.8 % (454229 / 712488)<br />
+[18:42:34] Keys<br />
+e91edb7c 6272c283 70857046</div>
+<p class="c2"><span class="c1">That’s a valid decryption key! We use bkcrack to dump the decrypted contents, which we then need to monkey-patch into the original 7zip to coerce it to decompress. However, trying it with that key will quickly show you the problem, when DEFLATE fails:</span></p>
+<div class="box">$ ./bkcrack -c important.jpg -C ./dexterandalmar.zip -k e055bf07 30532d26 97eaa917 -d compressed_important_2<br />
+[22:14:31] Keys<br />
+e055bf07 30532d26 97eaa917<br />
+Wrote deciphered text.<br />
+$ 7z e /mnt/e/fixed3.zip; ls -lhH important.jpg; xxd important.jpg<br />
+7-Zip [64] 9.20  Copyright (c) 1999-2010 Igor Pavlov  2010-11-18<br />
+p7zip Version 9.20 (locale=en_US.UTF-8,Utf16=on,HugeFiles=on,12 CPUs)</p>
+<p>Processing archive: /mnt/e/fixed3.zip</p>
+<p>Extracting  important.jpg     Data Error</p>
+<p>Sub items Errors: 1</p>
+<p>-rw-rw-rw- 1 a a 48 Feb  4 19:55 important.jpg<br />
+00000000: ffd8 ffe0 0010 4a46 4946 0026 4f1b 4898  ......JFIF.&O.H.<br />
+00000010: 4898 4898 4898 4898 4898 4898 4898 4898  H.H.H.H.H.H.H.H.<br />
+00000020: 4898 4898 4898 4898 4898 4898 2409 8ed2  H.H.H.H.H.H.$...
+</p></div>
+<p class="c2"><span class="c1">That’s all the data it could dump. It doesn’t look like the correct bytes to follow a JFIF header. That’s because the decryption key was only valid for the first X bytes of plaintext we passed bkcrack.</span></p>
+<p class="c2"><span class="c1">So there can be more than one key that decrypts to a tiny portion of known plaintext. We modified bkcrack to not stop on the first key found, and we modified it to “work” on zip files smaller than 13 bytes (the keyspace is just much, much larger with more false positives). We pointed 100 cores at the problem and came up with these 3 keys:</span></p>
+<div class="box">e91edb7c 6272c283 70857046<br />
+e055bf07 30532d26 97eaa917<br />
+b9712087 33594506 a3b8ed2</div>
+<p class="c2">None of which decrypt the entire DEFLATE-compressed JPEG correctly. Sad end &#x1f62d;</p>
+<h2 id="h.926e34b9mcgt" class="c15"><span class="c10">Appendix C - Disassembling UE4 Blueprints</span></h2>
+<p class="c2">It’s <span class="c9"><a class="c4" href="https://github.com/EpicGames/UnrealEngine/blob/4.18/Engine/Source/Editor/UnrealEd/Private/ScriptDisassembler.cpp">literally done for you</a></span> (link requires UE4 source code access or it’ll say 404 -- request access on UE’s site)<span class="c1">. You can iterate over a global array of UObjects, check if they’re a UStruct, and then pass the disassembler their script pointer. Here’s an in-memory screenshot of what that array looks like:</span></p>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 300.00px;"><img style="width: 624.00px; height: 300.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image5.png" alt="" /></span></p>
+<p class="c2">A pointer to the global objects array can be found by searching for this pattern in the game in IDA Pro: <span class="c46 c37 c63">48 8D 05 ?? ?? ?? ?? 48 89 01 33 C9 84 D2 41 8B 40 08 49 89 48 10 0F 45 05 ?? ?? ?? ?? FF C0 49 89 48 10 41 89 40 08</span></p>
+<p class="c2"><span class="c1">UStruct is the superclass that contains the pointer to blueprint bytecode as a TArray&lt;uint8&gt; -- which is effectively a byte array:</span></p>
+<p class="c2"><span class="c9"><a class="c4" href="https://github.com/EpicGames/UnrealEngine/blob/4.18/Engine/Source/Runtime/CoreUObject/Public/UObject/Class.h%23L236">https://github.com/EpicGames/UnrealEngine/blob/4.18/Engine/Source/Runtime/CoreUObject/Public/UObject/Class.h#L236</a></span></p>
+<hr style="page-break-before: always; display: none;" />
+<h2 id="h.w4hr1t69rcih" class="c15 c52"></h2>
+<h2 id="h.jzrpr2almlm3" class="c15"><span class="c10">Appendix D - important.jpg</span></h2>
+<p class="c2"><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 392.00px;"><img style="width: 624.00px; height: 392.00px; margin-left: 0.00px; margin-top: 0.00px; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px);" title="" src="/wp-content/uploads/montecrypto/image54.jpg" alt="" /></span></p>
+<h2 id="hax" class="c15"><span class="c10">Appendix E - Our Thoughts on Hacking the Client</span></h2>
+<p>For some time after the game’s release our group was torn - should we hack the client to bend it to our will for the sake of solving and getting around the maze more quickly - or is that immoral and breaks the spirit of fair competition.</p>
+<p>Just a few days after release though we realized the following:</p>
+<ul>
+<li>The game literally has an achievement that you can only get via falling through the world, something you could never do without noclip or teleporting</li>
+<li>The game has a wall that it explicitly encourages you to teleport or noclip through</li>
+<li>The rain room.  The first half of the solve for this room is to teleport up to the listed value on the z axis.</li>
+</ul>
+<p>Once we saw all three of these existed we felt like the developers of the game not only expected players to hack the client, but they required it to actually solve the full gambit of puzzles.</p>
+<p>From that point forward, the only way to be on the same playing field as our competition, let alone win, was to embrace that hacking the client was an expected part of the race.</p>
+</div>
+
+	</div><!-- .entry-content -->
+
+    
+</article><!-- #post-## -->
+			</div>
+
+		
+		</main><!-- #main -->
+	</div><!-- #primary -->
+
