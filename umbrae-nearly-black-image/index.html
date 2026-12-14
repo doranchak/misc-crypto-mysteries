@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbrae: a nearly black image, six odd lines and signals 1–8</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --gold:#c99700; --gold-bg:#fbf3d6;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --gold:#f2c218; --gold-bg:#3a3214; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  pre{font-family:var(--mono);font-size:.9rem;line-height:1.35;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .pt{font-weight:700;font-size:1.35rem;margin:2px 0 6px;font-family:var(--mono);word-break:break-word}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)} td.r,th.r{text-align:right}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);background:var(--card)}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .viewer{background:#000;border-radius:8px;border:1px solid var(--line);overflow:hidden;max-width:560px}
+  .viewer img{display:block;width:100%;height:auto}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+  .controls input[type=range]{flex:1;min-width:200px}
+  button,select{font:inherit;font-size:.9rem;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{border-color:var(--accent);background:var(--accent-bg)}
+  input[type=text],textarea{font-family:var(--mono);font-size:1rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+  textarea{width:100%;min-height:5.5em;resize:vertical}
+  .out{font-family:var(--mono);font-size:.95rem;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:2.4em;margin-top:6px}
+  .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+  @media (max-width:820px){.two{grid-template-columns:1fr}}
+  .poem p{margin:4px 0}
+  .poem b{color:var(--gold);font-size:1.15em}
+  /* alignment strip */
+  .strip{display:flex;flex-wrap:wrap;gap:3px 2px;font-family:var(--mono);margin:8px 0}
+  .strip .c{display:flex;flex-direction:column;align-items:center;min-width:1.45em;border-radius:4px;padding:2px 1px;line-height:1.3}
+  .strip .c span{display:block}
+  .strip .ct{color:var(--muted)}
+  .strip .k{font-size:.72em;font-weight:700;border-radius:3px;padding:0 3px;color:#fff}
+  .strip .p{font-weight:700}
+  .strip .sep{min-width:.8em}
+  .strip .c:hover{outline:1px solid var(--accent)}
+  .kP{background:#7b4fbf}.kE{background:#2f7fbf}.kB{background:#c47a12}.kL{background:#2a9466}
+  .rowlab{font-size:.75rem;color:var(--muted);font-family:system-ui,sans-serif}
+  .legend{font-size:.85rem;color:var(--muted)}
+  .legend .k{display:inline-block;font-family:var(--mono);font-weight:700;color:#fff;border-radius:3px;padding:0 5px;margin:0 2px}
+  .hidden{display:none !important}
+  .toc{font-size:.9rem;color:var(--muted)}
+  /* DTMF keypad */
+  .keypad{display:grid;grid-template-columns:3.6em repeat(4,3.2em);gap:6px;font-family:var(--mono);align-items:center;justify-items:center;margin:4px 0}
+  .keypad .f{font-size:.72rem;color:var(--muted)}
+  .keypad .key{width:3.2em;height:3.2em;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:1.2rem;font-weight:700;transition:background .08s,color .08s}
+  .keypad .key.used{border-color:var(--accent)}
+  .keypad .key.lit{background:var(--gold);color:#111;border-color:var(--gold)}
+  .keypad .key.unused{opacity:.45}
+  table.dec td,table.dec th{text-align:center;font-family:var(--mono)} table.dec th{text-align:left;font-family:inherit}
+  table.dec td.gap{border-bottom:0;width:1.2em}
+  .pending{color:var(--muted)}
+  .kO{background:#4338ca}.kI{background:#be123c}.kN{background:#1d4ed8}.kD{background:#a16207}.kG{background:#be185d}
+  .kH{background:#b5446e}.kA{background:#6b7280}.kR{background:#c2410c}.kV{background:#0e7490}.kS{background:#4d7c0f}.kT{background:#9333ea}
+  /* signal 2 overlay viewer */
+  .xorview{position:relative;isolation:isolate;background:#000;max-width:900px;overflow:hidden;border-radius:6px;border:1px solid var(--line)}
+  .xorview img{display:block;width:100%;height:auto;image-rendering:pixelated}
+  .xorview img.top{position:absolute;left:0;top:0}
+  .xorview.inv{filter:invert(1)}
+  table.mx td,table.mx th{text-align:center;font-family:var(--mono);padding:4px 6px}
+  table.mx td.hit{background:var(--accent-bg);font-weight:700;color:var(--accent)}
+  table.mx td.na{color:var(--line)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media (max-width:820px){.pair{grid-template-columns:1fr}}
+  .pair img{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+  /* signal 3 */
+  .piano{display:flex;gap:4px;margin:6px 0}
+  .piano .pk{width:3em;height:8em;border:1px solid var(--line);border-radius:0 0 8px 8px;background:var(--card);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:6px;font-family:var(--mono);font-weight:700;transition:background .08s}
+  .piano .pk small{font-weight:400;font-size:.68rem;color:var(--muted)}
+  .piano .pk.used{border-color:var(--accent)}
+  .piano .pk.lit{background:var(--gold);color:#111;border-color:var(--gold)}
+  .piano .pk.lit small{color:#333}
+  .piano .pk.unused{opacity:.45}
+  .specbox{background:#000;border-radius:6px;border:1px solid var(--line);overflow:hidden}
+  .specbox canvas{display:block;width:100%;height:300px}
+  .layout{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:8px 0;font-family:var(--mono);font-size:.72rem}
+  .layout div{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden;min-width:3px}
+  .lyH{background:#6b7280}.lyC{background:#7b4fbf}.lyU{background:#0e7490}.lyI{background:#c47a12}.lyZ{background:#be185d}
+  table.bits td{font-family:var(--mono);text-align:center;padding:3px 6px} table.bits td.on{color:var(--accent);font-weight:700}
+  .sstvpics{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .sstvpics figure{margin:0}
+  .sstvpics img,#sscanvas{image-rendering:pixelated;border-radius:4px;border:1px solid var(--line);background:#000}
+  table.words td{text-align:center;font-family:var(--mono);padding:3px 8px} table.words td.on{color:#fff;background:var(--accent);font-weight:700;border-radius:3px}
+  #ngcanvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+  table.ks td{font-family:var(--mono);padding:2px 10px} table.ks tr.win td{color:var(--accent);font-weight:700}
+  table.hill td{font-family:var(--mono);text-align:center;padding:1px 4px;border-bottom:0} table.hill tr.hp td{font-weight:700;color:var(--accent)} table.hill tr.cr td{color:#b45309}
+  .bignum{font-family:var(--mono);font-size:.78rem;word-break:break-all}
+  textarea.num{width:100%;font-family:var(--mono);font-size:.75rem;height:3.4em}
+  .textimg{width:100%;max-width:940px;border-radius:6px;display:block;background:#000}
+  table.call td{padding:4px 8px;vertical-align:top;border-top:1px solid var(--line)} table.call td.t{font-family:var(--mono);color:var(--muted);white-space:nowrap}
+  table.call td.e{font-size:.82rem;color:var(--muted)} table.call tr[data-s]{cursor:pointer} table.call tr.on td{background:var(--gold-bg)} table.call tr.on td.l{font-weight:700}
+  table.tl td{padding:3px 8px;border-top:1px solid var(--line);vertical-align:top} table.tl td:first-child{font-family:var(--mono);white-space:nowrap}
+  #cv{width:100%;max-width:960px;border-radius:6px;background:#000;display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>“A nearly black image and six odd lines”: Umbrae, stage 1 and signals 1–8</h1>
+<div class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/1yj1yk4/a_nearly_black_image_and_six_odd_lines_what_is/">1yj1yk4</a>
+by u/UMBRAE_OFF, 12 December 2026, 11:38 UTC (flair “Unsolved”). The same image (byte-identical, MD5 <span class="mono">261c310e…</span>) was posted 48 seconds earlier to r/ciphers as
+<a href="https://www.reddit.com/r/ciphers/comments/1yj1y56/">1yj1y56</a> with flair “Challenge 1”.</div>
+
+<div class="card answer">
+  <div class="label">Latest: signal 8 is a 37-second video epilogue, with nothing to decipher</div>
+  <div class="pt">“REST, BUT DO NOT SLEEP.”</div>
+  <p>Entering signal 7’s answer, THE LAST LAMP BURNS FOR THOSE WHO STAYED, started the <b>signal 8</b> download, so that answer was accepted. Signal 8 is a 37.6-second video. A hooded figure in a silver mask sits in a dim study and lifts a rotary phone. A ringing tone plays, then a voice speaks fourteen short lines that echo the stage-1 hints (“Keep your eyes adjusted”, “the ones you almost left closed”), and the picture fades to black. No ciphertext, key or new address turned up in the sound, the frames, the fade or the file, and the video asks for no answer. Two lines hint that the trail may not be over: “Every door we built had a number. We never told you how many there were.” See <a href="#signal8">Signal 8</a>, with a <a href="#callplayer">transcript player</a>.</p>
+</div>
+<div class="card">
+  <div class="label">The trail so far</div>
+  <table>
+    <tr><th>Stage</th><th>What you get</th><th>How it opens</th><th>Answer</th></tr>
+    <tr><td><a href="#image">Reddit image</a></td><td>1080×1080 JPEG and six hint lines</td><td>brighten the near-black text, then Vigenère keyed by the acrostic <span class="mono">PEBBLE</span></td><td>door <a href="https://umbraeoff.github.io/Umbrae/">umbraeoff.github.io/Umbrae/</a>, word <b>tulip radiator</b> ✓</td></tr>
+    <tr><td><a href="#signal1">Signal 1</a></td><td><span class="mono">a7k2m9x4q1w8.txt</span></td><td>raw 8 kHz audio: 35 DTMF tones spelling decimal ASCII</td><td><b>COPPER KETTLE</b> ✓</td></tr>
+    <tr><td><a href="#signal2">Signal 2</a></td><td><span class="mono">m3z8c5r1v7b2.zip</span>, six noise PNGs</td><td>XOR frames 2 + 5 (matching tags), then Vigenère keyed <span class="mono">HARVEST</span> from the PNG comments</td><td><b>VELVET ANCHOR ORCHID NICKEL</b> ✓</td></tr>
+    <tr><td><a href="#signal3">Signal 3</a></td><td><span class="mono">r5t9k2w6x1p4.wav</span>, 52 s of music</td><td>note names of the melody give the key <span class="mono">BADGE</span>; time-reversed spectrogram text; Vigenère</td><td><b>WALNUT TROMBONE FJORD</b> ✓</td></tr>
+    <tr><td><a href="#signal4">Signal 4</a></td><td><span class="mono">h6d2q8s4n1v7.png</span>, a “ledger” card</td><td>entry 1 in the picture, entry 2 in a ZIP after the image, key <span class="mono">PLOVER</span> in the LSBs of a WAV inside a private chunk; Vigenère</td><td><b>THE FERRY LEAVES WHEN THE FOG IS THIN</b> ✓</td></tr>
+    <tr><td><a href="#signal5">Signal 5</a></td><td><span class="mono">k4w9z2t7b5q1.wav</span>, 135 s stereo</td><td>reversed SSTV (Martin M1), one picture per channel: the ciphertext, and a QR code naming words 3 and 8 of the signal 4 answer as the key <span class="mono">LEAVESTHIN</span>; Vigenère</td><td><b>THE BAKER HIDES A COIN IN EVERY LOAF</b> ✓</td></tr>
+    <tr><td><a href="#signal6">Signal 6</a></td><td><span class="mono">v8j3n6c1y4m9.png</span>, a blank 61×42 nonogram</td><td>solve the nonogram; the empty cells spell the ciphertext; Vigenère with <span class="mono">SPINDLE</span>, a key found by dictionary search, not given</td><td><b>THE OWL WAITS BY THE OLD GATE</b> ✓</td></tr>
+    <tr><td><a href="#signal7">Signal 7</a></td><td><span class="mono">w5x9d3k7r2t6.pdf</span>, “Dossier 7: the last door”</td><td>read the digits as drawn (copied text is scrambled); a hidden layer corrects the crib; keys 1 and 2 share a prime, so RSA letters A and B open; B names a 3×3 Hill cipher; crib door six → key matrix</td><td><b>THE LAST LAMP BURNS FOR THOSE WHO STAYED</b> ✓</td></tr>
+    <tr><td><a href="#signal8">Signal 8</a></td><td><span class="mono">x3j2u5u9h3-t.mp4</span>, a 37.6 s video</td><td>nothing to open: a masked caller speaks a closing message; no cipher was found in the sound, the frames or the file</td><td>(no answer asked)</td></tr>
+  </table>
+  <p class="legend">✓ = accepted by the site: entering it started the next download.</p>
+</div>
+<p class="toc">Contents: <a href="#image">Stage 1: the image</a> · <a href="#key">the acrostic key</a> · <a href="#tool">Vigenère encoder/decoder</a> · <a href="#door">the door</a> · <a href="#signal1">Signal 1: touch tones</a> · <a href="#dtmf-tool">DTMF encoder/decoder</a> · <a href="#signal2">Signal 2: XOR frames</a> · <a href="#signal3">Signal 3: melody and spectrogram</a> · <a href="#specview">spectrogram viewer</a> · <a href="#signal4">Signal 4: the ledger</a> · <a href="#carver">PNG chunk carver</a> · <a href="#signal5">Signal 5: backwards SSTV</a> · <a href="#sstv">SSTV decoder</a> · <a href="#signal6">Signal 6: the nonogram</a> · <a href="#nonogram">nonogram viewer and solver</a> · <a href="#signal7">Signal 7: the last door</a> · <a href="#rsahill">RSA and Hill workbench</a> · <a href="#signal8">Signal 8: the call</a> · <a href="#callplayer">transcript player</a> · <a href="#files">files</a> · <a href="#sources">sources</a></p>
+
+<h2 id="image">Stage 1: the image, and a brightness visualizer</h2>
+<div class="two">
+  <div>
+    <div class="viewer"><img id="pic" src="img/u7j60452847i1.jpeg" alt="The posted image: a white eye-and-crescent emblem inside a circle near the top of a black square; the lower half looks empty until brightened"></div>
+    <div class="controls">
+      <label for="gain">Brightness ×<span id="gv">1</span></label>
+      <input type="range" id="gain" min="1" max="40" step="0.5" value="1">
+    </div>
+    <div class="controls">
+      <button data-g="1" class="preset on">original</button>
+      <button data-g="8" class="preset">×8</button>
+      <button data-g="25" class="preset">×25</button>
+      <button id="slice">level slice</button>
+    </div>
+  </div>
+  <div>
+    <p>The post’s third line is the instruction: <i>“Brightness is the cheapest tool you own.”</i> The original image looks black except for the white emblem, but the lower half holds four centred lines of bold sans-serif text. Their pixels have values 8 to 12 out of 255 (median 10, about 3.9% brightness).</p>
+    <p>Drag the slider to apply a CSS brightness filter to the original JPEG. <b>Level slice</b> swaps in a false-colour map: <span style="color:var(--gold);font-weight:700">yellow</span> = levels 5–20 (the hidden text), dark blue = levels 1–4 (JPEG ringing around edges), white = the emblem, black = 0.</p>
+    <p>Pixel checks (<a href="work/analyze.py">work/analyze.py</a> → <a href="results/pixel_levels.txt">results/pixel_levels.txt</a>):</p>
+    <ul>
+      <li>Baseline JPEG with no EXIF, JFIF or comment segments (only quantisation, frame and Huffman tables), and no bytes after the end-of-image marker.</li>
+      <li>Greyscale: R, G and B differ by at most 2 levels.</li>
+      <li>Outside the text block and the emblem, no pixel has a value between 3 and 40. Nothing else faint is drawn anywhere.</li>
+      <li>All 1,113,053 background pixels are exactly 0 in all three channels, so there is no LSB payload.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Transcription of the hidden text</h3>
+<pre id="ctpre">ilf ezsg mt be
+ybfsbpsuj.hjeljf.jp/Fqqvbf/
+lrs xif hsgh jt eyamq
+slhxeupc</pre>
+<p>59 letters, two dots, three slashes, one capital (<span class="mono">F</span>). The <span class="mono">word.word.jp/Word/</span> shape already looks like a web address, and the short words <span class="mono">mt</span>, <span class="mono">be</span>, <span class="mono">jt</span> look like enciphered <i>is</i>/<i>at</i>.</p>
+<figure><img src="img/text_crop.png" alt="The hidden four lines, brightened 20 times: ilf ezsg mt be, ybfsbpsuj.hjeljf.jp/Fqqvbf/, lrs xif hsgh jt eyamq, slhxeupc" style="max-width:100%;border-radius:6px;background:#000"><figcaption>The text block, brightened ×20 (<a href="img/text_crop.png">text_crop.png</a>). Other views: <a href="img/bright_x20.png">bright_x20.png</a>, <a href="img/gamma_025.png">gamma_025.png</a>, <a href="img/level_slice.png">level_slice.png</a>, <a href="img/lsb_green.png">lsb_green.png</a>.</figcaption></figure>
+
+<h2 id="key">The six odd lines are an acrostic</h2>
+<div class="two">
+  <div class="card poem">
+    <p><b>P</b>eople rarely look twice at a quiet picture.</p>
+    <p><b>E</b>very detail you skip is a door you leave closed.</p>
+    <p><b>B</b>rightness is the cheapest tool you own.</p>
+    <p><b>B</b>eneath the dark, most things are still there.</p>
+    <p><b>L</b>isten for what the image is not saying.</p>
+    <p><b>E</b>yes adjust. Patience helps.</p>
+  </div>
+  <div>
+    <p>The post body is these six lines and nothing else. The lines work as hints (look closer, raise the brightness, something is under the dark). Their initials spell <b class="mono">PEBBLE</b>, which is the Vigenère key.</p>
+    <p>Shifts: P = 15, E = 4, B = 1, B = 1, L = 11, E = 4. Each ciphertext letter is the plaintext letter moved forward by the key letter’s shift (A = 0), so decrypting moves it back.</p>
+  </div>
+</div>
+
+<h3>Ciphertext / key / plaintext, letter by letter</h3>
+<p class="legend">Key colours: <span class="k kP">P −15</span><span class="k kE">E −4</span><span class="k kB">B −1</span><span class="k kL">L −11</span>. Each column shows the ciphertext letter (grey), the key letter, and the plaintext letter (bold). Non-letters pass through and don’t use up a key letter.</p>
+<div id="strip"></div>
+<p>The full table is in <a href="results/alignment.txt">results/alignment.txt</a>. 59 letters use the 6-letter key 9.8 times.</p>
+
+<h3>Getting the key without the acrostic</h3>
+<p>The URL also gives the key away. <span class="mono">.jp</span> after a 6-letter host is suspicious: shifting it back by one gives <span class="mono">.io</span>, and the obvious six-letter name in front of <span class="mono">.io</span> is <span class="mono">github</span>. Subtracting the crib <span class="mono">githubio</span> from <span class="mono">hjeljfjp</span> gives the key stream at those letters:</p>
+<table style="max-width:560px">
+  <tr><th>ciphertext</th><td class="m">h</td><td class="m">j</td><td class="m">e</td><td class="m">l</td><td class="m">j</td><td class="m">f</td><td class="m">j</td><td class="m">p</td></tr>
+  <tr><th>crib</th><td class="m">g</td><td class="m">i</td><td class="m">t</td><td class="m">h</td><td class="m">u</td><td class="m">b</td><td class="m">i</td><td class="m">o</td></tr>
+  <tr><th>key (ct − pt)</th><td class="m"><b>B</b></td><td class="m"><b>B</b></td><td class="m"><b>L</b></td><td class="m"><b>E</b></td><td class="m"><b>P</b></td><td class="m"><b>E</b></td><td class="m"><b>B</b></td><td class="m"><b>B</b></td></tr>
+</table>
+<p><span class="mono">BBLEPEBB</span> repeats after 6 letters (the shortest period that fits). The crib starts at letter #20, and 20 mod 6 = 2, so rotating the cycle back to letter #0 gives <span class="mono">PEBBLE</span>. That decrypts all 59 letters, which confirms the acrostic independently. No single Caesar shift turns up even two of <i>the/is/and/at/door/word</i> (<a href="work/solve.py">work/solve.py</a> → <a href="results/solve.txt">results/solve.txt</a>).</p>
+
+<h2 id="tool">Vigenère encoder / decoder</h2>
+<div class="card">
+  <div class="controls">
+    <label for="k">Key</label><input type="text" id="k" value="PEBBLE" style="width:12em;text-transform:uppercase">
+    <label><input type="checkbox" id="lettersOnly" checked> key advances on letters only</label>
+  </div>
+  <textarea id="tin">ilf ezsg mt be ybfsbpsuj.hjeljf.jp/Fqqvbf/ lrs xif hsgh jt eyamq slhxeupc</textarea>
+  <div class="controls">
+    <button id="dec">decrypt</button><button id="enc">encrypt</button>
+    <button id="swap">output → input</button>
+    <button id="pre1">load stage 1</button><button id="pre2">load signal 2</button><button id="pre3">load signal 3</button><button id="pre4">load signal 4</button><button id="pre5">load signal 5</button><button id="pre6">load signal 6</button>
+  </div>
+  <div class="out" id="tout"></div>
+  <h3>Acrostic key from lines</h3>
+  <p class="legend">Paste one hint per line. The first letter of each line becomes the key.</p>
+  <textarea id="poemin" style="min-height:9.5em">People rarely look twice at a quiet picture.
+Every detail you skip is a door you leave closed.
+Brightness is the cheapest tool you own.
+Beneath the dark, most things are still there.
+Listen for what the image is not saying.
+Eyes adjust. Patience helps.</textarea>
+  <div class="controls"><button id="usepoem">use as key</button> <span class="mono" id="poemkey"></span></div>
+</div>
+
+<h2 id="door">The door: umbraeoff.github.io/Umbrae/</h2>
+<p>The plaintext points to a GitHub Pages site run by the GitHub account <a href="https://github.com/umbraeoff">umbraeoff</a>. The account was created on 26 November 2026 and has one repository, <a href="https://github.com/umbraeoff/Umbrae">umbraeoff/Umbrae</a>, last pushed on 2 December 2026. From its public HTML and script (read on 12 December 2026, not run), the page works like this:</p>
+<ol>
+  <li>“UMBRAE” and “Something is waiting in the dark.” over an eclipse-style counter of “VOICES” (people who have entered).</li>
+  <li><b>ENTER</b>, then “Say the word you found.” The answer is checked on the server, through an RPC on a Supabase backend, so it can’t be confirmed from the page source. This is where <i>tulip radiator</i> goes. A comment in the source labels this step “THE WORD FROM THE TWEET”, so the same word was apparently also hidden in a post on X/Twitter.</li>
+  <li>“Give the dark one word.” This registers a voice: the word is stored with a random per-device ID, limited per device and per network, and you get a personal code.</li>
+  <li><b>START</b> downloads “the first signal” from a URL the server returns. Typing each signal’s answer unlocks the next download (“SIGNAL 2”, …).</li>
+  <li>A footer line in colour #050505 on black reads “Light is not enough.”, a hint for the next stage(s).</li>
+</ol>
+<div class="note">This report doesn’t submit anything to the site. Signals 1–8 were downloaded on 12 December 2026, by entering <i>tulip radiator</i> and registering, then entering COPPER KETTLE, VELVET ANCHOR ORCHID NICKEL, WALNUT TROMBONE FJORD, THE FERRY LEAVES WHEN THE FOG IS THIN, THE BAKER HIDES A COIN IN EVERY LOAF, THE OWL WAITS BY THE OLD GATE and THE LAST LAMP BURNS FOR THOSE WHO STAYED. Copies are kept here (<a href="signal1/a7k2m9x4q1w8.txt">signal1/a7k2m9x4q1w8.txt</a>, <a href="signal2/frame_01.png">signal2/frame_01–06.png</a>, <a href="signal3/r5t9k2w6x1p4.wav">signal3/r5t9k2w6x1p4.wav</a>, <a href="signal4/h6d2q8s4n1v7.png">signal4/h6d2q8s4n1v7.png</a>, <a href="signal5/k4w9z2t7b5q1.wav">signal5/k4w9z2t7b5q1.wav</a>, <a href="signal6/v8j3n6c1y4m9.png">signal6/v8j3n6c1y4m9.png</a>, <a href="signal7/w5x9d3k7r2t6.pdf">signal7/w5x9d3k7r2t6.pdf</a>, <a href="signal8/x3j2u5u9h3-t.mp4">signal8/x3j2u5u9h3-t.mp4</a>) so the analysis can be checked offline. Registering stores a word and a device ID in the site owner’s database and counts against a per-network limit. Whether every registrant gets the same file name and contents is unknown.</div>
+
+<h2 id="signal1">Signal 1: touch tones in a .txt file</h2>
+<p>After you register, <b>START</b> downloads <span class="mono">a7k2m9x4q1w8.txt</span> (147,200 bytes). Despite the extension it holds no text. <span class="mono">file</span> just calls it “data”, and almost every byte is within a few steps of 0x80 (128). That is what headerless <b>unsigned 8-bit PCM audio</b> looks like, since silence is 128. The stage-1 line <i>“Listen for what the image is not saying”</i> and the site’s hidden footer <i>“Light is not enough.”</i> both point to sound.</p>
+<ul>
+  <li>The first 2.00 s and the last 1.16 s hold only faint white noise (standard deviation 2.2 levels).</li>
+  <li>In between are 35 bursts, each 280 ms long, with 160 ms gaps (one every 0.44 s).</li>
+  <li>Each burst is two sine waves added together. At a sample rate of 8,000 Hz (the standard telephone rate), every pair lands exactly on the DTMF grid: rows 697/770/852/941 Hz × columns 1209/1336/1477/1633 Hz. So the file is 18.40 s of touch-tone dialling.</li>
+</ul>
+
+<h3>Listen and watch the keypad</h3>
+<div class="two">
+  <div>
+    <audio id="sig" controls preload="auto" src="signal1/signal1.wav" style="width:100%"></audio>
+    <div class="label" style="margin-top:10px">Keys pressed so far</div>
+    <div class="out" id="sigkeys"></div>
+    <div class="label" style="margin-top:8px">Decoded so far (decimal ASCII)</div>
+    <div class="out" id="sigtext"></div>
+  </div>
+  <div>
+    <div class="keypad" id="keypad"></div>
+    <p class="legend">The pressed key lights up as the audio plays. Rows are the low tone and columns the high tone; keys the signal uses have a green border. <a href="signal1/signal1.wav">signal1.wav</a> holds the same samples as the downloaded file with a 44-byte WAV header added, so browsers can play it.</p>
+  </div>
+</div>
+
+<figure><img src="img/signal1_spectrogram.jpg" alt="Spectrogram of signal 1 from 0 to 2000 Hz: 35 pairs of short horizontal bars, one low and one high, each pair labelled with its decoded key 6 7 * 7 9 * 8 0 * 8 0 * 6 9 * 8 2 # 7 5 * 6 9 * 8 4 * 8 4 * 7 6 * 6 9" style="max-width:100%;border-radius:6px"><figcaption>Spectrogram of the whole file, 0–2000 Hz (<a href="img/signal1_spectrogram.jpg">full size</a>). Each key is a pair of bars, one row tone and one column tone. Ticks on the left mark the eight DTMF frequencies.</figcaption></figure>
+
+<h3>From keys to words</h3>
+<p>The 35 keys are <span class="mono">67*79*80*80*69*82#75*69*84*84*76*69</span>. Only digits, <span class="mono">*</span> and <span class="mono">#</span> appear, never A–D. The <span class="mono">*</span> keys split the digits into two-digit numbers from 67 to 84, all inside 65–90, the ASCII codes for capital letters. A single <span class="mono">#</span> splits them into two words of six letters each.</p>
+<table class="dec" style="max-width:760px">
+  <tr><th>keys</th><td>67</td><td>79</td><td>80</td><td>80</td><td>69</td><td>82</td><td class="gap">#</td><td>75</td><td>69</td><td>84</td><td>84</td><td>76</td><td>69</td></tr>
+  <tr><th>ASCII</th><td><b>C</b></td><td><b>O</b></td><td><b>P</b></td><td><b>P</b></td><td><b>E</b></td><td><b>R</b></td><td class="gap"></td><td><b>K</b></td><td><b>E</b></td><td><b>T</b></td><td><b>T</b></td><td><b>L</b></td><td><b>E</b></td></tr>
+</table>
+<p>The answer is <b>COPPER KETTLE</b>. Like <i>tulip radiator</i>, it’s a two-word phrase, and it goes in the site’s “When you have the answer” box (<b>SPEAK</b>), which unlocks the next download. Entering it on the site started the signal 2 download, so the server accepted it.</p>
+
+<h3>Checks</h3>
+<ul>
+  <li><b>Clean decode.</b> Goertzel filters measured each burst, skipping 20 ms at each edge. In every burst the winning row and column frequencies are at least 40× stronger than the runner-up in their group (worst ratio 0.023 for rows, 0.015 for columns). See <a href="results/signal1_tones.txt">results/signal1_tones.txt</a>.</li>
+  <li><b>Nothing else in the sound.</b> Outside the tones the noise has a flat spectrum (about equal energy in every 1 kHz band) and a bell-shaped value distribution. The spectrogram shows no other tones or drawn shapes.</li>
+  <li><b>Nothing in the low bits.</b> Bit planes 0 and 1, read as bytes at all 8 offsets and both bit orders, are no more printable than random data (best 0.377 vs ≈0.37 expected). See <a href="work/signal1.py">work/signal1.py</a> → <a href="results/signal1_decode.txt">results/signal1_decode.txt</a>.</li>
+</ul>
+
+<h2 id="dtmf-tool">DTMF encoder / decoder</h2>
+<div class="card">
+  <h3 style="margin-top:0">Text → decimal ASCII → touch tones</h3>
+  <div class="controls">
+    <input type="text" id="dtin" value="COPPER KETTLE" style="width:16em">
+    <button id="dtenc">encode</button>
+    <label><input type="checkbox" id="dtnoise" checked> add faint noise like the original</label>
+  </div>
+  <div class="out" id="dtdigits"></div>
+  <div class="controls"><audio id="dtaudio" controls style="flex:1;min-width:260px"></audio><a id="dtdl" class="hidden" download="dtmf-8k-u8.wav" href="#">download WAV</a></div>
+  <p class="legend">Same layout as signal 1: 8,000 Hz, 8-bit, 280 ms tones, 160 ms gaps, letters as <span class="mono">*</span>-separated decimal codes, words separated by <span class="mono">#</span>.</p>
+
+  <h3>Touch tones → keys → text</h3>
+  <p class="legend">Choose a WAV file (8- or 16-bit PCM), or a headerless 8-bit unsigned file like <span class="mono">a7k2m9x4q1w8.txt</span>, which is read as 8,000 Hz. Decoding runs in your browser.</p>
+  <div class="controls"><input type="file" id="dtfile"><button id="dtload">decode the bundled signal 1</button></div>
+  <div class="out" id="dtres"></div>
+
+  <h3>Keys → text</h3>
+  <input type="text" id="dtkeys" value="67*79*80*80*69*82#75*69*84*84*76*69" style="width:100%">
+  <div class="out" id="dtkeysout"></div>
+</div>
+
+<h2 id="signal2">Signal 2: six noise frames, one hidden pair</h2>
+<p>Entering COPPER KETTLE in the SPEAK box started the second download, <span class="mono">m3z8c5r1v7b2.zip</span> (304,147 bytes, MD5 <span class="mono">05780eba…</span>). It holds six PNGs, <span class="mono">frame_01.png</span> to <span class="mono">frame_06.png</span>, dated 4 December 2026 in the zip listing. Each is 900×260 pixels and pure black and white: only the values 0 and 255, about half of each. On its own each looks like static. A pixel matches its right-hand neighbour 50% of the time, just as with coin-flip noise.</p>
+<p>That is the signature of <b>visual cryptography</b> (XOR secret sharing). A secret picture is split into two random-looking “shares”: neither says anything alone, but overlaying the right two brings the picture back. The only other data in the files are the PNG text comments:</p>
+<table style="max-width:700px">
+  <tr><th>file</th><th>PNG comment</th><th>role</th></tr>
+  <tr><td class="m">frame_01.png</td><td class="m">tag=c41b</td><td>decoy share (with 4)</td></tr>
+  <tr><td class="m">frame_02.png</td><td class="m"><b>tag=7e3a</b></td><td>message share (with 5)</td></tr>
+  <tr><td class="m">frame_03.png</td><td class="m">tag=a2f9 <b>k1=harv</b></td><td>key, part 1 (the image is plain noise)</td></tr>
+  <tr><td class="m">frame_04.png</td><td class="m">tag=90d6</td><td>decoy share (with 1)</td></tr>
+  <tr><td class="m">frame_05.png</td><td class="m"><b>tag=7e3a</b></td><td>message share (with 2)</td></tr>
+  <tr><td class="m">frame_06.png</td><td class="m">tag=51d0 <b>k2=est</b></td><td>key, part 2 (the image is plain noise)</td></tr>
+</table>
+
+<h3>Overlay viewer</h3>
+<div class="card">
+  <div class="controls">
+    <label>frame A <select id="fa"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+    <label>frame B <select id="fb"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select></label>
+    <label>overlay <select id="fmode"><option value="difference" selected>XOR (difference)</option><option value="multiply">stack transparencies (multiply)</option><option value="none">frame A only</option></select></label>
+    <label><input type="checkbox" id="finv" checked> dark ink on white</label>
+  </div>
+  <div class="controls">
+    <button class="fq" data-a="2" data-b="5">2 + 5 (matching tags)</button>
+    <button class="fq" data-a="1" data-b="4">1 + 4</button>
+    <button class="fq" data-a="3" data-b="6">3 + 6 (key frames)</button>
+    <label for="fshift">shift B by <span id="fsv">0</span> px</label><input type="range" id="fshift" min="-12" max="12" step="1" value="0" style="max-width:220px">
+  </div>
+  <div class="xorview inv" id="fview"><img id="fimA" src="signal2/frame_02.png" alt="frame A"><img id="fimB" class="top" src="signal2/frame_05.png" alt="frame B"></div>
+  <p class="legend">The page overlays the two PNGs with CSS blend modes and doesn’t touch the pixels. For pure black-and-white images, <i>difference</i> is exactly XOR. <i>Multiply</i> leaves a pixel white only where both frames are white, which is what laying two printed transparencies on top of each other does: the text then shows as solid black over a 25%-white speckle. Shift frame B by a single pixel and the picture vanishes.</p>
+</div>
+
+<h3>Which pairs hide something</h3>
+<div class="two">
+  <div><table class="mx" style="max-width:520px"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+<tr><th>1</th><td class="na">·</td><td>0.50</td><td>0.50</td><td class="hit">0.99</td><td>0.50</td><td>0.50</td></tr>
+<tr><th>2</th><td>0.50</td><td class="na">·</td><td>0.50</td><td>0.50</td><td class="hit">0.99</td><td>0.50</td></tr>
+<tr><th>3</th><td>0.50</td><td>0.50</td><td class="na">·</td><td>0.50</td><td>0.50</td><td>0.50</td></tr>
+<tr><th>4</th><td class="hit">0.99</td><td>0.50</td><td>0.50</td><td class="na">·</td><td>0.50</td><td>0.50</td></tr>
+<tr><th>5</th><td>0.50</td><td class="hit">0.99</td><td>0.50</td><td>0.50</td><td class="na">·</td><td>0.50</td></tr>
+<tr><th>6</th><td>0.50</td><td>0.50</td><td>0.50</td><td>0.50</td><td>0.50</td><td class="na">·</td></tr>
+</table></div>
+  <div><p>Each cell is how often a pixel in A⊕B matches its right-hand neighbour: 0.50 for noise, close to 1 for a picture with large flat areas. Out of all 15 pairs only <b>1⊕4</b> and <b>2⊕5</b> have structure. XOR-ing 3 to 6 frames at a time finds nothing new (only 1⊕2⊕4⊕5, which is the two pictures on top of each other). Frames 3 and 6 are noise whose only job is to carry the key in their comments. See <a href="work/signal2.py">work/signal2.py</a> → <a href="results/signal2_pairs.txt">results/signal2_pairs.txt</a>.</p>
+  <p>The 4-hex-digit tags aren’t MD5, SHA-1, SHA-256 or CRC-32 of each frame’s pixels, file or name, so they seem to be plain labels. What matters is that frames 2 and 5 share <span class="mono">7e3a</span>. The decoy pair 1 + 4 has non-matching tags and rewards anyone who XORs blindly with “KEEP LOOKING”.</p></div>
+</div>
+<div class="pair">
+  <figure><img src="img/signal2_xor14.png" alt="Frames 1 XOR 4: KEEP LOOKING"><figcaption>frame 1 ⊕ frame 4: decoy</figcaption></figure>
+  <figure><img src="img/signal2_xor25.png" alt="Frames 2 XOR 5: CECQIL TUCYJV / GKJHZY RAVREC"><figcaption>frame 2 ⊕ frame 5 (matching tags): the ciphertext</figcaption></figure>
+</div>
+
+<h3>Vigenère with HARVEST</h3>
+<p>The revealed text is <span class="mono">CECQIL TUCYJV / GKJHZY RAVREC</span>: 24 capital letters set in a monospaced font, so nothing is ambiguous. Joining the two comment fragments <span class="mono">k1=harv</span> + <span class="mono">k2=est</span> gives the key <b class="mono">HARVEST</b>. With that key, the same Vigenère as stage 1 (subtract the key letter, A = 0) decrypts it:</p>
+<p class="legend">Key colours: <span class="k kH">H −7</span><span class="k kA">A −0</span><span class="k kR">R −17</span><span class="k kV">V −21</span><span class="k kE">E −4</span><span class="k kS">S −18</span><span class="k kT">T −19</span></p>
+<div id="strip2"></div>
+<p>The plaintext is <b>VELVET ANCHOR ORCHID NICKEL</b>. The earlier answers were two-word phrases (<i>tulip radiator</i>, <i>copper kettle</i>); this one is four words, laid out two per line like the frame. Entering it in SPEAK started the signal 3 download, so the site accepted it.</p>
+
+<h2 id="signal3">Signal 3: a melody, a hiss and backwards writing</h2>
+<p>Entering VELVET ANCHOR ORCHID NICKEL started the third download, <span class="mono">r5t9k2w6x1p4.wav</span> (3,333,810 bytes). It’s an ordinary WAV file, 16-bit mono at 32 kHz and 52.00 s long. To the ear it’s a short ambient piece:</p>
+<table style="max-width:760px">
+  <tr><th>time</th><th>what you hear</th></tr>
+  <tr><td class="m">0–2 s</td><td>a soft drone fades in: C2, G2, E3, G3 (a C-major chord)</td></tr>
+  <tr><td class="m">2.0–11.2 s</td><td>five bell-like notes, one every 1.9 s: B4, A4, D5, G4, E5</td></tr>
+  <tr><td class="m">14.0–23.2 s</td><td>the same five notes again</td></tr>
+  <tr><td class="m">22.0–33.0 s</td><td>a loud hiss over the drone</td></tr>
+  <tr><td class="m">37–46 s, 48–52 s</td><td>two slow swells of the drone, then silence</td></tr>
+</table>
+<p>Two things are hidden in it: the names of the notes, and a picture inside the hiss.</p>
+
+<h3>Listen: the notes spell the key</h3>
+<div class="two">
+  <div>
+    <audio id="sig3" controls preload="auto" src="signal3/r5t9k2w6x1p4.wav" style="width:100%"></audio>
+    <div class="label" style="margin-top:10px">Note names so far</div>
+    <div class="out" id="s3notes"></div>
+  </div>
+  <div>
+    <div class="piano" id="piano"></div>
+    <p class="legend">The key being struck lights up as the audio plays. All ten notes sit within 2 cents of standard pitch (A4 = 440 Hz): B4 493.8 Hz, A4 440.0, D5 587.5, G4 392.5, E5 658.8.</p>
+  </div>
+</div>
+<p>Note names are letters, and the five-note phrase played twice is <b>B–A–D–G–E</b>: the key <b class="mono">BADGE</b>. The drone (C, G, E) uses only letters too, but it never changes, so it carries no message.</p>
+
+<h3>Look: text drawn in the spectrogram</h3>
+<figure><img src="img/signal3_spectrogram.jpg" alt="Spectrogram of signal 3 from 0 to 16 kHz: two runs of five short note pairs labelled B A D G E near the bottom, a constant drone line along the bottom, and a box between 22 and 33 seconds and 7.7 to 15 kHz containing mirrored block letters" style="max-width:100%;border-radius:6px"><figcaption>The whole file, 0–16 kHz (<a href="img/signal3_spectrogram.jpg">full size</a>). The notes are at the bottom left, the drone runs along the bottom, and the writing is in the box.</figcaption></figure>
+<p>The hiss isn’t noise. Between 21.98 s and 32.99 s it is built from <b>57 pure tones</b>, spaced 139.3 Hz apart from 7.0 to 14.8 kHz, switched on and off so that they draw letters in a spectrogram. Each row of the font uses three neighbouring tones, so the font is 19 rows tall: 16 for the capitals and 3 more for the tails of the two Q’s. The writing runs backwards in time, so an ordinary spectrogram shows it mirrored. It reads correctly once time is flipped, which is the same as playing the file backwards.</p>
+<figure><img class="textimg" src="img/signal3_text_as_recorded.png" alt="The spectrogram text as recorded: mirrored letters"><figcaption>As recorded (left to right in time): mirrored.</figcaption></figure>
+<figure><img class="textimg" src="img/signal3_text_mirrored.png" alt="The spectrogram text with time reversed: XAOTYU TUUQCOQK JKOUJ"><figcaption>Time reversed: <span class="mono">XAOTYU TUUQCOQK JKOUJ</span>. The bitmap is rebuilt from the 19 tone rows by <a href="work/signal3.py">work/signal3.py</a>.</figcaption></figure>
+
+<h3>Vigenère with BADGE</h3>
+<p>The 19 letters <span class="mono">XAOTYU TUUQCOQK JKOUJ</span> (6, 8 and 5) are one more Vigenère ciphertext. The key is the melody, BADGE:</p>
+<p class="legend">Key colours: <span class="k kB">B −1</span><span class="k kA">A −0</span><span class="k kD">D −3</span><span class="k kG">G −6</span><span class="k kE">E −4</span></p>
+<div id="strip3"></div>
+<p>The answer is <b>WALNUT TROMBONE FJORD</b>. Like the earlier answers it’s a string of unrelated words, three this time. Entering it started the signal 4 download, so the site accepted it.</p>
+
+<h3>Checks, and where the file came from</h3>
+<ul>
+  <li><b>Nothing else in the sound.</b> The spectrogram holds only the notes, the drone and the text tones. The lowest bit of each 16-bit sample, read as bytes, is no more printable than random data (0.373 vs ≈0.37). See <a href="results/signal3_decode.txt">results/signal3_decode.txt</a>.</li>
+  <li><b>Content Credentials.</b> After the audio the WAV carries a 5,758-byte <b>C2PA</b> chunk. Its manifest is signed with an Anthropic certificate (“Anthropic Claude Content Signing”, under “Anthropic Content Credentials Root CA”), and its claim generator is “Anthropic Files 1.0.0”. It records the action <span class="mono">com.anthropic.claude.provided</span>: “Claude provided this file at the request of a user and may have created or modified the file contents.” So the puzzle maker had this file made or passed through Claude. The manifest rates its origin confidence as “unknown”. The manifest was read as plain strings and its signature was not verified.</li>
+</ul>
+
+<h2 id="specview">Spectrogram viewer</h2>
+<div class="card">
+  <div class="controls">
+    <input type="file" id="svfile" accept="audio/*,.wav">
+    <button id="svload">load signal 3</button>
+    <label>range <select id="svrange"><option value="0,0">full</option><option value="0,2000">0–2 kHz (melody)</option><option value="6500,15500" selected>6.5–15.5 kHz (text)</option></select></label>
+    <label>time <select id="svtime"><option value="0,0">whole file</option><option value="0,24">0–24 s (melody)</option><option value="21.5,33.5" selected>21.5–33.5 s (text)</option></select></label>
+    <label><input type="checkbox" id="svflip" checked> flip time (read backwards writing)</label>
+  </div>
+  <div class="controls">
+    <button id="svplay" disabled>play</button><button id="svrev" disabled>play backwards</button><button id="svstop" disabled>stop</button>
+    <span class="legend" id="svinfo">Choose an audio file, or load signal 3 (loading the bundled file only works on the web page, not a local file:// copy).</span>
+  </div>
+  <div class="specbox"><canvas id="svcanvas" width="10" height="10"></canvas></div>
+  <p class="legend">The spectrogram is computed in your browser: a 1024-point FFT with a Hann window, shown on a log scale. WAV files are read directly; other formats go through the browser’s audio decoder.</p>
+</div>
+
+<h2 id="signal4">Signal 4: one PNG, three hiding places</h2>
+<p>Entering WALNUT TROMBONE FJORD started the fourth download, <span class="mono">h6d2q8s4n1v7.png</span> (2,151,997 bytes). Opened normally, it’s a 1200×800 card on a black background sprinkled with faint stars:</p>
+<figure><img src="signal4/h6d2q8s4n1v7.png" alt="A dark card: LEDGER, ENTRY 1, then large text 1 ISS AIIGJ ZZEMTD, a rule, and below it 'the rest is kept elsewhere'" style="max-width:600px;width:100%;border-radius:6px;border:1px solid var(--line)"><figcaption>The image as any viewer shows it.</figcaption></figure>
+<p>A mostly black 1200×800 image compresses to about 29 KB, yet the file is 2.15 MB. Walking through the PNG’s chunks shows where the rest is:</p>
+<div class="layout"><div class="lyH" style="flex:33" title="PNG sig + IHDR"></div><div class="lyC" style="flex:5770" title="caBX 5,770"></div><div class="lyU" style="flex:2116856" title="umBr chunk: the hidden WAV">umBr chunk: the hidden WAV, 98.4% of the file</div><div class="lyI" style="flex:29157" title="IDAT 29 KB"></div><div class="lyZ" style="flex:181" title="IEND + ZIP 181"></div></div>
+<p class="legend">Bytes of the file to scale: <span class="k lyH">&nbsp;</span> signature + IHDR, <span class="k lyC">&nbsp;</span> caBX (C2PA), <span class="k lyU">&nbsp;</span> umBr (hidden WAV), <span class="k lyI">&nbsp;</span> IDAT (the picture), <span class="k lyZ">&nbsp;</span> IEND + appended ZIP. The picture you see is 1.4% of the file.</p>
+<table style="max-width:820px">
+  <tr><th class="r">offset</th><th>chunk</th><th class="r">bytes</th><th>contents</th></tr>
+  <tr><td class="m r">8</td><td class="m">IHDR</td><td class="m r">13</td><td>header: 1200×800, 8-bit RGB</td></tr>
+  <tr><td class="m r">33</td><td class="m">caBX</td><td class="m r">5,758</td><td>C2PA Content Credentials: “Claude provided this file at the request of a user…” (as in signal 3)</td></tr>
+  <tr><td class="m r">5,803</td><td class="m"><b>umBr</b></td><td class="m r">2,116,844</td><td><b>a complete WAV file</b>: 24.0 s, stereo, 16-bit, 22,050 Hz</td></tr>
+  <tr><td class="m r">2,122,659</td><td class="m">IDAT</td><td class="m r">29,145</td><td>the visible picture</td></tr>
+  <tr><td class="m r">2,151,816</td><td class="m">IEND</td><td class="m r">0</td><td>end of the PNG</td></tr>
+  <tr><td class="m r">2,151,828</td><td class="m" style="white-space:nowrap"><b>after IEND</b></td><td class="m r">169</td><td><b>a ZIP archive</b> holding <span class="mono">ledger_entry_2.txt</span></td></tr>
+</table>
+<p>A PNG chunk whose name starts with a lower-case letter is “ancillary”: viewers may skip chunks of that kind they don’t recognise. <span class="mono">caBX</span> is the registered name for C2PA data. <span class="mono">umBr</span> (as in Umbrae) is a private name. Viewers ignore anything after <span class="mono">IEND</span>. ZIP readers, on the other hand, find an archive from its end, so <span class="mono">unzip -l h6d2q8s4n1v7.png</span> (with a warning about extra bytes) and Python’s <span class="mono">zipfile</span> both list the entry straight from the PNG.</p>
+
+<h3>Entry 1: the picture</h3>
+<p><span class="mono">LEDGER / ENTRY 1 / 1  ISS AIIGJ ZZEMTD / the rest is kept elsewhere</span>. Brightening the picture shows no faint text. The background is a flat 8/255 with about 1,250 small stars spread evenly over it, and the pixels’ low bits only repeat the constant background colour.</p>
+
+<h3>Entry 2: the ZIP after the image</h3>
+<p>The appended archive (<a href="signal4/appended.zip">appended.zip</a>) has one deflated member, <a href="signal4/ledger_entry_2.txt">ledger_entry_2.txt</a>, 33 bytes, timestamped 5 December 2026 12:28:26:</p>
+<pre>ENTRY 2
+
+2  KCIE ISS ASX XD HCME</pre>
+
+<h3>The key: low bits of the hidden WAV</h3>
+<div class="two">
+  <div>
+    <audio controls preload="none" src="signal4/umBr_chunk.wav" style="width:100%"></audio>
+    <p class="legend">The <span class="mono">umBr</span> chunk saved as <a href="signal4/umBr_chunk.wav">umBr_chunk.wav</a>: 24 seconds of four held chords, 6 s each (A major, G major, F major, G major), under a quiet eight-note figure, A C E C D F A F, repeated eight times. Unlike signal 3, the note names spell nothing.</p>
+  </div>
+  <div>
+    <p>The message is below hearing, in the <b>least significant bit</b> of each left-channel sample. Read 8 at a time, most significant bit first:</p>
+    <table class="bits">
+      <tr><th>samples</th><th>LSBs</th><th>hex</th><th>char</th></tr>
+      <tr><td>0–7</td><td>01010000</td><td>50</td><td class="on">P</td></tr>
+      <tr><td>8–15</td><td>01001100</td><td>4C</td><td class="on">L</td></tr>
+      <tr><td>16–23</td><td>01001111</td><td>4F</td><td class="on">O</td></tr>
+      <tr><td>24–31</td><td>01010110</td><td>56</td><td class="on">V</td></tr>
+      <tr><td>32–39</td><td>01000101</td><td>45</td><td class="on">E</td></tr>
+      <tr><td>40–47</td><td>01010010</td><td>52</td><td class="on">R</td></tr>
+      <tr><td>48–55</td><td>00000000</td><td>00</td><td>NUL (end)</td></tr>
+    </table>
+  </div>
+</div>
+<p>After the NUL terminator the left-channel bits are random, as are all of the right channel’s. Read as bytes they are no more printable than chance (0.369 vs ≈0.37). The stereo difference is a 1.5% pan plus independent noise, with nothing drawn in it. The key is <b class="mono">PLOVER</b>.</p>
+
+<h3>Vigenère with PLOVER across both entries</h3>
+<p>The two entries are one message. The key runs on from entry 1 into entry 2: entry 1 uses 14 key letters, so entry 2 starts at key letter 15, which is <span class="mono">O</span> (14 mod 6 = 2). Restarting the key at entry 2 gives nonsense.</p>
+<p class="legend">Key colours: <span class="k kP">P −15</span><span class="k kL">L −11</span><span class="k kO">O −14</span><span class="k kV">V −21</span><span class="k kE">E −4</span><span class="k kR">R −17</span></p>
+<div id="strip4"></div>
+<p>The plaintext is <b>THE FERRY LEAVES WHEN THE FOG IS THIN</b>. It’s the first answer in the trail that is a sentence rather than a list of unrelated words, so the full sentence is the natural thing to enter in SPEAK. Entering it started the signal 5 download, and signal 5 then uses two of its words as a key. See <a href="work/signal4.py">work/signal4.py</a> → <a href="results/signal4_decode.txt">results/signal4_decode.txt</a>.</p>
+
+<h2 id="carver">PNG chunk carver</h2>
+<div class="card">
+  <p class="legend">Pick a PNG and this lists its chunks and any bytes after <span class="mono">IEND</span>. It then pulls out embedded WAV files (to play or download, along with the text spelled by their sample LSBs) and appended ZIP members (unzipped in the browser). Nothing is uploaded.</p>
+  <div class="controls"><input type="file" id="cvfile" accept=".png,image/png"><button id="cvload">load signal 4</button></div>
+  <div id="cvout" class="out" style="white-space:normal"></div>
+</div>
+
+<h2 id="signal5">Signal 5: two slow-scan TV pictures, played backwards</h2>
+<p>Entering THE FERRY LEAVES WHEN THE FOG IS THIN started the fifth download, <span class="mono">k4w9z2t7b5q1.wav</span> (11,930,466 bytes): 135.2 s of 16-bit stereo at 22,050 Hz, followed by the usual Claude-provided C2PA chunk.</p>
+<audio controls preload="none" src="signal5/k4w9z2t7b5q1.wav" style="width:100%;max-width:640px"></audio>
+<figure><img src="img/signal5_spectrogram.jpg" alt="Spectrograms of the left (top) and right (bottom) channels, 0 to 2.6 kHz over 135 s" style="width:100%"><figcaption>Spectrograms, 0–2.6 kHz over the whole 135 s: left channel above, right channel below. The first 20 s are low chords. After that the energy sits on a line at 1500 Hz (SSTV black), and it spreads upwards to 2300 Hz (white) wherever a picture has light pixels. On the left that happens in three short bands, the three lines of text. On the right it is one long band, the QR code. Time runs backwards: the text’s top line is the band furthest right.</figcaption></figure>
+
+<h3>What it sounds like, and what it is</h3>
+<ul>
+  <li><b>0–20 s: an intro.</b> Four held chords, 5 s each (G major, F major, E minor, F major), that swell and fade. Both channels are sample-for-sample identical here, and the note names don’t spell anything.</li>
+  <li><b>20–135.2 s: SSTV.</b> Amateur-radio slow-scan television sends a picture as a tone whose pitch is the brightness: 1500 Hz black to 2300 Hz white, with a 1200 Hz “sync” pulse before each line. Here the pulses repeat every <b>446.446 ms</b>, the line time of the <b>Martin M1</b> mode: 256 lines of 320 pixels, each line scanned three times (green, blue, red) for 146.432 ms each.</li>
+  <li><b>It’s backwards.</b> An SSTV transmission normally opens with a 910 ms “VIS” header that names the mode. This file has none at 20 s. Instead the last 0.91 s holds 1900, 1200, 1100 and 1300 Hz tones in reverse order. Reversed (the tones are as long as they should be, to within a millisecond), they read as a standard header:
+    <table style="max-width:760px;margin-top:6px">
+      <tr><th>part</th><th>leader</th><th>break</th><th>leader</th><th>start</th><th colspan="7">mode bits, least significant first (1100 Hz = 1, 1300 Hz = 0)</th><th>parity</th><th>stop</th></tr>
+      <tr><td>Hz</td><td class="m">1900</td><td class="m">1200</td><td class="m">1900</td><td class="m">1200</td><td class="m">1300</td><td class="m">1300</td><td class="m">1100</td><td class="m">1100</td><td class="m">1300</td><td class="m">1100</td><td class="m">1300</td><td class="m">1100</td><td class="m">1200</td></tr>
+      <tr><td>ms</td><td class="m">300</td><td class="m">10</td><td class="m">300</td><td class="m">30</td><td class="m" colspan="7">7 × 30</td><td class="m">30</td><td class="m">30</td></tr>
+      <tr><td>bit</td><td></td><td></td><td></td><td></td><td class="m">0</td><td class="m">0</td><td class="m">1</td><td class="m">1</td><td class="m">0</td><td class="m">1</td><td class="m">0</td><td class="m">1</td><td></td></tr>
+    </table>
+    The bits 0011010 (least significant first) make <b>44</b>, the VIS code of Martin M1, and the parity bit makes the count of ones even, as it should. Header and 256 lines take 0.910 + 256 × 0.446446 = 115.20 s, exactly the length of the SSTV part. So the whole transmission was recorded and then reversed. Reverse it again (any audio editor can) and any SSTV program (QSSTV, MMSSTV, RX-SSTV, or a phone app) will lock on by itself. Decoded the way the file plays, the pictures come out <b>rotated 180°</b>, because a backwards line is that line mirrored and the lines arrive bottom first. They match the reversed decode pixel for pixel.</li>
+</ul>
+
+<h3>The two pictures</h3>
+<div class="sstvpics">
+  <figure><img src="img/signal5_left.png" alt="Left channel picture: ENTRY 5, ELE WECXY PVOIS V GGBU, QA PZEMC DHHN in light grey on black" width="320" height="256"><figcaption>Left channel, decoded from the reversed audio.</figcaption></figure>
+  <figure><img src="img/signal5_right.png" alt="Right channel picture: a white-on-black QR code" width="320" height="256"><figcaption>Right channel: a QR code, light modules on dark.</figcaption></figure>
+  <figure><img src="img/signal5_left_forwards.png" alt="The left picture decoded forwards: the same text rotated 180 degrees" width="320" height="256"><figcaption>Left channel decoded forwards, as the file plays: upside down.</figcaption></figure>
+</div>
+<p>The pictures are grey (red, green and blue agree within 18 of 255 levels) and 95% black, in keeping with the series’ near-black theme. The left one is <b>ENTRY 5</b> of the ledger from signal 4:</p>
+<pre>ELE WECXY PVOIS V GGBU
+QA PZEMC DHHN</pre>
+<p>The QR code is version 2 (25×25 modules), drawn light-on-dark, the reverse of the usual polarity. OpenCV’s reader fails on it as decoded and reads it once the colours are inverted (<a href="img/signal5_qr.png">inverted copy</a>):</p>
+<pre>KEY = WORDS 3 AND 8 OF DOOR FOUR</pre>
+<p>Stage 1’s plaintext called the website “the door”. The answers so far are <i>tulip radiator</i>, COPPER KETTLE, VELVET ANCHOR ORCHID NICKEL, WALNUT TROMBONE FJORD and THE FERRY LEAVES WHEN THE FOG IS THIN. Only the last has an eighth word, and it’s the answer to signal 4. (Counting <i>tulip radiator</i> as door one would make door four WALNUT TROMBONE FJORD, which has three words.) The clean decryption below confirms the reading. Its words 3 and 8:</p>
+<table class="words" style="width:auto"><tr><td>1</td><td>2</td><td class="on">3</td><td>4</td><td>5</td><td>6</td><td>7</td><td class="on">8</td></tr>
+<tr><td>THE</td><td>FERRY</td><td class="on">LEAVES</td><td>WHEN</td><td>THE</td><td>FOG</td><td>IS</td><td class="on">THIN</td></tr></table>
+
+<h3>Vigenère with LEAVESTHIN</h3>
+<p>The key runs on from line 1 into line 2, as in signal 4. Restarting it at line 2 gives <span class="mono">FW PEAUJ WZUC</span>.</p>
+<p class="legend">Key colours: <span class="k kL">L −11</span><span class="k kE">E −4</span><span class="k kA">A −0</span><span class="k kV">V −21</span><span class="k kE">E −4</span><span class="k kS">S −18</span><span class="k kT">T −19</span><span class="k kH">H −7</span><span class="k kI">I −8</span><span class="k kN">N −13</span></p>
+<div id="strip5"></div>
+<p>The plaintext is <b>THE BAKER HIDES A COIN IN EVERY LOAF</b>, another full sentence. Entering it started the signal 6 download. See <a href="work/signal5.py">work/signal5.py</a> → <a href="results/signal5_decode.txt">results/signal5_decode.txt</a>.</p>
+
+<h3>Checks</h3>
+<ul>
+  <li><b>Nothing in the low bits.</b> Read as bytes, the sample LSBs of either channel, from the start or from 20 s, are no more printable than random data (0.378 and 0.367 against ≈0.371).</li>
+  <li><b>No third picture.</b> The two channels share the intro (identical samples), the VIS header (identical samples) and the line timing. They differ only in the picture data. Once the pictures diverge, the tones drift out of phase, so the samples stop matching. Each picture’s red, green and blue scans carry the same grey image, so there’s nothing hidden in one colour.</li>
+  <li><b>Gaps in the ledger.</b> Signal 4 held entries 1 and 2, and this is entry 5. Entries 3 and 4 haven’t turned up in any signal so far.</li>
+  <li><b>Content Credentials.</b> As in signals 3 and 4, a 5,758-byte C2PA chunk after the audio says “Claude provided this file at the request of a user and may have created or modified the file contents”, signed by “Anthropic Claude Content Signing”. Its signature wasn’t verified.</li>
+</ul>
+
+<h2 id="sstv">SSTV decoder (Martin M1 / M2)</h2>
+<div class="card">
+  <p class="legend">Decodes a Martin M1 or M2 slow-scan TV picture from a WAV (or any audio your browser can open), one channel at a time. It looks for a VIS header to find the start and the mode. With no header it falls back to the sync pulses and assumes Martin M1. Tick “reverse audio first” for signal 5. Nothing is uploaded.</p>
+  <div class="controls">
+    <input type="file" id="ssfile" accept="audio/*,.wav"><button id="ssload">load signal 5</button>
+    <label>channel <select id="ssch"><option value="0">left</option><option value="1">right</option></select></label>
+    <label><input type="checkbox" id="ssrev" checked> reverse audio first</label>
+    <label><input type="checkbox" id="ssinv"> invert</label>
+    <button id="ssgo">decode</button><button id="ssqr">read QR code</button>
+  </div>
+  <canvas id="sscanvas" width="320" height="256" style="width:640px;max-width:100%;height:auto"></canvas>
+  <div id="ssout" class="out" style="white-space:normal">Choose a file or load signal 5 (loading the bundled file only works on the web page, not a local file:// copy).</div>
+</div>
+
+<h2 id="signal6">Signal 6: a nonogram</h2>
+<p>Entering THE BAKER HIDES A COIN IN EVERY LOAF started the sixth download, <span class="mono">v8j3n6c1y4m9.png</span> (78,566 bytes, 1773×1160). It’s a blank nonogram: a 61-column, 42-row grid with only its clues printed. Each number is the length of a run of filled cells in that row (read left to right) or column (top to bottom), in order, with at least one empty cell between runs. The light-grey and white 5×5 blocks are the usual counting aid.</p>
+<figure><img src="signal6/v8j3n6c1y4m9.png" alt="A blank 61 by 42 nonogram grid with number clues above each column and left of each row" style="width:100%;border:1px solid var(--line);border-radius:6px"><figcaption>Signal 6 as downloaded.</figcaption></figure>
+
+<h3>Reading the clues</h3>
+<p>The clues were read from the pixels, not by eye. There are 993 digit glyphs, but only 12 distinct bitmaps: one per digit, plus a second rendering of 1 and of 0. Each bitmap was labelled once. A two-digit number is printed squeezed into one cell’s width, with its digits 2–3 px apart, while separate numbers are 9–15 px apart, so the grouping is unambiguous. As checks, the rows and the columns each call for exactly <b>1,815</b> filled cells, and no clue list is longer than its line. The clues are saved as <a href="results/signal6_clues.json">results/signal6_clues.json</a>.</p>
+
+<h3>Solving it</h3>
+<p>A line solver takes one row (or column) at a time. It works out every way the row’s clue could fit what is known so far, then fixes the cells that come out the same in all of them. It sweeps all rows, then all columns, and repeats. Here it settles 1,765 of the 2,562 cells in the first pass, then 2,460, 2,550 and all 2,562 in the fourth, with no guessing. So the clues have exactly <b>one</b> solution. The <a href="#nonogram">viewer below</a> replays it.</p>
+<div class="two">
+  <figure><img src="img/signal6_solution.png" alt="The solved nonogram: black filled cells with white block capitals reading ENTRY 6, LWMB ZWAS, XBFE JXZT, WYGR ELTF, framed by random noise" style="width:100%;image-rendering:pixelated;border-radius:4px"><figcaption>The solution: filled cells black, empty cells white (<a href="results/signal6_solution.txt">as text</a>).</figcaption></figure>
+  <div>
+    <p>The message is drawn in the <b>empty</b> cells: 5×7 capitals cut out of solid black bands, inside a frame of random cells. The frame probably just stops the letter shapes showing through the clues.</p>
+<pre>ENTRY 6
+LWMB ZWAS
+XBFE JXZT
+WYGR ELTF</pre>
+    <p class="legend">Look closely at W against N and M. W has its two inner strokes rising from the bottom (the first letter of the last line is a W). M has them hanging from the top, as in LW<b>M</b>B.</p>
+  </div>
+</div>
+
+<h3>The missing key</h3>
+<p>Ledger entries 1 and 2 had a hidden key (PLOVER), and entry 5 had its key spelled out (the QR code). Entry 6 comes with nothing. These places turned up no key:</p>
+<ul>
+  <li><b>The file.</b> Only IHDR, the Claude-provided C2PA chunk, two IDAT chunks and IEND, with nothing after IEND. The image data decompresses to exactly the expected size.</li>
+  <li><b>The pixels.</b> The only colours are white, the two block greys and anti-aliased greys at the edges of the digits and rules. Every cell is a single flat colour, and the 5×5 shading is perfectly regular.</li>
+  <li><b>The noise frame.</b> Its cells, read as bits in rows or columns, in either polarity, don’t contain SPINDLE in 8-bit, 7-bit or 5-bit letter codes. No other legible shape shows in it either.</li>
+  <li><b>The clue numbers.</b> The counts, first, last and largest numbers and sums per row or column don’t contain SPINDLE as letter numbers (A=1 or A=0).</li>
+  <li><b>The trail.</b> No earlier answer, answer word or pair of words works as a key.</li>
+</ul>
+<p>So the key was searched for. All 49,164 candidate keys were tried: the 50,000 most common English words of 3–14 letters, plus every answer, answer word and word pair from the trail. Each was used with Vigenère, Beaufort, variant Beaufort and Vigenère autokey. Each decryption was scored by how English its four-letter sequences are (mean log<sub>10</sub> quadgram probability; English text scores about −4.7, this ciphertext −6.1). One key stands well clear of the rest:</p>
+<table class="ks" style="width:auto"><tr><th>#</th><th>key</th><th>cipher</th><th>score</th></tr><tr class="win"><td>1</td><td>SPINDLE</td><td>Vigenere</td><td>-4.926</td></tr><tr class=""><td>2</td><td>WHOA</td><td>variant Beaufort</td><td>-5.170</td></tr><tr class=""><td>3</td><td>THROUGH</td><td>variant Beaufort</td><td>-5.248</td></tr><tr class=""><td>4</td><td>HOTJOBS</td><td>Vigenere autokey</td><td>-5.256</td></tr><tr class=""><td>5</td><td>OPINIONATED</td><td>Vigenere autokey</td><td>-5.261</td></tr><tr class=""><td>6</td><td>CSSRULE</td><td>variant Beaufort</td><td>-5.296</td></tr><tr class=""><td>7</td><td>SEMINOLES</td><td>Vigenere autokey</td><td>-5.345</td></tr><tr class=""><td>8</td><td>WORTHINGTON</td><td>Vigenere</td><td>-5.363</td></tr></table>
+<p>With <b class="mono">SPINDLE</b> the key stream is perfectly periodic across all 24 letters, and the plaintext reads straight through:</p>
+<p class="legend">Key colours: <span class="k kS">S −18</span><span class="k kP">P −15</span><span class="k kI">I −8</span><span class="k kN">N −13</span><span class="k kD">D −3</span><span class="k kL">L −11</span><span class="k kE">E −4</span></p>
+<div id="strip6"></div>
+<p>The plaintext is <b>THE OWL WAITS BY THE OLD GATE</b>, followed by an <b>X</b> that pads the last group to four letters. Entered without the X, it started the signal 7 download. Signal 7 confirms it independently: its letter A begins with “the answer of door six”, and only THEOWLWAITSBYTHEOLDGATE makes that crib work. A word-length key that turns 24 letters into a grammatical sentence is very unlikely by chance, so SPINDLE is almost certainly the intended key. Where the solver was meant to find it is still open. It may have been shown on the site with the download. Ledger entries 3 and 4 never appeared. See <a href="work/signal6.py">work/signal6.py</a> → <a href="results/signal6_decode.txt">results/signal6_decode.txt</a> and <a href="work/signal6_keysearch.py">work/signal6_keysearch.py</a> → <a href="results/signal6_keysearch.txt">results/signal6_keysearch.txt</a>.</p>
+
+<h2 id="nonogram">Nonogram viewer and solver</h2>
+<div class="card">
+  <p class="legend">Signal 6’s clues on a live grid. Click a cell to cycle it through filled, marked empty and unknown, and solve it by hand. Or let the line solver work: one pass sweeps every row and then every column. Rows and columns whose clue is already satisfied get a green clue. “Check” marks wrong cells in red.</p>
+  <div class="controls">
+    <button id="ngstep">solver: one pass</button><button id="ngsolve">solver: to the end</button><button id="ngclear">clear</button><button id="ngcheck">check</button>
+    <label><input type="checkbox" id="nginv"> show letters white on black</label>
+  </div>
+  <canvas id="ngcanvas" width="1100" height="770"></canvas>
+  <div id="ngout" class="out" style="white-space:normal">Empty grid: 2,562 cells unknown.</div>
+</div>
+
+<h2 id="signal7">Signal 7: “Dossier 7: the last door”</h2>
+<p>Entering THE OWL WAITS BY THE OLD GATE started the seventh download, <span class="mono">w5x9d3k7r2t6.pdf</span>: a 4,958-byte, one-page, uncompressed PDF. Unlike signals 3–6 it carries no Content Credentials. The page reads:</p>
+<div class="two">
+  <figure><img src="img/signal7_page_top.png" alt="The PDF page: DOSSIER 7, THE LAST DOOR, four lines of instructions, a calibration line, e = 65537, and three moduli N1 to N3 and three ciphertexts A to C as long numbers" style="width:100%;border:1px solid var(--line);border-radius:6px"><figcaption>The top of the page as a viewer shows it by default, rendered with Ghostscript (<a href="img/signal7_page.png">whole page</a>). The rest of the page is blank.</figcaption></figure>
+  <div>
+<pre style="white-space:pre-wrap">DOSSIER 7
+THE LAST DOOR
+Three letters were sealed with three public keys.
+Two of them can be opened.
+Letter A is sealed with key 1. Letter B with key 2.
+Letter C with key 3. The public exponent is e.
+Letter A begins with the answer of Door Two.
+Do not trust a copy that you have not checked
+against your own eyes.
+
+CALIBRATION  0123456789
+e = 65537
+N1, N2, N3: three 512-bit moduli (154 digits)
+A, B, C: three ciphertexts</pre>
+  </div>
+</div>
+
+<h3>Trap 1: the copy lies</h3>
+<p>The numbers are set in Courier, but the font carries a <b>ToUnicode map</b> (the table a viewer uses for copy, search and text extraction) that swaps the digits. What you see is the real value, because the glyphs are drawn from the page’s own bytes. What you copy is scrambled:</p>
+<table class="dec" style="width:auto"><tr><th>drawn</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+<tr><th>copied</th><td>2</td><td>5</td><td>3</td><td>6</td><td>9</td><td>7</td><td>4</td><td>8</td><td>1</td><td>0</td></tr></table>
+<p>The “CALIBRATION 0123456789” line exists to catch this: pasted, it reads <span class="mono">2536974810</span>. <span class="mono">pdftotext</span> gives <span class="mono">e = 47768</span>, relabels the keys N5, N3 and N6, and scrambles every digit of the moduli and ciphertexts. With copied numbers nothing works: the scrambled moduli share only a factor of 5, and 47768 isn’t a usable exponent. Everything below uses the digits as drawn.</p>
+
+<h3>Trap 2: the hint lies</h3>
+<p>The PDF defines one optional-content layer (a layer a viewer can show or hide), named <b>Corrections</b>, and lists it as <b>off</b> by default. Switched on (in Acrobat’s Layers panel, or by flipping <span class="mono">/OFF</span> to <span class="mono">/ON</span>), it adds two lines in dark red near the foot of the page:</p>
+<figure><img src="img/signal7_corrections_crop.png" alt="Red text: THE PAGE ABOVE LIES. LETTER A BEGINS WITH THE ANSWER OF DOOR SIX. SPACES REMOVED. LETTERS ONLY." style="max-width:720px;width:100%;border:1px solid var(--line);border-radius:4px"><figcaption>The hidden layer, rendered with it switched on (<a href="img/signal7_page_corrections.png">whole page</a>).</figcaption></figure>
+<p>So letter A’s known start is THEOWLWAITSBYTHEOLDGATE (door six, the signal 6 answer) rather than VELVETANCHORORCHIDNICKEL (door two, the signal 2 answer).</p>
+
+<h3>Opening two of the three letters</h3>
+<p>In RSA, a public modulus is the product of two secret primes. If two moduli were generated with a prime in common, their greatest common divisor is that prime, and both keys fall at once. Here:</p>
+<ul>
+  <li><b>gcd(N1, N2)</b> is a 256-bit prime, <span class="bignum">p = 92047956425822998997884416250879471063793666087057983522067520370686338914339</span>. Dividing it out gives N1 = p × <span class="bignum">100768827713453313250948749950268017136168322010337122257684647975342803540179</span> and N2 = p × <span class="bignum">74399357768437588616066642046282450433966352641509139160820427236743888867989</span>.</li>
+  <li><b>gcd(N1, N3) = gcd(N2, N3) = 1.</b> N3 also has no factor below 100,000 and resists Fermat’s method (1,000,000 steps) and Pollard’s p − 1 (bound 100,000). Letter C stays sealed, as the page says (“two of them can be opened”).</li>
+</ul>
+<p>With the factors, the private exponent is d = e<sup>−1</sup> mod (p − 1)(q − 1), and each letter is m = c<sup>d</sup> mod N, read as bytes (textbook RSA, no padding):</p>
+<pre>letter B  HILL CIPHER THREE BY THREE. COLUMN VECTORS. A IS ZERO.
+letter A  DNVTSMQYMJMZSPAZWOKYVZSBXMRFWYOMLBVPXPBBQDRNLUYQAEFQQLQXO</pre>
+
+<h3>Letter A: a 3×3 Hill cipher</h3>
+<p>In a Hill cipher each block of three letters, taken as a column of numbers (A = 0 … Z = 25), is multiplied by a secret 3×3 key matrix K, mod 26. Letter A is 57 letters, so 19 blocks. A crib breaks it quickly. Three known blocks whose matrix is invertible mod 26 give K = C·P<sup>−1</sup> directly. With the door-six crib, blocks 1, 2 and 4 give:</p>
+<div class="two">
+<pre>K = | 4 17 17 |      K⁻¹ = | 18  6  7 |
+    |20  7  0 |            |  8  9  6 |
+    |21  6 12 |            | 23 11  0 |   (mod 26)</pre>
+  <p>This K fits all seven crib blocks, which checks the crib. The visible page’s door-two crib, VELVETANCHORORCHIDNICKEL, gives a K from its first invertible triple that fails on the other blocks, just as the hidden layer warns. The matrix’s letters (ERR UHA VGM) don’t spell a keyword.</p>
+</div>
+<div style="overflow-x:auto"><table class="hill"><tr><th></th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr><tr><th>cipher</th><td>DNV</td><td>TSM</td><td>QYM</td><td>JMZ</td><td>SPA</td><td>ZWO</td><td>KYV</td><td>ZSB</td><td>XMR</td><td>FWY</td><td>OML</td><td>BVP</td><td>XPB</td><td>BQD</td><td>RNL</td><td>UYQ</td><td>AEF</td><td>QQL</td><td>QXO</td></tr><tr class="cr"><th>crib</th><td>THE</td><td>OWL</td><td>WAI</td><td>TSB</td><td>YTH</td><td>EOL</td><td>DGA</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="hp"><th>plain</th><td>THE</td><td>OWL</td><td>WAI</td><td>TSB</td><td>YTH</td><td>EOL</td><td>DGA</td><td>TET</td><td>HEL</td><td>AST</td><td>LAM</td><td>PBU</td><td>RNS</td><td>FOR</td><td>THO</td><td>SEW</td><td>HOS</td><td>TAY</td><td>EDX</td></tr></table></div>
+<p>Letter A reads <b>THE OWL WAITS BY THE OLD GATE · THE LAST LAMP BURNS FOR THOSE WHO STAYED</b>, plus an X that pads the last block. The new part, <b>THE LAST LAMP BURNS FOR THOSE WHO STAYED</b>, is the answer to this door. Entering it on the site started the signal 8 download, so it was accepted. See <a href="work/signal7.py">work/signal7.py</a> → <a href="results/signal7_decode.txt">results/signal7_decode.txt</a>.</p>
+
+<h2 id="rsahill">RSA and Hill workbench</h2>
+<div class="card">
+  <p class="legend">Three tools for signal 7, all run in the page. (1) Undo the font’s digit swap in text copied from the PDF. (2) Find shared primes among RSA moduli and decrypt whatever they open (BigInt arithmetic). (3) Recover a 3×3 Hill key from a crib, and decrypt or encrypt with it.</p>
+  <h3 style="margin-top:4px">1. Copied text → true digits</h3>
+  <textarea id="rhcopy" class="num" placeholder="paste text copied from the PDF">CALIBRATION  2536974810   e = 47768</textarea>
+  <div class="controls"><button id="rhfix">undo the digit swap</button></div>
+  <div id="rhfixout" class="out"></div>
+  <h3>2. RSA: shared factors and decryption</h3>
+  <div class="controls"><label>e <input id="rhe" value="65537" style="width:7em;font-family:var(--mono)"></label></div>
+  <label class="legend">N1</label><textarea id="rhn1" class="num">9275564662449215608621365094354200710890520222224769359591230632258852813963848780719769874332493572329768451543073400316530337793532370169353020625726681</textarea>
+  <label class="legend">N2</label><textarea id="rhn2" class="num">6848308841978358994150446616725803318082243362525370540346678892908759351148674779605913276484572287620823610498206919866352581803064444850978437950194271</textarea>
+  <label class="legend">N3</label><textarea id="rhn3" class="num">9598245493281452233463520934139569489721901500203147906060349628114217032100216994638180608085267063676865524700159872488310404013228766299201137935892469</textarea>
+  <label class="legend">A (sealed with N1)</label><textarea id="rhc1" class="num">6531149529548496590383604138652249435013243368635350636500457807791046205823532166163191420771731681045885533043895633915056217584238702479760772688213267</textarea>
+  <label class="legend">B (sealed with N2)</label><textarea id="rhc2" class="num">5488488263411890553768928871648879219321313589940681268411492575008477836167843692957137054553328409015165726382335848958257475674432208360964747101804263</textarea>
+  <label class="legend">C (sealed with N3)</label><textarea id="rhc3" class="num">585156704272782081623101985990985647658035240234834938585566605639016648257846729880386864773089982981705983231725861122823989525741967400314009434201348</textarea>
+  <div class="controls"><button id="rhgo">find shared primes and decrypt</button></div>
+  <div id="rhout" class="out" style="white-space:normal"></div>
+  <h3>3. Hill cipher, 3×3, column vectors, A = 0</h3>
+  <label class="legend">text: ciphertext to decrypt, or plaintext to encrypt</label><textarea id="hlct" class="num">DNVTSMQYMJMZSPAZWOKYVZSBXMRFWYOMLBVPXPBBQDRNLUYQAEFQQLQXO</textarea>
+  <div class="controls"><label>crib (start of the plaintext) <input id="hlcrib" value="THEOWLWAITSBYTHEOLDGATE" style="width:22em;font-family:var(--mono)"></label><button id="hlcrack">recover key from crib</button></div>
+  <div class="controls"><label>key matrix (rows, 9 numbers) <input id="hlkey" value="4 17 17 20 7 0 21 6 12" style="width:16em;font-family:var(--mono)"></label><button id="hldec">decrypt</button><button id="hlenc">encrypt</button></div>
+  <div id="hlout" class="out" style="white-space:normal"></div>
+</div>
+
+<h2 id="signal8">Signal 8: the call</h2>
+<p>Entering THE LAST LAMP BURNS FOR THOSE WHO STAYED started the eighth download, <span class="mono">x3j2u5u9h3-t.mp4</span>: a 20,092,490-byte, 37.6-second video (H.264, 1920×1080 at 30 fps, stereo AAC at 44.1 kHz). A hooded figure in a silver mask and black gloves sits at a desk in a dim study, with a globe, a quill, a painting, a wall clock and a black rotary phone. The figure lifts the receiver. A ringing tone plays, then a voice speaks for 29 seconds while the picture holds still, and the video fades to black.</p>
+<figure><img src="img/signal8_contact.jpg" alt="Nineteen frames of the video, one every two seconds: the masked figure at the desk, then holding the receiver to the ear in the same still frame, and the last frames fading to black" style="width:100%;border:1px solid var(--line);border-radius:6px"><figcaption>One frame every 2 seconds, as stored (not brightened).</figcaption></figure>
+<div class="two">
+  <figure><img src="img/signal8_start_bright.jpg" alt="The first frame brightened: the masked figure behind a desk with a globe, books and a quill on the left, a rotary phone and a filing cabinet on the right, a painting and a wall clock behind" style="width:100%;border-radius:6px"><figcaption>The first frame, brightened. The video itself is dark: its mean level is about 12 of 255.</figcaption></figure>
+  <figure><img src="img/signal8_freeze_bright.jpg" alt="The frozen frame brightened: the masked figure holding the receiver of the rotary phone to the ear" style="width:100%;border-radius:6px"><figcaption>The frame that holds from 7.5 s to the end, brightened.</figcaption></figure>
+</div>
+
+<h3 id="callplayer">Transcript player</h3>
+<div class="card">
+  <p class="legend">The video with its transcript as captions. The line being spoken is highlighted in the table; click a row to jump to it. The slider brightens the picture with a CSS filter, the same trick that read stage 1 (the file is unchanged). The captions only load when this page is served over the web, not from a local file:// copy.</p>
+  <video id="cv" controls preload="metadata" playsinline src="signal8/x3j2u5u9h3-t.mp4"><track kind="captions" srclang="en" label="English (Whisper transcript)" src="results/signal8_transcript.vtt" default></video>
+  <div class="controls"><label for="cvb">brightness</label><input type="range" id="cvb" min="1" max="6" step="0.5" value="1"><span class="mono" id="cvbv">×1</span></div>
+  <table class="call" id="cvlines">
+    <tr><th>time (s)</th><th>what is heard</th><th>echoes</th></tr>
+    <tr><td class="t">0.0–4.0</td><td class="l"><i>(silence; the figure reaches for the phone)</i></td><td class="e"></td></tr>
+    <tr data-s="4.0" data-e="7.7"><td class="t">4.0–7.7</td><td class="l"><i>(ringing tone, 440 + 480 Hz, with seven clicks; the receiver goes to the ear and the picture freezes at 7.5 s)</i></td><td class="e">the North American ringback tone: what a caller hears while the other phone rings</td></tr>
+    <tr data-s="7.80" data-e="9.88"><td class="t">7.80–9.88</td><td class="l">Oh, hello again.</td><td class="e">Whisper’s least sure word in the whole clip: “Oh” (0.11). Every other word is 0.79 or above.</td></tr>
+    <tr data-s="10.72" data-e="12.06"><td class="t">10.72–12.06</td><td class="l">You are still here.</td><td class="e">signal 7’s answer, THE LAST LAMP BURNS FOR THOSE WHO <b>STAYED</b>; hint 4, “Beneath the dark, most things are <b>still there</b>.”</td></tr>
+    <tr data-s="12.44" data-e="14.72"><td class="t">12.44–14.72</td><td class="l">Most people stopped where the light was easy.</td><td class="e">hint 3, “<b>Brightness</b> is the cheapest tool you own.”</td></tr>
+    <tr data-s="15.00" data-e="16.86"><td class="t">15.00–16.86</td><td class="l">You kept going where it was not.</td><td class="e"></td></tr>
+    <tr data-s="17.26" data-e="19.60"><td class="t">17.26–19.60</td><td class="l">We watched every door you opened.</td><td class="e">every answer opens a numbered “door” (signal 7 is “Dossier 7: the last door”)</td></tr>
+    <tr data-s="19.90" data-e="22.36"><td class="t">19.90–22.36</td><td class="l">We watched the ones you almost left closed.</td><td class="e">hint 2, “Every detail you skip is a <b>door you leave closed</b>.”</td></tr>
+    <tr data-s="22.96" data-e="23.42"><td class="t">22.96–23.42</td><td class="l">Well done.</td><td class="e"></td></tr>
+    <tr data-s="23.80" data-e="24.28"><td class="t">23.80–24.28</td><td class="l">Truly.</td><td class="e"></td></tr>
+    <tr data-s="24.80" data-e="25.78"><td class="t">24.80–25.78</td><td class="l">Keep your code.</td><td class="e">not explained. Perhaps the word or code the site stores at registration.</td></tr>
+    <tr data-s="26.06" data-e="27.40"><td class="t">26.06–27.40</td><td class="l">Keep your eyes adjusted.</td><td class="e">hint 6, “<b>Eyes adjust.</b> Patience helps.”</td></tr>
+    <tr data-s="27.74" data-e="29.72"><td class="t">27.74–29.72</td><td class="l">Every door we built had a number.</td><td class="e">the dossiers are numbered; signal 6’s grid is headed ENTRY 6; signal 7’s hidden layer says “door six”</td></tr>
+    <tr data-s="30.00" data-e="31.68"><td class="t">30.00–31.68</td><td class="l">We never told you how many there were.</td><td class="e">signal 7 called itself “the last door”</td></tr>
+    <tr data-s="32.02" data-e="34.10"><td class="t">32.02–34.10</td><td class="l">A lamp does not burn for nothing.</td><td class="e">signal 7’s answer, THE LAST <b>LAMP BURNS</b> FOR THOSE WHO STAYED</td></tr>
+    <tr data-s="34.56" data-e="36.52"><td class="t">34.56–36.52</td><td class="l">Rest, but do not sleep.</td><td class="e"></td></tr>
+    <tr><td class="t">36.8–37.6</td><td class="l"><i>(silence; the frozen picture, fading since 32.9 s, goes black)</i></td><td class="e"></td></tr>
+  </table>
+  <p class="legend">Transcribed with OpenAI Whisper (large-v3-turbo, English, word timestamps), run locally: <a href="results/signal8_transcript.txt">results/signal8_transcript.txt</a>, captions <a href="results/signal8_transcript.vtt">signal8_transcript.vtt</a>, raw output <a href="results/signal8_whisper.json">signal8_whisper.json</a>. The opening “Oh” is the only uncertain word, and nothing hangs on it.</p>
+</div>
+
+<h3>What the message says</h3>
+<p>The caller has watched the whole trail and speaks to the player as one of the few who got to the end: “Most people stopped where the light was easy. You kept going where it was not.” Four of the six stage-1 hint lines come back, almost word for word (the <b>echoes</b> column). The lamp of signal 7’s answer comes back too. There is nothing to enter: the video gives no ciphertext, no key and no new address. Two lines read as a teaser rather than a farewell: “Every door we built had a number. We never told you how many there were.” Signal 7 called itself “the last door”, and this message stops short of saying so. “Rest, but do not sleep” points the same way. “Keep your code” isn’t explained; it may mean whatever the site stores at registration, so keep that.</p>
+
+<h3>Checks for anything hidden</h3>
+<table class="tl">
+  <tr><td>container</td><td>Only the boxes <span class="mono">ftyp</span>, <span class="mono">free</span>, <span class="mono">mdat</span> and <span class="mono">moov</span>, with no bytes after the last one. Unlike signals 3–6 it has no Content Credentials (C2PA).</td></tr>
+  <tr><td>metadata</td><td>The file’s tags say it was exported by CapCut for Android (version 20.5.0). The edits recorded are vocal separation, a freeze frame, a “Fade Out” animation and a watermark-removal tool. CapCut’s AI-content label is not set. Nothing in the tags reads as a message.</td></tr>
+  <tr><td>ring tone</td><td>4.0–7.7 s: the two strongest peaks are 480 Hz and 440 Hz, the pair the North American tone plan uses for audible ringing, plus a 39 Hz hum. No DTMF pair is present (contrast signal 1). Seven clicks fall 0.50–0.54 s apart: an even rhythm, not a code.</td></tr>
+  <tr><td>spectrogram</td><td>No pictures or text, in the sum of the channels or in their difference (<a href="img/signal8_spectrogram.jpg">spectrogram</a>). The ring is band-limited noise to about 15.6 kHz with the clicks as vertical lines, then speech.</td></tr>
+  <tr><td>stereo</td><td>Left and right correlate at 0.995. Their difference is low-frequency codec residue that follows the voice.</td></tr>
+  <tr><td>frames</td><td>Motion stops at frame 225 (7.5 s). From there every frame matches the frozen one up to compression noise. Brightened and contrast-stretched frames show no added text; the paper on the desk is blank. The clock’s numerals are garbled and its hands give no clear time, so no number was read from it.</td></tr>
+  <tr><td>fade</td><td>From frame 988 (32.9 s), each frame is the frozen frame times a falling factor. Even the worst frame is off from that by only 0.84 of 255 levels on average, so nothing appears as it darkens.</td></tr>
+  <tr><td>words</td><td>First letters of the 14 lines: OYMYWWWTKKEWAR. Words per line: 3, 4, 8, 7, 6, 8, 2, 1, 3, 4, 7, 8, 7, 5. Neither is a code.</td></tr>
+</table>
+<p>See <a href="work/signal8.py">work/signal8.py</a> → <a href="results/signal8_analysis.txt">results/signal8_analysis.txt</a>.</p>
+
+<h2 id="files">Files</h2>
+<ul>
+  <li><a href="img/u7j60452847i1.jpeg">img/u7j60452847i1.jpeg</a>: the posted image (i.redd.it, 30,746 bytes; the same bytes as the r/ciphers copy 26n59n4x747i1.jpeg).</li>
+  <li><a href="work/analyze.py">work/analyze.py</a>: pixel levels, metadata/trailer/LSB checks, brightened and level-sliced views.</li>
+  <li><a href="work/solve.py">work/solve.py</a>: acrostic key, decryption with re-encryption check, the <span class="mono">github.io</span> crib key recovery, and a Caesar sanity check.</li>
+  <li><a href="signal1/a7k2m9x4q1w8.txt">signal1/a7k2m9x4q1w8.txt</a>: signal 1 as downloaded (147,200 bytes, headerless 8-bit unsigned PCM at 8 kHz). <a href="signal1/signal1.wav">signal1/signal1.wav</a>: the same samples with a WAV header.</li>
+  <li><a href="work/signal1.py">work/signal1.py</a>: finds the tones, decodes DTMF with Goertzel filters, decodes the ASCII, checks the noise and bit planes, and writes the spectrogram, WAV and tone JSON.</li>
+  <li><a href="results/signal1_decode.txt">results/signal1_decode.txt</a>, <a href="results/signal1_tones.txt">results/signal1_tones.txt</a>, <a href="results/signal1_tones.json">results/signal1_tones.json</a>, <a href="img/signal1_spectrogram.jpg">img/signal1_spectrogram.jpg</a>.</li>
+  <li><a href="signal2/frame_01.png">signal2/frame_01.png</a> … <a href="signal2/frame_06.png">frame_06.png</a>: the six frames from signal 2 (<span class="mono">m3z8c5r1v7b2.zip</span>, 304,147 bytes, MD5 05780eba19a3c7f370921caaf85ffce4), byte-identical to the zip contents.</li>
+  <li><a href="work/signal2.py">work/signal2.py</a>: frame statistics and comments, all 15 pair XORs plus 3- to 6-frame subsets, the revealed images, the tag hash test, and the Vigenère decrypt. Outputs: <a href="results/signal2_decode.txt">results/signal2_decode.txt</a>, <a href="results/signal2_pairs.txt">results/signal2_pairs.txt</a>, <a href="img/signal2_xor14.png">img/signal2_xor14.png</a>, <a href="img/signal2_xor25.png">img/signal2_xor25.png</a>.</li>
+  <li><a href="signal3/r5t9k2w6x1p4.wav">signal3/r5t9k2w6x1p4.wav</a>: signal 3 as downloaded (3,333,810 bytes, 16-bit mono 32 kHz, with its C2PA chunk).</li>
+  <li><a href="work/signal3.py">work/signal3.py</a>: RIFF chunks and C2PA strings, note onsets and pitches, drone partials, the text tone grid and bitmap, the Vigenère decrypt, the LSB check, and the annotated spectrogram. Outputs: <a href="results/signal3_decode.txt">results/signal3_decode.txt</a>, <a href="results/signal3_notes.json">results/signal3_notes.json</a>, <a href="img/signal3_spectrogram.jpg">img/signal3_spectrogram.jpg</a>, <a href="img/signal3_text_as_recorded.png">img/signal3_text_as_recorded.png</a>, <a href="img/signal3_text_mirrored.png">img/signal3_text_mirrored.png</a>.</li>
+  <li><a href="signal4/h6d2q8s4n1v7.png">signal4/h6d2q8s4n1v7.png</a>: signal 4 as downloaded (2,151,997 bytes, MD5 73cf432ac1d5d502209ba00a36946622). Pieces carved from it: <a href="signal4/umBr_chunk.wav">umBr_chunk.wav</a>, <a href="signal4/appended.zip">appended.zip</a>, <a href="signal4/ledger_entry_2.txt">ledger_entry_2.txt</a>.</li>
+  <li><a href="work/signal4.py">work/signal4.py</a>: walks the PNG chunks, carves the WAV and ZIP, reads the LSB key, checks the other bits and the stereo difference, and decrypts both entries. Output: <a href="results/signal4_decode.txt">results/signal4_decode.txt</a>.</li>
+  <li><a href="signal5/k4w9z2t7b5q1.wav">signal5/k4w9z2t7b5q1.wav</a>: signal 5 as downloaded (11,930,466 bytes, MD5 842d899eb51fea17a2f5bdb569463aa5).</li>
+  <li><a href="work/signal5.py">work/signal5.py</a>: finds the intro chords, demodulates both channels, reads the reversed VIS header, checks the line timing, decodes both pictures (reversed and as played), reads the QR code, checks the LSBs and decrypts. Output: <a href="results/signal5_decode.txt">results/signal5_decode.txt</a>, <a href="img/signal5_left.png">img/signal5_left.png</a>, <a href="img/signal5_right.png">signal5_right.png</a>, <a href="img/signal5_qr.png">signal5_qr.png</a>, <a href="img/signal5_left_forwards.png">signal5_left_forwards.png</a>, <a href="img/signal5_right_forwards.png">signal5_right_forwards.png</a>, <a href="img/signal5_spectrogram.jpg">signal5_spectrogram.jpg</a>.</li>
+  <li><a href="signal6/v8j3n6c1y4m9.png">signal6/v8j3n6c1y4m9.png</a>: signal 6 as downloaded (78,566 bytes, MD5 d71d65bb5a0b05f95dc0b4feb6393cb9).</li>
+  <li><a href="work/signal6.py">work/signal6.py</a>: reads the clue digits from the pixels, checks the totals and shading, line-solves the grid, renders it and decrypts. Output: <a href="results/signal6_decode.txt">results/signal6_decode.txt</a>, <a href="results/signal6_clues.json">signal6_clues.json</a>, <a href="results/signal6_solution.txt">signal6_solution.txt</a>, <a href="img/signal6_solution.png">img/signal6_solution.png</a>.</li>
+  <li><a href="work/signal6_keysearch.py">work/signal6_keysearch.py</a>: the dictionary key search (quadgram table built from two English corpora elsewhere in this repository). Output: <a href="results/signal6_keysearch.txt">results/signal6_keysearch.txt</a>.</li>
+  <li><a href="signal7/w5x9d3k7r2t6.pdf">signal7/w5x9d3k7r2t6.pdf</a>: signal 7 as downloaded (4,958 bytes, MD5 1b2089780a6fc3c708b8c9d1dcb35101).</li>
+  <li><a href="work/signal7.py">work/signal7.py</a>: reads the page’s bytes and its ToUnicode map, prints the page as drawn against as copied, extracts the hidden layer, factors N1 and N2 by GCD, decrypts A and B, tests N3, cracks the Hill key from the crib and decrypts, and renders the page with and without the hidden layer. Output: <a href="results/signal7_decode.txt">results/signal7_decode.txt</a>, <a href="img/signal7_page.png">img/signal7_page.png</a> (<a href="img/signal7_page_top.png">top</a>), <a href="img/signal7_page_corrections.png">signal7_page_corrections.png</a>, <a href="img/signal7_corrections_crop.png">signal7_corrections_crop.png</a>.</li>
+  <li><a href="signal8/x3j2u5u9h3-t.mp4">signal8/x3j2u5u9h3-t.mp4</a>: signal 8 as downloaded (20,092,490 bytes, MD5 606f1e9f62dd06adb3d43c2ff7b68321).</li>
+  <li><a href="work/signal8.py">work/signal8.py</a>: walks the MP4 boxes, reads the stream and editor tags, times the silence, ring and voice, measures the ring tone and its clicks, compares the channels, measures the motion, the freeze and the fade, writes the brightened frames, contact sheet and spectrogram, and turns the Whisper output into the transcript and captions. Output: <a href="results/signal8_analysis.txt">results/signal8_analysis.txt</a>, <a href="results/signal8_transcript.txt">signal8_transcript.txt</a>, <a href="results/signal8_transcript.vtt">signal8_transcript.vtt</a>, <a href="results/signal8_whisper.json">signal8_whisper.json</a> (raw Whisper output), <a href="img/signal8_contact.jpg">img/signal8_contact.jpg</a>, <a href="img/signal8_start_bright.jpg">signal8_start_bright.jpg</a>, <a href="img/signal8_freeze_bright.jpg">signal8_freeze_bright.jpg</a>, <a href="img/signal8_spectrogram.jpg">signal8_spectrogram.jpg</a>.</li>
+  <li><a href="results/transcription.txt">results/transcription.txt</a>, <a href="results/plaintext.txt">results/plaintext.txt</a>, <a href="results/alignment.txt">results/alignment.txt</a>, <a href="results/solve.txt">results/solve.txt</a>, <a href="results/pixel_levels.txt">results/pixel_levels.txt</a>.</li>
+</ul>
+
+<h2 id="sources">Sources and people</h2>
+<ul>
+  <li>u/UMBRAE_OFF (puzzle author): <a href="https://www.reddit.com/r/codes/comments/1yj1yk4/a_nearly_black_image_and_six_odd_lines_what_is/">r/codes 1yj1yk4</a> and <a href="https://www.reddit.com/r/ciphers/comments/1yj1y56/">r/ciphers 1yj1y56</a>, both posted 12 December 2026. The author had no other Reddit posts or comments in the archive. At the time of writing the r/codes thread had only the AutoModerator reply.</li>
+  <li>Image: <a href="https://i.redd.it/u7j60452847i1.jpeg">i.redd.it/u7j60452847i1.jpeg</a>.</li>
+  <li>Signals 1–8: served by the site after registration and after each answer, from download URLs its backend hands out (the URLs aren’t recorded here). The C2PA manifests in signals 3–6 say Anthropic’s Claude provided the files at a user’s request. Signal 7, a PDF, and signal 8, a video exported by CapCut, have none.</li>
+  <li>SSTV timings and VIS codes: the Martin modes are by Martin Emmerson (G3OQD). The figures used here (sync 4.862 ms, porch and separators 0.572 ms, scan 146.432 ms for M1 and 73.216 ms for M2, VIS 44 and 40) follow JL Barber’s “Proposal for SSTV Mode Specifications” (Dayton SSTV forum, 2000).</li>
+  <li>Signal 8 transcript: <a href="https://github.com/openai/whisper">OpenAI Whisper</a> (model large-v3-turbo), run locally. Ringing tone: 440 + 480 Hz is audible ringing in the North American Precise Tone Plan.</li>
+  <li>Next stage: <a href="https://umbraeoff.github.io/Umbrae/">umbraeoff.github.io/Umbrae/</a> (GitHub account <a href="https://github.com/umbraeoff">umbraeoff</a>, repo <a href="https://github.com/umbraeoff/Umbrae">umbraeoff/Umbrae</a>).</li>
+  <li>Post text, cross-post and comment check from the <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a> Reddit archive API.</li>
+</ul>
+</main>
+
+<script>
+const CT = "ilf ezsg mt be\nybfsbpsuj.hjeljf.jp/Fqqvbf/\nlrs xif hsgh jt eyamq\nslhxeupc";
+const KEY = "PEBBLE";
+
+function vig(text, key, sign, lettersOnly){
+  key = (key||"").toUpperCase().replace(/[^A-Z]/g,"");
+  if(!key) return text;
+  let out = "", i = 0;
+  for(const ch of text){
+    const up = ch >= "A" && ch <= "Z", lo = ch >= "a" && ch <= "z";
+    if(up || lo){
+      const b = up ? 65 : 97, k = key.charCodeAt(i % key.length) - 65;
+      out += String.fromCharCode(((ch.charCodeAt(0) - b + sign*k) % 26 + 26) % 26 + b); i++;
+    } else { out += ch; if(!lettersOnly) i++; }
+  }
+  return out;
+}
+
+// brightness viewer
+const pic = document.getElementById("pic"), gain = document.getElementById("gain"), gv = document.getElementById("gv");
+const ORIG = "img/u7j60452847i1.jpeg", SLICE = "img/level_slice.png";
+function setGain(v){
+  gain.value = v; gv.textContent = v;
+  if(pic.getAttribute("src") !== ORIG) pic.setAttribute("src", ORIG);
+  pic.style.filter = v == 1 ? "" : "brightness(" + v + ")";
+  document.querySelectorAll(".preset").forEach(b => b.classList.toggle("on", +b.dataset.g === +v));
+  document.getElementById("slice").classList.remove("on");
+}
+gain.oninput = () => setGain(gain.value);
+document.querySelectorAll(".preset").forEach(b => b.onclick = () => setGain(b.dataset.g));
+document.getElementById("slice").onclick = function(){
+  pic.style.filter = ""; pic.setAttribute("src", SLICE);
+  document.querySelectorAll(".preset").forEach(b => b.classList.remove("on")); this.classList.add("on");
+};
+
+// alignment strips
+function buildStrip(hostId, text, key, labels){
+  const host = document.getElementById(hostId);
+  let i = 0;
+  text.split("\n").forEach((line, li) => {
+    const lab = document.createElement("div"); lab.className = "rowlab"; lab.textContent = labels ? labels[li] : "line " + (li+1);
+    host.appendChild(lab);
+    const row = document.createElement("div"); row.className = "strip";
+    for(const ch of line){
+      const c = document.createElement("div"); c.className = "c";
+      if(/[a-z]/i.test(ch)){
+        const k = key[i % key.length];
+        c.title = "letter #" + i + ": " + ch + " − " + k + " (" + (k.charCodeAt(0)-65) + ") = " + vig(ch, k, -1, true);
+        c.innerHTML = '<span class="ct">' + ch + '</span><span class="k k' + k + '">' + k + '</span><span class="p">' + vig(ch, k, -1, true) + '</span>';
+        i++;
+      } else if(ch === " "){
+        c.classList.add("sep");
+      } else {
+        c.innerHTML = '<span class="ct">' + ch + '</span><span>&nbsp;</span><span class="p">' + ch + '</span>';
+      }
+      row.appendChild(c);
+    }
+    host.appendChild(row);
+  });
+}
+buildStrip("strip", CT, KEY);
+buildStrip("strip2", "CECQIL TUCYJV\nGKJHZY RAVREC", "HARVEST");
+
+// encoder / decoder
+const $ = id => document.getElementById(id);
+function run(sign){ $("tout").textContent = vig($("tin").value, $("k").value, sign, $("lettersOnly").checked); }
+$("dec").onclick = () => run(-1);
+$("enc").onclick = () => run(+1);
+$("swap").onclick = () => { $("tin").value = $("tout").textContent; };
+function poemKey(){ return $("poemin").value.split("\n").map(l => l.trim()).filter(l => l).map(l => (l.match(/[A-Za-z]/)||[""])[0].toUpperCase()).join(""); }
+$("poemin").oninput = () => { $("poemkey").textContent = poemKey(); };
+$("usepoem").onclick = () => { $("k").value = poemKey(); run(-1); };
+$("poemkey").textContent = poemKey();
+run(-1);
+
+// ---------------- signal 1: DTMF ----------------
+const TONES = [[2.0,2.28,"6"],[2.44,2.72,"7"],[2.88,3.16,"*"],[3.32,3.6,"7"],[3.76,4.04,"9"],[4.2,4.48,"*"],[4.64,4.92,"8"],[5.08,5.36,"0"],[5.52,5.8,"*"],[5.96,6.24,"8"],[6.4,6.68,"0"],[6.84,7.12,"*"],[7.28,7.56,"6"],[7.72,8.0,"9"],[8.16,8.44,"*"],[8.6,8.88,"8"],[9.04,9.32,"2"],[9.48,9.76,"#"],[9.92,10.2,"7"],[10.36,10.64,"5"],[10.8,11.08,"*"],[11.24,11.52,"6"],[11.68,11.96,"9"],[12.12,12.4,"*"],[12.56,12.84,"8"],[13.0,13.28,"4"],[13.44,13.72,"*"],[13.88,14.16,"8"],[14.32,14.6,"4"],[14.76,15.04,"*"],[15.2,15.48,"7"],[15.64,15.92,"6"],[16.08,16.36,"*"],[16.52,16.8,"6"],[16.96,17.24,"9"]];   // [start s, end s, key] from results/signal1_tones.json
+const PAD = ["123A","456B","789C","*0#D"], LOWF = [697,770,852,941], HIGHF = [1209,1336,1477,1633];
+function keysToText(keys){
+  return keys.split("#").map(w => w.split("*").filter(n => n !== "").map(n => {
+    const c = parseInt(n, 10); return (c >= 32 && c < 127) ? String.fromCharCode(c) : "¿";
+  }).join("")).join(" ");
+}
+function partialText(keys){
+  const cut = Math.max(keys.lastIndexOf("*"), keys.lastIndexOf("#"));
+  const done = cut < 0 ? "" : keysToText(keys.slice(0, cut + 1));
+  return [done, keys.slice(cut + 1)];
+}
+(function(){
+  const pad = $("keypad"), used = new Set(TONES.map(t => t[2]));
+  pad.appendChild(document.createElement("div"));
+  HIGHF.forEach(f => { const d = document.createElement("div"); d.className = "f"; d.textContent = f; pad.appendChild(d); });
+  PAD.forEach((row, r) => {
+    const l = document.createElement("div"); l.className = "f"; l.textContent = LOWF[r]; pad.appendChild(l);
+    for(const k of row){ const d = document.createElement("div"); d.className = "key " + (used.has(k) ? "used" : "unused"); d.dataset.k = k; d.textContent = k; pad.appendChild(d); }
+  });
+  const sig = $("sig");
+  function render(){
+    const t = sig.currentTime; let n = 0, cur = null;
+    for(const [s, e, k] of TONES){ if(s <= t){ n++; if(t < e) cur = k; } }
+    const keys = TONES.slice(0, n).map(x => x[2]).join("");
+    $("sigkeys").textContent = keys || "(press play)";
+    const [done, pend] = partialText(keys);
+    $("sigtext").innerHTML = "";
+    $("sigtext").appendChild(document.createTextNode(n === TONES.length ? keysToText(keys) : done));
+    if(pend && n < TONES.length){ const sp = document.createElement("span"); sp.className = "pending"; sp.textContent = " [" + pend + "…]"; $("sigtext").appendChild(sp); }
+    document.querySelectorAll("#keypad .key").forEach(d => d.classList.toggle("lit", d.dataset.k === cur));
+  }
+  function loop(){ render(); if(!sig.paused && !sig.ended) requestAnimationFrame(loop); }
+  sig.addEventListener("play", () => requestAnimationFrame(loop));
+  ["seeked","timeupdate","ended","pause"].forEach(ev => sig.addEventListener(ev, render));
+  render();
+})();
+
+// encoder: text -> keys -> 8 kHz 8-bit WAV
+function textToKeys(t){ return t.trim().split(/\s+/).filter(Boolean).map(w => [...w].map(c => c.codePointAt(0)).join("*")).join("#"); }
+function dtmfWav(keys, noisy){
+  const SR = 8000, tone = 0.28, gap = 0.16, lead = 1.0;
+  const n = Math.round(SR * (2 * lead + keys.length * (tone + gap)));
+  const x = new Float32Array(n);
+  [...keys].forEach((k, i) => {
+    const r = PAD.findIndex(row => row.includes(k)); if(r < 0) return;
+    const fl = LOWF[r], fh = HIGHF[PAD[r].indexOf(k)], s0 = Math.round(SR * (lead + i * (tone + gap)));
+    for(let j = 0; j < Math.round(SR * tone); j++) x[s0 + j] = 44 * (Math.sin(2*Math.PI*fl*j/SR) + Math.sin(2*Math.PI*fh*j/SR));
+  });
+  const buf = new ArrayBuffer(44 + n), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0,"RIFF"); v.setUint32(4, 36 + n, true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,SR,true); v.setUint32(28,SR,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,"data"); v.setUint32(40,n,true);
+  for(let i = 0; i < n; i++){
+    let s = x[i];
+    if(noisy){ const u = 1 - Math.random(), q = Math.random(); s += 2.2 * Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*q); }
+    v.setUint8(44 + i, Math.max(0, Math.min(255, Math.round(128 + s))));
+  }
+  return new Blob([buf], {type:"audio/wav"});
+}
+let dtUrl = null;
+$("dtenc").onclick = () => {
+  const keys = textToKeys($("dtin").value);
+  $("dtdigits").textContent = keys || "(nothing to encode)";
+  if(!keys) return;
+  if(dtUrl) URL.revokeObjectURL(dtUrl);
+  dtUrl = URL.createObjectURL(dtmfWav(keys, $("dtnoise").checked));
+  $("dtaudio").src = dtUrl; $("dtdl").href = dtUrl; $("dtdl").classList.remove("hidden");
+};
+
+// decoder: audio -> keys -> text
+function readAudio(ab){
+  const v = new DataView(ab), tag = o => String.fromCharCode(v.getUint8(o), v.getUint8(o+1), v.getUint8(o+2), v.getUint8(o+3));
+  if(ab.byteLength > 44 && tag(0) === "RIFF" && tag(8) === "WAVE"){
+    let o = 12, fmt = null;
+    while(o + 8 <= ab.byteLength){
+      const id = tag(o), size = v.getUint32(o + 4, true);
+      if(id === "fmt ") fmt = {format:v.getUint16(o+8,true), ch:v.getUint16(o+10,true), sr:v.getUint32(o+12,true), bits:v.getUint16(o+22,true)};
+      if(id === "data" && fmt){
+        if(fmt.format !== 1 || (fmt.bits !== 8 && fmt.bits !== 16)) throw new Error("only 8- or 16-bit PCM WAV is supported");
+        const bps = fmt.bits / 8, frames = Math.floor(Math.min(size, ab.byteLength - o - 8) / (bps * fmt.ch)), x = new Float32Array(frames);
+        for(let i = 0; i < frames; i++){ const p = o + 8 + i * bps * fmt.ch; x[i] = fmt.bits === 8 ? v.getUint8(p) - 128 : v.getInt16(p, true) / 256; }
+        return {x, sr: fmt.sr, kind: "WAV, " + fmt.bits + "-bit, " + fmt.sr + " Hz"};
+      }
+      o += 8 + size + (size & 1);
+    }
+    throw new Error("no data chunk found");
+  }
+  const u = new Uint8Array(ab), x = new Float32Array(u.length);
+  for(let i = 0; i < u.length; i++) x[i] = u[i] - 128;
+  return {x, sr: 8000, kind: "headerless 8-bit unsigned, read as 8000 Hz"};
+}
+function goertzel(x, a, b, f, sr){ let re = 0, im = 0; for(let i = a; i < b; i++){ const t = 2*Math.PI*f*(i-a)/sr; re += x[i]*Math.cos(t); im -= x[i]*Math.sin(t); } return Math.hypot(re, im); }
+function decodeDTMF({x, sr}){
+  const B = Math.max(1, Math.round(sr / 100)), nb = Math.floor(x.length / B), rms = new Float32Array(nb);
+  for(let i = 0; i < nb; i++){ let s = 0; for(let j = i*B; j < (i+1)*B; j++) s += x[j]*x[j]; rms[i] = Math.sqrt(s / B); }
+  const sorted = Array.from(rms).sort((p, q) => p - q), lo = sorted[Math.floor(nb * 0.05)], hi = sorted[Math.floor(nb * 0.95)], thr = lo + 0.35 * (hi - lo);   // between quiet and tone levels
+  const keys = []; let i = 0;
+  while(i < nb){
+    if(rms[i] > thr){
+      let j = i; while(j < nb && rms[j] > thr) j++;
+      if(j - i >= 3){
+        const a = (j - i >= 7) ? (i + 2) * B : i * B, b = (j - i >= 7) ? (j - 2) * B : j * B;
+        const lp = LOWF.map(f => goertzel(x, a, b, f, sr)), hp = HIGHF.map(f => goertzel(x, a, b, f, sr));
+        keys.push(PAD[lp.indexOf(Math.max(...lp))][hp.indexOf(Math.max(...hp))]);
+      }
+      i = j;
+    } else i++;
+  }
+  return keys.join("");
+}
+function showDecode(ab, name){
+  try{
+    const au = readAudio(ab), keys = decodeDTMF(au);
+    $("dtres").textContent = name + ": " + au.kind + ", " + (au.x.length / au.sr).toFixed(2) + " s\nkeys: " + (keys || "(no tones found)") + (keys ? "\ntext: " + keysToText(keys) : "");
+  }catch(e){ $("dtres").textContent = name + ": " + e.message; }
+}
+$("dtfile").onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => showDecode(r.result, f.name); r.readAsArrayBuffer(f); };
+$("dtload").onclick = () => {
+  $("dtres").textContent = "loading…";
+  fetch("signal1/a7k2m9x4q1w8.txt").then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => showDecode(ab, "a7k2m9x4q1w8.txt"))
+    .catch(() => { $("dtres").textContent = "Couldn’t fetch the bundled file (browsers block this for a local file:// copy). Use the file picker instead."; });
+};
+const keysOut = () => { $("dtkeysout").textContent = keysToText($("dtkeys").value.replace(/[^0-9*#]/g, "")); };
+$("dtkeys").oninput = keysOut; keysOut();
+$("dtenc").click();
+
+// ---------------- signal 2: overlay viewer ----------------
+(function(){
+  const A = $("fimA"), B = $("fimB"), view = $("fview");
+  function upd(){
+    A.src = "signal2/frame_0" + $("fa").value + ".png";
+    B.src = "signal2/frame_0" + $("fb").value + ".png";
+    const m = $("fmode").value;
+    B.style.display = m === "none" ? "none" : "";
+    B.style.mixBlendMode = m === "none" ? "normal" : m;
+    const sh = +$("fshift").value; $("fsv").textContent = sh;
+    B.style.transform = "translateX(" + (sh / 900 * 100) + "%)";
+    view.classList.toggle("inv", $("finv").checked && m === "difference");
+  }
+  ["fa","fb","fmode","finv"].forEach(id => $(id).onchange = upd);
+  $("fshift").oninput = upd;
+  document.querySelectorAll(".fq").forEach(b => b.onclick = () => { $("fa").value = b.dataset.a; $("fb").value = b.dataset.b; $("fshift").value = 0; upd(); });
+  upd();
+})();
+$("pre1").onclick = () => { $("tin").value = "ilf ezsg mt be ybfsbpsuj.hjeljf.jp/Fqqvbf/ lrs xif hsgh jt eyamq slhxeupc"; $("k").value = "PEBBLE"; run(-1); };
+$("pre2").onclick = () => { $("tin").value = "CECQIL TUCYJV GKJHZY RAVREC"; $("k").value = "HARVEST"; run(-1); };
+$("pre3").onclick = () => { $("tin").value = "XAOTYU TUUQCOQK JKOUJ"; $("k").value = "BADGE"; run(-1); };
+buildStrip("strip3", "XAOTYU TUUQCOQK\nJKOUJ", "BADGE");
+
+// ---------------- signal 3: piano ----------------
+const NOTES3 = [[2.005,3.555,"B4"],[3.905,5.455,"A4"],[5.805,7.355,"D5"],[7.705,9.255,"G4"],[9.605,11.155,"E5"],[14.005,15.555,"B4"],[15.905,17.455,"A4"],[17.805,19.355,"D5"],[19.705,21.255,"G4"],[21.605,23.155,"E5"]];   // [start s, end s, note] from results/signal3_notes.json
+(function(){
+  const used = new Set(NOTES3.map(n => n[2]));
+  const keys = [["G4",392.0],["A4",440.0],["B4",493.9],["C5",523.3],["D5",587.3],["E5",659.3],["F5",698.5]];
+  keys.forEach(([n, f]) => { const d = document.createElement("div"); d.className = "pk " + (used.has(n) ? "used" : "unused"); d.dataset.n = n; d.innerHTML = n[0] + "<small>" + n + "</small>"; $("piano").appendChild(d); });
+  const au = $("sig3");
+  function render(){
+    const t = au.currentTime; let cur = null, seen = [];
+    for(const [s, e, n] of NOTES3){ if(s <= t){ seen.push(n[0]); if(t < e) cur = n; } }
+    $("s3notes").textContent = seen.length ? seen.slice(0,5).join(" ") + (seen.length > 5 ? "   " + seen.slice(5).join(" ") : "") : "(press play)";
+    document.querySelectorAll("#piano .pk").forEach(d => d.classList.toggle("lit", d.dataset.n === cur));
+  }
+  function loop(){ render(); if(!au.paused && !au.ended) requestAnimationFrame(loop); }
+  au.addEventListener("play", () => requestAnimationFrame(loop));
+  ["seeked","timeupdate","ended","pause"].forEach(ev => au.addEventListener(ev, render));
+  render();
+})();
+
+// ---------------- spectrogram viewer ----------------
+function fftInPlace(re, im){
+  const n = re.length;
+  for(let i = 1, j = 0; i < n; i++){
+    let bit = n >> 1; for(; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if(i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for(let len = 2; len <= n; len <<= 1){
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+    for(let i = 0; i < n; i += len){
+      let cr = 1, ci = 0;
+      for(let k = 0; k < h; k++){
+        const a = i + k, b = a + h, xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = t;
+      }
+    }
+  }
+}
+const SV = {x:null, sr:0, spec:null, frames:0, N:1024, hop:0, ctx:null, src:null};
+function computeSpec(){
+  const {x, N} = SV, hop = Math.max(64, Math.ceil(x.length / 6000)), frames = Math.max(1, Math.floor((x.length - N) / hop));
+  const win = new Float32Array(N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  const spec = new Float32Array(frames * (N / 2)), re = new Float32Array(N), im = new Float32Array(N);
+  for(let f = 0; f < frames; f++){
+    const o = f * hop;
+    for(let i = 0; i < N; i++){ re[i] = x[o + i] * win[i]; im[i] = 0; }
+    fftInPlace(re, im);
+    for(let k = 0; k < N / 2; k++) spec[f * (N / 2) + k] = Math.log10(re[k]*re[k] + im[k]*im[k] + 1e-9);
+  }
+  Object.assign(SV, {spec, frames, hop});
+}
+function drawSpec(){
+  if(!SV.spec) return;
+  const {spec, N, sr, hop} = SV, half = N / 2, binHz = sr / N;
+  let [t0, t1] = $("svtime").value.split(",").map(Number); if(!t1) { t0 = 0; t1 = SV.x.length / sr; }
+  const fA = Math.max(0, Math.floor(t0 * sr / hop)), fB = Math.min(SV.frames, Math.ceil(t1 * sr / hop)), frames = Math.max(1, fB - fA);
+  let [lo, hi] = $("svrange").value.split(",").map(Number); if(!hi) { lo = 0; hi = sr / 2; }
+  const k0 = Math.max(0, Math.floor(lo / binHz)), k1 = Math.min(half - 1, Math.ceil(hi / binHz)), rows = k1 - k0 + 1;
+  let mx = -1e9; for(let f = fA; f < fB; f++) for(let k = k0; k <= k1; k++) mx = Math.max(mx, spec[f * half + k]);
+  const floor = mx - 7;   // 70 dB range (values are log10 of power)
+  const cv = $("svcanvas"); cv.width = frames; cv.height = rows;
+  const g = cv.getContext("2d"), img = g.createImageData(frames, rows), flip = $("svflip").checked;
+  for(let f = 0; f < frames; f++){
+    const col = flip ? frames - 1 - f : f;
+    for(let k = k0; k <= k1; k++){
+      const v = Math.max(0, Math.min(1, (spec[(fA + f) * half + k] - floor) / 7)), c = Math.round(255 * v * v), y = k1 - k, p = (y * frames + col) * 4;
+      img.data[p] = img.data[p+1] = img.data[p+2] = c; img.data[p+3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+}
+async function loadAudio(ab, name){
+  $("svinfo").textContent = "decoding " + name + "…";
+  try{
+    let x, sr;
+    try{ const au = readAudio(ab); if(au.kind.startsWith("WAV")){ x = au.x; sr = au.sr; } } catch(e){}
+    if(!x){
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = await ctx.decodeAudioData(ab.slice(0)); x = buf.getChannelData(0); sr = buf.sampleRate; ctx.close();
+    }
+    Object.assign(SV, {x, sr}); computeSpec(); drawSpec();
+    ["svplay","svrev","svstop"].forEach(id => $(id).disabled = false);
+    $("svinfo").textContent = name + ": " + (x.length / sr).toFixed(2) + " s at " + sr + " Hz";
+  }catch(e){ $("svinfo").textContent = name + ": could not decode (" + e.message + ")"; }
+}
+function playSV(rev){
+  stopSV();
+  const ctx = SV.ctx || (SV.ctx = new (window.AudioContext || window.webkitAudioContext)());
+  const n = SV.x.length, buf = ctx.createBuffer(1, n, SV.sr), ch = buf.getChannelData(0);
+  let peak = 1e-9; for(let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(SV.x[i]));
+  for(let i = 0; i < n; i++) ch[i] = SV.x[rev ? n - 1 - i : i] / peak * 0.9;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); SV.src = src;
+}
+function stopSV(){ if(SV.src){ try{ SV.src.stop(); }catch(e){} SV.src = null; } }
+$("svfile").onchange = e => { const f = e.target.files[0]; if(!f) return; f.arrayBuffer().then(ab => loadAudio(ab, f.name)); };
+$("svload").onclick = () => {
+  $("svinfo").textContent = "loading…";
+  fetch("signal3/r5t9k2w6x1p4.wav").then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => loadAudio(ab, "r5t9k2w6x1p4.wav"))
+    .catch(() => { $("svinfo").textContent = "Couldn’t fetch the bundled file (browsers block this for a local file:// copy). Use the file picker instead."; });
+};
+$("svrange").onchange = drawSpec; $("svflip").onchange = drawSpec; $("svtime").onchange = drawSpec;
+$("pre4").onclick = () => { $("tin").value = "ISS AIIGJ ZZEMTD KCIE ISS ASX XD HCME"; $("k").value = "PLOVER"; run(-1); };
+buildStrip("strip4", "ISS AIIGJ ZZEMTD\nKCIE ISS ASX XD HCME", "PLOVER", ["entry 1 (key letters 0–13)", "entry 2 (key letters 14–29, continuing)"]);
+
+// ---------------- PNG chunk carver ----------------
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function wavLSBText(u8){
+  // returns [{ch, text}] : bytes from each channel's sample LSBs (MSB first), up to a NUL or a non-printable byte
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), tag = o => String.fromCharCode(...u8.subarray(o, o + 4));
+  if(tag(0) !== "RIFF" || tag(8) !== "WAVE") return [];
+  let o = 12, fmt = null;
+  while(o + 8 <= u8.length){
+    const id = tag(o), size = dv.getUint32(o + 4, true);
+    if(id === "fmt ") fmt = {ch: dv.getUint16(o + 10, true), bits: dv.getUint16(o + 22, true)};
+    if(id === "data" && fmt && fmt.bits === 16){
+      const out = [];
+      for(let c = 0; c < fmt.ch; c++){
+        let text = "", byte = 0, nb = 0;
+        for(let i = 0; i < 8 * 200; i++){
+          const p = o + 8 + (i * fmt.ch + c) * 2; if(p + 2 > u8.length) break;
+          byte = (byte << 1) | (dv.getInt16(p, true) & 1); nb++;
+          if(nb === 8){ if(byte === 0 || byte < 32 || byte > 126){ text += byte === 0 ? "␀" : ""; break; } text += String.fromCharCode(byte); byte = 0; nb = 0; }
+        }
+        out.push({ch: c, text});
+      }
+      return out;
+    }
+    o += 8 + size + (size & 1);
+  }
+  return [];
+}
+async function unzipAll(u8){
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), out = [];
+  let o = 0;
+  while(o + 30 <= u8.length && dv.getUint32(o, true) === 0x04034b50){
+    const method = dv.getUint16(o + 8, true), csize = dv.getUint32(o + 18, true), usize = dv.getUint32(o + 22, true);
+    const nlen = dv.getUint16(o + 26, true), xlen = dv.getUint16(o + 28, true);
+    const name = new TextDecoder().decode(u8.subarray(o + 30, o + 30 + nlen)), data = u8.subarray(o + 30 + nlen + xlen, o + 30 + nlen + xlen + csize);
+    let body = null, note = "";
+    try{
+      if(method === 0) body = data;
+      else if(method === 8 && "DecompressionStream" in window){
+        const st = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        body = new Uint8Array(await new Response(st).arrayBuffer());
+      } else note = "compression method " + method + " not supported here";
+    }catch(e){ note = "could not inflate: " + e.message; }
+    out.push({name, usize, body, note});
+    o += 30 + nlen + xlen + csize;
+  }
+  return out;
+}
+let cvUrls = [];
+async function carve(ab, name){
+  cvUrls.forEach(u => URL.revokeObjectURL(u)); cvUrls = [];
+  const u8 = new Uint8Array(ab), dv = new DataView(ab), out = $("cvout");
+  const sig = [137,80,78,71,13,10,26,10];
+  if(!sig.every((v, i) => u8[i] === v)){ out.textContent = name + ": not a PNG file."; return; }
+  let p = 8, rows = [], html = "<b>" + esc(name) + "</b>: " + u8.length.toLocaleString() + " bytes<table><tr><th class='r'>offset</th><th>chunk</th><th class='r'>bytes</th><th>note</th></tr>";
+  const extras = [];
+  while(p + 12 <= u8.length){
+    const n = dv.getUint32(p), type = String.fromCharCode(...u8.subarray(p + 4, p + 8)), data = u8.subarray(p + 8, p + 8 + n);
+    let note = /^[A-Z]/.test(type) ? "critical" : "ancillary";
+    if(data.length >= 12 && String.fromCharCode(...data.subarray(0, 4)) === "RIFF"){ note += ": contains a RIFF/" + String.fromCharCode(...data.subarray(8, 12)) + " file"; extras.push({kind:"riff", type, data}); }
+    else if(type === "tEXt" || type === "iTXt"){ note += ": " + esc(new TextDecoder().decode(data).replace(/\0/g, " = ")).slice(0, 120); }
+    html += "<tr><td class='m r'>" + p.toLocaleString() + "</td><td class='m'>" + esc(type) + "</td><td class='m r'>" + n.toLocaleString() + "</td><td>" + note + "</td></tr>";
+    p += 12 + n;
+    if(type === "IEND") break;
+  }
+  const trail = u8.subarray(p);
+  if(trail.length) html += "<tr><td class='m r'>" + p.toLocaleString() + "</td><td class='m'>(after IEND)</td><td class='m r'>" + trail.length.toLocaleString() + "</td><td>" +
+    (trail[0] === 0x50 && trail[1] === 0x4b ? "a ZIP archive" : "extra bytes: " + esc(Array.from(trail.subarray(0, 8), b => b.toString(16).padStart(2, "0")).join(" "))) + "</td></tr>";
+  html += "</table>";
+  for(const e of extras){
+    const url = URL.createObjectURL(new Blob([e.data], {type: "audio/wav"})); cvUrls.push(url);
+    html += "<p><b>" + esc(e.type) + "</b> holds a WAV: <audio controls src='" + url + "' style='vertical-align:middle;max-width:100%'></audio> <a href='" + url + "' download='" + esc(e.type) + "_chunk.wav'>download</a>";
+    for(const r of wavLSBText(e.data)) html += "<br>channel " + (r.ch === 0 ? "L" : r.ch === 1 ? "R" : r.ch) + " sample LSBs spell: <span class='mono'>" + (r.text ? esc(r.text) : "(nothing printable)") + "</span>";
+    html += "</p>";
+  }
+  if(trail.length && trail[0] === 0x50 && trail[1] === 0x4b){
+    for(const z of await unzipAll(trail)){
+      html += "<p>ZIP member <b class='mono'>" + esc(z.name) + "</b> (" + z.usize + " bytes)" + (z.note ? ": " + esc(z.note) : "") + "</p>";
+      if(z.body) html += "<pre>" + esc(new TextDecoder().decode(z.body)) + "</pre>";
+    }
+  }
+  out.innerHTML = html;
+}
+$("cvfile").onchange = e => { const f = e.target.files[0]; if(!f) return; f.arrayBuffer().then(ab => carve(ab, f.name)); };
+$("cvload").onclick = () => {
+  $("cvout").textContent = "loading…";
+  fetch("signal4/h6d2q8s4n1v7.png").then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => carve(ab, "h6d2q8s4n1v7.png"))
+    .catch(() => { $("cvout").textContent = "Couldn’t fetch the bundled file (browsers block this for a local file:// copy). Use the file picker instead."; });
+};
+
+$("pre5").onclick = () => { $("tin").value = "ELE WECXY PVOIS V GGBU QA PZEMC DHHN"; $("k").value = "LEAVESTHIN"; run(-1); };
+buildStrip("strip5", "ELE WECXY PVOIS V GGBU\nQA PZEMC DHHN", "LEAVESTHIN", ["line 1 (key letters 0–17)", "line 2 (key letters 18–29, continuing)"]);
+
+// ---------------- SSTV decoder (Martin M1/M2) ----------------
+const SSTV_MODES = {44: {name: "Martin M1", scan: 0.146432}, 40: {name: "Martin M2", scan: 0.073216}};
+const SS = {chans: null, sr: 0, name: ""};
+function wavChannels(ab){
+  // PCM WAV -> {sr, chans:[Float32Array,...]} (values in -1..1), or null if not a PCM WAV
+  const dv = new DataView(ab), u8 = new Uint8Array(ab), tag = o => String.fromCharCode(...u8.subarray(o, o + 4));
+  if(ab.byteLength < 44 || tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+  let o = 12, fmt = null;
+  while(o + 8 <= ab.byteLength){
+    const id = tag(o), size = dv.getUint32(o + 4, true);
+    if(id === "fmt ") fmt = {format: dv.getUint16(o + 8, true), ch: dv.getUint16(o + 10, true), sr: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true)};
+    if(id === "data" && fmt && fmt.format === 1 && (fmt.bits === 16 || fmt.bits === 8)){
+      const bps = fmt.bits / 8, n = Math.floor(Math.min(size, ab.byteLength - o - 8) / (bps * fmt.ch)), chans = [];
+      for(let c = 0; c < fmt.ch; c++){
+        const a = new Float32Array(n);
+        for(let i = 0; i < n; i++){
+          const p = o + 8 + (i * fmt.ch + c) * bps;
+          a[i] = bps === 2 ? dv.getInt16(p, true) / 32768 : (u8[p] - 128) / 128;
+        }
+        chans.push(a);
+      }
+      return {sr: fmt.sr, chans};
+    }
+    o += 8 + size + (size & 1);
+  }
+  return null;
+}
+function fmDemod(x, sr){
+  // instantaneous frequency (Hz) per sample: mix down by 1900 Hz, box-filter cascade, phase difference
+  const n = x.length, I = new Float32Array(n), Q = new Float32Array(n), w = 2 * Math.PI * 1900 / sr;
+  for(let i = 0; i < n; i++){ I[i] = x[i] * Math.cos(w * i); Q[i] = -x[i] * Math.sin(w * i); }
+  const box = (a, L) => { const o = new Float32Array(n); let s = 0; for(let i = 0; i < n; i++){ s += a[i]; if(i >= L) s -= a[i - L]; o[i] = s / L; } return o; };
+  let fi = I, fq = Q;
+  for(const hz of [3150, 3675, 4410]){ const L = Math.max(2, Math.round(sr / hz)); fi = box(fi, L); fq = box(fq, L); }
+  const f = new Float32Array(n), k = sr / (2 * Math.PI);
+  for(let i = 1; i < n; i++) f[i] = 1900 + Math.atan2(fq[i] * fi[i-1] - fi[i] * fq[i-1], fi[i] * fi[i-1] + fq[i] * fq[i-1]) * k;
+  f[0] = f[1];
+  const delay = Math.round((Math.round(sr/3150) + Math.round(sr/3675) + Math.round(sr/4410) - 3) / 2);   // group delay of the boxes
+  const out = new Float32Array(n), L = Math.max(1, Math.round(sr * 0.0005)); let s = 0;
+  for(let i = 0; i < n; i++){ s += f[i]; if(i >= L) s -= f[i - L]; const j = i - delay - (L >> 1); if(j >= 0) out[j] = s / Math.min(i + 1, L); }
+  return out;
+}
+function findVIS(f, sr){
+  // first place where ~250 ms of 1900 Hz is followed by a 30 ms 1200 Hz start bit; returns {t, code, parityOk}
+  const ms = Math.round(sr / 1000), near = (a, b, hz, tol) => { let c = 0, m = 0; for(let i = a; i < b; i += 4){ m++; if(Math.abs(f[i] - hz) < tol) c++; } return m ? c / m : 0; };
+  for(let i = 260 * ms; i + 300 * ms < f.length; i += ms){
+    if(Math.abs(f[i] - 1200) > 60) continue;
+    if(near(i - 250 * ms, i - 15 * ms, 1900, 60) < 0.85 || near(i + 3 * ms, i + 27 * ms, 1200, 60) < 0.85) continue;
+    let s = i; while(s > 0 && f[s - 1] < 1550) s--;          // exact start of the start bit
+    const bits = [];
+    for(let b = 0; b < 8; b++){
+      const a = s + (38 + 30 * b) * ms, e = s + (52 + 30 * b) * ms, v = Array.from(f.subarray(a, e)).sort((p, q) => p - q)[((e - a) / 2) | 0];
+      bits.push(v < 1200 ? 1 : 0);
+    }
+    const code = bits.slice(0, 7).reduce((acc, b, k) => acc | (b << k), 0);
+    return {t: (s + 300 * ms) / sr, code, bits, parityOk: bits.reduce((a, b) => a + b, 0) % 2 === 0, at: s / sr};
+  }
+  return null;
+}
+function syncPulses(f, sr){
+  // start times (s) of 1200 Hz pulses lasting 3-12 ms
+  const ps = []; let st = -1;
+  for(let i = 0; i < f.length; i++){
+    const low = f[i] < 1350;
+    if(low && st < 0) st = i;
+    if(!low && st >= 0){ const d = (i - st) / sr; if(d > 0.003 && d < 0.012) ps.push(st / sr); st = -1; }
+  }
+  return ps;
+}
+function snapToGrid(ps, t0, T){
+  // nudge t0 onto the sync pulses that follow it (median offset of pulses within 5 ms of the grid)
+  const off = [];
+  for(const q of ps){ const k = Math.round((q - t0) / T); if(k >= 1 && k < 256 && Math.abs(q - t0 - k * T) < 0.005) off.push(q - t0 - k * T); }
+  if(off.length < 5) return {t: t0, n: off.length};
+  off.sort((a, b) => a - b); return {t: t0 + off[off.length >> 1], n: off.length};
+}
+function findSyncGrid(f, sr, T){
+  // fallback: the earliest 1200 Hz pulse that most others line up with on a T-second grid
+  const ps = syncPulses(f, sr);
+  let best = null, bestN = 0;
+  for(const t of ps.slice(0, 60)){
+    let n = 0; for(const q of ps){ const k = Math.round((q - t) / T); if(k >= 0 && Math.abs(q - t - k * T) < 0.003) n++; }
+    if(n > bestN){ bestN = n; best = t; }
+  }
+  return best === null ? null : {t: best, n: bestN};
+}
+function sstvDecode(){
+  if(!SS.chans){ $("ssout").textContent = "Load a file first."; return; }
+  const c = Math.min(+$("ssch").value, SS.chans.length - 1), sr = SS.sr;
+  let x = SS.chans[c]; if($("ssrev").checked) x = x.slice().reverse();
+  const f = fmDemod(x, sr), cs = new Float64Array(f.length + 1);
+  for(let i = 0; i < f.length; i++) cs[i + 1] = cs[i] + f[i];
+  const SYNC = 0.004862, PORCH = 0.000572, SEP = 0.000572;
+  let msg = "<b>" + esc(SS.name) + "</b>, " + (c === 0 ? "left" : "right") + " channel" + ($("ssrev").checked ? ", reversed" : "") + ": ";
+  const vis = findVIS(f, sr); let mode, t0;
+  if(vis && SSTV_MODES[vis.code]){
+    mode = SSTV_MODES[vis.code];
+    const sn = snapToGrid(syncPulses(f, sr), vis.t, SYNC + PORCH + 3 * (mode.scan + SEP)); t0 = sn.t;
+    msg += "VIS header at " + vis.at.toFixed(3) + " s, bits " + vis.bits.slice(0, 7).join("") + " (least significant first) = code " + vis.code + " → <b>" + mode.name + "</b>, parity " + (vis.parityOk ? "ok" : "wrong") + "; line timing aligned on " + sn.n + " sync pulses. ";
+  } else {
+    mode = SSTV_MODES[44]; const T = SYNC + PORCH + 3 * (mode.scan + SEP), g = findSyncGrid(f, sr, T);
+    if(!g){ $("ssout").innerHTML = msg + "no VIS header and no regular sync pulses found."; return; }
+    t0 = g.t;
+    msg += (vis ? "VIS code " + vis.code + " isn’t a Martin mode; " : "no VIS header; ") + "assuming Martin M1 from " + g.n + " sync pulses on a " + (T * 1000).toFixed(3) + " ms grid, first at " + t0.toFixed(3) + " s. ";
+  }
+  const T = SYNC + PORCH + 3 * (mode.scan + SEP), W = 320, H = 256, cv = $("sscanvas"), ctx = cv.getContext("2d"), img = ctx.createImageData(W, H);
+  const inv = $("ssinv").checked; let lines = 0;
+  for(let li = 0; li < H; li++){
+    const base = t0 + li * T + SYNC + PORCH;
+    if((base + 3 * (mode.scan + SEP)) * sr > f.length) break;
+    lines++;
+    [1, 2, 0].forEach((col, ci) => {                 // Martin order: green, blue, red
+      const a = base + ci * (mode.scan + SEP);
+      for(let px = 0; px < W; px++){
+        const e0 = Math.floor((a + px * mode.scan / W) * sr), e1 = Math.max(e0 + 1, Math.floor((a + (px + 1) * mode.scan / W) * sr));
+        let v = ((cs[e1] - cs[e0]) / (e1 - e0) - 1500) / 800 * 255; v = Math.max(0, Math.min(255, v));
+        img.data[(li * W + px) * 4 + col] = inv ? 255 - v : v;
+      }
+    });
+    for(let px = 0; px < W; px++) img.data[(li * W + px) * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  $("ssout").innerHTML = msg + lines + " of 256 lines decoded.";
+}
+function ssLoad(ab, name){
+  SS.name = name; const w = wavChannels(ab);
+  const go = () => { $("ssout").textContent = "decoding…"; setTimeout(sstvDecode, 20); };
+  if(w){ SS.chans = w.chans; SS.sr = w.sr; go(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+  ac.decodeAudioData(ab.slice(0)).then(b => { SS.sr = b.sampleRate; SS.chans = Array.from({length: b.numberOfChannels}, (_, i) => b.getChannelData(i)); go(); })
+    .catch(() => { $("ssout").textContent = "Couldn’t read that file as audio."; });
+}
+$("ssfile").onchange = e => { const f = e.target.files[0]; if(!f) return; $("ssout").textContent = "reading…"; f.arrayBuffer().then(ab => ssLoad(ab, f.name)); };
+$("ssload").onclick = () => {
+  $("ssout").textContent = "loading…";
+  fetch("signal5/k4w9z2t7b5q1.wav").then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => ssLoad(ab, "k4w9z2t7b5q1.wav"))
+    .catch(() => { $("ssout").textContent = "Couldn’t fetch the bundled file (browsers block this for a local file:// copy). Use the file picker instead."; });
+};
+$("ssgo").onclick = () => { $("ssout").textContent = "decoding…"; setTimeout(sstvDecode, 20); };
+$("ssch").onchange = $("ssrev").onchange = $("ssinv").onchange = () => { if(SS.chans) $("ssgo").onclick(); };
+$("ssqr").onclick = async () => {
+  if(!("BarcodeDetector" in window)){ $("ssout").innerHTML += "<br>This browser has no built-in QR reader (BarcodeDetector). Scan the picture with a phone instead; tick “invert” first if the code is light on dark."; return; }
+  const src = $("sscanvas"), big = document.createElement("canvas"); big.width = 3 * src.width + 120; big.height = 3 * src.height + 120;
+  const g = big.getContext("2d"); g.imageSmoothingEnabled = false;
+  const tries = [false, true]; let found = null;
+  for(const flip of tries){
+    g.filter = flip ? "invert(1)" : "none"; g.fillStyle = flip ? "#000" : "#fff"; g.fillRect(0, 0, big.width, big.height);
+    g.drawImage(src, 60, 60, 3 * src.width, 3 * src.height);
+    try{ const r = await new BarcodeDetector({formats: ["qr_code"]}).detect(big); if(r.length){ found = r[0].rawValue + (flip ? " (read after inverting the colours)" : ""); break; } }catch(e){}
+  }
+  $("ssout").innerHTML += "<br>QR code: " + (found ? "<b class='mono'>" + esc(found) + "</b>" : "nothing found");
+};
+
+$("pre6").onclick = () => { $("tin").value = "LWMB ZWAS XBFE JXZT WYGR ELTF"; $("k").value = "SPINDLE"; run(-1); };
+buildStrip("strip6", "LWMB ZWAS\nXBFE JXZT\nWYGR ELTF", "SPINDLE", ["line 1 (key letters 0–7)", "line 2 (8–15, continuing)", "line 3 (16–23, continuing)"]);
+
+// ---------------- nonogram viewer / line solver ----------------
+const NG = {rows: [[5,1,1,5,2,3,1,1,1,1,1,5,2,1,3,2],[1,1,2,1,2,1,1,2,1,2,1,2,1,1,1,1,4,2,3],[4,2,1,2,1,4,4,3,1,3,3,2,1,1,1,2],[3,45,2,1,2],[3,1,1,1,3,1,1,2,3,9,2,1,3],[1,4,1,5,2,3,3,3,1,3,8,4,1,1,2],[3,3,1,5,1,1,3,3,3,2,1,8,7,2,1],[2,2,2,2,2,3,3,4,9,2,3,1,1],[1,3,1,5,3,3,3,1,5,9,3,2,1,1],[1,8,5,3,3,3,2,4,9,3,2,5,1],[3,2,1,3,3,3,3,3,10,2,1,5],[6,1,43,7],[59],[1,1,5,3,1,3,1,8,1,3,2,3,4],[1,1,5,3,1,1,1,3,11,1,3,1,3,1,6,1],[1,5,3,1,1,1,1,3,10,2,3,1,3,1,5,1],[3,5,1,1,1,1,1,1,10,3,1,1,1,2,3,1],[2,1,5,1,1,1,3,1,3,8,4,1,1,1,3,5,1,1],[3,5,1,1,3,1,3,7,5,1,1,3,5,1,2],[2,1,1,3,1,3,1,8,1,3,1,3,1,2,2],[57,1],[56,1],[3,3,1,2,1,9,1,3,1,1,4],[3,3,1,3,1,5,14,2,3,5,3,3,1],[2,2,1,2,3,1,5,14,3,1,5,4,5],[1,3,3,2,2,11,4,5,5,6],[2,1,2,3,1,5,14,3,1,3,6,5],[2,1,3,1,3,1,5,11,2,2,3,1,7,5],[1,1,3,1,2,5,8,3,3,1,3,3,1],[1,57],[2,55,1],[2,1,3,1,3,2,2,8,1,5,1,2,1],[1,1,3,1,3,1,3,1,3,7,5,7,3,8],[4,3,2,1,2,5,3,7,5,7,3,5,1],[2,1,1,1,3,3,1,1,8,2,7,3,2,1],[1,1,1,1,3,3,3,1,1,9,5,7,3,7],[1,1,1,3,3,3,1,2,8,5,7,3,6],[4,3,3,4,1,3,7,1,3,3,6,1],[61],[2,2,4,3,4,2,1,1,2,2,2,3,4,1,2,1],[2,1,3,1,4,3,9,2,2,5,1,1,1,2],[6,2,3,5,1,2,1,1,1,1,6,1,2,1,1,4]], cols: [[1,1,1,1,2,1,1,1,8,2],[3,1,2,4,4,4,1,2,7],[1,3,1,4,1,1,4,1,3,1],[7,31,2],[1,1,1,1,4,2,3,2,4],[1,1,5,8,4,1,9,3,1],[1,2,2,7,5,8,3,2],[2,2,1,2,8,4,1,9,2,1],[3,1,2,7,2,3,2,2],[1,39],[1,1,2,2,2,9],[1,2,2,2,7,3,2,2,4,7],[1,2,2,2,5,4,2,2,5,1,1],[1,1,2,2,7,3,2,2,4,8],[1,2,5,2,3,1,3,7,1],[2,38],[3,2,2,3,2,1],[1,3,8,7,2,5,5,3],[6,8,5,2,5,2,2,4],[5,6,7,2,5,2,2,2,1],[1,1,2,2,9,1,4],[1,36,2],[1,1,8,2,2,1,2],[1,1,8,2,2,2,2,2,2,2,4],[1,1,2,2,2,2,2,2,2,2,6],[4,8,2,2,2,2,2,2,2,1,4],[2,9,1,3,5,3,3,1,1],[42],[2,28,2],[2,1,2,33],[3,2,30,2],[1,2,2,1,31],[4,3,31],[1,36],[3,7,4,7,3,3],[1,3,6,3,1,8,2,2,2,4],[5,2,2,2,2,5,2,2,2,1],[6,6,1,3,2,3,2,2,4],[1,2,7,4,2,8,5,3],[2,36,1],[1,11,2,3,2,1,1],[1,16,5,1,10,2,1],[14,7,11,2,1],[1,15,5,1,10,4],[1,10,2,3,8,1,2],[38,1],[1,4,4,2,4,2,7,2],[2,1,2,2,2,5,3,1,2,7,1],[1,1,2,2,2,2,5,2,2,2,1],[1,2,2,2,2,5,1,3,2,10],[7,4,2,4,2,8,1],[1,37],[2,1,2,2,3,2,8,3],[1,1,2,3,2,2,2,8,2,4,1],[1,2,1,1,2,2,2,2,2,2,4,1],[2,2,3,2,2,2,2,8,2,5,1],[3,1,4,3,3,8,7],[2,2,32,1],[1,4,6,1,1,1,4,1,2,5,1],[2,2,2,1,3,2,7,1,1,1,2],[2,2,2,2,4,3,2,1,4,5]]};
+NG.R = NG.rows.length; NG.C = NG.cols.length; NG.g = Array.from({length: NG.R}, () => new Array(NG.C).fill(-1)); NG.passes = 0; NG.bad = null;
+function ngSolveLine(clue, line){
+  // every placement of the runs consistent with line (-1 unknown, 0 empty, 1 filled); returns forced line or null
+  const n = line.length, k = clue.length, emp = new Int32Array(n + 1), suf = new Array(n + 1).fill(true), memo = new Map();
+  for(let i = 0; i < n; i++) emp[i + 1] = emp[i] + (line[i] === 0 ? 1 : 0);
+  for(let i = n - 1; i >= 0; i--) suf[i] = suf[i + 1] && line[i] !== 1;
+  const ok = (q, L) => emp[q + L] - emp[q] === 0 && (q + L === n || line[q + L] !== 1);
+  const fits = (j, i) => {
+    const key = j * (n + 2) + i; if(memo.has(key)) return memo.get(key);
+    let r = false;
+    if(j === k) r = suf[i];
+    else for(let q = i, L = clue[j]; q + L <= n; q++){ if(ok(q, L) && fits(j + 1, Math.min(n, q + L + 1))){ r = true; break; } if(line[q] === 1) break; }
+    memo.set(key, r); return r;
+  };
+  if(!fits(0, 0)) return null;
+  const canF = new Array(n).fill(false), canE = new Array(n).fill(false), seen = new Set(), stack = [[0, 0]];
+  while(stack.length){
+    const [j, i] = stack.pop(), key = j * (n + 2) + i; if(seen.has(key)) continue; seen.add(key);
+    if(j === k){ for(let q = i; q < n; q++) canE[q] = true; continue; }
+    for(let q = i, L = clue[j]; q + L <= n; q++){
+      if(ok(q, L) && fits(j + 1, Math.min(n, q + L + 1))){
+        for(let t = i; t < q; t++) canE[t] = true;
+        for(let t = q; t < q + L; t++) canF[t] = true;
+        if(q + L < n) canE[q + L] = true;
+        stack.push([j + 1, Math.min(n, q + L + 1)]);
+      }
+      if(line[q] === 1) break;
+    }
+  }
+  return line.map((_, q) => canF[q] && !canE[q] ? 1 : canE[q] && !canF[q] ? 0 : -1);
+}
+function ngPass(){
+  let changed = false;
+  for(let r = 0; r < NG.R; r++){ const nl = ngSolveLine(NG.rows[r], NG.g[r]); if(!nl) return "contradiction in row " + (r + 1); nl.forEach((v, c) => { if(v !== NG.g[r][c]){ NG.g[r][c] = v; changed = true; } }); }
+  for(let c = 0; c < NG.C; c++){ const col = NG.g.map(row => row[c]), nl = ngSolveLine(NG.cols[c], col); if(!nl) return "contradiction in column " + (c + 1); nl.forEach((v, r) => { if(v !== NG.g[r][c]){ NG.g[r][c] = v; changed = true; } }); }
+  NG.passes++; return changed ? "ok" : "stuck";
+}
+const runsOf = line => { const out = []; let n = 0; for(const v of line){ if(v === 1) n++; else if(n){ out.push(n); n = 0; } } if(n) out.push(n); return out; };
+const sameRuns = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+function ngDraw(){
+  const cv = $("ngcanvas"), ctx = cv.getContext("2d"), cs = 14, left = 226, top = 150;
+  NG.geo = {cs, left, top};
+  cv.width = left + NG.C * cs + 2; cv.height = top + NG.R * cs + 2;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.font = "9px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const inv = $("nginv").checked;
+  for(let c = 0; c < NG.C; c++){
+    const done = sameRuns(runsOf(NG.g.map(row => row[c])), NG.cols[c]) && NG.g.every(row => row[c] !== -1);
+    ctx.fillStyle = done ? "#15803d" : "#333";
+    NG.cols[c].forEach((v, i) => ctx.fillText(String(v), left + c * cs + cs / 2, top - 6 - (NG.cols[c].length - 1 - i) * 12));
+  }
+  ctx.textAlign = "right";
+  for(let r = 0; r < NG.R; r++){
+    const done = sameRuns(runsOf(NG.g[r]), NG.rows[r]) && NG.g[r].every(v => v !== -1);
+    ctx.fillStyle = done ? "#15803d" : "#333";
+    NG.rows[r].forEach((v, i) => ctx.fillText(String(v), left - 4 - (NG.rows[r].length - 1 - i) * 11.5, top + r * cs + cs / 2 + 0.5));
+  }
+  for(let r = 0; r < NG.R; r++) for(let c = 0; c < NG.C; c++){
+    const v = NG.g[r][c], x = left + c * cs, y = top + r * cs;
+    ctx.fillStyle = v === 1 ? (inv ? "#000" : "#1f2937") : v === 0 ? "#fff" : (((r / 5 | 0) + (c / 5 | 0)) % 2 ? "#e8e8ee" : "#f4f4f8");
+    if(inv && v === -1) ctx.fillStyle = "#777";
+    ctx.fillRect(x, y, cs, cs);
+    if(v === 0 && !inv){ ctx.fillStyle = "#c7c7cf"; ctx.fillRect(x + cs / 2 - 1, y + cs / 2 - 1, 2, 2); }
+    if(NG.bad && NG.bad[r][c]){ ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, cs - 2, cs - 2); }
+  }
+  ctx.lineWidth = 1;
+  for(let c = 0; c <= NG.C; c++){ ctx.strokeStyle = c % 5 ? "#c4c4cc" : "#333"; ctx.beginPath(); ctx.moveTo(left + c * cs + 0.5, top); ctx.lineTo(left + c * cs + 0.5, top + NG.R * cs); ctx.stroke(); }
+  for(let r = 0; r <= NG.R; r++){ ctx.strokeStyle = r % 5 ? "#c4c4cc" : "#333"; ctx.beginPath(); ctx.moveTo(left, top + r * cs + 0.5); ctx.lineTo(left + NG.C * cs, top + r * cs + 0.5); ctx.stroke(); }
+}
+const ngAllSatisfied = () => NG.g.every((row, r) => sameRuns(runsOf(row), NG.rows[r])) && NG.cols.every((cl, c) => sameRuns(runsOf(NG.g.map(row => row[c])), cl));
+function ngStatus(extra){
+  const unk = NG.g.flat().filter(v => v === -1).length;
+  const bad = extra && extra.startsWith("contradiction");
+  $("ngout").innerHTML = (extra ? extra + " " : "") + "Solver passes: " + NG.passes + ". Unknown cells: " + unk.toLocaleString() + " of " + (NG.R * NG.C).toLocaleString() + "." +
+    (bad ? " A hand-placed cell must be wrong: press “check” to find it, or “clear”." : unk === 0 && ngAllSatisfied() ? " Solved: tick “show letters white on black” to read ENTRY 6." : "");
+}
+$("ngstep").onclick = () => { NG.bad = null; const r = ngPass(); ngDraw(); ngStatus(r === "stuck" ? "No further progress from line logic." : r === "ok" ? "" : r + "."); };
+$("ngsolve").onclick = () => { NG.bad = null; let r; do { r = ngPass(); } while(r === "ok" && NG.g.flat().includes(-1)); ngDraw(); ngStatus(r.startsWith("contra") ? r + "." : ""); };
+$("ngclear").onclick = () => { NG.g = Array.from({length: NG.R}, () => new Array(NG.C).fill(-1)); NG.passes = 0; NG.bad = null; ngDraw(); ngStatus(""); };
+$("ngcheck").onclick = () => {
+  const S = Array.from({length: NG.R}, () => new Array(NG.C).fill(-1)), save = NG.g, sp = NG.passes;
+  NG.g = S; let r; do { r = ngPass(); } while(r === "ok"); const sol = NG.g; NG.g = save; NG.passes = sp;
+  NG.bad = NG.g.map((row, i) => row.map((v, j) => v !== -1 && v !== sol[i][j]));
+  const nb = NG.bad.flat().filter(Boolean).length; ngDraw(); ngStatus(nb ? nb + " cell" + (nb > 1 ? "s" : "") + " wrong (outlined in red)." : "No mistakes so far.");
+};
+$("nginv").onchange = ngDraw;
+$("ngcanvas").onclick = e => {
+  const cv = $("ngcanvas"), rect = cv.getBoundingClientRect(), sx = cv.width / rect.width, sy = cv.height / rect.height;
+  const x = (e.clientX - rect.left) * sx - NG.geo.left, y = (e.clientY - rect.top) * sy - NG.geo.top;
+  const c = Math.floor(x / NG.geo.cs), r = Math.floor(y / NG.geo.cs);
+  if(r < 0 || c < 0 || r >= NG.R || c >= NG.C) return;
+  NG.g[r][c] = NG.g[r][c] === -1 ? 1 : NG.g[r][c] === 1 ? 0 : -1; NG.bad = null; ngDraw(); ngStatus("");
+};
+ngDraw();
+
+// ---------------- signal 7: copy fix, RSA, Hill ----------------
+const COPY_INV = {"2":"0","5":"1","3":"2","6":"3","9":"4","7":"5","4":"6","8":"7","1":"8","0":"9"};
+$("rhfix").onclick = () => { $("rhfixout").textContent = $("rhcopy").value.replace(/[0-9]/g, d => COPY_INV[d]); };
+const bgcd = (a, b) => { while(b){ [a, b] = [b, a % b]; } return a; };
+const bpow = (b, e, m) => { let r = 1n; b %= m; while(e > 0n){ if(e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+const binv = (a, m) => {   // extended Euclid: s0 * a = r0 (mod m) throughout
+  let [r0, r1] = [((a % m) + m) % m, m], [s0, s1] = [1n, 0n];
+  while(r1){ const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+  return ((s0 % m) + m) % m;
+};
+const bits = n => n.toString(2).length;
+function bytesText(m){
+  let h = m.toString(16); if(h.length % 2) h = "0" + h;
+  const b = h.match(/../g).map(x => parseInt(x, 16));
+  return b.every(x => x >= 32 && x < 127) ? "<b class='mono'>" + esc(String.fromCharCode(...b)) + "</b>" : "<span class='mono'>0x" + h.slice(0, 64) + (h.length > 64 ? "…" : "") + "</span> (not text)";
+}
+$("rhgo").onclick = () => {
+  let N, C, e;
+  try{ N = ["rhn1", "rhn2", "rhn3"].map(id => BigInt($(id).value.replace(/\s/g, ""))); C = ["rhc1", "rhc2", "rhc3"].map(id => BigInt($(id).value.replace(/\s/g, ""))); e = BigInt($("rhe").value.trim()); }
+  catch(err){ $("rhout").textContent = "All fields must be whole numbers."; return; }
+  const f = [null, null, null]; let html = "";
+  for(const [i, j] of [[0, 1], [0, 2], [1, 2]]){
+    const g = bgcd(N[i], N[j]);
+    html += "gcd(N" + (i + 1) + ", N" + (j + 1) + ") = " + (g === 1n ? "1" : "a " + bits(g) + "-bit number") + "<br>";
+    if(g > 1n && g < N[i]){ f[i] = g; f[j] = g; }
+  }
+  for(let i = 0; i < 3; i++){
+    const L = "ABC"[i];
+    if(!f[i]){ html += "<br>letter " + L + ": no factor of N" + (i + 1) + " known, stays sealed."; continue; }
+    const p = f[i], q = N[i] / p, phi = (p - 1n) * (q - 1n);
+    if(bgcd(e, phi) !== 1n){ html += "<br>letter " + L + ": e isn’t invertible mod φ(N" + (i + 1) + ")."; continue; }
+    const d = binv(e, phi), m = bpow(C[i], d, N[i]);
+    html += "<br>letter " + L + ": N" + (i + 1) + " = p × q with p of " + bits(p) + " bits; m = " + bytesText(m);
+  }
+  $("rhout").innerHTML = html;
+};
+const HL = {
+  v: s => s.toUpperCase().replace(/[^A-Z]/g, "").split("").map(c => c.charCodeAt(0) - 65),
+  det: M => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]),
+  mod: x => ((x % 26) + 26) % 26,
+  inv(M){
+    const d = HL.mod(HL.det(M)); let di = -1; for(let k = 1; k < 26; k++) if(d * k % 26 === 1){ di = k; break; }
+    if(di < 0) return null;
+    const c = (r, s) => { const m = [0, 1, 2].filter(x => x !== r).map(x => [0, 1, 2].filter(y => y !== s).map(y => M[x][y])); return (m[0][0] * m[1][1] - m[0][1] * m[1][0]) * ((r + s) % 2 ? -1 : 1); };
+    return [0, 1, 2].map(i => [0, 1, 2].map(j => HL.mod(di * c(j, i))));
+  },
+  mul: (M, cols) => cols.map(col => [0, 1, 2].map(i => HL.mod(M[i][0] * col[0] + M[i][1] * col[1] + M[i][2] * col[2]))),
+  blocks: a => { const out = []; for(let i = 0; i + 2 < a.length; i += 3) out.push(a.slice(i, i + 3)); return out; },
+  text: cols => cols.flat().map(x => String.fromCharCode(x + 65)).join(""),
+  keyFromInput(){ const a = $("hlkey").value.trim().split(/[\s,]+/).map(Number); if(a.length !== 9 || a.some(isNaN)) return null; return [a.slice(0, 3), a.slice(3, 6), a.slice(6, 9)].map(r => r.map(HL.mod)); }
+};
+$("hlcrack").onclick = () => {
+  const C = HL.blocks(HL.v($("hlct").value)), P = HL.blocks(HL.v($("hlcrib").value)), n = Math.min(C.length, P.length);
+  if(n < 3){ $("hlout").textContent = "The crib needs at least 9 letters (three blocks)."; return; }
+  for(let a = 0; a < n; a++) for(let b = a + 1; b < n; b++) for(let c = b + 1; c < n; c++){
+    const Pm = [0, 1, 2].map(i => [P[a][i], P[b][i], P[c][i]]), Pi = HL.inv(Pm);
+    if(!Pi) continue;
+    const Cm = [0, 1, 2].map(i => [C[a][i], C[b][i], C[c][i]]);
+    const K = [0, 1, 2].map(i => [0, 1, 2].map(j => HL.mod(Cm[i][0] * Pi[0][j] + Cm[i][1] * Pi[1][j] + Cm[i][2] * Pi[2][j])));
+    const fits = P.slice(0, n).every((col, k) => HL.mul(K, [col])[0].every((x, i) => x === C[k][i]));
+    $("hlkey").value = K.flat().join(" ");
+    $("hlout").innerHTML = "Key from crib blocks " + (a + 1) + ", " + (b + 1) + ", " + (c + 1) + ": <span class='mono'>[" + K.map(r => r.join(" ")).join(" / ") + "]</span>. " +
+      (fits ? "It fits all " + n + " crib blocks." : "<b>It does not fit the other crib blocks</b>, so the crib is wrong (or misaligned).") + (HL.inv(K) ? "" : " This K has no inverse mod 26.");
+    if(fits && HL.inv(K)) $("hldec").onclick(true);
+    return;
+  }
+  $("hlout").textContent = "No three crib blocks form an invertible matrix mod 26.";
+};
+$("hldec").onclick = keep => {
+  const K = HL.keyFromInput(); if(!K){ $("hlout").textContent = "Enter 9 numbers for the key matrix."; return; }
+  const Ki = HL.inv(K); if(!Ki){ $("hlout").textContent = "That matrix has no inverse mod 26 (its determinant shares a factor with 26)."; return; }
+  const out = "Decrypted: <b class='mono'>" + HL.text(HL.mul(Ki, HL.blocks(HL.v($("hlct").value)))) + "</b>";
+  $("hlout").innerHTML = keep === true ? $("hlout").innerHTML + "<br>" + out : out;
+};
+$("hlenc").onclick = () => {
+  const K = HL.keyFromInput(); if(!K){ $("hlout").textContent = "Enter 9 numbers for the key matrix."; return; }
+  let a = HL.v($("hlct").value); while(a.length % 3) a.push(23);
+  $("hlout").innerHTML = "Encrypted (padded with X): <b class='mono'>" + HL.text(HL.mul(K, HL.blocks(a))) + "</b>";
+};
+
+$("svplay").onclick = () => playSV(false); $("svrev").onclick = () => playSV(true); $("svstop").onclick = stopSV;
+
+// ---- signal 8: follow-along transcript ----
+{
+  const cv = $("cv"), rows = [...document.querySelectorAll("#cvlines tr[data-s]")];
+  const mark = () => { const t = cv.currentTime; rows.forEach(r => r.classList.toggle("on", t >= +r.dataset.s && t < +r.dataset.e + 0.25)); };
+  cv.addEventListener("timeupdate", mark); cv.addEventListener("seeked", mark);
+  rows.forEach(r => r.onclick = () => { cv.currentTime = +r.dataset.s; cv.play().catch(() => {}); });
+  $("cvb").oninput = e => { cv.style.filter = e.target.value === "1" ? "" : `brightness(${e.target.value})`; $("cvbv").textContent = "×" + e.target.value; };
+}
+</script>
+</body>
+</html>

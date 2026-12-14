@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A music based cipher (Organ Cipher, OCED 1.0): solved</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5d6676; --line:#d9dee7; --bg:#fbfbfd; --card:#fff; --acc:#2456c9; --hid:#c62828; --cue:#1565c0; --ok:#2e7d32; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 1160px; margin: 0 auto; padding: 28px 22px 80px; }
+  h1 { font-size: 1.75rem; line-height:1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 42px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .result { background: #eef6ee; border: 1px solid #b9dcb9; border-left: 6px solid var(--ok); border-radius: 8px; padding: 16px 20px; margin: 18px 0; }
+  .result .pt { font: 600 1.22rem/1.5 Georgia, "Times New Roman", serif; }
+  .result .raw { font: 0.95rem/1.6 ui-monospace, Menlo, Consolas, monospace; color:#333; margin-top:8px; word-break: break-word; }
+  .tag { display:inline-block; font-size:.78rem; font-weight:700; letter-spacing:.04em; padding:2px 8px; border-radius:10px; background:var(--ok); color:#fff; vertical-align:middle; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+  code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+  table { border-collapse: collapse; margin: 8px 0; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #f1f3f8; }
+  td.c, th.c { text-align:center; }
+  .hid { color: var(--hid); font-weight: 700; }
+  .cue { color: var(--cue); font-weight: 700; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  img.score { width: 100%; border: 1px solid var(--line); border-radius: 6px; background:#fff; }
+  .scroll { overflow-x: auto; }
+  #viz { display:flex; flex-wrap: wrap; gap: 10px; }
+  #viz svg, #encViz svg { background:#fff; border:1px solid var(--line); border-radius:6px; }
+  .encviz { display:flex; flex-wrap: wrap; gap: 10px; }
+  textarea { width:100%; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; border:1px solid #c7cdd8; border-radius:6px; padding:8px; }
+  button { font: inherit; font-size:.92rem; padding: 6px 14px; border-radius: 6px; border: 1px solid #9fb0d6; background:#e9effc; color:#173a8a; cursor:pointer; margin: 4px 6px 4px 0; }
+  button:hover { background:#dbe5fb; }
+  .controls label { margin-right: 16px; font-size:.92rem; }
+  .out { font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; background:#f6f7fa; border:1px solid var(--line); border-radius:6px; padding:10px 12px; white-space: pre-wrap; word-break: break-word; }
+  .legend span { margin-right: 18px; }
+  ol li, ul li { margin: 4px 0; }
+  .grid3 { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  a { color: var(--acc); }
+  .err { color: var(--hid); font-weight:600; }
+  #transTable td { white-space: nowrap; }
+  .grid3 { align-items: start; }
+</style>
+</head>
+<body>
+<main>
+<h1>“A music based cipher, which i can't even begin to imagine how to decode”</h1>
+<p class="sub">Reddit r/Cipher + r/ciphers, u/Successful-Living196, 20 August 2026. The ciphertext is an organ score in MusicXML, made with the poster's own program, “Organ Cipher Encoder and Decoder (OCED) 1.0”. <span class="tag">SOLVED</span> (report written 2026-12-14)</p>
+
+<div class="result">
+  <div class="pt">CAN YOU PLS, TELL ME HOW YOU DECODED THIS? I HAD FUN MAKING IT BUT I WANT TO KNOW JUST HOW HARD OR EASY IT ACTUALLY IS TO SOLVE.</div>
+  <div class="raw">Letter-by-letter reading (<span class="cue">blue</span> = key letter written as a small cue note, <span class="hid">red</span> = key letter hidden in an accidental, <span class="muted">[tr]</span>/<span class="muted">[trem]</span> = ornaments):<br><span id="rawReading"></span></div>
+  <div class="small" style="margin-top:8px">All 81 notes and all 30 grace notes are used. Every word is a real word, and nothing is left over. The comma, “?” and “.” are my reading of the whole-measure rest, the trill and the tremolo (see <a href="#punct">punctuation</a>). The letters themselves are certain.</div>
+</div>
+
+<div class="card">
+<b>How the cipher works (in short).</b>
+<ol>
+  <li><b>The alphabet is laid out on the 27 lines and spaces of the three organ staves.</b> The middle staff (left hand, bass clef, G2…A3) holds <b>A–I</b>. The pedal staff holds <b>J–R</b>; the file writes these notes an octave low (G1…A2), as if the pedal clef were an 8vb bass clef. The top staff (right hand, treble, E4…E5) holds <b>S–Z</b>. Its top space F5 is never used.</li>
+  <li><b>One word per beat.</b> The beat is split evenly into 1, 2, 3, 4 or 6 slots (quarter, eighths, triplets, 16ths, sextuplets). Each slot holds exactly one note, on whichever staff its letter lives. An <b>arpeggio sign</b> on the last note marks the end of each word.</li>
+  <li><b>Three key letters per measure.</b> Each measure opens with three grace notes: one with a natural, one with a sharp, one with a flat. A key letter is either written as a small <b>cue note</b> at the grace note's exact pitch, or <b>hidden</b>. A natural, sharp or flat on a normal-size note means “first insert the key letter whose grace note has this accidental”. This lets long words fit the 1/2/3/4/6-slot rhythm. DECODED and ACTUALLY each use 6 slots.</li>
+  <li><b>Everything else is camouflage.</b> The key signature alternates between F major and D major, and enharmonic spellings like E♯, B♯, F♭ and C♭ appear. Neither changes a letter. A note's letter comes only from its staff position.</li>
+</ol>
+</div>
+
+<h2 id="source">1. Source material</h2>
+<div class="card">
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/Cipher/comments/1vtb5xo/a_music_based_cipher_which_i_cant_even_begin_to/">r/Cipher 1vtb5xo</a>, “A music based cipher, which i can't even begin to imagine how to decode”, by <b>u/Successful-Living196</b>, 2026-08-20 06:07 UTC. Body: <i>“the metadata does not lead anywhere btw.”</i> plus a link: <a href="https://drive.google.com/file/d/1-E-GkBY8PZLtNy1asLaFC9mJNME4smbo/view?usp=sharing">musicXML file</a> (Google Drive, served as <code>ciphertext.musicxml</code>, 59,737 bytes). The post has no images.</li>
+  <li>Cross-post: <a href="https://www.reddit.com/r/ciphers/comments/1vtb6jg/a_music_based_cipher_which_i_cant_even_begin_to/">r/ciphers 1vtb6jg</a> (same title, flair “Challenge”, links to the r/Cipher post).</li>
+  <li>Comments (read via the <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a> and <a href="https://api.pullpush.io/">Pullpush</a> archives, since reddit.com is blocked here):
+    <ul>
+      <li><b>u/ContributingHelper</b> (r/Cipher): <i>“There's an episodd of an American crime show, Profiler. They use a similar copher in an episode in Season 2. If you find the episode, I recommend watching it to see how they decode the cipher.”</i> I could not identify that episode. The OCED scheme is the poster's own design and does not need it.</li>
+      <li>AutoModerator's standard reply in r/ciphers. Neither thread has any other comments and neither was solved there.</li>
+    </ul></li>
+  <li>The poster's history (<a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Successful-Living196&amp;limit=100">posts</a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=Successful-Living196&amp;limit=100">comments</a>) shows a classical musician (cello, flair “Classical Musician”) who has posted music-note puns. It has no hints and no other versions of the cipher.</li>
+  <li>File metadata, as the poster warned, is a dead end: composer <code>john doe</code>, software <code>Organ Cipher Encoder and Decoder (OCED) 1.0</code>, encoding-date <code>never</code>, creationDate <code>also never</code>. The header (Leland/Edwin fonts, volume 78.7402, staff-distance values) comes from a MuseScore 4 export. The note data was written by a script (Python ElementTree style <code>&lt;rest /&gt;</code>, no stems, beams, tuplet markup or note types on tuplets). A web search found no public program called OCED.</li>
+  <li>Local copies: <a href="src/ciphertext.musicxml">src/ciphertext.musicxml</a> (original), plus the archive JSON in <a href="src/">src/</a>.</li>
+</ul>
+</div>
+
+<h3>The score</h3>
+<p class="small muted">Rendered with Verovio from a render-friendly copy (<a href="results/ciphertext_render.musicxml">results/ciphertext_render.musicxml</a>, made by <a href="work/repair_for_render.py">work/repair_for_render.py</a>). That copy adds note types and tuplet ratios to the triplets and sextuplets, and draws the pedal staff with an 8vb bass clef so its notes sit on the staff like the encoder meant. No pitch was changed. Verovio does not draw the arpeggio signs or shrink the cue notes. Both are shown in the visualizer below.</p>
+<img class="score" src="img/score.png" alt="Rendered three-staff organ score of the 11-measure ciphertext">
+
+<h2 id="key">2. The key</h2>
+<div class="grid3" style="grid-template-columns: 370px 1fr;">
+<div class="card">
+<h3 style="margin-top:0">Alphabet on the staves</h3>
+<div id="alphaGrid"></div>
+<p class="small muted">Position 0 is the bottom line of each staff. The pedal letters J–R are written an octave below the printed bass staff (G1…A2). In MuseScore they appear on ledger lines; with an 8vb bass clef they sit on the staff.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Full key table (letter ↔ staff position ↔ written pitch)</h3>
+<div id="keyTable" class="scroll"></div>
+<p class="small muted">The letter depends only on staff + line/space. Any accidental (♮ ♯ ♭) on the same line or space gives the same letter: E♯4, E4 and E♭4 on the treble bottom line are all <b>S</b>. In the original, letters Q, X, Z and the spare F5 slot never occur.</p>
+</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">The 10 per-measure key letters (grace notes)</h3>
+<div id="graceTable" class="scroll"></div>
+<p class="small muted">Measure 2 is a whole-measure rest and has no grace notes. Every grace triple has exactly one ♮, one ♯ and one ♭. Every key letter is used in its measure, as a cue note, as a hidden letter, or both.</p>
+</div>
+
+<h2 id="viz-h">3. Visualizer</h2>
+<p class="small">Each card is one measure, with staves I (treble, S–Z), II (bass, A–I) and Ped (J–R), drawn on the staff the way the encoder laid them out. The small slashed notes on the left are the grace notes (key letters). Small blue noteheads are cue notes. Accidentals in <span class="hid">red</span> on normal notes stand for a <span class="hid">hidden key letter</span>, shown in red before the note's own letter. A wavy line marks each word's last note (arpeggio). Dashed lines are beats. Hover over a note for details.</p>
+<div class="controls"><label><input type="checkbox" id="optLetters" checked> letters under notes</label><label><input type="checkbox" id="optWords" checked> words under beats</label><label><input type="checkbox" id="optKey" checked> key letters in header</label></div>
+<div id="viz"></div>
+
+<h2 id="transcription">4. Transcription</h2>
+<p class="small">Read by machine straight from the MusicXML, so pitches, accidentals, sizes, staves and rhythm are exact. Reading confidence is 100%; no handwriting or image reading was involved. The same table, with every column, is in <a href="results/transcription.tsv">results/transcription.tsv</a>. The raw event dump is in <a href="results/dump.txt">results/dump.txt</a>.</p>
+<div class="card small">
+Layout: 3/4, <code>divisions</code> = 24 per quarter, 11 measures, 3 staves (G clef; F clef; F clef). Key signature: m1 1♭, m2–3 2♯, then alternating 1♭/2♯ (m4 1♭ … m11 2♯). 111 pitched notes: 30 grace notes (all marked <code>&lt;grace/&gt;&lt;cue/&gt;</code>), 31 cue notes and 50 normal notes. 168 rests. 29 arpeggio signs. A trill on the last 16th of m4, placed on the note and on the rests of the other two staves. A single-stroke tremolo on the last note of m11. Final light-heavy barline. The triplet (duration 8) and sextuplet (duration 4) notes have no <code>&lt;type&gt;</code> or <code>&lt;time-modification&gt;</code>, so some programs show them oddly. The durations are still exact.
+</div>
+<div id="transTable" class="scroll"></div>
+
+<h2 id="evidence">5. Evidence and controls</h2>
+<div class="card">
+<h3 style="margin-top:0">Structural rules, checked on every note (<a href="work/verify_rules.py">work/verify_rules.py</a> → <a href="results/verify_rules.txt">results/verify_rules.txt</a>)</h3>
+<ul>
+  <li>All 111 pitched notes lie on staff positions 0–8 of their own staff (the pedal an octave low). That gives 27 cells, one per letter plus a spare.</li>
+  <li>All 29 beats that contain notes have exactly one note per rhythmic slot across the three staves. The music is one melody line spread over the staves.</li>
+  <li>The arpeggio sign sits on the last note of every beat (29/29) and nowhere else.</li>
+  <li>Grace triples: 10/10 measures have exactly {♮, ♯, ♭}.</li>
+  <li>Cue notes: 31/31 repeat the exact pitch and accidental of a grace note in the same measure. No normal note has a grace note's pitch name, and no normal note's letter is one of its measure's key letters.</li>
+  <li>Hidden letters: 16 normal-size notes carry an accidental (4 ♮, 6 ♯, 6 ♭). In 16/16 cases the key letter with that accidental is exactly the letter missing from the plain reading: c<b>A</b>N, p<b>L</b>s, <b>H</b>ow, y<b>O</b>u, d<b>E</b>coded, <b>F</b>un, m<b>A</b>k<b>I</b>ng, w<b>A</b>nt, <b>T</b>o, e<b>A</b>sy, <b>I</b>t, <b>A</b>ctua<b>L</b>ly, <b>I</b>s, so<b>L</b>ve. No note without an accidental ever needs an insertion.</li>
+  <li>Result: 29 beats give 29 English words, with every note and grace note used. Read without the insertion rule, the plain staff-position text already reads “CN YOU PS / TELL ME OW YU DCODED THIS I HAD UN MKNG IT BUT I WNT O KNOW JUST HOW HARD OR ESY T CTUALY S TO SOVE”. Chance cannot produce that.</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Solver runs (how the alphabet was found, with null controls)</h3>
+<p class="small">The solver is an injective substitution annealer (<a href="work/monosolve.c">work/monosolve.c</a>) scored with AZdecrypt 5-gram tables (jarlve reddit v1912, letters and letters+spaces). Each “null” is the same symbols shuffled in random order. The planted control is an 81-letter English sentence, encrypted the same way.</p>
+<table>
+<tr><th>Stream</th><th class="c">best score</th><th class="c">shuffled nulls</th><th>verdict</th></tr>
+<tr><td>Planted English control, 81 letters, no spaces</td><td class="c">11,630</td><td class="c">n/a</td><td>solved 100%</td></tr>
+<tr><td>Notes as (staff, position), no word breaks</td><td class="c">8,917</td><td class="c">n/a</td><td>null level</td></tr>
+<tr><td>Cue class + (staff, position), no word breaks</td><td class="c">9,520</td><td class="c">8,635–9,316</td><td>null level (the hidden letters break mono-sub)</td></tr>
+<tr><td>Other reading orders (staff by staff, measure/staff, grace only, normal only, cue only)</td><td class="c">per-5-gram 108–152</td><td class="c">same as nulls</td><td>nothing</td></tr>
+<tr><td><b>(staff, position), beat = word (spaced 27-letter table)</b></td><td class="c"><b>14,791</b></td><td class="c">12,468 / 13,090 / 13,338</td><td><b>signal</b>: “…YOU…TELL…THIS I HAD…IT BUT I…JUST…HAND ON…”</td></tr>
+<tr><td>Cue class + (staff, position), beat = word</td><td class="c">14,403</td><td class="c">13,084–13,393</td><td>weaker signal</td></tr>
+<tr><td>Pitch class, beat = word</td><td class="c">13,136</td><td class="c">13,256–13,488</td><td>below nulls</td></tr>
+</table>
+<p class="small">The best spaced key had only partly converged, but it put staff I positions 0, 1, 2 at S, T, U and most of staff II in alphabetical order. That suggested reading the 27 cells as A–Z in staff order II, Ped, I. The plain readout then gave the near-English text above, and the holes in it led straight to the accidental rule.</p>
+</div>
+
+<h3 id="punct">Punctuation (the uncertain part)</h3>
+<div class="card small">
+Three non-letter marks remain, each in a word-final slot or between phrases. The <b>whole-measure rest</b> (m2) comes after “CAN YOU PLS”. The <b>trill</b> (m4, last 16th) comes after “…DECODED THIS”; it is the only mark the encoder put on all three staves, including on rests. The <b>tremolo</b> is on the very last note, after “…TO SOLVE”. The two ornaments are different marks at the ends of two sentences. The first sentence is a question and the second a statement, so I read trill = “?” and tremolo = “.”. I read the rest measure as a comma or pause. It could also be a line break, or the trill could be a plain full stop. The letters are the same either way.
+</div>
+
+<h2 id="decoder">6. Decoder (any OCED-style MusicXML)</h2>
+<p class="small">Paste or load a MusicXML file. The decoder reads each measure's three grace notes as the ♮/♯/♭ key letters. It reads every other note by staff and line/space. It inserts the key letter before any normal-size note that carries an accidental, and ends a word at each arpeggio (or beat). The box starts with the original ciphertext.</p>
+<div class="controls"><button id="btnDecode">Decode</button><button id="btnReset">Load original ciphertext</button><label>or load a file: <input type="file" id="fileIn" accept=".musicxml,.xml"></label></div>
+<textarea id="xmlIn" rows="8" spellcheck="false"></textarea>
+<div id="decOut" class="out" style="margin-top:8px"></div>
+
+<h2 id="encoder">7. Encoder (text → OCED-style MusicXML)</h2>
+<p class="small">This rebuilds the scheme. Words go 3 per measure (a comma, semicolon or new line closes the measure and adds a whole-measure rest). For each measure it picks three key letters and gives them ♮/♯/♭ at random. Each key-letter occurrence becomes a cue note or is hidden in the next letter's accidental, chosen so every word fits 1, 2, 3, 4 or 6 slots. “?” becomes a trill, and “.” or “!” becomes a tremolo. The output is real MusicXML (with proper tuplet markup) that opens in MuseScore. The decoder above reads it back.</p>
+<div class="controls"><label>seed <input type="number" id="encSeed" value="1663" style="width:90px"></label><button id="btnEncode">Encode</button><a id="dlLink" download="oced_message.musicxml" style="display:none">download MusicXML</a></div>
+<textarea id="encIn" rows="3">Can you pls, tell me how you decoded this? I had fun making it but I want to know just how hard or easy it actually is to solve.</textarea>
+<div id="encMsg" class="out" style="margin-top:8px"></div>
+<div id="encViz" class="encviz" style="margin-top:8px"></div>
+<details style="margin-top:8px"><summary class="small">generated MusicXML</summary><textarea id="encXml" rows="10" spellcheck="false"></textarea></details>
+
+<h2 id="how">8. How it was found</h2>
+<div class="card">
+<ol>
+  <li>Got the post and comments from Arctic Shift and Pullpush, and the linked file from Google Drive (<code>uc?export=download</code>). Dumped every MusicXML element (<a href="work/dump.py">work/dump.py</a>, <a href="work/parse.py">work/parse.py</a>).</li>
+  <li>Broke the score into beats (<a href="work/groups.py">work/groups.py</a>). Each beat is one melody line spread over the staves: n evenly spaced slots with n in {1,2,3,4,6}, one note per slot, an arpeggio on the last note. The beat sizes looked like Morse letter lengths, but no binary note feature gave Morse (<a href="work/morse_test.py">work/morse_test.py</a>).</li>
+  <li>Spotted that every measure has exactly three grace notes, one ♮, one ♯ and one ♭. Every small cue note copies one of them.</li>
+  <li>Counted staff positions. Every note sits on line/space 0–8 of its staff (the pedal an octave low): 3 × 9 = 27 cells. As substitution symbols, the (staff, position) pairs gave 22 symbols over 81 notes.</li>
+  <li>Plain 5-gram mono-substitution runs were at null level (table above). Treating each beat as a word and running the spaced solver beat the shuffled nulls by about 1,500 points. Its partial key showed the alphabetical layout: A–I on staff II, J–R on the pedal, S–Z on staff I.</li>
+  <li>Reading the notes through that layout gave “CN YOU PS / TELL ME OW YU DCODED THIS…”. Every missing letter sat just before a normal-size note with an accidental, and was the measure's grace-note letter with that same accidental (16/16). The full message followed (<a href="work/decode.py">work/decode.py</a> → <a href="results/decoded.txt">results/decoded.txt</a>).</li>
+</ol>
+</div>
+
+<h2 id="credits">9. Credits and links</h2>
+<div class="card small">
+<ul>
+  <li>Cipher and challenge: <b>u/Successful-Living196</b>, who wrote the OCED program and posted <a href="https://www.reddit.com/r/Cipher/comments/1vtb5xo/a_music_based_cipher_which_i_cant_even_begin_to/">r/Cipher 1vtb5xo</a> and <a href="https://www.reddit.com/r/ciphers/comments/1vtb6jg/a_music_based_cipher_which_i_cant_even_begin_to/">r/ciphers 1vtb6jg</a>. The ciphertext file is on <a href="https://drive.google.com/file/d/1-E-GkBY8PZLtNy1asLaFC9mJNME4smbo/view?usp=sharing">Google Drive</a>.</li>
+  <li>Thread comment: <b>u/ContributingHelper</b> suggested the TV series <i>Profiler</i> (season 2) as a source of ideas.</li>
+  <li>Archives: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1vtb5xo,1vtb6jg">Arctic Shift posts</a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1vtb5xo&amp;limit=100">comments 1vtb5xo</a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1vtb6jg&amp;limit=100">comments 1vtb6jg</a>, and Pullpush (<a href="https://api.pullpush.io/reddit/search/comment/?link_id=1vtb5xo&amp;size=100">1vtb5xo</a>).</li>
+  <li>Tools: <a href="https://www.verovio.org/">Verovio</a> 6.4.1 (score rendering), and the AZdecrypt 5-gram tables (jarlve reddit v1912) by Jarl Van Eycke, from <a href="https://github.com/louiehelm/azdecrypt">github.com/louiehelm/azdecrypt</a>.</li>
+  <li>Decipherment and report: this repository, 2026-12-14. Files: <a href="work/">work/</a> (scripts), <a href="results/">results/</a> (outputs).</li>
+</ul>
+</div>
+</main>
+
+<script id="cipherxml" type="text/plain"><?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <identification>
+    <creator type="composer">john doe</creator>
+    <encoding>
+      <software>Organ Cipher Encoder and Decoder (OCED) 1.0</software>
+      <encoding-date>never</encoding-date>
+      <supports element="accidental" type="yes" />
+      <supports element="stem" type="yes" />
+    </encoding>
+    <miscellaneous>
+      <miscellaneous-field name="creationDate">also never</miscellaneous-field>
+    </miscellaneous>
+  </identification>
+  <defaults>
+    <scaling>
+      <millimeters>7</millimeters>
+      <tenths>40</tenths>
+    </scaling>
+    <music-font font-family="Leland" />
+    <word-font font-family="Edwin" font-size="10" />
+  </defaults>
+  <part-list>
+    <score-part id="P1">
+      <part-name print-object="no">Organ</part-name>
+      <part-abbreviation>Org.</part-abbreviation>
+      <score-instrument id="P1-I1">
+        <instrument-name>Organ</instrument-name>
+        <instrument-sound>keyboard.organ</instrument-sound>
+      </score-instrument>
+      <midi-device id="P1-I1" port="1" />
+      <midi-instrument id="P1-I1">
+        <midi-channel>1</midi-channel>
+        <midi-program>20</midi-program>
+        <volume>78.7402</volume>
+        <pan>0</pan>
+      </midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <print>
+        <staff-layout number="2">
+          <staff-distance>65</staff-distance>
+        </staff-layout>
+        <staff-layout number="3">
+          <staff-distance>108.98</staff-distance>
+        </staff-layout>
+      </print>
+      <attributes>
+        <divisions>24</divisions>
+        <key>
+          <fifths>-1</fifths>
+        </key>
+        <time>
+          <beats>3</beats>
+          <beat-type>4</beat-type>
+        </time>
+        <staves>3</staves>
+        <clef number="1">
+          <sign>G</sign>
+          <line>2</line>
+        </clef>
+        <clef number="2">
+          <sign>F</sign>
+          <line>4</line>
+        </clef>
+        <clef number="3">
+          <sign>F</sign>
+          <line>4</line>
+        </clef>
+      </attributes>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>5</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>1</alter>
+          <octave>1</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>F</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+    </measure>
+    <measure number="2">
+      <attributes>
+        <key>
+          <fifths>2</fifths>
+        </key>
+      </attributes>
+      <note>
+        <rest measure="yes" />
+        <duration>72</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <rest measure="yes" />
+        <duration>72</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <rest measure="yes" />
+        <duration>72</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+    </measure>
+    <measure number="3">
+      <attributes>
+        <key>
+          <fifths>2</fifths>
+        </key>
+      </attributes>
+      <note>
+        <pitch>
+          <step>F</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>B</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>D</step>
+          <alter>1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>D</step>
+          <alter>1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>D</step>
+          <alter>1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>B</step>
+          <octave>1</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>B</step>
+          <octave>1</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>B</step>
+          <octave>1</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <alter>-1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+    </measure>
+    <measure number="4">
+      <attributes>
+        <key>
+          <fifths>-1</fifths>
+        </key>
+      </attributes>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>5</octave>
+        </pitch>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>F</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+          <ornaments>
+            <trill-mark />
+          </ornaments>
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>C</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>D</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>C</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>C</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>D</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>C</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <ornaments>
+            <trill-mark />
+          </ornaments>
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+        <notations>
+          <ornaments>
+            <trill-mark />
+          </ornaments>
+        </notations>
+      </note>
+    </measure>
+    <measure number="5">
+      <attributes>
+        <key>
+          <fifths>2</fifths>
+        </key>
+      </attributes>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>C</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>E</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>C</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+    </measure>
+    <measure number="6">
+      <attributes>
+        <key>
+          <fifths>-1</fifths>
+        </key>
+      </attributes>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>F</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>F</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>F</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>F</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>A</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>A</step>
+          <alter>1</alter>
+          <octave>1</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+    </measure>
+    <measure number="7">
+      <attributes>
+        <key>
+          <fifths>2</fifths>
+        </key>
+      </attributes>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>F</step>
+          <alter>1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>B</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>F</step>
+          <alter>1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>A</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>A</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>9</voice>
+        <staff>3</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+    </measure>
+    <measure number="8">
+      <attributes>
+        <key>
+          <fifths>-1</fifths>
+        </key>
+      </attributes>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>F</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>E</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>A</step>
+          <octave>1</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>E</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>1</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>E</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+    </measure>
+    <measure number="9">
+      <attributes>
+        <key>
+          <fifths>2</fifths>
+        </key>
+      </attributes>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>5</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>C</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>G</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>C</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>A</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>A</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <octave>2</octave>
+        </pitch>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>A</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>8</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+    </measure>
+    <measure number="10">
+      <attributes>
+        <key>
+          <fifths>-1</fifths>
+        </key>
+      </attributes>
+      <note>
+        <pitch>
+          <step>F</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>F</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>G</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>D</step>
+          <alter>1</alter>
+          <octave>5</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>4</duration>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>1</voice>
+        <staff>1</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>G</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>A</step>
+          <alter>-1</alter>
+          <octave>3</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>B</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>G</step>
+          <octave>2</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>1</alter>
+          <octave>1</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>1</alter>
+          <octave>1</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>4</duration>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+    </measure>
+    <measure number="11">
+      <attributes>
+        <key>
+          <fifths>2</fifths>
+        </key>
+      </attributes>
+      <note>
+        <pitch>
+          <step>F</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>E</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <pitch>
+          <step>A</step>
+          <alter>-1</alter>
+          <octave>4</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>D</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>D</step>
+          <octave>3</octave>
+        </pitch>
+        <accidental>natural</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>5</voice>
+        <staff>2</staff>
+        <notations>
+          <arpeggiate number="1" />
+          <ornaments>
+            <tremolo type="single">1</tremolo>
+          </ornaments>
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>5</voice>
+        <staff>2</staff>
+      </note>
+      <backup>
+        <duration>72</duration>
+      </backup>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <grace />
+        <cue />
+        <pitch>
+          <step>B</step>
+          <alter>-1</alter>
+          <octave>1</octave>
+        </pitch>
+        <accidental>flat</accidental>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>12</duration>
+        <type>eighth</type>
+        <voice>9</voice>
+        <staff>3</staff>
+        <notations>
+          <arpeggiate number="1" />
+        </notations>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <cue />
+        <pitch>
+          <step>E</step>
+          <alter>1</alter>
+          <octave>2</octave>
+        </pitch>
+        <accidental>sharp</accidental>
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>6</duration>
+        <type>16th</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <note>
+        <rest />
+        <duration>24</duration>
+        <type>quarter</type>
+        <voice>9</voice>
+        <staff>3</staff>
+      </note>
+      <barline location="right">
+        <bar-style>light-heavy</bar-style>
+      </barline>
+    </measure>
+  </part>
+</score-partwise></script>
+<script>
+"use strict";
+const STEPS = 'CDEFGAB';
+const BOTTOM = {1: 30, 2: 18, 3: 11};          // diatonic index of the bottom line: E4, G2, G1 (pedal written 8vb)
+const OFFSET = {2: 0, 3: 9, 1: 18};            // staff II = A-I, Ped = J-R, staff I = S-Z
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#';
+const STAFFNAME = {1: 'I (treble)', 2: 'II (bass)', 3: 'Ped'};
+const ACCSYM = {natural: '♮', sharp: '♯', flat: '♭'};
+const ALTER = {natural: 0, sharp: 1, flat: -1};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function posOf(staff, step, octave) { return 7 * octave + STEPS.indexOf(step) - BOTTOM[staff]; }
+function letterOf(staff, step, octave) { const p = posOf(staff, step, octave); return (p >= 0 && p <= 8) ? ALPHA[OFFSET[staff] + p] : '?'; }
+function noteOfLetter(L) {
+  const i = ALPHA.indexOf(L); const staff = i < 9 ? 2 : (i < 18 ? 3 : 1); const p = i - OFFSET[staff];
+  const d = BOTTOM[staff] + p; return {staff, p, step: STEPS[d % 7], octave: Math.floor(d / 7)};
+}
+function pitchName(n) { return n.step + ({1: '♯', '-1': '♭', 0: ''}[n.alter || 0]) + n.octave; }
+function kids(el, tag) { return Array.from(el.children).filter(c => c.tagName === tag); }
+function kid(el, tag) { return kids(el, tag)[0] || null; }
+
+/* ---------- parse MusicXML into measures ---------- */
+function parseScore(xmlText) {
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('not well-formed XML');
+  const part = doc.getElementsByTagName('part')[0];
+  if (!part) throw new Error('no <part> element');
+  let fifths = 0; const measures = [];
+  for (const m of kids(part, 'measure')) {
+    const M = {number: m.getAttribute('number'), fifths: null, grace: [], slots: [], restMarks: {}};
+    let pos = 0, lastStart = 0;
+    for (const el of Array.from(m.children)) {
+      if (el.tagName === 'attributes') { const k = el.getElementsByTagName('fifths')[0]; if (k) fifths = +k.textContent; }
+      else if (el.tagName === 'backup') pos -= +kid(el, 'duration').textContent;
+      else if (el.tagName === 'forward') pos += +kid(el, 'duration').textContent;
+      else if (el.tagName === 'note') {
+        const st = kid(el, 'staff') ? +kid(el, 'staff').textContent : 1;
+        const d = kid(el, 'duration'); const dur = d ? +d.textContent : 0;
+        const chord = !!kid(el, 'chord'); const start = chord ? lastStart : pos;
+        const marks = [];
+        const nots = kid(el, 'notations');
+        if (nots) for (const t of ['arpeggiate', 'trill-mark', 'tremolo']) if (nots.getElementsByTagName(t).length) marks.push(t);
+        const acc = kid(el, 'accidental') ? kid(el, 'accidental').textContent.trim() : null;
+        const p = kid(el, 'pitch');
+        if (kid(el, 'grace')) {
+          if (p) M.grace.push({staff: st, step: kid(p, 'step').textContent, alter: kid(p, 'alter') ? +kid(p, 'alter').textContent : 0, octave: +kid(p, 'octave').textContent, acc});
+          continue;
+        }
+        if (kid(el, 'rest') || !p) { if (marks.length) (M.restMarks[start] = M.restMarks[start] || []).push(...marks); }
+        else M.slots.push({pos: start, dur, staff: st, step: kid(p, 'step').textContent, alter: kid(p, 'alter') ? +kid(p, 'alter').textContent : 0,
+                           octave: +kid(p, 'octave').textContent, acc, cue: !!kid(el, 'cue'), marks});
+        lastStart = start; if (!chord) pos += dur;
+      }
+    }
+    M.fifths = fifths; M.slots.sort((a, b) => a.pos - b.pos || a.staff - b.staff); measures.push(M);
+  }
+  return measures;
+}
+
+/* ---------- decode ---------- */
+function decodeScore(measures) {
+  const words = []; const perMeasure = [];
+  for (const M of measures) {
+    const key = {};
+    for (const g of M.grace) if (g.acc) key[g.acc] = letterOf(g.staff, g.step, g.octave);
+    const mw = [];
+    if (!M.slots.length) { words.push({pause: true, measure: M.number}); perMeasure.push({M, key, words: [{pause: true}]}); continue; }
+    let cur = null;
+    M.slots.forEach((s, i) => {
+      if (!cur) cur = {letters: [], beat: Math.floor(s.pos / 24), measure: M.number, punct: ''};
+      const L = letterOf(s.staff, s.step, s.octave);
+      s.letter = L; s.hidden = (s.acc && !s.cue && key[s.acc]) ? key[s.acc] : null;
+      if (s.hidden) cur.letters.push({ch: s.hidden, kind: 'hid'});
+      cur.letters.push({ch: L, kind: s.cue ? 'cue' : 'norm'});
+      const mk = s.marks.concat(M.restMarks[s.pos] || []);
+      if (mk.includes('trill-mark')) cur.punct = '?';
+      if (mk.includes('tremolo')) cur.punct = '.';
+      const next = M.slots[i + 1];
+      const endHere = s.marks.includes('arpeggiate') || !next || Math.floor(next.pos / 24) !== Math.floor(s.pos / 24);
+      if (endHere) { words.push(cur); mw.push(cur); cur = null; }
+    });
+    perMeasure.push({M, key, words: mw});
+  }
+  let text = '', raw = '';
+  for (const w of words) {
+    if (w.pause) { text = text.replace(/ $/, '') + ', '; raw += '/ '; continue; }
+    const s = w.letters.map(l => l.ch).join('');
+    text += s + w.punct + ' ';
+    raw += w.letters.map(l => l.kind === 'hid' ? '<span class="hid">' + l.ch.toLowerCase() + '</span>' : (l.kind === 'cue' ? '<span class="cue">' + l.ch + '</span>' : l.ch)).join('')
+        + (w.punct ? '<span class="muted">' + (w.punct === '?' ? '[tr]' : '[trem]') + '</span>' : '') + ' ';
+  }
+  return {words, perMeasure, text: text.trim(), raw: raw.trim()};
+}
+
+/* ---------- SVG visualizer ---------- */
+const STAFF_ORDER = [1, 2, 3];
+function measureSVG(M, info, opts) {
+  const beatW = 120, left = 40, gW = Math.max(46, 18 * M.grace.length + 16);
+  const empty = !M.slots.length;
+  const W = left + (empty ? 150 : gW + 3 * beatW) + 12, H = 312;
+  const yb = d => 84 + d * 78;   // bottom line y of displayed staff d
+  const o = [];
+  o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system,Helvetica,Arial,sans-serif">`);
+  const ks = M.fifths < 0 ? (-M.fifths) + '♭' : (M.fifths > 0 ? M.fifths + '♯' : '0');
+  let head = `m. ${M.number}  ·  key sig ${ks}`;
+  if (opts.key && Object.keys(info.key).length) head += '  ·  ' + ['natural', 'sharp', 'flat'].filter(a => info.key[a]).map(a => ACCSYM[a] + '=' + info.key[a]).join('  ');
+  o.push(`<text x="8" y="17" font-size="12.5" font-weight="600" fill="#1d2330">${esc(head)}</text>`);
+  STAFF_ORDER.forEach((s, d) => {
+    const b = yb(d);
+    for (let i = 0; i < 5; i++) o.push(`<line x1="${left - 4}" x2="${W - 8}" y1="${b - 8 * i}" y2="${b - 8 * i}" stroke="#8a93a3" stroke-width="0.8"/>`);
+    o.push(`<text x="4" y="${b - 18}" font-size="9.5" fill="#5d6676">${['I', 'II', 'Ped'][d]}</text>`);
+    o.push(`<text x="4" y="${b - 6}" font-size="9.5" fill="#5d6676">${['S–Z', 'A–I', 'J–R'][d]}</text>`);
+  });
+  o.push(`<line x1="${left - 4}" x2="${left - 4}" y1="${yb(0) - 32}" y2="${yb(2)}" stroke="#555" stroke-width="1"/>`);
+  o.push(`<line x1="${W - 8}" x2="${W - 8}" y1="${yb(0) - 32}" y2="${yb(2)}" stroke="#555" stroke-width="1.2"/>`);
+  function head1(x, y, scale, color, slash) {
+    let g = `<ellipse cx="${x}" cy="${y}" rx="${5.2 * scale}" ry="${3.9 * scale}" transform="rotate(-20 ${x} ${y})" fill="${color}"/>`;
+    if (slash) g += `<line x1="${x - 6}" y1="${y + 6}" x2="${x + 6}" y2="${y - 6}" stroke="${color}" stroke-width="1"/>`;
+    return g;
+  }
+  if (empty) {
+    const cx = left + 70;
+    STAFF_ORDER.forEach((s, d) => o.push(`<rect x="${cx - 9}" y="${yb(d) - 24}" width="18" height="5" fill="#333"/>`));
+    o.push(`<text x="${cx}" y="${yb(2) + 30}" font-size="12" text-anchor="middle" fill="#5d6676">whole-measure rest</text>`);
+    o.push(`<text x="${cx}" y="${yb(2) + 46}" font-size="12" text-anchor="middle" fill="#5d6676">(pause / comma)</text>`);
+    o.push('</svg>'); return o.join('');
+  }
+  // grace notes
+  M.grace.forEach((g, i) => {
+    const d = STAFF_ORDER.indexOf(g.staff), x = left + 14 + 18 * i, p = posOf(g.staff, g.step, g.octave), y = yb(d) - 4 * p;
+    const L = letterOf(g.staff, g.step, g.octave);
+    o.push(`<g><title>grace note ${esc(pitchName(g))} (${g.acc}) on staff ${STAFFNAME[g.staff]}, position ${p} = key letter ${L} for ${ACCSYM[g.acc] || ''}</title>`);
+    o.push(head1(x, y, 0.62, '#1565c0', true));
+    if (g.acc) o.push(`<text x="${x - 9}" y="${y + 3.5}" font-size="9" fill="#1565c0">${ACCSYM[g.acc]}</text>`);
+    if (opts.letters) o.push(`<text x="${x}" y="${yb(d) + 13}" font-size="10.5" text-anchor="middle" fill="#1565c0" font-weight="700">${L}</text>`);
+    o.push('</g>');
+  });
+  const x0 = left + gW;
+  o.push(`<line x1="${x0 - 4}" x2="${x0 - 4}" y1="${yb(0) - 34}" y2="${yb(2) + 2}" stroke="#c8ced9" stroke-width="1"/>`);
+  for (let b = 1; b < 3; b++) o.push(`<line x1="${x0 + b * beatW}" x2="${x0 + b * beatW}" y1="${yb(0) - 34}" y2="${yb(2) + 2}" stroke="#c8ced9" stroke-dasharray="3,3"/>`);
+  // slots: group by beat to know subdivision
+  const byBeat = {};
+  M.slots.forEach(s => { const b = Math.floor(s.pos / 24); (byBeat[b] = byBeat[b] || []).push(s); });
+  M.slots.forEach(s => {
+    const b = Math.floor(s.pos / 24), n = Math.round(24 / s.dur) || 1, k = Math.round((s.pos % 24) / s.dur);
+    const x = x0 + b * beatW + (k + 0.5) * beatW / n, d = STAFF_ORDER.indexOf(s.staff), p = posOf(s.staff, s.step, s.octave), y = yb(d) - 4 * p;
+    const col = s.cue ? '#1565c0' : '#1d2330';
+    const L = s.letter || letterOf(s.staff, s.step, s.octave);
+    let tip = `${pitchName(s)} on staff ${STAFFNAME[s.staff]}, position ${p} → ${L}` + (s.cue ? ' (cue note = key letter)' : '') + (s.hidden ? `; ${s.acc} on a normal note → insert ${s.hidden} first` : '');
+    o.push(`<g><title>${esc(tip)}</title>`);
+    o.push(head1(x, y, s.cue ? 0.72 : 1, col, false));
+    if (s.acc) o.push(`<text x="${x - (s.cue ? 11 : 13)}" y="${y + 4}" font-size="${s.cue ? 10 : 12.5}" fill="${s.hidden ? '#c62828' : col}" font-weight="${s.hidden ? 700 : 400}">${ACCSYM[s.acc] || ''}</text>`);
+    if (s.marks.includes('arpeggiate')) o.push(`<path d="M${x + 8},${y - 8} q3,2 0,4 q-3,2 0,4 q3,2 0,4 q-3,2 0,4" fill="none" stroke="#7b8494" stroke-width="1"/>`);
+    const mk = s.marks.concat(M.restMarks[s.pos] || []);
+    if (mk.includes('trill-mark')) o.push(`<text x="${x}" y="${yb(0) - 38}" font-size="12" font-style="italic" font-weight="700" text-anchor="middle" fill="#6a1b9a">tr</text>`);
+    if (mk.includes('tremolo')) o.push(`<line x1="${x - 4}" y1="${y - 9}" x2="${x + 4}" y2="${y - 13}" stroke="#6a1b9a" stroke-width="2.2"/>`);
+    if (opts.letters) {
+      const lab = (s.hidden ? `<tspan fill="#c62828">${s.hidden.toLowerCase()}</tspan>` : '') + `<tspan fill="${s.cue ? '#1565c0' : '#1d2330'}">${L}</tspan>`;
+      o.push(`<text x="${x}" y="${yb(d) + 13}" font-size="11" text-anchor="middle" font-weight="700">${lab}</text>`);
+    }
+    o.push('</g>');
+  });
+  if (opts.words) {
+    info.words.forEach(w => {
+      const cx = x0 + w.beat * beatW + beatW / 2;
+      const t = w.letters.map(l => `<tspan fill="${l.kind === 'hid' ? '#c62828' : (l.kind === 'cue' ? '#1565c0' : '#1d2330')}">${l.ch}</tspan>`).join('') + (w.punct ? `<tspan fill="#6a1b9a">${w.punct}</tspan>` : '');
+      o.push(`<text x="${cx}" y="${yb(2) + 38}" font-size="14.5" font-weight="700" text-anchor="middle" letter-spacing="1">${t}</text>`);
+    });
+  }
+  o.push('</svg>');
+  return o.join('');
+}
+function renderInto(container, dec, opts) {
+  container.innerHTML = dec.perMeasure.map(pm => measureSVG(pm.M, pm, opts)).join('');
+}
+
+/* ---------- static tables ---------- */
+function alphaGridSVG() {
+  const o = ['<svg xmlns="http://www.w3.org/2000/svg" width="330" height="250" font-family="-apple-system,Helvetica,Arial,sans-serif">'];
+  const yb = d => 56 + d * 78;
+  [1, 2, 3].forEach((s, d) => {
+    const b = yb(d);
+    for (let i = 0; i < 5; i++) o.push(`<line x1="44" x2="322" y1="${b - 8 * i}" y2="${b - 8 * i}" stroke="#8a93a3" stroke-width="0.8"/>`);
+    o.push(`<text x="2" y="${b - 14}" font-size="11" fill="#5d6676">${['I', 'II', 'Ped'][d]}</text>`);
+    for (let p = 0; p < 9; p++) {
+      const x = 62 + p * 30, y = b - 4 * p, L = ALPHA[OFFSET[s] + p];
+      const used = L !== '#';
+      o.push(`<ellipse cx="${x}" cy="${y}" rx="5" ry="3.8" transform="rotate(-20 ${x} ${y})" fill="${used ? '#1d2330' : '#c8ced9'}"/>`);
+      o.push(`<text x="${x}" y="${b + 14}" font-size="12" font-weight="700" text-anchor="middle" fill="${used ? '#2456c9' : '#9aa3b2'}">${used ? L : '–'}</text>`);
+      const d2 = BOTTOM[s] + p;
+      o.push(`<text x="${x}" y="${b + 25}" font-size="8.5" text-anchor="middle" fill="#7b8494">${STEPS[d2 % 7]}${Math.floor(d2 / 7)}</text>`);
+    }
+  });
+  o.push('</svg>'); return o.join('');
+}
+function keyTableHTML() {
+  const counts = {};
+  try { const dec = decodeScore(parseScore(document.getElementById('cipherxml').textContent)); dec.words.forEach(w => (w.letters || []).forEach(l => counts[l.ch] = (counts[l.ch] || 0) + 1)); } catch (e) {}
+  let h = '<table><tr><th class="c" rowspan="2">pos</th><th rowspan="2">line / space</th><th class="c" colspan="3">staff II (bass)</th><th class="c" colspan="3">Ped (bass, 8vb)</th><th class="c" colspan="3">staff I (treble)</th></tr><tr>' + '<th class="c">letter</th><th>pitch</th><th class="c">n</th>'.repeat(3) + '</tr>';
+  for (let p = 8; p >= 0; p--) {
+    h += `<tr><td class="c">${p}</td><td>${p % 2 ? 'space ' + ((p + 1) / 2) : 'line ' + (p / 2 + 1)}</td>`;
+    for (const s of [2, 3, 1]) {
+      const L = ALPHA[OFFSET[s] + p], d = BOTTOM[s] + p;
+      h += `<td class="c"><b>${L === '#' ? '–' : L}</b></td><td>${STEPS[d % 7]}${Math.floor(d / 7)}</td><td class="c muted">${L === '#' ? '' : (counts[L] || 0)}</td>`;
+    }
+    h += '</tr>';
+  }
+  const tot = Object.values(counts).reduce((a, b) => a + b, 0);
+  return h + `</table><p class="small muted">pitch = the written pitch in the file (any accidental). n = occurrences in the decrypted message (${tot} letters, hidden letters included). Reverse direction: A–I = staff II positions 0–8, J–R = Ped positions 0–8, S–Z = staff I positions 0–7.</p>`;
+}
+function graceTableHTML(dec) {
+  let h = '<table><tr><th>measure</th><th>key sig</th><th>♮ key letter</th><th>♯ key letter</th><th>♭ key letter</th><th>words in the measure</th></tr>';
+  for (const pm of dec.perMeasure) {
+    const M = pm.M; if (!M.grace.length) { h += `<tr><td class="c">${M.number}</td><td>${M.fifths > 0 ? M.fifths + '♯' : -M.fifths + '♭'}</td><td colspan="4" class="muted">whole-measure rest (no grace notes)</td></tr>`; continue; }
+    const cell = a => { const g = M.grace.find(x => x.acc === a); return g ? `<b>${letterOf(g.staff, g.step, g.octave)}</b> <span class="muted">(${esc(pitchName(g))}, ${STAFFNAME[g.staff]})</span>` : ''; };
+    h += `<tr><td class="c">${M.number}</td><td>${M.fifths > 0 ? M.fifths + '♯' : -M.fifths + '♭'}</td><td>${cell('natural')}</td><td>${cell('sharp')}</td><td>${cell('flat')}</td><td class="mono">${pm.words.map(w => w.letters.map(l => l.kind === 'hid' ? `<span class="hid">${l.ch.toLowerCase()}</span>` : (l.kind === 'cue' ? `<span class="cue">${l.ch}</span>` : l.ch)).join('') + (w.punct || '')).join(' ')}</td></tr>`;
+  }
+  return h + '</table>';
+}
+function transTableHTML(dec) {
+  let h = '<table class="small"><tr><th>m.</th><th>beat</th><th>slot</th><th>staff</th><th>pitch (as written in the file)</th><th>accidental shown</th><th>size</th><th class="c">pos</th><th class="c">letter</th><th class="c">hidden letter inserted before</th><th>marks</th></tr>';
+  for (const pm of dec.perMeasure) {
+    const M = pm.M;
+    if (!M.slots.length) { h += `<tr><td>${M.number}</td><td colspan="10" class="muted">whole-measure rest on all three staves (pause)</td></tr>`; continue; }
+    M.grace.forEach(g => { h += `<tr><td>${M.number}</td><td>grace</td><td>–</td><td>${STAFFNAME[g.staff]}</td><td>${esc(pitchName(g))}</td><td>${g.acc}</td><td>grace (small, slashed)</td><td class="c">${posOf(g.staff, g.step, g.octave)}</td><td class="c cue">${letterOf(g.staff, g.step, g.octave)}</td><td class="c">–</td><td>key letter for ${ACCSYM[g.acc]}</td></tr>`; });
+    M.slots.forEach(s => {
+      const n = Math.round(24 / s.dur), k = Math.round((s.pos % 24) / s.dur) + 1;
+      const mk = s.marks.concat(M.restMarks[s.pos] || []);
+      h += `<tr><td>${M.number}</td><td>${Math.floor(s.pos / 24) + 1}</td><td>${k}/${n}</td><td>${STAFFNAME[s.staff]}</td><td>${esc(pitchName(s))}</td><td>${s.acc || '–'}</td><td>${s.cue ? '<span class="cue">cue</span>' : 'normal'}</td><td class="c">${posOf(s.staff, s.step, s.octave)}</td><td class="c"><b class="${s.cue ? 'cue' : ''}">${s.letter}</b></td><td class="c">${s.hidden ? '<span class="hid">' + s.hidden + '</span>' : '–'}</td><td>${[...new Set(mk)].join(', ') || '–'}</td></tr>`;
+    });
+  }
+  return h + '</table>';
+}
+
+/* ---------- encoder ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const SLOTS = [1, 2, 3, 4, 6];
+function wordOptions(w, K) {
+  const hideable = [];
+  for (let i = 0; i + 1 < w.length; i++) if (K.has(w[i]) && !K.has(w[i + 1])) hideable.push(i);
+  return {hideable, counts: SLOTS.filter(c => c <= w.length && c >= w.length - hideable.length)};
+}
+function tokenize(text) {
+  text = text.replace(/['\u2019]/g, '');
+  const items = []; const re = /([A-Za-z]+)|(\?)|([.!])|([,;:\n])/g; let m; const skipped = new Set();
+  for (const ch of text) if (!/[A-Za-z?.!,;:\n\s]/.test(ch)) skipped.add(ch);
+  while ((m = re.exec(text))) {
+    if (m[1]) items.push({word: m[1].toUpperCase(), punct: ''});
+    else if (m[2] || m[3]) { const last = items.filter(x => x.word).pop(); if (last) last.punct = m[2] ? '?' : '.'; }
+    else if (m[4]) { if (items.length && !items[items.length - 1].pause) items.push({pause: true}); }
+  }
+  while (items.length && items[items.length - 1].pause) items.pop();
+  return {items, skipped: [...skipped]};
+}
+function encodeText(text, seed) {
+  const rnd = mulberry32(seed >>> 0); const pick = a => a[Math.floor(rnd() * a.length)];
+  const {items, skipped} = tokenize(text);
+  const groups = []; let cur = [];
+  for (const it of items) {
+    if (it.pause) { if (cur.length) groups.push(cur); cur = []; groups.push('pause'); continue; }
+    cur.push(it); if (cur.length === 3) { groups.push(cur); cur = []; }
+  }
+  if (cur.length) groups.push(cur);
+  const LET = ALPHA.slice(0, 26).split('');
+  const measures = []; let parity = 0;
+  for (const g of groups) {
+    if (g === 'pause') { measures.push({pause: true, fifths: parity % 2 ? 2 : -1}); continue; }
+    const letters = [...new Set(g.map(x => x.word).join(''))];
+    const feasible = K => g.every(x => wordOptions(x.word, K).counts.length);
+    let cands = [];
+    const tryPool = pool => { const out = []; for (let a = 0; a < pool.length; a++) for (let b = a + 1; b < pool.length; b++) for (let c = b + 1; c < pool.length; c++) { const K = new Set([pool[a], pool[b], pool[c]]); if (feasible(K)) out.push([pool[a], pool[b], pool[c]]); } return out; };
+    if (letters.length >= 3) cands = tryPool(letters);
+    if (!cands.length) {   // fall back to any letters, keeping as many of the measure's own letters as possible
+      const all = tryPool(LET), ov = t => t.filter(x => letters.includes(x)).length;
+      const best = Math.max(-1, ...all.map(ov)); cands = all.filter(t => ov(t) === best);
+    }
+    if (!cands.length) throw new Error('cannot fit the word(s) "' + g.filter(x => !wordOptions(x.word, new Set(LET)).counts.length).map(x => x.word).join(', ') + '" into 1/2/3/4/6 slots (words of 13+ letters are too long for this scheme)');
+    const trip = pick(cands); const accs = ['natural', 'sharp', 'flat'].sort(() => rnd() - 0.5);
+    const accOf = {}; trip.forEach((L, i) => accOf[L] = accs[i]); const K = new Set(trip);
+    const beats = g.map(x => {
+      const w = x.word, {hideable, counts} = wordOptions(w, K); const c = pick(counts);
+      const hide = new Set(hideable.slice().sort(() => rnd() - 0.5).slice(0, w.length - c));
+      const notes = []; let pending = null;
+      for (let i = 0; i < w.length; i++) {
+        const L = w[i];
+        if (hide.has(i)) { pending = accOf[L]; continue; }
+        const n = noteOfLetter(L);
+        if (K.has(L)) notes.push({...n, acc: accOf[L], alter: ALTER[accOf[L]], cue: true});
+        else { notes.push({...n, acc: pending, alter: pending ? ALTER[pending] : 0, cue: false}); pending = null; }
+      }
+      return {notes, punct: x.punct};
+    });
+    const grace = trip.map(L => ({...noteOfLetter(L), acc: accOf[L], alter: ALTER[accOf[L]]})).sort((a, b) => a.staff - b.staff || rnd() - 0.5);
+    measures.push({fifths: parity % 2 ? 2 : -1, grace, beats}); parity++;
+  }
+  return {measures, skipped};
+}
+function toMusicXML(measures) {
+  const TYPE = {1: 'quarter', 2: 'eighth', 3: 'eighth', 4: '16th', 6: '16th'}, TM = {3: [3, 2], 6: [6, 4]}, VOICE = {1: 1, 2: 5, 3: 9};
+  const pitchXML = n => `<pitch><step>${n.step}</step>${n.alter ? `<alter>${n.alter}</alter>` : ''}<octave>${n.octave}</octave></pitch>`;
+  const out = [];
+  out.push('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">');
+  out.push('<score-partwise version="4.0"><identification><encoding><software>OCED-style encoder (misc-crypto-mysteries reconstruction)</software></encoding></identification>');
+  out.push('<part-list><score-part id="P1"><part-name print-object="no">Organ</part-name><score-instrument id="P1-I1"><instrument-name>Organ</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>20</midi-program></midi-instrument></score-part></part-list><part id="P1">');
+  measures.forEach((M, mi) => {
+    out.push(`<measure number="${mi + 1}">`);
+    if (mi === 0) out.push(`<attributes><divisions>24</divisions><key><fifths>${M.fifths}</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><staves>3</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef><clef number="3"><sign>F</sign><line>4</line></clef></attributes>`);
+    else out.push(`<attributes><key><fifths>${M.fifths}</fifths></key></attributes>`);
+    [1, 2, 3].forEach((s, si) => {
+      if (si) out.push('<backup><duration>72</duration></backup>');
+      const v = VOICE[s];
+      if (M.pause) { out.push(`<note><rest measure="yes"/><duration>72</duration><voice>${v}</voice><staff>${s}</staff></note>`); return; }
+      M.grace.filter(g => g.staff === s).forEach(g => out.push(`<note><grace/><cue/>${pitchXML(g)}<voice>${v}</voice><type>16th</type><accidental>${g.acc}</accidental><staff>${s}</staff></note>`));
+      for (let b = 0; b < 3; b++) {
+        const beat = M.beats[b];
+        if (!beat) { out.push(`<note><rest/><duration>24</duration><voice>${v}</voice><type>quarter</type><staff>${s}</staff></note>`); continue; }
+        const n = beat.notes.length, dur = 24 / n;
+        const tm = TM[n] ? `<time-modification><actual-notes>${TM[n][0]}</actual-notes><normal-notes>${TM[n][1]}</normal-notes></time-modification>` : '';
+        beat.notes.forEach((nt, k) => {
+          const last = k === n - 1;
+          let nots = '';
+          if (nt.staff === s) {
+            if (last) nots += '<arpeggiate number="1"/>';
+            if (last && beat.punct === '?') nots += '<ornaments><trill-mark/></ornaments>';
+            if (last && beat.punct === '.') nots += '<ornaments><tremolo type="single">1</tremolo></ornaments>';
+            out.push(`<note>${nt.cue ? '<cue/>' : ''}${pitchXML(nt)}<duration>${dur}</duration><voice>${v}</voice><type>${TYPE[n]}</type>${nt.acc ? `<accidental>${nt.acc}</accidental>` : ''}${tm}<staff>${s}</staff>${nots ? `<notations>${nots}</notations>` : ''}</note>`);
+          } else {
+            if (last && beat.punct === '?') nots = '<ornaments><trill-mark/></ornaments>';
+            out.push(`<note><rest/><duration>${dur}</duration><voice>${v}</voice><type>${TYPE[n]}</type>${tm}<staff>${s}</staff>${nots ? `<notations>${nots}</notations>` : ''}</note>`);
+          }
+        });
+      }
+    });
+    if (mi === measures.length - 1) out.push('<barline location="right"><bar-style>light-heavy</bar-style></barline>');
+    out.push('</measure>');
+  });
+  out.push('</part></score-partwise>');
+  return out.join('\n');
+}
+
+/* ---------- wiring ---------- */
+const ORIG = document.getElementById('cipherxml').textContent.replace(/^\s+/, '');
+function opts() { return {letters: document.getElementById('optLetters').checked, words: document.getElementById('optWords').checked, key: document.getElementById('optKey').checked}; }
+let origDec = null;
+function drawMain() { renderInto(document.getElementById('viz'), origDec, opts()); }
+function runDecode() {
+  const out = document.getElementById('decOut');
+  try {
+    const dec = decodeScore(parseScore(document.getElementById('xmlIn').value));
+    const keys = dec.perMeasure.filter(pm => pm.M.grace.length).map(pm => `m${pm.M.number}: ` + ['natural', 'sharp', 'flat'].map(a => ACCSYM[a] + '=' + (pm.key[a] || '?')).join(' ')).join('\n');
+    out.innerHTML = '<b>Plaintext:</b>\n' + esc(dec.text) + '\n\n<b>Letter by letter</b> (<span class="cue">cue = key letter</span>, <span class="hid">hidden key letter</span>):\n' + dec.raw + '\n\n<b>Key letters per measure:</b>\n' + esc(keys);
+  } catch (e) { out.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+}
+function runEncode() {
+  const msg = document.getElementById('encMsg'), viz = document.getElementById('encViz'), dl = document.getElementById('dlLink');
+  try {
+    const {measures, skipped} = encodeText(document.getElementById('encIn').value, +document.getElementById('encSeed').value || 1);
+    const xml = toMusicXML(measures);
+    document.getElementById('encXml').value = xml;
+    const dec = decodeScore(parseScore(xml));
+    renderInto(viz, dec, opts());
+    msg.innerHTML = `<b>${measures.length} measures.</b> Round-trip decode: ` + esc(dec.text) + (skipped.length ? `\n<span class="muted">ignored characters: ${esc(skipped.join(' '))}</span>` : '');
+    if (dl.href) URL.revokeObjectURL(dl.href);
+    dl.href = URL.createObjectURL(new Blob([xml], {type: 'application/vnd.recordare.musicxml+xml'})); dl.style.display = 'inline';
+  } catch (e) { msg.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; viz.innerHTML = ''; }
+}
+(function init() {
+  origDec = decodeScore(parseScore(ORIG));
+  document.getElementById('rawReading').innerHTML = origDec.raw;
+  document.getElementById('alphaGrid').innerHTML = alphaGridSVG();
+  document.getElementById('keyTable').innerHTML = keyTableHTML();
+  document.getElementById('graceTable').innerHTML = graceTableHTML(origDec);
+  document.getElementById('transTable').innerHTML = transTableHTML(origDec);
+  drawMain();
+  ['optLetters', 'optWords', 'optKey'].forEach(id => document.getElementById(id).addEventListener('change', () => { drawMain(); if (document.getElementById('encXml').value) runEncode(); }));
+  document.getElementById('xmlIn').value = ORIG;
+  document.getElementById('btnDecode').onclick = runDecode;
+  document.getElementById('btnReset').onclick = () => { document.getElementById('xmlIn').value = ORIG; runDecode(); };
+  document.getElementById('fileIn').onchange = ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { document.getElementById('xmlIn').value = t; runDecode(); }); };
+  document.getElementById('btnEncode').onclick = runEncode;
+  runDecode(); runEncode();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Guess the sentence”: solved (binary ASCII spelled in Morse digits)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --one:#0b6e4f; --one-fg:#fff; --zero:#eef0ea; --zero-fg:#9a9a92; --hi:#ffe3a8;
+    --l1:#ffe3c4; --l2:#d6e4ff; --l3:#f1dcff;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --one:#3fb987; --one-fg:#0d1f17; --zero:#26282b; --zero-fg:#6b6b66; --hi:#5a4512;
+      --l1:#5a3b17; --l2:#24385e; --l3:#43275a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:30px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.75rem;font-weight:700;font-family:Georgia,"Times New Roman",serif;margin:2px 0 4px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.c,th.c{text-align:center}
+  td.big{font-family:Georgia,serif;font-size:1.1rem;font-weight:700}
+  td.mm{letter-spacing:.04em;white-space:nowrap}
+  tr.hl td{background:var(--hi)}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  li{margin:3px 0}
+  pre.src{font-family:var(--mono);font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-all;line-height:1.5;margin:6px 0;max-height:260px;overflow:auto}
+  .scroll{overflow-x:auto}
+  /* chain */
+  .chain{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 6px}
+  @media (max-width:760px){.chain{grid-template-columns:1fr 1fr}}
+  .tier{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+  .tier .h{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tier .m{font-weight:700;margin:2px 0 6px}
+  .tier .x{font-family:var(--mono);font-size:.82rem;line-height:1.4;word-break:break-word}
+  .tier.t1{background:var(--l1)} .tier.t2{background:var(--l2)} .tier.t3{background:var(--l3)} .tier.t4{background:var(--accent-bg);border-color:var(--accent)}
+  /* title mirror */
+  .mirror{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+  .tk{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--card);min-width:36px}
+  .tk .mono{font-size:1rem;letter-spacing:.12em}
+  .tk b{font-family:Georgia,serif;color:var(--accent)}
+  .mid{color:var(--muted);font-style:italic}
+  .arrowtxt{font-weight:700;font-family:Georgia,serif}
+  /* bit matrix visualizer */
+  #matrixWrap{overflow-x:auto;padding-bottom:6px}
+  .mx{display:inline-grid;gap:2px;align-items:center}
+  .mx .ch{font-family:Georgia,serif;font-weight:700;font-size:1.05rem;text-align:center;height:24px;line-height:24px}
+  .mx .ch.sp{color:var(--muted);font-weight:400}
+  .mx .rl{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:right;padding-right:4px}
+  .mx .b{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;cursor:pointer}
+  .mx .b.one{background:var(--one);color:var(--one-fg)}
+  .mx .b.zero{background:var(--zero);color:var(--zero-fg)}
+  .mx .b.on{outline:2px solid var(--warn);outline-offset:-1px}
+  .mx .ix{font-family:var(--mono);font-size:.6rem;color:var(--muted);text-align:center}
+  .mx .ch.on{background:var(--hi);border-radius:4px}
+  .mglyph{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
+  .mglyph i{display:inline-block;background:currentColor;border-radius:3px;height:6px}
+  .mglyph i.dot{width:6px} .mglyph i.dash{width:16px}
+  .mglyph.zero{color:var(--zero-fg)} .mglyph.one{color:var(--one)}
+  #detail{min-height:3.2em;margin-top:8px;font-size:.92rem}
+  #detail .mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
+  #detail .mcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+  #detail .mcell span{font-family:var(--mono);font-size:.8rem}
+  /* tool */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.85rem;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-height:90px}
+  select{font-family:inherit;font-size:.88rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  button{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--accent);border-radius:6px;background:var(--accent-bg);color:var(--fg);cursor:pointer;margin:6px 6px 0 0}
+  button:hover{background:var(--accent);color:var(--bg)}
+  .out{font-family:var(--mono);font-size:.85rem;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-all;min-height:2em;margin-top:4px}
+  .out.final{font-family:Georgia,serif;font-size:1.15rem;font-weight:700;border-color:var(--accent)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>“Guess the sentence”: solved</h1>
+<p class="sub">r/codebreak post <code>9sjyu2</code> by u/Sack_Boy-LBP11, 30 Oct 2018. The body is 38 groups of eight Morse code <em>digits</em>. Read as binary they give 8-bit ASCII text. Report written 14 Dec 2026.</p>
+
+<div class="card answer">
+  <div class="label">The sentence</div>
+  <div class="pt">“Convert morse code to text into Binary”</div>
+  <p>Two layers. <b>(1)</b> Every Morse code in the post is either <code>-----</code> (the Morse digit <b>0</b>) or <code>.----</code> (the Morse digit <b>1</b>). Codes are separated by single spaces, and the groups of eight by five spaces. <b>(2)</b> Each group of eight digits is one byte of ASCII, most significant bit first. All 38 bytes decode cleanly to the sentence above, and every one starts with a 0 bit, as 7-bit ASCII must. No key is involved.</p>
+  <p>The hidden sentence describes the puzzle itself. It names the two steps (Morse to text, then binary) that you have to carry out to read it. The title contains the word <b>MORSE</b> in Morse, written once forwards and once mirrored (see <a href="#title">below</a>).</p>
+  <div class="chain">
+    <div class="tier t1"><div class="h">Layer 0 · ciphertext</div><div class="m">Morse codes</div><div class="x">----- .---- ----- ----- ----- ----- .---- .----</div></div>
+    <div class="tier t2"><div class="h">Layer 1 · Morse → digits</div><div class="m">0 / 1 string</div><div class="x">0 1 0 0 0 0 1 1</div></div>
+    <div class="tier t3"><div class="h">Layer 2 · binary → byte</div><div class="m">01000011₂</div><div class="x">= 67 = 0x43</div></div>
+    <div class="tier t4"><div class="h">Layer 3 · ASCII</div><div class="m">C</div><div class="x">…37 more bytes → “onvert morse code …”</div></div>
+  </div>
+  <p style="font-size:.88rem;color:var(--muted);margin-top:8px">Status: <b>solved</b>, with certainty. The decode is deterministic, every byte is used, nothing is left over, and the result is a grammatical English sentence. The post got 0 comments and a score of 1, so nobody had published a solution before this report.</p>
+</div>
+
+<h2 id="visual">Visualizer: the 38 × 8 bit matrix</h2>
+<p>Each column is one five-space-separated group of the post. Each cell is one Morse code: dark/green = <code>.----</code> = 1, pale = <code>-----</code> = 0. The rows are bit weights 128 … 1, and the decoded character is printed above each column. Hover or tap a column to see its Morse codes. The top row is 0 in every column (7-bit ASCII). The 64-row is 1 for every letter and 0 for the six spaces. The 32-row is 0 only for the two capitals, <b>C</b> and <b>B</b>.</p>
+<div class="card">
+  <div id="matrixWrap"><div id="matrix" class="mx"></div></div>
+  <div id="detail"><span style="color:var(--muted)">Hover a column…</span></div>
+</div>
+
+<h2 id="source">Source material</h2>
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/codebreak/comments/9sjyu2/guess_the_sentence/">reddit.com/r/codebreak/comments/9sjyu2/guess_the_sentence</a>. Posted by <a href="https://www.reddit.com/user/Sack_Boy-LBP11">u/Sack_Boy-LBP11</a>, 2018-10-30 02:40:20 UTC, self post, score 1, <b>0 comments</b>, not edited. r/codebreak had 87 subscribers when it was archived.</li>
+  <li>The text comes from the Arctic Shift archive (<a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=9sjyu2">posts/ids?ids=9sjyu2</a>) and matches the Pullpush copy byte for byte (<a href="https://api.pullpush.io/reddit/search/submission/?ids=9sjyu2">search/submission/?ids=9sjyu2</a>). Both comment searches (<a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=9sjyu2&amp;limit=100">Arctic Shift</a>, <a href="https://api.pullpush.io/reddit/search/comment/?link_id=9sjyu2&amp;size=100">Pullpush</a>) return no comments. Copies are in <code>results/archive/</code>.</li>
+  <li>The post has no images or links. It is text only, so <code>img/</code> is empty.</li>
+</ul>
+<h3>Title (raw)</h3>
+<pre class="src">. ... .-. --- --Guess the sentence-- --- .-. ... .</pre>
+<h3>Body (raw, 1971 characters; only “.”, “-” and space occur)</h3>
+<pre class="src">----- .---- ----- ----- ----- ----- .---- .----     ----- .---- .---- ----- .---- .---- .---- .----     ----- .---- .---- ----- .---- .---- .---- -----     ----- .---- .---- .---- ----- .---- .---- -----     ----- .---- .---- ----- ----- .---- ----- .----     ----- .---- .---- .---- ----- ----- .---- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- ----- .---- .---- ----- .----     ----- .---- .---- ----- .---- .---- .---- .----     ----- .---- .---- .---- ----- ----- .---- -----     ----- .---- .---- .---- ----- ----- .---- .----     ----- .---- .---- ----- ----- .---- ----- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- ----- ----- ----- .---- .----     ----- .---- .---- ----- .---- .---- .---- .----     ----- .---- .---- ----- ----- .---- ----- -----     ----- .---- .---- ----- ----- .---- ----- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- .---- .---- ----- .---- .---- .---- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- .---- .---- ----- ----- .---- ----- .----     ----- .---- .---- .---- .---- ----- ----- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- ----- .---- ----- ----- .----     ----- .---- .---- ----- .---- .---- .---- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- .---- .---- ----- .---- .---- .---- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- ----- ----- ----- ----- .---- -----     ----- .---- .---- ----- .---- ----- ----- .----     ----- .---- .---- ----- .---- .---- .---- -----     ----- .---- .---- ----- ----- ----- ----- .----     ----- .---- .---- .---- ----- ----- .---- -----     ----- .---- .---- .---- .---- ----- ----- .----</pre>
+
+<h2 id="title">The title: MORSE, mirrored</h2>
+<p>The Morse that wraps the title words is the same character string written once backwards and once forwards. The left part reads E-S-R-O-M (MORSE reversed). Its string reversal is exactly the right part, which reads M-O-R-S-E. The two <code>--</code> touching the words are the M's.</p>
+<div class="mirror"><span class="tk"><span class="mono">.</span><b>E</b></span> <span class="tk"><span class="mono">...</span><b>S</b></span> <span class="tk"><span class="mono">.-.</span><b>R</b></span> <span class="tk"><span class="mono">---</span><b>O</b></span> <span class="tk"><span class="mono">--</span><b>M</b></span> <span class="mid">Guess the sentence</span> <span class="tk"><span class="mono">--</span><b>M</b></span> <span class="tk"><span class="mono">---</span><b>O</b></span> <span class="tk"><span class="mono">.-.</span><b>R</b></span> <span class="tk"><span class="mono">...</span><b>S</b></span> <span class="tk"><span class="mono">.</span><b>E</b></span></div>
+<p>So the title says “MORSE · Guess the sentence · MORSE”. It is a hint for the first layer.</p>
+
+<h2 id="transcription">Transcription, byte by byte</h2>
+<p>Built by <code>work/decode.py</code> (also saved as <code>results/transcription.tsv</code>). Click a row to highlight its column in the visualizer.</p>
+<div class="scroll">
+<table id="ttab">
+<thead><tr><th class="c">#</th><th>Morse group (as posted)</th><th>bits</th><th class="c">dec</th><th class="c">hex</th><th class="c">char</th></tr></thead>
+<tbody>
+<tr data-i="0"><td class="c">1</td><td class="mono mm">----- .---- ----- ----- ----- ----- .---- .----</td><td class="mono">0100&#8239;0011</td><td class="c mono">67</td><td class="c mono">43</td><td class="c big">C</td></tr>
+<tr data-i="1"><td class="c">2</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- .----</td><td class="mono">0110&#8239;1111</td><td class="c mono">111</td><td class="c mono">6F</td><td class="c big">o</td></tr>
+<tr data-i="2"><td class="c">3</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- -----</td><td class="mono">0110&#8239;1110</td><td class="c mono">110</td><td class="c mono">6E</td><td class="c big">n</td></tr>
+<tr data-i="3"><td class="c">4</td><td class="mono mm">----- .---- .---- .---- ----- .---- .---- -----</td><td class="mono">0111&#8239;0110</td><td class="c mono">118</td><td class="c mono">76</td><td class="c big">v</td></tr>
+<tr data-i="4"><td class="c">5</td><td class="mono mm">----- .---- .---- ----- ----- .---- ----- .----</td><td class="mono">0110&#8239;0101</td><td class="c mono">101</td><td class="c mono">65</td><td class="c big">e</td></tr>
+<tr data-i="5"><td class="c">6</td><td class="mono mm">----- .---- .---- .---- ----- ----- .---- -----</td><td class="mono">0111&#8239;0010</td><td class="c mono">114</td><td class="c mono">72</td><td class="c big">r</td></tr>
+<tr data-i="6"><td class="c">7</td><td class="mono mm">----- .---- .---- .---- ----- .---- ----- -----</td><td class="mono">0111&#8239;0100</td><td class="c mono">116</td><td class="c mono">74</td><td class="c big">t</td></tr>
+<tr data-i="7"><td class="c">8</td><td class="mono mm">----- ----- .---- ----- ----- ----- ----- -----</td><td class="mono">0010&#8239;0000</td><td class="c mono">32</td><td class="c mono">20</td><td class="c big">␣ (space)</td></tr>
+<tr data-i="8"><td class="c">9</td><td class="mono mm">----- .---- .---- ----- .---- .---- ----- .----</td><td class="mono">0110&#8239;1101</td><td class="c mono">109</td><td class="c mono">6D</td><td class="c big">m</td></tr>
+<tr data-i="9"><td class="c">10</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- .----</td><td class="mono">0110&#8239;1111</td><td class="c mono">111</td><td class="c mono">6F</td><td class="c big">o</td></tr>
+<tr data-i="10"><td class="c">11</td><td class="mono mm">----- .---- .---- .---- ----- ----- .---- -----</td><td class="mono">0111&#8239;0010</td><td class="c mono">114</td><td class="c mono">72</td><td class="c big">r</td></tr>
+<tr data-i="11"><td class="c">12</td><td class="mono mm">----- .---- .---- .---- ----- ----- .---- .----</td><td class="mono">0111&#8239;0011</td><td class="c mono">115</td><td class="c mono">73</td><td class="c big">s</td></tr>
+<tr data-i="12"><td class="c">13</td><td class="mono mm">----- .---- .---- ----- ----- .---- ----- .----</td><td class="mono">0110&#8239;0101</td><td class="c mono">101</td><td class="c mono">65</td><td class="c big">e</td></tr>
+<tr data-i="13"><td class="c">14</td><td class="mono mm">----- ----- .---- ----- ----- ----- ----- -----</td><td class="mono">0010&#8239;0000</td><td class="c mono">32</td><td class="c mono">20</td><td class="c big">␣ (space)</td></tr>
+<tr data-i="14"><td class="c">15</td><td class="mono mm">----- .---- .---- ----- ----- ----- .---- .----</td><td class="mono">0110&#8239;0011</td><td class="c mono">99</td><td class="c mono">63</td><td class="c big">c</td></tr>
+<tr data-i="15"><td class="c">16</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- .----</td><td class="mono">0110&#8239;1111</td><td class="c mono">111</td><td class="c mono">6F</td><td class="c big">o</td></tr>
+<tr data-i="16"><td class="c">17</td><td class="mono mm">----- .---- .---- ----- ----- .---- ----- -----</td><td class="mono">0110&#8239;0100</td><td class="c mono">100</td><td class="c mono">64</td><td class="c big">d</td></tr>
+<tr data-i="17"><td class="c">18</td><td class="mono mm">----- .---- .---- ----- ----- .---- ----- .----</td><td class="mono">0110&#8239;0101</td><td class="c mono">101</td><td class="c mono">65</td><td class="c big">e</td></tr>
+<tr data-i="18"><td class="c">19</td><td class="mono mm">----- ----- .---- ----- ----- ----- ----- -----</td><td class="mono">0010&#8239;0000</td><td class="c mono">32</td><td class="c mono">20</td><td class="c big">␣ (space)</td></tr>
+<tr data-i="19"><td class="c">20</td><td class="mono mm">----- .---- .---- .---- ----- .---- ----- -----</td><td class="mono">0111&#8239;0100</td><td class="c mono">116</td><td class="c mono">74</td><td class="c big">t</td></tr>
+<tr data-i="20"><td class="c">21</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- .----</td><td class="mono">0110&#8239;1111</td><td class="c mono">111</td><td class="c mono">6F</td><td class="c big">o</td></tr>
+<tr data-i="21"><td class="c">22</td><td class="mono mm">----- ----- .---- ----- ----- ----- ----- -----</td><td class="mono">0010&#8239;0000</td><td class="c mono">32</td><td class="c mono">20</td><td class="c big">␣ (space)</td></tr>
+<tr data-i="22"><td class="c">23</td><td class="mono mm">----- .---- .---- .---- ----- .---- ----- -----</td><td class="mono">0111&#8239;0100</td><td class="c mono">116</td><td class="c mono">74</td><td class="c big">t</td></tr>
+<tr data-i="23"><td class="c">24</td><td class="mono mm">----- .---- .---- ----- ----- .---- ----- .----</td><td class="mono">0110&#8239;0101</td><td class="c mono">101</td><td class="c mono">65</td><td class="c big">e</td></tr>
+<tr data-i="24"><td class="c">25</td><td class="mono mm">----- .---- .---- .---- .---- ----- ----- -----</td><td class="mono">0111&#8239;1000</td><td class="c mono">120</td><td class="c mono">78</td><td class="c big">x</td></tr>
+<tr data-i="25"><td class="c">26</td><td class="mono mm">----- .---- .---- .---- ----- .---- ----- -----</td><td class="mono">0111&#8239;0100</td><td class="c mono">116</td><td class="c mono">74</td><td class="c big">t</td></tr>
+<tr data-i="26"><td class="c">27</td><td class="mono mm">----- ----- .---- ----- ----- ----- ----- -----</td><td class="mono">0010&#8239;0000</td><td class="c mono">32</td><td class="c mono">20</td><td class="c big">␣ (space)</td></tr>
+<tr data-i="27"><td class="c">28</td><td class="mono mm">----- .---- .---- ----- .---- ----- ----- .----</td><td class="mono">0110&#8239;1001</td><td class="c mono">105</td><td class="c mono">69</td><td class="c big">i</td></tr>
+<tr data-i="28"><td class="c">29</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- -----</td><td class="mono">0110&#8239;1110</td><td class="c mono">110</td><td class="c mono">6E</td><td class="c big">n</td></tr>
+<tr data-i="29"><td class="c">30</td><td class="mono mm">----- .---- .---- .---- ----- .---- ----- -----</td><td class="mono">0111&#8239;0100</td><td class="c mono">116</td><td class="c mono">74</td><td class="c big">t</td></tr>
+<tr data-i="30"><td class="c">31</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- .----</td><td class="mono">0110&#8239;1111</td><td class="c mono">111</td><td class="c mono">6F</td><td class="c big">o</td></tr>
+<tr data-i="31"><td class="c">32</td><td class="mono mm">----- ----- .---- ----- ----- ----- ----- -----</td><td class="mono">0010&#8239;0000</td><td class="c mono">32</td><td class="c mono">20</td><td class="c big">␣ (space)</td></tr>
+<tr data-i="32"><td class="c">33</td><td class="mono mm">----- .---- ----- ----- ----- ----- .---- -----</td><td class="mono">0100&#8239;0010</td><td class="c mono">66</td><td class="c mono">42</td><td class="c big">B</td></tr>
+<tr data-i="33"><td class="c">34</td><td class="mono mm">----- .---- .---- ----- .---- ----- ----- .----</td><td class="mono">0110&#8239;1001</td><td class="c mono">105</td><td class="c mono">69</td><td class="c big">i</td></tr>
+<tr data-i="34"><td class="c">35</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- -----</td><td class="mono">0110&#8239;1110</td><td class="c mono">110</td><td class="c mono">6E</td><td class="c big">n</td></tr>
+<tr data-i="35"><td class="c">36</td><td class="mono mm">----- .---- .---- ----- ----- ----- ----- .----</td><td class="mono">0110&#8239;0001</td><td class="c mono">97</td><td class="c mono">61</td><td class="c big">a</td></tr>
+<tr data-i="36"><td class="c">37</td><td class="mono mm">----- .---- .---- .---- ----- ----- .---- -----</td><td class="mono">0111&#8239;0010</td><td class="c mono">114</td><td class="c mono">72</td><td class="c big">r</td></tr>
+<tr data-i="37"><td class="c">38</td><td class="mono mm">----- .---- .---- .---- .---- ----- ----- .----</td><td class="mono">0111&#8239;1001</td><td class="c mono">121</td><td class="c mono">79</td><td class="c big">y</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="key">Full key tables</h2>
+<div class="grid2">
+<div>
+<h3>Morse symbols used</h3>
+<table>
+<thead><tr><th>Morse</th><th>meaning</th><th>where</th><th class="c">count</th></tr></thead>
+<tbody>
+<tr><td class="mono mm">-----</td><td>digit 0 → bit 0</td><td>body</td><td class="c">158</td></tr>
+<tr><td class="mono mm">.----</td><td>digit 1 → bit 1</td><td>body</td><td class="c">146</td></tr>
+<tr><td class="mono mm">.</td><td>E</td><td>title</td><td class="c">2</td></tr>
+<tr><td class="mono mm">...</td><td>S</td><td>title</td><td class="c">2</td></tr>
+<tr><td class="mono mm">.-.</td><td>R</td><td>title</td><td class="c">2</td></tr>
+<tr><td class="mono mm">---</td><td>O</td><td>title</td><td class="c">2</td></tr>
+<tr><td class="mono mm">--</td><td>M</td><td>title</td><td class="c">2</td></tr>
+<tr><td>1 space</td><td>between Morse codes (bits)</td><td>body</td><td class="c">266</td></tr>
+<tr><td>5 spaces</td><td>between groups (bytes)</td><td>body</td><td class="c">37</td></tr>
+</tbody>
+</table>
+<p style="font-size:.85rem;color:var(--muted)">These are standard International Morse values (ITU-R M.1677-1). The body uses only the two digit codes. 158 + 146 = 304 = 38 × 8.</p>
+</div>
+<div>
+<h3>Plaintext character → ASCII → bits → Morse (all 17 distinct characters)</h3>
+<div class="scroll">
+<table>
+<thead><tr><th class="c">char</th><th class="c">ASCII</th><th>bits</th><th>Morse</th><th class="c">×</th></tr></thead>
+<tbody>
+<tr><td class="c big">␣</td><td class="c mono">32</td><td class="mono">00100000</td><td class="mono mm">----- ----- .---- ----- ----- ----- ----- -----</td><td class="c">6</td></tr>
+<tr><td class="c big">B</td><td class="c mono">66</td><td class="mono">01000010</td><td class="mono mm">----- .---- ----- ----- ----- ----- .---- -----</td><td class="c">1</td></tr>
+<tr><td class="c big">C</td><td class="c mono">67</td><td class="mono">01000011</td><td class="mono mm">----- .---- ----- ----- ----- ----- .---- .----</td><td class="c">1</td></tr>
+<tr><td class="c big">a</td><td class="c mono">97</td><td class="mono">01100001</td><td class="mono mm">----- .---- .---- ----- ----- ----- ----- .----</td><td class="c">1</td></tr>
+<tr><td class="c big">c</td><td class="c mono">99</td><td class="mono">01100011</td><td class="mono mm">----- .---- .---- ----- ----- ----- .---- .----</td><td class="c">1</td></tr>
+<tr><td class="c big">d</td><td class="c mono">100</td><td class="mono">01100100</td><td class="mono mm">----- .---- .---- ----- ----- .---- ----- -----</td><td class="c">1</td></tr>
+<tr><td class="c big">e</td><td class="c mono">101</td><td class="mono">01100101</td><td class="mono mm">----- .---- .---- ----- ----- .---- ----- .----</td><td class="c">4</td></tr>
+<tr><td class="c big">i</td><td class="c mono">105</td><td class="mono">01101001</td><td class="mono mm">----- .---- .---- ----- .---- ----- ----- .----</td><td class="c">2</td></tr>
+<tr><td class="c big">m</td><td class="c mono">109</td><td class="mono">01101101</td><td class="mono mm">----- .---- .---- ----- .---- .---- ----- .----</td><td class="c">1</td></tr>
+<tr><td class="c big">n</td><td class="c mono">110</td><td class="mono">01101110</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- -----</td><td class="c">3</td></tr>
+<tr><td class="c big">o</td><td class="c mono">111</td><td class="mono">01101111</td><td class="mono mm">----- .---- .---- ----- .---- .---- .---- .----</td><td class="c">5</td></tr>
+<tr><td class="c big">r</td><td class="c mono">114</td><td class="mono">01110010</td><td class="mono mm">----- .---- .---- .---- ----- ----- .---- -----</td><td class="c">3</td></tr>
+<tr><td class="c big">s</td><td class="c mono">115</td><td class="mono">01110011</td><td class="mono mm">----- .---- .---- .---- ----- ----- .---- .----</td><td class="c">1</td></tr>
+<tr><td class="c big">t</td><td class="c mono">116</td><td class="mono">01110100</td><td class="mono mm">----- .---- .---- .---- ----- .---- ----- -----</td><td class="c">5</td></tr>
+<tr><td class="c big">v</td><td class="c mono">118</td><td class="mono">01110110</td><td class="mono mm">----- .---- .---- .---- ----- .---- .---- -----</td><td class="c">1</td></tr>
+<tr><td class="c big">x</td><td class="c mono">120</td><td class="mono">01111000</td><td class="mono mm">----- .---- .---- .---- .---- ----- ----- -----</td><td class="c">1</td></tr>
+<tr><td class="c big">y</td><td class="c mono">121</td><td class="mono">01111001</td><td class="mono mm">----- .---- .---- .---- .---- ----- ----- .----</td><td class="c">1</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<h2 id="method">Method</h2>
+<ol>
+  <li><b>Read the Morse.</b> The body contains only two distinct Morse codes, <code>-----</code> and <code>.----</code>, which are the International Morse digits 0 and 1. A message made of nothing but 0s and 1s points straight at binary.</li>
+  <li><b>Frame the bytes.</b> The post uses two gap sizes, 1 space and 5 spaces. Splitting on the 5-space gaps gives 38 groups, and every group has exactly 8 codes. Eight bits per group means bytes.</li>
+  <li><b>Binary → ASCII.</b> Read each group as an unsigned binary number, most significant bit first, and take it as an ASCII code. Example: 01000011 = 67 = “C”. All 38 values fall between 32 and 121 (printable), and together they spell the sentence.</li>
+</ol>
+<p>The OP most likely went the other way. They typed the sentence into a text-to-binary converter, then ran the 0/1 string through a text-to-Morse translator, which wrote each 8-bit byte as a Morse “word” with a wide gap after it. The sentence “Convert morse code to text into Binary” is a loose description of that pipeline, read from the solver's side.</p>
+
+<h2 id="evidence">Evidence and controls</h2>
+<ul>
+  <li><b>Uniqueness of the framing:</b> only gap lengths 1 and 5 occur, and every 5-space group holds exactly 8 codes (304 codes = 38 × 8). There is no ambiguity about where a byte starts.</li>
+  <li><b>ASCII signature:</b> bit 7 is 0 in all 38 bytes. Bit 6 is 1 in all 32 letters. It is 0 in the 6 spaces (0x20). Bit 5 is 1 everywhere except the two capitals “C” and “B”. That is exactly the structure of ASCII text.</li>
+  <li><b>Alternative readings fail</b> (from <code>results/decode_report.json</code>). The printable fraction is 100% for MSB-first, the reading used here. With bits inverted (<code>-----</code> = 1) it is 0%. Reading LSB-first gives 36.8%. Re-framing the 304-bit stream into 7-bit chunks gives 72% printable, but no words. Only the straightforward reading gives text.</li>
+  <li><b>Round trip:</b> encoding the plaintext again with the tool below (8-bit ASCII → Morse digits, 1-space / 5-space gaps) reproduces the post body exactly, all 1971 characters. The tool checks this on page load (see the status line under the encoder).</li>
+  <li><b>Title check:</b> the left Morse <code>. ... .-. --- --</code> reversed as a character string is exactly the right Morse <code>-- --- .-. ... .</code>. They decode to ESROM / MORSE.</li>
+</ul>
+
+<h2 id="tool">Interactive decoder / encoder</h2>
+<div class="card">
+  <label class="field" for="inp">Input: Morse-digit text (like the post), a plain 0/1 string, ordinary Morse, or plain text to encode</label>
+  <textarea id="inp" spellcheck="false"></textarea>
+  <div>
+    <button id="bLoad">Load the original post body</button>
+    <button id="bLoadT">Load the title Morse</button>
+    <button id="bDec">Decode ↓</button>
+    <button id="bEnc">Encode text ↓</button>
+    <label style="font-size:.85rem;color:var(--muted);margin-left:6px">byte separator
+      <select id="sep"><option value="5">5 spaces (as in the post)</option><option value="slash"> / </option><option value="nl">new line</option></select></label>
+  </div>
+  <label class="field">Layer 1: Morse → characters (groups kept)</label>
+  <div class="out" id="o1"></div>
+  <label class="field">Layer 2: groups of bits → byte values</label>
+  <div class="out" id="o2"></div>
+  <label class="field">Result</label>
+  <div class="out final" id="o3"></div>
+  <p id="rt" style="font-size:.88rem;margin-top:10px"></p>
+</div>
+<p style="font-size:.88rem;color:var(--muted)">Decoding: Morse codes are split on whitespace. Gaps of 3 or more spaces, “/” or a line break separate groups. If the decoded characters are all 0/1, each group of 7–8 bits becomes one byte. A group longer than 8 bits is cut into 8-bit pieces. Encoding: each character becomes its UTF-8 byte(s), written MSB-first in Morse digits.</p>
+
+<h2 id="how">How it was found</h2>
+<p>The archived self-text has only “.”, “-” and spaces, and a frequency count shows just two distinct codes. Both are Morse digits, so the first layer gives a 0/1 string. The 5-space gaps cut that string into 38 runs of exactly 8 bits. Converting them to ASCII gave the sentence on the first try, and no search or key was needed. Then I decoded the title Morse (ESROM / MORSE, mirrored) and checked the alternative readings and the round trip listed above. Comments and OP history were checked for a posted answer or follow-up: the post has no comments in either archive. u/Sack_Boy-LBP11's other 3 posts and 2 comments in the archive (Feb–Jul 2019: r/PlayStationPlus, r/renting, r/television, a profile post) have nothing to do with the puzzle.</p>
+
+<h2 id="credits">Credits and sources</h2>
+<ul>
+  <li>Puzzle author: <a href="https://www.reddit.com/user/Sack_Boy-LBP11">u/Sack_Boy-LBP11</a>. Post: <a href="https://www.reddit.com/r/codebreak/comments/9sjyu2/guess_the_sentence/">https://www.reddit.com/r/codebreak/comments/9sjyu2/guess_the_sentence/</a></li>
+  <li>No commenters. The thread has 0 comments in Reddit's own count and in both archives, so no one else is credited with a solution. As far as the archives show, this is the first published solution.</li>
+  <li>Archives: Arctic Shift (<a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=9sjyu2">post</a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=9sjyu2&amp;limit=100">comments</a>, <a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Sack_Boy-LBP11&amp;limit=100">author posts</a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=Sack_Boy-LBP11&amp;limit=100">author comments</a>) and Pullpush (<a href="https://api.pullpush.io/reddit/search/submission/?ids=9sjyu2">post</a>, <a href="https://api.pullpush.io/reddit/search/comment/?link_id=9sjyu2&amp;size=100">comments</a>).</li>
+  <li>Morse digit values: ITU-R Recommendation M.1677-1, International Morse code (<a href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/">itu.int/rec/R-REC-M.1677-1-200910-I</a>).</li>
+  <li>Files: <code>work/decode.py</code> (decoder and controls), <code>work/build_report.py</code> + <code>work/template.html</code> (this page), <code>results/transcription.tsv</code>, <code>results/plaintext.txt</code>, <code>results/decode_report.json</code>, <code>results/archive/*.json</code> (archived post, author history).</li>
+</ul>
+</main>
+
+<script>
+const BODY = "----- .---- ----- ----- ----- ----- .---- .----     ----- .---- .---- ----- .---- .---- .---- .----     ----- .---- .---- ----- .---- .---- .---- -----     ----- .---- .---- .---- ----- .---- .---- -----     ----- .---- .---- ----- ----- .---- ----- .----     ----- .---- .---- .---- ----- ----- .---- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- ----- .---- .---- ----- .----     ----- .---- .---- ----- .---- .---- .---- .----     ----- .---- .---- .---- ----- ----- .---- -----     ----- .---- .---- .---- ----- ----- .---- .----     ----- .---- .---- ----- ----- .---- ----- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- ----- ----- ----- .---- .----     ----- .---- .---- ----- .---- .---- .---- .----     ----- .---- .---- ----- ----- .---- ----- -----     ----- .---- .---- ----- ----- .---- ----- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- .---- .---- ----- .---- .---- .---- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- .---- .---- ----- ----- .---- ----- .----     ----- .---- .---- .---- .---- ----- ----- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- .---- ----- .---- ----- ----- .----     ----- .---- .---- ----- .---- .---- .---- -----     ----- .---- .---- .---- ----- .---- ----- -----     ----- .---- .---- ----- .---- .---- .---- .----     ----- ----- .---- ----- ----- ----- ----- -----     ----- .---- ----- ----- ----- ----- .---- -----     ----- .---- .---- ----- .---- ----- ----- .----     ----- .---- .---- ----- .---- .---- .---- -----     ----- .---- .---- ----- ----- ----- ----- .----     ----- .---- .---- .---- ----- ----- .---- -----     ----- .---- .---- .---- .---- ----- ----- .----";
+const TITLE_MORSE = ". ... .-. --- --   -- --- .-. ... .";
+const MORSE = {".-":"A","-...":"B","-.-.":"C","-..":"D",".":"E","..-.":"F","--.":"G","....":"H","..":"I",".---":"J","-.-":"K",".-..":"L","--":"M","-.":"N","---":"O",".--.":"P","--.-":"Q",".-.":"R","...":"S","-":"T","..-":"U","...-":"V",".--":"W","-..-":"X","-.--":"Y","--..":"Z","-----":"0",".----":"1","..---":"2","...--":"3","....-":"4",".....":"5","-....":"6","--...":"7","---..":"8","----.":"9",".-.-.-":".","--..--":",","..--..":"?",".----.":"'","-.-.--":"!","-..-.":"/","-.--.":"(","-.--.-":")",".-...":"&","---...":":","-.-.-.":";","-...-":"=",".-.-.":"+","-....-":"-","..--.-":"_",".-..-.":"\"",".--.-.":"@"};
+const DIGIT = {"0":"-----","1":".----"};
+
+function glyph(code, cls){
+  return '<span class="mglyph '+cls+'">'+[...code].map(c=>c==='.'?'<i class="dot"></i>':'<i class="dash"></i>').join('')+'</span>';
+}
+function escH(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ---------- visualizer ---------- */
+const groups = BODY.split("     ").map(g=>g.split(" "));
+const bytes = groups.map(codes=>codes.map(c=>MORSE[c]).join(""));
+const chars = bytes.map(b=>String.fromCharCode(parseInt(b,2)));
+(function buildMatrix(){
+  const mx = document.getElementById("matrix");
+  const n = groups.length;
+  mx.style.gridTemplateColumns = "30px repeat("+n+", 20px)";
+  let h = '<div></div>';
+  chars.forEach((c,i)=>{ h += '<div class="ch'+(c===' '?' sp':'')+'" data-col="'+i+'">'+(c===' '?'␣':escH(c))+'</div>'; });
+  for(let r=0;r<8;r++){
+    h += '<div class="rl">'+(128>>r)+'</div>';
+    for(let i=0;i<n;i++){
+      const bit = bytes[i][r];
+      h += '<div class="b '+(bit==='1'?'one':'zero')+'" data-col="'+i+'" title="'+groups[i][r]+'">'+bit+'</div>';
+    }
+  }
+  h += '<div class="rl">#</div>';
+  for(let i=0;i<n;i++) h += '<div class="ix">'+(i+1)+'</div>';
+  mx.innerHTML = h;
+  let cur=-1;
+  function show(i){
+    if(i===cur) return; cur=i;
+    mx.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+    mx.querySelectorAll('[data-col="'+i+'"]').forEach(e=>e.classList.add('on'));
+    document.querySelectorAll('#ttab tr.hl').forEach(e=>e.classList.remove('hl'));
+    const row=document.querySelector('#ttab tr[data-i="'+i+'"]'); if(row) row.classList.add('hl');
+    const v=parseInt(bytes[i],2);
+    let cells = groups[i].map((c,k)=>'<span class="mcell">'+glyph(c, c==='.----'?'one':'zero')+'<span>'+bytes[i][k]+'</span></span>').join('');
+    document.getElementById("detail").innerHTML = '<b>#'+(i+1)+'</b>: <span class="mono">'+groups[i].join(' ')+'</span> → <span class="mono">'+bytes[i]+'</span> = '+v+' = 0x'+v.toString(16).toUpperCase()+' = <b>'+(chars[i]===' '?'space':escH(chars[i]))+'</b><div class="mrow">'+cells+'</div>';
+  }
+  mx.addEventListener('mouseover',e=>{const c=e.target.closest('[data-col]'); if(c) show(+c.dataset.col);});
+  mx.addEventListener('click',e=>{const c=e.target.closest('[data-col]'); if(c) show(+c.dataset.col);});
+  document.querySelectorAll('#ttab tbody tr').forEach(tr=>tr.addEventListener('click',()=>{show(+tr.dataset.i); document.getElementById('visual').scrollIntoView({behavior:'smooth'});}));
+})();
+
+/* ---------- decoder / encoder ---------- */
+const $ = id=>document.getElementById(id);
+function decode(src){
+  const s = src.replace(/\r/g,'').trim();
+  let groupsTxt;
+  if(/^[.\-\s\/|]+$/.test(s)){
+    const gs = s.split(/ {3,}|\t+|\n+|\s*[\/|]\s*/).filter(g=>g.trim().length);
+    groupsTxt = gs.map(g=>g.trim().split(/\s+/).map(c=>MORSE[c]??'?').join(''));
+    $('o1').textContent = groupsTxt.join('  ');
+  } else if(/^[01\s]+$/.test(s)){
+    groupsTxt = s.split(/\s+/).filter(Boolean);
+    $('o1').textContent = '(input is already 0/1 — Morse layer skipped)';
+  } else {
+    $('o1').textContent = '(not Morse or binary — use “Encode text”)'; $('o2').textContent=''; $('o3').textContent=''; return;
+  }
+  const flat = groupsTxt.join('');
+  if(/^[01]+$/.test(flat)){
+    let bitGroups=[];
+    groupsTxt.forEach(g=>{
+      if(g.length>=7 && g.length<=8) bitGroups.push(g);
+      else for(let i=0;i<g.length;i+=8) bitGroups.push(g.slice(i,i+8));
+    });
+    const vals = bitGroups.map(b=>parseInt(b,2));
+    $('o2').textContent = bitGroups.map((b,i)=>b+'='+vals[i]).join('  ');
+    let txt;
+    try{ txt = new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(vals)); }
+    catch(e){ txt = vals.map(v=>String.fromCharCode(v)).join(''); }
+    $('o3').textContent = txt;
+  } else {
+    $('o2').textContent = '(layer 1 is not all 0/1 — this is plain Morse text)';
+    $('o3').textContent = groupsTxt.join(' ');
+  }
+}
+function encode(text){
+  const sepMode = $('sep').value;
+  const sep = sepMode==='5' ? '     ' : sepMode==='slash' ? ' / ' : '\n';
+  const b = new TextEncoder().encode(text);
+  return Array.from(b).map(v=>v.toString(2).padStart(8,'0').split('').map(d=>DIGIT[d]).join(' ')).join(sep);
+}
+$('bLoad').onclick = ()=>{ $('inp').value = BODY; decode(BODY); };
+$('bLoadT').onclick = ()=>{ $('inp').value = TITLE_MORSE; decode(TITLE_MORSE); };
+$('bDec').onclick = ()=>decode($('inp').value);
+$('bEnc').onclick = ()=>{ const e=encode($('inp').value); $('inp').value=e; decode(e); };
+$('inp').value = BODY; decode(BODY);
+(function roundTrip(){
+  const saved=$('sep').value; $('sep').value='5';
+  const re = encode($('o3').textContent);
+  $('sep').value=saved;
+  $('rt').innerHTML = re===BODY
+    ? '<span class="ok">Round-trip check passed:</span> re-encoding “'+escH($('o3').textContent)+'” gives the post body exactly ('+BODY.length+' characters).'
+    : '<span class="bad">Round-trip check failed.</span>';
+})();
+</script>
+</body>
+</html>
