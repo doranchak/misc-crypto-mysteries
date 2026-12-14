@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Figure it out.” (r/Decoders 1cd0olw): solved, HELLO WORLD in upside-down digits and dot counts</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --cons:#d6e4ff; --consb:#4a73c9; --vow:#ffe3c4; --vowb:#d9893a; --sep:#eee; --sepb:#888;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --cons:#24385e; --consb:#8fb4ff; --vow:#5a3b17; --vowb:#e0a060; --sep:#2a2a2a; --sepb:#aaa; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:30px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-family:var(--mono);font-size:1.6rem;font-weight:700;letter-spacing:.08em;margin-top:4px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  .src{font-family:var(--mono);font-size:.95rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-all}
+  .pill{display:inline-block;padding:0 7px;border-radius:9px;font-size:.78rem;font-weight:600}
+  .pill.ok{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent)}
+  /* token strip */
+  .strip{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;align-items:stretch}
+  .tk{display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:8px;padding:6px 8px;min-width:54px;background:var(--card)}
+  .tk .g{font-size:1.5rem;line-height:1.2;font-family:var(--mono);white-space:nowrap}
+  .tk .g.dots{font-size:.8rem;letter-spacing:-1px;max-width:110px;white-space:normal;text-align:center;word-break:break-all;line-height:1.1}
+  .tk .n{font-family:var(--mono);font-size:.85rem;color:var(--muted);margin-top:4px}
+  .tk .l{font-size:1.4rem;font-weight:800;color:var(--accent)}
+  .tk.c{background:var(--cons);border-color:var(--consb)}
+  .tk.v{background:var(--vow);border-color:var(--vowb)}
+  .tk.s{background:var(--sep);border-color:var(--sepb);min-width:40px}
+  .legend span{margin-right:12px}
+  .flipdemo{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .fd{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 10px;text-align:center;min-width:76px}
+  .fd .a{font-size:1.8rem;font-family:var(--mono);line-height:1.2}
+  .fd .b{font-size:1.8rem;font-family:var(--mono);display:inline-block;transform:rotate(180deg);line-height:1.2;color:var(--muted)}
+  .fd .c{font-size:.75rem;color:var(--muted)}
+  .grid26{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;font-family:var(--mono);font-size:.82rem;margin:8px 0}
+  .grid26 div{border:1px solid var(--line);border-radius:5px;text-align:center;padding:3px 1px;background:var(--card);overflow:hidden}
+  .grid26 div b{display:block;font-size:1rem}
+  .grid26 .v{background:var(--vow)} .grid26 .c{background:var(--cons)}
+  .grid26 .used{outline:2px solid var(--accent);outline-offset:-2px}
+  @media (max-width:760px){.grid26{grid-template-columns:repeat(7,1fr)}}
+  textarea,input[type=text]{width:100%;font-family:var(--mono);font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+  textarea{min-height:64px}
+  .out{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;white-space:pre-wrap;word-break:break-all}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.row2{grid-template-columns:1fr}}
+  img.post{max-width:311px;width:100%;border:1px solid var(--line);border-radius:6px;background:#000}
+  .cm{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0}
+  .cm.op{border-left-color:var(--accent)}
+  .cm .who{font-size:.82rem;color:var(--muted)}
+  .cm.r1{margin-left:22px} .cm.r2{margin-left:44px} .cm.r3{margin-left:66px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Figure it out.”: solved, <span class="mono">HELLO WORLD</span></h1>
+<div class="sub">r/Decoders post <a href="https://www.reddit.com/r/Decoders/comments/1cd0olw/figure_it_out/">1cd0olw</a> by u/Bitter-Serial, 25 April 2024 (flair “Other/Multiple”). Report written 2026-12-13.</div>
+
+<div class="card answer">
+  <div class="label">Plaintext <span class="pill ok">fully decoded · exact round trip · fits all of OP's hints</span></div>
+  <div class="pt">HELLO WORLD</div>
+  <p style="margin-top:12px"><b>Method.</b> Each letter is replaced by its number in the alphabet (A1Z26: A=1 … Z=26), and the number is written in one of two ways:</p>
+  <ul>
+    <li><b>Consonants</b> are written as digits in an <b>upside-down text</b> font. Online flip-text generators use these look-alikes: 1→<span class="mono">Ɩ</span>, 2→<span class="mono">ᄅ</span>, 3→<span class="mono">Ɛ</span>, 4→<span class="mono">ㄣ</span>, and 8 stays <span class="mono">8</span>. So <span class="mono">8</span>=H, <span class="mono">ƖᄅƖᄅ</span>=12 12=LL, <span class="mono">ᄅƐ</span>=23=W, <span class="mono">Ɩ8Ɩᄅㄣ</span>=18 12 4=RLD.</li>
+    <li><b>Vowels</b> are written as a <b>tally of bullets</b>. A run of 5 <span class="mono">•</span> is 5 = E, and a run of 15 <span class="mono">•</span> is 15 = O. Each bullet run also separates the digit groups on either side of it.</li>
+    <li><b><span class="mono">∆</span></b>, the triangle that is also the post's only image, is the <b>space</b> between the two words.</li>
+  </ul>
+  <p>The result fits all three of OP's clues: “it starts with an H”, “there is two words” and “the second one does not start with an h”.</p>
+</div>
+
+<div class="strip" id="strip"></div>
+<p class="legend sub" style="font-size:.85rem"><span><span class="pill" style="background:var(--cons)">consonant: upside-down digits</span></span><span><span class="pill" style="background:var(--vow)">vowel: bullet count</span></span><span><span class="pill" style="background:var(--sep)">∆ = word break</span></span> Top: as posted. Middle: number. Bottom: letter.</p>
+
+<h2>1. Source material</h2>
+<div class="row2">
+<div>
+<p>The post is a picture post. Its only image (<a href="https://i.redd.it/deydudy9jowc1.jpeg">i.redd.it/deydudy9jowc1.jpeg</a>, 311×294 px, still online and saved here as <code>img/source.jpeg</code>) shows a white triangle outline on black. It has no EXIF data, no bytes after the JPEG end marker and nothing else in the frame.</p>
+<p>The body text is the cipher, followed by OP's hint. This is the raw selftext from Arctic Shift (Pullpush has the identical text), and the post was never edited:</p>
+<div class="src" id="rawsrc"></div>
+</div>
+<div><img class="post" src="img/source.jpeg" alt="Post image: a white outlined equilateral triangle on a black background"></div>
+</div>
+
+<h3>Thread (all 4 comments, read 2026-12-13)</h3>
+<div class="cm"><div class="who">u/Creepy-Bend · 2024-04-26 02:52 UTC</div>Teketubbies</div>
+<div class="cm op r1"><div class="who">u/Bitter-Serial (OP) · 03:30</div>Tekeubbies does not start with an H try again</div>
+<div class="cm r2"><div class="who">u/PTR47 · 03:50</div>Heketubbies</div>
+<div class="cm op r3"><div class="who">u/Bitter-Serial (OP) · 04:38</div>There is two words the second one does not start with an h</div>
+<p>Nobody in the thread solved it. The two guesses look like jokes about the image: a triangle is the shape of Tinky Winky's antenna in <i>Teletubbies</i>. That is my reading of the guesses, not something the commenters said. OP's replies add two hard constraints: the answer is two words, and only the first starts with H.</p>
+
+<h3>Author history and crossposts</h3>
+<ul>
+  <li>Two minutes earlier OP posted the same title as <a href="https://www.reddit.com/r/Decoders/comments/1cd0mhu/figure_it_out/">1cd0mhu</a>, with an image of the same 311×294 size (<code>xeluazeviowc1.jpeg</code>, now deleted, with no Wayback copy). AutoModerator removed it for having “too little text”. Post 1cd0olw is the resubmission, with the cipher and hint added as text.</li>
+  <li>OP's later r/Decoders post <a href="https://www.reddit.com/r/Decoders/comments/1cvja0o/">1cvja0o</a> (“Words for no one…”, May 2024) is an unrelated leetspeak/multi-language text. OP has no posts or comments in r/codes, r/ciphers or r/Cipher, and the r/codes index (47k posts) has no copy of this cipher. None of OP's comments give the answer.</li>
+  <li>Raw JSON is saved in <code>results/source/</code>.</li>
+</ul>
+
+<h2>2. Transcription</h2>
+<p>The cipher is typed text, so nothing is read off an image. It is 48 characters before the space and the hint. Every character, by code point:</p>
+<table id="cptable"><tr><th>Character</th><th>Code point</th><th>Unicode name</th><th>Count</th><th>Read as</th></tr></table>
+<p>Grouped into runs, the text reads:<br>
+<code>8 | •×5 | 1212 | •×15 | ∆ | 23 | •×15 | 18124</code></p>
+
+<h2>3. Full key table</h2>
+<h3>Upside-down digit glyphs → digits</h3>
+<p>These are the standard “flip text” look-alikes. Each glyph stands for a digit turned 180°. The grey copy in each box below is that glyph rotated back. For Ɩ, Ɛ, ϛ and ㄥ this clearly shows the digit. The Hangul ᄅ and Bopomofo ㄣ are rougher matches, and how close they look depends on the font.</p>
+<div class="flipdemo" id="flipdemo"></div>
+<table>
+<tr><th>Glyph</th><th>Digit</th><th>Used in post</th></tr>
+<tr><td class="mono">Ɩ (U+0196)</td><td>1</td><td>yes ×4</td></tr>
+<tr><td class="mono">ᄅ (U+1105)</td><td>2</td><td>yes ×4</td></tr>
+<tr><td class="mono">Ɛ (U+0190)</td><td>3</td><td>yes ×1</td></tr>
+<tr><td class="mono">ㄣ (U+3123)</td><td>4</td><td>yes ×1</td></tr>
+<tr><td class="mono">ϛ (U+03DB)</td><td>5</td><td>no (5 only appears as dots)</td></tr>
+<tr><td class="mono">9</td><td>6</td><td>no</td></tr>
+<tr><td class="mono">ㄥ (U+3125)</td><td>7</td><td>no</td></tr>
+<tr><td class="mono">8</td><td>8</td><td>yes ×2 (8 looks the same upside down)</td></tr>
+<tr><td class="mono">6</td><td>9</td><td>no</td></tr>
+<tr><td class="mono">0</td><td>0</td><td>no</td></tr>
+<tr><td class="mono">•×N (U+2022)</td><td>number N</td><td>yes: 5 and 15</td></tr>
+<tr><td class="mono">∆ (U+2206)</td><td>word break</td><td>yes ×1</td></tr>
+</table>
+<h3>Letter → code (all 26). Outlined letters occur in the message.</h3>
+<div class="grid26" id="grid26"></div>
+<p class="sub" style="font-size:.85rem">The post shows only E and O as tallies (orange). Treating every vowel as a tally (A, I, U too) is my extrapolation from those two letters. The decoder below accepts both forms for any letter.</p>
+
+<h2>4. How it was found</h2>
+<ol>
+  <li>The odd characters <span class="mono">Ɩ ᄅ Ɛ ㄣ</span> are the digits 1 2 3 4 from upside-down text generators. Read that way, the digit groups are 8, 1212, 23 and 18124.</li>
+  <li>The hint says the answer starts with H, and in A1Z26, 8 = H. If the digits are alphabet numbers, the bullet runs should be numbers too. Counting the bullets gives 5, 15 and 15, so they are E, O and O.</li>
+  <li>That gives <code>H E [1212] O ∆ [23] O [18124]</code>. With 1212 = L L, the first word is HELLO. The second word fits the frame <code>?O???</code>, and 23 = W with 18 12 4 = R L D gives WORLD. HELLO WORLD is the classic first-program greeting. Its second word does not start with H, just as OP said.</li>
+</ol>
+
+<h2>5. Evidence and checks</h2>
+<ul>
+  <li><b>Round trip.</b> Re-encoding “HELLO WORLD” with the rule (vowels → N bullets, consonants → flipped digits, space → ∆) reproduces the post's 48 characters exactly. <code>work/decode.py</code> asserts this.</li>
+  <li><b>The splits are not chosen to fit.</b> The digit runs have no separators, so 1212 could also be 1-2-1-2, 12-1-2, 1-21-2 or 1-2-12, and 18124 has six splits. The script lists every way to cut each run into numbers from 1 to 26. That gives 5 readings for word 1 and 12 for word 2 (<code>results/all_splits.txt</code>). Against the 100,000 most common English words (Norvig <code>count_1w</code>), the <b>only</b> words are <b>HELLO</b> and <b>WORLD</b>.</li>
+  <li><b>Reversed order (control).</b> A real 180° flip generator also reverses the text. Undoing that gives runs 42181 / O / 32 ∆ O / 2121 / E / H, and none of the 3 × 5 readings is a word. So OP flipped each digit but kept the normal reading order. This matches the multi-digit numbers, which read 12, 23, 18 forwards.</li>
+  <li><b>The split between the two forms is consistent.</b> Both vowels (E, O ×2) are bullet tallies, and all 7 consonants (H, L, L, W, R, L, D) are flipped digits. Each bullet run separates digit groups that would otherwise run together.</li>
+  <li><b>The image.</b> The triangle is the same sign as the <span class="mono">∆</span> word break. Apart from that it carries no data: no hidden bytes and no metadata. It seems to be the post's visual hook.</li>
+</ul>
+
+<h2>6. Decoder / encoder</h2>
+<div class="row2">
+<div>
+<div class="label">Decode (flipped digits, normal digits, • runs, ∆ or space = word break)</div>
+<textarea id="din"></textarea>
+<p style="font-size:.85rem;color:var(--muted)"><label><input type="checkbox" id="dswap" checked> 6 and 9 are upside-down (read 9 as 6 and 6 as 9)</label><br>Digit runs are split two-digits-first (10–26 when possible). Other valid splits are listed under the result.</p>
+<div class="out" id="dout"></div>
+</div>
+<div>
+<div class="label">Encode (vowels → bullets, consonants → upside-down digits)</div>
+<input type="text" id="ein" value="HELLO WORLD">
+<p style="font-size:.85rem;color:var(--muted)"><label><input type="checkbox" id="eflip" checked> upside-down digits</label> · <label><input type="checkbox" id="evow" checked> vowels as bullets</label></p>
+<div class="out" id="eout"></div>
+</div>
+</div>
+
+<h2>7. Credits and sources</h2>
+<ul>
+  <li>Puzzle: u/Bitter-Serial, <a href="https://www.reddit.com/r/Decoders/comments/1cd0olw/figure_it_out/">r/Decoders 1cd0olw “Figure it out.”</a> (2024-04-25), plus the AutoMod-removed first try <a href="https://www.reddit.com/r/Decoders/comments/1cd0mhu/figure_it_out/">1cd0mhu</a>. OP's hint comments are quoted above.</li>
+  <li>Thread guesses: u/Creepy-Bend (“Teketubbies”) and u/PTR47 (“Heketubbies”). Neither is a solution.</li>
+  <li>Archives: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1cd0olw">Arctic Shift post record</a> and <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1cd0olw&amp;limit=100">comments</a>, plus <a href="https://api.pullpush.io/reddit/search/submission/?ids=1cd0olw">Pullpush</a>. The image comes from <a href="https://i.redd.it/deydudy9jowc1.jpeg">i.redd.it</a>.</li>
+  <li>Word list: Peter Norvig, <a href="https://norvig.com/ngrams/count_1w.txt">count_1w.txt</a>.</li>
+  <li>Files: <code>work/decode.py</code> (tokeniser, split enumeration, reversed control, round-trip assert), <code>results/decode.txt</code>, <code>results/all_splits.txt</code>, <code>results/source/*.json</code>.</li>
+</ul>
+
+</main>
+<script>
+const CIPHER = "8•••••ƖᄅƖᄅ•••••••••••••••∆ᄅƐ•••••••••••••••Ɩ8Ɩᄅㄣ";
+const HINT = " I'll give you a hint (it starts with and H)";
+const FLIP = {"Ɩ":"1","ᄅ":"2","Ɛ":"3","ㄣ":"4","ϛ":"5","9":"6","ㄥ":"7","8":"8","6":"9","0":"0"};
+const UNFLIP = {"1":"Ɩ","2":"ᄅ","3":"Ɛ","4":"ㄣ","5":"ϛ","6":"9","7":"ㄥ","8":"8","9":"6","0":"0"};
+const BUL = "•", SEP = "∆";
+const VOW = "AEIOU";
+const L = n => String.fromCharCode(64+n);
+document.getElementById('rawsrc').textContent = CIPHER + HINT;
+
+// 6 and 9 are each other's upside-down form; plain digits 0-5,7,8 read as themselves
+let SWAP69 = true;
+function digitOf(c){ if(c==='6'||c==='9') return SWAP69 ? (c==='6'?'9':'6') : c; return (c in FLIP)?FLIP[c]:c; }
+// tokenise: runs of bullets / runs of digit glyphs (flipped or plain) / separators
+function tokenise(s){
+  const t=[]; let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(ch===BUL){let j=i;while(j<s.length&&s[j]===BUL)j++;t.push({k:'dots',raw:s.slice(i,j),v:j-i});i=j;}
+    else if(ch===SEP||ch===' '||ch==='\n'||ch==='/'||ch==='|'){ if(t.length&&t[t.length-1].k!=='sep') t.push({k:'sep',raw:ch}); i++; }
+    else if(ch in FLIP || /[0-9]/.test(ch)){let j=i,d='';while(j<s.length&&(s[j] in FLIP||/[0-9]/.test(s[j]))){d+= digitOf(s[j]); j++;}
+      t.push({k:'digits',raw:s.slice(i,j),v:d});i=j;}
+    else { t.push({k:'other',raw:ch}); i++; }
+  }
+  return t;
+}
+function greedy(s){const r=[];let i=0;while(i<s.length){if(i+1<s.length&&s[i]!=='0'){const n=+s.slice(i,i+2);if(n>=10&&n<=26){r.push(n);i+=2;continue;}}r.push(+s[i]);i++;}return r;}
+function splits(s){ if(!s.length) return [[]]; const out=[]; for(const Ln of [1,2]){ if(s.length>=Ln&&s[0]!=='0'){const n=+s.slice(0,Ln); if(n>=1&&n<=26) for(const r of splits(s.slice(Ln))) out.push([n,...r]);}} return out; }
+
+// strip for the post
+(function(){
+  const st=document.getElementById('strip');
+  for(const t of tokenise(CIPHER)){
+    if(t.k==='sep'){st.insertAdjacentHTML('beforeend',`<div class="tk s"><span class="g">${SEP}</span><span class="n">space</span><span class="l">&nbsp;</span></div>`);continue;}
+    if(t.k==='dots'){st.insertAdjacentHTML('beforeend',`<div class="tk v"><span class="g dots">${t.raw}</span><span class="n">${t.v} dots</span><span class="l">${L(t.v)}</span></div>`);continue;}
+    // split digit run into its letters, keeping glyph groups
+    let pos=0;
+    for(const n of greedy(t.v)){const len=String(n).length; const g=t.raw.slice(pos,pos+len); pos+=len;
+      st.insertAdjacentHTML('beforeend',`<div class="tk c"><span class="g">${g}</span><span class="n">${n}</span><span class="l">${L(n)}</span></div>`);}
+  }
+})();
+
+// code point table
+(function(){
+  const names={"8":"DIGIT EIGHT","•":"BULLET","Ɩ":"LATIN CAPITAL LETTER IOTA","ᄅ":"HANGUL CHOSEONG RIEUL","∆":"INCREMENT","Ɛ":"LATIN CAPITAL LETTER OPEN E","ㄣ":"BOPOMOFO LETTER EN"};
+  const read={"8":"8 (looks the same upside down)","•":"one unit of a tally","Ɩ":"upside-down 1","ᄅ":"upside-down 2","∆":"word break (the triangle)","Ɛ":"upside-down 3","ㄣ":"upside-down 4"};
+  const cnt={}; for(const c of CIPHER) cnt[c]=(cnt[c]||0)+1;
+  const tb=document.getElementById('cptable');
+  for(const c of Object.keys(cnt)) tb.insertAdjacentHTML('beforeend',`<tr><td class="mono" style="font-size:1.2rem">${c}</td><td class="mono">U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}</td><td>${names[c]}</td><td>${cnt[c]}</td><td>${read[c]}</td></tr>`);
+})();
+
+// flip demo
+(function(){
+  const fd=document.getElementById('flipdemo');
+  for(const d of "1234578"){const g=UNFLIP[d]; fd.insertAdjacentHTML('beforeend',`<div class="fd"><div class="a">${g}</div><div class="b">${g}</div><div class="c">= ${d}</div></div>`);}
+})();
+
+// 26-letter grid
+(function(){
+  const used=new Set("HELOWRD"); const g=document.getElementById('grid26');
+  for(let n=1;n<=26;n++){const c=L(n); const v=VOW.includes(c);
+    const code=v?`${n}•`:String(n).split('').map(d=>UNFLIP[d]).join('');
+    g.insertAdjacentHTML('beforeend',`<div class="${v?'v':'c'}${used.has(c)?' used':''}"><b>${c}</b>${n}<br><span style="font-size:${v?'.75rem':'.95rem'}">${code}</span></div>`);}
+})();
+
+function decode(s){
+  const t=tokenise(s); let pt='', alts=[];
+  for(const x of t){
+    if(x.k==='sep') pt+=' ';
+    else if(x.k==='dots') pt+= x.v<=26?L(x.v):'?';
+    else if(x.k==='digits'){ const g=greedy(x.v); pt+=g.map(n=>n>=1&&n<=26?L(n):'?').join('');
+      const sp=splits(x.v); if(sp.length>1) alts.push(`${x.v}: `+sp.slice(0,40).map(a=>a.join('-')+'='+a.map(L).join('')).join(', ')+(sp.length>40?' …':'')); }
+    else pt+=x.raw;
+  }
+  return pt+(alts.length?'\n\nother splits of digit runs:\n'+alts.join('\n'):'');
+}
+function encode(s,flip,vow){
+  let o='';
+  for(const ch of s.toUpperCase()){
+    if(ch===' '){o+=SEP;continue;}
+    if(!/[A-Z]/.test(ch)){continue;}
+    const n=ch.charCodeAt(0)-64;
+    if(vow&&VOW.includes(ch)) o+=BUL.repeat(n);
+    else o+= flip? String(n).split('').map(d=>UNFLIP[d]).join('') : String(n);
+  }
+  return o;
+}
+const din=document.getElementById('din'), dout=document.getElementById('dout');
+const ein=document.getElementById('ein'), eout=document.getElementById('eout');
+din.value=CIPHER;
+function upd(){SWAP69=document.getElementById('dswap').checked; dout.textContent=decode(din.value); eout.textContent=encode(ein.value,document.getElementById('eflip').checked,document.getElementById('evow').checked);}
+din.addEventListener('input',upd); ein.addEventListener('input',upd);
+document.getElementById('eflip').addEventListener('change',upd); document.getElementById('dswap').addEventListener('change',upd); document.getElementById('evow').addEventListener('change',upd);
+upd();
+</script>
+</body>
+</html>
