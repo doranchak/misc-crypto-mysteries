@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Littlewood's cipher (1953) and David Wilson's 1979 challenge: solved, N = 24681</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f6fd0; --blue-bg:#dce8fb; --grey-bg:#ececec;
+    --surface-1:#ffffff; --grid:#e6e6e0; --series-1:#257de0; --hl:#fff3b0;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) { color-scheme: dark;
+      --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1d2b44; --grey-bg:#2a2b2d;
+      --surface-1:#191919; --grid:#2e2e2e; --series-1:#338ced; --hl:#4a4320; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:42px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1.02rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-family:var(--mono);font-size:1.02rem;font-weight:600;margin:2px 0 10px;word-break:break-word}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .info{background:var(--blue-bg);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .formula{font-family:var(--mono);font-size:.92rem;background:var(--grey-bg);border-radius:6px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:pre}
+  blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--line);background:var(--card);font-size:.95rem}
+  table{border-collapse:collapse;width:100%;font-size:.86rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  td.m{font-family:var(--mono);font-size:.84rem}
+  .scroll{overflow-x:auto}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  li{margin:3px 0}
+  figure{margin:14px 0} figure img{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+  .kpi .v{font-size:1.35rem;font-weight:650;font-variant-numeric:tabular-nums}
+  .kpi .k{font-size:.78rem;color:var(--muted)}
+  .ctblock{font-family:var(--mono);font-size:.95rem;line-height:1.7;white-space:pre;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  .g{display:inline-block;padding:0 3px;border-radius:4px}
+  .g.moved{background:var(--warn-bg);outline:1px solid var(--warn)}
+  .g sub{font-size:.62rem;color:var(--muted);font-family:system-ui}
+  .align{font-family:var(--mono);font-size:.84rem;border-collapse:collapse;width:auto;margin:6px 0}
+  .align td{border:none;padding:0 3px;text-align:center;min-width:1.4em}
+  .align td.h{color:var(--muted);text-align:right;padding-right:8px;font-family:system-ui;font-size:.75rem}
+  .align tr.pt td{font-weight:700;color:var(--accent)}
+  .align tr.sh td{color:var(--muted);font-size:.72rem}
+  .align tr.no td{color:var(--muted);font-size:.68rem}
+  .tool{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+  .tool label{font-size:.85rem;color:var(--muted);margin-right:6px}
+  .tool textarea{width:100%;font-family:var(--mono);font-size:.9rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .tool input[type=number],.tool input[type=text],.tool input[type=date],.tool select{font-family:var(--mono);font-size:.9rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .tool button{font:inherit;font-size:.88rem;padding:5px 11px;margin:4px 4px 4px 0;border:1px solid var(--accent);border-radius:6px;background:var(--accent-bg);color:var(--fg);cursor:pointer}
+  .tool button.sec{border-color:var(--line);background:var(--grey-bg)}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+  .out{font-family:var(--mono);font-size:.92rem;white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:8px;min-height:2.2em;margin-top:6px}
+  details{margin:10px 0} summary{cursor:pointer;font-weight:600}
+  .chart{position:relative}
+  .chart svg{width:100%;height:auto;display:block;background:var(--surface-1);border:1px solid var(--line);border-radius:8px}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:.8rem;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap}
+  .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .tag.ok{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Littlewood's cipher (1953) and David Wilson's 1979 challenge</h1>
+<p class="sub">J. E. Littlewood's "sufficient example" of an unbreakable cipher (shifts taken from the last two digits of a 7-figure log table), the 379-letter challenge David Wilson published in <i>Cryptologia</i> in April 1979, and the three Littlewood ciphers he printed in the ACA's <i>The Cryptogram</i> the same spring. Report written 2026-12-14.</p>
+
+<div class="card answer">
+  <div class="label">Result: solved <span class="tag ok">key and full plaintext recovered</span></div>
+  <p style="margin-top:4px"><b>Key number N = 24681.</b> This answers the question Wilson left open at the end of Part II, "Incidentally what is <i>N</i>?". The message uses the log-table entries for 24681 to 25059.</p>
+  <div class="label">Plaintext (opening and end; the middle is hidden here, see the note)</div>
+  <div class="pt" id="ptHead"></div>
+  <p>The plaintext is a 379-letter passage from Christopher Duffy, <i>Borodino: Napoleon against Russia, 1812</i> (Sphere Books, 1972), the book Wilson named as the source. It is about the feud between Barclay de Tolly and Prince Bagration and includes a quotation from Ségur. All 379 letters decrypt, the text splits into 81 dictionary words, and there are no garbled letters.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">24681</div><div class="k">key number N</div></div>
+    <div class="kpi"><div class="v">379 / 379</div><div class="k">letters decrypt cleanly</div></div>
+    <div class="kpi"><div class="v">z = 13.6</div><div class="k">key-search score of N = 24681 (next best 4.6)</div></div>
+    <div class="kpi"><div class="v">12 groups</div><div class="k">out of order in the reproduced ciphertext (repaired)</div></div>
+    <div class="kpi"><div class="v">3 more</div><div class="k">Littlewood ciphers (ACA, 1979) decoded in full</div></div>
+  </div>
+  <p><b>A problem with the copy.</b> In the reproduction of Part I (the PDF in Drive), the first twelve 5-letter groups are in the wrong order. With the printed order, even the right key turns letters 1–60 into gibberish. Letters 61–379 come out correct. Wilson's own Part II fixes the order: its paper-strip example begins "G Y F U D A M …", and its COMMANDER table puts the cipher letters O B K Z N C X directly before W K K H X. Putting the printed groups back in the order <b>5 6 7 1 2 8 9 10 11 12 3 4</b> makes the whole message read. See <a href="#source">the source section</a>.</p>
+  <p><b>Earlier solutions.</b> Wilson's Part II (July 1979) placed the word COMMANDER at letter 61, read "WITH THE" in front of it, and showed how to go on letter by letter. He did not print the key or the full text. I found no published value of N and no full decryption anywhere: not on the web, not in the <i>Cryptologia</i> bibliography, not in Stehlé (2004), and not in the ACA's <i>Cryptogram</i> archive for 1932–2010. Some later <i>Cryptologia</i> issue behind the paywall could still have printed it.</p>
+  <p class="note" style="margin-bottom:0">Duffy's book is still in copyright, so this page shows only the start and the end of the plaintext and leaves the full text to the decoder. To read it all, load the challenge in the <a href="#tool">encoder/decoder</a> and press Decrypt. The full key stream is printed in the <a href="#keytable">key table</a>.</p>
+</div>
+
+<h2 id="littlewood">1. Littlewood's original text (1953)</h2>
+<p>The cipher is §7, "Ciphers", in the first chapter ("Mathematics with minimum 'raw material'") of J. E. Littlewood, <i>A Mathematician's Miscellany</i> (London: Methuen, 1953), page 23. The 1957 reprint has it on the same page; Campaigne (1961) cites that printing. It also appears in the enlarged edition, <i>Littlewood's Miscellany</i> (ed. Béla Bollobás, Cambridge University Press, 1986). A full-text search of archive.org's copy finds the passage, but I did not check the page number there. Scan from the Digital Library of India copy on archive.org (<a href="https://archive.org/details/mathematiciansmi033496mbp">mathematiciansmi033496mbp</a>, leaf 35):</p>
+<div class="grid2">
+<figure><img src="img/littlewood1953_p23_ciphers.png" alt="Scan of page 23 of A Mathematician's Miscellany (1953): section 7, Ciphers, with two footnotes"><figcaption>Littlewood, <i>A Mathematician's Miscellany</i> (1953), p. 23, §7 "Ciphers".</figcaption></figure>
+<div>
+<blockquote>§ 7. <i>Ciphers.</i> The legend that every cipher<sup>1</sup> is breakable is of course absurd, though still widespread among people who should know better. I give a sufficient example, without troubling about its precise degree of practicability. Suppose we have a 5-figure number <i>N</i>. Starting at a place <i>N</i> in a 7-figure log-table take a succession of pairs of digits <i>d</i><sub>1</sub><i>d</i>′<sub>1</sub>, <i>d</i><sub>2</sub><i>d</i>′<sub>2</sub>, … from the last figures of the entries. Take the remainder of the 2-figure number <i>d<sub>n</sub>d<sub>n</sub></i>′ after division by 26. This gives a 'shift' <i>s<sub>n</sub></i>, and the code is to shift<sup>2</sup> the successive letters of the message by <i>s</i><sub>1</sub>, <i>s</i><sub>2</sub>, … respectively.<br>
+It is sufficiently obvious that a <i>single</i> message cannot be unscrambled, and this even if all were known except the key number <i>N</i> (indeed the triply random character of <i>s<sub>n</sub></i> is needlessly elaborate). If the same code is used for a number of messages it could be broken, but all we need do is to vary <i>N</i>. It can be made to depend on a date, given in clear; the key might e.g. be that <i>N</i> is the first 5 figures of the 'tangent' of the date (read as degrees, minutes, seconds: 28° 12′ 52″ for Dec. 28, 1952). This rule could be carried in the head, with nothing on paper to be stolen or betrayed. If any one thinks there is a possibility of the entire scheme being guessed he could modify 26 to 21 and use a date one week earlier than the one given in clear.<br>
+<small><sup>1</sup> I am using the word cipher as the plain man understands it.<br><sup>2</sup> A shift of <i>s</i> = 2 turns 'k' into 'm', 'z' into 'b'.</small></blockquote>
+</div>
+</div>
+
+<h3>The scheme in one formula</h3>
+<div class="formula">E(r)  = the 7-figure log-table entry for the 5-figure number r
+      = round( 10^7 × fractional part of log10 r )      e.g. E(24681) = 3923628
+S_n   = E(N + n − 1) mod 100       (the last two digits, "d_n d'_n")
+s_n   = S_n mod 26                 (Littlewood's optional variant: mod 21)
+c_n   = m_n + s_n  (mod 26)        (A=0 … Z=25; shift forward, footnote 2)
+m_n   = c_n − s_n  (mod 26)        (decryption)</div>
+<p>This is a running-key Vigenère (in modern terms, a stream cipher) whose key stream comes from a printed mathematical table. The whole key is one 5-figure number, so there are at most 90,000 keys (10000–99999). Littlewood's date rule for the example date, Dec. 28, 1952 → 28°12′52″: tan = 0.5365199…, so <b>N = 53651</b>. With the "one week earlier" variant, 21°12′52″ gives tan = 0.3881645… and N = 38816. The tool below computes both.</p>
+<p><b>Why it fails.</b> Neighbouring log entries differ by an almost constant amount, δ ≈ 10<sup>7</sup>·log<sub>10</sub>e / r ≈ 4342945 / r. Over a stretch of a dozen letters, δ (and so the last two digits of δ, Wilson's Δ) takes only two neighbouring values. So the shifts form a near-<b>progressive key</b>: the "progression index" I<sub>n</sub> = s<sub>n+1</sub> − s<sub>n</sub> (mod 26) can take only four values, Δ, Δ+1, Δ+4 and Δ+5. The extra +4 appears when the two-digit ending wraps past 99, because −100 ≡ 4 (mod 26). Wilson showed this is enough to place probable words and unroll a single message by hand. Today the 90,000 keys can also simply be tried one by one in a fraction of a second.</p>
+
+<h2 id="literature">2. The literature: what was published, by whom</h2>
+<div class="scroll"><table>
+<tr><th>Year</th><th>Publication</th><th>What it contains</th></tr>
+<tr><td>1953</td><td>J. E. Littlewood, <i>A Mathematician's Miscellany</i>, Methuen, London, ch. 1 §7 "Ciphers", p. 23 (reprinted 1957). Scan: <a href="https://archive.org/details/mathematiciansmi033496mbp">archive.org</a></td><td>The original proposal (quoted above). No example ciphertext.</td></tr>
+<tr><td>1960</td><td>David Kahn, "Lyen Otuu Wllwgh Wl Etjown" (an enciphered title), <i>New York Times Magazine</i>, 13 Nov 1960, pp. 71, 83, 84, 86, 88, 90 (as cited by Campaigne)</td><td>Says a one-time key "absolutely random and never repeats" makes an unbreakable system, and suggests taking key from an almanac table such as town populations. This is the same idea of using a published table of numbers as key.</td></tr>
+<tr><td>1961</td><td>H. Campaigne, "The Unbreakable Cipher", <i>NSA Technical Journal</i> VI(2), Spring 1961, pp. 39–42; declassified 29 Nov 2011, DOCID 3927949. <a href="https://media.defense.gov/2021/Jul/02/2002755805/-1/-1/0/THE-UNBREAKABLE-CIPHER.PDF">PDF</a> (<a href="http://web.archive.org/web/20250205031849/https://media.defense.gov/2021/Jul/02/2002755805/-1/-1/0/THE-UNBREAKABLE-CIPHER.PDF">archived</a>)</td><td>Quotes the whole of Littlewood's §7 and prints a block of last-two-digit pairs from a ten-place log table (Berlin 1919 / Ungar 1957 edition) to show its "redundancy", which reduction mod 26 only "mildly disguise[s]". Conclusion: "Every cipher is breakable, given enough traffic, and every cipher is unbreakable, if the traffic volume is restricted enough."</td></tr>
+<tr><td>1979</td><td>QUONDAMEX [David Wilson], "A Mathematician's Miscalculation", <i>The Cryptogram</i> (American Cryptogram Association) XLV(2), March–April 1979, pp. 25, 28–29</td><td>The one-part first version: the progression-index weakness, examples N = 42570 and 42599, a worked solution of <b>LC-1</b> (probable word INTELLIGENT), and two more challenges, <b>LC-2</b> and <b>LC-3</b>. See <a href="#aca">§6</a>.</td></tr>
+<tr><td>1979</td><td><i>The Cryptogram</i> XLV(4), July–August 1979, p. 80, "Sols, March–April '79"</td><td>Published keys and first words: LC1-62625, LC2-31416, LC3-14678.</td></tr>
+<tr><td>1979</td><td>David Wilson, "Littlewood's Cipher, Part I: A Challenge", <i>Cryptologia</i> 3(2), April 1979, pp. 120–121. <a href="https://doi.org/10.1080/0161-117991853927">doi:10.1080/0161-117991853927</a></td><td>Littlewood's text plus the <b>379-letter challenge</b>. A colleague, Dr. J. Rickard, chose a random N and "about seven lines" of Duffy's <i>Borodino</i>, and Wilson's program enciphered them.</td></tr>
+<tr><td>1979</td><td>David Wilson, "Littlewood's Cipher, Part II: A Method of Solution", <i>Cryptologia</i> 3(3), July 1979, pp. 172–176. <a href="https://doi.org/10.1080/0161-117991854007">doi:10.1080/0161-117991854007</a> (listed in Beebe's bibliography with the alternative title "Littlewood's Cipher: Solution")</td><td>The calculus of log differences, the four-value progression-index rule, placement of COMMANDER at letter 61, recovery of "WITH THE" by trial, the paper-strip test (Appendix), and a "confession": his own way in was ATION at the very end. Closes with "Incidentally what is <i>N</i>?"</td></tr>
+<tr><td>1986</td><td>J. E. Littlewood, <i>Littlewood's Miscellany</i>, ed. B. Bollobás, Cambridge University Press</td><td>Enlarged edition; contains the same §7 text.</td></tr>
+<tr><td>2003–04</td><td>Damien Stehlé, "Breaking Littlewood's cipher", INRIA research report (Oct 2003; <a href="https://perso.ens-lyon.fr/damien.stehle/LITTLEWOOD.html">author's page</a>), published in <i>Cryptologia</i> 28(4), Oct 2004, pp. 341–357, <a href="https://doi.org/10.1080/0161-110491892971">doi:10.1080/0161-110491892971</a></td><td>Treats the scheme as a pseudo-random generator used as a one-time pad and breaks it by differentiation, even with modern parameter sizes. A generalised version is attacked with polynomial approximation plus Coppersmith's small-root lattice method. He also proposes a candidate one-way function: the integer ⌊2<sup>2n</sup> f(x/2<sup>n</sup>)⌋ mod 2<sup>n</sup> for a public real function f such as sin. Cites Wilson's Part II. Does not touch the challenge text.</td></tr>
+<tr><td>2005</td><td>D. Stehlé, PhD thesis (Nancy), "Algorithmique de la réduction de réseaux et application à la recherche de pires cas pour l'arrondi de fonctions mathématiques"</td><td>Cites both Wilson papers (per OpenAlex).</td></tr>
+<tr><td>2024</td><td>David Wilson, LaTeX reproductions of Parts I and II posted on Academia.edu (<a href="https://defence.academia.edu/DavidWilson">defence.academia.edu/DavidWilson</a>)</td><td>The two PDFs in the user's Drive are these reproductions (footnote: "Recent, that is, in 1978, when this article was being written"). Part I's ciphertext has the group-order slip described below. Part II's figure of three trial lines is missing.</td></tr>
+<tr><td>2024</td><td>John D. Cook, "Probability, cryptography, and naïveté", blog, 20 May 2024. <a href="https://www.johndcook.com/blog/2024/05/20/naivete/">link</a></td><td>Short commentary: a pseudo-random stand-in for a one-time pad is not a one-time pad.</td></tr>
+</table></div>
+<p>QUONDAMEX is Wilson's ACA pen name. The Part I reproduction says the "earlier one-part version, titled <i>A Mathematician's Miscalculation</i>" appeared in the March–April 1979 <i>Cryptogram</i>, and that article is signed QUONDAMEX. The ACA's nom cross-index of the period lists QUONDAMEX under Australia.</p>
+
+<h2 id="source">3. Source: the challenge ciphertext, and its repair</h2>
+<div class="grid2">
+<figure><img src="img/wilson1979_challenge_ciphertext.png" alt="The 379-letter challenge cryptogram as printed in the reproduction of Wilson's Part I, eleven lines of five-letter groups"><figcaption>The challenge as printed in the reproduction of Part I (Drive file <i>1979 LITTLEWOODS_CIPHER_PART_I_A_CHALLENGE.pdf</i>, p. 3).</figcaption></figure>
+<div>
+<p><b>Transcription as printed</b> (379 letters, 76 groups). Groups 1–12 are numbered:</p>
+<div class="ctblock" id="ctRepro"></div>
+</div>
+</div>
+<p><b>Restored order.</b> The orange groups are the twelve that move. The small number is each group's position in the printed text:</p>
+<div class="ctblock" id="ctFixed"></div>
+<p>How the order was found and checked:</p>
+<ol>
+<li>An exhaustive search over all 90,000 keys, run on the text <i>as printed</i>, already singles out N = 24681 (z = 11.7, next best 4.6). Letters 61–379 read as English with that key, but letters 1–60 (printed groups 1–12) do not.</li>
+<li>Keeping N = 24681, I deciphered each of the twelve printed groups in each of the twelve slots and searched all orderings for the one that reads best (quadgram score; simulated annealing; all 40 random restarts ended on the same order). The result is printed groups 5, 6, 7, 1, 2, 8, 9, 10, 11, 12, 3, 4, which gives clean English for letters 1–60 and runs straight into "…WITH THE COMMANDER". The score is −394, against −628 for the printed order.</li>
+<li><b>Wilson's Part II confirms it in two places.</b> (a) The Appendix demonstrates the strip test on "the problem at hand", writing the values C<sub>n</sub> over the letters "G Y F U D A M …". The message starts with GYFUD AM, the printed group 5. (b) The COMMANDER trial table in §5 shows cipher letters "O B K Z N C X W K" at positions 54–62. That is the end of printed group 3 (…OB), all of printed group 4 (KZNCX), then W K from group 13. So printed groups 3 and 4 sit directly before WKKHX, at slots 11–12.</li>
+<li>With the restored text, the key search gives N = 24681 with z = 13.6, and every letter decrypts.</li>
+</ol>
+<p class="info">I have not seen the original 1979 <i>Cryptologia</i> page, so I cannot tell whether the slip was in the 1979 printing or came in when the article was retyped in 2024. Part II's examples were plainly made from the correct order. Two smaller slips in the reproduced Part II: §3 gives the example key as "42750" once and "42570" later (the <i>Cryptogram</i> version and the table both say 42570). The list "S<sub>62</sub>, …, S<sub>69</sub> … are 48, 24, 99, 75, 50, 26, and 77" leaves out S<sub>68</sub> = 01.</p>
+
+<h2 id="solution">4. The solution</h2>
+<p>Key stream for N = 24681: entry E(24681+n−1), its last two digits S<sub>n</sub>, and shift s<sub>n</sub> = S<sub>n</sub> mod 26, under the restored ciphertext. Letters 1–103 (to PRINCE BAGRATION) and 355–379 (the closing clause) are shown with their plaintext:</p>
+<div class="scroll" id="alignOpen"></div>
+<div class="scroll" id="alignClose"></div>
+<h3>Check against Wilson's worked numbers</h3>
+<div class="scroll"><table id="wilsonCheck"></table></div>
+<p>The real table entries 24741–24749 give exactly Wilson's S<sub>61</sub> = 72 and the run 48, 24, 99, 75, 50, 26, (01), 77. The differences Δ just before COMMANDER alternate 75/76, as he concluded. Across the whole message the entry differences δ fall from 176 to 173, so Δ moves through 76 → 73 (the "slowly decreasing" drift Part II mentions).</p>
+
+<h2 id="method">5. Method, evidence and controls</h2>
+<h3>5.1 Exhaustive key search</h3>
+<p>For each of the 90,000 starting places N = 10000…99999, decipher the restored text and score it by English single-letter log-likelihood. Scores are turned into z-scores across all keys. The chart shows the best z in each block of 250 keys (hover for details):</p>
+<div class="chart" id="zchart"><div class="tip" id="ztip"></div></div>
+<div class="grid2">
+<div><table id="topTable"></table></div>
+<div>
+<p><b>Controls</b> (same scorer, same length 379):</p>
+<ul id="controls"></ul>
+<p>So z ≈ 4.2 is what the best of 90,000 wrong keys reaches on random text, and the true key scores about 13. The one planted case with a high runner-up (8.7) had N = 86387, and the runner-up was 86385. Near 86000 the entries step by about 50, so N and N±2 give almost the same two-digit endings. The search takes about a second in Python with numpy, and about the same in this page's JavaScript (see the tool below).</p>
+</div>
+</div>
+<h3>5.2 The log table itself</h3>
+<p>E(r) is computed as round(10<sup>7</sup>·frac(log<sub>10</sub> r)). Double-precision floats agree with 40-digit decimal arithmetic for <i>every</i> r from 10000 to 100000. The closest any entry comes to a rounding tie is 4.7×10<sup>−6</sup> of a unit in the 7th figure (r = 61663), so the browser's <code>Math.log10</code> reproduces a printed 7-figure table exactly. It also matches Wilson's own program digit for digit: his entries for 42570… (6291037, 6291139, 6291241, 6291343, with 14 steps of +102), his Figure 1 for 42599–42604 (shifts 16, 18, 20, 0, 2, 4), the LC-1 values 43, 13, 82, 51, 21, 90, 59, 28, 98, 67, 36, the challenge's COMMANDER values above, and the three ACA ciphers with their published keys (§6).</p>
+<h3>5.3 Wilson's hand method, run by machine</h3>
+<p>Wilson's two tests for where a probable word can sit, applied to the restored text. <b>Test A</b> (Part II §5): the implied progression indices must all lie in one set {I, I+1, I+4, I+5} mod 26. <b>Test B</b> (the paper strip in the Appendix): C<sub>n</sub> − M<sub>n</sub> ∈ {0, ±1, ±3, ±4, ±5} mod 26, where C<sub>n</sub> = c<sub>n+1</sub> − 2c<sub>n</sub> + c<sub>n−1</sub> and M<sub>n</sub> is the same expression for the word's letters. The table lists the positions that survive each test. The words Wilson says he "looked for in vain" really are absent; the few hits for them are false positives.</p>
+<div class="scroll"><table id="wordTable"></table></div>
+<p>COMMANDER survives at exactly one place, letter 61, as Wilson found. BARCLAY survives at 24 and 275, the two places it really occurs, and BAGRATION at 95. CALCULATION survives only at 369, so the ATION at the end that gave Wilson his toehold is at 375–379. The <a href="#tool">probable-word tool</a> runs the same tests on any word.</p>
+
+<h2 id="aca">6. Other examples using the same scheme: the ACA's LC-1, LC-2, LC-3 (1979)</h2>
+<figure><img src="img/cryptogram_ma1979_masthead.png" alt="Masthead of The Cryptogram, March-April 1979, Vol. XLV No. 2, with the article title A Mathematician's Miscalculation by QUONDAMEX" style="max-width:760px"><figcaption><i>The Cryptogram</i>, March–April 1979, p. 25: "A Mathematician's Miscalculation" by QUONDAMEX (David Wilson). Scans from the 2009 ACA archive CD-ROM.</figcaption></figure>
+<div class="grid2">
+<div>
+<figure><img src="img/cryptogram_ma1979_LC1.png" alt="LC-1 ciphertext, 143 letters, with probable word INTELLIGENT"><figcaption>LC-1 (p. 28), solved step by step in the article from the probable word INTELLIGENT at the 11th group.</figcaption></figure>
+<figure><img src="img/cryptogram_ja1979_sols_LC.png" alt="Sols, July-August 1979: Littlewood Ciphers LC1-62625, LC2-31416, LC3-14678 with first words"><figcaption>The answers, <i>The Cryptogram</i> July–Aug 1979, p. 80.</figcaption></figure>
+</div>
+<figure><img src="img/cryptogram_ma1979_LC2_LC3.png" alt="LC-2 and LC-3 ciphertexts with their titles and hints" style="max-width:420px"><figcaption>LC-2 and LC-3 (p. 29), left to the readers.</figcaption></figure>
+</div>
+<p>With the published keys, my log table deciphers all three with no errors (letters / key / plaintext):</p>
+<div id="lcList"></div>
+<p>LC-3's hint "(ends MOXZQFZB)" is not more ciphertext: it is the last word, PRACTICE, written three letters back (Caesar −3), given as a crib that doesn't give the word away outright. Because these three keys were published, they test the key-stream generator independently of the Borodino solution. Wilson's program and this page's table produce identical shifts. The same issue also gives two non-message illustrations: <b>N = 42570</b>, where 16 consecutive entries step by exactly +102, so the first 16 letters form a progressive-key Vigenère with key letter L and index 2, and <b>N = 42599</b>, where the shifts run 16, 18, 20, 0, 2, 4 because the ending wraps from 98 to 00.</p>
+
+<h3>Related uses of a published number table as key</h3>
+<ul>
+<li><b>Campaigne (NSA, 1961)</b> printed a block of last-two-digit pairs from a ten-place logarithm table to show how regular such "random" digits are. He also discussed Kahn's 1960 suggestion of almanac tables (town populations: "1570 towns … enough key for 3 short (100 group) messages").</li>
+<li><b>The Sorge spy ring in Tokyo (1930s–1941).</b> Max Clausen turned messages into digits with a straddling checkerboard and added key digits taken from the <i>Statistisches Jahrbuch für das Deutsche Reich 1935</i>, with the page, line and column given as an indicator (Anja Drephal, "World War II Hackers: Stalin's best men, armed with paper and pen", 30C3, Hamburg, 27 Dec 2013, <a href="https://fahrplan.events.ccc.de/congress/2013/Fahrplan/system/attachments/2281/original/WWII_Hackers.pdf">slides</a>). The family is the same: a printed table of figures as the key stream. But a statistical yearbook has no smooth structure for an attacker to exploit the way a log table does.</li>
+<li><b>Stehlé (2004)</b> generalised Littlewood's construction to "decimal bits n+1 … 2n of f(x/2<sup>n</sup>)" for any public real function (log, sin, …) and showed that smoothness, via derivatives or polynomial approximation, is exactly what breaks it.</li>
+<li><b>LOGONE BASETEN, "Use of Fibonacci numbers in cryptography"</b>, <i>The Cryptogram</i>, Jan–Feb 1969, p. 24, suggests "tables of logarithms, co-logarithms" (and RAND's <i>A Million Random Digits</i>) as ready-made streams of numbers to superencipher Nihilist and even Caesar messages, before turning to Fibonacci numbers as a paper-and-pencil alternative.</li>
+<li>Wilson's degenerate case is the classical <b>progressive-key Vigenère</b> (Gaines, <i>Cryptanalysis</i>, p. 192), which Littlewood's cipher becomes over any stretch where Δ is constant.</li>
+</ul>
+<p>Apart from these, I found no other published ciphertexts in Littlewood's system (searched: the web, Crossref/OpenAlex/Beebe's <i>Cryptologia</i> bibliography, and the full text of every <i>Cryptogram</i> from 1932 to 2010 on the ACA CD-ROM, where "Littlewood" occurs only in the MA79 article and the JA79 sols).</p>
+
+<h2 id="tool">7. Littlewood cipher encoder / decoder</h2>
+<div class="tool">
+  <div class="row">
+    <label for="tN">Key N</label><input type="number" id="tN" value="53651" min="10000" max="99999" style="width:7em">
+    <label for="tMod">divide by</label><select id="tMod"><option value="26">26 (standard)</option><option value="21">21 (Littlewood's variant)</option></select>
+    <label for="tDate">or key from a date</label><input type="date" id="tDate" value="1952-12-28">
+    <label><input type="checkbox" id="tWeek"> one week earlier</label>
+    <button class="sec" id="bDate">N from date</button>
+    <span id="dateInfo" class="mono" style="font-size:.82rem"></span>
+  </div>
+  <textarea id="tIn" rows="5" spellcheck="false">Few false ideas have more firmly gripped the minds of so many intelligent men</textarea>
+  <div class="row">
+    <button id="bEnc">Encrypt</button><button id="bDec">Decrypt</button>
+    <button class="sec" id="bFind">Find N (try all 90,000)</button>
+    <button class="sec" id="bKS">Show key stream</button>
+    <span style="flex:1"></span>
+    <label>Load:</label>
+    <button class="sec" data-load="CH">Wilson's challenge (restored)</button>
+    <button class="sec" data-load="CHR">challenge as printed</button>
+    <button class="sec" data-load="LC1">LC-1</button><button class="sec" data-load="LC2">LC-2</button><button class="sec" data-load="LC3">LC-3</button>
+  </div>
+  <div class="out" id="tOut"></div>
+  <div id="tExtra" class="scroll"></div>
+  <p style="font-size:.82rem;color:var(--muted);margin:6px 0 0">Letters only; everything else is dropped. Output is in 5-letter groups. The log table is computed in the page. "Find N" scores every key by English letter frequencies and lists the five best with z-scores; Decrypt then uses the N in the box. The date rule reads day → degrees, month → minutes, last two digits of the year → seconds, and takes the first five significant figures of the tangent. Loading the challenge only fills the boxes: press Decrypt to read it.</p>
+</div>
+
+<h3>Probable-word placer (Wilson's tests)</h3>
+<div class="tool">
+  <div class="row"><label for="pw">Word</label><input type="text" id="pw" value="COMMANDER" style="width:12em"><button id="bPW">Test every position</button><span style="font-size:.82rem;color:var(--muted)">on the ciphertext in the box above (the restored challenge if the box is empty)</span></div>
+  <div class="out" id="pwOut"></div>
+</div>
+
+<h2 id="keytable">8. Full key table (N = 24681)</h2>
+<details><summary>All 379 positions: argument, 7-figure entry, last two digits S<sub>n</sub>, shift s<sub>n</sub>, difference δ, ciphertext letter</summary>
+<div class="scroll"><table id="keyTable"></table></div>
+</details>
+<p>Shift → letter key, for reading the table: shift s turns plaintext A into the letter s places later (s = 0 → A, 1 → B, … 25 → Z), and each plaintext letter m becomes (m + s) mod 26. Decryption subtracts.</p>
+<details><summary>Key streams for LC-1 (N = 62625), LC-2 (N = 31416), LC-3 (N = 14678)</summary><div id="lcKeys" class="mono" style="font-size:.8rem;white-space:pre-wrap"></div></details>
+
+<h2 id="how">9. How it was found</h2>
+<ol>
+<li>The Drive file is the 2024 reproduction of Part I; Part II sat next to it in the same Drive folder. I transcribed the 379 letters (the count matches) and implemented the cipher exactly as Littlewood describes it.</li>
+<li>A brute-force run over all 90,000 keys on the printed text picked out N = 24681. Letters 61–379 read as English, but 1–60 did not. A scan of each 5-letter group pointed to groups 1–12. Reordering them against the known key fixed the start, and Wilson's own Part II examples (GYFUD AM…, OBKZNCX before WKKHX) confirmed the order.</li>
+<li>Literature: Littlewood's page from the archive.org scan of the 1953 edition. Crossref, OpenAlex and Nelson Beebe's <i>Cryptologia</i> bibliography gave the DOIs and citing works (Stehlé). The web gave the NSA Campaigne article and Cook's blog post.</li>
+<li>A Drive full-text search for "Littlewood" turned up two page images from the user's <b>ACA archive CD-ROM</b>: the MA 1979 <i>Cryptogram</i> article by QUONDAMEX, and the JA 1979 sols page with the keys for LC-1 to LC-3. I transcribed and decoded all three; they confirm the key-stream generator.</li>
+<li>Searches for a published N or plaintext for the <i>Cryptologia</i> challenge found nothing.</li>
+</ol>
+<p>Scripts (in <code>work/</code>): <code>solve.py</code> (key search, group repair, controls), <code>lw.py</code> (cipher with 40-digit logs), <code>tablecheck.py</code>, <code>checks.py</code> (Wilson's numbers), <code>wilson.py</code> (tests A/B), <code>segcheck.py</code> (word check of the plaintext), <code>verify_extra.py</code> / <code>verify_planted.py</code> (restart agreement, δ range, control runners-up), <code>build_data.py</code> + <code>build_report.py</code> (this page; <code>qg.py</code> builds quadgrams from Project Gutenberg's <i>War and Peace</i>). Results in <code>results/</code>. The full plaintext is kept out of the repository.</p>
+
+<h2 id="credits">10. Credits and sources</h2>
+<ul>
+<li><b>J. E. Littlewood</b> (1885–1977): the cipher, <i>A Mathematician's Miscellany</i> (1953) §7.</li>
+<li><b>David Wilson</b> (ACA: QUONDAMEX): the analysis, the 1979 <i>Cryptologia</i> challenge and the ACA ciphers LC-1 to LC-3. <b>Dr. J. Rickard</b> chose the challenge key and text.</li>
+<li><b>Christopher Duffy</b>, <i>Borodino: Napoleon against Russia, 1812</i> (Sphere, 1972): source of the challenge plaintext. Quotations in the ACA ciphers: David Kahn (LC-1), Bertrand Russell, <i>An Inquiry into Meaning and Truth</i> (LC-2).</li>
+<li><b>H. Campaigne</b> (NSA Technical Journal 1961), <b>David Kahn</b> (NYT Magazine 1960), <b>Damien Stehlé</b> (INRIA 2003 / <i>Cryptologia</i> 2004), <b>John D. Cook</b> (blog 2024), <b>Anja Drephal</b> (30C3 2013, Sorge cipher).</li>
+<li>Scans: Littlewood p. 23 from the Digital Library of India copy on <a href="https://archive.org/details/mathematiciansmi033496mbp">archive.org</a>. <i>The Cryptogram</i> pages from the American Cryptogram Association's 2009 archive CD-ROM. Wilson's reproductions from Academia.edu (via the user's Drive).</li>
+<li>Bibliographic data: <a href="https://api.crossref.org/">Crossref</a>, <a href="https://openalex.org/">OpenAlex</a>, Nelson H. F. Beebe's <a href="https://ftp.math.utah.edu/pub/tex/bib/cryptologia.bib">cryptologia.bib</a>.</li>
+<li>Solution and report: Claude (Anthropic), for Dave Oranchak's misc-crypto-mysteries collection, 2026-12-14.</li>
+</ul>
+
+</main>
+<script>
+const D = /*DATA*/;
+const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function mant(r){const l=Math.log10(r);return Math.floor((l-Math.floor(l))*1e7+0.5);}
+function clean(s){return s.toUpperCase().replace(/[^A-Z]/g,'');}
+function groups(s,k){k=k||5;const o=[];for(let i=0;i<s.length;i+=k)o.push(s.slice(i,i+k));return o.join(' ');}
+function shifts(N,len,mod){const a=new Array(len);for(let i=0;i<len;i++)a[i]=(mant(N+i)%100)%mod;return a;}
+function crypt(t,N,mod,dir){const s=shifts(N,t.length,mod);let o='';for(let i=0;i<t.length;i++)o+=A[((t.charCodeAt(i)-65+dir*s[i])%26+26)%26];return o;}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+// ---------- answer box ----------
+document.getElementById('ptHead').textContent = 'EVERYTHING COMBINED TO SET BARCLAY THE MAN OF THE BALTIC AT ODDS WITH THE COMMANDER OF THE SECOND WEST ARMY PRINCE BAGRATION … [middle hidden] … TO THE PROCESS OF CALCULATION';
+
+// ---------- ciphertext blocks ----------
+(function(){
+  const R=D.repro_groups, F=D.fixed_groups, P=D.perm;
+  let h='';
+  R.forEach((g,i)=>{h+= i<12 ? '<span class="g">'+g+'<sub>'+(i+1)+'</sub></span>' : '<span class="g">'+g+'</span>'; h+= (i%7==6)?'\n':' ';});
+  document.getElementById('ctRepro').innerHTML=h;
+  h='';
+  F.forEach((g,i)=>{ if(i<12){const src=P[i]; h+='<span class="g'+(src!==i+1?' moved':'')+'">'+g+'<sub>'+src+'</sub></span>';} else h+='<span class="g">'+g+'</span>'; h+=(i%7==6)?'\n':' ';});
+  document.getElementById('ctFixed').innerHTML=h;
+})();
+
+// ---------- alignment ----------
+function alignTable(from,to,pt,ptStart,width){
+  let html='';
+  for(let a=from;a<=to;a+=width){
+    const b=Math.min(to,a+width-1);
+    let rn='<tr class="no"><td class="h">n</td>',rc='<tr><td class="h">cipher</td>',rs='<tr class="sh"><td class="h">S<sub>n</sub> / s<sub>n</sub></td>',rp='<tr class="pt"><td class="h">plain</td>';
+    for(let n=a;n<=b;n++){const k=D.key[n-1];rn+='<td>'+n+'</td>';rc+='<td>'+k.c+'</td>';rs+='<td title="entry '+k.entry+'">'+String(k.dd).padStart(2,'0')+'<br>'+k.s+'</td>';rp+='<td>'+pt[n-ptStart]+'</td>';}
+    html+='<table class="align">'+rn+'</tr>'+rc+'</tr>'+rs+'</tr>'+rp+'</tr></table>';
+  }
+  return html;
+}
+document.getElementById('alignOpen').innerHTML='<p class="label" style="margin-top:10px">Letters 1–103</p>'+alignTable(1,D.pt_open.length,D.pt_open,1,26);
+document.getElementById('alignClose').innerHTML='<p class="label" style="margin-top:10px">Letters '+D.close_start+'–379</p>'+alignTable(D.close_start,379,D.pt_close,D.close_start,26);
+
+// ---------- Wilson check ----------
+(function(){
+  const wil=[72,48,24,99,75,50,26,null,77], word='COMMANDER';
+  let h='<tr><th>n</th><th>argument</th><th class="r">entry</th><th class="r">S<sub>n</sub> (table)</th><th class="r">Wilson Part II</th><th class="r">s<sub>n</sub></th><th>cipher</th><th>plain</th></tr>';
+  for(let i=0;i<9;i++){const k=D.key[60+i];h+='<tr><td>'+k.n+'</td><td class="m">'+k.arg+'</td><td class="r m">'+k.entry+'</td><td class="r">'+String(k.dd).padStart(2,'0')+'</td><td class="r">'+(wil[i]===null?'<i>omitted</i>':String(wil[i]).padStart(2,'0'))+'</td><td class="r">'+k.s+'</td><td class="m">'+k.c+'</td><td class="m">'+word[i]+'</td></tr>';}
+  document.getElementById('wilsonCheck').innerHTML=h;
+})();
+
+// ---------- z chart ----------
+(function(){
+  const bins=D.bins, W=1000, H=270, ml=44, mr=30, mt=18, mb=40, pw=W-ml-mr, ph=H-mt-mb;
+  const zmax=15, x=i=>ml+i*pw/bins.length, y=z=>mt+ph-(Math.max(0,z)/zmax)*ph, bw=pw/bins.length;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Best z-score per block of 250 keys; one block at N=24681 reaches 13.6, all others stay below about 4.6">';
+  for(let t=0;t<=15;t+=5){s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--grid)" stroke-width="1"/><text x="'+(ml-6)+'" y="'+(y(t)+4)+'" font-size="11" text-anchor="end" fill="var(--muted)">'+t+'</text>';}
+  for(let n=10000;n<=100000;n+=10000){const xi=ml+(n-10000)/90000*pw;s+='<text x="'+xi+'" y="'+(H-mb+16)+'" font-size="11" text-anchor="middle" fill="var(--muted)">'+n+'</text>';}
+  s+='<text x="'+(ml+pw/2)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="var(--muted)">starting place N in the 7-figure log table</text>';
+  s+='<text x="12" y="'+(mt+ph/2)+'" font-size="11" text-anchor="middle" fill="var(--muted)" transform="rotate(-90 12 '+(mt+ph/2)+')">best z in block</text>';
+  const nullz=Math.max.apply(null,D.nullz);
+  s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y(nullz)+'" y2="'+y(nullz)+'" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/><text x="'+(W-mr-4)+'" y="'+(y(nullz)-5)+'" font-size="11" text-anchor="end" fill="var(--muted)">best of 90,000 keys on random text ≈ '+nullz.toFixed(1)+'</text>';
+  let win=0; bins.forEach((b,i)=>{if(b.zmax>bins[win].zmax)win=i;});
+  bins.forEach((b,i)=>{s+='<rect x="'+(x(i)+0.3)+'" y="'+y(b.zmax)+'" width="'+Math.max(1,bw-0.6)+'" height="'+(y(0)-y(b.zmax))+'" fill="var(--series-1)" opacity="'+(i===win?1:0.55)+'"/>';});
+  s+='<text x="'+(x(win)+8)+'" y="'+(y(bins[win].zmax)+12)+'" font-size="12" fill="var(--fg)" font-weight="600">N = '+D.top10[0][0]+', z = '+D.top10[0][2].toFixed(1)+'</text>';
+  s+='<rect id="zhit" x="'+ml+'" y="'+mt+'" width="'+pw+'" height="'+ph+'" fill="transparent"/></svg>';
+  const box=document.getElementById('zchart'); box.insertAdjacentHTML('afterbegin',s);
+  const svg=box.querySelector('svg'), tip=document.getElementById('ztip');
+  svg.addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect();const sx=(e.clientX-r.left)*W/r.width;const i=Math.floor((sx-ml)/bw);if(i<0||i>=bins.length){tip.style.display='none';return;}const b=bins[i];tip.innerHTML='N '+b.lo+'–'+b.hi+'<br>best z '+b.zmax.toFixed(2)+' at N = '+b.argmax;tip.style.display='block';tip.style.left=Math.min(r.width-170,e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top-10)+'px';});
+  svg.addEventListener('mouseleave',()=>tip.style.display='none');
+  let t='<tr><th>rank</th><th class="r">N</th><th class="r">z (restored text)</th></tr>';
+  D.top10.forEach((r,i)=>{t+='<tr><td>'+(i+1)+'</td><td class="r m">'+r[0]+'</td><td class="r">'+r[2].toFixed(1)+'</td></tr>';});
+  document.getElementById('topTable').innerHTML=t;
+  let c='<li>Five planted messages (379 letters of <i>War and Peace</i>, random N): '+D.planted.map(p=>'N '+p[0]+' → found '+p[1]+' (z '+p[2]+'; next '+p[3]+')').join('; ')+'.</li>';
+  c+='<li>Five random 379-letter ciphertexts: best z of 90,000 keys = '+D.nullz.join(', ')+'.</li>';
+  c+='<li>Text as printed (12 groups out of order): N = '+D.top10_repro[0][0]+', z = '+D.top10_repro[0][2].toFixed(1)+' (next '+D.top10_repro[1][2].toFixed(1)+').</li>';
+  document.getElementById('controls').innerHTML=c;
+})();
+
+// ---------- probable-word table ----------
+(function(){
+  let h='<tr><th>word</th><th class="r">positions tested</th><th>Test A survivors</th><th>Test B survivors</th></tr>';
+  for(const w in D.wilson){const r=D.wilson[w];const f=a=>a.length?a.join(', '):'none';h+='<tr><td class="m">'+w+'</td><td class="r">'+r.positions_tested+'</td><td class="m">'+f(r.testA)+'</td><td class="m">'+f(r.testB)+'</td></tr>';}
+  document.getElementById('wordTable').innerHTML=h;
+})();
+
+// ---------- ACA list ----------
+(function(){
+  const hints={LC1:'probable word INTELLIGENT',LC2:'"Meaning and truth. (physics)"',LC3:'"Demonstrable security"; ends MOXZQFZB'};
+  let h='';
+  D.lc.forEach(l=>{const ct=clean(l.ct);const ok=crypt(ct,l.N,26,-1)===l.pt;h+='<div class="card"><div class="label">'+l.name.replace('LC','LC-')+' · '+ct.length+' letters · N = '+l.N+' · '+esc(hints[l.name])+' · '+(ok?'verified in this page':'MISMATCH')+'</div><div class="mono" style="font-size:.85rem;color:var(--muted)">'+groups(ct)+'</div><div class="mono" style="font-weight:600;margin-top:4px">'+esc(l.words)+'</div></div>';});
+  document.getElementById('lcList').innerHTML=h;
+  let k='';
+  D.lc.forEach(l=>{const n=clean(l.ct).length;const s=shifts(l.N,n,26);k+=l.name+' (N = '+l.N+'):\n';for(let i=0;i<n;i++){const e=mant(l.N+i);k+=(i+1)+':'+String(e%100).padStart(2,'0')+'/'+s[i]+(i%12==11?'\n':'  ');}k+='\n\n';});
+  document.getElementById('lcKeys').textContent=k;
+})();
+
+// ---------- key table ----------
+(function(){
+  let h='<tr><th class="r">n</th><th class="r">argument N+n−1</th><th class="r">7-figure entry</th><th class="r">S<sub>n</sub></th><th class="r">s<sub>n</sub></th><th class="r">δ</th><th>cipher</th></tr>';
+  D.key.forEach(k=>{h+='<tr><td class="r">'+k.n+'</td><td class="r m">'+k.arg+'</td><td class="r m">'+k.entry+'</td><td class="r">'+String(k.dd).padStart(2,'0')+'</td><td class="r">'+k.s+'</td><td class="r">'+(k.delta===null?'':k.delta)+'</td><td class="m">'+k.c+'</td></tr>';});
+  document.getElementById('keyTable').innerHTML=h;
+})();
+
+// ---------- tool ----------
+const $=id=>document.getElementById(id);
+function getMod(){return parseInt($('tMod').value,10);}
+function getN(){const n=parseInt($('tN').value,10);if(!(n>=1000&&n<=999999))throw 'N must be a number such as 24681';return n;}
+$('bEnc').onclick=()=>{try{$('tOut').textContent=groups(crypt(clean($('tIn').value),getN(),getMod(),1));$('tExtra').innerHTML='';}catch(e){$('tOut').textContent=e;}};
+$('bDec').onclick=()=>{try{$('tOut').textContent=groups(crypt(clean($('tIn').value),getN(),getMod(),-1));$('tExtra').innerHTML='';}catch(e){$('tOut').textContent=e;}};
+$('bKS').onclick=()=>{try{const N=getN(),m=getMod(),len=Math.max(1,Math.min(600,clean($('tIn').value).length||40));let h='<table class="align"><tr class="no"><td class="h">n</td>';const rows=[[],[],[]];for(let i=0;i<len;i++){const e=mant(N+i);rows[0].push(N+i);rows[1].push(e);rows[2].push((e%100)%m);}
+  let out='n\targument\tentry\tS\ts\n';for(let i=0;i<len;i++)out+=(i+1)+'\t'+rows[0][i]+'\t'+String(rows[1][i]).padStart(7,'0')+'\t'+String(rows[1][i]%100).padStart(2,'0')+'\t'+rows[2][i]+'\n';$('tOut').textContent=out;$('tExtra').innerHTML='';}catch(e){$('tOut').textContent=e;}};
+function dateToN(){const v=$('tDate').value;if(!v)throw 'pick a date';let d=new Date(v+'T12:00:00');if($('tWeek').checked)d=new Date(d.getTime()-7*86400000);const deg=d.getDate(),min=d.getMonth()+1,sec=d.getFullYear()%100;const t=Math.tan((deg+min/60+sec/3600)*Math.PI/180);const digits=t.toExponential(12).replace(/[^0-9e-]/g,'').split('e')[0];return {N:parseInt(digits.slice(0,5),10),deg,min,sec,t,date:d};}
+$('bDate').onclick=()=>{try{const r=dateToN();$('tN').value=r.N;$('dateInfo').textContent=r.date.toISOString().slice(0,10)+' → '+r.deg+'°'+r.min+'′'+r.sec+'″, tan = '+r.t.toFixed(8)+' → N = '+r.N;}catch(e){$('dateInfo').textContent=e;}};
+const FREQ=[8.17,1.49,2.78,4.25,12.70,2.23,2.02,6.09,6.97,0.15,0.77,4.03,2.41,6.75,7.51,1.93,0.10,5.99,6.33,9.06,2.76,0.98,2.36,0.15,1.97,0.07];
+const LPF=(()=>{const s=FREQ.reduce((a,b)=>a+b,0);return FREQ.map(f=>Math.log(f/s));})();
+$('bFind').onclick=()=>{const ct=clean($('tIn').value);if(ct.length<20){$('tOut').textContent='paste at least 20 letters of ciphertext';return;}
+  $('tOut').textContent='searching…';setTimeout(()=>{const m=getMod(),L=ct.length;const SH=new Int8Array(90000+L);for(let r=10000;r<100000+L;r++)SH[r-10000]=(mant(r)%100)%m;
+  const c=new Int8Array(L);for(let i=0;i<L;i++)c[i]=ct.charCodeAt(i)-65;const sc=new Float64Array(90000);let sum=0,sum2=0;
+  for(let N=0;N<90000;N++){let s=0;for(let i=0;i<L;i++){let v=c[i]-SH[N+i];if(v<0)v+=26;s+=LPF[v];}sc[N]=s;sum+=s;sum2+=s*s;}
+  const mean=sum/90000,sd=Math.sqrt(sum2/90000-mean*mean);const idx=Array.from(sc.keys()).sort((a,b)=>sc[b]-sc[a]).slice(0,5);
+  let o='Best keys (z-score of English letter-frequency fit; random text tops out near z ≈ 4 for 379 letters):\n';idx.forEach((i,k)=>{o+=(k+1)+'. N = '+(i+10000)+'   z = '+((sc[i]-mean)/sd).toFixed(1)+'\n';});
+  o+='\nThe best N has been put in the key box; press Decrypt to read.';$('tN').value=idx[0]+10000;$('tOut').textContent=o;$('tExtra').innerHTML='';},20);};
+document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const k=b.dataset.load;$('tMod').value='26';
+  if(k==='CH'){$('tIn').value=D.fixed_groups.join(' ');$('tN').value=D.N;}
+  else if(k==='CHR'){$('tIn').value=D.repro_groups.join(' ');$('tN').value=D.N;}
+  else{const l=D.lc.find(x=>x.name===k);$('tIn').value=l.ct;$('tN').value=l.N;}
+  $('tOut').textContent='Loaded. Press Decrypt (or Find N to recover the key from scratch).';$('tExtra').innerHTML='';});
+// probable word tests
+const OK=new Set([0,1,25,3,23,4,22,5,21]);
+function testA(c,w,p){const s=w.map((m,i)=>((c[p+i]-m)%26+26)%26);const idx=new Set();for(let i=0;i<s.length-1;i++)idx.add(((s[i+1]-s[i])%26+26)%26);for(let I=0;I<26;I++){const set=new Set([I,(I+1)%26,(I+4)%26,(I+5)%26]);let ok=true;idx.forEach(v=>{if(!set.has(v))ok=false;});if(ok)return true;}return false;}
+function testB(c,w,p){for(let i=1;i<w.length-1;i++){const C=((c[p+i+1]-2*c[p+i]+c[p+i-1])%26+26)%26,M=((w[i+1]-2*w[i]+w[i-1])%26+26)%26;if(!OK.has(((C-M)%26+26)%26))return false;}return true;}
+$('bPW').onclick=()=>{const word=clean($('pw').value);let ct=clean($('tIn').value);if(ct.length<word.length+2)ct=D.fixed_groups.join('');if(word.length<3){$('pwOut').textContent='use a word of 3+ letters';return;}
+  const c=Array.from(ct,ch=>ch.charCodeAt(0)-65),w=Array.from(word,ch=>ch.charCodeAt(0)-65);const As=[],Bs=[];
+  for(let p=0;p+w.length<=c.length;p++){if(testA(c,w,p))As.push(p);if(testB(c,w,p))Bs.push(p);}
+  let o='Ciphertext: '+ct.length+' letters; '+(c.length-w.length+1)+' positions tested.\nTest A (indices in one {I,I+1,I+4,I+5}): '+(As.length?As.map(p=>p+1).join(', '):'none')+'\nTest B (paper strip, C−M ∈ {0,±1,±3,±4,±5}): '+(Bs.length?Bs.map(p=>p+1).join(', '):'none')+'\n';
+  As.slice(0,8).forEach(p=>{const s=w.map((m,i)=>((c[p+i]-m)%26+26)%26);const I=s.slice(1).map((v,i)=>((v-s[i])%26+26)%26);o+='\n@'+(p+1)+'  cipher '+ct.slice(p,p+w.length)+'  shifts '+s.join(',')+'  indices '+I.join(',');});
+  $('pwOut').textContent=o;};
+</script>
+</body>
+</html>

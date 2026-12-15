@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish Strip Cipher, Parts 1–3 (MysteryTwister, Benthin Sanguino 2014)</title>
+<style>
+body { font-family: Georgia, "Times New Roman", serif; max-width: 1100px; margin: 0 auto; padding: 1em 1.5em 4em; color: #222; line-height: 1.45; background: #fdfcf8; }
+h1 { font-size: 1.8em; margin-bottom: .2em; }
+h2 { border-bottom: 2px solid #b33; padding-bottom: .15em; margin-top: 2em; }
+h3 { margin-top: 1.4em; }
+code, .mono, textarea, input { font-family: Menlo, Consolas, monospace; font-size: .92em; }
+.verdict { border: 2px solid #b33; background: #fff6f3; padding: .8em 1.2em; border-radius: 6px; }
+.verdict .ok { color: #1a7a2e; font-weight: bold; }
+.verdict .no { color: #b33; font-weight: bold; }
+.toc { background: #f4f1e8; padding: .6em 1.2em; border-radius: 6px; columns: 2; }
+.toc a { text-decoration: none; }
+.ans { font-family: Menlo, Consolas, monospace; word-break: break-all; background: #eef6ee; padding: .4em .6em; border-radius: 4px; font-size: .85em; }
+.pt { font-family: Menlo, Consolas, monospace; background: #f6f3ea; padding: .5em .8em; border-radius: 4px; }
+table { border-collapse: collapse; margin: .6em 0; }
+th, td { border: 1px solid #ccc; padding: 3px 7px; vertical-align: top; font-size: .9em; }
+th { background: #eee6d6; }
+table.kt td.L { font-weight: bold; font-family: Menlo, monospace; text-align: center; }
+table.nt td { text-align: center; font-family: Menlo, monospace; font-size: .8em; width: 3.2em; }
+table.nt td.unused { color: #bbb; }
+.grid { display: flex; flex-wrap: wrap; gap: 2px; font-family: Menlo, monospace; margin: .5em 0; }
+.cell { width: 2.4em; text-align: center; border: 1px solid #ddd; border-radius: 3px; padding: 1px 0; cursor: default; background: #fff; }
+.cell .n { font-size: .78em; color: #555; display: block; }
+.cell .l { font-weight: bold; display: block; min-height: 1.1em; }
+.cell.hl { outline: 2px solid #b33; background: #ffe9a8 !important; }
+.small { font-size: .85em; color: #555; }
+img.doc { max-width: 100%; border: 1px solid #ccc; }
+.two { display: flex; gap: 1em; flex-wrap: wrap; }
+.two > div { flex: 1 1 400px; }
+textarea { width: 100%; }
+button { margin: .2em .3em .2em 0; }
+details { margin: .5em 0; }
+.warn { color: #b33; }
+</style>
+</head>
+<body>
+<h1>Spanish Strip Cipher — Parts 1, 2 and 3</h1>
+<p class=small>MysteryTwister (MTC3) challenges by <b>Luis Alberto Benthin Sanguino</b>, published 2014-03-27:
+<a href="https://mysterytwister.org/challenges/level-2/spanish-strip-cipher-part-1">Part 1</a> (Level II, 44 solves),
+<a href="https://mysterytwister.org/challenges/level-2/spanish-strip-cipher-part-2">Part 2</a> (Level II, 43 solves),
+<a href="https://mysterytwister.org/challenges/level-x/spanish-strip-cipher-part-3">Part 3</a> (Level X, <b>0 solves</b>;
+“As of July 2026, no new solutions are accepted”). Report written December 2026.</p>
+
+<div class=verdict>
+<p><span class=ok>Part 1: SOLVED.</span> A Spanish telegram from the Minister of Navy and Air to the President of the Basque Government:</p>
+<p class=pt>EL MINISTRO MARINA Y AIRE A PRESIDENTE GOBIERNO VASCO ESTAMOS EXAMINANDO LA IDEA DE ESTABLECER EN BILBAO UNA FABRICA AVIONES EN QUE SE CONSTRUIRIA BIEN EL APARATO AMERICANO MARTIN BOMBERS Y EL FOKKER RUEGO LE LLAME AL INGENIERO AERONAUTICO</p>
+<p><span class=ok>Part 2: SOLVED.</span> The English version of the same telegram, continued past the point where Part 1 stops:</p>
+<p class=pt>THE NAVY AND AIR MINISTER TO PRESIDENT OF THE BASQUE GOVERNMENT WE ARE CONSIDERING THE IDEA TO ESTABLISH IN BILBAO AN AIRCRAFT FACTORY WHERE THE MACHINE MARTIN BOMBERS AND THE FOKKER CAN BE BUILT WELL I REQUEST YOU TO CALL THE AERONAUTICAL ENGINEER IN LAMIACO CERRO SERVICE AND EXPLAINING HIM THIS IDEA GIVEN THE CONDITIONS LET US KNOW THE KIND OF MATERIALS THAT WILL BE EMPLOYED IN BOTH MODELS</p>
+<p><span class=no>Part 3: UNSOLVED.</span> This is a real telegram, Bilbao to Madrid, stamped 7 August 1936, from the
+Archivo del Nacionalismo (Fundación Sabino Arana). Its statistics fit a Spanish Strip Cipher encipherment of a
+142-letter Spanish text, and they rule out a uniformly random figure code. I ran constrained homophonic annealing
+with an n-gram language model plus a word-segmentation objective: 360-restart runs for Spanish, Spanish without
+the decade rule, and Basque, plus a CH/LL variant, crib scans, and a test for reuse of four known tables. None of
+them converged; every top result is word salad. The same pipeline solves about half of my 142-letter telegram-style test ciphers, so this negative
+result is weak: the message is short (142 numbers, 55 different ones), and its exact variant and table layout are
+unknown. See <a href="#p3verdict">the calibrated verdict</a>.</p>
+</div>
+
+<h2 id=toc>Contents</h2>
+<div class=toc>
+<a href="#answers">1. Answers (MTC3 solution strings)</a><br>
+<a href="#ssc">2. How the Spanish Strip Cipher works</a><br>
+<a href="#p1">3. Part 1: telegram in Spanish (solved)</a><br>
+&nbsp;&nbsp;<a href="#p1vis">3.1 Visualizer</a> · <a href="#p1key">3.2 Full key</a> · <a href="#p1method">3.3 Method and verification</a><br>
+<a href="#p2">4. Part 2: the same telegram in English (solved)</a><br>
+&nbsp;&nbsp;<a href="#p2vis">4.1 Visualizer</a> · <a href="#p2key">4.2 Full key</a> · <a href="#p2method">4.3 Method and notes</a><br>
+<a href="#p3">5. Part 3: the original 1936 telegram (unsolved)</a><br>
+&nbsp;&nbsp;<a href="#p3trans">5.1 Document and transcription</a> · <a href="#p3stats">5.2 Is it the SSC?</a><br>
+&nbsp;&nbsp;<a href="#p3attack">5.3 Attack and control calibration</a> · <a href="#p3results">5.4 Results</a> · <a href="#p3verdict">5.5 Verdict</a><br>
+<a href="#machine">6. Interactive SSC machine (encoder/decoder)</a><br>
+<a href="#p3try">7. Part 3 key workbench</a><br>
+<a href="#sources">8. Sources and credits</a><br>
+<a href="#files">9. Files</a>
+</div>
+
+<h2 id=answers>1. Answers</h2>
+<p>MTC3 asks for “the plaintext in capital letters and without any blanks”.</p>
+<p><b>Part 1:</b></p><p class=ans>ELMINISTROMARINAYAIREAPRESIDENTEGOBIERNOVASCOESTAMOSEXAMINANDOLAIDEADEESTABLECERENBILBAOUNAFABRICAAVIONESENQUESECONSTRUIRIABIENELAPARATOAMERICANOMARTINBOMBERSYELFOKKERRUEGOLELLAMEALINGENIEROAERONAUTICO</p>
+<p><b>Part 2:</b></p><p class=ans>THENAVYANDAIRMINISTERTOPRESIDENTOFTHEBASQUEGOVERNMENTWEARECONSIDERINGTHEIDEATOESTABLISHINBILBAOANAIRCRAFTFACTORYWHERETHEMACHINEMARTINBOMBERSANDTHEFOKKERCANBEBUILTWELLIREQUESTYOUTOCALLTHEAERONAUTICALENGINEERINLAMIACOCERROSERVICEANDEXPLAININGHIMTHISIDEAGIVENTHECONDITIONSLETUSKNOWTHEKINDOFMATERIALSTHATWILLBEEMPLOYEDINBOTHMODELS</p>
+<p><b>Part 3:</b> not found (see <a href="#p3">section 5</a>).</p>
+<p class=small>I could not check these answers against MTC3: the site no longer accepts submissions, and no
+public solution was found for Parts 1 or 2 (the challenges have 44 and 43 solvers; the discussion lives on
+the MTC3 Discord). The Part 1 key passes a strict internal check: every letter uses its homophones in an exact
+cycle, as Hint 1 says. The Part 2 key assigns all 73 numbers, with 2–4 numbers per letter.</p>
+
+<h2 id=ssc>2. How the Spanish Strip Cipher works</h2>
+<div class=two><div>
+<p>The PDFs (Figure 1, right) describe a homophonic substitution with three key elements:</p>
+<ol>
+<li>A <b>homophone table</b>: one column under each letter of the ordered 27-letter alphabet (A–Z plus Ñ), each column holding 3 or 4 two-digit numbers.</li>
+<li>A <b>random alphabet</b> (the movable strip). In the example it is built from the keyword <code>cryptool</code>: write the
+keyword-mixed alphabet <code>CRYPTOLABDEFGHIJKMNÑQSUVWXZ</code> in rows of 7 and read the columns, giving
+<code>CAISRBJUYDKVPEMWTFNXOGÑZLHQ</code>.</li>
+<li>An <b>initial position</b> such as “B in C”: slide the strip so that its B sits under the ordered C.</li>
+</ol>
+<p>To encipher a letter, find it on the strip and write one of the numbers in that column. To decipher, look the
+number up in the table and read the strip letter above it. My reference implementation
+(<code>work/ssc_machine.py</code>, and the <a href="#machine">JS machine</a> below) reproduces both worked examples:
+UNIVERSIDAD → <code>36 22 14 18 17 12 10 43 11 27 38</code> and <code>10 17 35 12 39 33</code> → SECRET.
+The example picks homophones <i>sequentially</i> (I = 14 and then 43, D = 11 and then 38).</p>
+<p>On real equipment (<i>cifra de cinta móvil</i>), the printed table is fixed for a whole system, called a “Clave”,
+and only the strip position (the session key, “X en Y”) changes. Peinado (RECSI 2018) shows that tables of
+this period use all 100 numbers 00–99 laid out in <b>ten rows, roughly one per decade</b>, so a column rarely
+holds two numbers with the same tens digit. I call this the decade rule. It is a tendency, not a law: in the
+reconstructed CLAVE PILAR table (1940, his Fig. 5, transcribed in <code>work/pilar_table.py</code>) 2 of the 28
+columns break it (10 11, 86 87). Mid-message key changes were signalled with an enciphered
+“CAMBIE CLAVE A …”. Figure 1 obeys the decade rule: all 27 columns have distinct tens digits.
+For a single message, the cipher is simply homophonic substitution with 3–5 homophones per letter.</p>
+</div><div>
+<img class=doc src="img/fig1_key_example.jpg" alt="Figure 1 of the MTC3 PDFs: ordered alphabet, random alphabet from keyword cryptool, initial position B in C, homophone table">
+<p class=small>Figure 1 of the challenge PDFs (keyword cryptool, initial position B in C).</p>
+</div></div>
+
+<h2 id=p1>3. Part 1: telegram in Spanish (solved)</h2>
+<div class=two><div>
+<p><b>Ciphertext</b> (201 numbers, 67 different ones; transcribed from the PDF text layer, file <code>src/ct1.txt</code>):</p>
+<p class=mono style="font-size:.8em">84 19 24 39 53 40 21 01 81 90 46 30 91 57 80 27 63 04 55 60 66 08 23 96 35 17 39 76 43 50 44 84 48 14 41 40 66 81 42 98 51 30 29 15 90 35 97 02 27 33 14 21 43 85 04 24 57 53 08 80 69 98 65 30 55 68 84 27 47 66 35 17 01 04 99 45 43 13 84 91 66 50 26 39 19 74 08 90 03 42 30 92 27 41 60 40 32 04 08 58 57 14 53 35 29 43 80 28 07 84 97 66 89 98 50 21 44 96 71 55 81 39 30 99 40 35 42 43 65 27 78 04 91 08 02 90 30 46 84 60 57 15 27 53 14 33 04 96 01 55 80 26 98 24 74 66 81 17 64 35 45 82 90 93 20 43 91 60 18 84 54 14 19 66 65 45 08 46 35 30 19 39 50 94 43 42 40 84 96 98 27 66 81 90 53 04 03 44 57 13 14</p>
+<p><b>Hints</b> (PDF page 10): (1) the homophones were selected <i>sequentially</i>; (2) the table holds 99 numbers
+01–99, entered at random; (3) each column holds 3 or 4 homophones; (4) the ordered alphabet is the one in
+Figure 1; (5) the plaintext is a Spanish telegram from the Spanish Civil War; (6) it contains no Ñ.</p>
+<p><b>Plaintext</b>, with word breaks added:</p>
+<p class=pt>EL MINISTRO MARINA Y AIRE A PRESIDENTE GOBIERNO VASCO ESTAMOS EXAMINANDO LA IDEA DE ESTABLECER EN BILBAO UNA FABRICA AVIONES EN QUE SE CONSTRUIRIA BIEN EL APARATO AMERICANO MARTIN BOMBERS Y EL FOKKER RUEGO LE LLAME AL INGENIERO AERONAUTICO</p>
+<p><i>“The Minister of Navy and Air to the President of the Basque Government: we are examining the idea of
+setting up in Bilbao an aircraft factory in which either the American aircraft ‘Martin Bombers’ or the Fokker
+would be built. I ask you to call the aeronautical engineer …”</i> The message stops mid-sentence. Benthin
+Sanguino et al. (Cryptologia 2016) say their attack succeeded on “the first 201 ciphertext symbols” of a real
+telegram, so Part 1 is probably that telegram's opening, re-enciphered with a random table.
+Part 2 gives the rest. The titles fix the date to between
+October 1936 and May 1937: Indalecio Prieto was Minister of Navy and Air from September 1936, and José Antonio
+Aguirre became President of the Basque Government on 7 October 1936.</p>
+</div><div>
+<img class=doc src="img/part1_ciphertext_page.png" alt="Part 1 ciphertext page from the MTC3 PDF">
+</div></div>
+
+<h3 id=p1vis>3.1 Visualizer</h3>
+<p class=small>Hover over a number to highlight every occurrence of the same plaintext letter. With sequential
+selection, each letter's numbers come round in a fixed cycle; the letter table below shows that cycle.</p>
+<div id=vis1 class=grid></div>
+
+<h3 id=p1key>3.2 Full key</h3>
+<p>Letter → homophones, listed in the order the encipherer cycled through them (count = uses of each number):</p>
+<table class=kt><tr><th>letter</th><th>count</th><th>#homophones seen</th><th>homophones (in the cyclic order used)</th></tr><tr><td class=L>A</td><td>27</td><td>4</td><td><code>30</code><sub>&times;7</sub> <code>27</code><sub>&times;7</sub> <code>04</code><sub>&times;7</sub> <code>08</code><sub>&times;6</sub></td></tr><tr><td class=L>B</td><td>8</td><td>4</td><td><code>41</code><sub>&times;2</sub> <code>99</code><sub>&times;2</sub> <code>26</code><sub>&times;2</sub> <code>74</code><sub>&times;2</sub></td></tr><tr><td class=L>C</td><td>6</td><td>4</td><td><code>15</code><sub>&times;2</sub> <code>13</code><sub>&times;2</sub> <code>32</code><sub>&times;1</sub> <code>89</code><sub>&times;1</sub></td></tr><tr><td class=L>D</td><td>4</td><td>4</td><td><code>76</code><sub>&times;1</sub> <code>69</code><sub>&times;1</sub> <code>68</code><sub>&times;1</sub> <code>47</code><sub>&times;1</sub></td></tr><tr><td class=L>E</td><td>30</td><td>4</td><td><code>84</code><sub>&times;8</sub> <code>66</code><sub>&times;8</sub> <code>35</code><sub>&times;7</sub> <code>43</code><sub>&times;7</sub></td></tr><tr><td class=L>F</td><td>2</td><td>2</td><td><code>92</code><sub>&times;1</sub> <code>82</code><sub>&times;1</sub></td></tr><tr><td class=L>G</td><td>3</td><td>3</td><td><code>48</code><sub>&times;1</sub> <code>54</code><sub>&times;1</sub> <code>94</code><sub>&times;1</sub></td></tr><tr><td class=L>I</td><td>19</td><td>4</td><td><code>39</code><sub>&times;5</sub> <code>40</code><sub>&times;5</sub> <code>57</code><sub>&times;5</sub> <code>55</code><sub>&times;4</sub></td></tr><tr><td class=L>K</td><td>2</td><td>2</td><td><code>93</code><sub>&times;1</sub> <code>20</code><sub>&times;1</sub></td></tr><tr><td class=L>L</td><td>10</td><td>3</td><td><code>19</code><sub>&times;4</sub> <code>65</code><sub>&times;3</sub> <code>45</code><sub>&times;3</sub></td></tr><tr><td class=L>M</td><td>8</td><td>3</td><td><code>24</code><sub>&times;3</sub> <code>46</code><sub>&times;3</sub> <code>33</code><sub>&times;2</sub></td></tr><tr><td class=L>N</td><td>17</td><td>4</td><td><code>53</code><sub>&times;5</sub> <code>80</code><sub>&times;4</sub> <code>50</code><sub>&times;4</sub> <code>42</code><sub>&times;4</sub></td></tr><tr><td class=L>O</td><td>17</td><td>3</td><td><code>90</code><sub>&times;6</sub> <code>14</code><sub>&times;6</sub> <code>98</code><sub>&times;5</sub></td></tr><tr><td class=L>P</td><td>2</td><td>2</td><td><code>23</code><sub>&times;1</sub> <code>78</code><sub>&times;1</sub></td></tr><tr><td class=L>Q</td><td>1</td><td>1</td><td><code>28</code><sub>&times;1</sub></td></tr><tr><td class=L>R</td><td>17</td><td>4</td><td><code>81</code><sub>&times;5</sub> <code>91</code><sub>&times;4</sub> <code>60</code><sub>&times;4</sub> <code>96</code><sub>&times;4</sub></td></tr><tr><td class=L>S</td><td>10</td><td>4</td><td><code>21</code><sub>&times;3</sub> <code>17</code><sub>&times;3</sub> <code>29</code><sub>&times;2</sub> <code>97</code><sub>&times;2</sub></td></tr><tr><td class=L>T</td><td>8</td><td>3</td><td><code>01</code><sub>&times;3</sub> <code>44</code><sub>&times;3</sub> <code>02</code><sub>&times;2</sub></td></tr><tr><td class=L>U</td><td>5</td><td>4</td><td><code>03</code><sub>&times;2</sub> <code>07</code><sub>&times;1</sub> <code>71</code><sub>&times;1</sub> <code>18</code><sub>&times;1</sub></td></tr><tr><td class=L>V</td><td>2</td><td>2</td><td><code>51</code><sub>&times;1</sub> <code>58</code><sub>&times;1</sub></td></tr><tr><td class=L>X</td><td>1</td><td>1</td><td><code>85</code><sub>&times;1</sub></td></tr><tr><td class=L>Y</td><td>2</td><td>2</td><td><code>63</code><sub>&times;1</sub> <code>64</code><sub>&times;1</sub></td></tr></table>
+<p>Number → letter (all 100 two-digit numbers; grey = not used in this ciphertext):</p>
+<table class=nt><tr><td class=unused>00<br>&middot;</td><td><b>01</b><br>T<sub>3</sub></td><td><b>02</b><br>T<sub>2</sub></td><td><b>03</b><br>U<sub>2</sub></td><td><b>04</b><br>A<sub>7</sub></td><td class=unused>05<br>&middot;</td><td class=unused>06<br>&middot;</td><td><b>07</b><br>U<sub>1</sub></td><td><b>08</b><br>A<sub>6</sub></td><td class=unused>09<br>&middot;</td></tr><tr><td class=unused>10<br>&middot;</td><td class=unused>11<br>&middot;</td><td class=unused>12<br>&middot;</td><td><b>13</b><br>C<sub>2</sub></td><td><b>14</b><br>O<sub>6</sub></td><td><b>15</b><br>C<sub>2</sub></td><td class=unused>16<br>&middot;</td><td><b>17</b><br>S<sub>3</sub></td><td><b>18</b><br>U<sub>1</sub></td><td><b>19</b><br>L<sub>4</sub></td></tr><tr><td><b>20</b><br>K<sub>1</sub></td><td><b>21</b><br>S<sub>3</sub></td><td class=unused>22<br>&middot;</td><td><b>23</b><br>P<sub>1</sub></td><td><b>24</b><br>M<sub>3</sub></td><td class=unused>25<br>&middot;</td><td><b>26</b><br>B<sub>2</sub></td><td><b>27</b><br>A<sub>7</sub></td><td><b>28</b><br>Q<sub>1</sub></td><td><b>29</b><br>S<sub>2</sub></td></tr><tr><td><b>30</b><br>A<sub>7</sub></td><td class=unused>31<br>&middot;</td><td><b>32</b><br>C<sub>1</sub></td><td><b>33</b><br>M<sub>2</sub></td><td class=unused>34<br>&middot;</td><td><b>35</b><br>E<sub>7</sub></td><td class=unused>36<br>&middot;</td><td class=unused>37<br>&middot;</td><td class=unused>38<br>&middot;</td><td><b>39</b><br>I<sub>5</sub></td></tr><tr><td><b>40</b><br>I<sub>5</sub></td><td><b>41</b><br>B<sub>2</sub></td><td><b>42</b><br>N<sub>4</sub></td><td><b>43</b><br>E<sub>7</sub></td><td><b>44</b><br>T<sub>3</sub></td><td><b>45</b><br>L<sub>3</sub></td><td><b>46</b><br>M<sub>3</sub></td><td><b>47</b><br>D<sub>1</sub></td><td><b>48</b><br>G<sub>1</sub></td><td class=unused>49<br>&middot;</td></tr><tr><td><b>50</b><br>N<sub>4</sub></td><td><b>51</b><br>V<sub>1</sub></td><td class=unused>52<br>&middot;</td><td><b>53</b><br>N<sub>5</sub></td><td><b>54</b><br>G<sub>1</sub></td><td><b>55</b><br>I<sub>4</sub></td><td class=unused>56<br>&middot;</td><td><b>57</b><br>I<sub>5</sub></td><td><b>58</b><br>V<sub>1</sub></td><td class=unused>59<br>&middot;</td></tr><tr><td><b>60</b><br>R<sub>4</sub></td><td class=unused>61<br>&middot;</td><td class=unused>62<br>&middot;</td><td><b>63</b><br>Y<sub>1</sub></td><td><b>64</b><br>Y<sub>1</sub></td><td><b>65</b><br>L<sub>3</sub></td><td><b>66</b><br>E<sub>8</sub></td><td class=unused>67<br>&middot;</td><td><b>68</b><br>D<sub>1</sub></td><td><b>69</b><br>D<sub>1</sub></td></tr><tr><td class=unused>70<br>&middot;</td><td><b>71</b><br>U<sub>1</sub></td><td class=unused>72<br>&middot;</td><td class=unused>73<br>&middot;</td><td><b>74</b><br>B<sub>2</sub></td><td class=unused>75<br>&middot;</td><td><b>76</b><br>D<sub>1</sub></td><td class=unused>77<br>&middot;</td><td><b>78</b><br>P<sub>1</sub></td><td class=unused>79<br>&middot;</td></tr><tr><td><b>80</b><br>N<sub>4</sub></td><td><b>81</b><br>R<sub>5</sub></td><td><b>82</b><br>F<sub>1</sub></td><td class=unused>83<br>&middot;</td><td><b>84</b><br>E<sub>8</sub></td><td><b>85</b><br>X<sub>1</sub></td><td class=unused>86<br>&middot;</td><td class=unused>87<br>&middot;</td><td class=unused>88<br>&middot;</td><td><b>89</b><br>C<sub>1</sub></td></tr><tr><td><b>90</b><br>O<sub>6</sub></td><td><b>91</b><br>R<sub>4</sub></td><td><b>92</b><br>F<sub>1</sub></td><td><b>93</b><br>K<sub>1</sub></td><td><b>94</b><br>G<sub>1</sub></td><td class=unused>95<br>&middot;</td><td><b>96</b><br>R<sub>4</sub></td><td><b>97</b><br>S<sub>2</sub></td><td><b>98</b><br>O<sub>5</sub></td><td><b>99</b><br>B<sub>2</sub></td></tr></table>
+<p class=small>The 32 numbers that never occur, and the column order behind the strip, cannot be recovered from one
+message. This table breaks the decade rule (A uses both 04 and 08), so it really was entered at random, as Hint 2 says.</p>
+
+<h3 id=p1method>3.3 Method and verification</h3>
+<ol>
+<li>A homophonic annealer (a C port of the AZdecrypt core, <code>work/azsolve.c</code>) with Jarl Van Eycke's
+Spanish 5-gram table (Wortschatz corpus): 36 restarts × 30M iterations. The top restarts agree and read
+“EL MINISTRO MARINA … PRESIDENTE GOBIERNO … EXAMINANDO LA IDEA DE ESTABLECER … FABRICA … CONSTRUIRIA …”.</li>
+<li>Hint 1 then pins the remaining errors. Under sequential selection, the k-th occurrence of a letter uses
+homophone k mod n. The machine solution already showed clean cycles: A = 30 27 04 08, E = 84 66 35 43,
+O = 90 14 98, and so on. Each number that broke a cycle was wrong, and the words fixed it: 63 = Y in
+“MARINA Y AIRE”, 51 = V in “VASCO”, 33 = M in “ESTAMOS” and “MARTIN”, 26 and 74 = B in “BILBAO” and
+“BOMBERS”, 13 = C, 58 = V in “AVIONES”, 18 = U in “RUEGO”, 54 = G, 82 = F, 93 and 20 = K in “FOKKER”, 64 = Y.</li>
+<li>Verification (<code>work/check_part1.py</code>): all 201 numbers are assigned, and <b>0 cycle violations</b>
+remain. Each of the 22 letters walks through its 1–4 homophones in strict rotation. A wrong key would not do
+this by chance.</li>
+</ol>
+
+<h2 id=p2>4. Part 2: the same telegram in English (solved)</h2>
+<div class=two><div>
+<p><b>Ciphertext</b> (326 numbers, 73 different ones). In the PDF the last line overlaps the footer, so I read it
+from a 300-dpi render: <code>63 46 43 93 05 87 91 23 74 20 21</code>.</p>
+<p class=mono style="font-size:.8em">14 05 28 63 15 40 82 71 92 23 71 42 85 87 57 30 42 77 45 83 07 14 43 59 67 83 99 97 51 28 92 93 91 60 45 05 55 39 36 21 04 66 74 72 88 78 28 67 06 87 28 30 45 64 28 36 07 74 95 19 06 99 42 75 55 67 97 06 44 93 96 83 57 51 55 71 45 91 83 77 45 71 16 62 42 77 05 42 06 46 57 34 39 36 19 71 63 15 57 49 95 49 15 11 93 11 36 25 14 88 07 22 64 05 28 07 74 45 05 83 65 15 50 33 42 92 28 41 36 67 68 42 63 39 88 41 16 28 49 77 15 30 75 68 61 74 60 43 47 47 74 85 95 15 63 39 74 39 98 97 62 14 03 74 34 62 97 07 83 31 98 83 99 14 48 91 98 14 88 95 71 20 62 68 05 55 15 28 85 88 92 15 98 14 42 25 15 17 28 63 72 97 92 55 83 85 42 63 62 36 87 97 71 50 91 50 74 67 07 91 99 74 85 78 57 95 74 71 06 75 55 53 27 20 15 42 63 57 92 13 96 42 41 14 33 57 99 42 51 55 71 72 42 78 55 92 93 96 55 80 88 63 23 97 93 97 91 92 21 20 55 93 98 99 12 30 43 38 14 33 28 12 42 63 10 19 11 87 71 93 28 07 42 15 17 77 93 61 71 93 64 42 17 62 39 74 28 41 59 62 91 22 83 23 97 63 46 43 93 05 87 91 23 74 20 21</p>
+<p><b>Hints</b>: the same as Part 1, except that the homophones were picked <i>at random</i> and the plaintext is an
+<i>English</i> telegram from the Spanish Civil War.</p>
+<p><b>Plaintext</b>, with word breaks added:</p>
+<p class=pt>THE NAVY AND AIR MINISTER TO PRESIDENT OF THE BASQUE GOVERNMENT WE ARE CONSIDERING THE IDEA TO ESTABLISH IN BILBAO AN AIRCRAFT FACTORY WHERE THE MACHINE MARTIN BOMBERS AND THE FOKKER CAN BE BUILT WELL I REQUEST YOU TO CALL THE AERONAUTICAL ENGINEER IN LAMIACO CERRO SERVICE AND EXPLAINING HIM THIS IDEA GIVEN THE CONDITIONS LET US KNOW THE KIND OF MATERIALS THAT WILL BE EMPLOYED IN BOTH MODELS</p>
+</div><div>
+<img class=doc src="img/part2_ciphertext_page.png" alt="Part 2 ciphertext page from the MTC3 PDF">
+</div></div>
+
+<h3 id=p2vis>4.1 Visualizer</h3>
+<div id=vis2 class=grid></div>
+
+<h3 id=p2key>4.2 Full key</h3>
+<table class=kt><tr><th>letter</th><th>count</th><th>#homophones seen</th><th>homophones seen (number &times; uses)</th></tr><tr><td class=L>A</td><td>28</td><td>3</td><td><code>15</code><sub>&times;11</sub> <code>36</code><sub>&times;6</sub> <code>71</code><sub>&times;11</sub></td></tr><tr><td class=L>B</td><td>10</td><td>3</td><td><code>16</code><sub>&times;2</sub> <code>39</code><sub>&times;6</sub> <code>46</code><sub>&times;2</sub></td></tr><tr><td class=L>C</td><td>11</td><td>4</td><td><code>25</code><sub>&times;2</sub> <code>50</code><sub>&times;3</sub> <code>80</code><sub>&times;1</sub> <code>95</code><sub>&times;5</sub></td></tr><tr><td class=L>D</td><td>11</td><td>4</td><td><code>10</code><sub>&times;1</sub> <code>23</code><sub>&times;4</sub> <code>51</code><sub>&times;3</sub> <code>75</code><sub>&times;3</sub></td></tr><tr><td class=L>E</td><td>44</td><td>4</td><td><code>28</code><sub>&times;13</sub> <code>55</code><sub>&times;10</sub> <code>74</code><sub>&times;12</sub> <code>83</code><sub>&times;9</sub></td></tr><tr><td class=L>F</td><td>5</td><td>2</td><td><code>11</code><sub>&times;3</sub> <code>60</code><sub>&times;2</sub></td></tr><tr><td class=L>G</td><td>5</td><td>3</td><td><code>13</code><sub>&times;1</sub> <code>44</code><sub>&times;1</sub> <code>72</code><sub>&times;3</sub></td></tr><tr><td class=L>H</td><td>15</td><td>4</td><td><code>05</code><sub>&times;7</sub> <code>33</code><sub>&times;3</sub> <code>61</code><sub>&times;2</sub> <code>96</code><sub>&times;3</sub></td></tr><tr><td class=L>I</td><td>32</td><td>3</td><td><code>42</code><sub>&times;16</sub> <code>57</code><sub>&times;7</sub> <code>97</code><sub>&times;9</sub></td></tr><tr><td class=L>K</td><td>4</td><td>2</td><td><code>12</code><sub>&times;2</sub> <code>47</code><sub>&times;2</sub></td></tr><tr><td class=L>L</td><td>16</td><td>4</td><td><code>17</code><sub>&times;3</sub> <code>20</code><sub>&times;4</sub> <code>34</code><sub>&times;2</sub> <code>62</code><sub>&times;7</sub></td></tr><tr><td class=L>M</td><td>10</td><td>3</td><td><code>41</code><sub>&times;4</sub> <code>65</code><sub>&times;1</sub> <code>87</code><sub>&times;5</sub></td></tr><tr><td class=L>N</td><td>27</td><td>4</td><td><code>06</code><sub>&times;5</sub> <code>30</code><sub>&times;4</sub> <code>63</code><sub>&times;10</sub> <code>92</code><sub>&times;8</sub></td></tr><tr><td class=L>O</td><td>21</td><td>4</td><td><code>19</code><sub>&times;3</sub> <code>43</code><sub>&times;4</sub> <code>88</code><sub>&times;6</sub> <code>91</code><sub>&times;8</sub></td></tr><tr><td class=L>P</td><td>3</td><td>2</td><td><code>27</code><sub>&times;1</sub> <code>59</code><sub>&times;2</sub></td></tr><tr><td class=L>Q</td><td>2</td><td>2</td><td><code>04</code><sub>&times;1</sub> <code>31</code><sub>&times;1</sub></td></tr><tr><td class=L>R</td><td>20</td><td>4</td><td><code>07</code><sub>&times;7</sub> <code>49</code><sub>&times;3</sub> <code>67</code><sub>&times;5</sub> <code>85</code><sub>&times;5</sub></td></tr><tr><td class=L>S</td><td>14</td><td>3</td><td><code>21</code><sub>&times;3</sub> <code>77</code><sub>&times;5</sub> <code>99</code><sub>&times;6</sub></td></tr><tr><td class=L>T</td><td>28</td><td>4</td><td><code>14</code><sub>&times;9</sub> <code>45</code><sub>&times;6</sub> <code>68</code><sub>&times;3</sub> <code>93</code><sub>&times;10</sub></td></tr><tr><td class=L>U</td><td>6</td><td>2</td><td><code>66</code><sub>&times;1</sub> <code>98</code><sub>&times;5</sub></td></tr><tr><td class=L>V</td><td>4</td><td>2</td><td><code>40</code><sub>&times;1</sub> <code>78</code><sub>&times;3</sub></td></tr><tr><td class=L>W</td><td>5</td><td>3</td><td><code>03</code><sub>&times;1</sub> <code>38</code><sub>&times;1</sub> <code>64</code><sub>&times;3</sub></td></tr><tr><td class=L>X</td><td>1</td><td>1</td><td><code>53</code><sub>&times;1</sub></td></tr><tr><td class=L>Y</td><td>4</td><td>3</td><td><code>22</code><sub>&times;2</sub> <code>48</code><sub>&times;1</sub> <code>82</code><sub>&times;1</sub></td></tr></table>
+<table class=nt><tr><td class=unused>00<br>&middot;</td><td class=unused>01<br>&middot;</td><td class=unused>02<br>&middot;</td><td><b>03</b><br>W<sub>1</sub></td><td><b>04</b><br>Q<sub>1</sub></td><td><b>05</b><br>H<sub>7</sub></td><td><b>06</b><br>N<sub>5</sub></td><td><b>07</b><br>R<sub>7</sub></td><td class=unused>08<br>&middot;</td><td class=unused>09<br>&middot;</td></tr><tr><td><b>10</b><br>D<sub>1</sub></td><td><b>11</b><br>F<sub>3</sub></td><td><b>12</b><br>K<sub>2</sub></td><td><b>13</b><br>G<sub>1</sub></td><td><b>14</b><br>T<sub>9</sub></td><td><b>15</b><br>A<sub>11</sub></td><td><b>16</b><br>B<sub>2</sub></td><td><b>17</b><br>L<sub>3</sub></td><td class=unused>18<br>&middot;</td><td><b>19</b><br>O<sub>3</sub></td></tr><tr><td><b>20</b><br>L<sub>4</sub></td><td><b>21</b><br>S<sub>3</sub></td><td><b>22</b><br>Y<sub>2</sub></td><td><b>23</b><br>D<sub>4</sub></td><td class=unused>24<br>&middot;</td><td><b>25</b><br>C<sub>2</sub></td><td class=unused>26<br>&middot;</td><td><b>27</b><br>P<sub>1</sub></td><td><b>28</b><br>E<sub>13</sub></td><td class=unused>29<br>&middot;</td></tr><tr><td><b>30</b><br>N<sub>4</sub></td><td><b>31</b><br>Q<sub>1</sub></td><td class=unused>32<br>&middot;</td><td><b>33</b><br>H<sub>3</sub></td><td><b>34</b><br>L<sub>2</sub></td><td class=unused>35<br>&middot;</td><td><b>36</b><br>A<sub>6</sub></td><td class=unused>37<br>&middot;</td><td><b>38</b><br>W<sub>1</sub></td><td><b>39</b><br>B<sub>6</sub></td></tr><tr><td><b>40</b><br>V<sub>1</sub></td><td><b>41</b><br>M<sub>4</sub></td><td><b>42</b><br>I<sub>16</sub></td><td><b>43</b><br>O<sub>4</sub></td><td><b>44</b><br>G<sub>1</sub></td><td><b>45</b><br>T<sub>6</sub></td><td><b>46</b><br>B<sub>2</sub></td><td><b>47</b><br>K<sub>2</sub></td><td><b>48</b><br>Y<sub>1</sub></td><td><b>49</b><br>R<sub>3</sub></td></tr><tr><td><b>50</b><br>C<sub>3</sub></td><td><b>51</b><br>D<sub>3</sub></td><td class=unused>52<br>&middot;</td><td><b>53</b><br>X<sub>1</sub></td><td class=unused>54<br>&middot;</td><td><b>55</b><br>E<sub>10</sub></td><td class=unused>56<br>&middot;</td><td><b>57</b><br>I<sub>7</sub></td><td class=unused>58<br>&middot;</td><td><b>59</b><br>P<sub>2</sub></td></tr><tr><td><b>60</b><br>F<sub>2</sub></td><td><b>61</b><br>H<sub>2</sub></td><td><b>62</b><br>L<sub>7</sub></td><td><b>63</b><br>N<sub>10</sub></td><td><b>64</b><br>W<sub>3</sub></td><td><b>65</b><br>M<sub>1</sub></td><td><b>66</b><br>U<sub>1</sub></td><td><b>67</b><br>R<sub>5</sub></td><td><b>68</b><br>T<sub>3</sub></td><td class=unused>69<br>&middot;</td></tr><tr><td class=unused>70<br>&middot;</td><td><b>71</b><br>A<sub>11</sub></td><td><b>72</b><br>G<sub>3</sub></td><td class=unused>73<br>&middot;</td><td><b>74</b><br>E<sub>12</sub></td><td><b>75</b><br>D<sub>3</sub></td><td class=unused>76<br>&middot;</td><td><b>77</b><br>S<sub>5</sub></td><td><b>78</b><br>V<sub>3</sub></td><td class=unused>79<br>&middot;</td></tr><tr><td><b>80</b><br>C<sub>1</sub></td><td class=unused>81<br>&middot;</td><td><b>82</b><br>Y<sub>1</sub></td><td><b>83</b><br>E<sub>9</sub></td><td class=unused>84<br>&middot;</td><td><b>85</b><br>R<sub>5</sub></td><td class=unused>86<br>&middot;</td><td><b>87</b><br>M<sub>5</sub></td><td><b>88</b><br>O<sub>6</sub></td><td class=unused>89<br>&middot;</td></tr><tr><td class=unused>90<br>&middot;</td><td><b>91</b><br>O<sub>8</sub></td><td><b>92</b><br>N<sub>8</sub></td><td><b>93</b><br>T<sub>10</sub></td><td class=unused>94<br>&middot;</td><td><b>95</b><br>C<sub>5</sub></td><td><b>96</b><br>H<sub>3</sub></td><td><b>97</b><br>I<sub>9</sub></td><td><b>98</b><br>U<sub>5</sub></td><td><b>99</b><br>S<sub>6</sub></td></tr></table>
+
+<h3 id=p2method>4.3 Method and notes</h3>
+<ul>
+<li>The same annealer with Van Eycke's English 5-gram table (Wortschatz) gave about 95% of the text on the first
+run (36 restarts × 20M iterations; all top restarts identical). Reading the words fixed the rest:
+40 = V and 82 = Y in “NAVY”, 04 = Q and 66 = U in “BASQUE”, 46 = B in “BILBAO” and “BOTH”, 65 = M, 50 = C and
+33 = H in “MACHINE”, 47 = K in “FOKKER”, 13 = G, 10 = D, 03 = W.</li>
+<li>Verification (<code>work/check_part2.py</code>): all 326 numbers are assigned and every letter has 1–4
+homophones (2–4 apart from X, which occurs once). That fits the 3–4-per-column rule once unused numbers are
+counted.</li>
+<li>“CAN BE BUILT WELL” translates the Spanish “SE CONSTRUIRIA <b>BIEN</b> EL APARATO … Y EL FOKKER” (“bien … y” =
+“either … or”) word for word. “LAMIACO” is Lamiako, the airfield at Leioa near Bilbao. “CERRO” is spelled with
+the same number for both C's (50, also used in MACHINE), so it is what the enciphered text says. It may be a
+name (“the aeronautical engineer in Lamiaco, Cerro, [in our] service”).</li>
+</ul>
+
+<h2 id=p3>5. Part 3: the original 1936 telegram (unsolved)</h2>
+<h3 id=p3trans>5.1 Document and transcription</h3>
+<img class=doc src="img/part3_original_telegram.jpg" alt="Original telegram Bilbao to Madrid, 7 August 1936, four lines of 4-digit groups">
+<ul>
+<li>The telegraph form reads “FOMENTAD LOS SERVICIOS DEL ESTADO AL UTILIZAR EL TELÉGRAFO …”. The header line is
+<code>BILBAO MADRID 136 137 7 16/10</code> (origin, destination, number, a second number, day, and probably the
+hour; the PDF does not explain the fields). The receiving stamp says <b>TELÉGRAFOS BILBAO 7 AGO 1936</b>. The
+archive stamp reads <b>ARCHIVO DEL NACIONALISMO – FUNDACIÓN SABINO ARANA</b>.</li>
+<li>Body: 71 four-digit groups (17 + 18 + 18 + 18) = 142 two-digit numbers. I checked every group of the PDF
+transcript (page 9) against 5× crops of the image and found no differences. The 5/6 shapes, the weakest point
+of this typewriter face, all match the transcript.</li>
+</ul>
+<p class=mono>2322 3102 3058 1068 5514 0316 9041 8105 1744 3550 4531 7868 0405 5032 4823 8483 7751<br>4744 8183 1408 1732 7638 1081 2419 0435 3832 1645 0316 3210 6828 0383 6419 6081 6932 9845<br>0340 2232 3435 4873 0555 3116 5147 8278 9890 6381 4806 3183 7408 3298 6268 6590 9176 6364<br>6884 1605 8328 3239 3148 6944 9083 1168 7482 4810 0843 4490 1481 7451 1835 3250 4944 8414</p>
+<p>Hints (PDF page 10): the telegram dates from Summer/Fall 1936 and is most likely Spanish, possibly Basque.
+It was probably enciphered with the SSC, but the columns may hold 3–5 homophones, and the ordered alphabet may
+include CH and LL or leave out W.</p>
+
+<h3 id=p3stats>5.2 Is it the SSC? Statistics against simulations</h3>
+<p>Number frequencies (55 different numbers, 19 used once): <code>32</code>&times;9 <code>68</code>&times;6 <code>81</code>&times;6 <code>83</code>&times;6 <code>16</code>&times;5 <code>31</code>&times;5 <code>44</code>&times;5 <code>48</code>&times;5 <code>90</code>&times;5 <code>03</code>&times;4 <code>05</code>&times;4 <code>10</code>&times;4 <code>14</code>&times;4 <code>35</code>&times;4 <code>08</code>&times;3 <code>45</code>&times;3 <code>50</code>&times;3 <code>51</code>&times;3 <code>74</code>&times;3 <code>84</code>&times;3 <code>98</code>&times;3 <code>04</code>&times;2 <code>17</code>&times;2 <code>19</code>&times;2 <code>22</code>&times;2 <code>23</code>&times;2 <code>28</code>&times;2 <code>38</code>&times;2 <code>47</code>&times;2 <code>55</code>&times;2 <code>63</code>&times;2 <code>64</code>&times;2 <code>69</code>&times;2 <code>76</code>&times;2 <code>78</code>&times;2 <code>82</code>&times;2 <code>02</code>&times;1 <code>06</code>&times;1 <code>11</code>&times;1 <code>18</code>&times;1 <code>24</code>&times;1 <code>30</code>&times;1 <code>34</code>&times;1 <code>39</code>&times;1 <code>40</code>&times;1 <code>41</code>&times;1 <code>43</code>&times;1 <code>49</code>&times;1 <code>58</code>&times;1 <code>60</code>&times;1 <code>62</code>&times;1 <code>65</code>&times;1 <code>73</code>&times;1 <code>77</code>&times;1 <code>91</code>&times;1</p>
+<table>
+<tr><th>test</th><th>Part 3</th><th>simulated SSC (Spanish, 142 letters, decade table, random choice; 2000 runs)</th><th>reading</th></tr>
+<tr><td>different numbers</td><td>55</td><td>mean 53.5 (5–95%: 48–59)</td><td rowspan=3>Exactly what an SSC encipherment of 142 Spanish letters looks like</td></tr>
+<tr><td>numbers used once</td><td>19</td><td>mean 19.1 (13–26)</td></tr>
+<tr><td>most frequent number</td><td>9 (number 32)</td><td>mean 8.8 (7–12)</td></tr>
+<tr><td>tens-digit χ²</td><td>18.7</td><td>random-in-row tables 19.7 (P≥obs 0.47); monotone rows 19.7 (0.49); uniform 00–99 code 8.7 (P 0.024)</td><td rowspan=2>Fits SSC; a flat 2-digit or 4-digit code is unlikely (units-digit P = 0.004)</td></tr>
+<tr><td>units-digit χ²</td><td>25.7</td><td>random-in-row 24.2 (0.38); monotone 26.3 (0.47); uniform 9.1 (P 0.004)</td></tr>
+<tr><td>sequential selection (pairs of numbers whose occurrences strictly alternate)</td><td>5</td><td>shuffled null: mean 4.0, 95% 8. Part 1 (sequential, known): 66 vs null 6</td><td>Homophones were <b>not</b> picked in cycles, so the Part 1 trick does not apply</td></tr>
+</table>
+<p class=small>Scripts: <code>work/ssc_sim.py</code>, <code>work/digit_chi2_sim.py</code>, <code>work/alternation_test.py</code>.
+Six number pairs repeat (10 68, 03 16, 51 47, 45 03, 32 98, 44 90). There is no repeated trigram and only one
+repeated 4-digit group (0316). Figure codes would show many more repeats.</p>
+
+<h3 id=p3attack>5.3 Attack and control calibration</h3>
+<p>142 letters spread over 55 numbers is a hard homophonic problem: the number-to-letter ratio of 0.39 is about
+twice the Zodiac 340's. Plain n-gram annealing overfits: in 14 of my 16 planted controls, the best key it
+found was wrong (under 90% of letters right) yet outscored the true key. So I built:</p>
+<ol>
+<li><b>Planted controls</b> (<code>work/make_controls.py</code>): 16 plaintexts of 142 letters each. c0–c7 are
+1936-style Spanish telegrams I wrote (<code>work/telegram_controls.txt</code>); c8–c15 are Gutenberg-es windows.
+Each was enciphered with a simulated SSC table (28 columns, decade rows, 3–5 homophones, random choice).</li>
+<li><b>Constrained n-gram annealing</b> (<code>work/sscsolve.c</code>, AZdecrypt core plus SSC rules). Two
+numbers with the same tens digit may not share a letter (decade rows), and no letter may take more than 5
+numbers. A clash on the same row becomes a swap.</li>
+<li><b>Word-segmentation objective</b> (<code>work/wsolve.c</code>): F = Viterbi log<sub>10</sub>-probability of the
+best segmentation into dictionary words, per letter (an out-of-dictionary chunk costs −4 − 1.5·length), plus
+0.3 × the mean 5-gram score. Against the wrong keys in the n-gram pools, the true plaintext wins on
+segmentation in all 16 controls, by at least 0.13 log<sub>10</sub> per letter (truth −0.61 to −0.86). Each
+n-gram pool key is then annealed under F. Optimizing F directly can still produce word salad that outscores
+the truth, which is the “model failure” case in the table below.</li>
+</ol>
+<table>
+<tr><th>control</th><th>plaintext</th><th>F(truth)</th><th>best F found</th><th>accuracy of best</th><th>restarts ≥90% correct</th><th>outcome</th></tr>
+<tr><td>c0</td><td>telegram-style (hand-written)</td><td>-0.4265</td><td>-0.5558</td><td>15%</td><td>0/36</td><td>search failure (truth scores higher)</td></tr><tr><td>c1</td><td>telegram-style (hand-written)</td><td>-0.3583</td><td>-0.3448</td><td>99%</td><td>13/36</td><td>solved</td></tr><tr><td>c2</td><td>telegram-style (hand-written)</td><td>-0.3713</td><td>-0.3528</td><td>94%</td><td>6/36</td><td>solved</td></tr><tr><td>c3</td><td>telegram-style (hand-written)</td><td>-0.4174</td><td>-0.4584</td><td>92%</td><td>35/36</td><td>solved</td></tr><tr><td>c4</td><td>telegram-style (hand-written)</td><td>-0.5155</td><td>-0.4973</td><td>22%</td><td>0/36</td><td>model failure (junk scores higher)</td></tr><tr><td>c5</td><td>telegram-style (hand-written)</td><td>-0.4502</td><td>-0.5265</td><td>30%</td><td>0/36</td><td>search failure (truth scores higher)</td></tr><tr><td>c6</td><td>telegram-style (hand-written)</td><td>-0.3816</td><td>-0.5450</td><td>24%</td><td>0/36</td><td>search failure (truth scores higher)</td></tr><tr><td>c7</td><td>telegram-style (hand-written)</td><td>-0.2906</td><td>-0.2906</td><td>100%</td><td>36/36</td><td>solved</td></tr><tr><td>c8</td><td>Gutenberg-es window</td><td>-0.4376</td><td>-0.4821</td><td>44%</td><td>0/36</td><td>search failure (truth scores higher)</td></tr><tr><td>c9</td><td>Gutenberg-es window</td><td>-0.4711</td><td>-0.4854</td><td>51%</td><td>0/36</td><td>search failure (truth scores higher)</td></tr><tr><td>c10</td><td>Gutenberg-es window</td><td>-0.4577</td><td>-0.4496</td><td>86%</td><td>0/36</td><td>model failure (junk scores higher)</td></tr><tr><td>c11</td><td>Gutenberg-es window</td><td>-0.6358</td><td>-0.5864</td><td>20%</td><td>0/36</td><td>model failure (junk scores higher)</td></tr><tr><td>c12</td><td>Gutenberg-es window</td><td>-0.4709</td><td>-0.5457</td><td>15%</td><td>0/36</td><td>search failure (truth scores higher)</td></tr><tr><td>c13</td><td>Gutenberg-es window</td><td>-0.4049</td><td>-0.4684</td><td>31%</td><td>0/36</td><td>search failure (truth scores higher)</td></tr><tr><td>c14</td><td>Gutenberg-es window</td><td>-0.5107</td><td>-0.4876</td><td>23%</td><td>0/36</td><td>model failure (junk scores higher)</td></tr><tr><td>c15</td><td>Gutenberg-es window</td><td>-0.5038</td><td>-0.4961</td><td>46%</td><td>0/36</td><td>model failure (junk scores higher)</td></tr>
+</table>
+<p class=small>Pipeline per control: 36 constrained n-gram restarts (5M iterations each), then 36 word-objective
+polishes (1M iterations each); log in <code>results/controls/pool36_then_wordpolish.log</code>. Telegram-style
+controls: 4 of 8 solved, and where solved, many restarts land on the same key. Corpus windows (19th-century prose
+with archaic words): 0 of 8 solved, mostly because word salad outscores the truth.</p>
+
+<h3 id=p3results>5.4 Results on Part 3</h3>
+<table>
+<tr><th>run</th><th>model</th><th>best F</th><th>best seg/letter</th><th>mean pairwise agreement of top 20</th><th>top-20 within 90% of best</th></tr>
+<tr><td>es_gut</td><td>Spanish: AZdecrypt Spanish 5-grams + Gutenberg-es dictionary (190k words); decade rule; &le;5 homophones</td><td>-0.4695</td><td>-0.7777</td><td>0.30</td><td>0/19</td></tr><tr><td>es_merged</td><td>Spanish: same, dictionary Gutenberg-es + Wikipedia-es (273k words)</td><td>-0.5057</td><td>-0.8004</td><td>0.29</td><td>0/19</td></tr><tr><td>es_nodec</td><td>Spanish: merged dictionary, <b>without</b> the decade rule (&le;5 homophones only)</td><td>-0.4664</td><td>-0.7701</td><td>0.30</td><td>0/19</td></tr><tr><td>eu</td><td>Basque: Basque 5-grams + dictionary built from Leipzig Basque Wikipedia + news (409k words); decade rule</td><td>-0.5678</td><td>-0.8436</td><td>0.23</td><td>0/19</td></tr><tr><td>es_digraph</td><td>Spanish with CH and LL as single strip letters (one number &rarr; two plaintext letters), polish of the es_merged pool</td><td>-0.4836</td><td>-0.7814</td><td>0.13</td><td>0/19</td></tr>
+</table>
+<p class=small>Each run: 360 constrained n-gram restarts, then 360 word-objective polishes (top 20 kept in
+<code>results/part3/*_top20.txt</code>). Solved controls show many restarts within 90% of the best key; here no
+run has even one. Every top result is a string of real but unrelated words, for example “TU A QUE POR RELATE
+ADIOS DANO LAS ESTARIA CIERRO …” (best of the first Spanish run), with no syntax. War words turn up now and then
+(the second-best no-decade key starts “TROPAS POR DE LA FEE … REBELDE TRENES … ENVIAD”), but TROPAS, REBELDE and
+TRENES each appear in only one of the 100 top keys, and the top keys do not agree with one another.</p>
+<p><b>Crib scans</b> (<code>wsolve -crib WORD</code>): each probable word is fixed at every position the
+constraints allow (the decade rule removes many, e.g. PRESIDENTE cannot start the message, because its E's would
+need 10 and 14, both in row 1), and the rest is annealed.</p>
+<p class=small>Control: crib scans calibrated on telegram control c0 (142 letters, failed by the plain pool+polish pipeline), 200k iterations per placement. True crib MINISTRO: its true position 24 ranked first of 79 consistent placements (F -0.522, next -0.584, gap 0.062) and that placement decoded 64% of letters correctly (&quot;comandantemilitar...aministro...ametralladorafrente&quot;). True crib MUNICIONES: true position 53 also ranked first, but with a gap of only 0.004 (51% letters right). False cribs AVIONES, GOBIERNO, PRESIDENTE, DIPUTADO: best F -0.570 to -0.630, gaps 0.003 to 0.060. So a right crib can stand out (best F above -0.55 together with gap &gt;= 0.05), but a right crib can also fail to stand out, and the threshold rests on one control: absence of a standout is weak evidence against a word.</p>
+<table><tr><th>crib</th><th>consistent positions</th><th>best position</th><th>best F</th><th>2nd best F</th><th>reading</th></tr>
+<tr><td>MATERIAL</td><td>109</td><td>72</td><td>-0.5358</td><td>-0.5458</td><td>no standout placement (gap 0.010)</td></tr><tr><td>DEFENSA</td><td>116</td><td>81</td><td>-0.5428</td><td>-0.5667</td><td>no standout placement (gap 0.024)</td></tr><tr><td>MINISTRO</td><td>109</td><td>77</td><td>-0.5553</td><td>-0.5980</td><td>no standout placement (gap 0.043)</td></tr><tr><td>GOBIERNO</td><td>113</td><td>32</td><td>-0.5574</td><td>-0.5841</td><td>no standout placement (gap 0.027)</td></tr><tr><td>FRENTE</td><td>127</td><td>34</td><td>-0.5592</td><td>-0.5854</td><td>no standout placement (gap 0.026)</td></tr><tr><td>AGUIRRE</td><td>110</td><td>33</td><td>-0.5595</td><td>-0.5728</td><td>no standout placement (gap 0.013)</td></tr><tr><td>DINERO</td><td>134</td><td>53</td><td>-0.5602</td><td>-0.5763</td><td>no standout placement (gap 0.016)</td></tr><tr><td>COMANDANTE</td><td>91</td><td>24</td><td>-0.5705</td><td>-0.5920</td><td>no standout placement (gap 0.021)</td></tr><tr><td>FRANCIA</td><td>115</td><td>16</td><td>-0.5706</td><td>-0.5943</td><td>no standout placement (gap 0.024)</td></tr><tr><td>URGENTE</td><td>122</td><td>4</td><td>-0.5742</td><td>-0.5859</td><td>no standout placement (gap 0.012)</td></tr><tr><td>FUSILES</td><td>115</td><td>20</td><td>-0.5750</td><td>-0.5919</td><td>no standout placement (gap 0.017)</td></tr><tr><td>ENEMIGO</td><td>116</td><td>129</td><td>-0.5775</td><td>-0.5894</td><td>no standout placement (gap 0.012)</td></tr><tr><td>AVIONES</td><td>129</td><td>82</td><td>-0.5805</td><td>-0.5969</td><td>no standout placement (gap 0.016)</td></tr><tr><td>MILICIAS</td><td>87</td><td>79</td><td>-0.5818</td><td>-0.6207</td><td>no standout placement (gap 0.039)</td></tr><tr><td>REPUBLICA</td><td>114</td><td>120</td><td>-0.5842</td><td>-0.5907</td><td>no standout placement (gap 0.006)</td></tr><tr><td>BILBAO</td><td>127</td><td>102</td><td>-0.5901</td><td>-0.6205</td><td>no standout placement (gap 0.030)</td></tr><tr><td>MADRID</td><td>127</td><td>1</td><td>-0.5905</td><td>-0.5947</td><td>no standout placement (gap 0.004)</td></tr><tr><td>SITUACION</td><td>103</td><td>1</td><td>-0.5908</td><td>-0.6003</td><td>no standout placement (gap 0.009)</td></tr><tr><td>VIZCAYA</td><td>117</td><td>3</td><td>-0.5909</td><td>-0.6025</td><td>no standout placement (gap 0.012)</td></tr><tr><td>GUIPUZCOA</td><td>107</td><td>0</td><td>-0.5926</td><td>-0.6220</td><td>no standout placement (gap 0.029)</td></tr><tr><td>PRESIDENTE</td><td>81</td><td>97</td><td>-0.5938</td><td>-0.6054</td><td>no standout placement (gap 0.012)</td></tr><tr><td>DIPUTADOS</td><td>110</td><td>62</td><td>-0.6026</td><td>-0.6201</td><td>no standout placement (gap 0.017)</td></tr><tr><td>MUNICIONES</td><td>84</td><td>81</td><td>-0.6030</td><td>-0.6247</td><td>no standout placement (gap 0.022)</td></tr><tr><td>AMETRALLADORAS</td><td>12</td><td>2</td><td>-0.6490</td><td>-0.6825</td><td>no standout placement (gap 0.033)</td></tr>
+</table>
+<p class=small>On Part 3, no crib stands out. The best placement of every word reaches F between −0.536 and
+−0.649, with a gap of at most 0.043 to the next placement. The three highest (MATERIAL, DEFENSA, MINISTRO)
+decode to word salad scoring −0.82 to −0.84 on words per letter, worse than the −0.79 of the right-crib
+placement on control c0. The 24 scans used 200k iterations per placement; logs and the top 3 placements per
+word are in <code>results/part3/cribs/</code>.</p>
+
+<p><b>Does Part 3 reuse a known table?</b> If the telegram used the table of Part 1, Part 2, Figure 1 or the
+CLAVE PILAR with only the strip moved, numbers that share a letter in that table would share a letter in Part 3.
+Tying them leaves a nearly monoalphabetic text of 26–34 symbols, which the n-gram solver reads easily: on
+controls merged the same way down to 33 symbols, it recovered 92% and 96% of the letters. On Part 3, none of the
+eight tied solves (four tables × Spanish/Basque) reads as language. Their word scores are −1.17 to −1.43 per
+letter, against −0.64 to −0.74 for true telegrams. The table-group IC test agrees: only Part 2's grouping is
+borderline (p = 0.05 before correcting for four tests). Details: <code>results/part3/shared_table_test.txt</code>.</p>
+
+<h3 id=p3verdict>5.5 Verdict</h3>
+<p><b>Part 3 is unsolved.</b> The numbers behave exactly like a Spanish Strip Cipher message: the number counts,
+the digit statistics and the absence of cyclic selection all fit. Neither Spanish nor Basque models, with or
+without the decade rule or CH/LL letters, produced a key that converges or reads as language. Part 3 also does
+not reuse the table of Part 1, Part 2, Figure 1 or the 1940 CLAVE PILAR.</p>
+<p>The negative is weak. My pipeline solves about half of clean, dictionary-friendly 142-letter telegram
+controls. A real 1936 telegram probably holds names, abbreviations, numbers spelled out and possibly Basque
+words. Any of these would lower the true plaintext's score, as the corpus controls show. Other variants remain
+untested: a mid-message key change (“CAMBIE CLAVE”), nulls, operator errors, columns with more than 5
+homophones, and Basque in 1936 Sabino-Arana spelling. A solution most likely needs outside
+information: another telegram in the same Clave (same table, different strip position, which turns the problem
+into a nearly mono-alphabetic one, see Peinado's method), a probable word known from the archive (sender,
+recipient, subject), or the recovered table of the Basque/Republican system in use in August 1936.</p>
+
+<h2 id=machine>6. Interactive SSC machine</h2>
+<p class=small>Port of <code>work/ssc_machine.py</code>. The table field takes one column per line,
+<code>ordered-letter: numbers</code>; Figure 1 is preloaded. “Sequential” uses a column's numbers in order,
+as in the PDF example.</p>
+<div class=two><div>
+<label>Keyword <input id=kw value="cryptool" size=14></label>
+<label>Initial position <input id=pos value="B in C" size=8></label>
+<label><input type=radio name=sel value=seq checked> sequential</label>
+<label><input type=radio name=sel value=rnd> random</label>
+<p>Random alphabet: <code id=ra></code></p>
+<p>Strip under ordered alphabet:<br><code id=strip style="white-space:pre"></code></p>
+<textarea id=tab rows=10></textarea>
+</div><div>
+<p>Plaintext:<br><textarea id=mpt rows=3>UNIVERSIDAD</textarea>
+<button onclick="mEnc()">encipher ↓</button><button onclick="mDec()">decipher ↑</button></p>
+<p>Ciphertext:<br><textarea id=mct rows=3>10 17 35 12 39 33</textarea></p>
+<p id=mmsg class=small></p>
+</div></div>
+
+<h2 id=p3try>7. Part 3 key workbench</h2>
+<p class=small>Enter assignments such as <code>32=E 68=A 81=O</code>. The grid shows the partial decryption; a red
+note flags a decade-rule clash (two numbers with the same tens digit on one letter) or a letter with more than 5
+numbers. Hover a number to highlight its other occurrences.</p>
+<textarea id=p3key rows=2></textarea>
+<button onclick="p3apply()">apply</button>
+<p id=p3msg class="small warn"></p>
+<div id=vis3 class=grid></div>
+<p class=mono id=p3pt style="word-break:break-all"></p>
+
+<h2 id=sources>8. Sources and credits</h2>
+<ul>
+<li><b>Luis Alberto Benthin Sanguino</b>, creator of all three challenges: PDFs
+<a href="https://mysterytwister.org/media/challenges/pdf/mtc3-sanguino-01-SSC-01-en.pdf">Part 1</a>,
+<a href="https://mysterytwister.org/media/challenges/pdf/mtc3-sanguino-02-SSC-02-en.pdf">Part 2</a>,
+<a href="https://mysterytwister.org/media/challenges/pdf/mtc3-sanguino-03-SSC-03-en.pdf">Part 3</a>
+(copies in <code>src/</code>), and the challenge pages linked at the top (MysteryTwister / CrypTool project; solve counts as
+shown 2026-12-14).</li>
+<li>L. A. Benthin Sanguino, G. Leander, C. Paar, B. Esslinger, I. Niebel, “Analyzing the Spanish strip cipher by combining
+combinatorial and statistical methods”, <i>Cryptologia</i> 40(3):261–284 (2016),
+<a href="https://doi.org/10.1080/01611194.2015.1050332">doi:10.1080/01611194.2015.1050332</a> (paywalled; I
+used only the abstract and metadata. It reports an attack tested on the first 201 symbols of a Spanish
+telegram. Historian <b>Ingo Niebel</b> brought the Basque telegrams to the Bochum group).</li>
+<li>F. A. Campos, A. Gascón, J. M. Latorre, J. R. Soler, “Genetic algorithms and mathematical programming to crack the Spanish strip cipher”,
+<i>Cryptologia</i> 37(1):51–68 (2013) (<a href="https://www.iit.comillas.edu/documentacion/revista/IIT-13-001A_preview/Genetic%20algorithms%20and%20mathematical%20programming%20to%20crack%20the%20spanish%20strip%20cipher.pdf">abstract page</a>).</li>
+<li><b>Alberto Peinado</b>, “Reconstrucción de la Clave PILAR utilizada por el Gobierno Civil de Málaga en 1940”, RECSI XV (2018),
+pp. 234–239 (<a href="https://nesg.ugr.es/recsi2018/docs/ActasXVRECSI.pdf">proceedings PDF</a>): moving-strip mechanics,
+tables 00–99 in rows by decade, the reconstructed CLAVE PILAR table (Fig. 5), “X en Y” session keys, the “CAMBIE CLAVE” key change. Journal version: <i>Cryptologia</i> 43(1) (2019),
+doi:10.1080/01611194.2018.1522678.</li>
+<li><b>Arturo Quirantes</b>, Boletín ENIGMA nº 14, “Las claves del Mar Cantábrico”
+(<a href="https://www.ugr.es/~aquiran/cripto/enigma/boletin_enigma_14.txt">text</a>, copy in <code>src/</code>), after J. L. Gordillo Coucieres (Historia y Vida 313, 1994):
+Prieto's keys “Bocho” and “Victoria” for messages to the Basque government were read by the Nationalists.</li>
+<li>Language data: AZdecrypt 5-gram tables by <b>Jarl Van Eycke</b> (Spanish and English, Wortschatz corpora, CC BY-NC);
+Leipzig Wortschatz corpora (spa_wikipedia_2021_300K, eus_wikipedia_2021_300K, eus_newscrawl_2012_300K);
+Project Gutenberg Spanish books via the Hugging Face dataset manu/project_gutenberg.</li>
+<li>No public write-up or solution for any of the three parts was found (web search, MTC3 pages; the old MTC3 forum
+was not reachable because the Wayback Machine was offline during this session).</li>
+</ul>
+
+<h2 id=files>9. Files</h2>
+<ul class=small>
+<li><code>src/</code>: the three challenge PDFs, their text layers (<code>ssc0N.txt</code>), the challenge pages, ciphertexts <code>ct1.txt ct2.txt ct3.txt</code>,
+the Campos et al. abstract, the UMA Editorial sample (PILAR book intro), Boletín ENIGMA 14.</li>
+<li><code>img/</code>: Figure 1, the ciphertext pages, the original Part 3 telegram, and the thumbnail panel.</li>
+<li><code>work/</code>: <code>check_part1.py</code> and <code>check_part2.py</code> (verification), <code>keys_parts12.py</code>, <code>ssc_machine.py</code>,
+<code>azsolve.c</code>, <code>sscsolve.c</code>, <code>wsolve.c</code> (solvers), <code>ssc_sim.py</code>, <code>make_controls.py</code>,
+<code>telegram_controls.txt</code>, <code>controls/</code>, <code>digit_chi2_sim.py</code>, <code>alternation_test.py</code>,
+<code>convergence.py</code>, <code>segscore.py</code>, <code>make_es_corpus.py</code>, <code>make_dict.py</code>, <code>build_lm.py</code>,
+<code>wiki2txt.py</code>, <code>extra_words.txt</code>, <code>run_controls.sh</code>, <code>run_part3.sh</code>, <code>run_part3_extra.sh</code>,
+<code>run_cribs.sh</code>, <code>cribs_part3.txt</code>, <code>crib_summary.py</code>, <code>pilar_table.py</code>, <code>shared_table_test.py</code>,
+<code>tie_ct.py</code>, <code>tie_control.py</code>, <code>segnums.py</code>, <code>trim_crib_keys.py</code>, <code>make_thumb.py</code>, <code>build_report.py</code>,
+<code>report_template.html</code>. The language tables and dictionaries are not committed. Rebuild them with <code>make_dict.py</code> and <code>build_lm.py</code>
+from the corpora above; the AZdecrypt tables come from AZdecrypt's <code>N-grams/Languages/</code>. Build each solver with
+<code>clang -O3 -march=native -o wsolve wsolve.c -lpthread -lm</code> (likewise <code>sscsolve</code>, <code>azsolve</code>).</li>
+<li><code>results/</code>: solver logs for Parts 1 and 2, control runs (including the crib-scan calibration on c0),
+and the Part 3 runs (top 20 keys per run, crib scan table, table-reuse test).</li>
+</ul>
+
+<script>
+const D = {"ct1": ["84", "19", "24", "39", "53", "40", "21", "01", "81", "90", "46", "30", "91", "57", "80", "27", "63", "04", "55", "60", "66", "08", "23", "96", "35", "17", "39", "76", "43", "50", "44", "84", "48", "14", "41", "40", "66", "81", "42", "98", "51", "30", "29", "15", "90", "35", "97", "02", "27", "33", "14", "21", "43", "85", "04", "24", "57", "53", "08", "80", "69", "98", "65", "30", "55", "68", "84", "27", "47", "66", "35", "17", "01", "04", "99", "45", "43", "13", "84", "91", "66", "50", "26", "39", "19", "74", "08", "90", "03", "42", "30", "92", "27", "41", "60", "40", "32", "04", "08", "58", "57", "14", "53", "35", "29", "43", "80", "28", "07", "84", "97", "66", "89", "98", "50", "21", "44", "96", "71", "55", "81", "39", "30", "99", "40", "35", "42", "43", "65", "27", "78", "04", "91", "08", "02", "90", "30", "46", "84", "60", "57", "15", "27", "53", "14", "33", "04", "96", "01", "55", "80", "26", "98", "24", "74", "66", "81", "17", "64", "35", "45", "82", "90", "93", "20", "43", "91", "60", "18", "84", "54", "14", "19", "66", "65", "45", "08", "46", "35", "30", "19", "39", "50", "94", "43", "42", "40", "84", "96", "98", "27", "66", "81", "90", "53", "04", "03", "44", "57", "13", "14"], "ct2": ["14", "05", "28", "63", "15", "40", "82", "71", "92", "23", "71", "42", "85", "87", "57", "30", "42", "77", "45", "83", "07", "14", "43", "59", "67", "83", "99", "97", "51", "28", "92", "93", "91", "60", "45", "05", "55", "39", "36", "21", "04", "66", "74", "72", "88", "78", "28", "67", "06", "87", "28", "30", "45", "64", "28", "36", "07", "74", "95", "19", "06", "99", "42", "75", "55", "67", "97", "06", "44", "93", "96", "83", "57", "51", "55", "71", "45", "91", "83", "77", "45", "71", "16", "62", "42", "77", "05", "42", "06", "46", "57", "34", "39", "36", "19", "71", "63", "15", "57", "49", "95", "49", "15", "11", "93", "11", "36", "25", "14", "88", "07", "22", "64", "05", "28", "07", "74", "45", "05", "83", "65", "15", "50", "33", "42", "92", "28", "41", "36", "67", "68", "42", "63", "39", "88", "41", "16", "28", "49", "77", "15", "30", "75", "68", "61", "74", "60", "43", "47", "47", "74", "85", "95", "15", "63", "39", "74", "39", "98", "97", "62", "14", "03", "74", "34", "62", "97", "07", "83", "31", "98", "83", "99", "14", "48", "91", "98", "14", "88", "95", "71", "20", "62", "68", "05", "55", "15", "28", "85", "88", "92", "15", "98", "14", "42", "25", "15", "17", "28", "63", "72", "97", "92", "55", "83", "85", "42", "63", "62", "36", "87", "97", "71", "50", "91", "50", "74", "67", "07", "91", "99", "74", "85", "78", "57", "95", "74", "71", "06", "75", "55", "53", "27", "20", "15", "42", "63", "57", "92", "13", "96", "42", "41", "14", "33", "57", "99", "42", "51", "55", "71", "72", "42", "78", "55", "92", "93", "96", "55", "80", "88", "63", "23", "97", "93", "97", "91", "92", "21", "20", "55", "93", "98", "99", "12", "30", "43", "38", "14", "33", "28", "12", "42", "63", "10", "19", "11", "87", "71", "93", "28", "07", "42", "15", "17", "77", "93", "61", "71", "93", "64", "42", "17", "62", "39", "74", "28", "41", "59", "62", "91", "22", "83", "23", "97", "63", "46", "43", "93", "05", "87", "91", "23", "74", "20", "21"], "ct3": ["23", "22", "31", "02", "30", "58", "10", "68", "55", "14", "03", "16", "90", "41", "81", "05", "17", "44", "35", "50", "45", "31", "78", "68", "04", "05", "50", "32", "48", "23", "84", "83", "77", "51", "47", "44", "81", "83", "14", "08", "17", "32", "76", "38", "10", "81", "24", "19", "04", "35", "38", "32", "16", "45", "03", "16", "32", "10", "68", "28", "03", "83", "64", "19", "60", "81", "69", "32", "98", "45", "03", "40", "22", "32", "34", "35", "48", "73", "05", "55", "31", "16", "51", "47", "82", "78", "98", "90", "63", "81", "48", "06", "31", "83", "74", "08", "32", "98", "62", "68", "65", "90", "91", "76", "63", "64", "68", "84", "16", "05", "83", "28", "32", "39", "31", "48", "69", "44", "90", "83", "11", "68", "74", "82", "48", "10", "08", "43", "44", "90", "14", "81", "74", "51", "18", "35", "32", "50", "49", "44", "84", "14"], "key1": {"30": "A", "27": "A", "04": "A", "08": "A", "41": "B", "99": "B", "26": "B", "74": "B", "15": "C", "13": "C", "32": "C", "89": "C", "76": "D", "69": "D", "68": "D", "47": "D", "84": "E", "66": "E", "35": "E", "43": "E", "92": "F", "82": "F", "48": "G", "54": "G", "94": "G", "39": "I", "40": "I", "57": "I", "55": "I", "93": "K", "20": "K", "19": "L", "65": "L", "45": "L", "24": "M", "46": "M", "33": "M", "53": "N", "80": "N", "50": "N", "42": "N", "90": "O", "14": "O", "98": "O", "23": "P", "78": "P", "28": "Q", "81": "R", "91": "R", "60": "R", "96": "R", "21": "S", "17": "S", "29": "S", "97": "S", "01": "T", "44": "T", "02": "T", "03": "U", "07": "U", "71": "U", "18": "U", "51": "V", "58": "V", "85": "X", "63": "Y", "64": "Y"}, "key2": {"15": "A", "36": "A", "71": "A", "16": "B", "39": "B", "46": "B", "25": "C", "50": "C", "80": "C", "95": "C", "10": "D", "23": "D", "51": "D", "75": "D", "28": "E", "55": "E", "74": "E", "83": "E", "11": "F", "60": "F", "13": "G", "44": "G", "72": "G", "05": "H", "33": "H", "61": "H", "96": "H", "42": "I", "57": "I", "97": "I", "12": "K", "47": "K", "17": "L", "20": "L", "34": "L", "62": "L", "41": "M", "65": "M", "87": "M", "06": "N", "30": "N", "63": "N", "92": "N", "19": "O", "43": "O", "88": "O", "91": "O", "27": "P", "59": "P", "04": "Q", "31": "Q", "07": "R", "49": "R", "67": "R", "85": "R", "21": "S", "77": "S", "99": "S", "14": "T", "45": "T", "68": "T", "93": "T", "66": "U", "98": "U", "40": "V", "78": "V", "03": "W", "38": "W", "64": "W", "53": "X", "22": "Y", "48": "Y", "82": "Y"}, "sp1": "EL MINISTRO MARINA Y AIRE A PRESIDENTE GOBIERNO VASCO ESTAMOS EXAMINANDO LA IDEA DE ESTABLECER EN BILBAO UNA FABRICA AVIONES EN QUE SE CONSTRUIRIA BIEN EL APARATO AMERICANO MARTIN BOMBERS Y EL FOKKER RUEGO LE LLAME AL INGENIERO AERONAUTICO", "sp2": "THE NAVY AND AIR MINISTER TO PRESIDENT OF THE BASQUE GOVERNMENT WE ARE CONSIDERING THE IDEA TO ESTABLISH IN BILBAO AN AIRCRAFT FACTORY WHERE THE MACHINE MARTIN BOMBERS AND THE FOKKER CAN BE BUILT WELL I REQUEST YOU TO CALL THE AERONAUTICAL ENGINEER IN LAMIACO CERRO SERVICE AND EXPLAINING HIM THIS IDEA GIVEN THE CONDITIONS LET US KNOW THE KIND OF MATERIALS THAT WILL BE EMPLOYED IN BOTH MODELS", "fig1": {"A": "10 37 61 81", "B": "12 56 99", "C": "20 44 55 82", "D": "32 54 77", "E": "36 45 60 95", "F": "30 59 68 86", "G": "11 38 78", "H": "21 53 62", "I": "18 46 75 88", "J": "31 74 80", "K": "17 39 57 96", "L": "23 63 83", "M": "13 47 76 97", "N": "33 64 94", "Ñ": "19 40 87", "O": "22 65 58", "P": "28 48 73", "Q": "15 51 93", "R": "26 49 85", "S": "16 41 89", "T": "24 66 72", "U": "29 50 90", "V": "34 42 84", "W": "25 67 71 92", "X": "35 70 98", "Y": "27 52 79", "Z": "14 43 69 91"}, "ord": "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"};
+function hue(l){ const i = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(l); return i < 0 ? 0 : (i * 137) % 360; }
+function grid(id, ct, key, byNumber){
+  const el = document.getElementById(id); el.innerHTML = "";
+  ct.forEach((n, i) => {
+    const l = key[n] || ""; const c = document.createElement("span"); c.className = "cell";
+    c.dataset.k = byNumber ? n : l; c.title = "#" + (i + 1) + "  " + n + (l ? " = " + l : "");
+    if (l) c.style.background = "hsl(" + hue(l) + ",70%,92%)";
+    c.innerHTML = '<span class="n">' + n + '</span><span class="l">' + (l || "&nbsp;") + "</span>";
+    c.onmouseenter = () => el.querySelectorAll(".cell").forEach(x => { if (x.dataset.k && x.dataset.k === c.dataset.k) x.classList.add("hl"); });
+    c.onmouseleave = () => el.querySelectorAll(".hl").forEach(x => x.classList.remove("hl"));
+    el.appendChild(c);
+  });
+}
+grid("vis1", D.ct1, D.key1, false);
+grid("vis2", D.ct2, D.key2, false);
+grid("vis3", D.ct3, {}, true);
+
+/* ---- SSC machine ---- */
+const ORDA = D.ord;
+function randomAlphabet(kw){
+  const k = []; for (const ch of kw.toUpperCase()) if (ORDA.includes(ch) && !k.includes(ch)) k.push(ch);
+  if (!k.length) return ORDA;
+  const seq = k.concat([...ORDA].filter(c => !k.includes(c))); const w = k.length; let out = "";
+  for (let j = 0; j < w; j++) for (let r = 0; r * w + j < seq.length; r++) out += seq[r * w + j];
+  return out;
+}
+function parseTable(){
+  const t = {}; document.getElementById("tab").value.split("\n").forEach(line => {
+    const m = line.match(/^\s*(\S)\s*:\s*(.*)$/); if (m) t[m[1].toUpperCase()] = m[2].trim().split(/\s+/).filter(Boolean); });
+  return t;
+}
+function machineKey(){
+  const ra = randomAlphabet(document.getElementById("kw").value);
+  const m = document.getElementById("pos").value.toUpperCase().match(/^\s*(\S)\s+IN\s+(\S)\s*$/);
+  document.getElementById("ra").textContent = ra;
+  if (!m) { document.getElementById("mmsg").textContent = "position must look like 'B in C'"; return null; }
+  const off = ra.indexOf(m[1]) - ORDA.indexOf(m[2]);
+  if (ra.indexOf(m[1]) < 0 || ORDA.indexOf(m[2]) < 0) { document.getElementById("mmsg").textContent = "unknown letter in position"; return null; }
+  const under = {}; let top = "", bot = "";
+  for (let i = 0; i < 27; i++) { const r = ra[((i + off) % 27 + 27) % 27]; under[ORDA[i]] = r; top += ORDA[i] + " "; bot += r + " "; }
+  document.getElementById("strip").textContent = top + "\n" + bot;
+  const tab = parseTable(); const key = {};
+  for (const o of ORDA) key[under[o]] = tab[o] || [];
+  return key;
+}
+function mEnc(){
+  const key = machineKey(); if (!key) return; const seq = document.querySelector("input[name=sel]:checked").value === "seq";
+  const used = {}; const out = []; let bad = "";
+  for (const ch of document.getElementById("mpt").value.toUpperCase()) {
+    if (!ORDA.includes(ch)) continue; const hs = key[ch];
+    if (!hs || !hs.length) { bad += ch; continue; }
+    const k = used[ch] || 0; out.push(seq ? hs[k % hs.length] : hs[Math.floor(Math.random() * hs.length)]); used[ch] = k + 1;
+  }
+  document.getElementById("mct").value = out.join(" ");
+  document.getElementById("mmsg").textContent = bad ? "no homophones for: " + bad : "";
+}
+function mDec(){
+  const key = machineKey(); if (!key) return; const inv = {};
+  for (const l in key) key[l].forEach(h => inv[h] = l);
+  const s = document.getElementById("mct").value.trim().split(/\s+/).map(h => inv[h] || "?").join("");
+  document.getElementById("mpt").value = s;
+}
+document.getElementById("tab").value = ORDA.split("").map(o => o + ": " + D.fig1[o]).join("\n");
+machineKey();
+document.getElementById("mmsg").textContent = "Figure 1 key loaded; try 'decipher' (expects SECRET) or 'encipher' (expects 36 22 14 18 17 12 10 43 11 27 38).";
+
+/* ---- Part 3 workbench ---- */
+function p3apply(){
+  const key = {}; const txt = document.getElementById("p3key").value;
+  (txt.match(/\d\d\s*=\s*[A-Za-z]/g) || []).forEach(t => { const [n, l] = t.split("="); key[n.trim()] = l.trim().toUpperCase(); });
+  grid("vis3", D.ct3, key, true);
+  document.getElementById("p3pt").textContent = D.ct3.map(n => key[n] ? key[n] : "·").join("");
+  const msg = []; const per = {};
+  for (const n in key) { (per[key[n]] = per[key[n]] || []).push(n); }
+  for (const l in per) {
+    if (per[l].length > 5) msg.push(l + " has " + per[l].length + " numbers");
+    const tens = per[l].map(n => n[0]); if (new Set(tens).size < tens.length) msg.push(l + ": decade clash " + per[l].join(","));
+  }
+  document.getElementById("p3msg").textContent = msg.join("; ");
+}
+</script>
+</body>
+</html>

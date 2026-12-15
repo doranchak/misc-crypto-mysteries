@@ -1,0 +1,160 @@
+======================================================================
+post 25538 | Duman | Sat Jul 20, 2013 2:15 pm | Playing with evolution
+I wrote a fun application named lgp-decrypto that uses genetic programming to try and do something useful with ciphers. The current version I have is a simple, but customizable in code, linear genetic programming app, and its method of evaluating decryption candidates is by the use of zkdecrypto-lite . The good thing about this is that zkdecrypto-lite is already here and works well, the bad thing is that, even after further cleanup, the code of ZKD-lite remains in a pretty bad shape. This leads to some unfortunate side effects. In particular, lgp-decrypto is written to be multithreaded, but I have to run it on one thread only becomes ZKD-lite is absolutely not threadsafe, so it dies horribly if run in a multi-threaded program.
+
+To those unfamiliar with the concept, what is genetic programming? It's an approach based conceptually on biological evolution, where you begin with a large pool of simple and almost-certainly wrong solutions to a problem, and then evolve them by choosing the best solutions in each so-called generation, and creating a new generation of solutions that is a mix of the previous best solutions, and so on and on. The idea is that eventually you get a good solution.
+
+The program builds candidate solutions (individuals, in genetic programming terms) by applying a variety of operations on the cipher. Each solution is a sequence of operations that modifies the cipher in some way before feeding it to ZKD-lite for decryption. The current possible operations are:
+
+ Swapping two lines Removing a column Removing a row Flipping the cipher (basically reading it from the end, right-to-left) Doing nothing
+Each solution is a sequence of 15 of those operations.
+
+The idea is that running this against the 308 cipher might hopefully show what kind of operations on it increases the homophonic score. For instance, it may theoretically be revealed that swapping lines 3 and 11 and removing the 7th column produces better results than anything else.
+
+I am currently doing a test run on the 408. Of course for the 408, the correct solution is not to apply any operations at all. In generation 0, there is no good decryption candidate, neither is there in Generation 1. In gen2, a candidate which is recognizable as the correct solution to the 408 (if you know it) appears, with the phrases "I HAVE KISSED WILL BECOME MY SLAVET I WILL NOT GIVE YOU MY NAME BECAUSE YOU WISL TRY", so pretty close. Generation 3 improves slightly, generation 4 gets a very interesting message which is mostly the right solution but with lines in the wrong order. And generation 5 gives a very good solution, again with some lines in the wrong order but it should be recognizable as being correct. Generation 7 has a slightly better solution as the population begins to converge towards not modifying the original cipher.
+
+After 9 generations, there's a solution with a ZKD-lite score of 43715. For comparison, the score for a near-perfect solution of the 408 is 44107, so it gets very close. It swaps two lines but does nothing else.
+
+Next, even though it is unfortunately time-consuming, I'd like to either rework ZKD-lite or replace it so that multi-threading would become a proper option.
+
+And of course I will shortly run the program against the 340 and see if there's anything at all interesting.
+
+The repository of lgp-decrypto is publicly available at https://github.com/umanovskis/lgp-decrypto 
+
+EDIT: Okay, an initial run on the 340 did not result in anything significant. After 10 generations, I obtained results slightly better than from using the unmodified 340 by a few line swaps, but this does not indicate anything. Though now I suspect that the way ZKD calculates its scores would not work well with the row/column removal operations and some normalization is needed. Perhaps experimentation on some constructed ciphers is needed.
+======================================================================
+post 25541 | Duman | Sun Jul 21, 2013 6:47 am | Re: Playing with evolution
+I'm trying with known modifications of ciphers today, yesterday I put this post up basically as soon as the program was in a complete running state.
+
+Currently, running it on a version of 408 that has been changed with some random line swapping and then flipped, I get a passable solution after generation 4. The line ordering is not correct but several sentences do appear correctly. I do not believe an algorithm like this can correctly restore the line order, as very little actually changes due to it, but a solution that is correct except being wrongly ordered is readily recognizable. Generation 8 gives an obviously correct solution. More experimentation to commence later (I also found an error causing genetic elitism not to work now).
+
+To elaborate on the scoring problem. I am afraid that the current method will not work well when removing lines/columns is needed, due to how ZKD-lite scores. The score increases with the length of the decoded text, so it seems like, say, a correct decryption of a 16-line cipher will get a lower score than a semantically incorrect decryption of 17 or certainly 18 lines, because even if the lines are actually rubbish, it's still possible to fit some bi/tri-grams into it that increase the score. This is a concern.
+
+I absolutely need to add more operations to this, the question is, which ones? Arbitrarily adding every operation I can think of would increase the search space considerably and require the use of several computers to get something useful out of this. Let's consider the candidates:
+
+ Column swap. Absolutely necessary. In terms of n-grams affected, column swaps obviously have a larger effect on the cipher than row swaps. Block rotations. Where and how? Rotating completely arbitrary blocks is too much. Do we split it into quadrants, or something else? Do we have 90, 180 and 270 as rotation options? Cut and paste. Do you mean essentially appending a certain row to a different one? This is not semantically different from re-ordering lines though? Others? There definitely are more good options.
+EDIT: The modified Z408 from my first experiment here does not get solved by ZKD normally. Here's ZKD's best guess:
+
+ONEYANEEAANOLDITCAHNHCEREIAITEAMONGOPETHATSDANHIS
+SONACWPELTEDMGHHEMANRINKTELREVEETWISATORUUSINGTOEHEINT
+ERESANDHWANONEMIARSTINCUNCHOLDUDENTHERFOCCERINEUACUTC
+CAVLKGMOFOHERYETHINATONTHERAIOVEBOURCOUNDEDASITHRPSESR
+METHEIALLETSGLYOUNHADTONTINOWASOIMBCTGREALLETALLYOUSINE
+STHERENTHEPITANDTOIETHCLBEVDDENGUTTELANASHEHUNDDINOUTIN
+TONEDMONSWITHESOUNYAINOLFCORLTETHERBEMENITSESEGWEAMAN
+OUDLEPCHINKATOYESUTREIRLTACTORORECE[/quote]
+======================================================================
+post 25542 | Duman | Sun Jul 21, 2013 1:00 pm | Re: Playing with evolution
+Just committed a fix for an error in the program that caused genetic elitism not work properly. At the same time, experimenting to see if I can write my own homophonic solver from scratch.
+
+Open question to those unfamiliar with programming, and genetic programming in particular: is there interest for me to explain lgp-decrypto in more detail, and layman's terms?
+======================================================================
+post 25543 | Michael Butterfield | Sun Jul 21, 2013 2:40 pm | Re: Playing with evolution
+[quote Duman wrote:]Open question to those unfamiliar with programming, and genetic programming in particular: is there interest for me to explain lgp-decrypto in more detail, and layman's terms?[/quote]
+I think us "regular folk" would appreciate a layman-friendly explanation, if you don't mind and have the time. Thank you for offering.
+======================================================================
+post 25544 | Duman | Sun Jul 21, 2013 3:43 pm | Re: Playing with evolution
+Okay, let's try this.
+
+Genetic programming - a high-level overview
+
+Genetic programming is a method within artificial intelligence. That is, it relates to using hopefully intelligent methods to find solutions to complicated problems, with the help of a computer. There are a lot of artificial intelligence approaches, of which genetic programming is just one.
+
+The name implies a connection to biology. This is so because the concept of GP is inspired by biological evolution. Biological evolution has several useful mechanisms. One is natural selection, or survival of the fittest. Individuals that are better suited for their environment have a higher probability of surviving and reproducing. Other useful concepts are recombination (the fact that sexual reproduction results in offspring with a genome that's a mix of both parents' genes), and mutation (the often unpredictable changes in an organism's genome).
+
+In biology, these mechanisms eventually lead to a species of individuals that are well suited to the environment, such as hoverflies that can imitate being a bee to appear more dangerous. The central idea behind genetic programming is that the same should happen with solutions to a problem - eventually, good solutions should evolve.
+
+It's interesting to note that in the last decade or so, GP has produced some amazing results. Applied to some practical problems, GP has produced results on par with new human inventions.
+
+So how does it work?
+
+First, a few quick definitions for GP.
+
+ Individual - this is one candidate solution to the problem. In terms of biological analogies, it corresponds to a single individual of a species, hence the name. Genome - this describes the individual. As a simple example, if our problem was to find the formula for a pyramid's volume, then a genome would essentially be a formula. Generation - a larger amount of "current" individuals. Crossover - analogous to sexual reproduction in biology, a process where a new individual is created from two others, with a genome that is a mix of parental genomes. Mutation - randomly changing an individual's genome Fitness - how "good" the individual is. In our case of decryption for example, it indicates how good the decrypted message seems to be.
+Without getting technical, armed with these definitions an explanation can be given of how GP works. It goes like this:
+
+1. Create a number of individuals, with randomly generated genomes. This is generation 0.
+2. Evaluate the fitness of each individual (using ZKD-lite in our case).
+3. Have the more fit individuals produce offspring through crossover, and replace our population with these new ones. This is the next generation.
+4. Apply some mutation to randomly shake things up.
+5. Return to point number 2.
+
+This continues until some arbitrarily defined condition.
+
+How does this help us?
+
+I am not alone in being fully satisfied that Zodiac's 340 is not a standard homophonic cipher, otherwise methods that are known to work on homophonic ciphers would not have been so fruitless on the 340. It seems possible that some other actions must first be applied to the 340 which would then result in a homophonic cipher that can be decrypted.
+
+In lgp-decrypto, operating on this assumption, genetic programming is applied where each individual represents just that, actions to be taken before treating a cipher as homophonic. Thus a genome is in fact a sequence of such actions. For example, a particular individual could look like this:
+
+swap lines 2 and 13
+swap lines 7 and 9
+remove column 6
+flip the cipher 180 degrees
+
+So to evaluate an individual's fitness, lgp-decrypto applies these actions, and then feeds it to ZKD-lite to obtain the score. And so the population keeps evolving until good solutions appear.
+======================================================================
+post 25547 | Duman | Mon Jul 22, 2013 8:25 am | Re: Playing with evolution
+Some excellent calls here, Dave. I'll try to respond in an organized fashion.
+
+The rotate operation as you suggest it blows the search space up too much. I think a better option might be to implement a limited rotate operation, with two operands, in the form of rotate(quadrant, degrees), where quadrant is a specified quadrant, 1 to 4, and degrees is 90, 180 or 270. This adds a very moderate amount of actions, 12 in total, and might be sufficient to see if it changes anything at all.
+
+Direction changes definitely sound interesting. Reversing them between random symbols though is again quite some search space. There's 115260 two-symbol possibilities to choose from. But the ease of implementation might make it worthy.
+
+The in-place permutation is an excellent idea, really just an AB->BA would throw off a lot of the automatic analysis. I would damn well hope it applies to the whole cipher, if it's used!
+
+I am not too worried currently about symbols that stand for multiple characters. In the 408, it has no effect on ZKD's success, even though ZKD expects a 1-to-1 mapping. If it's used just in a few places, it shouldn't produce enough problems to break the analysis.
+
+What really gets me thinking is the possibility of evaluating fitness without ZKD (or its alternative). In principle, I can not see a general way to do it. We don't know enough about the desirable properties of a cipher to do this. The decryption step is critical to enable analysis, however, it may well be possible to evaluate a ciphertext's similarity to the 340. When I think about what makes the 340 stand out statistically, one of the first thoughts is pivots. It is established that they are mathematically unlikely. Perhaps some operations on ciphertext of other constructed ciphers can produce them.
+
+Can we do something with constructed ciphers? It would be great to have a larger amount of 340-like ciphers. Do you think it would be good enough to generate some automatically? The obvious upside here is that creating a homophonic cipher generator is not difficult.
+
+I am trying to think of a larger 'plan of attack' so to speak. What strikes me as a possible sequence of steps:
+
+1. Write a new homophonic solver. Much as I love ZKD, the hacked-together ZKD-lite is too problematic in a complex application.
+
+2. Enhance the GP application with a few extra operations. Columnar swap, quadrant-based rotation, direction reversal and AB->BA permutation strike me as a good initial tier of enhancement.
+
+3. Run that against the 340, looking for any correlation between operations and improved fitness.
+
+4. Create a number of test ciphers, 340 characters long. Encrypt them  homophonically as one normally would?
+
+5. Run the same GP application against test ciphers, but for fitness, measure their similarity to the 340 based on some properties found in the 340 that we believe to be a consequence of the encryption scheme used.
+
+Computational time does seem like it could be an issue, with a more complicated genetic search, I am not exactly going to blast through this on my home machine.
+======================================================================
+post 25554 | Duman | Wed Jul 24, 2013 7:59 am | Re: Playing with evolution
+Once again very interesting!
+
+Your talk of word variaibility is basically a discussion of Levenshtein distance, and certainly in a homophonic cipher the Levenshtein distance between words of plaintext can be very different from it in words of ciphertext. Unfortunately my intuitive feeling is that a relationship there is the sort of thing that only becomes evident after decryption. Estimation of homophonic cycles isn't accurate enough, as shown in the 408 - some cycles that one could notice there are actually not homophone cycles. Also any homophone assignments that are not perfectly cyclical have a larger effect in the 340 due to its smaller length.
+
+Interesting that you want to generate 340-like ciphers through evolution. My idea of a good approach differs in that I think the test ciphers should be generated 'naturally', and then operations can be considered that make it more similar to the 340. Here's my rationale:
+
+The 340 was made without the help of a computer, probably took not longer than several hours. I expect that it's a 'natural' cipher first, to which something else was then applied. So hopefully, taking normal 340 characters long English plaintexts and encrypting them homophonically would correspond pretty well to the first step of how the 340 was made. Then, evolution can be used to experiment with making it similar to the 340. Here two main questions arise.
+
+1. How should the initial test ciphers be generated?
+
+My intuition is to use the basic parameters of the 340 (same length and cipher alphabet size), and use homophonic assignment cyclically, but include two small randomizing factors. First, on each symbol, have a small chance (15% or 20% maybe) of not assigning the homophone cyclically, imitating a systematic but not meticulous approach. Second, before the encryption, add a small amount of misspellings to the plaintext. 2 or 3 selecting from phonetically similar ones in English and inspired by known Zodiac writings, like ISE -> ICE as in paradice, AC -> AK.
+
+2. How do we measure similarity to the 340 after transformations?
+
+This one is a bit more difficult. We want to select features that are present in the 340 and likely not just by chance, to measure similarity. Ideas: pivots (two pivots in that odd configuration), repeated 3-symbol fragments (direct or mirrored), and there should definitely be more good candidates.
+
+Also, you might want to compare it to the algorithm in this paper: http://www.cs.sjsu.edu/faculty/stamp/RUA/homophonic.pdf . I believe it takes advantage of some useful observations of n-gram statistics in order to optimize the search for speed. I'm really curious how well it compares to ZKD.
+[/quote]
+
+I'll need to take a closer look at it, I had skimmed the paper at some previous time. Need to see how fast my own implementation of a homophonic solver would be, anyway. Getting excited, I can feel a sleepless night of coding creeping up :)
+======================================================================
+post 25556 | Duman | Wed Jul 24, 2013 10:54 am | Re: Playing with evolution
+You keep surprising me with the amount of notes and everything that you have. Now you also have that Evernote file. By the way, in it, I would not consider the shorter pivot to be a repetition at all. It falls on the last line there, and I believe the last characters (the ones that spell ZODIAC) to be just padding without content.
+
+One more thing I wanted to single out from your post now:
+
+My goal is to try to more strongly reject the hypothesis that the 340 is constructed the same way as the 408.[/quote]
+
+How do you reject it even more strongly? If by "the same way" you mean homophonic encryption without additional steps, I think we can conclusively reject that. Just the ZKD evidence alone is compelling - it easily solves 340-long homophonic ciphers with the same cipher alphabet, but doesn't come close to producing a coherent result on the 340. Add to it all the anomalies that are unlikely to occur in a regular homophonic cipher, and I feel fully confident dismissing the hypothesis.
+======================================================================
+post 25633 | Duman | Mon Oct 21, 2013 5:07 pm | Re: Playing with evolution
+Heads up: unfortunately, much of August was consumed by personal stuff that also left me with little enthusiasm to work on anything for a while, but I was recently able to recommence.
+
+I still plan to continue as I've outlined before in this thread, and I've had some progress on a from-scratch homophonic decryption application. I just got it to decrypt the 408 a couple of hours ago. It's still considerably slow but should provide a very valuable starting point for coming improvements and integration with the genetic algorithms.

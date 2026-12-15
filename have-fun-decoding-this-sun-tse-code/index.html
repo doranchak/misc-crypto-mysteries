@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Have fun decoding this!” (r/cryptograms 1dkyi1h): solved, Sun Tzu in French as two-digit codes</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --brk:#8a8a84; --brk-bg:#efeee9; --pun:#7a3fb0; --pun-bg:#f1e8fa; --pad:#a4400f; --pad-bg:#fbeadf;
+    --slip:#b3261e; --slip-bg:#fde7e5;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --brk:#8a8a84; --brk-bg:#2a2b2d; --pun:#c79bf0; --pun-bg:#2e2340; --pad:#f0a070; --pad-bg:#3a2416;
+      --slip:#ff8a80; --slip-bg:#3d1d1b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.05rem;font-weight:600;line-height:1.5;margin-top:2px;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.9rem;white-space:pre-wrap;word-break:break-all;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  .toc{columns:2;column-gap:28px}
+  .toc li{break-inside:avoid}
+  textarea,input[type=text]{width:100%;font-family:var(--mono);font-size:.9rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
+  button{font:inherit;font-size:.9rem;padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent-bg);color:var(--fg);cursor:pointer;margin:6px 6px 0 0}
+  .outbox{font-family:var(--mono);font-size:.9rem;white-space:pre-wrap;word-break:break-all;background:var(--spare);border-radius:6px;padding:8px 10px;min-height:2.4em;margin-top:6px}
+
+  /* key tables */
+  table.k{font-family:var(--mono);font-size:.88rem}
+  table.k td,table.k th{padding:3px 8px;text-align:center;border:1px solid var(--line)}
+  table.k td.unused{color:var(--muted);opacity:.55}
+  .keyflex{display:flex;flex-wrap:wrap;gap:20px}
+
+  /* visualizer */
+  #viz{display:flex;flex-wrap:wrap;gap:3px;font-family:var(--mono)}
+  .cell{display:inline-flex;flex-direction:column;align-items:center;min-width:30px;padding:2px 3px;border-radius:5px;border:1px solid var(--line);background:var(--card);cursor:default;line-height:1.15}
+  .cell .d{font-size:.72rem;color:var(--muted)}
+  .cell .p{font-size:1.02rem;font-weight:700}
+  .cell.brk{background:var(--brk-bg);border-style:dashed}
+  .cell.brk .p{color:var(--brk);font-weight:400}
+  .cell.pun{background:var(--pun-bg)} .cell.pun .p{color:var(--pun)}
+  .cell.pad{background:var(--pad-bg);border-color:var(--pad)} .cell.pad .p{color:var(--pad);font-size:.7rem;font-weight:400}
+  .cell.slip{border-color:var(--slip);background:var(--slip-bg)} .cell.slip .p{color:var(--slip)}
+  .cell.hl{outline:2px solid var(--accent);outline-offset:0}
+  .wordgap{width:8px}
+  #vizinfo{min-height:1.6em;font-size:.9rem;margin:6px 0;color:var(--muted)}
+  .legend span{display:inline-block;padding:0 6px;border-radius:4px;margin-right:8px;font-size:.85rem;border:1px solid var(--line)}
+  .digits span.pd{color:var(--pad);font-weight:700}
+  .digits span.alt{background:var(--spare)}
+  .diff td.del{color:var(--slip)} .diff td.ins{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Hello everyone, have fun decoding this!” (r/cryptograms, u/Damn_carrot, June 2024)</h1>
+<p class="sub">An 814-digit string posted to r/cryptograms. <strong>Status: SOLVED</strong> (by me; the thread has no comments and the poster never posted an answer). The digits are two-digit letter codes <code>A=20 … Z=45</code>, with <code>46–49</code> for punctuation and <code>90–99</code> as interchangeable word breaks. The pair grid is shifted by one null digit at each end. The plaintext is the opening of Sun Tzu’s <em>Art of War</em> in Father Amiot’s 1772 French translation.</p>
+
+<div class="card answer">
+  <div class="label">Decoded plaintext (word breaks shown as spaces; accents are not encoded)</div>
+  <div class="pt">SUNTSE DIT: LES TROUPES SONT LA GRANDE AFFAIRE D UN ETAT; C EST D ELLES QUE DEPENDENT LA VIE OU MORT DES SUJETS, L AGRANDISSEMENT OU LA DECADENCE DE L EMPIRE: NE PAS FAIRE DE SERIEUSES REFLEXIONS SUR CE <span style="color:var(--slip)">O</span>UI LES CONCERNE, NE PAS TRAVAILLER A LES BIEN REGLER, C EST MONTRER UNE TROP GRANDE INDIFFERENCE POUR LA CONSERVATION OU POUR LA PERTE DE CE <span style="color:var(--slip)">O</span>U ON A DE PLUS CHER, C EST CE <span style="color:var(--slip)">O</span>U ON NE DOIT PAS TROUVER PARMI NOUS.</div>
+  <p style="margin-top:10px"><strong>Normalised:</strong> <em>« Sun-tse dit : les troupes sont la grande affaire d’un État ; c’est d’elles que dépendent la vie ou [la] mort des sujets, l’agrandissement ou la décadence de l’Empire : ne pas faire de sérieuses réflexions sur ce qui les concerne, ne pas travailler à les bien régler, c’est montrer une trop grande indifférence pour la conservation ou pour la perte de ce qu’on a de plus cher, [et] c’est ce qu’on ne doit pas trouver parmi nous. »</em></p>
+  <p><strong>English:</strong> “Sun Tzu says: troops are the great business of a State; on them depend the life or death of the subjects, the growth or decline of the Empire. Not to reflect seriously on what concerns them, not to work at ordering them well, is to show too great an indifference to the preservation or loss of what one holds most dear, and that is something that must not be found among us.” (My translation of Amiot’s French.)</p>
+  <p class="small">The three red <code>O</code>s are written with code <code>34</code> (O) where the sense needs Q (<code>36</code>): <em>ce qui</em>, <em>ce qu’on</em>, <em>ce qu’on</em>. These are encoding slips in the post. The one other Q, in <em>que</em>, is correctly <code>36</code>. Re-encoding this plaintext with the key reproduces all 814 digits exactly (see <a href="#verify">Verification</a>).</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#sources">Sources &amp; credits</a></li>
+  <li><a href="#transcription">Transcription (ciphertext)</a></li>
+  <li><a href="#method">How it was solved</a></li>
+  <li><a href="#key">Full key tables</a></li>
+  <li><a href="#viz-sec">Visualizer (ciphertext ↔ plaintext)</a></li>
+  <li><a href="#source-text">Source text: Amiot 1772, Article I</a></li>
+  <li><a href="#verify">Verification &amp; differences from the source</a></li>
+  <li><a href="#oddities">Oddities: pads, word-break digits, slips</a></li>
+  <li><a href="#tool">Encoder / decoder</a></li>
+  <li><a href="#files">Files</a></li>
+</ol>
+
+<h2 id="sources">1. Sources &amp; credits</h2>
+<ul>
+  <li><strong>Puzzle:</strong> <a href="https://www.reddit.com/r/cryptograms/comments/1dkyi1h/hello_everyone_have_fun_decoding_this/">r/cryptograms 1dkyi1h “Hello everyone, have fun decoding this !”</a>, posted by <strong>u/Damn_carrot</strong> on 2024-06-21 07:47 UTC. The post text reads: “There are the 26 caracters of the alphabet + a few special caracters. The text is written in French sorry but I’ll add the English version as soon as I have the time to code it!” This is followed by the digit string. The post has no images and was never edited.</li>
+  <li><strong>Comments:</strong> none. <code>num_comments = 0</code>, and both comment archives returned empty lists. No one solved it publicly, and the poster never posted an English version or an answer. Wayback has no capture of the thread.</li>
+  <li><strong>Archived records used:</strong> Arctic Shift <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1dkyi1h"><code>posts/ids?ids=1dkyi1h</code></a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1dkyi1h&amp;limit=100"><code>comments/search?link_id=1dkyi1h</code></a>; pullpush <a href="https://api.pullpush.io/reddit/search/submission/?ids=1dkyi1h"><code>search/submission/?ids=1dkyi1h</code></a>, <a href="https://api.pullpush.io/reddit/search/comment/?link_id=1dkyi1h&amp;size=100"><code>search/comment/?link_id=1dkyi1h</code></a>. The two archives give identical digit strings.</li>
+  <li><strong>The poster’s other activity:</strong> I checked <a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Damn_carrot&amp;limit=100">all 5 archived posts</a> and the <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=Damn_carrot&amp;limit=100">99 most recent comments</a>. Apart from this puzzle, the posts are PC hardware, gaming and Excel Power Query questions. The poster’s only other cipher-subreddit comment is on an unrelated r/cryptograms thread about tapa cloth (1751fhz). There is no follow-up puzzle, hint or reveal. The poster writes in French, which fits the French plaintext.</li>
+  <li><strong>Plaintext source:</strong> Joseph-Marie Amiot (trans.), <em>Art militaire des Chinois, ou Recueil d’anciens traités sur la guerre</em> (Paris: Didot l’aîné, 1772), “Les treize articles de Sun-tse”, Article premier “Fondements de l’Art Militaire”, opening paragraph (p. 57). Scans: <a href="https://archive.org/details/art-militaire-des-chinois-ou-recueil-danciens-traites-sur-la-guerre">archive.org</a> and <a href="https://gallica.bnf.fr/ark:/12148/bpt6k298488s">Gallica bpt6k298488s</a>. The same paragraph is quoted in E. Cholet, <em>L’art militaire dans l’antiquité chinoise</em> (1922), §11 (<a href="https://archive.org/details/lartmilitairedan00choluoft">archive.org</a>). I located it with the archive.org full-text search API.</li>
+  <li><strong>Solution:</strong> my own decipherment in this report (2026-12-14). I found no earlier public solution.</li>
+</ul>
+
+<h2 id="transcription">2. Transcription (ciphertext)</h2>
+<p>The post is plain text, so no image transcription was needed. Below is the exact digit string from the archived <code>selftext</code>: 814 digits, one line. The leading and trailing pad digits are highlighted, and the pairs are shaded alternately in the true alignment.</p>
+<div class="card"><pre class="ct digits" id="ctdigits"></pre></div>
+<p class="small">Digit frequencies: 3×207, 2×164, 4×123, 9×108, 8×53, 0×52, 7×39, 1×35, 5×24, 6×9. The excess of 2, 3, 4 and 9 is the first clue: those are the tens digits of the codes.</p>
+
+<h2 id="method">3. How it was solved</h2>
+<ol>
+  <li><strong>Pair alignment.</strong> Splitting the string into 2-digit pairs from the first digit (offset 0) gives 407 pairs with 37 distinct values that look scattered (03, 84, 33, 93, 82, …). Splitting from the second digit (offset 1) gives <strong>406 pairs, and every one of them lies in 20–49 or 90–99</strong>, with one digit left over at the end. A pair lands in that set exactly when its first digit is 2, 3, 4 or 9. Those digits make up 74% of the string, so the chance that all 406 pairs land in the set by accident is about 0.74<sup>406</sup> ≈ 10<sup>−53</sup>. In 2,000 shuffles of the same digits, the best of either offset reached only 78.6% in-set. So the first and last digits are single-digit pads, and the real message is 406 two-digit codes.</li>
+  <li><strong>Letters.</strong> The 20–43 range has 22 used values. <code>24</code> is by far the most frequent (60 of 406), so it is probably E. That gives <code>A = 20</code> and a plain shifted alphabet. The first codes, <code>38 40 33 39 38 24</code>, become SUNTSE.</li>
+  <li><strong>Word breaks.</strong> The values 90–99 never touch each other, and they split the letters into French-length words (DIT, LES, TROUPES, SONT, LA, GRANDE …). All ten values do the same job, as spaces and apostrophes (<em>d’un</em> becomes <code>D␣UN</code>), so they are homophones for one word-break symbol.</li>
+  <li><strong>Punctuation.</strong> The four remaining codes, 46–49, fall exactly where Amiot’s text has punctuation: <code>47</code> = “:” (after <em>dit</em> and <em>l’Empire</em>), <code>49</code> = “;” (after <em>État</em>), <code>48</code> = “,” (4×), and <code>46</code> = “.” (once, as the last code).</li>
+  <li><strong>Source.</strong> “Sun-tse dit : les troupes sont la grande affaire d’un État …” is the opening of Amiot’s 1772 translation of Sun Tzu. I confirmed this against the 1772 printing.</li>
+</ol>
+<p>There was no need for statistical attack beyond this. The structure is fully explained by one fixed table, and the decryption reads as continuous French.</p>
+
+<h2 id="key">4. Full key tables</h2>
+<p>The key is <code>code = 20 + (letter index, A = 0)</code>. Punctuation uses 46–49, and a word break is any value from 90 to 99. The poster spoke of “the 26 characters of the alphabet + a few special characters”, which matches this exactly. Greyed entries are in the table but do not occur in this text. Accents are dropped (É → E). The hyphen in <em>Sun-tse</em> is dropped too, and the “&amp;” of the 1772 text does not appear.</p>
+<div class="keyflex">
+<div>
+<h3>Code → symbol (with counts in this message)</h3>
+<table class="k" id="code2sym"></table>
+</div>
+<div>
+<h3>Symbol → code(s)</h3>
+<table class="k" id="sym2code"></table>
+<p class="small">Count for O includes the 3 slips where O’s code 34 stands for Q.</p>
+</div>
+</div>
+
+<h2 id="viz-sec">5. Visualizer (ciphertext ↔ plaintext)</h2>
+<p>Each box shows a 2-digit code with its decoded symbol below it. Hover over or tap a box to highlight every box with the same code. Word breaks are dashed and pads are orange. The three Q-slips are red.</p>
+<p class="legend"><span style="background:var(--card)">letter</span><span style="background:var(--pun-bg)">punctuation 46–49</span><span style="background:var(--brk-bg);border-style:dashed">word break 90–99</span><span style="background:var(--pad-bg)">pad digit</span><span style="background:var(--slip-bg);border-color:var(--slip)">34 used for Q</span></p>
+<div id="vizinfo">Hover over a code.</div>
+<div id="viz"></div>
+
+<h2 id="source-text">6. Source text: Amiot 1772, Article I</h2>
+<div class="card">
+<p><em>Sun-tse dit : les troupes sont la grande affaire d’un Etat ; c’est d’elles que dépendent la vie ou la mort des Sujets, l’agrandissement ou la décadence de l’Empire : ne pas faire de sérieuses réflexions sur ce qui les concerne, ne pas travailler à les bien régler, c’est montrer une trop grande indifférence pour la conservation ou pour la perte de ce qu’on a de plus cher, &amp; c’est ce qu’on ne doit pas trouver parmi nous.</em></p>
+<p class="small">This is the 1772 printing with the long s modernised. It has the same punctuation as the cipher, including “&amp;” for <em>et</em>. Raw OCR is in <a href="src/amiot1772_article1_ocr.txt">src/amiot1772_article1_ocr.txt</a> and the Cholet 1922 quotation is in <a href="src/cholet1922_excerpt.txt">src/cholet1922_excerpt.txt</a>. Many modern French editions, such as the 1996 text on <a href="https://fr.wikisource.org/wiki/L%E2%80%99Art_de_la_guerre">Wikisource</a>, rewrite this paragraph (“La guerre est d’une importance vitale pour l’État…”). The poster’s wording follows the original 1772 text.</p>
+</div>
+
+<h2 id="verify">7. Verification &amp; differences from the source</h2>
+<ul>
+  <li><strong>Exact round trip:</strong> <a href="work/decode.py">work/decode.py</a> takes the decoded plaintext and re-encodes it with the key table. It uses the observed word-break variants in order and puts back the pads “0” and “1”. The result is identical to the posted 814-digit string (<code>True</code> in <a href="results/decode_log.txt">results/decode_log.txt</a>). The interactive check below does the same in the browser.</li>
+  <li><strong>Agreement with Amiot:</strong> a word-level comparison finds 86 of the 93 tokens of Amiot’s paragraph in order. All of the differences are listed below, and none of them is a cipher feature:</li>
+</ul>
+<table class="diff">
+  <tr><th>Amiot 1772</th><th>Post decodes to</th><th>Explanation</th></tr>
+  <tr><td>Sun-tse</td><td>SUNTSE</td><td>The hyphen is not in the code table, so it was dropped.</td></tr>
+  <tr><td>la vie ou <u>la</u> mort</td><td>LA VIE OU MORT</td><td>One word left out (copying slip).</td></tr>
+  <tr><td>ce <u>q</u>ui les concerne</td><td>CE OUI</td><td>Code 34 (O) written instead of 36 (Q).</td></tr>
+  <tr><td>ce <u>q</u>u’on a de plus cher</td><td>CE OU ON</td><td>Same slip.</td></tr>
+  <tr><td>cher, <u>&amp;</u> c’est</td><td>CHER, C EST</td><td>“&amp;” is not in the code table, so it was dropped. This suggests the poster copied a text that kept the 1772 ampersand.</td></tr>
+  <tr><td>ce <u>q</u>u’on ne doit</td><td>CE OU ON</td><td>Same slip.</td></tr>
+</table>
+<div class="card" style="margin-top:14px">
+  <div class="label">In-browser check</div>
+  <button id="btnVerify">Decode the post and re-encode it</button>
+  <div class="outbox" id="verifyOut"></div>
+</div>
+
+<h2 id="oddities">8. Oddities: pads, word-break digits, slips</h2>
+<ul>
+  <li><strong>Pads.</strong> The string begins with an extra <code>0</code> and ends with an extra <code>1</code>. Neither can belong to a code: the 406 pairs between them account for the whole text, ending in “.”. Their only effect is to shift the obvious pair grid by one digit, so that reading pairs from the start gives garbage (03 84 03 33 …). They may also be meant as start and end markers. Nothing more can be read from them.</li>
+  <li><strong>Word-break variants.</strong> Writing just the units digit of each of the 74 word breaks (90 + d) gives <code>57298141508061599345921949360890123445678901234789439194511078017170170749</code>. The middle contains the counting run <code>0123445678901234789</code>. This is what a person produces when picking “any” variant by hand, not a hidden message. I tried both pair alignments under the same code table and A=1…26: neither gives words.</li>
+  <li><strong>Q written as 34.</strong> Three of the four Q’s use O’s code. All three are in <em>ce qu…</em>, while <em>que</em> uses the correct <code>36</code>. The post says the English version would follow “as soon as I have the time to code it”. That suggests the poster encoded the text by hand, which would explain both these slips and the missing <em>la</em>.</li>
+  <li>Unused table entries: K (30), W (42), Y (44), Z (45). Of the letter codes, only these four never appear, which is normal for a 330-letter French text.</li>
+</ul>
+
+<h2 id="tool">9. Encoder / decoder</h2>
+<div class="card">
+  <h3 style="margin-top:0">Decode digits</h3>
+  <textarea id="decIn" rows="5" spellcheck="false"></textarea>
+  <button id="btnDec">Decode</button><button id="btnLoad">Load the post’s digits</button>
+  <span class="small">The alignment (offset 0 or 1) is chosen automatically: it is the offset with the most pairs in 20–49/90–99.</span>
+  <div class="outbox" id="decOut"></div>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Encode text</h3>
+  <textarea id="encIn" rows="3" spellcheck="false">Les troupes sont la grande affaire d'un Etat.</textarea>
+  <label class="small"><input type="checkbox" id="padChk" checked> add one random pad digit at each end, as in the post</label><br>
+  <button id="btnEnc">Encode</button>
+  <span class="small">Accents are removed. Spaces, apostrophes and hyphens become a random word break 90–99, . : , ; become 46–49, and any other character is dropped.</span>
+  <div class="outbox" id="encOut"></div>
+</div>
+
+<h2 id="files">10. Files</h2>
+<table>
+  <tr><th>Path</th><th>Contents</th></tr>
+  <tr><td><a href="src/post_arcticshift.json">src/post_arcticshift.json</a></td><td>Archived post record (Arctic Shift), full <code>selftext</code> including the digits</td></tr>
+  <tr><td><a href="src/post_pullpush.json">src/post_pullpush.json</a></td><td>The same post from pullpush (identical digit string)</td></tr>
+  <tr><td><a href="src/comments_arcticshift.json">src/comments_arcticshift.json</a>, <a href="src/comments_pullpush.json">src/comments_pullpush.json</a></td><td>Comment searches for the thread (both empty)</td></tr>
+  <tr><td><a href="src/op_posts_summary.json">src/op_posts_summary.json</a>, <a href="src/op_comments_cipher_subs.json">src/op_comments_cipher_subs.json</a></td><td>The poster’s other posts (titles only) and their comments in cipher subreddits</td></tr>
+  <tr><td><a href="src/amiot1772_article1_ocr.txt">src/amiot1772_article1_ocr.txt</a></td><td>Amiot 1772 Article I opening (archive.org OCR, long s as f)</td></tr>
+  <tr><td><a href="src/cholet1922_excerpt.txt">src/cholet1922_excerpt.txt</a></td><td>The same paragraph quoted by Cholet (1922)</td></tr>
+  <tr><td><a href="work/decode.py">work/decode.py</a></td><td>Alignment test with shuffle control, decoding, exact re-encode, comparison with Amiot</td></tr>
+  <tr><td><a href="work/make_thumb.py">work/make_thumb.py</a></td><td>Renders the thumbnail panel</td></tr>
+  <tr><td><a href="results/decode_log.txt">results/decode_log.txt</a></td><td>Output of decode.py</td></tr>
+  <tr><td><a href="results/plaintext.txt">results/plaintext.txt</a></td><td>Decoded plaintext</td></tr>
+  <tr><td><a href="results/key_usage.txt">results/key_usage.txt</a></td><td>Counts per code</td></tr>
+  <tr><td><a href="img/thumb_panel.png">img/thumb_panel.png</a></td><td>Panel showing the first codes and their decoding</td></tr>
+</table>
+<p class="small">Report compiled 2026-12-14.</p>
+
+</main>
+<script>
+(function () {
+  "use strict";
+  var CT = "0384033393824952328394731243897393734403524389238343339993120982637203323249120252520283724942391403395243920394922902438399823902431312438963640249123243524332324333995312099412824993440933234373994232438953840292439384831992026372033232838382432243339923440913120992324222023243322249423249931932432352837244733249635203890252028372498232499382437282440382438903724253124432834333891384037922224933440289431243894223433222437332448332495352038963937204120283131243797209831243899212824339037242631243748229124383992323433393724379340332494393734359726372033232498283323282525243724332224993534403794312093223433382437412039283433993440913534403799312094352437392495232491222491344090343397209823249035314038912227243748229724383991222497344090343391332497233428399035203897393734404124379435203732289933344038461";
+  var PUN = { 46: ".", 47: ":", 48: ",", 49: ";" };
+  var PUNINV = { ".": 46, ":": 47, ",": 48, ";": 49 };
+  // pair indices (0-based, after removing the leading pad) where 34 stands for Q
+  var SLIPS = [199, 339, 369];
+
+  function sym(n) {
+    if (n >= 20 && n <= 45) return String.fromCharCode(65 + n - 20);
+    if (PUN[n]) return PUN[n];
+    if (n >= 90 && n <= 99) return " ";
+    return "?";
+  }
+  function pairsAt(s, off) {
+    var out = [];
+    for (var i = off; i + 1 < s.length; i += 2) out.push(parseInt(s.substr(i, 2), 10));
+    return out;
+  }
+  function inSet(n) { return (n >= 20 && n <= 49) || (n >= 90 && n <= 99); }
+  function bestOffset(s) {
+    var b = 0, bs = -1;
+    [0, 1].forEach(function (o) {
+      var p = pairsAt(s, o), c = p.filter(inSet).length / Math.max(1, p.length);
+      if (c > bs) { bs = c; b = o; }
+    });
+    return b;
+  }
+  function decode(s) {
+    s = s.replace(/[^0-9]/g, "");
+    var off = bestOffset(s);
+    var p = pairsAt(s, off);
+    var txt = p.map(sym).join("").replace(/([.:,;])/g, "$1 ").replace(/ +/g, " ").trim();
+    var lead = s.substr(0, off), rest = s.length - off - 2 * p.length;
+    return { off: off, pairs: p, text: txt, lead: lead, tail: rest > 0 ? s.substr(s.length - rest) : "" };
+  }
+
+  // ----- transcription with pads and alternating pairs -----
+  var td = document.getElementById("ctdigits");
+  var html = '<span class="pd" title="pad">' + CT[0] + "</span>";
+  var body = CT.substring(1, CT.length - 1);
+  for (var i = 0; i < body.length; i += 2) {
+    html += '<span class="' + ((i / 2) % 2 ? "alt" : "") + '">' + body.substr(i, 2) + "</span>";
+  }
+  html += '<span class="pd" title="pad">' + CT[CT.length - 1] + "</span>";
+  td.innerHTML = html;
+
+  // ----- key tables -----
+  var P = pairsAt(body, 0);
+  var cnt = {};
+  P.forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; });
+  var t1 = document.getElementById("code2sym");
+  var rows = "<tr><th>code</th><th>symbol</th><th>count</th><th>code</th><th>symbol</th><th>count</th><th>code</th><th>symbol</th><th>count</th></tr>";
+  var codes = [];
+  for (var n = 20; n <= 49; n++) codes.push(n);
+  for (n = 90; n <= 99; n++) codes.push(n);
+  var per = Math.ceil(codes.length / 3);
+  for (var r = 0; r < per; r++) {
+    rows += "<tr>";
+    for (var c = 0; c < 3; c++) {
+      var k = codes[c * per + r];
+      if (k === undefined) { rows += "<td></td><td></td><td></td>"; continue; }
+      var used = cnt[k] ? "" : ' class="unused"';
+      var s = sym(k) === " " ? "␣ (break)" : sym(k);
+      rows += "<td" + used + ">" + k + "</td><td" + used + ">" + s + "</td><td" + used + ">" + (cnt[k] || 0) + "</td>";
+    }
+    rows += "</tr>";
+  }
+  t1.innerHTML = rows;
+
+  var t2 = document.getElementById("sym2code");
+  var r2 = "<tr><th>symbol</th><th>code(s)</th><th>count</th><th>symbol</th><th>code(s)</th><th>count</th></tr>";
+  var syms = [];
+  for (n = 0; n < 26; n++) syms.push([String.fromCharCode(65 + n), [20 + n]]);
+  syms.push([".", [46]], [":", [47]], [",", [48]], [";", [49]], ["␣ / ’", [90, 91, 92, 93, 94, 95, 96, 97, 98, 99]]);
+  var half = Math.ceil(syms.length / 2);
+  for (r = 0; r < half; r++) {
+    r2 += "<tr>";
+    for (c = 0; c < 2; c++) {
+      var e = syms[c * half + r];
+      if (!e) { r2 += "<td></td><td></td><td></td>"; continue; }
+      var tot = e[1].reduce(function (a, k) { return a + (cnt[k] || 0); }, 0);
+      var cls = tot ? "" : ' class="unused"';
+      r2 += "<td" + cls + ">" + e[0] + "</td><td" + cls + ">" + (e[1].length > 2 ? "90–99" : e[1].join(", ")) + "</td><td" + cls + ">" + tot + "</td>";
+    }
+    r2 += "</tr>";
+  }
+  t2.innerHTML = r2;
+
+  // ----- visualizer -----
+  var viz = document.getElementById("viz");
+  var info = document.getElementById("vizinfo");
+  function mk(cls, d, p, code, idx) {
+    var el = document.createElement("span");
+    el.className = "cell " + cls;
+    el.innerHTML = '<span class="d">' + d + '</span><span class="p">' + p + "</span>";
+    if (code !== null) el.setAttribute("data-code", code);
+    if (idx !== null) el.setAttribute("data-idx", idx);
+    viz.appendChild(el);
+    return el;
+  }
+  mk("pad", CT[0], "pad", null, null);
+  P.forEach(function (n, i) {
+    var cls = "", p = sym(n);
+    if (n >= 90) { cls = "brk"; p = "␣"; }
+    else if (n >= 46) cls = "pun";
+    if (SLIPS.indexOf(i) >= 0) { cls = "slip"; p = "O→Q"; }
+    mk(cls, (n < 10 ? "0" : "") + n, p, n, i);
+  });
+  mk("pad", CT[CT.length - 1], "pad", null, null);
+  function clearHL() {
+    var hs = viz.querySelectorAll(".hl");
+    for (var j = 0; j < hs.length; j++) hs[j].classList.remove("hl");
+  }
+  function hl(ev) {
+    var el = ev.target.closest ? ev.target.closest(".cell") : null;
+    if (!el) return;
+    clearHL();
+    var code = el.getAttribute("data-code");
+    if (code === null) { info.textContent = "Pad digit, outside the pair grid."; el.classList.add("hl"); return; }
+    var same = viz.querySelectorAll('[data-code="' + code + '"]');
+    for (var j = 0; j < same.length; j++) same[j].classList.add("hl");
+    var n2 = parseInt(code, 10), what = sym(n2);
+    var desc = n2 >= 90 ? "word break (one of 10 interchangeable codes)" : (n2 >= 46 ? "punctuation “" + what + "”" : "letter " + what);
+    var idx = parseInt(el.getAttribute("data-idx"), 10);
+    var extra = SLIPS.indexOf(idx) >= 0 ? ". This one stands for Q (the post’s slip: 36 was meant)" : "";
+    info.textContent = "Code " + code + " = " + desc + ", used " + same.length + "× (pair #" + (idx + 1) + " of 406)" + extra + ".";
+  }
+  viz.addEventListener("mouseover", hl);
+  viz.addEventListener("click", hl);
+
+  // ----- verification -----
+  document.getElementById("btnVerify").addEventListener("click", function () {
+    var d = decode(CT);
+    var brk = d.pairs.filter(function (n) { return n >= 90; });
+    var bi = 0, enc = d.lead;
+    d.pairs.forEach(function (n) {
+      var ch = sym(n);
+      var code = ch === " " ? brk[bi++] : (PUNINV[ch] || (ch.charCodeAt(0) - 65 + 20));
+      enc += (code < 10 ? "0" : "") + code;
+    });
+    enc += d.tail;
+    document.getElementById("verifyOut").textContent =
+      "offset " + d.off + ", " + d.pairs.length + " codes, pads '" + d.lead + "' and '" + d.tail + "'\n" +
+      d.text + "\n\nre-encoded string identical to the post: " + (enc === CT) + " (" + enc.length + " digits)";
+  });
+
+  // ----- decoder / encoder -----
+  document.getElementById("btnLoad").addEventListener("click", function () {
+    document.getElementById("decIn").value = CT;
+  });
+  document.getElementById("btnDec").addEventListener("click", function () {
+    var v = document.getElementById("decIn").value;
+    if (!/[0-9]/.test(v)) { document.getElementById("decOut").textContent = "(no digits)"; return; }
+    var d = decode(v);
+    document.getElementById("decOut").textContent = "[offset " + d.off + (d.lead ? ", leading pad " + d.lead : "") + (d.tail ? ", trailing pad " + d.tail : "") + "]\n" + d.text;
+  });
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  document.getElementById("btnEnc").addEventListener("click", function () {
+    var t = document.getElementById("encIn").value.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+    // tokens: "L" letter code, "P" punctuation code, "B" word break
+    var toks = [];
+    for (var i2 = 0; i2 < t.length; i2++) {
+      var ch = t[i2];
+      if (ch >= "A" && ch <= "Z") toks.push(["L", ch.charCodeAt(0) - 65 + 20]);
+      else if (PUNINV[ch]) {
+        while (toks.length && toks[toks.length - 1][0] === "B") toks.pop(); // no break before punctuation
+        toks.push(["P", PUNINV[ch]]);
+      }
+      else if (/[\s'’\-]/.test(ch)) {
+        var last = toks.length ? toks[toks.length - 1][0] : "B";
+        if (last === "L") toks.push(["B", 90 + rnd(10)]); // one break per gap, none after punctuation
+      }
+    }
+    while (toks.length && toks[toks.length - 1][0] === "B") toks.pop();
+    var out = toks.map(function (x) { return String(x[1]); }).join("");
+    if (document.getElementById("padChk").checked) out = String(rnd(10)) + out + String(rnd(10));
+    document.getElementById("encOut").textContent = out;
+  });
+})();
+</script>
+</body>
+</html>

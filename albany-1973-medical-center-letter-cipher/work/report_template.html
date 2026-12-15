@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Albany letter cipher (1973): checking "Connie Henly"</title>
+<style>
+  @font-face{font-family:"Z408";src:url(data:font/woff2;base64,/*ZFONT_B64*/) format("woff2");}
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f6fd0; --blue-bg:#dce8fb; --grey-bg:#ececec; --amber-bg:#fdf3d6; --amber:#8a6100;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1d2b44; --grey-bg:#2a2b2d; --amber-bg:#3a3012; --amber:#f0c860; }
+    img.gi, figure img, .gl img { filter: invert(0.88) hue-rotate(180deg); }
+    img.noinv, figure img.noinv { filter: none; }
+    .viewer canvas { background:#fff; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.18rem;margin:42px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono,.m{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--amber-bg);border-color:var(--amber)}
+  .answer .pt{font-size:1.25rem;font-weight:700;margin:2px 0 6px}
+  .answer .reading{font-family:var(--mono);font-size:1.12rem;font-weight:600;margin:6px 0 10px;letter-spacing:.03em}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .info{background:var(--blue-bg);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  .good{background:var(--accent-bg);border:1px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .tablewrap{overflow-x:auto}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  figure{margin:14px 0} figure img{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+  figcaption{font-size:.86rem;color:var(--muted);margin-top:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+  @media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  .small{font-size:.86rem;color:var(--muted)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .red{color:var(--warn)}
+  details{margin:10px 0} summary{cursor:pointer;color:var(--accent)}
+  .kv td:first-child{color:var(--muted);white-space:nowrap;width:1%}
+  img.gi{vertical-align:middle;margin:1px 2px;background:#fff;border-radius:3px}
+  table.tt td{text-align:center;padding:2px 3px;font-size:.82rem}
+  table.tt th{white-space:nowrap;font-size:.8rem}
+  table.tt td.hl{background:var(--amber-bg);font-weight:700}
+  table.tt td.pt{font-weight:700}
+  table.kt td.big{font-size:1.05rem;font-weight:700}
+  table.kt tr.nameonly{background:var(--warn-bg)}
+  .zf{font-family:"Z408";font-size:1.6rem;letter-spacing:.25em;line-height:1.2}
+  .pill{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
+  .v-c{color:var(--accent);font-weight:700} .v-p{color:var(--amber);font-weight:700} .v-r{color:var(--warn);font-weight:700}
+  /* decoder */
+  .strip{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0 12px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .gl{display:flex;flex-direction:column;align-items:center;width:42px;padding:3px 1px;border-radius:6px;cursor:pointer;border:2px solid transparent}
+  .gl img{height:38px;max-width:40px;background:#fff;border-radius:3px}
+  .gl .pl{font-family:var(--mono);font-weight:700;font-size:1.05rem;line-height:1.2}
+  .gl .nm{font-size:.62rem;color:var(--muted)}
+  .gl.name{background:var(--warn-bg)}
+  .gl.same{border-color:var(--blue)} .gl.sel{border-color:var(--accent);background:var(--accent-bg)}
+  .gl .pl.unk{color:var(--warn)} .gl .pl.drop{color:var(--muted);text-decoration:line-through}
+  .linebreak{flex-basis:100%;height:0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .row label{font-size:.85rem;color:var(--muted)}
+  select,input[type=text]{font-family:var(--mono);font-size:.9rem;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.4em}
+  .namehits{max-height:260px;overflow:auto;font-family:var(--mono);font-size:.85rem;columns:2;column-gap:24px}
+  @media (max-width:760px){.namehits{columns:1}}
+  /* comparison viewer */
+  .viewer{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;outline:none}
+  .viewer:focus{border-color:var(--accent)}
+  .viewer canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;cursor:grab;touch-action:none}
+  .viewer .row{margin:5px 0}
+  .viewer button.on{background:var(--accent-bg);border-color:var(--accent);font-weight:600}
+  .viewer input[type=range]{width:110px;vertical-align:middle}
+  .viewer .sep{width:10px}
+  table.rt td{vertical-align:middle;padding:2px 6px;font-size:.84rem}
+  table.rt tr.nameonly{background:var(--warn-bg)}
+</style>
+</head>
+<body>
+<main>
+<h1>The Albany letter cipher (1 August 1973): is it &ldquo;Connie Henly&rdquo;?</h1>
+<p class="sub">A hand-printed letter to the <i>Times Union</i> in Albany, New York, claiming to be from the Zodiac, ends with 51 cipher symbols. The FBI decrypted them in August 1973 but blacked out the first 12, which are a name. This page checks the proposed reading <b class="mono">CONNIE HENLY ALBANY MEDICAL CENTRE THIS ONLY THE BEGINNING</b> from the images up. Checked 14 December 2026.</p>
+
+<div class="card answer">
+  <div class="label">Verdict</div>
+  <div class="pt">PLAUSIBLE &mdash; partly confirmed, not confirmed as stated</div>
+  <div class="reading">CONNIE&nbsp;?&nbsp;HENLY &nbsp;ALBANY MEDICAL CENTER &nbsp;THIS ONLY THE BEGINNING</div>
+  <ul>
+    <li><span class="v-c">Confirmed:</span> <b>ALBANY MEDICAL CENTER / THIS ONLY THE BEGINNING</b> is the FBI Laboratory's own decryption (report of 10 August 1973). All 39 of those letters agree with the symbols, and each of the 10 symbols that recurs within that part gives the same letter every time. The cipher spells <b>CENTER</b>: C-E-N-T-E-R, with the lightning-bolt E in fifth place and the &#8853; R in sixth. <b>&ldquo;CENTRE&rdquo; is wrong.</b> That British spelling first appears in Nick Pelling's 2017 write-up.</li>
+    <li><span class="v-p">Strongly supported:</span> the key implied by the FBI's text turns the 12 redacted symbols into <span class="mono">C O N &#9633; &#9633; E &#9633; H E N L Y</span>. The 1990 US census lists 4,275 female and 1,219 male first names. The only one that fits <span class="mono">CON??E</span> is <b>CONNIE</b>. It also lists 88,799 surnames, and the only one that fits the end is <b>HENLY</b>. I tried 200,000 sets of random letters in the same 9 positions. A census name fitted only <b>0.19%</b> of them, or 0.9% if middle names are allowed. So the name very probably really is Connie &hellip; Henly.</li>
+    <li><span class="v-r">Not confirmed:</span>
+      <ol>
+        <li><b>The name has 12 symbols, but &ldquo;CONNIE HENLY&rdquo; has 11 letters.</b> The reading only works if glyph 7, a circle that appears nowhere else, is skipped. The complete reading is <b>CONNIE&nbsp;?&nbsp;HENLY</b>. The &ldquo;?&rdquo; is most likely a middle initial. Elsewhere the writer used circles for D, I, R, S and T. Earlier readers proposed D (borkky, 2017) and S (glurk, 2013; Rick&nbsp;A.&nbsp;Roberts, 2017).</li>
+        <li>Glyphs 4 and 5 are also used only once. So <b>N</b> and <b>I</b> in CON<b>NI</b>E come from the name list, not from the key.</li>
+        <li>No Connie Henly or Connie Henley has been traced to Albany or the Albany Medical Center in 1973. Mike Morford checked the 1973 Albany city directory in 2013 and found no Henly or Henley. No attack at the hospital on 10 August 1973 is known (Pelling 2017; Schmeh 2018).</li>
+        <li>The unredacted FBI text is not public. The redaction box spans 14&ndash;15 typewriter cells before ALBANY. &ldquo;CONNIE HENLY&rdquo; plus one space would fill only 13, so the measurement slightly favours a 12-letter form.</li>
+      </ol></li>
+    <li><span class="v-p">Image check (new, <a href="#retouch">section 2</a>):</span> the cleaner copy in Lafferty's book, the only one in which the name glyphs are legible, was <b>retouched in places</b>. Some strokes were shortened or reshaped compared with the independent Voigt photocopy. Wherever the Voigt copy is legible it agrees with Lafferty's cipher symbols, so the retouching does not change the reading. Glyphs 5 and 7 cannot be checked independently.</li>
+  </ul>
+  <p class="small" style="margin-bottom:0">Status: <b>partly solved</b>. The 39-letter tail is settled. The name is the best reading available but cannot be confirmed from the images or the public FBI file.</p>
+</div>
+
+<h2>1. The letter</h2>
+<div class="grid3">
+  <figure><img src="img/Albany-Zodiac.png" alt="Photograph of a book page showing the Albany letter and envelope; the letter is hand printed and ends with three lines of cipher symbols">
+    <figcaption>The letter and envelope as printed in Lyndon E. Lafferty, <i>The Zodiac Killer Cover-Up: The Silenced Badge</i> (2012), p. 427. This is Dave Oranchak's 2017 photo of the page, as reproduced in Klaus Schmeh's Cipherbrain post (2018). It was retouched in places before printing (section 2).</figcaption></figure>
+  <figure><img src="img/dl_23_ab_-_Zodiac_Albany_letter_August_1_1973.jpg" alt="Poor photocopy of the same letter, heavily speckled">
+    <figcaption>The copy that has circulated since 2010: Tom Voigt's photocopy, posted by Mike Morford on zodiackillersite and shown in the zodiackillerfacts.com gallery. Every other image found comes from this one or from Lafferty's (section 2.1).</figcaption></figure>
+  <figure><img src="img/dl_23_a_-_Zodiac_Albany_letter_envelope_August_1_1973.jpg" alt="Envelope addressed THE TIMES-UNION ALBANY NEW YORK 12201 with a crosshair symbol at top left and an Albany postmark of 1 Aug 1973">
+    <figcaption>Envelope: postmark ALBANY, N.Y., 1 AUG 1973; addressed &ldquo;THE TIMES-UNION, ALBANY, NEW YORK 12201&rdquo;; crosshair at top left (zodiackillerfacts.com).</figcaption></figure>
+</div>
+<p>The plaintext of the letter, as written (line breaks removed):</p>
+<div class="out">YOU WERE WRONG I AM NOT DEAD OR IN THE HOSPITAL I AM ALIVE AND WELL AND IM GOING TO START KILLING AGAIN
+Below is the NAME AND LOCATION OF MY NEXT VICTIM
+But you had Better hurry be cause Im going to kill Her August 10th at 5:00 P.M. when the shift change. ALBANY IS A NICE TOWN
+[crosshair]
+[3 lines of cipher: 19 + 21 + 11 = 51 symbols]</div>
+<p>The letter says the cipher holds <b>a name and a location</b>, that the victim is a woman (&ldquo;kill Her&rdquo;), and that the attack would come at a 5&nbsp;p.m. shift change. Those words are exactly what makes a name plus <span class="mono">ALBANY MEDICAL CENTER</span> plausible.</p>
+<div class="info"><b>Image quality is the core problem.</b> The original letter is lost. In 2017 the <i>Times Union</i> archive told Nick Pelling that it did not have the letter and had no information on its whereabouts. Both surviving copies are poor:
+<ul>
+<li>The <b>Voigt copy</b> is a heavily degraded photocopy. Tom Voigt said in 2018 that he could not remember how he got it.</li>
+<li>The <b>Lafferty copy</b> is much cleaner, but in May 2017 the forum users &ldquo;marie&rdquo; and Dave Oranchak found that it does not overlay the Voigt copy exactly. It shows signs of tracing or retouching. <a href="#retouch">Section 2</a> tests this. The copy was retouched in places, but the Voigt copy agrees with its cipher symbols wherever the Voigt copy is legible.</li>
+</ul>
+The transcription below uses Dave Oranchak's 2017 close-up of the Lafferty page, which Pelling reposted at full resolution. It was checked against the Voigt copy.</div>
+
+<h2 id="retouch">2. Was Lafferty's copy retouched?</h2>
+<p>The transcription of the 12 name glyphs depends on Lafferty's copy, because the circulating Voigt copy is too faint there. In May 2017 the forum user &ldquo;marie&rdquo; argued that Lafferty's copy shows tracing: some strokes are shorter, and some flourishes of the Voigt copy are missing. If the copy was redrawn, the name glyphs might have been redrawn too. This section tests that with every copy that could be found. It also gives a viewer for comparing the copies yourself.</p>
+<div class="card answer">
+  <div class="label">Verdict on retouching</div>
+  <div class="pt">RETOUCHED IN PLACES &mdash; moderate confidence; the cipher reading does not change</div>
+  <ul>
+    <li>Lafferty's image is not a plain photographic copy. In a few places a full-strength stroke of the poorer Voigt copy is <b>missing without trace</b>: the top of the <i>l</i> in &ldquo;Below&rdquo; and the pen blobs at the ends of a few strokes. Some letters have also been <b>reshaped</b>: both B's and the M of &ldquo;VICTIM&rdquo;. Copying a page loses the faintest ink first. It does not delete the darkest part of a stroke while printing the rest of it bolder.</li>
+    <li>The retouching is <b>local and cosmetic</b>. The geometry of the strokes matches the independent copy. Stroke widths vary along their length exactly as in the untouched copy. No symbol is cloned, and no patch has a different print texture. After local alignment, the letter differs from the Voigt copy only a little more than the envelope address does (<!--R:loc_lv--> against <!--R:loc_ev--> of centreline points).</li>
+    <li><b>The cipher:</b> wherever the Voigt copy is legible, it agrees with Lafferty's glyphs. Nowhere in the 12 name glyphs does it show ink that Lafferty's lacks. The interiors of glyphs 5 and 7 cannot be checked, because Voigt shows only their circles. Both are unique symbols whose letters the key never fixed. The reading stays <b class="mono">CONNIE&nbsp;?&nbsp;HENLY</b>: plausible, not confirmed.</li>
+  </ul>
+</div>
+
+<h3>2.1 Which copy is which</h3>
+<p>Every image of the letter found traces back to one of two physical copies: the page printed in Lafferty's book, or Tom Voigt's photocopy. The sources searched were:</p>
+<ul>
+<li>the FBI Vault, which has typed reports only and no image;</li>
+<li>zodiackillerfacts.com and its Wayback copies, and zodiackiller.com;</li>
+<li>the zodiackillersite (2010) and zodiackillerciphers forum (2013&ndash;2021) archives, including attachments;</li>
+<li>Pelling (2017), Schmeh (2014, 2018) and Reddit;</li>
+<li>Dave Oranchak's Drive, mail and notes (read-only).</li>
+</ul>
+<p>Each candidate was registered against both lineages and assigned by its matching features and ink correlation. No third independent copy was found. In May 2017 marie filed a FOIL request with the New York State Police for a better copy; no result was ever posted.</p>
+<!--PROVENANCE_TABLE-->
+
+<h3>2.2 How the copies were compared</h3>
+<ol>
+<li><b>Registration.</b> Each image is mapped into a common frame. The letter and envelope use Oranchak's full-page photo; the cipher uses his close-up. The mapping is a SIFT + MAGSAC homography, followed by a smooth displacement field from block matching. The field is smoothed over at least 110&nbsp;px, so page curl and photocopier stretch are removed but single letters are never bent to fit. The median block mismatch left over is <!--R:res_let-->&nbsp;px on the letter (90th percentile <!--R:res_let90-->), <!--R:res_env-->&nbsp;px on the envelope and <!--R:res_ci-->&nbsp;px on the cipher (frame pixels).</li>
+<li><b>Matched resolution.</b> The Voigt scan is the coarsest copy: one of its pixels covers <!--R:vnat--> frame pixels on the letter. Every copy is resampled down to that resolution and blurred by half a Voigt pixel. Each is then turned into an ink map against its own local background, and one threshold is used for all. So &ldquo;sharper&rdquo; never counts as &ldquo;different&rdquo;.</li>
+<li><b>Controls.</b>
+  <ul>
+    <li><i>Same print, captured twice</i> (Lafferty photo vs Lafferty scan): the noise floor of photographing and scanning.</li>
+    <li><i>Same scan, downloaded twice</i> (Voigt 2010 vs Schmeh 2014): the floor for recompression.</li>
+    <li><i>The envelope</i>, which is on the same book page and in the Voigt set, with its address and machine postmark: what two independent copies of untouched writing look like.</li>
+    <li><i>Grinell's cleanup</i>: a known retouch of the Voigt copy.</li>
+  </ul></li>
+<li><b>Measures.</b>
+  <ul>
+    <li>Distance between the stroke centrelines of the two copies.</li>
+    <li>Stroke width, and how it varies along each stroke.</li>
+    <li>Ink present in only one copy, split into stroke extensions and isolated specks.</li>
+    <li>A local test that first re-aligns every 48&times;48-px window by its own best shift. This separates shape changes from residual warping.</li>
+  </ul></li>
+</ol>
+
+<h3 id="viewer">2.3 Compare the copies yourself</h3>
+<p>All images below are registered to one frame. Use the mode buttons to blink, fade (onion skin), swipe or show differences. <b>Difference</b> colours the ink found only in A red and only in B blue. The tolerance slider ignores offsets smaller than that many pixels, so stroke width alone does not light up. <b>vs consensus</b> compares A with the average of the two lineages; Grinell's cleanup is left out of that average. The resolution slider blurs both images, as in the analysis. Keys work when the viewer has focus:</p>
+<ul class="small">
+<li><b>Space</b> flips, <b>A</b>/<b>B</b> show one copy, <b>P</b> starts auto-blink, <b>X</b> swaps A and B;</li>
+<li><b>1</b>&ndash;<b>5</b> pick the mode, <b>+</b>/<b>&minus;</b> zoom, <b>0</b> fits, the arrow keys pan;</li>
+<li><b>[</b>/<b>]</b> step through the cipher glyphs.</li>
+</ul>
+<p class="small">The mouse wheel zooms, dragging pans, and in swipe mode you can drag the divider. Clicking a glyph number in the table in 2.8 opens that glyph here.</p>
+<div class="viewer" id="vWrap" tabindex="0">
+  <div class="row">
+    <label>Part <select id="vFrame"><option value="letter">letter text</option><option value="cipher">cipher</option><option value="envelope">envelope</option></select></label>
+    <label>A <select id="vA"></select></label>
+    <label>B <select id="vB"></select></label>
+    <button id="vSwap" title="swap A and B (X)">&#8646; swap</button>
+    <label>Go to <select id="vPoi"><option value="">&mdash; points of interest &mdash;</option></select></label>
+    <span id="vGlyphBox" class="row" style="margin:0"><button id="vGPrev" title="previous glyph ([)">&#9664;</button><label>glyph <select id="vGlyph"><option value="">&mdash;</option></select></label><button id="vGNext" title="next glyph (])">&#9654;</button></span>
+  </div>
+  <div class="row" id="vModes">
+    <button data-m="blink" class="on">1 Blink</button><button data-m="onion">2 Onion</button><button data-m="swipe">3 Swipe</button>
+    <button data-m="diff">4 Difference A&minus;B</button><button data-m="cons">5 A vs consensus</button>
+    <span class="sep"></span>
+    <button id="vShowA">A</button><button id="vShowB">B</button><button id="vFlip" title="Space">Flip</button>
+    <label><input type="checkbox" id="vAuto"> auto-blink</label>
+    <label>speed <input type="range" id="vSpeed" min="120" max="1500" value="600" step="20"></label>
+  </div>
+  <div class="row">
+    <label>opacity of A <input type="range" id="vAlpha" min="0" max="100" value="50"></label>
+    <label>swipe <input type="range" id="vSwipe" min="0" max="100" value="50"></label>
+    <label>difference gain <input type="range" id="vGain" min="5" max="40" value="12"></label>
+    <label title="ignore differences smaller than this many pixels (stroke width, small misalignment)">tolerance <input type="range" id="vTol" min="0" max="4" value="2"></label>
+    <label>resolution blur <input type="range" id="vBlur" min="0" max="4" value="1"></label>
+    <button id="vZin">+</button><button id="vZout">&minus;</button><button id="vFit">fit</button>
+  </div>
+  <canvas id="vCanvas"></canvas>
+  <div class="small" id="vStatus" style="margin:6px 0">Loading&hellip;</div>
+</div>
+
+<h3>2.4 What the measurements show</h3>
+<div class="tablewrap"><table>
+<tr><th>comparison</th><th>centreline &gt;2&nbsp;px off (page alignment)</th><th>same after local re-alignment</th><th>48-px windows with any change</th></tr>
+<tr><td><b>Letter text</b>, Lafferty vs Voigt</td><td><!--R:let_dev--></td><td><b><!--R:loc_lv--></b></td><td><!--R:win_lv--></td></tr>
+<tr><td>Envelope address, Lafferty vs Voigt (cross-lineage control)</td><td><!--R:env_dev--></td><td><!--R:loc_ev--></td><td><!--R:win_ev--></td></tr>
+<tr><td>Envelope postmark (machine print), Lafferty vs Voigt</td><td><!--R:post_dev--></td><td><!--R:loc_pv--></td><td><!--R:win_pv--></td></tr>
+<tr><td>Envelope crosshair, Lafferty vs Voigt</td><td>&mdash;</td><td><!--R:loc_cv--></td><td><!--R:win_cv--></td></tr>
+<tr><td>Letter text, Lafferty photo vs Lafferty scan (same print)</td><td><!--R:let_dev_floor--></td><td><!--R:loc_lk--></td><td><!--R:win_lk--></td></tr>
+<tr><td>Letter text, Grinell cleanup vs Voigt (known retouch)</td><td><!--R:gri_dev--></td><td><!--R:loc_gv--></td><td><!--R:win_gv--></td></tr>
+<tr><td><b>Cipher</b>, Lafferty close-up vs Voigt</td><td>&mdash;</td><td><!--R:loc_cl--></td><td><!--R:win_cl--></td></tr>
+<tr><td>Cipher, Lafferty close-up vs Lafferty scan (same print)</td><td>&mdash;</td><td><!--R:loc_ck--></td><td><!--R:win_ck--></td></tr>
+</table></div>
+<ul>
+<li><b>Thicker strokes are not evidence.</b> Lafferty's strokes are wider than Voigt's on the letter (<!--R:wL--> vs <!--R:wV-->&nbsp;px). They are wider by the same amount on the envelope (<!--R:wLe--> vs <!--R:wVe-->), which nobody suggests was redrawn. That is print gain.</li>
+<li><b>No sign of a redrawn page.</b> Along each stroke the width varies as much in Lafferty (coefficient of variation <!--R:cvL-->) as in Voigt (<!--R:cvV-->) and in Lafferty's envelope (<!--R:cvLe-->). The pattern of thick and thin matches Voigt on the letter (correlation <!--R:wc_let-->) as well as on the envelope (<!--R:wc_env-->; same print <!--R:wc_floor-->). A tracing with a different pen would lose that correlation. <!--R:matchedV--> of Voigt's centreline lies on Lafferty ink.</li>
+<li><b>Lafferty has much more ink where Voigt is faded.</b> There are <!--R:ext_l_in_v--> stroke extensions (<!--R:ext_l_in_v_px-->&nbsp;px) in the letter, mostly in the bottom line and inside letters, against <!--R:ext_env_l--> on the envelope address. A better source copy would produce this, and so would re-inking, so on its own it is ambiguous.</li>
+<li><b>The reverse is rare but real.</b> Full-strength Voigt ink attached to a shared stroke but missing from Lafferty occurs <!--R:ext_v_in_l--> times (<!--R:ext_v_in_l_px-->&nbsp;px). It occurs <!--R:ext_env_v--> times on the envelope address and <!--R:ext_floor--> time between the two Lafferty captures. Grinell's known cleanup lost a similar amount of the Voigt copy it started from (<!--R:ext_gri--> extensions, <!--R:ext_gri_px-->&nbsp;px). All three cases in Lafferty are stroke ends with a pen blob; they are listed in 2.5.</li>
+<li><b>The shape change is local.</b> After every window is re-aligned, the letter text differs from Voigt in <!--R:loc_lv--> of centreline points. The envelope address differs in <!--R:loc_ev-->, Grinell's cleanup from its own source in <!--R:loc_gv-->, and the two Lafferty captures in <!--R:loc_lk-->. Most of the letter's high-scoring windows are on the bottom line, where Voigt is reduced to fragments (figure below).</li>
+</ul>
+<figure><a href="img/retouch/top-windows.jpg"><img class="noinv" src="img/retouch/top-windows.jpg" alt="Grid of 24 small crops: for each, Lafferty, Voigt and a red/cyan overlay; the top six are in the faded bottom line"></a>
+<figcaption>The 24 letter windows that differ most after local re-alignment. Each shows Lafferty | Voigt | overlay (red = Lafferty, cyan = Voigt). Ranked automatically by the number of centreline points that are displaced or present in one copy only.</figcaption></figure>
+
+<h3>2.5 The individual differences</h3>
+<figure><a href="img/retouch/differences.jpg"><img class="noinv" src="img/retouch/differences.jpg" alt="Eleven rows of crops comparing Lafferty photo, Lafferty scan, Voigt, Grinell and an overlay for letters l, V, T, B, y, B, M, the crosshair, the word change, the envelope crosshair and the envelope address"></a>
+<figcaption>Click to enlarge. Columns: Lafferty photo | Lafferty scan | Voigt | Grinell | overlay of Lafferty (red) on Voigt (cyan). Rows 1&ndash;5 are marie's five points from May 2017. Row 11 is the control.</figcaption></figure>
+<ol>
+<li><b>l of &ldquo;Below&rdquo;: confirmed.</b> Voigt's <i>l</i> starts about 15 frame pixels (about 10 Voigt pixels) higher, in full-strength ink. In Lafferty's photo there is no trace of that segment: grey 207&ndash;212 against a background of 213&ndash;216. The scan agrees.</li>
+<li><b>V of &ldquo;VICTIM&rdquo;: confirmed, but small.</b> The left arm starts about 4&nbsp;px lower in Lafferty.</li>
+<li><b>T of &ldquo;START&rdquo;: not confirmed</b> at this resolution. Both copies show the same T with a heavy foot.</li>
+<li><b>B of &ldquo;But&rdquo;: confirmed.</b> In Voigt the stem runs on below the lower bowl and ends in a pen blob. Lafferty has a closed B with a short horizontal foot instead.</li>
+<li><b>y of &ldquo;you&rdquo;: small difference.</b> The y is bolder, and its left arm meets the stem lower. This is within the range seen on the envelope.</li>
+<li><b>B of &ldquo;Below&rdquo;: reshaped.</b> In Voigt the top-left of the B is open: the stem hooks left and the bowl starts separately. Lafferty has a closed, square corner.</li>
+<li><b>M of &ldquo;VICTIM&rdquo;: reshaped.</b> In Voigt the M is three separate strokes, and the last ends in a hook to the right. Lafferty's M is joined and has no hook. The joins could be fading in Voigt; the hook is Voigt-only ink.</li>
+<li><b>Crosshair: ambiguous.</b> Lafferty's has a complete circle and a continuous cross. Voigt's circle is broken and its horizontal bar is dashed. That fits either fading in Voigt or completion in Lafferty. The envelope crosshair (row 10) is also much bolder in Lafferty.</li>
+<li><b>&ldquo;change.&rdquo;: ambiguous.</b> The bottom line is reduced to fragments in Voigt but solid in Lafferty. The surviving Voigt fragments lie on Lafferty's strokes.</li>
+</ol>
+<p>Two further stroke ends were found by the automatic search for Voigt-only ink, not by eye. One is the start of the <i>c</i> of &ldquo;cause&rdquo;; the other is the top of the first stroke of &ldquo;when&rdquo;. In both, Voigt's pen blob lies beyond the end of Lafferty's stroke. Several tail glyphs of the cipher (18, 19, 30) show the same thing. A photocopy of any generation keeps the densest ink longest. A copy that is bolder everywhere yet lacks exactly these blobs and stroke tips has had those strokes redrawn. Whether that was done for Lafferty's book or to an earlier copy he received cannot be told.</p>
+
+<h3>2.6 Tell-tales of retouching</h3>
+<div class="tablewrap"><table>
+<tr><th>test</th><th>what retouching would show</th><th>result</th></tr>
+<tr><td>Uniform line width</td><td>redrawn strokes are more even than pen strokes</td><td><span class="v-c">not seen</span>: width variation <!--R:cvL--> (Lafferty) vs <!--R:cvV--> (Voigt)</td></tr>
+<tr><td>Strokes present or absent</td><td>full-strength strokes of the independent copy missing</td><td><span class="v-r">seen</span> at a few stroke ends (2.5)</td></tr>
+<tr><td>Letter shapes</td><td>tidied corners, joined strokes</td><td><span class="v-r">seen</span> in both B's and the M of VICTIM</td></tr>
+<tr><td>Background cleaned round the glyphs</td><td>a clean &ldquo;halo&rdquo; near strokes, specks further out</td><td><span class="v-c">no halo</span>: speck density in the close-up falls steadily with distance from the strokes (<!--R:halo--> at 2&ndash;6, 6&ndash;12, 12&ndash;25, 25&ndash;50, 50&ndash;120&nbsp;px). The whole background is speck-free, whereas Voigt's speck density rises from <!--R:halo_v_near--> next to the strokes to <!--R:halo_v_far--> at 16&ndash;40 Voigt pixels. That fits a cleaner source or an overall cleanup, not local erasing.</td></tr>
+<tr><td>Cloned or pasted symbols</td><td>repeated symbols near-identical</td><td><span class="v-c">no</span>: the closest pair of the same symbol has NCC <!--R:clone_same-->, no higher than the closest pair of different symbols (<!--R:clone_diff-->)</td></tr>
+<tr><td>Patches with a different texture</td><td>a glyph with a different print or grain texture</td><td><span class="v-c">no</span>: high-frequency texture is uniform over all 51 glyphs (robust z <!--R:hz-->). Retouching done before printing would be printed with the same screen, so this only rules out tampering after printing.</td></tr>
+</table></div>
+
+<h3>2.7 The cipher, and the 12 name glyphs</h3>
+<p>The Voigt copy is weaker in the cipher than in the text, above all in line 3 and in the strokes inside symbols. On the FBI-confirmed tail it supports on average <!--R:sup_tail--> of Lafferty's centreline (<!--R:sup_l3--> in line 3, minimum <!--R:sup_min_tail-->). On the name glyphs it supports <!--R:sup_name-->, so the name is no less supported than the part whose letters are known. In no name glyph does Voigt show ink that Lafferty lacks (at most <!--R:bo_name_max--> of its ink, all specks).</p>
+<figure><a href="img/retouch/name-glyphs.jpg"><img class="noinv" src="img/retouch/name-glyphs.jpg" alt="Table of the 12 name glyphs in four copies plus an overlay and the same symbol from the decrypted tail"></a>
+<figcaption>Name glyphs 1&ndash;12. Columns: Lafferty close-up | Lafferty scan | Voigt | Grinell | overlay (red Lafferty, cyan Voigt) | the same symbol in the FBI-decrypted tail, as Lafferty and as Voigt show it.</figcaption></figure>
+<ul>
+<li><b>Glyphs 1, 2, 8, 9, 10, 11 and 12</b> agree in both copies. These are the 4 (C), the barred box (O), the boxed H, the z (E), the second N, the L-box (L) and the 5 (Y). In glyph 10 both copies show the extra inner stroke.</li>
+<li><b>Glyph 3 (N)</b>. Voigt shows a box with a faint centre stroke, which is exactly how Voigt shows the FBI-confirmed N at position 17. Lafferty's diagonal is missing from Voigt in both places. So the Voigt copy is consistent with 3 = N; it simply cannot show the diagonal.</li>
+<li><b>Glyph 6 (E)</b>. The upper half is faint in Voigt; what is visible lies on Lafferty's strokes.</li>
+<li><b>Glyphs 4, 5 and 7</b> are unique, so the key never fixed their letters. The outline of 4 agrees. Of 5 and 7, Voigt shows only the circle and a faint mark in 7. Lafferty's inner strokes there are only partly supported (green/amber/red segments below). The exact form of glyph 7 is therefore not confirmed by an independent copy. That does not change anything: the reading already leaves it as &ldquo;?&rdquo;.</li>
+<li><b>Lafferty's extra strokes in the tail are the right ones.</b> Examples are the diagonal of 17 and the inner strokes of 21. They produce the symbols the FBI's decryption requires, so whoever made Lafferty's image had more of the cipher than the Voigt copy shows, or retouched it correctly.</li>
+</ul>
+<figure><a href="img/retouch/segments.jpg"><img class="noinv" src="img/retouch/segments.jpg" alt="Lafferty centreline segments coloured by Voigt support, drawn over a faint Voigt image, for glyphs 1-12 and fifteen tail glyphs"></a>
+<figcaption>Lafferty's stroke centrelines, split at junctions and drawn over the faint Voigt image. Green: Voigt ink within 2&nbsp;px along at least 60% of the segment. Amber: 30&ndash;60%. Red: less than 30%. The first row and a half are the name glyphs; the rest are tail glyphs of known letter. Lack of support is about as common in the confirmed tail (17, 21, 41, 46, 49) as in the name. By length, <!--R:seg_tail_sup--> of the tail segments shown are supported and <!--R:seg_tail_uns--> unsupported; for the name glyphs the figures are <!--R:seg_name_sup--> and <!--R:seg_name_uns-->. So an unsupported segment means fading in Voigt, not invention in Lafferty.</figcaption></figure>
+
+<h3>2.8 Per-glyph difference scores</h3>
+<p class="small">All 51 glyphs, Lafferty close-up against Voigt, at Voigt resolution after a per-glyph shift of up to 5&nbsp;px. <b>Voigt support</b> is the share of Lafferty's centreline with Voigt ink nearby; in brackets is the same figure for the skeleton laid on random parts of the Voigt image (chance). <b>NCC same print</b> compares the close-up with the 300-dpi scan of the same page, giving the floor. Name glyphs are shaded. Click a glyph number to open it in the viewer.</p>
+<!--RETOUCH_GLYPH_TABLE-->
+
+<h3>2.9 Difference heatmaps</h3>
+<p>These are static versions of the viewer's Difference mode, computed at matched resolution with a 2-px tolerance. Red is Lafferty ink with no ink in the other copy within 2&nbsp;px; blue is the reverse. In each pair, the left image is the main comparison and the right image is its same-print floor.</p>
+<div class="grid2">
+<figure><img class="noinv" src="img/retouch/heat-letter-LAF_P-VOI_13.jpg" alt="Heatmap of the letter, Lafferty against Voigt"><figcaption>Letter: Lafferty vs Voigt. The red bottom line is where Voigt is faded.</figcaption></figure>
+<figure><img class="noinv" src="img/retouch/heat-letter-LAF_P-LAF_K.jpg" alt="Heatmap of the letter, Lafferty photo against Lafferty scan"><figcaption>Letter: Lafferty photo vs Lafferty scan (same print).</figcaption></figure>
+<figure><img class="noinv" src="img/retouch/heat-cipher-LAF_C-VOI_13.jpg" alt="Heatmap of the cipher, Lafferty against Voigt"><figcaption>Cipher: Lafferty close-up vs Voigt.</figcaption></figure>
+<figure><img class="noinv" src="img/retouch/heat-cipher-LAF_C-LAF_K.jpg" alt="Heatmap of the cipher, Lafferty close-up against Lafferty scan"><figcaption>Cipher: Lafferty close-up vs Lafferty scan (same print).</figcaption></figure>
+<figure><img class="noinv" src="img/retouch/heat-envelope-LAF_P-VOI_E12.jpg" alt="Heatmap of the envelope, Lafferty against Voigt"><figcaption>Envelope: Lafferty vs Voigt (control).</figcaption></figure>
+<figure><img class="noinv" src="img/retouch/heat-envelope-LAF_P-LAF_K.jpg" alt="Heatmap of the envelope, Lafferty photo against scan"><figcaption>Envelope: Lafferty photo vs scan (same print).</figcaption></figure>
+</div>
+
+<h3>2.10 Conclusion</h3>
+<p>Lafferty's copy was <b>retouched in places</b>. A few stroke ends and three or four letter shapes differ from the independent Voigt copy in ways that copying cannot produce, so somebody worked over the strokes before the page was printed. It was <b>not redrawn wholesale</b>: geometry, stroke-width pattern and print texture all behave like a genuine copy. Most of its advantage over the Voigt copy is real extra information, and in the cipher tail that extra information matches the FBI's own decryption. <b>None of the differences changes the cipher reading.</b> The key-constrained name glyphs (1&ndash;3, 6, 8&ndash;12) are either confirmed by the Voigt copy or look in it exactly as the same confirmed symbols do in the tail. The two glyphs that cannot be checked (5 and 7) are unique, and their letters were never fixed by the key. A better copy, for example from the New York State Police file, would settle glyphs 4, 5 and 7.</p>
+
+<h2>3. The FBI file</h2>
+<p>The FBI Vault's Zodiac release contains several pages about the letter. In Dave Oranchak's extract they are pp. 22&ndash;27 of part 5; the 2010 forum thread cites them as &ldquo;file 4, pp. 119&ndash;127&rdquo;.</p>
+<ul>
+<li><b>3 August 1973:</b> the New York State Police Scientific Laboratory in Albany sent photocopies to the FBI Laboratory (received 6 August). It asked for a handwriting comparison with the Zodiac letters and for cryptanalysis.</li>
+<li><b>9 August:</b> the FBI handwriting examiners reported that they <i>could not determine</i> whether the Zodiac writer prepared the letter, and could not rule it out either. The same day the decryption was telephoned to the NYSP handwriting expert.</li>
+<li><b>10 August:</b> the Laboratory report confirmed that decryption in writing. Its text is below.</li>
+<li><b>16&ndash;21 August, and the 1 November memo:</b> copies went to the Vallejo PD, the Solano County Sheriff's Office, the San Francisco PD, the Napa County Sheriff's Office and the California Bureau of Investigation. No further investigation was conducted.</li>
+</ul>
+<div class="grid2">
+  <figure><img src="img/fbi-1973-08-10-report-header.png" alt="Header of the FBI Laboratory report dated August 10, 1973 to the New York State Police, re anonymous letter to The Times Union">
+    <figcaption>FBI Laboratory report, 10 Aug 1973, header: &ldquo;Anonymous Letter to &lsquo;The Times Union&rsquo; newspaper postmarked Albany, N.Y. 8/1/73&rdquo;, examination requested: document-cryptanalysis.</figcaption></figure>
+  <figure><img src="img/fbi-1973-08-10-decryption.png" alt="Typed text: The following is the decryption of the enciphered material at the bottom of specimen Qc2: [redacted] ALBANY MEDICAL CENTER THIS ONLY THE BEGINNING">
+    <figcaption>&ldquo;The following is the decryption of the enciphered material at the bottom of specimen Qc2: <b>[redacted, b7C]</b> ALBANY MEDICAL CENTER / THIS ONLY THE BEGINNING&rdquo;. The margin note &ldquo;b7C&rdquo; is the FOIA exemption for the privacy of named individuals. That suggests the FBI withheld a personal name, not a word it could not read.</figcaption></figure>
+</div>
+<details><summary>The Sacramento memo of 1 November 1973</summary>
+<figure><img src="img/fbi-1973-11-01-sacramento-memo.png" alt="FBI memorandum from SAC Sacramento dated 11/1/73 listing agencies that received copies of the Albany letters" style="max-width:640px">
+<figcaption>SAC Sacramento to the Director, 1 Nov 1973: copies were furnished to Vallejo PD, Solano SO, San Francisco PD, Napa SO and the California Bureau of Investigation, and &ldquo;no further investigation is being conducted.&rdquo;</figcaption></figure></details>
+
+<h2>4. Transcription (each glyph checked on the image)</h2>
+<figure><img src="img/glyph-grid.png" alt="All 51 cipher glyphs cropped from the Lafferty close-up, numbered 1 to 51, each with the FBI plaintext letter; the first twelve marked with question marks where the key gives no letter">
+<figcaption>All 51 glyphs, cropped from the Lafferty close-up (<span class="mono">work/glyph_boxes.py</span>). Line 1 is glyphs 1&ndash;19, line 2 is 20&ndash;40 and line 3 is 41&ndash;51. The letter at the top right is the FBI plaintext, or the key's letter for the name; &ldquo;?&rdquo; marks a symbol the key does not determine.</figcaption></figure>
+<p>There are three transcriptions:</p>
+<ul>
+<li>Jarl Van Eycke's, shipped with AZdecrypt as <span class="mono">Albany medical center cipher.txt</span>.</li>
+<li>Klaus Schmeh's (Cipherbrain, 2018).</li>
+<li>Mine, which is Jarl's with two changes, highlighted in the table:
+  <ul>
+  <li>Glyph 44 is a short tick, not a lightning bolt, so it gets its own code.</li>
+  <li>Glyph 5 is <i>not</i> merged with glyph 34, the I of THIS. Glyph 5 has one stem under a low bar; glyph 34 has a bar with two legs.</li>
+  </ul></li>
+</ul>
+<p>Neither change affects the 39 decrypted letters.</p>
+<!--TRANSCRIPTION_TABLE-->
+<ul class="small">
+<li><b>Schmeh's 50 symbols</b> leave out the tick at glyph 44, the E of BEGINNING. His transcription also merges the plain &ldquo;4&rdquo; of glyph 1 with the filled-triangle &ldquo;4&rdquo; of glyph 50, which is N. That would make the name start with N. In fact glyph 1 matches the plain 4s of MEDICAL and CENTER, glyphs 23 and 26, which are C. He also merges every box with inner strokes (O and H) and most circles (R, S and T). That gives two conflicts with the FBI text, so it is too coarse to use.</li>
+<li><b>Shape families.</b> In the decrypted part D, I, R, S and T are all circles with different inner strokes. Glyph 46, the plain O, is an I. O, H, N and G are boxes. The halftone screen in the Lafferty print blurs exactly those inner strokes. That is why glyphs 2, 5, 7 and 8 of the name have been read in different ways.</li>
+</ul>
+
+<h2>5. The key implied by the FBI's decryption</h2>
+<p>I aligned the FBI's 39 letters with glyphs 13&ndash;51. Under my transcription that gives 26 symbols; Jarl's has 24. There are <b>no conflicts</b>: no symbol stands for two letters. Several letters have more than one symbol (homophones): I has 4, E has 2&ndash;3, N has 2 and T has 2. The rows shaded red occur only in the name. <span class="mono">results/key_tables.txt</span> repeats this for all three transcriptions.</p>
+<!--KEY_TABLE-->
+<h3>Letter &rarr; symbols</h3>
+<!--LETTER_TABLE-->
+<div class="note"><b>Does the cipher use homophones?</b> Nick Pelling (2017) saw &ldquo;no obvious reason to think that the message contains homophones&rdquo;. On that basis he rejected N for glyph 4 and suggested <i>CONZUE(LA)</i>. The FBI's own text contradicts this premise:
+<ul>
+<li>the four I's of MEDICAL, THIS and BEGINNING use four different symbols;</li>
+<li>N has both the box with a diagonal and the filled-triangle 4.</li>
+</ul>
+A second N symbol inside the name is therefore unremarkable.</div>
+<figure><img src="img/albany-cipher-alphabet-mapping.jpg" alt="Nick Pelling's hand-drawn table of cipher symbols against plaintext letters A to Y, with one shared circle-cross shape for R, S and T" style="max-width:640px">
+<figcaption>Nick Pelling's 2017 mapping (ciphermysteries.com). He drew one circle-with-cross for R, S and T because he could not tell them apart. That merges symbols the FBI text keeps distinct.</figcaption></figure>
+<p>The 12 name symbols under this key read:</p>
+<div class="tablewrap"><table class="tt" style="width:auto">
+<tr><th>glyph</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+<tr><th>image</th><td><img class="gi" src="img/glyphs/g01.png" alt="glyph 1" style="height:40px"></td><td><img class="gi" src="img/glyphs/g02.png" alt="glyph 2" style="height:40px"></td><td><img class="gi" src="img/glyphs/g03.png" alt="glyph 3" style="height:40px"></td><td><img class="gi" src="img/glyphs/g04.png" alt="glyph 4" style="height:40px"></td><td><img class="gi" src="img/glyphs/g05.png" alt="glyph 5" style="height:40px"></td><td><img class="gi" src="img/glyphs/g06.png" alt="glyph 6" style="height:40px"></td><td><img class="gi" src="img/glyphs/g07.png" alt="glyph 7" style="height:40px"></td><td><img class="gi" src="img/glyphs/g08.png" alt="glyph 8" style="height:40px"></td><td><img class="gi" src="img/glyphs/g09.png" alt="glyph 9" style="height:40px"></td><td><img class="gi" src="img/glyphs/g10.png" alt="glyph 10" style="height:40px"></td><td><img class="gi" src="img/glyphs/g11.png" alt="glyph 11" style="height:40px"></td><td><img class="gi" src="img/glyphs/g12.png" alt="glyph 12" style="height:40px"></td></tr>
+<tr><th>key letter</th><td class="m pt">C</td><td class="m pt">O</td><td class="m pt">N</td><td class="m pt red">?</td><td class="m pt red">?<br><span class="small">(Jarl: I)</span></td><td class="m pt">E</td><td class="m pt red">?</td><td class="m pt">H</td><td class="m pt">E</td><td class="m pt">N</td><td class="m pt">L</td><td class="m pt">Y</td></tr>
+<tr><th>CONNIE HENLY</th><td class="m">C</td><td class="m">O</td><td class="m">N</td><td class="m">N</td><td class="m">I</td><td class="m">E</td><td class="m red">&ndash;</td><td class="m">H</td><td class="m">E</td><td class="m">N</td><td class="m">L</td><td class="m">Y</td></tr>
+</table></div>
+<p>Glyphs 1, 3, 6, 9, 10, 11 and 12 recur 2&ndash;5 times in the decrypted part, so their letters are solid. Glyph 2, the box with verticals, matches the O of ONLY, and glyph 8, the box with an inner H, matches the H of THIS and THE. Both depend on how one reads the inner strokes of the boxes. Dave Oranchak allowed {O,H} for glyph 2 and {G,H,N,O} for glyph 8. Glyphs 4, 5 and 7 have no match in the decrypted part.</p>
+
+<h2>6. Testing &ldquo;CONNIE HENLY&rdquo;</h2>
+<h3>6.1 Eleven letters, twelve symbols</h3>
+<p>I placed the 11 letters of CONNIEHENLY against the 12 name symbols, dropping one symbol at a time. The letters agree with the key at every position only if glyph 6, 7 or 8 is dropped. Dropping 6 or 8 means discarding an E or H symbol that the key reads correctly. The natural choice is therefore <b>glyph 7</b>, the single-use circle. In other words, &ldquo;CONNIE HENLY&rdquo; is the reading with glyph 7 ignored. The user's solution as written leaves one cipher symbol unexplained.</p>
+<figure><img src="img/name-glyphs-vs-circles.png" alt="Name glyphs 4, 5 and 7 next to the circle symbols for D, I, R, S and T from the decrypted part" style="max-width:820px">
+<figcaption>Name glyphs 4, 5 and 7 beside every circle symbol in the decrypted part. No name glyph is an exact copy of any circle from the decrypted part. Glyph 7 is a circle with a backslash and a short stem, the &ldquo;rotated h&rdquo; in Jarl's description. It is unique, but it belongs to the circle family that the writer used for D, I, R, S and T.</figcaption></figure>
+<p>So glyph 7 is probably a <b>middle initial</b>. If the writer's circles cover only those letters, it is one of D, I, R, S or T. A circle could also stand for a letter that never occurs in the decrypted part, such as F, J, K, P, Q, U, V, W, X or Z. A separator or null symbol is possible, but the writer used no separators anywhere else in the 39 decrypted letters.</p>
+
+<h3>6.2 Which real names fit? (1990 US census)</h3>
+<p><span class="mono">work/names.py</span> tried every split of the 12 positions into first name + surname, first name + initial + surname, and surname + first name. It used the census lists of 4,275 female and 1,219 male first names and 88,799 surnames, under four sets of assumptions about the uncertain glyphs:</p>
+<table>
+<tr><th>Scenario</th><th>Constraints (glyphs 1&ndash;12)</th><th>Fits</th></tr>
+<tr><td>Jarl</td><td class="m">C O N * I E * H E N L Y</td><td><b>CONNIE&nbsp;x.&nbsp;HENLY</b> only (x = any letter; 26 strings)</td></tr>
+<tr><td>mine</td><td class="m">C O N * * E * H E N L Y</td><td>same: CONNIE x. HENLY only</td></tr>
+<tr><td>circle family</td><td>mine, glyphs 5 and 7 &isin; {D,I,R,S,T} or a letter never seen</td><td>CONNIE x. HENLY only (15 strings)</td></tr>
+<tr><td>loose (Oranchak 2017 sets)</td><td>2&isin;{H,O}, 3&isin;{G,H,N,O}, 5&isin;{D,I,R,S,T}, 7&isin;{D,R,S,T}, 8&isin;{G,H,N,O}</td><td>CONNIE D./R./S./T. HENLY only</td></tr>
+</table>
+<p>In every scenario <b>CONNIE is the only first name</b>, female or male, and <b>HENLY the only surname</b>. No census surname has the form <span class="mono">?HENLY</span>: SHENLY, CHENLY and THENLY are all absent. This reproduces Dave Oranchak's 2013 and 2017 results. HENLY is a real but rare surname, ranked 40,496. HENLEY, ranked 1,428, and HENSLEY, ranked 558, do not fit: the symbols spell H-E-N-L-Y, with the box-N, which is N five more times in the text, followed directly by the &#8852;-L, which is L three more times.</p>
+
+<h3>6.3 Could the fit be an accident?</h3>
+<p><span class="mono">work/chance_fit.py</span> put random letters, drawn with English letter frequencies, in the 9 positions that the key fixes, and left glyphs 4, 5 and 7 free. It then asked whether <i>any</i> census female first name + initial + surname, or first name + surname, fits. That happened in <b>377 of 200,000 trials (0.19%)</b>. Allowing first + middle name + surname as well, it happened in 0.94%. As a sanity check, 2,000 real 12-letter names planted in the same way were all recovered. The observed letters fit only as CONNIE&nbsp;x.&nbsp;HENLY. A real-name fit this specific is very unlikely to be a coincidence of the key. It strongly suggests the writer did encipher a name of this shape.</p>
+
+<h3>6.4 A language model cannot choose the name</h3>
+<p>I ran the solver (&sect;6) with all 39 FBI letters fixed, so that only the name symbols were free. It filled them with English fragments: <span class="mono">CONVIEWHENLY</span> with Jarl's transcription and <span class="mono">CONTHEWHENLY</span> with mine. N-gram statistics cannot pick a personal name. CONNIE comes from the name prior, and that prior is justified by the letter itself (&ldquo;the NAME &hellip; of my next victim &hellip; kill Her&rdquo;).</p>
+
+<h3>6.5 The width of the FBI redaction</h3>
+<figure><img src="img/fbi-redaction-cells.png" alt="The FBI decryption lines with a typewriter-cell grid overlaid and five candidate name strings drawn at the same pitch">
+<figcaption>Typewriter pitch, measured on THIS&nbsp;ONLY&nbsp;THE&nbsp;BEGINNING (ONLY and THE start exactly 5 and 10 cells after THIS): <b>10.43 px</b>. ALBANY starts 14.09 cells right of the THIS margin and 15.24 cells right of the box's left edge. Candidate strings are right-aligned to ALBANY.</figcaption></figure>
+<p>If the typist started both lines at the same margin, the name plus the following space(s) fill <b>14 cells</b>. &ldquo;CONNIE SHENLY&rdquo; fits that exactly, and so does &ldquo;CONNIE HENLY&rdquo; typed with one extra space. With a single space, &ldquo;CONNIE HENLY&rdquo; would start one cell to the right of THIS, inside a box that overhangs it by two cells. &ldquo;CONNIE S HENLY&rdquo; would start almost exactly at the box edge. &ldquo;CONNIE S. HENLY&rdquo; would stick out of the box. This is weak evidence, but it does not favour the 11-letter form.</p>
+
+<h3>6.6 Is there such a person?</h3>
+<ul>
+<li>Mike Morford (morf13) checked the 1973 Albany city directory in June 2013 and found <b>no Henly or Henley</b>. The nearest he found was a Constance Hendrie, who worked for the State Insurance Department, and HENDRIE does not fit the symbols.</li>
+<li>Pelling (2017): &ldquo;nobody at the Albany Medical Center was assaulted that day (and nobody died then either)&rdquo;. Schmeh (2018) likewise knew of no crime on 10 August 1973.</li>
+<li>The 2024 Netflix series <i>This Is the Zodiac Speaking</i> connected the name to Connie Seawater, an acquaintance of the suspect Arthur Leigh Allen. Per the series, as discussed on r/ZodiacKiller, her mother's maiden name was Hensley and she lived in Canandaigua, NY, in 1973. That would need the writer to have misspelled Hensley as HENLY and to have added a 12th symbol. It is a claim from interviews, not a documentary record. I have not tested it further.</li>
+</ul>
+
+<h2>7. Blind solving and planted controls</h2>
+<p>I used <span class="mono">work/azsolve.c</span>, a C port of the core of Jarl Van Eycke's AZdecrypt homophonic solver, copied from the Hamel/Bruynincx study. Settings: 5-gram language model (jarlve_reddit table), alphabet 26, factor 55.92, entropy weight 0.75, temperature 550. The temperature was checked at 300, 800 and 1,500, with the same outcome. Script: <span class="mono">work/run_solver.py</span>.</p>
+<table>
+<tr><th>Run</th><th>Result</th></tr>
+<tr><td>Albany cipher, Jarl's 24 symbols, no crib, 48 restarts &times; 5M iterations</td><td>All 48 restarts converge on one wrong English-like text with score 17,716. The true plaintext's key scores only 16,192. Accuracy on the 39 known letters: <b>21%</b>.</td></tr>
+<tr><td>Albany cipher, my 26 symbols, no crib</td><td>Best score 18,131 against the truth's 16,192; accuracy <b>0%</b>.</td></tr>
+<tr><td>Planted controls: 40 random 51-letter English passages, homophonic with exactly 24 symbols</td><td><b>1 of 40 solved</b>, at both temperature 550 and 800. In 40 of 40 the best score found was at least the true key's score.</td></tr>
+<tr><td>Planted controls with one symbol per letter (about 18 symbols)</td><td>14 of 40 solved.</td></tr>
+</table>
+<p>At 51 symbols with 24 distinct symbols the cipher is <b>underdetermined</b>. Wrong English-like texts outscore the truth, so blind solving fails for a structural reason, not for lack of search. Every reading of this cipher therefore rests on the FBI's 1973 decryption. The FBI presumably found it with probable words taken from the letter (&ldquo;Albany&rdquo;, &ldquo;location&rdquo;, &ldquo;shift change&rdquo;). It also means the 39 letters are not an artefact of a solver.</p>
+
+<h2>8. Compared with the Zodiac's 408 key</h2>
+<p>Does the Albany writer borrow the Zodiac's symbols? The table puts each Albany symbol next to the 1969 Z408 symbols for the same letter, drawn in Dave Oranchak's Zodiac web font. <b>No Albany symbol has the value of the same-looking Z408 symbol.</b></p>
+<ul>
+<li>Plain O: I in Albany, N in Z408.</li>
+<li>Z: B in Albany, E in Z408.</li>
+<li>S-shape: M in Albany, A in Z408.</li>
+<li>Circle with cross: R (and T) in Albany; D in Z408, where the crosshair stands for D.</li>
+<li>Filled triangle: in the N symbol in Albany, A in Z408.</li>
+<li>Box with a diagonal: N in Albany; L in Z408 (box with a filled half).</li>
+</ul>
+<p>The Albany alphabet is mostly numerals (4, 5, 7), a lightning bolt, boxes and circles: an independent home-made key. This matches the comments of Rick&nbsp;A.&nbsp;Roberts and G.&nbsp;Bulloch on Pelling's post. The only shared element is the crosshair signature on the letter and envelope. That fits the FBI's &ldquo;could not determine&rdquo; finding and proves nothing about authorship.</p>
+<!--Z408_TABLE-->
+
+<h2>9. Interactive decoder</h2>
+<p>Click a glyph to see every glyph with the same code, highlighted blue in the chosen transcription, and to change that symbol's letter. The name glyphs are shaded. The census finder uses the 1990 lists embedded in this page: all first names, and the surnames that start with C or end in Y.</p>
+<div class="row">
+  <label>Transcription <select id="trSel"><option value="MINE">this report</option><option value="JARL">Jarl (AZdecrypt)</option><option value="KLAUS">Schmeh 2018</option></select></label>
+  <button id="bUser">User's reading (glyph 4 = N, 5 = I, 7 dropped)</button>
+  <button id="bInit">Middle initial S (glyph 7 = S)</button>
+  <button id="bReset">Reset to FBI key</button>
+</div>
+<div id="strip" class="strip"></div>
+<div class="row" id="editRow"><span id="selInfo" class="small">Click a glyph.</span></div>
+<div class="label">Decoded text</div>
+<div id="plain" class="out"></div>
+<div class="row"><label>Name pattern for the census finder <input type="text" id="pat" size="16"></label>
+  <label><input type="checkbox" id="cbMale"> include male first names</label>
+  <label><input type="checkbox" id="cbInit" checked> allow a middle initial</label>
+  <button id="bFind">Find names</button></div>
+<div id="hits" class="out namehits"></div>
+<p class="small">Pattern: letters and <b>?</b> for unknown positions. Dropped glyphs (shown as &times;) are left out of the pattern.</p>
+
+<h2>10. Every proposed reading</h2>
+<p>&ldquo;Key&rdquo; marks whether the reading agrees with the symbol values in &sect;4: <span class="v-c">fits</span> means it fits, <span class="v-p">partial</span> means it fits with unexplained symbols, and <span class="v-r">conflicts</span> means it contradicts the key.</p>
+<div class="tablewrap"><table>
+<tr><th>Date</th><th>Who</th><th>Reading of the name</th><th>Where</th><th>Key</th></tr>
+<tr><td>9&ndash;10 Aug 1973</td><td>FBI Laboratory, cryptanalysis</td><td>[redacted b7C] ALBANY MEDICAL CENTER THIS ONLY THE BEGINNING</td><td>FBI Vault, Zodiac file</td><td><span class="v-c">fits</span> &ndash; the source of the 39 letters</td></tr>
+<tr><td>18 Jul 2010</td><td>&ldquo;Roland and his team&rdquo;, posted by morf13 (Mike Morford)</td><td class="m">C---DE--ENLY</td><td>zodiackillersite, thread t368</td><td><span class="v-p">partial</span></td></tr>
+<tr><td>7 Aug 2010</td><td>AK Wilks</td><td>MICHELLE MAENZA IN MACEDON THIS IS ONLY THE BEGINNING</td><td>zodiackillersite t368</td><td><span class="v-r">conflicts</span> with the FBI text</td></tr>
+<tr><td>10 Aug 2010</td><td>caresut</td><td>CONNIE ROE, SLY</td><td>zodiackillersite t368</td><td><span class="v-r">conflicts</span>: glyph 10 is N, not S. This is the first &ldquo;CONNIE&rdquo;.</td></tr>
+<tr><td>10 Aug 2010</td><td>morf13</td><td>CONNIE ROESLY (suggestion)</td><td>zodiackillersite t368</td><td><span class="v-r">conflicts</span>, same reason</td></tr>
+<tr><td>c. 2012&ndash;13</td><td>early AZdecrypt run, recorded in Dave Oranchak's notes</td><td class="m">CH MORE OPENLY</td><td>private notes</td><td><span class="v-r">conflicts</span> at glyph 3 (N&times;5) and glyph 8</td></tr>
+<tr><td>Jun 2013</td><td>Wier</td><td>surname HENLY</td><td>zodiackillerciphers forum</td><td><span class="v-c">fits</span></td></tr>
+<tr><td>Jun 2013</td><td>Dave Oranchak (doranchak)</td><td>CONNIE + [D/R/S/T] + [G/H/N/O]ENLY; with about 5,000 first names &ldquo;the only valid name that fit was CONNIE&rdquo;</td><td>zodiackillerciphers forum #8258; zodiackillerciphers.com/albany-letter</td><td><span class="v-c">fits</span></td></tr>
+<tr><td>25 Jun 2013</td><td>glurk, with traveller1st</td><td>CONNIE SHENLY or CONNIE CHENLY</td><td>forum #8262</td><td>SHENLY <span class="v-c">fits</span> (S is a circle); CHENLY needs a new C symbol</td></tr>
+<tr><td>24 Jun 2013</td><td>morf13</td><td>Constance Hendrie (1973 directory)</td><td>forum #8224</td><td><span class="v-r">conflicts</span>: not HENLY</td></tr>
+<tr><td>21&ndash;22 Apr 2017</td><td>Dave Oranchak</td><td>CON??E?HENLY or CON??E?OENLY; census name-part search (CONNIE SHEN LY, CONNIE CHEN LY, CONN LEE HENLY, and CONNIE GLEN LY once glyph 8 is left free); CONOLEY, CONNLEY, CONSUELO, CON STEPHEN LY</td><td>forum #52134, #52146, #52156</td><td><span class="v-c">fits</span> (the CONNIE forms)</td></tr>
+<tr><td>22 Apr 2017</td><td>Jarlve (Jarl Van Eycke)</td><td>&ldquo;CONNIE?HENLY seems most likely&rdquo;. Glyphs 4, 5, 7 and 8 may be unique.</td><td>forum #52139, #52148</td><td><span class="v-c">fits</span></td></tr>
+<tr><td>Dec 2017</td><td><i>The Hunt for the Zodiac Killer</i> (History, ep. 4; Karga Seven; &ldquo;CARMEL&rdquo;)</td><td>&ldquo;Connie Henley&rdquo;</td><td>TV</td><td><span class="v-r">conflicts</span> as spelled (HENLEY); the name had been proposed by Oranchak in 2013 (Pelling 2017)</td></tr>
+<tr><td>9 Dec 2017</td><td>Nick Pelling</td><td>CONZUE(LA), rejecting N at glyph 4</td><td>ciphermysteries.com</td><td><span class="v-p">partial</span>: assumes no homophones (&sect;4) and leaves ?HENLY</td></tr>
+<tr><td>11 Dec 2017</td><td>Rick A. Roberts</td><td>CONNIE SHENLY or CONNIE S HENLY</td><td>comment on Pelling's post</td><td><span class="v-c">fits</span></td></tr>
+<tr><td>11 Dec 2017</td><td>borkky</td><td>&ldquo;Connie D. Henly&rdquo;, from a cleaned-up image</td><td>forum #56427</td><td><span class="v-c">fits</span>. Jarlve and Oranchak doubted that the clean-ups are faithful.</td></tr>
+<tr><td>Dec 2017</td><td>Quicktrader / marie</td><td>Cornelia June Enright (&ldquo;Connie&rdquo;)</td><td>forum</td><td><span class="v-r">conflicts</span></td></tr>
+<tr><td>11 Jan 2018</td><td>Klaus Schmeh</td><td>50-symbol transcription; &ldquo;unsolved&rdquo;</td><td>Cipherbrain</td><td>&ndash;</td></tr>
+<tr><td>20 May 2019</td><td>shaqmeister</td><td>Constance O'Henly</td><td>forum #69600</td><td><span class="v-r">conflicts</span>: 15 letters</td></tr>
+<tr><td>2019&ndash;20</td><td>private e-mail correspondent</td><td>CONNELLY JOHNIE, with one symbol for a double L and one shared by J and N</td><td>e-mail to Dave Oranchak</td><td><span class="v-r">conflicts</span>: needs special rules</td></tr>
+<tr><td>2022</td><td>private e-mail correspondent</td><td>CANDIE HENLY, or CAN'T DIE LONELY</td><td>e-mail</td><td><span class="v-r">conflicts</span>: glyph 2 is the O box, not A</td></tr>
+<tr><td>Nov 2023</td><td>&ldquo;Mark&rdquo;</td><td>Connie Kelly, as a slip</td><td>comment on Pelling's post</td><td><span class="v-r">conflicts</span></td></tr>
+<tr><td>Oct 2024</td><td>Netflix, <i>This Is the Zodiac Speaking</i></td><td>Connie (Seawater), mother's maiden name Hensley</td><td>TV; r/ZodiacKiller discussion</td><td><span class="v-r">conflicts</span> as HENSLEY; needs a misspelling</td></tr>
+<tr><td>Jul 2025</td><td>&ldquo;Joshua&rdquo;</td><td>&ldquo;Connie Henly is the correct answer&rdquo; (the Netflix identification)</td><td>comment on Pelling's post</td><td>as above</td></tr>
+<tr><td>2026</td><td>private e-mail correspondent</td><td>Caesar +10 of the letters, giving a personal name</td><td>e-mail</td><td><span class="v-r">conflicts</span>: ignores the FBI text and the homophones</td></tr>
+<tr><td>2026</td><td>Dave Oranchak (the question here)</td><td>CONNIE HENLY ALBANY MEDICAL CENTRE THIS ONLY THE BEGINNING</td><td>&ndash;</td><td><span class="v-p">partial</span>: 11 letters for 12 symbols; CENTRE should be CENTER</td></tr>
+</table></div>
+<p class="small">Other material seen and summarised but not quoted:</p>
+<ul class="small">
+<li>A 2025 e-mail pointed out that the lightning bolt and the circle with a cross are also extremist symbols. That does not bear on the decryption.</li>
+<li>A YouTube commenter claimed the name was hers, as first name plus mother's maiden name. This is unverified.</li>
+<li>In 2023 a documentary producer asked Dave Oranchak about the letter.</li>
+<li>Discussion on Reddit (r/ZodiacKiller, 2017&ndash;2025) and in the comments on zodiacciphers.com (2024) repeats the readings above.</li>
+</ul>
+
+<h2>11. Timeline</h2>
+<ul>
+<li><b>1 Aug 1973</b> &ndash; letter postmarked Albany; it opens &ldquo;YOU WERE WRONG I AM NOT DEAD OR IN THE HOSPITAL&rdquo;. On Reddit the letter is said to answer a Times Union item suggesting the Zodiac was dead or hospitalised; I have not verified that item. Threat date: 10 Aug, 5&nbsp;p.m.</li>
+<li><b>3&ndash;10 Aug 1973</b> &ndash; NYSP to the FBI Laboratory; handwriting result &ldquo;could not determine&rdquo;; decryption phoned 9 Aug and reported 10 Aug, with the name redacted b7C.</li>
+<li><b>16 Aug&ndash;1 Nov 1973</b> &ndash; copies sent to the California agencies; no further investigation.</li>
+<li><b>Jul&ndash;Aug 2010</b> &ndash; Mike Morford posts the FBI pages and Tom Voigt's copy on zodiackillersite. Roland's partial C---DE--ENLY. caresut's CONNIE ROE, SLY.</li>
+<li><b>2012</b> &ndash; Lyndon Lafferty's book prints a cleaner copy (p. 427). Section 2 finds it retouched in places.</li>
+<li><b>Mar&ndash;Jun 2013</b> &ndash; zodiackillerciphers forum thread: Wier reads HENLY; Oranchak finds CONNIE by name-list search; glurk proposes SHENLY or CHENLY; Morford checks the 1973 directory.</li>
+<li><b>Jul 2014</b> &ndash; Schmeh lists the letter among the seven main Zodiac copycats, as unsolved.</li>
+<li><b>Jan&ndash;Apr 2017</b> &ndash; a 300-dpi scan of p. 427 (PDF dated 23 Jan 2017) reaches Oranchak from the producers of History's <i>The Hunt for the Zodiac Killer</i>. On 21 Apr he posts his photos of the page: CON??E?HENLY and the census search. Jarlve agrees.</li>
+<li><b>May 2017</b> &ndash; marie overlays the two copies and lists five signs of tracing (the <i>l</i> of Below, the V of VICTIM, the T of START, the B of But, the y of you). Oranchak posts overlay animations. Richard Grinell posts a cleaned-up Voigt copy. marie files a FOIL request with the NYSP.</li>
+<li><b>Dec 2017</b> &ndash; History's <i>The Hunt for the Zodiac Killer</i> ep. 4 presents &ldquo;Connie Henley&rdquo;. Posts by Pelling (9 Dec) and borkky (11 Dec).</li>
+<li><b>Jan 2018</b> &ndash; Schmeh's Cipherbrain post with a transcription and frequency count.</li>
+<li><b>Oct 2024</b> &ndash; Netflix's <i>This Is the Zodiac Speaking</i> links the name to Connie Seawater.</li>
+<li><b>Dec 2026</b> &ndash; this report registers all copies to one frame and tests the retouching (section 2).</li>
+</ul>
+
+<h2>12. How this was checked</h2>
+<ol>
+<li>Collected the sources: the FBI Vault pages; the Lafferty and Voigt images; the zodiackillersite (2010) and zodiackillerciphers (2013&ndash;2019, 157 posts) threads, the latter from local archives; Pelling's and Schmeh's posts with their comments; Reddit via the Arctic Shift archive; and Dave Oranchak's mail, Drive and Evernote notes, read-only and only summarised here.</li>
+<li>Cropped and numbered all 51 glyphs and checked each against the image. Compared the result with Jarl's and Schmeh's transcriptions.</li>
+<li>Aligned the FBI plaintext, derived the key, and checked that it is consistent (<span class="mono">work/derive_key.py</span>).</li>
+<li>Fitted the 11-letter user reading against the 12 symbols, enumerated census names under four sets of assumptions, and measured the chance of a fit with random letters (<span class="mono">names.py</span>, <span class="mono">chance_fit.py</span>).</li>
+<li>Measured the typewriter pitch and the redaction width on the FBI report (<span class="mono">make_figures.py</span>).</li>
+<li>Ran the blind homophonic solver and 120 planted controls of the same length (<span class="mono">run_solver.py</span>).</li>
+<li>Compared the key with the Z408 key.</li>
+<li>Traced every image of the letter to its source and registered all of them to common frames: SIFT + MAGSAC homography, then a smooth block-matching field (<span class="mono">work/align_copies.py</span>). Compared them at the Voigt scan's resolution, with same-print, same-scan, envelope and known-retouch controls (<span class="mono">work/retouch_analysis.py</span>). The numbers are in <span class="mono">results/retouch_summary.txt</span> and <span class="mono">results/retouch_metrics.json</span>.</li>
+</ol>
+<p class="small">Files: <span class="mono">work/</span> holds the scripts and the solver; <span class="mono">results/</span> holds the key tables, the name lists (<span class="mono">names_*.tsv</span>), the solver outputs and <span class="mono">summary.txt</span>. It also holds the registered images (<span class="mono">aligned/</span> lossless; <span class="mono">viewer/</span> as JPEG, embedded in this page) and the retouching numbers. <span class="mono">img/</span> holds the source images (<span class="mono">img/sources/</span> for the copies added in this update), the per-glyph crops and the figures of section 2 (<span class="mono">img/retouch/</span>).</p>
+
+<h2>13. Credits and sources</h2>
+<ul class="small">
+<li>FBI Records: The Vault &ndash; <a href="https://vault.fbi.gov/The%20Zodiac%20Killer">The Zodiac Killer</a>: NYSP letter of 3 Aug 1973, FBI Laboratory reports of 9 and 10 Aug 1973, SAC Sacramento memo of 1 Nov 1973.</li>
+<li>Lyndon E. Lafferty, <i>The Zodiac Killer Cover-Up: The Silenced Badge</i> (2012), p. 427: the cleaner copy of the letter. It was captured three ways: Dave Oranchak's photos of April 2017 (imgur P5fr1lN and bHQXphz), and a 300-dpi scan shared with him in 2017 by the producers of History's <i>The Hunt for the Zodiac Killer</i>.</li>
+<li>&ldquo;marie&rdquo; (zodiackillerciphers forum, 17&ndash;26 May 2017): the comparison of the two copies, the five tracing points tested in section 2.5 (<span class="mono">img/sources/marie-2017-AlbanyCompare*.jpg</span>), and the FOIL request. Dave Oranchak: the overlay animations of 20 May 2017 (<span class="mono">img/sources/oranchak-2017-overlay-*.gif</span>). Richard Grinell: the cleaned-up copy of the letter and envelope (forum, May 2017; zodiacciphers.com), used here as a known-retouch control.</li>
+<li>Mike Morford (morf13): the 2010 posting of Tom Voigt's letter and envelope scans (<span class="mono">albany12.jpg</span>, <span class="mono">albany13.jpg</span>).</li>
+<li>Tom Voigt, zodiackillerfacts.com: the circulating copy and the envelope (<a href="https://www.zodiackillerfacts.com/">zodiackillerfacts.com</a> gallery).</li>
+<li>Nick Pelling, &ldquo;<a href="https://ciphermysteries.com/2017/12/09/zodiac-killer-albany-cipher-david-oranchaks-connie-henly">The Zodiac Killer, the Albany Cipher, and David Oranchak's &lsquo;Connie Henly&rsquo;</a>&rdquo; (9 Dec 2017), with comments by Rick A. Roberts, G. Bulloch, Ian, Rob Ackerman, &ldquo;Mark&rdquo;, &ldquo;Joshua&rdquo; and others. Pelling reposted Oranchak's close-up of the Lafferty cipher at full size and is the source of the alphabet-mapping image.</li>
+<li>Klaus Schmeh, &ldquo;<a href="https://scienceblogs.de/klausis-krypto-kolumne/2018/01/11/yet-another-zodiac-copycat-message-the-albany-letter/">Yet another Zodiac copycat message: The Albany Letter</a>&rdquo; (11 Jan 2018) and &ldquo;<a href="https://scienceblogs.de/klausis-krypto-kolumne/2014/07/10/die-sieben-bedeutendsten-zodiac-killer-trittbrettfahrer/">Die sieben bedeutendsten Zodiac-Killer-Trittbrettfahrer</a>&rdquo; (10 Jul 2014).</li>
+<li>Dave Oranchak, <a href="https://zodiackillerciphers.com/albany-letter/">zodiackillerciphers.com/albany-letter</a>, and the forum thread &ldquo;<a href="https://forum.zodiackillerciphers.com/community/albany-medical-center-threat-letter-august-1973/albany-ny-medical-center-letter-cipher-august-1973/">Albany, NY medical center letter / cipher (August 1973)</a>&rdquo;. Posts by morf13 (Mike Morford), Wier, doranchak, glurk, traveller1st, Jarlve, marie, Quicktrader, borkky, TomVoigt, shaqmeister and others.</li>
+<li>zodiackillersite thread t368 &ldquo;Albany, NY Letter from Zodiac August 1973&rdquo; (July&ndash;Aug 2010; local archive): morf13, Roland's team, caresut, AK Wilks.</li>
+<li>Jarl Van Eycke, AZdecrypt: transcription file and the solver design ported in <span class="mono">work/azsolve.c</span>; 5-gram table jarlve_reddit.</li>
+<li>Reddit r/ZodiacKiller posts 7hw1fy (2017), 1gbbomu, 1gf1itw, 1gnsizt and 1gpcqbr (2024), via the Arctic Shift archive.</li>
+<li>US Census Bureau, 1990 name frequency files (dist.female.first, dist.male.first, dist.all.last).</li>
+<li>Z408 web font and transcription: Dave Oranchak, zodiackillerciphers.com.</li>
+</ul>
+</main>
+<script>
+const D = /*DATA_JSON*/;
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const $ = id => document.getElementById(id);
+let tr = "MINE", keys = {}, sel = null;
+function defaults(T) {
+  const k = {};
+  for (let i = 0; i < 51; i++) { const c = T[i]; if (D.fbi[i] !== "?") k[c] = D.fbi[i]; }
+  for (let i = 0; i < 51; i++) { const c = T[i]; if (!(c in k)) k[c] = "?"; }
+  return k;
+}
+function resetKey() { keys[tr] = defaults(D.trans[tr]); }
+function decoded() { const T = D.trans[tr], k = keys[tr]; return Array.from(T, c => k[c]); }
+function render() {
+  const T = D.trans[tr], k = keys[tr], s = $("strip"); s.innerHTML = "";
+  for (let i = 0; i < 51; i++) {
+    if (i === 19 || i === 40) { const b = document.createElement("div"); b.className = "linebreak"; s.appendChild(b); }
+    const g = document.createElement("div");
+    g.className = "gl" + (i < 12 ? " name" : "") + (sel !== null && T[i] === T[sel] ? (i === sel ? " sel" : " same") : "");
+    const L = k[T[i]];
+    g.innerHTML = `<img src="img/glyphs/g${String(i + 1).padStart(2, "0")}.png" alt="glyph ${i + 1}"><span class="pl ${L === "?" ? "unk" : L === "-" ? "drop" : ""}">${L === "-" ? "&times;" : L}</span><span class="nm">${i + 1}</span>`;
+    g.title = `glyph ${i + 1}: ${D.glyphs[i].desc} (code ${T[i]})`;
+    g.onclick = () => { sel = i; render(); edit(); };
+    s.appendChild(g);
+  }
+  const p = decoded();
+  const name = p.slice(0, 12).filter(x => x !== "-").join("");
+  $("plain").textContent = name + "  " + p.slice(12).join("") + "\n" +
+    "name glyphs 1-12: " + p.slice(0, 12).map(x => x === "-" ? "·" : x).join(" ") +
+    "\nconflicts with FBI text: " + conflicts();
+  $("pat").value = p.slice(0, 12).filter(x => x !== "-").join("");
+}
+function conflicts() {
+  const p = decoded(); let n = 0;
+  for (let i = 12; i < 51; i++) if (p[i] !== D.fbi[i]) n++;
+  return n ? n + " position(s) differ (the transcription merges symbols that the FBI text keeps apart, or an edit changed a symbol that also occurs in the decrypted part)" : "none";
+}
+function edit() {
+  const T = D.trans[tr], c = T[sel], occ = [];
+  for (let i = 0; i < 51; i++) if (T[i] === c) occ.push(i + 1);
+  const known = [...new Set(occ.map(n => D.fbi[n - 1]).filter(x => x !== "?"))];
+  let opts = `<option value="?">?</option><option value="-">dropped / null</option>` + Array.from(AZ, L => `<option${keys[tr][c] === L ? " selected" : ""}>${L}</option>`).join("");
+  $("editRow").innerHTML = `<span class="small">Glyph ${sel + 1} &mdash; ${D.glyphs[sel].desc}. Code <b class="mono">${c}</b> occurs at ${occ.join(", ")}. FBI letter(s): <b>${known.join("/") || "none (name only)"}</b>.</span> <label>letter <select id="lSel">${opts}</select></label>`;
+  $("lSel").value = keys[tr][c];
+  $("lSel").onchange = e => { keys[tr][c] = e.target.value; render(); };
+}
+// census
+function parseList(s) { return s.split("|").map(x => { const [n, f] = x.split(" "); return [n, +f]; }); }
+const FEM = parseList(D.census.fem), MALE = parseList(D.census.male), SUR = parseList(D.census.sur);
+function fit(w, pat, off) { for (let j = 0; j < w.length; j++) { const p = pat[off + j]; if (p !== "?" && p !== w[j]) return false; } return true; }
+function findNames() {
+  const pat = $("pat").value.toUpperCase().replace(/[^A-Z?]/g, ""), n = pat.length;
+  const firsts = $("cbMale").checked ? FEM.concat(MALE) : FEM, out = [];
+  for (let k = 2; k < n - 1; k++) {
+    const F = firsts.filter(([w]) => w.length === k && fit(w, pat, 0));
+    if (!F.length) continue;
+    const L1 = SUR.filter(([w]) => w.length === n - k && fit(w, pat, k));
+    for (const [f, a] of F) for (const [l, b] of L1) out.push([a * b, `${f} ${l}`]);
+    if ($("cbInit").checked && n - k - 1 >= 2) {
+      const L2 = SUR.filter(([w]) => w.length === n - k - 1 && fit(w, pat, k + 1));
+      const inits = pat[k] === "?" ? AZ : pat[k];
+      for (const [f, a] of F) for (const [l, b] of L2) for (const m of inits) out.push([a * b / 26, `${f} ${m}. ${l}`]);
+    }
+  }
+  for (let k = 2; k < n - 1; k++) {
+    const L = SUR.filter(([w]) => w.length === k && fit(w, pat, 0));
+    if (!L.length) continue;
+    const F = firsts.filter(([w]) => w.length === n - k && fit(w, pat, k));
+    for (const [l, b] of L) for (const [f, a] of F) out.push([a * b, `${l}, ${f}`]);
+  }
+  const best = new Map();
+  for (const [w, sname] of out) if (!best.has(sname) || best.get(sname) < w) best.set(sname, w);
+  out.length = 0; for (const [sname, w] of best) out.push([w, sname]);
+  out.sort((x, y) => y[0] - x[0]);
+  const shown = out.slice(0, 300).map(x => x[1]);
+  $("hits").textContent = out.length ? `${out.length} fit(s) for ${pat}${out.length > 300 ? " (first 300 shown)" : ""}:\n` + shown.join("\n") : `no census name fits ${pat}`;
+}
+$("trSel").onchange = e => { tr = e.target.value; if (!keys[tr]) resetKey(); sel = null; render(); $("editRow").innerHTML = '<span class="small">Click a glyph.</span>'; findNames(); };
+$("bReset").onclick = () => { resetKey(); render(); findNames(); };
+$("bUser").onclick = () => { resetKey(); const T = D.trans[tr]; keys[tr][T[3]] = "N"; keys[tr][T[4]] = "I"; keys[tr][T[6]] = "-"; render(); findNames(); };
+$("bInit").onclick = () => { resetKey(); const T = D.trans[tr]; keys[tr][T[3]] = "N"; keys[tr][T[4]] = "I"; keys[tr][T[6]] = "S"; render(); findNames(); };
+$("bFind").onclick = findNames;
+resetKey(); render(); findNames();
+// ---------------- image comparison viewer (section 2.3) ----------------
+const V = /*VIEW_JSON*/;
+(function () {
+  const cv = $("vCanvas"), ctx = cv.getContext("2d"), wrap = $("vWrap");
+  const st = { frame: "letter", A: null, B: null, mode: "blink", showA: true, alpha: 0.5, swipe: 0.5, gain: 1.2, blur: 1, tol: 2,
+               s: 1, ox: 0, oy: 0, glyph: null, box: null, timer: null };
+  const imgs = {}, inkCache = {}, heatCache = {};
+  let W = 0, H = 0, ready = false;
+
+  function loadFrame(f, cb) {
+    if (imgs[f]) { cb(); return; }
+    const F = V.frames[f], out = {}; let n = F.ids.length;
+    for (const id of F.ids) {
+      const im = new Image();
+      im.onload = () => { if (--n === 0) { imgs[f] = out; cb(); } };
+      im.src = F.img[id]; out[id] = im;
+    }
+  }
+  // contrast-normalised ink map (1 = ink), against a local background (block maxima of a lightly smoothed image)
+  function inkOf(f, id, blur) {
+    const key = f + "|" + id + "|" + blur;
+    if (inkCache[key]) return inkCache[key];
+    let base;
+    const k0 = f + "|" + id + "|0";
+    if (inkCache[k0]) base = inkCache[k0];
+    else {
+      const im = imgs[f][id], c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) g[i] = d[4 * i];
+      const B = 24, bw = Math.ceil(W / B), bh = Math.ceil(H / B), bg = new Float32Array(bw * bh);
+      for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+        let m = 0;
+        for (let y = by * B; y < Math.min(H, by * B + B); y += 2) for (let xx = bx * B; xx < Math.min(W, bx * B + B); xx += 2) {
+          const v = (g[y * W + xx] + g[y * W + Math.min(W - 1, xx + 1)] + g[Math.min(H - 1, y + 1) * W + xx]) / 3;
+          if (v > m) m = v;
+        }
+        bg[by * bw + bx] = m;
+      }
+      const bs = new Float32Array(bw * bh);   // 3x3 mean of the block maxima
+      for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+        let s = 0, n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const yy = by + dy, xx = bx + dx; if (yy < 0 || xx < 0 || yy >= bh || xx >= bw) continue; s += bg[yy * bw + xx]; n++;
+        }
+        bs[by * bw + bx] = s / n;
+      }
+      const sorted = Float32Array.from(g).sort(), dark = sorted[Math.floor(0.01 * g.length)];
+      base = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) {
+        const fy = Math.min(bh - 1.001, Math.max(0, y / B - 0.5)), y0 = Math.floor(fy), ty = fy - y0;
+        for (let xx = 0; xx < W; xx++) {
+          const fx = Math.min(bw - 1.001, Math.max(0, xx / B - 0.5)), x0 = Math.floor(fx), tx = fx - x0;
+          const b = (bs[y0 * bw + x0] * (1 - tx) + bs[y0 * bw + x0 + 1] * tx) * (1 - ty) + (bs[(y0 + 1) * bw + x0] * (1 - tx) + bs[(y0 + 1) * bw + x0 + 1] * tx) * ty;
+          const v = (b - g[y * W + xx]) / Math.max(30, b - dark);
+          base[y * W + xx] = Math.min(1, Math.max(0, (v - 0.12) / 0.6));
+        }
+      }
+      inkCache[k0] = base;
+    }
+    if (!blur) return base;
+    inkCache[key] = boxBlur(base, W, H, blur);
+    return inkCache[key];
+  }
+  function boxBlur(a, w, h, r) {
+    const t = new Float32Array(w * h), o = new Float32Array(w * h), n = 2 * r + 1;
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x <= r; x++) s += a[y * w + Math.min(w - 1, Math.max(0, x))];
+      for (let x = 0; x < w; x++) { t[y * w + x] = s / n; s += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)]; } }
+    for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[Math.min(h - 1, Math.max(0, y)) * w + x];
+      for (let y = 0; y < h; y++) { o[y * w + x] = s / n; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } }
+    return o;
+  }
+  function maxFilter(a, w, h, r) {
+    const t = new Float32Array(w * h), o = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 0; for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) { const v = a[y * w + k]; if (v > m) m = v; } t[y * w + x] = m; }
+    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let m = 0; for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) { const v = t[k * w + x]; if (v > m) m = v; } o[y * w + x] = m; }
+    return o;
+  }
+  function consensus(f, blur) {
+    const key = "cons|" + f + "|" + blur;
+    if (inkCache[key]) return inkCache[key];
+    const F = V.frames[f], groups = { L: [], V: [] };
+    for (const id of F.ids) if (groups[F.lin[id]]) groups[F.lin[id]].push(inkOf(f, id, blur));
+    const out = new Float32Array(W * H), gs = [groups.L, groups.V].filter(g => g.length);
+    for (const g of gs) for (const a of g) for (let i = 0; i < out.length; i++) out[i] += a[i] / g.length / gs.length;
+    inkCache[key] = out; return out;
+  }
+  function heat() {
+    const key = [st.frame, st.mode, st.A, st.B, st.blur, st.gain, st.tol].join("|");
+    if (heatCache.key === key) return heatCache;
+    const a = inkOf(st.frame, st.A, st.blur), b = st.mode === "cons" ? consensus(st.frame, st.blur) : inkOf(st.frame, st.B, st.blur);
+    const aT = st.tol ? maxFilter(a, W, H, st.tol) : a, bT = st.tol ? maxFilter(b, W, H, st.tol) : b;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"), id = x.createImageData(W, H), d = id.data, G = st.gain;
+    for (let i = 0; i < W * H; i++) {
+      const base = 255 - 70 * Math.max(a[i], b[i]);
+      const p = Math.min(1, Math.max(0, (a[i] - bT[i]) * G)), q = Math.min(1, Math.max(0, (b[i] - aT[i]) * G));
+      d[4 * i] = base * (1 - p - q) + 215 * p + 30 * q;
+      d[4 * i + 1] = base * (1 - p - q) + 40 * p + 110 * q;
+      d[4 * i + 2] = base * (1 - p - q) + 40 * p + 225 * q;
+      d[4 * i + 3] = 255;
+    }
+    x.putImageData(id, 0, 0);
+    heatCache.key = key; heatCache.canvas = c; heatCache.a = a; heatCache.b = b; heatCache.aT = aT; heatCache.bT = bT;
+    return heatCache;
+  }
+  function viewScore() {
+    // mean |A-B| ink difference over the visible part of the frame
+    if (!heatCache.a) return null;
+    const [x0, y0] = toFrame(0, 0), [x1, y1] = toFrame(cv.width, cv.height);
+    const X0 = Math.max(0, Math.floor(x0)), Y0 = Math.max(0, Math.floor(y0)), X1 = Math.min(W, Math.ceil(x1)), Y1 = Math.min(H, Math.ceil(y1));
+    let s = 0, n = 0, inkn = 0;
+    const h = heatCache;
+    for (let y = Y0; y < Y1; y += 2) for (let x = X0; x < X1; x += 2) { const i = y * W + x; s += Math.max(0, h.a[i] - h.bT[i]) + Math.max(0, h.b[i] - h.aT[i]); inkn += Math.max(h.a[i], h.b[i]) > 0.3; n++; }
+    return n ? { mad: s / n, perInk: inkn ? s / inkn : 0 } : null;
+  }
+  const toFrame = (px, py) => [(px - st.ox) / st.s, (py - st.oy) / st.s];
+  function fit(box) {
+    const [x0, y0, x1, y1] = box || [0, 0, W, H];
+    st.s = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0)) * (box ? 0.9 : 1);
+    st.ox = cv.width / 2 - st.s * (x0 + x1) / 2; st.oy = cv.height / 2 - st.s * (y0 + y1) / 2;
+  }
+  function resize() {
+    const r = window.devicePixelRatio || 1, w = cv.clientWidth;
+    const aspect = st.frame === "cipher" ? 0.42 : (st.frame === "envelope" ? 0.55 : 0.78);
+    cv.style.height = Math.round(w * aspect) + "px";
+    cv.width = Math.round(w * r); cv.height = Math.round(w * aspect * r);
+  }
+  function draw() {
+    if (!ready) return;
+    const F = V.frames[st.frame];
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(st.s, 0, 0, st.s, st.ox, st.oy);
+    ctx.imageSmoothingEnabled = st.s < 2.5;
+    const A = imgs[st.frame][st.A], B = imgs[st.frame][st.B];
+    let label = "";
+    if (st.mode === "blink") { ctx.drawImage(st.showA ? A : B, 0, 0); label = "showing " + (st.showA ? "A: " + F.labels[st.A] : "B: " + F.labels[st.B]); }
+    else if (st.mode === "onion") { ctx.drawImage(B, 0, 0); ctx.globalAlpha = st.alpha; ctx.drawImage(A, 0, 0); ctx.globalAlpha = 1; label = `A at ${Math.round(st.alpha * 100)}% over B`; }
+    else if (st.mode === "swipe") {
+      const sx = toFrame(st.swipe * cv.width, 0)[0];
+      ctx.drawImage(B, 0, 0);
+      ctx.save(); ctx.beginPath(); ctx.rect(-1e4, -1e4, sx + 1e4, 3e4); ctx.clip(); ctx.drawImage(A, 0, 0); ctx.restore();
+      ctx.strokeStyle = "#e0a000"; ctx.lineWidth = 2 / st.s; ctx.beginPath(); ctx.moveTo(sx, -1e4); ctx.lineTo(sx, 1e4); ctx.stroke();
+      label = "A left of the divider, B right";
+    } else {
+      const h = heat(); ctx.drawImage(h.canvas, 0, 0);
+      label = st.mode === "cons" ? "red: ink only in A; blue: ink in the lineage consensus but not in A" : "red: ink only in A; blue: ink only in B";
+      const sc = viewScore(); if (sc) label += ` &middot; difference in view ${sc.mad.toFixed(3)} per pixel (${sc.perInk.toFixed(2)} per inked pixel; tolerance ${st.tol}&nbsp;px)`;
+    }
+    if (st.frame === "cipher") {
+      ctx.lineWidth = 1 / st.s;
+      for (const [n, x0, y0, x1, y1] of V.glyphs) {
+        if (st.glyph === n) { ctx.strokeStyle = "#e0a000"; ctx.setLineDash([6 / st.s, 4 / st.s]); ctx.lineWidth = 2 / st.s; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]); ctx.lineWidth = 1 / st.s; }
+      }
+    }
+    if (st.box) { ctx.strokeStyle = "#e0a000"; ctx.setLineDash([6 / st.s, 4 / st.s]); ctx.lineWidth = 2 / st.s; const [x0, y0, x1, y1] = st.box; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]); }
+    let gtxt = "";
+    if (st.frame === "cipher" && st.glyph) { const g = V.glyphs[st.glyph - 1]; gtxt = ` &middot; glyph ${g[0]} (code <span class="mono">${g[5]}</span>${g[6] !== "?" ? ", FBI " + g[6] : ", name"})`; }
+    $("vStatus").innerHTML = `A = ${F.labels[st.A]}; B = ${F.labels[st.B]} &middot; ${label} &middot; zoom ${(st.s / (window.devicePixelRatio || 1)).toFixed(2)}&times;${gtxt}`;
+  }
+  function fillSelects() {
+    const F = V.frames[st.frame];
+    const opts = F.ids.map(id => `<option value="${id}">${F.labels[id]}</option>`).join("");
+    $("vA").innerHTML = opts; $("vB").innerHTML = opts;
+    st.A = F.ids[0]; st.B = F.ids.find(id => F.lin[id] === "V") || F.ids[1];
+    $("vA").value = st.A; $("vB").value = st.B;
+    $("vPoi").innerHTML = `<option value="">&mdash; points of interest &mdash;</option>` + F.poi.map((p, i) => `<option value="${i}">${p[0]}</option>`).join("");
+    $("vGlyphBox").style.display = st.frame === "cipher" ? "" : "none";
+    $("vGlyph").innerHTML = `<option value="">&mdash;</option>` + V.glyphs.map(g => `<option value="${g[0]}">${g[0]}${g[0] <= 12 ? " (name)" : " " + g[6]}</option>`).join("");
+  }
+  function setFrame(f, then) {
+    st.frame = f; ready = false; st.glyph = null; st.box = null; $("vFrame").value = f;
+    $("vStatus").textContent = "Loading…";
+    loadFrame(f, () => {
+      const im = imgs[f][V.frames[f].ids[0]]; W = im.naturalWidth; H = im.naturalHeight;
+      heatCache.key = null; fillSelects(); resize(); fit();
+      st.blur = f === "cipher" ? 2 : 1; $("vBlur").value = st.blur;
+      ready = true; draw(); if (then) then();
+    });
+  }
+  function setMode(m) {
+    st.mode = m;
+    for (const b of document.querySelectorAll("#vModes button[data-m]")) b.classList.toggle("on", b.dataset.m === m);
+    draw();
+  }
+  function goGlyph(n) {
+    if (!n) { st.glyph = null; draw(); return; }
+    st.glyph = n; $("vGlyph").value = n; st.box = null;
+    const g = V.glyphs[n - 1], pw = (g[3] - g[1]) * 0.9, ph = (g[4] - g[2]) * 0.6;
+    fit([g[1] - pw, g[2] - ph, g[3] + pw, g[4] + ph]); draw();
+  }
+  function autoBlink(on) {
+    $("vAuto").checked = on;
+    clearInterval(st.timer); st.timer = null;
+    if (on) { if (st.mode !== "blink") setMode("blink"); st.timer = setInterval(() => { st.showA = !st.showA; draw(); }, +$("vSpeed").value); }
+  }
+  function zoom(f, px, py) {
+    if (px === undefined) { px = cv.width / 2; py = cv.height / 2; }
+    st.ox = px - (px - st.ox) * f; st.oy = py - (py - st.oy) * f; st.s *= f; draw();
+  }
+  // controls
+  $("vFrame").onchange = e => setFrame(e.target.value);
+  $("vA").onchange = e => { st.A = e.target.value; draw(); };
+  $("vB").onchange = e => { st.B = e.target.value; draw(); };
+  $("vSwap").onclick = () => { [st.A, st.B] = [st.B, st.A]; $("vA").value = st.A; $("vB").value = st.B; draw(); };
+  $("vPoi").onchange = e => { const p = V.frames[st.frame].poi[+e.target.value]; if (!p) return; st.box = p.slice(1); st.glyph = null; fit(st.box); draw(); };
+  $("vGlyph").onchange = e => goGlyph(+e.target.value || null);
+  $("vGPrev").onclick = () => goGlyph(Math.max(1, (st.glyph || 2) - 1));
+  $("vGNext").onclick = () => goGlyph(Math.min(51, (st.glyph || 0) + 1));
+  for (const b of document.querySelectorAll("#vModes button[data-m]")) b.onclick = () => { if (b.dataset.m !== "blink") autoBlink(false); setMode(b.dataset.m); };
+  $("vShowA").onclick = () => { autoBlink(false); setMode("blink"); st.showA = true; draw(); };
+  $("vShowB").onclick = () => { autoBlink(false); setMode("blink"); st.showA = false; draw(); };
+  $("vFlip").onclick = () => { if (st.mode !== "blink") setMode("blink"); st.showA = !st.showA; draw(); };
+  $("vAuto").onchange = e => autoBlink(e.target.checked);
+  $("vSpeed").oninput = () => { if (st.timer) autoBlink(true); };
+  $("vAlpha").oninput = e => { st.alpha = e.target.value / 100; if (st.mode !== "onion") setMode("onion"); else draw(); };
+  $("vSwipe").oninput = e => { st.swipe = e.target.value / 100; if (st.mode !== "swipe") setMode("swipe"); else draw(); };
+  $("vGain").oninput = e => { st.gain = e.target.value / 10; draw(); };
+  $("vBlur").oninput = e => { st.blur = +e.target.value; draw(); };
+  $("vTol").oninput = e => { st.tol = +e.target.value; draw(); };
+  $("vZin").onclick = () => zoom(1.4); $("vZout").onclick = () => zoom(1 / 1.4); $("vFit").onclick = () => { st.box = null; fit(); draw(); };
+  // mouse
+  let drag = null;
+  const pos = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+  cv.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = pos(e); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, x, y); }, { passive: false });
+  cv.addEventListener("mousedown", e => {
+    wrap.focus({ preventScroll: true });
+    const [x, y] = pos(e);
+    if (st.mode === "swipe" && Math.abs(x - st.swipe * cv.width) < 14 * (window.devicePixelRatio || 1)) drag = { swipe: true };
+    else drag = { x, y, ox: st.ox, oy: st.oy };
+  });
+  window.addEventListener("mousemove", e => {
+    if (!drag) return; const [x, y] = pos(e);
+    if (drag.swipe) { st.swipe = Math.min(1, Math.max(0, x / cv.width)); $("vSwipe").value = Math.round(st.swipe * 100); }
+    else { st.ox = drag.ox + x - drag.x; st.oy = drag.oy + y - drag.y; }
+    draw();
+  });
+  window.addEventListener("mouseup", () => { drag = null; });
+  // keyboard (when the viewer has focus)
+  wrap.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    const k = e.key, step = 60 * (window.devicePixelRatio || 1);
+    const act = {
+      " ": () => $("vFlip").onclick(), "a": () => $("vShowA").onclick(), "b": () => $("vShowB").onclick(),
+      "p": () => autoBlink(!st.timer), "x": () => $("vSwap").onclick(),
+      "1": () => { autoBlink(false); setMode("blink"); }, "2": () => { autoBlink(false); setMode("onion"); }, "3": () => { autoBlink(false); setMode("swipe"); },
+      "4": () => { autoBlink(false); setMode("diff"); }, "5": () => { autoBlink(false); setMode("cons"); },
+      "+": () => zoom(1.4), "=": () => zoom(1.4), "-": () => zoom(1 / 1.4), "0": () => $("vFit").onclick(),
+      "ArrowLeft": () => { st.ox += step; draw(); }, "ArrowRight": () => { st.ox -= step; draw(); },
+      "ArrowUp": () => { st.oy += step; draw(); }, "ArrowDown": () => { st.oy -= step; draw(); },
+      "[": () => { if (st.frame !== "cipher") setFrame("cipher", () => goGlyph(1)); else $("vGPrev").onclick(); },
+      "]": () => { if (st.frame !== "cipher") setFrame("cipher", () => goGlyph(1)); else $("vGNext").onclick(); },
+    }[k.length === 1 ? k.toLowerCase() : k];
+    if (act) { e.preventDefault(); act(); }
+  });
+  window.addEventListener("resize", () => { if (!ready) return; resize(); fit(st.box || (st.glyph ? null : null)); if (st.glyph) goGlyph(st.glyph); else draw(); });
+  // glyph links in the score table
+  for (const a of document.querySelectorAll("a.gz")) a.addEventListener("click", e => {
+    const n = +a.dataset.g;
+    if (st.frame !== "cipher") setFrame("cipher", () => goGlyph(n)); else goGlyph(n);
+  });
+  // test hook for automated checks
+  window.__viewer = { st, setFrame, setMode, goGlyph, draw, heat: () => heat(), score: () => viewScore() };
+  setFrame("letter");
+})();
+</script>
+</body>
+</html>

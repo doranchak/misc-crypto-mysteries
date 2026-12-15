@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>u/Beileag’s cryptic Reddit posts (Dec 2019): partly solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --blue:#2357a8; --blue-bg:#e6eefb; --orange:#b4560c; --orange-bg:#fbeee2; --red:#a01c1c; --red-bg:#fbe5e5;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --blue:#8db4f5; --blue-bg:#1c2a40; --orange:#f2a768; --orange-bg:#3a2717; --red:#f08a8a; --red-bg:#3a1c1c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.25rem;margin:46px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1.05rem;margin:26px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre{font-family:var(--mono);font-size:.86rem;white-space:pre-wrap;word-break:break-word;margin:0}
+  pre.ct{font-size:.95rem;word-break:break-all}
+  pre.log{background:var(--spare);border-radius:8px;padding:10px 12px;font-size:.78rem;max-height:420px;overflow:auto}
+  .pt{font-family:Georgia,serif;font-size:1.08rem;line-height:1.6}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .nw{white-space:nowrap} .sm{font-size:.82rem}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  .b{display:inline-block;border-radius:999px;padding:0 9px;font-size:.74rem;font-weight:650;letter-spacing:.03em;white-space:nowrap}
+  .b.ok{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent)}
+  .b.part{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue)}
+  .b.open{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+  .meta{font-size:.86rem;color:var(--muted)}
+  .toc{columns:2;column-gap:28px;font-size:.93rem} .toc li{break-inside:avoid}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media (max-width:760px){.grid2{grid-template-columns:1fr}.toc{columns:1}}
+  table.kt{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:.82rem;margin:6px 0}
+  table.kt th,table.kt td{border:1px solid var(--line);border-radius:4px;padding:2px 5px;text-align:center}
+  table.kt th.rl{border:none;text-align:right;color:var(--muted);font-weight:400}
+  table.kt td{background:var(--card)}
+  .ktw{overflow-x:auto;min-width:0} .grid2>div{min-width:0}
+  .qrrow{display:flex;flex-wrap:wrap;gap:22px}
+  .qrrow figure{margin:0;text-align:center;font-size:.85rem}
+  .qrrow img{width:170px;height:170px;border:1px solid var(--line)}
+  img.photo{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+  /* autokey strip */
+  .akwrap{display:flex;flex-wrap:wrap;gap:3px;font-family:var(--mono)}
+  .ak{display:inline-flex;flex-direction:column;align-items:center;width:24px;border:1px solid var(--line);border-radius:5px;padding:1px 0;cursor:default;font-size:.8rem;line-height:1.25}
+  .ak b{color:var(--fg)} .ak i{font-style:normal;color:var(--orange)} .ak u{text-decoration:none;color:var(--accent);font-weight:700}
+  .ak.pr i{color:var(--red);font-weight:700}
+  .ak.hl{background:var(--accent-bg);border-color:var(--accent)} .ak.hk{background:var(--orange-bg);border-color:var(--orange)}
+  /* tools */
+  textarea,input,select,button{font:inherit}
+  textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:.88rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+  input[type=text]{font-family:var(--mono);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+  select,button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+  .out{background:var(--spare);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:.88rem;white-space:pre-wrap;word-break:break-word;min-height:2.2em}
+  .miss{color:var(--red);font-weight:700} .lefto{color:var(--blue)}
+</style>
+</head>
+<body>
+<main>
+<h1>u/Beileag’s cryptic Reddit posts (December 2019)</h1>
+<div class="sub">An 18-post puzzle series posted within 50 hours of the account’s creation, “found” and promoted the same day by u/Meatlover93
+(“<a href="https://www.reddit.com/r/codebreaking/comments/eaklhf/for_those_that_can_be_arsed/">For those that can be arsed</a>”, r/codebreaking).
+Report compiled 2026-12-14 from Arctic Shift, pullpush and the Wayback Machine.</div>
+
+<div class="card answer">
+<div class="label">Verdict: partly solved</div>
+<p><b>12 posts survive (6 early drafts were deleted by the author).</b> 5 are fully read, 3 decode to QR short links whose targets are gone,
+and 4 are character scrambles that stay unsolved.</p>
+<ul>
+<li><b>Solved by Reddit commenters in 2019, checked here by re-encrypting:</b> <a href="#p-genesis">Genesis</a> (HTML hex entities),
+<a href="#p-salvation">Salvation</a> and <a href="#p-labour">Labour</a> (Caesar shifts), and <a href="#p-unveiled">Unveiled</a>
+(Vigenère <b>autokey</b> with primer <b>SIXTYFOUR</b>, taken from Genesis: “64 men must sit”).</li>
+<li><b>New in this report:</b> <a href="#p-forest">“Forest or trees?”</a>, a photo of a Masonic lodge meeting, has a <b>7z archive appended after the
+JPEG end marker</b>. It holds <code>Vici.rtf</code>: <i>“The theory. The lie. Some know. A few steer. Most are ignorant. Men united in thought. Diversed in origin.
+They steer us. They shepard us. Some believe they exist. Some believe their malice. Only some are right.”</i></li>
+<li><b>Decoded, but the target is lost:</b> <a href="#p-qr">The Mother, The Father, Origin</a> are QR codes for dynamic links
+(qrco.de/bbMVi5, /bbMVgD, /bbMZME) from qr-code-generator.com. The links were disabled by November 2020. Commenters said the first two showed a picture
+of a Mesopotamian god with a Latin caption (“ignorance is our power”, “seek truth”).</li>
+<li><b>Unsolved:</b> <a href="#p-pater">Pater Scientia</a> (171 characters), <a href="#p-collab">Collaboration</a> (a scrambled
+<code>https://privnote.com/…#…</code> one-time-note link), <a href="#p-itrsiv">Itrsiv iecntvai</a> and <a href="#p-beckoning">Beckoning</a>.
+These are full-character transpositions or shuffles of English. The planted-control searches below rule out rail fence, redefence, route,
+skip, AMSCO, Myszkowski and keyed columnar ciphers of the usual sizes, so the posts look like free shuffles (anagrams), which a search cannot verify.</li>
+</ul>
+<p class="small">The posts belong to one series: the shared misspelling “shepard”, the repeated words <i>steer, ignorance, origin, existence, truth</i>,
+and the key carried from Genesis to Unveiled show this. The QR images were rendered minutes before they were posted, and the hidden RTF was written in a
+Norwegian-locale copy of Word with its clock at UTC+1, so the poster made the files. The RTF’s author field (redacted here) also ties the puzzle account to its “finder”, u/Meatlover93: one person most likely ran both.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+<li><a href="#sources">Sources &amp; credits</a></li>
+<li><a href="#catalogue">Catalogue of all posts</a></li>
+<li><a href="#series">Series analysis: links between the posts</a></li>
+<li><a href="#p-genesis">Genesis</a> <span class="b ok">solved</span></li>
+<li><a href="#p-salvation">Salvation</a> <span class="b ok">solved</span></li>
+<li><a href="#p-labour">Labour</a> <span class="b ok">solved</span></li>
+<li><a href="#p-unveiled">Unveiled</a> <span class="b ok">solved</span></li>
+<li><a href="#p-qr">The Mother, The Father, Origin (QR)</a> <span class="b part">decoded, target lost</span></li>
+<li><a href="#p-forest">Forest or trees?</a> <span class="b ok">solved (new)</span></li>
+<li><a href="#p-pater">Pater Scientia</a> <span class="b open">unsolved</span></li>
+<li><a href="#p-collab">Collaboration</a> <span class="b part">partly identified</span></li>
+<li><a href="#p-itrsiv">Itrsiv iecntvai</a> <span class="b open">unsolved</span></li>
+<li><a href="#p-beckoning">Beckoning</a> <span class="b open">unsolved</span></li>
+<li><a href="#tools">Interactive decoder &amp; scramble workbench</a></li>
+<li><a href="#tried">What was tried on the unsolved posts (with controls)</a></li>
+<li><a href="#files">Files</a></li>
+</ol>
+
+<h2 id="sources">Sources &amp; credits</h2>
+<h3>Threads</h3>
+<ul>
+<li>Profile: <a href="https://www.reddit.com/user/Beileag/submitted/">reddit.com/user/Beileag/submitted</a>. Account created 2019-12-14 03:27 UTC.
+Last puzzle post 2019-12-16 05:29 UTC. Two unrelated comments in 2020. “Beileag” is a Scottish Gaelic form of <i>Elizabeth</i>.</li>
+<li>r/codebreaking <a href="https://www.reddit.com/r/codebreaking/comments/eaklhf/for_those_that_can_be_arsed/">eaklhf “For those that can be arsed”</a>
+by u/Meatlover93, 2019-12-14 14:52 UTC. Its one reply, from u/Trumpcode1 (“I don't mind at all....”), has no solution.</li>
+<li>r/Christian <a href="https://www.reddit.com/r/Christian/comments/eatkeb/i_found_a_profile_that_seems_christian_bu_ti_cant/">eatkeb</a> (Meatlover93, 2019-12-15 03:05 UTC, 21 comments).</li>
+<li>r/conspiracy <a href="https://www.reddit.com/r/conspiracy/comments/eatqy1/any_codebreakers/">eatqy1 “Any codebreakers?”</a> (Meatlover93, 03:22 UTC, 38 comments). Most of the 2019 solving happened here.</li>
+<li>r/weirdprofiles <a href="https://www.reddit.com/r/weirdprofiles/comments/eau6cv/a_very_weird_profile/">eau6cv “A very weird profile”</a> (Meatlover93, 04:02 UTC, no comments).</li>
+<li>r/ARG <a href="https://www.reddit.com/r/ARG/comments/1akxos9/httpswwwredditcomubeileagsxyn9thihsa/">1akxos9</a> (u/SnooPears9907, 2024-02-07). A re-share with no solution.</li>
+<li>Archives: <a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Beileag&amp;limit=100">Arctic Shift author search</a>,
+<a href="https://api.pullpush.io/reddit/search/submission/?author=Beileag&amp;size=100">pullpush</a>; Wayback copies of the
+<a href="https://web.archive.org/web/20250220105219/https://www.reddit.com/user/Beileag/">profile (2025-02-20)</a> and of
+<a href="https://web.archive.org/web/20201112031005/https://qrco.de/bbMVi5">qrco.de/bbMVi5</a> /
+<a href="https://web.archive.org/web/20201111163627/https://qrco.de/bbMVgD">bbMVgD</a> (both already “QR Code Campaign has been disabled” in Nov 2020).
+Both archives and the 2025 profile page list the same 12 surviving posts. The images are still served by i.redd.it.</li>
+</ul>
+<h3>People</h3>
+<table>
+<tr><th>Reddit user</th><th>Contribution (UTC)</th></tr>
+<tr><td>u/Beileag</td><td>Creator of the series.</td></tr>
+<tr><td>u/Meatlover93</td><td>Most likely the creator’s second account (<a href="#series">see series analysis</a>). Posted all four “found a weird profile” threads, starting 11 h after Beileag’s first post. Posted the first Labour decryption (r/Christian, 12-15 03:32) and read Genesis’s hex as far as “M - e” before switching to an online converter. Said the name <i>leeuwenhoek</i> led them to the profile.</td></tr>
+<tr><td>u/yamthepowerful</td><td>First solution of Salvation (r/Christian, 12-15 03:20, Caesar via <a href="https://www.dcode.fr/caesar-cipher">dcode.fr</a>). Named the Father picture as Marduk (and the Mother as Shamash).</td></tr>
+<tr><td>u/Prolapsed_butthole</td><td>Scanned the QR codes (qrco.de/bbMVi5 = Mother, /bbMVgD = Father, 03:47) and described their Latin captions. Solved Unveiled as an autokey with the <a href="https://www.guballa.de/vigenere-solver">guballa.de Vigenère solver</a> (04:50) and posted Salvation and Labour (04:59, 05:02), all in r/conspiracy.</td></tr>
+<tr><td>u/isthatsuperman</td><td>Decoded Genesis as “Hex Unicode” (12-15 06:40) but left out the sentence “Duty to serve.” Called it “a watered down cicada larp”.</td></tr>
+<tr><td>u/TroutFarms</td><td>Pointed to a hex/Unicode table for Genesis.</td></tr>
+<tr><td>u/tthompson79</td><td>Suggested scanning the QR codes.</td></tr>
+<tr><td>u/synecdochemyballs</td><td>Identified the pictures as Mesopotamian gods (Father = Marduk, Mother = Enki?).</td></tr>
+<tr><td>u/Nazboi6442, u/ShotTable, u/payinghomage322, u/Aquarian13, u/ifoundthisiswear</td><td>Off-topic or joke replies; no solutions.</td></tr>
+<tr><td>This report</td><td>Found the 7z appended to “Forest or trees?” and the deleted drafts, recovered the autokey primer, and ran the calibrated searches on the scrambles.</td></tr>
+</table>
+
+<h2 id="catalogue">Catalogue of all posts</h2>
+<p class="small">Times are UTC. Text is the raw <code>selftext</code> from Arctic Shift, which matches the 2025 Wayback copy of the profile.
+In Pater Scientia, Reddit stored the three double spaces as space + NBSP.</p>
+<div style="overflow-x:auto">
+<table>
+<tr><th>Posted</th><th>Where</th><th>Title</th><th>Content (start)</th><th>Status</th><th>Method</th><th class="num">Cmts</th></tr>
+@@CATALOGUE@@
+</table>
+</div>
+<h3>Deleted drafts (Arctic Shift only keeps the titles)</h3>
+<p class="small">Six posts from the first 30 minutes were deleted by the author at some point before the archive’s April 2020 pass. They look like drafts: three versions of “Genesis” before the
+surviving one, an extra “The father” image, and two posts called “Function” (one image, one text). Their i.redd.it images now return Reddit’s
+“probably deleted” placeholder, and Wayback has no copies. Meatlover93’s claim that a name search for <i>leeuwenhoek</i> led to the profile may refer
+to one of these drafts, since no surviving decoded text contains the name.</p>
+<table><tr><th>Posted</th><th>id</th><th>Title</th><th>Type</th></tr>
+@@DELETED@@
+</table>
+
+<h2 id="series">Series analysis: links between the posts</h2>
+<ul>
+<li><b>Chained key.</b> Genesis says “64 men must sit”. The next keyed cipher, Unveiled, uses the autokey primer <b>SIXTYFOUR</b>.</li>
+<li><b>One author, one voice.</b> The same short-sentence style runs through Genesis, Salvation, Labour and Unveiled, and through the hidden Vici.rtf.
+The misspelling “shepard” appears in Salvation (“Shepards sheparding”) and in Vici.rtf (“They shepard us”). Other misspellings in the plaintexts
+(“exitence”, “misinterpeted”, “Succeded”, “Diversed”) are the author’s own; they are in the plaintext, not introduced by the ciphers.</li>
+<li><b>Recurring words.</b> <i>steer</i> (Genesis, Salvation, Vici ×2); <i>ignorance/ignorant</i> (Salvation, Vici, the Mother caption);
+<i>truth</i> (Salvation ×2, Unveiled, the Father caption “seek truth”); <i>exist/existence</i> (Labour, Vici); <i>origin</i> (post title, Vici).</li>
+<li><b>Paired titles.</b> Genesis/Origin, The Mother/The Father/<i>Pater</i> Scientia, Labour (“A labour for truth” in Unveiled)/Collaboration.
+“Vici” (the RTF name) is the only Latin-like word that is solved. The r/illuminati title “Itrsiv iecntvai” has Latin two-word anagrams such as
+<i>invicti veritas</i> or <i>veritatis vinci</i>, and it was posted an hour after Vici.rtf (see <a href="#p-itrsiv">below</a>).</li>
+<li><b>Escalation.</b> The methods get harder in posting order: hex entities, Caesar, Caesar, QR, autokey, scramble, QR, scrambled link, file hidden in a
+JPEG, scramble, scramble. Meatlover93 remarked, “the code looks more fucked up for every post”.</li>
+<li><b>Theme.</b> A hidden, benevolent-or-not ruling group (“Men of power… Duty to steer… 64 men must sit”, “Illuminated. Wrongfully named”,
+“Some know. A few steer. Most are ignorant.”). It is illustrated with a photo of Freemasons in regalia and pictures of Marduk and Shamash.</li>
+<li><b>Creator fingerprints and the promoter.</b> The QR PNGs carry ImageMagick <code>date:create</code> stamps of 2019-12-14 03:38 (Father) and 03:57 (Mother), and
+2019-12-15 15:19 (Origin), from under a minute to 34 minutes before the matching post. Vici.rtf was saved by Word with default language Norwegian Bokmål (<code>\deflang1044</code>);
+its <code>\creatim</code> of 2019-12-16 00:52 local equals the 7z timestamp of 2019-12-15 23:52 UTC, so the creator’s clock was on UTC+1.
+The promoting account is older (May 2019), started its posts 11 h after Beileag’s first post, and posted a decryption while saying it knew nothing about codes.
+The decisive link: the personal name in Vici.rtf’s author field (redacted here) also appears in u/Meatlover93’s earlier posting history. So the “finder” u/Meatlover93 and the puppet account u/Beileag are almost certainly run by the <b>same person</b>, who planted the profile and then advertised it.</li>
+</ul>
+
+<h2 id="p-genesis">Genesis <span class="b ok">solved</span></h2>
+<p class="meta">2019-12-14 04:09 UTC · <a href="https://www.reddit.com/r/u_Beileag/comments/eaf17p/genesis/">eaf17p</a> · 5 comments · solved by u/isthatsuperman (partly) and u/Meatlover93</p>
+<div class="card"><div class="label">Post (raw)</div><pre class="ct">@@GENESIS_CT@@</pre></div>
+<div class="card answer"><div class="label">Decoded: each <code>&amp;#xNN;</code> is one character (hex code point)</div><p class="pt">@@GENESIS_PT@@</p></div>
+<p>Key table (every entity used):</p>
+<div class="ktw">@@HEXTABLE@@</div>
+<p class="small">Verification: re-encoding the plaintext as <code>\&amp;#x..;</code> separated by spaces reproduces the post byte for byte
+(<code>work/decode_solved.py</code>). The backslashes are Reddit’s markdown escaping, which stops the entities from rendering as letters.
+isthatsuperman’s reading left out “Duty to serve.”</p>
+
+<h2 id="p-salvation">Salvation <span class="b ok">solved</span></h2>
+<p class="meta">2019-12-14 04:10 UTC · <a href="https://www.reddit.com/r/u_Beileag/comments/eaf1t4/salvation/">eaf1t4</a> · solved by u/yamthepowerful (first, r/Christian) and u/Prolapsed_butthole (r/conspiracy)</p>
+<div class="card"><div class="label">Ciphertext</div><pre class="ct">@@SALV_CT@@</pre></div>
+<div class="card answer"><div class="label">Plaintext (Caesar: encryption +12, decryption +14)</div><p class="pt">@@SALV_PT@@</p></div>
+<div class="ktw"><div class="label">plain → cipher</div>@@SALV_TAB@@<div class="label" style="margin-top:8px">cipher → plain</div>@@SALV_TABI@@</div>
+
+<h2 id="p-labour">Labour <span class="b ok">solved</span></h2>
+<p class="meta">2019-12-14 04:21 UTC · <a href="https://www.reddit.com/r/u_Beileag/comments/eaf5az/labour/">eaf5az</a> · solved by u/Meatlover93 (first, r/Christian 03:32 on 12-15) and u/Prolapsed_butthole</p>
+<div class="card"><div class="label">Ciphertext</div><pre class="ct">@@LAB_CT@@</pre></div>
+<div class="card answer"><div class="label">Plaintext (Caesar: encryption +22 = −4, decryption +4)</div><p class="pt">@@LAB_PT@@</p></div>
+<div class="ktw"><div class="label">plain → cipher</div>@@LAB_TAB@@<div class="label" style="margin-top:8px">cipher → plain</div>@@LAB_TABI@@</div>
+
+<h2 id="p-unveiled">Unveiled <span class="b ok">solved</span></h2>
+<p class="meta">2019-12-15 03:54 UTC · <a href="https://www.reddit.com/r/u_Beileag/comments/eau3cw/unveiled/">eau3cw</a> · solved by u/Prolapsed_butthole (r/conspiracy, 04:50, “It’s an autokey cipher”). Primer recovered here.</p>
+<div class="card"><div class="label">Ciphertext</div><pre class="ct">@@UNV_CT@@</pre></div>
+<div class="card answer"><div class="label">Plaintext (Vigenère autokey, primer SIXTYFOUR)</div><p class="pt">@@UNV_PT@@</p></div>
+<p>Prolapsed_butthole posted only the plaintext. Subtracting it from the ciphertext gives the keystream
+<code>SIXTYFOUR</code> followed by the plaintext itself (<code>THESEEKERWHOREADS…</code>), which is the autokey construction. The primer is the
+number from Genesis, “64 men must sit”. Letters only are enciphered; case, spaces and punctuation pass through.
+<b>Key table:</b> each cell shows the cipher letter (top), key letter (middle; <span style="color:var(--red)">red</span> = primer, orange = earlier plaintext) and plaintext letter (bottom).
+Hover a cell to highlight where its plaintext letter is reused as key, nine letters later.</p>
+<div class="akwrap" id="akstrip">@@AUTOKEY_STRIP@@</div>
+<p class="small">Verification: autokey encryption of the plaintext with primer SIXTYFOUR reproduces the post exactly. All 130 letters match, along with case and punctuation.</p>
+
+<h2 id="p-qr">The Mother, The Father, Origin <span class="b part">decoded, target lost</span></h2>
+<p class="meta">The Mother 2019-12-14 04:11 (<a href="https://www.reddit.com/r/u_Beileag/comments/eaf1wn/the_mother/">eaf1wn</a>) ·
+The Father 04:12 (<a href="https://www.reddit.com/r/u_Beileag/comments/eaf2h0/the_father/">eaf2h0</a>) ·
+Origin 2019-12-15 15:19 (<a href="https://www.reddit.com/r/u_Beileag/comments/eb033y/origin/">eb033y</a>)</p>
+<div class="qrrow">
+<figure><img src="img/the_mother_ghscvqgrxi441.png" alt="QR code posted as The Mother"><figcaption>The Mother<br><code>https://qrco.de/bbMVi5</code></figcaption></figure>
+<figure><img src="img/the_father_8kgnv740yi441.png" alt="QR code posted as The Father"><figcaption>The Father<br><code>https://qrco.de/bbMVgD</code></figcaption></figure>
+<figure><img src="img/origin_82l3yhaxdt441.png" alt="QR code posted as Origin"><figcaption>Origin<br><code>https://qrco.de/bbMZME</code></figcaption></figure>
+</div>
+<pre class="log">@@R_QR@@</pre>
+<p>The three images are plain 3000×3000 QR renders with only anti-aliasing greys. They have no trailing data, and the PNG text chunks hold only ImageMagick
+timestamps. <code>qrco.de</code> is the short-link domain of qr-code-generator.com’s <i>dynamic</i> codes, which point to a hosted landing page.
+Today all three show “This QR Code is unavailable”. The Wayback Machine has the first two only from November 2020, already disabled, and has no copy of
+Origin (/bbMZME). Accounts on that service usually lapse after a short trial.</p>
+<p>What survives about the content comes from the 2019 commenters. Meatlover93 said the codes showed “two pictures and some latin over them”.
+Prolapsed_butthole gave the captions as roughly “ignorance is our power” (Mother) and “seek truth” (Father). synecdochemyballs and yamthepowerful
+identified the Father picture as Marduk and the Mother as Enki or Shamash. Nobody reported what Origin showed (it was posted the next afternoon).</p>
+
+<h2 id="p-forest">Forest or trees? <span class="b ok">solved (new)</span></h2>
+<p class="meta">2019-12-16 00:04 UTC · <a href="https://www.reddit.com/r/u_Beileag/comments/eb70yb/forest_or_trees/">eb70yb</a> ·
+image <a href="https://i.redd.it/4nb91iikzv441.jpg">i.redd.it/4nb91iikzv441.jpg</a> (2500×1613, 986,209 bytes) · 3 off-topic comments; not solved before this report</p>
+<div class="grid2">
+<div><img class="photo" src="img/forest_or_trees_4nb91iikzv441.jpg" alt="Photograph of a crowded Masonic lodge meeting, men in aprons and collars"></div>
+<div>
+<p>The title points to the idiom “can’t see the forest for the trees”: the answer sits in plain sight. The photo is a crowd of Freemasons in regalia.
+It is a stock-style press photo, with no EXIF and no visible text.</p>
+<p>The file has <b>two</b> JPEG end-of-image markers (<code>FF D9</code>). Right after the first one, at offset 978,542, comes the 7-Zip signature
+<code>37 7A BC AF 27 1C</code>. A 7,665-byte archive is appended to the picture. Image viewers ignore it; 7-Zip opens it without a password.</p>
+<pre class="log">@@R_CARVE@@
+@@R_7Z@@</pre>
+<p class="small">7-Zip prints the archive time in the listing machine’s zone (UTC−5 here), so “18:52:53” is 2019-12-15 23:52:53 UTC.</p>
+</div></div>
+<div class="card answer"><div class="label">Vici.rtf (Word RTF, default language Norwegian Bokmål; 33 words)</div><pre class="pt" style="white-space:pre-wrap;font-family:Georgia,serif">@@VICI@@</pre></div>
+<p class="small">The RTF has no hidden (<code>\v</code>) text and no other content besides Word’s theme and style tables. Its <code>\author</code>/<code>\operator</code> fields hold a personal name. It is redacted in the copy kept here (<code>src/forest_7z/Vici_redacted.rtf</code>) and not repeated in this report; see <a href="#series">series analysis</a> for why it matters. The file name “Vici” (“I conquered”) is the only
+Latin in the solved texts; see <a href="#p-itrsiv">Itrsiv iecntvai</a>, posted 62 minutes later.</p>
+
+<h2 id="p-pater">Pater Scientia <span class="b open">unsolved</span></h2>
+<p class="meta">2019-12-15 05:01 UTC · <a href="https://www.reddit.com/r/u_Beileag/comments/eaus0l/pater_scientia/">eaus0l</a> · no comments.
+Posted 11 minutes after Unveiled was solved in r/conspiracy.</p>
+<div class="card"><div class="label">Ciphertext (171 characters; ␣␣ marks the three double spaces)</div><pre class="ct">@@PATER_CT@@</pre></div>
+<ul>
+<li>Inventory: 137 letters, 26 spaces, 7 “.”, 1 “,”. Capitals P, S, Y, K, T, I, I, Z.</li>
+<li>Letter frequencies fit <b>unshifted</b> English (χ² 42.7 at shift 0 against ≥ 466 for any other Caesar shift; IC 0.057). The letters are English
+plaintext letters in a new order, so it is a transposition, not a substitution. Spaces and punctuation were moved too: the ciphertext’s “words” (lengths
+9, 3, 18, 1, 0, 4, …) have no English word structure. <i>w</i> is unusually common (9 of 137).</li>
+<li>Title: “Pater Scientia”, roughly “father of knowledge”. The letters could include <i>leeuwenhoek</i> (Leeuwenhoek is called the father of microbiology,
+and Meatlover93 named him), but nothing confirms it. There is no capital L.</li>
+<li>Searches (details <a href="#tried">below</a>): keyed columnar in both reading directions for widths 2–43 (simulated annealing), rail fence for 2–59 rails
+with every offset, redefence up to 6 rails, all route ciphers on 9×19, 3×57, 19×9, 57×3 and the 172-character grids, skip ciphers, AMSCO up to 7 columns and Myszkowski
+up to 6 columns. Each search recovered a planted 171-character English control. On the real text the best score is −6.1 per character
+(English about −4.0–4.3, shuffled about −7.7). None of the outputs contains a run of real words.</li>
+</ul>
+
+<h2 id="p-collab">Collaboration <span class="b part">partly identified</span></h2>
+<p class="meta">2019-12-15 18:34 UTC · <a href="https://www.reddit.com/r/u_Beileag/comments/eb2m61/collaboration/">eb2m61</a> · no comments</p>
+<div class="card"><div class="label">Ciphertext (40 characters)</div><pre class="ct">@@COLLAB_CT@@</pre></div>
+<p>The characters <code>: / / / . #</code> and digits make it a scrambled URL. Every character of <code>https://privnote.com/</code> is present,
+plus one <code>#</code>. Privnote links have the form <code>https://privnote.com/&lt;id&gt;#&lt;key&gt;</code>, and the note burns after one reading.
+The 18 characters left over are the id and key:</p>
+<pre class="ct">@@COLLAB_LEFT@@</pre>
+<p>A crib search over the transposition families that could turn the post into a string starting <code>https://privnote.com/</code> found nothing.
+It covered every columnar key up to width 24 (columns read down or up for widths up to 10, both directions), rail fence and redefence, all route pairs on the 2×20, 4×10, 5×8, 8×5, 10×4
+and 20×2 grids, skip ciphers, AMSCO up to 8 columns, Myszkowski up to 7, and double columnar up to 6×6. Each family found its planted control. The order
+looks freely shuffled; the title “Collaboration” may mean that readers were expected to share guesses. Privnote notes self-destruct when read and expire
+unread after at most 30 days, so the note is gone now even if the URL were rebuilt.</p>
+
+<h2 id="p-itrsiv">Itrsiv iecntvai <span class="b open">unsolved</span></h2>
+<p class="meta">2019-12-16 01:06 UTC · r/illuminati <a href="https://www.reddit.com/r/illuminati/comments/eb7s5h/itrsiv_iecntvai/">eb7s5h</a> ·
+body “[removed]” (<code>removed_by_category: moderator</code>); the text was never archived · no comments</p>
+<div class="card"><div class="label">Title</div><pre class="ct">@@ITRS_T@@</pre></div>
+<p>Only the 15-character title survives. Like the other scrambles it keeps capitals and spaces. Two-word anagrams from a 50k English word list plus a small Latin list
+(results below) include <i>invicti veritas</i>, <i>veritatis vinci</i>, <i>transitive vici</i> and <i>invicta revisit</i>. The Latin readings fit an hour-old
+file called “Vici”, but 11 two-word solutions exist, so none can be called the answer. (<i>Veritas vincit</i> is one <i>i</i> short.)</p>
+
+<h2 id="p-beckoning">Beckoning <span class="b open">unsolved</span></h2>
+<p class="meta">2019-12-16 05:29 UTC · r/ciphers <a href="https://www.reddit.com/r/ciphers/comments/ebatlb/beckoning/">ebatlb</a> · one comment (“Da fuq”)</p>
+<div class="card"><div class="label">Ciphertext (23 characters)</div><pre class="ct">@@BECK_CT@@</pre></div>
+<p>The last post: 21 letters (one capital Z) and two spaces. A capital Z also appears in Pater Scientia (as the last character) and twice in Collaboration.
+No three-word anagram from the 50k-word list uses all 21 letters, and the Z-words from a full English dictionary leave no sensible remainder.
+If the Z is dropped as a null, three-word anagrams appear: <i>enlightened help hunt</i>, <i>enlighten help hunted</i>, <i>enlighten then upheld</i>.
+That matches the Illuminati theme but is speculative. Rail fence, columnar (all keys up to width 8) and route scans gave nothing readable.</p>
+
+<h2 id="tools">Interactive decoder &amp; scramble workbench</h2>
+<div class="card">
+<div class="label">Decoder</div>
+<div class="row">Preset:
+<button data-preset="gen">Genesis</button><button data-preset="salv">Salvation</button><button data-preset="lab">Labour</button><button data-preset="unv">Unveiled</button></div>
+<textarea id="din"></textarea>
+<div class="row">Method <select id="dm"><option value="hex">HTML hex entities</option><option value="caesar">Caesar shift</option><option value="auto">Vigenère autokey</option><option value="vig">Vigenère (repeating key)</option></select>
+Key / shift <input type="text" id="dk" size="14" value="SIXTYFOUR">
+<button id="ddec">Decrypt</button><button id="denc">Encrypt</button></div>
+<div class="out" id="dout"></div>
+</div>
+<div class="card">
+<div class="label">Scramble workbench: type a candidate plaintext and see which characters are missing or left over</div>
+<div class="row">Scramble: <select id="ws"><option value="pater">Pater Scientia</option><option value="collab">Collaboration</option><option value="beck">Beckoning</option><option value="itrs">Itrsiv iecntvai</option></select>
+<label><input type="checkbox" id="wcase" checked> case-sensitive</label></div>
+<textarea id="win" placeholder="Type a guess…"></textarea>
+<div class="out" id="wout"></div>
+</div>
+
+<h2 id="tried">What was tried on the unsolved posts (with controls)</h2>
+<h3>Collaboration: crib search (planted control per family)</h3>
+<pre class="log">@@R_COLLAB@@</pre>
+<h3>Pater Scientia: exhaustive family scans (4-gram score per character; control = 171 chars of the Salvation + Labour plaintexts)</h3>
+<pre class="log">@@R_PATER@@</pre>
+<p class="small">The first columnar hill-climber in that log was too weak for widths of 11 and more (its controls failed), so it was replaced by the simulated-annealing run below.
+The ≈ −5.8 scores at widths 39–43 are overfitting: with only 4–5 rows per column, any text can be pushed toward English fragments.</p>
+<h3>Pater Scientia: keyed columnar by simulated annealing (controls at widths 7–23)</h3>
+<pre class="log">@@R_PATER_SA@@</pre>
+<p class="small">The controls show the annealer reaching the true control score (−4.25) or better at widths 7 and 11 in both directions, and in the inverse direction up to width 23. Read-off-by-column controls at widths 15–23 reach −5.1 to −5.8, which is partly readable text. Pater Scientia never rises above −6.1. Double columnar and arbitrary shuffles were not searched; a 171-character free anagram has too many readings to verify.</p>
+<h3>Short scrambles: anagram search</h3>
+<pre class="log">@@R_ANAG@@</pre>
+<h3>Short scrambles: transposition scan</h3>
+<pre class="log">@@R_SHORT@@</pre>
+
+<h2 id="files">Files</h2>
+<ul class="small">
+<li><code>src/reddit/</code>: raw JSON. Beileag posts and comments (Arctic Shift and pullpush), deleted-post stubs, the r/codebreaking eaklhf thread with comments,
+the r/conspiracy, r/Christian and r/weirdprofiles promotion threads, comments on Genesis, Forest or trees? and Beckoning, the 2024 r/ARG re-post, and a pullpush text search.</li>
+<li><code>src/qrco/</code>: current “unavailable” pages for the three QR links and the Nov 2020 Wayback copies. <code>src/wayback/</code>: profile (2025, gzip) and eaklhf thread (2023).</li>
+<li><code>src/forest_7z/</code>: <code>Vici_redacted.rtf</code> (author/operator name removed; otherwise byte-identical to the archived file) and <code>Vici.txt</code> (plain text). The copy in <code>img/</code> is trimmed at the JPEG end marker (978,544 bytes) so the archive's personal metadata is not republished here; download the original from i.redd.it and run <code>work/carve_forest_7z.py --jpeg ORIGINAL.jpg --extract DIR</code> to rebuild the archive. <code>src/deleted_placeholder_f416nh3cvi441.png</code>: what deleted images return.</li>
+<li><code>img/</code>: the three QR PNGs and the Forest photo exactly as served by i.redd.it; <code>thumb_panel.png</code>.</li>
+<li><code>work/</code>: <code>decode_solved.py</code> (decode + round-trip checks), <code>decode_qr.py</code>, <code>carve_forest_7z.py</code>, <code>translib.py</code> (transposition families),
+<code>collab_crib_search.py</code>, <code>pater_search.py</code>, <code>pater_columnar_sa.py</code>, <code>short_anagrams.py</code>, <code>short_scan.py</code>, <code>ngram.py</code> + <code>char_ngrams_3_4.tsv.gz</code>
+(built by <code>build_ngrams.py</code>), <code>make_figures.py</code>, <code>build_report.py</code> + <code>report_template.html</code> (this page).</li>
+<li><code>results/</code>: the logs shown above.</li>
+</ul>
+<details><summary>Solved plaintexts log</summary><pre class="log">@@R_SOLVED@@</pre></details>
+</main>
+<script>
+(function(){
+  var PRE = { gen: [@@JS_GEN@@, 'hex', ''], salv: [@@JS_SALV@@, 'caesar', '14'], lab: [@@JS_LAB@@, 'caesar', '4'], unv: [@@JS_UNV@@, 'auto', 'SIXTYFOUR'] };
+  var SCR = { pater: @@JS_PATER@@, collab: @@JS_COLLAB@@, beck: 'Hhel deZegtehpl netnuni', itrs: 'Itrsiv iecntvai' };
+  function $(id){ return document.getElementById(id); }
+  function shiftChar(c, k){
+    var o = c.charCodeAt(0);
+    if (o >= 65 && o <= 90) return String.fromCharCode((o - 65 + k + 2600) % 26 + 65);
+    if (o >= 97 && o <= 122) return String.fromCharCode((o - 97 + k + 2600) % 26 + 97);
+    return c;
+  }
+  function isL(c){ return /[A-Za-z]/.test(c); }
+  function keyNums(k){ var a = []; k.toUpperCase().replace(/[^A-Z]/g, '').split('').forEach(function(ch){ a.push(ch.charCodeAt(0) - 65); }); return a; }
+  function run(dec){
+    var t = $('din').value, m = $('dm').value, k = $('dk').value, out = '';
+    if (m === 'hex') {
+      if (dec) out = t.replace(/\\?&#x([0-9a-fA-F]+);\s?/g, function(_, h){ return String.fromCharCode(parseInt(h, 16)); });
+      else out = t.split('').map(function(c){ return '\\&#x' + c.charCodeAt(0).toString(16) + ';'; }).join(' ');
+    } else if (m === 'caesar') {
+      var s = parseInt(k, 10) || 0; if (!dec) s = -s;
+      out = t.split('').map(function(c){ return shiftChar(c, s); }).join('');
+    } else {
+      var key = keyNums(k); if (!key.length) { $('dout').textContent = 'key needs letters'; return; }
+      var ki = 0, res = [];
+      for (var i = 0; i < t.length; i++) {
+        var c = t[i]; if (!isL(c)) { res.push(c); continue; }
+        var up = c === c.toUpperCase(), x = c.toUpperCase().charCodeAt(0) - 65, kk;
+        if (m === 'vig') kk = key[ki % key.length]; else kk = key[ki];
+        ki++;
+        var y = dec ? (x - kk + 26) % 26 : (x + kk) % 26;
+        if (m === 'auto') key.push(dec ? y : x);
+        var ch = String.fromCharCode(y + 65); res.push(up ? ch : ch.toLowerCase());
+      }
+      out = res.join('');
+    }
+    $('dout').textContent = out;
+  }
+  $('ddec').onclick = function(){ run(true); };
+  $('denc').onclick = function(){ run(false); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function(b){
+    b.onclick = function(){ var p = PRE[b.getAttribute('data-preset')]; $('din').value = p[0]; $('dm').value = p[1]; $('dk').value = p[2]; run(true); };
+  });
+  PRE.unv && ($('din').value = PRE.unv[0]);
+  $('dm').value = 'auto'; run(true);
+  // workbench
+  function counts(s, cs){ var m = {}; s.split('').forEach(function(c){ if (!cs) c = c.toLowerCase(); m[c] = (m[c] || 0) + 1; }); return m; }
+  function show(c){ return c === ' ' ? '␣' : c; }
+  function wb(){
+    var cs = $('wcase').checked, src = SCR[$('ws').value], g = $('win').value.replace(/\n/g, ' ');
+    var a = counts(src, cs), b = counts(g, cs), miss = [], left = [];
+    Object.keys(b).forEach(function(c){ var d = b[c] - (a[c] || 0); for (var i = 0; i < d; i++) miss.push(show(c)); });
+    Object.keys(a).forEach(function(c){ var d = a[c] - (b[c] || 0); for (var i = 0; i < d; i++) left.push(show(c)); });
+    miss.sort(); left.sort();
+    var el = $('wout'); el.innerHTML = '';
+    var p1 = document.createElement('div'); p1.innerHTML = 'Scramble (' + src.length + ' chars): <span class="mono"></span>'; p1.lastChild.textContent = src; el.appendChild(p1);
+    var p2 = document.createElement('div'); p2.className = 'miss'; p2.textContent = miss.length ? 'Not available in the scramble: ' + miss.join(' ') : (g.length ? 'Every character you typed is available.' : ''); el.appendChild(p2);
+    var p3 = document.createElement('div'); p3.className = 'lefto'; p3.textContent = 'Still unused (' + left.length + '): ' + left.join(' '); el.appendChild(p3);
+  }
+  $('ws').onchange = wb; $('win').oninput = wb; $('wcase').onchange = wb; wb();
+  // autokey strip hover
+  var cells = document.querySelectorAll('#akstrip .ak');
+  Array.prototype.forEach.call(cells, function(c){
+    c.onmouseenter = function(){ var n = +c.getAttribute('data-n'); c.classList.add('hl'); if (cells[n + 9]) cells[n + 9].classList.add('hk'); };
+    c.onmouseleave = function(){ Array.prototype.forEach.call(cells, function(x){ x.classList.remove('hl'); x.classList.remove('hk'); }); };
+    c.title = 'cipher ' + c.children[0].textContent + ' - key ' + c.children[1].textContent + ' = plain ' + c.children[2].textContent;
+  });
+})();
+</script>
+</body>
+</html>

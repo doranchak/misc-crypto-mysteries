@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>u/Verdacht’s “Random Code” (r/decipher 2017): Base64 → binary → name acrostic</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f5f6f8; --border: #dcdfe4;
+  --text-primary: #191919; --text-secondary: #666666;
+  --series-1: #257de0; --series-2: #f47230; --grid: #e6e6e6;
+  --ok-bg: #e9f6ec; --bad-bg: #fdeee6; --hl: #fff3b0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #232527; --border: #3a3d42;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --series-1: #338ced; --series-2: #e76624; --grid: #2e3135;
+    --ok-bg: #15301c; --bad-bg: #3a2114; --hl: #5a4a00;
+  }
+}
+body { margin: 0; background: var(--surface-1); color: var(--text-primary);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1060px; margin: 0 auto; padding: 24px 22px 80px; }
+h1 { font-size: 1.7em; line-height: 1.25; margin: 0.3em 0 0.2em; }
+h2 { margin-top: 2.2em; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+h3 { margin-top: 1.5em; }
+a { color: var(--series-1); }
+code, pre, .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.9em; }
+pre { background: var(--surface-2); border: 1px solid var(--border); padding: 10px 12px; overflow-x: auto;
+  white-space: pre-wrap; word-break: break-all; }
+pre.nowrap { white-space: pre; word-break: normal; }
+.verdict { background: var(--surface-2); border-left: 5px solid var(--series-1); padding: 12px 18px; margin: 16px 0; }
+.verdict .big { font-family: Georgia, "Times New Roman", serif; font-size: 1.6em; font-weight: 700; }
+.muted { color: var(--text-secondary); }
+nav.toc { background: var(--surface-2); border: 1px solid var(--border); padding: 8px 18px; }
+nav.toc ol { margin: 6px 0; padding-left: 22px; columns: 2; }
+table { border-collapse: collapse; margin: 10px 0; }
+th, td { border: 1px solid var(--border); padding: 3px 8px; text-align: center; vertical-align: top; }
+th { background: var(--surface-2); }
+td.l, th.l { text-align: left; }
+td.big, .big { font-size: 1.05em; font-weight: 700; }
+tr.ok td { background: var(--ok-bg); }
+.scroll { overflow-x: auto; }
+table.b64 td { min-width: 30px; font-weight: 700; color: var(--text-secondary); }
+table.b64 td span { display: block; font-size: 0.7em; font-weight: 400; }
+table.b64 td.used { color: var(--text-primary); background: var(--ok-bg); }
+.chain { display: grid; grid-template-columns: 190px 1fr; gap: 6px 12px; align-items: baseline; }
+.chain .lab { font-weight: 700; }
+.chain .val { font-family: Menlo, Consolas, monospace; font-size: 0.88em; word-break: break-all;
+  background: var(--surface-2); border: 1px solid var(--border); padding: 4px 8px; }
+.cards { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 10px 0; }
+.word { display: flex; gap: 3px; padding: 4px; border: 1px dashed var(--border); border-radius: 6px; }
+.card { border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; text-align: center; cursor: default;
+  background: var(--surface-1); min-width: 34px; }
+.card .nm { font-size: 0.85em; }
+.card .nm b { color: var(--series-2); }
+.card .lt { display: block; font-family: Menlo, Consolas, monospace; font-weight: 700; font-size: 1.15em; color: var(--series-1); }
+.card.punct { border-style: dotted; }
+.card.hl, .cell.hl { background: var(--hl); }
+.cells { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0; }
+.cell { border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; font-family: Menlo, Consolas, monospace;
+  font-size: 10.5px; line-height: 1.3; text-align: center; cursor: default; }
+.cell .ch { display: block; font-size: 15px; font-weight: 700; }
+.cell .bn { display: block; color: var(--text-secondary); }
+.cell .bb { display: block; color: var(--series-1); }
+.cell.ctl .ch { color: var(--series-2); }
+.ctlb { display: inline-block; font-size: 0.75em; border: 1px solid var(--series-2); color: var(--series-2); border-radius: 3px; padding: 0 3px; margin: 0 2px; line-height: 1.2; }
+.cell.init .ch { color: var(--series-2); text-decoration: underline; }
+#vizinfo { min-height: 1.6em; margin: 8px 0; font-family: Menlo, Consolas, monospace; font-size: 0.9em; }
+textarea, input[type=text] { box-sizing: border-box; font-family: Menlo, Consolas, monospace; font-size: 13px;
+  background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); padding: 6px; }
+textarea { width: 100%; }
+button { font: inherit; padding: 3px 12px; cursor: pointer; }
+.out { background: var(--surface-2); border: 1px solid var(--border); padding: 8px 10px; min-height: 1.4em;
+  font-family: Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; white-space: pre-wrap; }
+.okmark { color: #1a7f37; font-weight: 700; }
+.badmark { color: #c2410c; font-weight: 700; }
+blockquote { margin: 8px 0; padding: 4px 14px; border-left: 4px solid var(--border); background: var(--surface-2); }
+img.fig { max-width: 100%; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<main>
+<h1>u/Verdacht’s “Random Code” (r/decipher, 2017): Base64 → 8-bit binary → a name acrostic</h1>
+<p class="muted">Reddit post <a href="https://www.reddit.com/r/decipher/comments/7kl6gl/random_code/">r/decipher 7kl6gl</a>,
+posted by u/Verdacht on 18 Dec 2017, 13:24 UTC. It got no comments, and the post was deleted some time before June 2023.
+Report written 15 Dec 2026.</p>
+
+<section id="verdict" class="verdict">
+<p><b>Status: SOLVED.</b> The post has three plain encoding layers. There is no key anywhere:</p>
+<ol>
+<li><b>Base64</b>, which decodes to 213 space-separated <b>8-bit binary</b> groups,</li>
+<li>which decode as <b>ASCII</b> to a list of 34 first names, “Penelope Eren Olaf Patricia … Ashley Yamada.”,</li>
+<li>and the <b>first letters of the names</b> spell the message. The cover text keeps the original punctuation:</li>
+</ol>
+<p class="big">“People disappear,” my father said that day.</p>
+<p>The binary also contains two odd control bytes, 0x1C and 0x1D. They are the <b>curly quotation marks</b> “ ” (U+201C/U+201D),
+cut down to their low byte by the text-to-binary converter the author used. If you restore them and re-encode with
+that 8-bit truncation, you get the posted Base64 back <b>character for character</b> (<a href="#verify">verification</a>).
+Seven other letter streams taken from the names (2nd letters, last letters, lengths and so on) score at the random level, and the
+same test catches 100% of planted English controls. So the acrostic is the last layer. As far as I can find, no solution
+was ever posted: the thread had no comments, and searches for the Base64 and for the sentence came up empty.</p>
+</section>
+
+<nav class="toc" id="toc"><b>Contents</b>
+<ol>
+<li><a href="#sources">Sources &amp; credits</a></li>
+<li><a href="#chain">The layers at a glance</a></li>
+<li><a href="#transcription">Transcription (all layers)</a></li>
+<li><a href="#viz">Visualizer</a></li>
+<li><a href="#keys">Key tables</a></li>
+<li><a href="#quotes">The two control bytes = curly quotes</a></li>
+<li><a href="#verify">Verification</a></li>
+<li><a href="#further">Any more layers? (calibrated)</a></li>
+<li><a href="#quote-search">Is the sentence a known quotation?</a></li>
+<li><a href="#context">About the poster</a></li>
+<li><a href="#tool">Encoder / decoder</a></li>
+<li><a href="#files">Files</a></li>
+</ol></nav>
+
+<h2 id="sources">1. Sources &amp; credits</h2>
+<ul>
+<li><b>Puzzle author:</b> Reddit user <b>u/Verdacht</b> (German for “suspicion”), post “Random Code” in r/decipher,
+  <a href="https://www.reddit.com/r/decipher/comments/7kl6gl/random_code/">https://www.reddit.com/r/decipher/comments/7kl6gl/random_code/</a>
+  (created 2017-12-18 13:24:00 UTC, score 1, 0 comments).</li>
+<li><b>Text of the post:</b> the raw <code>selftext</code> from the Arctic Shift archive
+  (<a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=7kl6gl">api/posts/ids?ids=7kl6gl</a>,
+  captured 2018-01-07) and pullpush
+  (<a href="https://api.pullpush.io/reddit/search/submission/?ids=7kl6gl">search/submission/?ids=7kl6gl</a>).
+  The two copies are identical, and both match the copy in the user's queue (2,556 characters).
+  Front end: <a href="https://undelete.pullpush.io/r/decipher/comments/7kl6gl/?show=all&amp;sort=top">undelete.pullpush.io</a>.</li>
+<li><b>Comments:</b> none. Arctic Shift and pullpush both return an empty comment list
+  (<a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=7kl6gl&amp;limit=100">comments/search?link_id=7kl6gl</a>).
+  The Wayback Machine capture of old.reddit from 2023-06-10
+  (<a href="https://web.archive.org/web/20230610010648/https://old.reddit.com/r/decipher/comments/7kl6gl/random_code/">web.archive.org/…/20230610010648</a>)
+  shows “no comments (yet)” and the author as <i>[deleted]</i> with an empty body. The post had been deleted by then.</li>
+<li><b>The poster's other activity</b> (Arctic Shift / pullpush author search, 10 posts and 22 comments) contains no sequel,
+  hint or solution. See <a href="#context">About the poster</a>.</li>
+<li><b>Solution:</b> this report. I found no earlier public solution. A web search for the opening of the Base64
+  and for the decoded sentence turned up nothing related.</li>
+</ul>
+
+<h2 id="chain">2. The layers at a glance</h2>
+<div class="chain">
+<div class="lab">0 · posted text</div><div class="val">MDAwMTExMDAgMDEwMTAwMDAgMDExMDAxMDEgMDExMDExMTAg… (2,556 chars, ends “…MDAxMDExMTA=”)</div>
+<div class="lab">1 · Base64 →</div><div class="val">00011100 01010000 01100101 01101110 01100101 … (213 groups of 8 bits)</div>
+<div class="lab">2 · binary → ASCII</div><div class="val"><span class="ctlb">1C</span>Penelope Eren Olaf Patricia Leo Ester Dan Isaac Sarah Allan Patrick Prince Eric Amanda Roxanne,<span class="ctlb">1D</span> Monika Yu Frank Annie Tess Harry Erwin Robin Sally Albert Ian Desmond Trevor Henry Arthur Teresa Day Ashley Yamada.</div>
+<div class="lab">2b · <span class="ctlb">1C</span> <span class="ctlb">1D</span> = “ ”</div><div class="val">“Penelope … Roxanne,” Monika … Yamada.</div>
+<div class="lab">3 · first letters</div><div class="val">“PEOPLEDISAPPEAR,” MYFATHERSAIDTHATDAY.</div>
+<div class="lab">plaintext</div><div class="val" style="font-family: Georgia, serif; font-size: 1.15em; font-weight: 700">“People disappear,” my father said that day.</div>
+</div>
+<p>Each character of the name text becomes exactly <b>12 Base64 characters</b>: the 9 characters “<code>bbbbbbbb</code>” + space are 9 bytes, which Base64 turns into 3×4 characters.
+So the Base64 is just 213 fixed 12-character blocks, one per character (see <a href="#keys">key table</a>). The last block
+ends in “<code>=</code>” because the final group has no trailing space.</p>
+
+<h2 id="transcription">3. Transcription (all layers)</h2>
+<h3>Layer 0: the post (Base64, 2,556 characters, as in the archive)</h3>
+<pre id="b64full"></pre>
+<h3>Layer 1: Base64 decoded (213 groups of 8 bits)</h3>
+<pre id="binfull"></pre>
+<h3>Layer 2: binary as ASCII (control bytes shown as [1C] [1D])</h3>
+<pre id="txtfull"></pre>
+<h3>Layer 3: acrostic</h3>
+<pre>PEOPLE DISAPPEAR MY FATHER SAID THAT DAY
+“People disappear,” my father said that day.</pre>
+<p class="muted">The cover text marks word breaks only through punctuation. The split into words above is the only
+sensible English reading of the 34 letters.</p>
+
+<h2 id="viz">4. Visualizer</h2>
+<p>Top: the 34 names grouped by plaintext word, with punctuation cards. Bottom: all 213 characters, each with its 8-bit group
+and its 12-character Base64 block. Hover a name card or a cell to see the matching characters and Base64 blocks.</p>
+<div id="vizinfo">&nbsp;</div>
+<div class="cards" id="cards"></div>
+<label><input type="checkbox" id="restoreQ" checked> show 0x1C/0x1D as the curly quotes they stand for</label>
+<div class="cells" id="cells"></div>
+
+<h2 id="keys">5. Key tables</h2>
+<h3>5a. Base64 alphabet (RFC 4648, standard). Green = used in the post (@@NUSED64@@ of 64: <code>@@USED64@@</code>)</h3>
+<p>The post uses only a few Base64 symbols because the underlying text has just three characters: 0, 1 and space.</p>
+<div class="scroll"><table class="b64">@@B64TAB@@</table></div>
+<h3>5b. Every character ↔ 8-bit group ↔ 12-character Base64 block (complete, 41 symbols)</h3>
+<p>This mapping is one-to-one: each symbol stands for exactly one character, and each character always gets the same block.
+The table therefore serves as both the symbol → letter key and the letter → symbol key.</p>
+<div class="scroll"><table>
+<tr><th>char</th><th>byte</th><th>8-bit group</th><th>Base64 block (12 chars)</th><th>count</th><th class="l">note</th></tr>
+@@KEYROWS@@
+</table></div>
+<h3>5c. Acrostic: position → name → letter</h3>
+<div class="scroll"><table>
+<tr><th>#</th><th class="l">name</th><th>letter</th><th class="l">plaintext word</th></tr>
+@@POSROWS@@
+</table></div>
+<h3>5d. Acrostic: letter → names used</h3>
+<table>
+<tr><th>letter</th><th>count</th><th class="l">names</th></tr>
+@@LETROWS@@
+</table>
+<p class="muted">The message does not use the letters <code>@@UNUSED@@</code>. Several letters get more than one name,
+but no name appears twice, and nothing about which name was picked carries information beyond its initial.</p>
+
+<h2 id="quotes">6. The two control bytes are curly quotes</h2>
+<p>The decoded bytes are all printable ASCII except two: <b>0x1C</b> (position 0, before “Penelope”) and <b>0x1D</b>
+(position 96, right after “Roxanne,”). In ASCII these are the “file separator” and “group separator” controls,
+which no one would type. They sit exactly where an opening and a closing quotation mark belong in the decoded sentence:</p>
+<pre>U+201C “  = 00100000 00011100  → keep only the last 8 bits → 00011100 = 0x1C
+U+201D ”  = 00100000 00011101  → keep only the last 8 bits → 00011101 = 0x1D</pre>
+<p>Many online “text to binary” converters do <code>("00000000" + c.charCodeAt(0).toString(2)).slice(-8)</code>.
+That pads short codes to 8 bits but also cuts longer ones (here 14 bits) down to their low byte. The author typed or pasted the
+sentence with typographic quotes, as word processors and phones insert automatically, and the converter turned them into 0x1C/0x1D.
+No 8-bit code page explains the bytes: curly quotes are 0x93/0x94 in Windows-1252 and 0xD2/0xD3 in MacRoman.</p>
+
+<h2 id="verify">7. Verification</h2>
+<p><code>work/decode.py</code> decodes every layer from the archived <code>selftext</code>. It then rebuilds the cover text with
+real curly quotes, re-encodes it with the 8-bit truncation, Base64-encodes the result and compares it with the post.
+They match exactly (all 2,556 characters). The same check runs live in the <a href="#tool">encoder</a>
+(“Reproduce the post” button). Full log (<code>results/decode.txt</code>):</p>
+<pre>@@DECODE_TXT@@</pre>
+
+<h2 id="further">8. Any more layers? (calibrated)</h2>
+<p>The poster gave no hints, and the cover text could in principle hide a second message. I extracted seven letter streams
+from the 34 names. Each was scored with the AZdecrypt English 5-gram table, taking the best of 52 variants
+(26 Caesar shifts × forwards/backwards) so that a shifted or reversed second layer would still show up.
+The scores were compared with:</p>
+<ul>
+<li><b>NULL:</b> 20,000 random 34-letter strings drawn from the names' own letter frequencies (same best-of-52 statistic);</li>
+<li><b>PLANTED:</b> 2,000 windows of 34 letters of public-domain English, each given a random Caesar shift and a random reversal.</li>
+</ul>
+<pre class="nowrap">@@FURTHER_TXT@@</pre>
+<p>All planted English windows clear the NULL 99.9th-percentile line. Only the first-letter acrostic does among the real streams.
+The 2nd-letter stream reaches the 98.5th percentile, but that is unremarkable when seven streams are tested, and it stays far
+below the weakest planted English window. The bit level has nothing extra either: every group is exactly 8 bits, the Base64 padding bits are standard,
+and the only bytes outside printable ASCII are the two quotation marks explained above.
+The username <i>Verdacht</i> is German, but nothing in the text is German.</p>
+<p class="muted">A note on the names: they look picked only for their initials. A few are anime or game characters the poster
+may have had in mind, for example Eren, Erwin and Annie from <i>Attack on Titan</i>, or Monika from <i>Doki Doki Literature Club</i>,
+a game the poster later posted about. Nothing in their order or choice carries more information (see table above).</p>
+
+<h2 id="quote-search">9. Is the sentence a known quotation?</h2>
+<p>As far as I can tell, no. Web searches for “People disappear,” together with “my father said (that day)”, found nothing.
+I also scanned large local text corpora for the sentence (Project Gutenberg 61k books, BookCorpusOpen, an AO3 fan-fiction sample,
+a creepypasta collection and OpenSubtitles 2018 English). To find a match, the scanner needed “people disappear” followed
+within 60 characters by father/dad, or “my father said that day” with “disappear” within the 400 characters before it.
+The scanner was first tested on a planted copy of the sentence, which it found under both patterns. Summary
+(<code>work/phrase_scan.py</code>, <code>work/run_phrase_scan.sh</code>):</p>
+<pre class="nowrap">@@SCAN_TXT@@</pre>
+<p>I read every hit: four pattern-A hits in the books (two in AO3, two in BookCorpus) and two in the subtitles (the same
+subtitle line, listed twice). Each is a different sentence about people going missing, with a father or dad mentioned nearby.
+None of them is this sentence or a variant of it, and the stricter pattern B (“my father said that day”) matched nothing in any corpus.</p>
+<p>The line reads like the first sentence of a story. The poster wrote prompts for r/WritingPrompts in July 2017, one of them
+about a country whose culture is wiped away while only a handful of people notice. A story opening of their own
+is therefore the most likely source. That is an inference, not something the poster confirmed.</p>
+
+<h2 id="context">10. About the poster</h2>
+<ul>
+<li>2017-07-19: two r/WritingPrompts prompts, “[WP] Your country's culture is wiped away from existance and only you and a handful of people knows what is happening.”
+  (<a href="https://www.reddit.com/r/WritingPrompts/comments/6o6659/">6o6659</a>) and “[WP] "Your childhood is a memory that will never be forgotten"”
+  (<a href="https://www.reddit.com/r/WritingPrompts/comments/6o6g79/">6o6g79</a>). Neither got any stories.</li>
+<li>2017-12-18: this post (r/decipher). It is the poster's only puzzle post, and they left no comment on it.</li>
+<li>2018-04-23: r/DDLC “Script.rpa // Hidden Base64” (<a href="https://www.reddit.com/r/DDLC/comments/8e8xs4/">8e8xs4</a>).
+  The poster had found the Base64-encoded note hidden in <i>Doki Doki Literature Club</i>'s script file, then commented that it was already known from Dan Salvato's Twitter.
+  This shows they were interested in Base64-hidden messages at the time.</li>
+<li>Later posts are unrelated (osu!, League of Legends card designs, Shadowverse codes, 2019–2025). The account is still active,
+  but the “Random Code” post itself was deleted.</li>
+</ul>
+
+<h2 id="tool">11. Encoder / decoder</h2>
+<h3>Decoder</h3>
+<p>Paste Base64 (or binary groups). The decoder shows each layer and reads the first-letter acrostic, keeping punctuation.</p>
+<textarea id="decIn" rows="4"></textarea>
+<p><button id="decBtn">Decode</button> <button id="decLoad">Load the post</button></p>
+<div class="out" id="decOut"></div>
+<h3>Encoder (u/Verdacht's method)</h3>
+<p>Type a sentence. Each letter becomes a first name with that initial, punctuation is kept, every character becomes an 8-bit group
+(with the same low-byte truncation, so “ ” become 0x1C/0x1D), and the result is Base64-encoded.</p>
+<input type="text" id="encIn" style="width:100%" value="“People disappear,” my father said that day.">
+<p><label><input type="checkbox" id="encOP" checked> use u/Verdacht's own 34 names when the letters match the original</label>
+<label style="margin-left:14px"><input type="checkbox" id="encTrunc" checked> truncate code points to 8 bits (as the original converter did)</label></p>
+<p><button id="encBtn">Encode</button> <button id="encRepro">Reproduce the post</button> <span id="encCheck"></span></p>
+<div class="out" id="encOut"></div>
+
+<h2 id="files">12. Files</h2>
+<ul>
+@@FILES@@
+</ul>
+<p class="muted">Scripts use paths relative to their own folder: <code>python3 work/decode.py</code> (layers + verification),
+<code>python3 work/further_layers.py</code> (calibrated layer test, needs numpy and the local AZdecrypt 5-gram table),
+<code>sh work/run_phrase_scan.sh &lt;python-with-pyarrow&gt; &lt;outdir&gt; &lt;corpus files…&gt;</code> (quotation search),
+<code>python3 work/build_report.py</code> (this page and the thumbnail panel).</p>
+</main>
+
+<script>
+"use strict";
+const B64 = "@@B64@@";
+const OPNAMES = @@NAMES_JSON@@;
+const WORDS = ["People", "disappear", "my", "father", "said", "that", "day"];
+
+function b64decode(s) { return atob(s.replace(/\s+/g, "")); }
+function showCh(c) { return c === "\x1c" ? "[1C]" : c === "\x1d" ? "[1D]" : c === " " ? "␣" : c; }
+function bits8(code, trunc) { const b = code.toString(2); return trunc ? ("00000000" + b).slice(-8) : (b.length < 8 ? ("00000000" + b).slice(-8) : b); }
+
+const BIN = b64decode(B64);
+const GROUPS = BIN.split(" ");
+const TXT = GROUPS.map(g => String.fromCharCode(parseInt(g, 2))).join("");
+
+// transcription blocks
+document.getElementById("b64full").textContent = B64.match(/.{1,96}/g).join("\n");
+(function () {
+  const lines = [];
+  for (let i = 0; i < GROUPS.length; i += 10) lines.push(GROUPS.slice(i, i + 10).join(" "));
+  document.getElementById("binfull").textContent = lines.join("\n");
+})();
+document.getElementById("txtfull").textContent = TXT.replace("\x1c", "[1C]").replace("\x1d", "[1D]");
+
+// ---------- visualizer ----------
+const nameSpans = [];
+(function () {
+  const re = /[A-Za-z]+/g; let m;
+  while ((m = re.exec(TXT)) !== null) nameSpans.push([m.index, m.index + m[0].length, m[0]]);
+})();
+const owner = new Array(TXT.length).fill(-1);
+nameSpans.forEach((s, k) => { for (let i = s[0]; i < s[1]; i++) owner[i] = k; });
+
+const cardsEl = document.getElementById("cards");
+const cellsEl = document.getElementById("cells");
+const info = document.getElementById("vizinfo");
+const cardEls = [];
+const cellEls = [];
+
+function highlight(k, on) {
+  if (k < 0) return;
+  const s = nameSpans[k];
+  cardEls[k].classList.toggle("hl", on);
+  for (let i = s[0]; i < s[1]; i++) cellEls[i].classList.toggle("hl", on);
+  if (on) {
+    const b = B64.slice(12 * s[0], 12 * s[1]);
+    info.textContent = "#" + (k + 1) + " " + s[2] + " → " + s[2][0] + "   bytes " + s[0] + "–" + (s[1] - 1) +
+      "   Base64 chars " + (12 * s[0]) + "–" + (12 * s[1] - 1) + ": " + b.slice(0, 48) + (b.length > 48 ? "…" : "");
+  }
+}
+
+function punctCard(t) {
+  const d = document.createElement("div");
+  d.className = "card punct";
+  d.innerHTML = "<span class='nm'>&nbsp;</span><span class='lt'></span>";
+  d.querySelector(".lt").textContent = t;
+  return d;
+}
+
+(function buildCards() {
+  let k = 0;
+  cardsEl.appendChild(punctCard("“"));
+  WORDS.forEach((w, wi) => {
+    const wd = document.createElement("div");
+    wd.className = "word";
+    for (let j = 0; j < w.length; j++, k++) {
+      const s = nameSpans[k];
+      const c = document.createElement("div");
+      c.className = "card";
+      const nm = document.createElement("span"); nm.className = "nm";
+      const b = document.createElement("b"); b.textContent = s[2][0];
+      nm.appendChild(b); nm.appendChild(document.createTextNode(s[2].slice(1)));
+      const lt = document.createElement("span"); lt.className = "lt"; lt.textContent = w[j];
+      c.appendChild(nm); c.appendChild(lt);
+      const kk = k;
+      c.addEventListener("mouseenter", () => highlight(kk, true));
+      c.addEventListener("mouseleave", () => highlight(kk, false));
+      cardEls.push(c);
+      wd.appendChild(c);
+    }
+    cardsEl.appendChild(wd);
+    if (wi === 1) { cardsEl.appendChild(punctCard(",")); cardsEl.appendChild(punctCard("”")); }
+  });
+  cardsEl.appendChild(punctCard("."));
+})();
+
+function buildCells() {
+  const restore = document.getElementById("restoreQ").checked;
+  cellsEl.innerHTML = "";
+  cellEls.length = 0;
+  for (let i = 0; i < TXT.length; i++) {
+    const ch = TXT[i];
+    const d = document.createElement("div");
+    d.className = "cell";
+    if (ch < " ") d.classList.add("ctl");
+    if (owner[i] >= 0 && nameSpans[owner[i]][0] === i) d.classList.add("init");
+    const a = document.createElement("span"); a.className = "ch";
+    a.textContent = ch === "\x1c" ? (restore ? "“" : "1C") : ch === "\x1d" ? (restore ? "”" : "1D") : showCh(ch);
+    const bn = document.createElement("span"); bn.className = "bn"; bn.textContent = GROUPS[i];
+    const bb = document.createElement("span"); bb.className = "bb"; bb.textContent = B64.slice(12 * i, 12 * i + 12);
+    d.appendChild(a); d.appendChild(bn); d.appendChild(bb);
+    const k = owner[i];
+    d.addEventListener("mouseenter", () => {
+      if (k >= 0) highlight(k, true);
+      else info.textContent = "byte " + i + ": 0x" + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0") +
+        " " + JSON.stringify(ch) + (ch === "\x1c" ? "  (low byte of U+201C “)" : ch === "\x1d" ? "  (low byte of U+201D ”)" : "");
+    });
+    d.addEventListener("mouseleave", () => { if (k >= 0) highlight(k, false); });
+    cellEls.push(d);
+    cellsEl.appendChild(d);
+  }
+}
+buildCells();
+document.getElementById("restoreQ").addEventListener("change", buildCells);
+
+// ---------- decoder ----------
+function decodeAny(s) {
+  s = s.trim();
+  const lines = [];
+  let bin;
+  if (/^[01\s]+$/.test(s)) { bin = s; lines.push("input looks like binary groups"); }
+  else {
+    try { bin = b64decode(s); } catch (e) { return "not valid Base64: " + e.message; }
+    lines.push("Base64 → " + bin.length + " characters: " + bin.slice(0, 80) + (bin.length > 80 ? "…" : ""));
+  }
+  const gs = bin.trim().split(/\s+/);
+  if (!gs.every(g => /^[01]+$/.test(g))) {
+    lines.push("(the decoded text is not binary groups; shown as is)");
+    lines.push(bin);
+    return lines.join("\n");
+  }
+  let txt = gs.map(g => String.fromCharCode(parseInt(g, 2))).join("");
+  lines.push(gs.length + " binary groups → text:");
+  lines.push(txt.replace(/\x1c/g, "[1C]").replace(/\x1d/g, "[1D]"));
+  txt = txt.replace(/\x1c/g, "“").replace(/\x1d/g, "”");
+  lines.push("with [1C]/[1D] read as “ ”:");
+  lines.push(txt);
+  let acro = "", prevPunct = false;
+  const re = /[A-Za-z]+|\s+|[^A-Za-z\s]/g; let m;
+  while ((m = re.exec(txt)) !== null) {
+    if (/^\s/.test(m[0])) { if (prevPunct) acro += " "; continue; }
+    const isName = /[A-Za-z]/.test(m[0][0]);
+    acro += isName ? m[0][0].toUpperCase() : m[0];
+    prevPunct = !isName;
+  }
+  lines.push("first letters (punctuation kept):");
+  lines.push(acro);
+  return lines.join("\n");
+}
+document.getElementById("decBtn").addEventListener("click", () => {
+  document.getElementById("decOut").textContent = decodeAny(document.getElementById("decIn").value);
+});
+document.getElementById("decLoad").addEventListener("click", () => {
+  document.getElementById("decIn").value = B64;
+  document.getElementById("decOut").textContent = decodeAny(B64);
+});
+
+// ---------- encoder ----------
+const BANK = {
+  A: ["Allan", "Amanda", "Annie", "Albert", "Arthur", "Ashley"], B: ["Bella", "Bruno", "Beatrice"],
+  C: ["Clara", "Carl", "Chloe"], D: ["Dan", "Desmond", "Day", "Diana"], E: ["Eren", "Ester", "Eric", "Erwin"],
+  F: ["Frank", "Fiona"], G: ["Grace", "Gordon"], H: ["Harry", "Henry", "Hannah"], I: ["Isaac", "Ian", "Iris"],
+  J: ["James", "Julia"], K: ["Kate", "Kevin"], L: ["Leo", "Lily"], M: ["Monika", "Martin"], N: ["Nora", "Noah"],
+  O: ["Olaf", "Olivia"], P: ["Penelope", "Patricia", "Patrick", "Prince"], Q: ["Quinn", "Quentin"],
+  R: ["Roxanne", "Robin", "Rupert"], S: ["Sarah", "Sally", "Simon"], T: ["Tess", "Trevor", "Teresa", "Thomas"],
+  U: ["Uma", "Ulrich"], V: ["Victor", "Vera"], W: ["Walter", "Wendy"], X: ["Xavier", "Xena"], Y: ["Yu", "Yamada", "Yvonne"],
+  Z: ["Zoe", "Zack"]
+};
+const OPENERS = "“‘([«";
+function coverText(sentence, useOP) {
+  const letters = sentence.toUpperCase().replace(/[^A-Z]/g, "");
+  const opInit = OPNAMES.map(n => n[0]).join("");
+  const sameAsOP = useOP && letters === opInit;
+  const used = {};
+  let out = "", needSpace = false, k = 0;
+  const chars = Array.from(sentence);
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    if (/[A-Za-z]/.test(c)) {
+      const L = c.toUpperCase();
+      let name;
+      if (sameAsOP) name = OPNAMES[k];
+      else { const list = BANK[L]; used[L] = (used[L] || 0); name = list[used[L] % list.length]; used[L]++; }
+      out += (needSpace ? " " : "") + name; needSpace = true; k++;
+    } else if (/\s/.test(c)) {
+      continue;
+    } else {
+      const opening = OPENERS.includes(c) || (c === '"' && (i === 0 || /\s/.test(chars[i - 1])));
+      if (opening) { out += (needSpace ? " " : "") + c; needSpace = false; }
+      else { out += c; needSpace = true; }
+    }
+  }
+  return out;
+}
+function toBinary(text, trunc) {
+  return Array.from(text).map(c => bits8(c.codePointAt(0), trunc)).join(" ");
+}
+function encode() {
+  const s = document.getElementById("encIn").value;
+  const cover = coverText(s, document.getElementById("encOP").checked);
+  const bin = toBinary(cover, document.getElementById("encTrunc").checked);
+  const b64 = btoa(bin);
+  document.getElementById("encOut").textContent = "cover text:\n" + cover + "\n\nbinary:\n" + bin + "\n\nBase64:\n" + b64;
+  const chk = document.getElementById("encCheck");
+  if (b64 === B64) { chk.className = "okmark"; chk.textContent = "✓ identical to u/Verdacht's post (2,556 chars)"; }
+  else { chk.className = "muted"; chk.textContent = "(differs from the post)"; }
+  return b64;
+}
+document.getElementById("encBtn").addEventListener("click", encode);
+document.getElementById("encRepro").addEventListener("click", () => {
+  document.getElementById("encIn").value = "“People disappear,” my father said that day.";
+  document.getElementById("encOP").checked = true;
+  document.getElementById("encTrunc").checked = true;
+  encode();
+});
+encode();
+</script>
+</body>
+</html>

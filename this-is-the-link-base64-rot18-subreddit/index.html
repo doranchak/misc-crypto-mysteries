@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“This is the link” (r/Cipher 2022): Base64 → ROT18 → A1Z26 → Caesar = r/cipherbutprivate</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f5f6f8; --border: #dcdfe4;
+  --text-primary: #191919; --text-secondary: #666666;
+  --series-1: #257de0; --series-2: #f47230; --grid: #e6e6e6;
+  --ok-bg: #e9f6ec; --bad-bg: #fdeee6; --hl: #fff3b0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #232527; --border: #3a3d42;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --series-1: #338ced; --series-2: #e76624; --grid: #2e3135;
+    --ok-bg: #15301c; --bad-bg: #3a2114; --hl: #5a4a00;
+  }
+}
+body { margin: 0; background: var(--surface-1); color: var(--text-primary);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1060px; margin: 0 auto; padding: 24px 22px 80px; }
+h1 { font-size: 1.7em; line-height: 1.25; margin: 0.3em 0 0.2em; }
+h2 { margin-top: 2.2em; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+h3 { margin-top: 1.5em; }
+a { color: var(--series-1); }
+code, pre, .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.9em; }
+pre { background: var(--surface-2); border: 1px solid var(--border); padding: 10px 12px; overflow-x: auto;
+  white-space: pre-wrap; word-break: break-all; }
+.verdict { background: var(--surface-2); border-left: 5px solid var(--series-1); padding: 12px 18px; margin: 16px 0; }
+.verdict .big { font-family: Menlo, Consolas, monospace; font-size: 1.2em; font-weight: 700; word-break: break-all; }
+.muted { color: var(--text-secondary); }
+nav.toc { background: var(--surface-2); border: 1px solid var(--border); padding: 8px 18px; }
+nav.toc ol { margin: 6px 0; padding-left: 22px; columns: 2; }
+table { border-collapse: collapse; margin: 10px 0; }
+th, td { border: 1px solid var(--border); padding: 3px 8px; text-align: center; vertical-align: top; }
+th { background: var(--surface-2); }
+td.l, th.l { text-align: left; }
+tr.ok td { background: var(--ok-bg); }
+.wide { width: 100%; }
+.scroll { overflow-x: auto; }
+.chain { display: grid; grid-template-columns: 150px repeat(16, minmax(34px, 1fr)); gap: 4px; align-items: stretch; }
+.chain .lab { font-size: 0.85em; padding: 4px 2px; text-align: left; }
+.chain .lab b { display: block; font-size: 1.05em; }
+.chain .c { border: 1px solid var(--border); border-radius: 5px; text-align: center; padding: 6px 0;
+  font-family: Menlo, Consolas, monospace; font-size: 1.05em; cursor: default; background: var(--surface-1); }
+.chain .c.l3 { border-color: var(--series-2); color: var(--series-2); font-weight: 700; }
+.chain .c.l4 { border-color: var(--series-1); color: var(--series-1); font-weight: 700; }
+.chain .c.hl { background: var(--hl); }
+.b64 { font-family: Menlo, Consolas, monospace; font-size: 1.05em; word-break: break-all; letter-spacing: 0.02em;
+  background: var(--surface-2); border: 1px solid var(--border); padding: 8px 10px; }
+.b64 span.hl { background: var(--hl); outline: 1px solid var(--series-2); }
+#vizinfo { min-height: 1.6em; margin: 8px 0; }
+.keygrid { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.keygrid div { border: 1px solid var(--border); min-width: 40px; text-align: center; padding: 2px 0; }
+.keygrid b { display: block; font-family: Menlo, Consolas, monospace; font-size: 1.05em; }
+.keygrid span { color: var(--text-secondary); font-size: 0.78em; font-family: Menlo, Consolas, monospace; }
+.keygrid .na b { color: var(--text-secondary); font-weight: 400; }
+textarea, input[type=text], input[type=number] { box-sizing: border-box; font-family: Menlo, Consolas, monospace; font-size: 13px;
+  background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); padding: 6px; }
+textarea { width: 100%; }
+button { font: inherit; padding: 3px 12px; cursor: pointer; }
+.out { background: var(--surface-2); border: 1px solid var(--border); padding: 8px 10px; min-height: 1.4em;
+  font-family: Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; white-space: pre-wrap; }
+.warn { border-left: 4px solid var(--series-2); padding: 4px 12px; background: var(--surface-2); }
+blockquote { margin: 8px 0; padding: 4px 14px; border-left: 4px solid var(--border); background: var(--surface-2); }
+img.fig { max-width: 100%; border: 1px solid var(--border); }
+pre.nowrap { white-space: pre; word-break: normal; }
+table.tl td:first-child { white-space: nowrap; }
+.tag { display: inline-block; font-size: 0.78em; padding: 0 6px; border-radius: 4px; border: 1px solid var(--border); }
+.tag.op { border-color: var(--series-1); color: var(--series-1); }
+.tag.del { border-color: var(--series-2); color: var(--series-2); }
+</style>
+</head>
+<body>
+<main>
+<p class="muted">misc-crypto-mysteries · r/Cipher post <code>szxzyr</code> by u/23022022 · report written 2026-12-14</p>
+<h1>“This is the link”: a Base64 subreddit name that hides <code>r/cipherbutprivate</code> (r/Cipher, February 2022)</h1>
+
+<div class="verdict" id="result">
+  <p><b>Status: SOLVED in the thread in 2022, and checked again here.</b> The post body is a single link,
+  <code>https://www.reddit.com/r/NjUgNjEgNzggNjAgNjcgNzAgNCA3IDYgNzggNzAgNjEgOCAzIDYgNjc=</code>. That cannot be a real
+  subreddit, because it is 56 characters long and contains “=”. Reddit names are 3–21 letters, digits or “_”.
+  The name is a four-layer puzzle:</p>
+  <ol>
+    <li><b>Base64</b> → <code>65 61 78 60 67 70 4 7 6 78 70 61 8 3 6 67</code></li>
+    <li><b>ROT18</b>, the OP’s hint. ROT18 is ROT13 on letters plus ROT5 on digits, and here only digits are present, so each digit gets +5 mod 10 →
+        <code>10 16 23 15 12 25 9 2 1 23 25 16 3 8 1 12</code></li>
+    <li><b>A1Z26</b> → <code>JPWOLYIBAWYPCHAL</code></li>
+    <li><b>Caesar shift back 7</b> (ROT19) → <code>CIPHERBUTPRIVATE</code></li>
+  </ol>
+  <p class="big">→ https://www.reddit.com/r/cipherbutprivate</p>
+  <p>The answer is a real subreddit. The poster created r/cipherbutprivate (title “cipher”) at 01:21:51 UTC on
+  24 Feb 2022, <b>6 min 19 s before</b> this post. <b>u/EZice</b> was first to solve it, about an hour after the
+  post and 15 minutes after the ROT18 hint. Their comment, a bare link to <code>r/cipherbutprivate</code>, was later
+  deleted, and I recovered it from a Wayback Machine capture. u/Im_Zayk then joined the subreddit and wrote “Hi!” in
+  its lounge. The destination holds nothing more to decode: a chat “Lounge” post, nine house rules (“Don’t post anything that
+  isn’t cipher”, …) and 2 members. Encoding “cipherbutprivate” with the same four steps gives back the posted
+  string exactly, character for character.</p>
+</div>
+
+<nav class="toc">
+<b>Contents</b>
+<ol start="0">
+  <li><a href="#result">Result</a></li>
+  <li><a href="#post">The post and thread (transcription)</a></li>
+  <li><a href="#credits">Sources and credits</a></li>
+  <li><a href="#layers">Layer-by-layer decode and key tables</a></li>
+  <li><a href="#viz">Interactive visualizer</a></li>
+  <li><a href="#tool">Encoder / decoder</a></li>
+  <li><a href="#verify">Verification and controls</a></li>
+  <li><a href="#destination">What was at r/cipherbutprivate</a></li>
+  <li><a href="#kljy">The later hint “KljyfwaJpwoly”</a></li>
+  <li><a href="#series">u/23022022’s puzzle spree (timeline)</a></li>
+  <li><a href="#zayk">Bonus: u/Im_Zayk’s reply puzzle “Solve.”</a></li>
+  <li><a href="#tried">Other readings tried and ruled out</a></li>
+  <li><a href="#files">Files</a></li>
+</ol>
+</nav>
+
+<p><img class="fig" src="img/thumb_panel.png" alt="The Base64 subreddit name decoded in four rows: numbers, ROT5 numbers, A1Z26 letters JPWOLYIBAWYPCHAL, and Caesar minus 7 giving CIPHERBUTPRIVATE" width="900"></p>
+
+<h2 id="post">1. The post and thread (transcription)</h2>
+<p>Post <a href="https://www.reddit.com/r/Cipher/comments/szxzyr/this_is_the_link/">r/Cipher szxzyr</a>,
+“This is the link”, by <b>u/23022022</b>. The account was created 2022-02-23 02:58:33 UTC, and its name is that date written as DDMMYYYY.
+Posted 2022-02-24 01:28:10 UTC, score 4, 6 comments. Raw <code>selftext</code> from Arctic Shift:</p>
+<pre>https://www.reddit.com/r/NjUgNjEgNzggNjAgNjcgNzAgNCA3IDYgNzggNzAgNjEgOCAzIDYgNjc=</pre>
+<div class="scroll">
+<table class="wide tl">
+<tr><th>time (UTC)</th><th>comment</th><th>author</th><th class="l">text</th></tr>
+<tr><td>02-24 02:13:53</td><td>hy6nlp9</td><td>u/23022022 <span class="tag op">OP</span></td><td class="l">Who can solve</td></tr>
+<tr><td>02-24 02:15:11</td><td>hy6nrxc</td><td>u/23022022 <span class="tag op">OP</span></td><td class="l">Hint: Translate this to ROT18</td></tr>
+<tr><td>02-24 02:17:08</td><td>hy6o18z</td><td>u/23022022 <span class="tag op">OP</span></td><td class="l">You can't solve?</td></tr>
+<tr class="ok"><td>02-24 02:30:08</td><td>hy6prwv</td><td>u/EZice <span class="tag del">deleted later</span></td><td class="l"><a href="https://www.reddit.com/r/cipherbutprivate">https://www.reddit.com/r/cipherbutprivate</a><br>
+  <span class="muted">Arctic Shift and pullpush both show “[deleted]”. The author and text come from the Wayback capture
+  <a href="https://web.archive.org/web/20220224023033/https://www.reddit.com/r/Cipher/comments/szxzyr/comment/hy6prwv/">20220224023033</a>, taken 25 s after posting.</span></td></tr>
+<tr><td>02-24 16:49:47</td><td>hy9enf3</td><td>u/tyler-erie</td><td class="l">Great now I have computer aids and an indian man is selling me life insurance through my front door <span class="muted">(joke about clicking odd links)</span></td></tr>
+<tr><td>02-25 00:04:04</td><td>hybb0mz</td><td>u/23022022 <span class="tag op">OP</span></td><td class="l">KljyfwaJpwoly</td></tr>
+<tr class="ok"><td>02-27 02:18:05</td><td>hylda9b</td><td>u/Im_Zayk (reply to hybb0mz)</td><td class="l">DECRYPTCIPHER</td></tr>
+</table>
+</div>
+
+<h2 id="credits">2. Sources and credits</h2>
+<ul>
+  <li><b>u/23022022</b>, the puzzle author (2022). Post: <a href="https://www.reddit.com/r/Cipher/comments/szxzyr/this_is_the_link/">reddit.com/r/Cipher/comments/szxzyr</a>.</li>
+  <li><b>u/EZice</b> gave the first solution, a link to <code>r/cipherbutprivate</code> in deleted comment hy6prwv
+      (<a href="https://web.archive.org/web/20220224023033/https://www.reddit.com/r/Cipher/comments/szxzyr/comment/hy6prwv/">Wayback</a>).
+      Later they also correctly guessed <code>r/DecryptCipher</code> for the follow-up “Vegenère” post (deleted comment hy87wq9,
+      <a href="https://web.archive.org/web/20220224112002/https://www.reddit.com/r/Cipher/comments/t05l9d/comment/hy87wq9/">Wayback</a>).</li>
+  <li><b>u/Im_Zayk</b> reached the subreddit (“Hi!” in
+      <a href="https://www.reddit.com/r/cipherbutprivate/comments/szxv5j/rcipherbutprivate_lounge/">the r/cipherbutprivate lounge</a>,
+      2022-02-24 04:04:32 UTC). They also decoded the OP’s “KljyfwaJpwoly” as DECRYPTCIPHER and posted their own reply puzzle
+      (<a href="#zayk">§10</a>).</li>
+  <li>The sibling puzzles were solved by <b>u/JasonStrode</b> (Caesar+Base64 → CipherBrowser, and the Caesar-6 reply) and <b>u/NickSB2013</b>
+      (Base32 + Vigenère, key “cryptii”). Details in <a href="#series">§9</a>.</li>
+  <li>Archives used: Arctic Shift (<code>arctic-shift.photon-reddit.com/api/posts/ids</code>, <code>comments/search?link_id=</code>,
+      <code>posts/search?author=</code>, <code>posts/search?subreddit=</code>), pullpush (<code>api.pullpush.io/reddit/search/comment/?link_id=</code>),
+      and Wayback Machine captures of the post, the deleted comments and both lounges, all made on 24 Feb 2022 (list in <a href="#files">Files</a>).
+      I found no other public write-up.</li>
+</ul>
+
+<h2 id="layers">3. Layer-by-layer decode and key tables</h2>
+<h3>Layer 0: the “subreddit” name</h3>
+<p><code>NjUgNjEgNzggNjAgNjcgNzAgNCA3IDYgNzggNzAgNjEgOCAzIDYgNjc=</code> is 56 characters and ends in “=” padding. It fails
+Reddit’s name rule (<code>[A-Za-z0-9][A-Za-z0-9_]{2,20}</code>), so the URL was never a working subreddit. It only carries the
+Base64. Arctic Shift rejects the name outright (“'subreddit' must be 2-30 characters long”), and the 21-character
+truncation <code>NjUgNjEgNzggNjAgNjcgN</code> has no posts.</p>
+
+<h3>Layer 1: Base64 (standard alphabet)</h3>
+<p>The 56 characters form 14 quartets, which decode to 41 ASCII bytes:</p>
+<div class="scroll"><table>
+<tr><th>quartet</th><td>NjUg</td><td>NjEg</td><td>Nzgg</td><td>NjAg</td><td>Njcg</td><td>NzAg</td><td>NCA3</td><td>IDYg</td><td>Nzgg</td><td>NzAg</td><td>NjEg</td><td>OCAz</td><td>IDYg</td><td>Njc=</td></tr>
+<tr><th>bytes</th><td>“65␣”</td><td>“61␣”</td><td>“78␣”</td><td>“60␣”</td><td>“67␣”</td><td>“70␣”</td><td>“4␣7”</td><td>“␣6␣”</td><td>“78␣”</td><td>“70␣”</td><td>“61␣”</td><td>“8␣3”</td><td>“␣6␣”</td><td>“67”</td></tr>
+</table></div>
+<p>Result: <code>65 61 78 60 67 70 4 7 6 78 70 61 8 3 6 67</code> (16 numbers). In all key grids below, the small label is the input and the large character is the output. Base64 alphabet, 6-bit value (small) → symbol (large):</p>
+<div class="keygrid" id="b64key"></div>
+
+<h3>Layer 2: ROT18 = ROT13 (letters) + ROT5 (digits)</h3>
+<p>The OP’s hint was “Translate this to ROT18”. ROT18 is the usual name for ROT13 on letters combined with ROT5 on digits. Layer 1 has no
+letters, so only ROT5 acts: every digit becomes (d + 5) mod 10. This is its own inverse. Digit table, input (small) → output (large):</p>
+<div class="keygrid" id="rot5key"></div>
+<p><code>65 61 78 60 67 70 4 7 6 78 70 61 8 3 6 67</code> → <code>10 16 23 15 12 25 9 2 1 23 25 16 3 8 1 12</code>.
+All 16 values now fall in 1–26, and before ROT5 they did not. That is the sign the step is right.</p>
+
+<h3>Layer 3: A1Z26</h3>
+<div class="keygrid" id="a1z26key"></div>
+<p><code>10 16 23 15 12 25 9 2 1 23 25 16 3 8 1 12</code> → <code>J P W O L Y I B A W Y P C H A L</code></p>
+
+<h3>Layer 4: Caesar shift back 7 (ROT19)</h3>
+<p>Decryption, ciphertext letter (small) → plaintext letter (large):</p>
+<div class="keygrid" id="caesarkey"></div>
+<p>Encryption (+7), plaintext letter (small) → ciphertext letter (large):</p>
+<div class="keygrid" id="caesarkey2"></div>
+<p><code>JPWOLYIBAWYPCHAL</code> → <code>CIPHERBUTPRIVATE</code> = “cipher but private”. Of all 26 shifts, only this one reads as
+English (<a href="#verify">§6</a>). The OP gave no hint for the 7. Solvers had to try all 26 shifts. The OP used the
+same shift again in the later “KljyfwaJpwoly” comment (<a href="#kljy">§8</a>).</p>
+<p class="muted">Equivalent formula: plaintext letter number = (ROT5(n) − 7 − 1) mod 26 with A = 0. If you read A1Z26 0-based
+(A = 0) instead, the needed Caesar shift is 8 and the answer is the same.</p>
+
+<h2 id="viz">4. Interactive visualizer</h2>
+<p>Hover or tap any cell. The same column lights up in every layer, together with the Base64 characters that carry its digits.</p>
+<div class="b64" id="b64line"></div>
+<div id="vizinfo" class="muted">&nbsp;</div>
+<div class="scroll"><div class="chain" id="chain"></div></div>
+
+<h2 id="tool">5. Encoder / decoder</h2>
+<h3>Decode</h3>
+<p>Paste a Base64 string, or a whole <code>reddit.com/r/…</code> URL. Every layer is shown, plus the Caesar result for the chosen shift.</p>
+<textarea id="decIn" rows="2">https://www.reddit.com/r/NjUgNjEgNzggNjAgNjcgNzAgNCA3IDYgNzggNzAgNjEgOCAzIDYgNjc=</textarea>
+<p>Caesar shift back: <input type="number" id="decShift" value="7" min="0" max="25" style="width:5em">
+<label><input type="checkbox" id="decRot" checked> apply ROT18 (ROT5 on digits)</label>
+<button id="decBtn">Decode</button> <button id="decAll">Show all 26 shifts</button></p>
+<div class="out" id="decOut"></div>
+<h3>Encode</h3>
+<p>Type a subreddit name (letters only). The steps run in reverse: Caesar +shift, A1Z26, ROT5 on digits, Base64.</p>
+<p><input type="text" id="encIn" value="cipherbutprivate" style="width:22em"> shift
+<input type="number" id="encShift" value="7" min="0" max="25" style="width:5em"> <button id="encBtn">Encode</button></p>
+<div class="out" id="encOut"></div>
+
+<h2 id="verify">6. Verification and controls</h2>
+<ul>
+  <li><b>Round trip.</b> Encoding <code>cipherbutprivate</code> with Caesar +7 → A1Z26 → ROT5 → Base64 gives
+      <code>NjUgNjEgNzggNjAgNjcgNzAgNCA3IDYgNzggNzAgNjEgOCAzIDYgNjc=</code>, identical to the post (<code>work/decode.py</code> asserts this).</li>
+  <li><b>All 26 Caesar shifts of layer 3.</b> I split each shift into dictionary words (<code>/usr/share/dict/words</code>, at most 4 words).
+      Only shift-back 7 splits: <b>CIPHER BUT PRIVATE</b>. On a per-letter English-frequency score it also ranks first (−3.068),
+      just ahead of shift 22 (“NTASPCMFEACTGLEP”, −3.069), which shows that letter frequency alone is weak on 16 letters.</li>
+  <li><b>Controls.</b> I generated 5,000 random 16-letter strings with uniform letters and 5,000 with English letter frequencies. 0 of each
+      had any Caesar shift that split into ≤ 3 dictionary words. For a positive control, 6/6 planted English phrases, Caesar-shifted at random, were found
+      by the same test. So a 3-word reading at some shift is very unlikely to arise by chance: 0 hits in 10,000 (<code>results/calibration.txt</code>).</li>
+  <li><b>External confirmation.</b> r/cipherbutprivate exists. It is subreddit <code>t5_5wj1gl</code>, created 1645665711 = 2022-02-24 01:21:51 UTC
+      by the same account, whose first post there is the 01:21:51 “r/cipherbutprivate Lounge” post <code>szxv5j</code>. That is 6 min 19 s before the
+      “This is the link” post. A solver posted exactly this link 62 minutes after the puzzle went up, and a second solver joined the
+      subreddit about 1.5 hours after that.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>shift back</th><th>text</th><th>freq. score</th><th class="l">dictionary split (≤ 4 words)</th></tr>
+<tr><td>0</td><td class="mono">JPWOLYIBAWYPCHAL</td><td>−3.564</td><td></td></tr>
+<tr><td>1</td><td class="mono">IOVNKXHAZVXOBGZK</td><td>−4.404</td><td></td></tr>
+<tr><td>2</td><td class="mono">HNUMJWGZYUWNAFYJ</td><td>−4.058</td><td></td></tr>
+<tr><td>3</td><td class="mono">GMTLIVFYXTVMZEXI</td><td>−4.000</td><td></td></tr>
+<tr><td>4</td><td class="mono">FLSKHUEXWSULYDWH</td><td>−3.533</td><td></td></tr>
+<tr><td>5</td><td class="mono">EKRJGTDWVRTKXCVG</td><td>−3.924</td><td></td></tr>
+<tr><td>6</td><td class="mono">DJQIFSCVUQSJWBUF</td><td>−4.319</td><td></td></tr>
+<tr class="ok"><td>7</td><td class="mono"><b>CIPHERBUTPRIVATE</b></td><td>−3.068</td><td class="l"><b>CIPHER BUT PRIVATE</b></td></tr>
+<tr><td>8</td><td class="mono">BHOGDQATSOQHUZSD</td><td>−3.768</td><td></td></tr>
+<tr><td>9</td><td class="mono">AGNFCPZSRNPGTYRC</td><td>−3.534</td><td></td></tr>
+<tr><td>10</td><td class="mono">ZFMEBOYRQMOFSXQB</td><td>−4.237</td><td></td></tr>
+<tr><td>11</td><td class="mono">YELDANXQPLNERWPA</td><td>−3.494</td><td></td></tr>
+<tr><td>12</td><td class="mono">XDKCZMWPOKMDQVOZ</td><td>−4.532</td><td></td></tr>
+<tr><td>13</td><td class="mono">WCJBYLVONJLCPUNY</td><td>−3.909</td><td></td></tr>
+<tr><td>14</td><td class="mono">VBIAXKUNMIKBOTMX</td><td>−3.896</td><td></td></tr>
+<tr><td>15</td><td class="mono">UAHZWJTMLHJANSLW</td><td>−3.748</td><td></td></tr>
+<tr><td>16</td><td class="mono">TZGYVISLKGIZMRKV</td><td>−4.093</td><td></td></tr>
+<tr><td>17</td><td class="mono">SYFXUHRKJFHYLQJU</td><td>−4.269</td><td></td></tr>
+<tr><td>18</td><td class="mono">RXEWTGQJIEGXKPIT</td><td>−3.991</td><td></td></tr>
+<tr><td>19</td><td class="mono">QWDVSFPIHDFWJOHS</td><td>−3.736</td><td></td></tr>
+<tr><td>20</td><td class="mono">PVCUREOHGCEVINGR</td><td>−3.266</td><td></td></tr>
+<tr><td>21</td><td class="mono">OUBTQDNGFBDUHMFQ</td><td>−3.840</td><td></td></tr>
+<tr><td>22</td><td class="mono">NTASPCMFEACTGLEP</td><td>−3.069</td><td></td></tr>
+<tr><td>23</td><td class="mono">MSZROBLEDZBSFKDO</td><td>−3.778</td><td></td></tr>
+<tr><td>24</td><td class="mono">LRYQNAKDCYAREJCN</td><td>−3.610</td><td></td></tr>
+<tr><td>25</td><td class="mono">KQXPMZJCBXZQDIBM</td><td>−5.121</td><td></td></tr>
+</table></div>
+
+<h2 id="destination">7. What was at r/cipherbutprivate</h2>
+<p>Reddit itself blocks scripted access, and Arctic Shift has no metadata for this tiny subreddit. The Wayback Machine, however, has auto-captured pages
+from 24 Feb 2022, and their embedded page state (<code>results/wayback_extract.json</code>) shows:</p>
+<ul>
+  <li><b>r/cipherbutprivate</b> (<code>t5_5wj1gl</code>): title “cipher”, public, posting restricted to approved users, empty description,
+      <b>2 members</b>. Its only post is the auto-generated chat post
+      “<a href="https://www.reddit.com/r/cipherbutprivate/comments/szxv5j/rcipherbutprivate_lounge/">r/cipherbutprivate Lounge</a>” (szxv5j).
+      The chat has u/Im_Zayk “Hi!” (04:04:32), then the OP’s “hi” and “does you read the rule?” (07:08).</li>
+  <li>The <b>sidebar rules</b> were added between 01:50 and 02:04 UTC, before the ROT18 hint:</li>
+</ul>
+<ol start="0" class="mono" style="font-size:0.92em">
+  <li>Don't post anything that isn't cipher</li>
+  <li>Don't post adult stuff</li>
+  <li>Only 8+ years old can join this community</li>
+  <li>Each post will be posted at most 3 ciphers</li>
+  <li>No humor</li>
+  <li>No saying bad words</li>
+  <li>1st rule violation: I will warn</li>
+  <li>2nd rule violation:No post for 48 hours</li>
+  <li>3rd rule violation: Banned</li>
+</ol>
+<p>None of the rules is encoded and none points anywhere else. The link is the end of the chain: the puzzle was an invitation to the OP’s new
+cipher subreddit. Shortly before, the OP had asked “Is community have a rule?” in an encoded post (§9), which fits this reading.</p>
+<p>The OP made a second empty community, <b>r/DecryptCipher</b> (<code>t5_5wksa5</code>, created 2022-02-24 07:27:11 UTC, 1 member, no rules),
+and pointed to it twice: by the Vigenère post “Vegenère” (§9) and by the comment “KljyfwaJpwoly” in this thread.</p>
+
+<h2 id="kljy">8. The later hint “KljyfwaJpwoly”</h2>
+<p>On 25 Feb 00:04 UTC, 22.6 hours after the post, the OP commented <code>KljyfwaJpwoly</code>. Shifted back 7 it reads <code>DecryptCipher</code>,
+which u/Im_Zayk answered two days later with “DECRYPTCIPHER”. Two things are worth noting:</p>
+<ul>
+  <li>It uses the same +7 Caesar shift as layer 4, and its second half <code>Jpwoly</code> = “Cipher” is the same six letters that open layer 3
+      (<code>JPWOLY</code>IBAWYPCHAL). Read as a hint, it hands over the missing shift.</li>
+  <li>It also names the OP’s next subreddit, r/DecryptCipher, created 16.6 hours earlier. It is probably both a hint and an advertisement for the next stage.</li>
+</ul>
+
+<h2 id="series">9. u/23022022’s puzzle spree (23–27 Feb 2022)</h2>
+<p>The account posted a short run of simple ciphers right after it was created. Every one is decoded and checked in
+<code>work/siblings.py</code> → <code>results/siblings.txt</code>:</p>
+<div class="scroll"><table class="wide tl">
+<tr><th>UTC</th><th class="l">where</th><th class="l">ciphertext</th><th class="l">method</th><th class="l">plaintext</th><th class="l">solved by</th></tr>
+<tr><td>02-23 06:42</td><td class="l">profile post “4” (szaqvk)</td><td class="l mono">lipps</td><td class="l">Caesar −4 (title = shift)</td><td class="l">hello</td><td class="l">(no comments)</td></tr>
+<tr><td>02-23 06:43</td><td class="l">profile post “8” (szart4)</td><td class="l mono">pwe izm gwc</td><td class="l">Caesar −8</td><td class="l">how are you</td><td class="l">(no comments)</td></tr>
+<tr><td>02-23 07:01</td><td class="l"><a href="https://www.reddit.com/r/Cipher/comments/szb2lo/6/">r/Cipher “6”</a></td><td class="l mono">byffi</td><td class="l">Caesar +6 (OP: “6 is shift 6”)</td><td class="l">hello</td><td class="l">u/JasonStrode replied in kind “muuj suxtotm” (= good morning +6); OP confirmed “hello”</td></tr>
+<tr><td>02-23 08:43</td><td class="l"><a href="https://www.reddit.com/r/CipherBrowser/comments/szcmkz/combination_of_caesar_cipher_and_base64/">r/CipherBrowser</a> “Combination of Caesar Cipher and Base64”</td><td class="l mono">V2qbfLAdVsOai3Sqhl==  (“a to f”)</td><td class="l">Caesar −5 on letters → Q2lwaGVyQnJvd3Nlcg== → Base64</td><td class="l">CipherBrowser</td><td class="l">u/JasonStrode</td></tr>
+<tr><td>02-24 00:37</td><td class="l"><a href="https://www.reddit.com/r/CipherBrowser/comments/szwwfp/base32_and_vigen%C3%A8re/">r/CipherBrowser</a> “Base32 and Vigenère”</td><td class="l mono">JNVCAYLEMZ2WG4D2OJXCAYLJMRTSA4RAOBVGK3J7</td><td class="l">Base32 → “Kj adfucpzrn aidg r pjem?” → Vigenère, key <b>cryptii</b></td><td class="l">Is community have a rule?</td><td class="l">u/NickSB2013</td></tr>
+<tr class="ok"><td>02-24 01:28</td><td class="l"><b>r/Cipher “This is the link”</b> (this report)</td><td class="l mono">r/NjUgNjEg…IDYgNjc=</td><td class="l">Base64 → ROT18 → A1Z26 → Caesar −7</td><td class="l">r/cipherbutprivate</td><td class="l">u/EZice (deleted, Wayback); u/Im_Zayk</td></tr>
+<tr><td>02-24 08:03</td><td class="l"><a href="https://www.reddit.com/r/Cipher/comments/t05l9d/vegen%C3%A8re/">r/Cipher “Vegenère”</a></td><td class="l mono">www.reddit.com/r/BnecfhlArrslj</td><td class="l">Vigenère with key cryptii, applied in the <i>encrypt</i> direction (the OP made it with the decrypt button)</td><td class="l">r/DecryptCipher</td><td class="l">u/EZice guessed it without decrypting (deleted comment hy87wq9, Wayback). The OP replied “Its purpose is to decode the cipher”</td></tr>
+<tr><td>02-25 00:04</td><td class="l">comment in this thread</td><td class="l mono">KljyfwaJpwoly</td><td class="l">Caesar −7</td><td class="l">DecryptCipher</td><td class="l">u/Im_Zayk</td></tr>
+</table></div>
+<p class="muted">Recovered text of u/EZice’s deleted comment on “Vegenère” (Wayback 20220224112002):
+“As the <i>last one</i> [link to this post] led to a subreddit that you created, I'm going to guess (without Vigenère) this one leads to
+r/DecryptCipher. What's the purpose of these now subreddits?”. Other activity by the account is out of scope: removed r/codes posts titled
+“I need help(V sbyybjrq gur ehyrf.)”, which is ROT13 for “I followed the rules.”, a maths question, a cutt.ly link left under another user’s number puzzle (taeaoq), and a July 2022 r/Cipher post
+“I've never seen this kind of code before” (<code>1 1337 29021 64111107 502173 77615 611976312</code>), which the OP presents as found rather than made.
+That one has no answer in its thread and I did not attempt it beyond a quick base-conversion sweep.</p>
+
+<h2 id="zayk">10. Bonus: u/Im_Zayk’s reply puzzle “Solve.” (r/Cipher t02m2i)</h2>
+<p>About 3.7 hours after the post, u/Im_Zayk answered the OP with a puzzle of their own,
+<a href="https://www.reddit.com/r/Cipher/comments/t02m2i/solve/">“Solve.”</a>:</p>
+<pre>VCBW BW EJO GLQXNZVBGLQ UTINSWWEJODINS, EJOWVMIR NYXJ CEJOKINS WYXSRKINSMIR BV.</pre>
+<p>The clues came in comments. Clue 1: “A=EJO”. Clue 2: “four quintet, a sextet”, which means the groups A–E, F–J, K–O, P–T and U–Z. Clue 3: “NOT A VIGERNERÉ”. Clue 4:
+“A-E=3 letters, F-J=1, K-O=2, P-T=1, U-Z=1”. The OP ran it through quipqiup and got nonsense. The thread holds no correct answer.
+The only other comment, deleted and recovered from Wayback, was u/eskimosound joking “Lol have I just stumbled across a Dyslexia Sub?”.
+With the length rules it reads:</p>
+<pre class="nowrap" style="font-size:0.78em">V C B W   B W   EJO   GLQ X N Z V B GLQ   UT INS W W EJO D INS ,   EJO WV MIR   N YX J   C EJO K INS   W YX SR K INS MIR   B V .
+T H I S   I S   A     C   R Y P T I C     M  E   S S A   G E   ,   A   N  D     Y O  U   H A   V E     S O  L  V E   D     I T .
+= THIS IS A CRYPTIC MESSAGE, AND YOU HAVE SOLVED IT.</pre>
+<p>Re-encrypting the plaintext with the key below reproduces the ciphertext exactly. Key (plaintext → code). Grey entries never occur in the message and are filled in from the
+pattern: A–E → x+4, x+9, x+14, except D, which is written MIR rather than the expected HMR. F–J → E…A reversed. K–O → (2x−4, 2x−5) with A = 0.
+P–T → Z…V reversed. U–Z → x−11.</p>
+<div class="keygrid" id="zaykkey"></div>
+<p class="muted">Code → plaintext, for the codes that occur: EJO→A, GLQ→C, MIR→D, INS→E, D→G, C→H, B→I, SR→L, UT→M, WV→N, YX→O, Z→P, X→R, W→S, V→T, J→U, K→V, N→Y.</p>
+
+<h2 id="tried">11. Other readings tried and ruled out</h2>
+<ul>
+  <li>The raw numbers as ASCII: <code>A=N&lt;CF</code> followed by control characters (3, 4, 6, 7, 8). Not text.</li>
+  <li>The raw numbers mod 26 as A1Z26: <code>MIZHORDGFZRIHCFO</code>. No Caesar shift makes it readable.</li>
+  <li>One ASCII offset for all numbers (−52, −64, …) leaves the one-digit values negative, so no single offset works.</li>
+  <li>The ROT5 values read as ASCII are all control characters. Re-splitting the concatenated digits into fixed pairs gives values above 26.</li>
+  <li>ROT18 applied to the Base64 text <i>before</i> decoding gives binary noise.</li>
+  <li>Layer 3 without a Caesar step (<code>JPWOLYIBAWYPCHAL</code>) is not English. A Caesar step is needed, and only shift 7 works (§6).</li>
+</ul>
+<p>Details: <code>results/alternatives.txt</code>.</p>
+
+<h2 id="files">12. Files</h2>
+<ul>
+  <li><code>index.html</code>: this report. It includes the visualizer and the encoder/decoder, with no external dependencies.</li>
+  <li><code>img/thumb_panel.png</code>: summary panel (made by <code>work/make_thumb.py</code>).</li>
+  <li><code>work/decode.py</code>: all four layers, the round-trip assertion, the 26-shift table, the alternatives and the random and planted controls →
+      <code>results/decode.txt</code>, <code>results/caesar_table.tsv</code>, <code>results/alternatives.txt</code>, <code>results/calibration.txt</code>.</li>
+  <li><code>work/extract_wayback.py</code>: pulls the deleted comments, subreddit “about” records and rules widget out of the archived pages →
+      <code>results/wayback_extract.json</code>.</li>
+  <li><code>work/siblings.py</code>: the OP’s other puzzles and u/Im_Zayk’s reply puzzle → <code>results/siblings.txt</code>, <code>results/siblings.json</code>.</li>
+  <li><code>work/make_thumb.py</code>: draws the thumbnail (Pillow).</li>
+  <li><code>src/arcticshift_post_szxzyr.json</code>, <code>src/arcticshift_comments_szxzyr.json</code>, <code>src/pullpush_comments_szxzyr.json</code>: the post and thread.</li>
+  <li><code>src/arcticshift_posts_author_23022022.json</code>, <code>src/arcticshift_comments_author_23022022.json</code>: everything the OP posted.</li>
+  <li><code>src/arcticshift_posts_related.json</code>, <code>src/arcticshift_comments_&lt;id&gt;.json</code> (szb2lo, szcmkz, szwwfp, t02m2i, t05l9d, taeaoq, tj66h2, w4zfki),
+      <code>src/pullpush_comments_szxv5j.json</code>: the sibling threads and the r/cipherbutprivate lounge.</li>
+  <li><code>src/arcticshift_posts_subreddit_*.json</code>, <code>src/arcticshift_subreddit_search_cipherbutprivate.json</code>, <code>src/arcticshift_name_checks.txt</code>: subreddit lookups.</li>
+  <li><code>src/arcticshift_comments_author_Im_Zayk_relevant.json</code>: u/Im_Zayk’s comments in the three relevant threads.</li>
+  <li><code>src/wayback/*.html.gz</code>: the Wayback captures (szxzyr post 20220224012834, comment hy6prwv 20220224023033, r/cipherbutprivate lounge 20220224040628,
+      r/DecryptCipher lounge 20220224072736, t02m2i comment hyaqrdi 20220224215151, t05l9d comment hy87wq9 20220224112002), plus <code>src/wayback/cdx_*.txt</code> capture lists.</li>
+</ul>
+<p class="muted">Run with <code>python3 -I work/decode.py</code>, <code>python3 -I work/extract_wayback.py</code>, <code>python3 -I work/siblings.py</code>,
+<code>/opt/homebrew/bin/python3.11 -I work/make_thumb.py</code>. All paths are relative to the report folder.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var B64 = 'NjUgNjEgNzggNjAgNjcgNzAgNCA3IDYgNzggNzAgNjEgOCAzIDYgNjc=';
+  var ALPH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+  function rot5(s) { return s.replace(/[0-9]/g, function (d) { return String((+d + 5) % 10); }); }
+  function rot13(s) {
+    return s.replace(/[A-Za-z]/g, function (c) {
+      var b = c <= 'Z' ? 65 : 97;
+      return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b);
+    });
+  }
+  function caesar(s, k) {
+    return s.replace(/[A-Za-z]/g, function (c) {
+      var b = c <= 'Z' ? 65 : 97;
+      return String.fromCharCode(((c.charCodeAt(0) - b + k) % 26 + 26) % 26 + b);
+    });
+  }
+  function keygrid(id, pairs, naSet) {
+    var g = document.getElementById(id);
+    pairs.forEach(function (p) {
+      var d = el('div', naSet && naSet[p[0]] ? 'na' : '', '<b>' + p[1] + '</b><span>' + p[0] + '</span>');
+      g.appendChild(d);
+    });
+  }
+
+  // ---- key tables ----
+  var b64pairs = [];
+  for (var i = 0; i < 64; i++) b64pairs.push([String(i), ALPH[i]]);
+  keygrid('b64key', b64pairs);
+  var r5 = [];
+  for (i = 0; i < 10; i++) r5.push([String(i), String((i + 5) % 10)]);
+  keygrid('rot5key', r5);
+  var a1 = [];
+  for (i = 1; i <= 26; i++) a1.push([String(i), AZ[i - 1]]);
+  keygrid('a1z26key', a1);
+  var ck = [], ck2 = [];
+  for (i = 0; i < 26; i++) {
+    ck.push([AZ[i], AZ[(i + 19) % 26]]);
+    ck2.push([AZ[i], AZ[(i + 7) % 26]]);
+  }
+  keygrid('caesarkey', ck);
+  keygrid('caesarkey2', ck2);
+  var ZK = { A: 'EJO', B: 'FKP', C: 'GLQ', D: 'MIR', E: 'INS', F: 'E', G: 'D', H: 'C', I: 'B', J: 'A',
+    K: 'QP', L: 'SR', M: 'UT', N: 'WV', O: 'YX', P: 'Z', Q: 'Y', R: 'X', S: 'W', T: 'V',
+    U: 'J', V: 'K', W: 'L', X: 'M', Y: 'N', Z: 'O' };
+  var attested = 'ACDEGHILMNOPRSTUVY';
+  var zna = {}, zp = [];
+  AZ.split('').forEach(function (c) {
+    zp.push([c, ZK[c]]);
+    if (attested.indexOf(c) < 0) zna[c] = true;
+  });
+  keygrid('zaykkey', zp, zna);
+
+  // ---- visualizer ----
+  var txt = atob(B64);                     // "65 61 78 ..."
+  var tokens = [];                         // [start, end) byte offsets of each number
+  var re = /[0-9]+/g, m;
+  while ((m = re.exec(txt)) !== null) tokens.push([m.index, m.index + m[0].length, m[0]]);
+  var l2 = tokens.map(function (t) { return rot5(t[2]); });
+  var l3 = l2.map(function (n) { return AZ[+n - 1]; });
+  var l4 = l3.map(function (c) { return caesar(c, -7); });
+
+  var line = document.getElementById('b64line');
+  var pre = el('span', '', 'reddit.com/r/');
+  line.appendChild(pre);
+  var b64spans = [];
+  for (i = 0; i < B64.length; i++) {
+    var s = el('span', '', B64[i]);
+    line.appendChild(s);
+    b64spans.push(s);
+  }
+  function b64range(t) {                   // Base64 chars that carry bytes [t0, t1)
+    var lo = Math.floor(8 * t[0] / 6), hi = Math.floor((8 * t[1] - 1) / 6);
+    return [lo, hi];
+  }
+  var chain = document.getElementById('chain');
+  var rows = [
+    ['Base64 → text', 'numbers', tokens.map(function (t) { return t[2]; }), ''],
+    ['ROT18', 'digits +5 mod 10', l2, ''],
+    ['A1Z26', 'number → letter', l3, 'l3'],
+    ['Caesar −7', 'shift back 7', l4, 'l4']
+  ];
+  var cells = [];
+  rows.forEach(function (r, ri) {
+    chain.appendChild(el('div', 'lab', '<b>' + r[0] + '</b>' + r[1]));
+    r[2].forEach(function (v, ci) {
+      var c = el('div', 'c ' + r[3], v);
+      c.setAttribute('data-col', ci);
+      c.tabIndex = 0;
+      chain.appendChild(c);
+      (cells[ci] = cells[ci] || []).push(c);
+    });
+  });
+  var info = document.getElementById('vizinfo');
+  function clear() {
+    cells.forEach(function (col) { col.forEach(function (c) { c.classList.remove('hl'); }); });
+    b64spans.forEach(function (s) { s.classList.remove('hl'); });
+  }
+  function show(ci) {
+    clear();
+    cells[ci].forEach(function (c) { c.classList.add('hl'); });
+    var r = b64range(tokens[ci]);
+    for (var k = r[0]; k <= r[1]; k++) b64spans[k].classList.add('hl');
+    info.textContent = 'Column ' + (ci + 1) + ': Base64 chars ' + (r[0] + 1) + '–' + (r[1] + 1) + ' carry “' + tokens[ci][2] +
+      '” → ROT5 ' + l2[ci] + ' → A1Z26 ' + l3[ci] + ' → shift back 7 → ' + l4[ci];
+  }
+  chain.addEventListener('mouseover', function (e) {
+    var c = e.target.closest('.c');
+    if (c) show(+c.getAttribute('data-col'));
+  });
+  chain.addEventListener('focusin', function (e) {
+    var c = e.target.closest('.c');
+    if (c) show(+c.getAttribute('data-col'));
+  });
+  chain.addEventListener('click', function (e) {
+    var c = e.target.closest('.c');
+    if (c) show(+c.getAttribute('data-col'));
+  });
+  chain.addEventListener('mouseleave', function () { clear(); info.innerHTML = '&nbsp;'; });
+
+  // ---- decoder ----
+  function decodeAll(input, k, useRot, all) {
+    var s = input.trim();
+    var j = s.lastIndexOf('/r/');
+    if (j >= 0) s = s.slice(j + 3);
+    s = s.replace(/[\/\s]+$/, '');
+    var out = [];
+    var t;
+    try { t = atob(s); } catch (err) { return 'Not valid Base64: ' + err.message; }
+    out.push('Base64 → ' + JSON.stringify(t));
+    var r = useRot ? rot13(rot5(t)) : t;
+    if (useRot) out.push('ROT18  → ' + JSON.stringify(r));
+    var nums = (r.match(/[0-9]+/g) || []).map(Number);
+    var letters = nums.map(function (n) { return n >= 1 && n <= 26 ? AZ[n - 1] : '?'; }).join('');
+    out.push('A1Z26  → ' + letters + (letters.indexOf('?') >= 0 ? '   (? = value outside 1–26)' : ''));
+    if (all) {
+      for (var q = 0; q < 26; q++) out.push('  shift back ' + (q < 10 ? ' ' : '') + q + ': ' + caesar(letters, -q) + (q === 7 ? '   ←' : ''));
+    } else {
+      out.push('Caesar −' + k + ' → ' + caesar(letters, -k) + '  →  https://www.reddit.com/r/' + caesar(letters, -k).toLowerCase());
+    }
+    return out.join('\n');
+  }
+  function runDec(all) {
+    document.getElementById('decOut').textContent = decodeAll(document.getElementById('decIn').value,
+      ((+document.getElementById('decShift').value % 26) + 26) % 26, document.getElementById('decRot').checked, all);
+  }
+  document.getElementById('decBtn').addEventListener('click', function () { runDec(false); });
+  document.getElementById('decAll').addEventListener('click', function () { runDec(true); });
+  runDec(false);
+
+  // ---- encoder ----
+  function encode(name, k) {
+    var letters = name.toUpperCase().replace(/[^A-Z]/g, '');
+    var shifted = caesar(letters, k);
+    var nums = shifted.split('').map(function (c) { return String(c.charCodeAt(0) - 64); }).join(' ');
+    var r = rot5(nums);
+    var b = btoa(r);
+    return ['Caesar +' + k + ' → ' + shifted, 'A1Z26     → ' + nums, 'ROT18     → ' + r, 'Base64    → ' + b,
+      'URL       → https://www.reddit.com/r/' + b, (b === B64 ? '(identical to the post)' : '')].join('\n');
+  }
+  function runEnc() {
+    document.getElementById('encOut').textContent = encode(document.getElementById('encIn').value,
+      ((+document.getElementById('encShift').value % 26) + 26) % 26);
+  }
+  document.getElementById('encBtn').addEventListener('click', runEnc);
+  runEnc();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# crude HTML -> text (usage: html2txt.py in.html > out.txt)
+import re,sys,html
+t=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+t=re.sub(r'<(script|style)[^>]*>.*?</\1>','',t,flags=re.S)
+t=re.sub(r'<img [^>]*src="([^"]+)"[^>]*>',r'[IMG \1]',t)
+t=re.sub(r'<br ?/?>|</p>|</li>|</h\d>|</tr>|</div>','\n',t)
+t=re.sub(r'</t[dh]>',' | ',t)
+t=re.sub(r'<[^>]+>','',t)
+t=html.unescape(t)
+t=re.sub(r'\n\s*\n+','\n\n',t)
+print(t)

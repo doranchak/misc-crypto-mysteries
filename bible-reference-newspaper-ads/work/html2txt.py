@@ -1,0 +1,10 @@
+import re,html,sys
+s=open(sys.argv[1],encoding='utf-8').read()
+t=re.sub(r'<script.*?</script>','',s,flags=re.S)
+t=re.sub(r'<style.*?</style>','',t,flags=re.S)
+t=re.sub(r'<img[^>]*src="([^"]+)"[^>]*>',r'[IMG \1]',t)
+t=re.sub(r'<a [^>]*href="([^"]+)"[^>]*>',r'[A \1]',t)
+t=re.sub(r'<[^>]+>','',t)
+t=html.unescape(t)
+t=re.sub(r'\n\s*\n+','\n',t)
+open(sys.argv[2],'w').write(t)
