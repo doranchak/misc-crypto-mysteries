@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Decote it please": word-list initials + Vigenère (key BEARSKIN) → Dr Watson's blog, 29 June: solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --key:#2f5fb3; --key-bg:#e6eefb; --spare:#efeee9;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --key:#8fb4ff; --key-bg:#1c2a40; --spare:#2a2b2d; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.18rem;margin:42px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .small{font-size:.85rem;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.4rem;font-weight:650;letter-spacing:.03em;line-height:1.4;margin-top:2px;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg);font-weight:600}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .toc li{margin:2px 0}
+  blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);background:var(--card)}
+  .src{font-family:var(--mono);font-size:.84rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .ctline{font-family:var(--mono);font-size:1.05rem;letter-spacing:.06em;word-break:break-all}
+  .k{color:var(--key)} .p{color:var(--accent);font-weight:700}
+  .tabwrap{overflow-x:auto}
+  table.tab{border-collapse:collapse;font-family:var(--mono);font-size:.78rem}
+  table.tab td,table.tab th{border:1px solid var(--line);min-width:22px;height:22px;padding:0 3px;text-align:center;color:var(--muted)}
+  table.tab th{background:var(--card);color:var(--fg)}
+  table.tab td.x{background:var(--accent);color:#fff;font-weight:700}
+  table.pos{font-size:.85rem}
+  table.pos td{padding:2px 9px}
+  .cols2{columns:2;column-gap:30px}
+  @media (max-width:760px){.cols2{columns:1}}
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.86rem;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.92rem;min-height:2.4em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .stream{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-start}
+  .pw{display:flex;flex-direction:column;gap:4px}
+  .pw .lab{font-size:.7rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+  .pw .cards{display:flex;gap:3px}
+  .cd{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:3px 3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-family:var(--mono);line-height:1.2}
+  .cd .w{font-size:.58rem;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);height:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:system-ui,sans-serif}
+  .cd .w b{color:var(--fg)}
+  .cd .c{font-size:1.02rem;font-weight:700;margin-top:3px}
+  .cd .kk{font-size:.8rem;color:var(--key)}
+  .cd .pl{font-size:1.05rem;font-weight:700;color:var(--accent);border-top:1px dashed var(--line);width:100%;text-align:center;margin-top:2px;padding-top:1px;min-height:1.3em}
+  .cd.on{outline:2px solid var(--accent);outline-offset:1px}
+  .cd.same{background:var(--key-bg)}
+  .hidept .cd .pl{color:transparent}
+  /* tool */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.88rem;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea{width:100%}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .out{font-family:var(--mono);padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.4em}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:700}
+  /* letter-count bars */
+  .bars{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;align-items:end;height:90px;margin:6px 0 0}
+  .bars div{background:var(--accent);border-radius:2px 2px 0 0;min-height:1px;position:relative}
+  .bars.l1 div{background:var(--key)}
+  .bars.lw div{background:var(--muted)}
+  .barlab{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>&ldquo;Decote it please&rdquo;: solved</h1>
+<p class="sub">An e-mail riddle in three numbered word lists. The sender's address, read backwards, says <b>&ldquo;initials in one&rdquo;</b>, and the subject <b>&ldquo;reVenge i&rdquo;</b> is an anagram of <b>VIGEN&Egrave;RE</b>. The first letters of the 46 words in list 1 are a Vigen&egrave;re ciphertext. The key is <b>BEARSKIN</b>, and the plaintext points to the in-character blog of Dr John Watson from BBC <i>Sherlock</i>.
+Posted to r/Decoders on 30 January 2021 by <b>u/GroundbreakingCut830</b> (flair &ldquo;Riddle&rdquo;):
+<a href="https://www.reddit.com/r/Decoders/comments/l8vncw/decote_it_please/">https://www.reddit.com/r/Decoders/comments/l8vncw/decote_it_please/</a>.
+The thread never got a comment. The same e-mail had been posted, also unsolved, by u/ThePizzaConsole 25 minutes earlier and by u/throwaway5764711 in March 2020 (<a href="#source">sources</a>).</p>
+
+<div class="card answer">
+  <div class="label">Plaintext of list 1 (Vigen&egrave;re, key BEARSKIN, on the word initials)</div>
+  <div class="pt">THE AFGHANISTAN ARMY DOCTOR'S BLOG, TWENTY-NINTH OF JUNE</div>
+  <p style="margin:10px 0 0">The &ldquo;Afghanistan army doctor&rdquo; is Dr John Watson, and the BBC ran his blog at <code>johnwatsonblog.co.uk</code>. Its entry for <b>29th June</b> is <b>&ldquo;The Bloody Guardsman&rdquo;</b>, the case from the 2014 episode <i>The Sign of Three</i> (<a href="https://web.archive.org/web/20140111173441/http://www.johnwatsonblog.co.uk:80/blog/29june">Wayback copy, 11 Jan 2014</a>). In that post, Sherlock &ldquo;nicked a hat, disguised himself as a guard&rdquo; to get into Wellington Barracks. A Queen's guardsman's hat is a <b>bearskin</b>, so the key is the hat in the very post that the plaintext points to.</p>
+  <p class="small" style="margin:8px 0 0">Lists 2 (22 words) and 3 (70 words) do not decode with this key or any other I could find. The sender's own hint says to use the initials &ldquo;in one&rdquo;, and the letter statistics of list 3 show that its words were not chosen to spell out ciphertext. Lists 2 and 3 look like padding (<a href="#decoys">details</a>).</p>
+</div>
+
+<h2>Contents</h2>
+<ul class="toc">
+  <li><a href="#source">Source and citations</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#method">How it was solved</a></li>
+  <li><a href="#keytable">Full key table</a></li>
+  <li><a href="#viz">Visualizer</a></li>
+  <li><a href="#tool">Encoder / decoder</a></li>
+  <li><a href="#decoys">Lists 2 and 3: why they look like padding</a></li>
+  <li><a href="#negative">What was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ul>
+
+<h2 id="source">Source and citations</h2>
+<table>
+<tr><th>When (UTC)</th><th>Who</th><th>Where</th><th>What</th></tr>
+<tr class="best"><td>2021-01-30 21:03</td><td>u/GroundbreakingCut830</td><td><a href="https://www.reddit.com/r/Decoders/comments/l8vncw/decote_it_please/">r/Decoders l8vncw</a> &ldquo;Decote it please&rdquo;</td><td>The task post: the e-mail as a numbered list (From, Subject, lists 1&ndash;3). Flair &ldquo;Riddle&rdquo;, marked spoiler. 0 comments. This is the account's only post.</td></tr>
+<tr><td>2021-01-30 20:38</td><td>u/ThePizzaConsole</td><td><a href="https://www.reddit.com/r/Decoders/comments/l8v4av/i_need_some_help_cracking_this/">r/Decoders l8v4av</a> &ldquo;I need some help cracking this&rdquo;</td><td>The same e-mail, 25 minutes earlier. Also posted to <a href="https://www.reddit.com/r/hacking/comments/l8v5v7/i_need_some_help_decoding_this/">r/hacking l8v5v7</a>, which AutoModerator removed.</td></tr>
+<tr><td>2021-01-31 09:26</td><td>u/YefimShifrin</td><td><a href="https://www.reddit.com/r/Decoders/comments/l8v4av/i_need_some_help_cracking_this/glgrvpf/">comment glgrvpf</a></td><td>&ldquo;Are you sure disclosing that email is a good idea?&rdquo;</td></tr>
+<tr><td>2021-01-31 21:16</td><td>u/ThePizzaConsole</td><td><a href="https://www.reddit.com/r/Decoders/comments/l8v4av/i_need_some_help_cracking_this/glirs9k/">comment glirs9k</a></td><td>&ldquo;Actually if you reverse the email address you get &lsquo;Initials in one&rsquo;, btw the email and the subject is part of the puzzle&rdquo;. This is the first hint, and it is correct.</td></tr>
+<tr><td>2020-03-27 20:05</td><td>u/throwaway5764711</td><td><a href="https://www.reddit.com/r/puzzles/comments/fq4in0/can_anybody_find_the_hidden_message/">r/puzzles fq4in0</a></td><td>The same lists (no From line), with a Pastebin copy: <a href="https://pastebin.com/961c3P8r">pastebin.com/961c3P8r</a>, which does include the From line. Only an AutoModerator reply.</td></tr>
+<tr><td>2020-03-27 20:07</td><td>u/throwaway5764711</td><td><a href="https://www.reddit.com/r/Decoders/comments/fq4kdn/can_anybody_find_the_hidden_meaning/">r/Decoders fq4kdn</a></td><td>The same text. One comment, deleted.</td></tr>
+<tr><td>2020-03-27 20:44&ndash;20:55</td><td>u/throwaway5764711</td><td><a href="https://www.reddit.com/r/codes/comments/fq5b4y/help_me_decipher_this_message/">r/codes fq5b4y</a>, <a href="https://www.reddit.com/r/GoForGold/comments/fq5jf4/gold_to_whoever_finds_the_hidden_meaning_in_this/">r/GoForGold fq5jf4</a></td><td>Removed by moderators. The archives kept only &ldquo;[removed]&rdquo;.</td></tr>
+<tr><td>2020-03-27 22:43</td><td>u/throwaway5764711</td><td><a href="https://www.reddit.com/r/tipofmytongue/comments/fq7n79/tomt_movie_help_me_identify_this_movie_character/">r/tipofmytongue fq7n79</a></td><td>&ldquo;[TOMT] [MOVIE] Help me identify this movie character&rdquo;, posted 2&frac12; hours later and removed. The text is lost. It may be the same person trying to identify &ldquo;the Afghanistan army doctor&rdquo; after decoding list 1. That is a guess.</td></tr>
+</table>
+<p class="small">Reddit data came from the <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a> API (<code>/api/posts/ids</code>, <code>/api/comments/search</code>, <code>/api/posts/search?author=</code>) and the <a href="https://pullpush.io/">PullPush</a> API, because reddit.com blocks scripts. The blog entry is from the Internet Archive (<a href="https://web.archive.org/web/20140111173441/http://www.johnwatsonblog.co.uk:80/blog/29june">2014-01-11</a>; the text is unchanged in the <a href="https://web.archive.org/web/20150206055716/http://johnwatsonblog.co.uk:80/blog/29june">2015</a> and <a href="https://web.archive.org/web/20170102031204/http://johnwatsonblog.co.uk/blog/29june">2017</a> snapshots, which only add a &ldquo;no longer updating&rdquo; banner). The other 50 archived blog entries were also downloaded to test them as keys. Web searches for the e-mail address and for runs of the list words found nothing.</p>
+
+<h2 id="transcription">Transcription</h2>
+<p>This is the raw <code>selftext</code> of l8vncw. Reddit's numbered-list markdown added the &ldquo;1. 2. 3.&rdquo; line numbers. The raw text has no hidden markdown characters. The Pastebin copy has the same words.</p>
+<div class="src">1. From: enonislaitini@gmail.com
+2. Subject: reVenge i
+3. 1. unencumbered lucubrate engender rebuff xylophone quantity penury numb odor mettle savor knowledge shrill xerox indolence equilibrium negotiation cloture dusty feint utopia derision waffle excoriation taciturn fleet lucubrate fool yoda decry error revolution outside xylograph yacht endeavor apple x-ray bubble uranium protein jellyfish jerk lama force ocean
+4. 2. rack weed fat struggle valley year eridanus grus ursa shake follow leash national arm fame belong child fever wing revenge hunter protect
+5. 3. maglev verdant jumper phi impossible ringing greater everyone excellent harbringer acute quicken never vengeance eternal rocky resolute llama car rebuke electric knockback kangaroo flute exquisite book knot squeal sunrise exhibition sticks irony young safari inquiry tramp historical clothes shoulder colossal job blank tense exchange idea apple regular release dress scientific talk kill broccoli intelligence popcorn nuance oval embarrassed actor disturbed reproduce super proud drain alluring price unlock surround uncle stranger</div>
+<p>The initials of each list (&ldquo;x-ray&rdquo; counts as X):</p>
+<table>
+<tr><th>List</th><th class="num">Words</th><th>Initials</th></tr>
+<tr><td>1</td><td class="num">46</td><td class="ctline">ULERXQPNOMSKSXIENCDFUDWETFLFYDEROXYEAXBUPJJLFO</td></tr>
+<tr><td>2</td><td class="num">22</td><td class="ctline">RWFSVYEGUSFLNAFBCFWRHP</td></tr>
+<tr><td>3</td><td class="num">70</td><td class="ctline">MVJPIRGEEHAQNVERRLCREKKFEBKSSESIYSITHCSCJBTEIARRDSTKBIPNOEADRSPDAPUSUS</td></tr>
+</table>
+
+<h2 id="method">How it was solved</h2>
+<ol>
+<li><b>The From line.</b> <code>enonislaitini</code> reversed is <code>initialsinone</code>, &ldquo;initials in one&rdquo; (spotted by u/ThePizzaConsole). So: take the initials of list one.</li>
+<li><b>The Subject line.</b> <code>reVenge i</code> has the letters R E V E N G E I, which are exactly the letters of VIGENERE. The capital V marks where the word starts. So: the initials are a Vigen&egrave;re ciphertext. <i>Revenge</i> also fits the <i>Sherlock</i> theme. In <i>A Study in Pink</i>, &ldquo;RACHE&rdquo; is German for revenge, and in <i>The Sign of Three</i> the killer is driven by revenge. That second part is my reading, not something the puzzle states.</li>
+<li><b>The ciphertext</b> is the 46 initials of list 1. The word choice shows that the letters were forced: four X words (<i>xylophone, xerox, xylograph, x-ray</i>), <i>yoda</i>, <i>yacht</i>, <i>jellyfish</i>, <i>jerk</i>, <i>quantity</i>. The letter counts are as flat as Vigen&egrave;re output (IC 0.0386, the same as random text; see <a href="#decoys">the statistics</a>).</li>
+<li><b>The key</b> is not given anywhere in the e-mail. I tried every word of a 261,025-word list (<code>/usr/share/dict/words</code> plus the 50,000 most common English words) as a repeating key, with Vigen&egrave;re, Beaufort and variant Beaufort. Each result was scored by its mean English 4-gram log-probability. <b>BEARSKIN</b> came first with &minus;5.20. The runners-up were BULLSKIN (&minus;5.78) and BOARSKIN (&minus;5.79), which only match it in the -SKIN half. Nothing else came close. The decryption reads as English straight away. A free hill-climb over all 8-letter keys does not reliably find it, because 46 letters are too few. A dictionary attack is the practical route.</li>
+<li><b>The plaintext</b> is <code>THEAFGHANISTANARMYDOCTORSBLOGTWENTYNINTHOFJUNE</code> = &ldquo;The Afghanistan army doctor's blog, twenty-ninth of June&rdquo;.</li>
+<li><b>Following the pointer.</b> In <i>Sherlock</i>, Dr John Watson is an army doctor back from Afghanistan, and the BBC ran his blog. Its &ldquo;About me&rdquo; box reads &ldquo;I am an experienced medical doctor recently returned from Afghanistan.&rdquo; The <code>/blog/29june</code> entry is &ldquo;The Bloody Guardsman&rdquo;: a Queen's guardsman is found stabbed in a locked shower, and Sherlock gets in disguised in a guard's hat. That hat is the bearskin, so the key is confirmed by the page it unlocks.</li>
+</ol>
+
+<h2 id="keytable">Full key table</h2>
+<p>A standard Vigen&egrave;re cipher: <b>cipher = plain + key (mod 26)</b>, A = 0. The key BEARSKIN repeats every 8 letters, which gives shifts 1, 4, 0, 17, 18, 10, 8, 13. Each table row is one key letter's full alphabet. The green cells are the ones the message uses. Hover a green cell to see its positions.</p>
+<h3>Decryption: cipher letter &rarr; plain letter, for each key letter</h3>
+<div class="tabwrap">
+<table class="tab"><tr><th>key \ cipher</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th><th>J</th><th>K</th><th>L</th><th>M</th><th>N</th><th>O</th><th>P</th><th>Q</th><th>R</th><th>S</th><th>T</th><th>U</th><th>V</th><th>W</th><th>X</th><th>Y</th><th>Z</th></tr>
+<tr><th>B <span class="small">(+1)</span></th><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td class="x" title="cipher N with key B = M; used at position 17">M</td><td class="x" title="cipher O with key B = N; used at position 9, 33">N</td><td class="x" title="cipher P with key B = O; used at position 41">O</td><td>P</td><td>Q</td><td>R</td><td class="x" title="cipher T with key B = S; used at position 25">S</td><td class="x" title="cipher U with key B = T; used at position 1">T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td></tr>
+<tr><th>E <span class="small">(+4)</span></th><td>W</td><td>X</td><td class="x" title="cipher C with key E = Y; used at position 18">Y</td><td>Z</td><td>A</td><td class="x" title="cipher F with key E = B; used at position 26">B</td><td>C</td><td>D</td><td>E</td><td class="x" title="cipher J with key E = F; used at position 42">F</td><td>G</td><td class="x" title="cipher L with key E = H; used at position 2">H</td><td class="x" title="cipher M with key E = I; used at position 10">I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td class="x" title="cipher X with key E = T; used at position 34">T</td><td>U</td><td>V</td></tr>
+<tr><th>A <span class="small">(+0)</span></th><td>A</td><td>B</td><td>C</td><td class="x" title="cipher D with key A = D; used at position 19">D</td><td class="x" title="cipher E with key A = E; used at position 3">E</td><td>F</td><td>G</td><td>H</td><td>I</td><td class="x" title="cipher J with key A = J; used at position 43">J</td><td>K</td><td class="x" title="cipher L with key A = L; used at position 27">L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td class="x" title="cipher S with key A = S; used at position 11">S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td class="x" title="cipher Y with key A = Y; used at position 35">Y</td><td>Z</td></tr>
+<tr><th>R <span class="small">(+17)</span></th><td>J</td><td>K</td><td>L</td><td>M</td><td class="x" title="cipher E with key R = N; used at position 36">N</td><td class="x" title="cipher F with key R = O; used at position 20, 28">O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td class="x" title="cipher K with key R = T; used at position 12">T</td><td class="x" title="cipher L with key R = U; used at position 44">U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td class="x" title="cipher R with key R = A; used at position 4">A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td></tr>
+<tr><th>S <span class="small">(+18)</span></th><td class="x" title="cipher A with key S = I; used at position 37">I</td><td>J</td><td>K</td><td>L</td><td>M</td><td class="x" title="cipher F with key S = N; used at position 45">N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td class="x" title="cipher S with key S = A; used at position 13">A</td><td>B</td><td class="x" title="cipher U with key S = C; used at position 21">C</td><td>D</td><td>E</td><td class="x" title="cipher X with key S = F; used at position 5">F</td><td class="x" title="cipher Y with key S = G; used at position 29">G</td><td>H</td></tr>
+<tr><th>K <span class="small">(+10)</span></th><td>Q</td><td>R</td><td>S</td><td class="x" title="cipher D with key K = T; used at position 22, 30">T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td class="x" title="cipher O with key K = E; used at position 46">E</td><td>F</td><td class="x" title="cipher Q with key K = G; used at position 6">G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td class="x" title="cipher X with key K = N; used at position 14, 38">N</td><td>O</td><td>P</td></tr>
+<tr><th>I <span class="small">(+8)</span></th><td>S</td><td class="x" title="cipher B with key I = T; used at position 39">T</td><td>U</td><td>V</td><td class="x" title="cipher E with key I = W; used at position 31">W</td><td>X</td><td>Y</td><td>Z</td><td class="x" title="cipher I with key I = A; used at position 15">A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td class="x" title="cipher P with key I = H; used at position 7">H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td class="x" title="cipher W with key I = O; used at position 23">O</td><td>P</td><td>Q</td><td>R</td></tr>
+<tr><th>N <span class="small">(+13)</span></th><td>N</td><td>O</td><td>P</td><td>Q</td><td class="x" title="cipher E with key N = R; used at position 16, 24">R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td class="x" title="cipher N with key N = A; used at position 8">A</td><td>B</td><td>C</td><td>D</td><td class="x" title="cipher R with key N = E; used at position 32">E</td><td>F</td><td>G</td><td class="x" title="cipher U with key N = H; used at position 40">H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td></tr>
+</table>
+</div>
+<h3>Encryption: plain letter &rarr; cipher letter, for each key letter</h3>
+<div class="tabwrap">
+<table class="tab"><tr><th>key \ plain</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th><th>J</th><th>K</th><th>L</th><th>M</th><th>N</th><th>O</th><th>P</th><th>Q</th><th>R</th><th>S</th><th>T</th><th>U</th><th>V</th><th>W</th><th>X</th><th>Y</th><th>Z</th></tr>
+<tr><th>B</th><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td class="x">N</td><td class="x">O</td><td class="x">P</td><td>Q</td><td>R</td><td>S</td><td class="x">T</td><td class="x">U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td></tr>
+<tr><th>E</th><td>E</td><td class="x">F</td><td>G</td><td>H</td><td>I</td><td class="x">J</td><td>K</td><td class="x">L</td><td class="x">M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td class="x">X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td class="x">C</td><td>D</td></tr>
+<tr><th>A</th><td>A</td><td>B</td><td>C</td><td class="x">D</td><td class="x">E</td><td>F</td><td>G</td><td>H</td><td>I</td><td class="x">J</td><td>K</td><td class="x">L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td class="x">S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td class="x">Y</td><td>Z</td></tr>
+<tr><th>R</th><td class="x">R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td class="x">E</td><td class="x">F</td><td>G</td><td>H</td><td>I</td><td>J</td><td class="x">K</td><td class="x">L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td></tr>
+<tr><th>S</th><td class="x">S</td><td>T</td><td class="x">U</td><td>V</td><td>W</td><td class="x">X</td><td class="x">Y</td><td>Z</td><td class="x">A</td><td>B</td><td>C</td><td>D</td><td>E</td><td class="x">F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td></tr>
+<tr><th>K</th><td>K</td><td>L</td><td>M</td><td>N</td><td class="x">O</td><td>P</td><td class="x">Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td class="x">X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td class="x">D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td></tr>
+<tr><th>I</th><td class="x">I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td class="x">P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td class="x">W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td class="x">B</td><td>C</td><td>D</td><td class="x">E</td><td>F</td><td>G</td><td>H</td></tr>
+<tr><th>N</th><td class="x">N</td><td>O</td><td>P</td><td>Q</td><td class="x">R</td><td>S</td><td>T</td><td class="x">U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td class="x">E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td></tr>
+</table>
+</div>
+<h3>Position by position</h3>
+<details><summary>Show all 46 positions (word, initial, key letter, plain letter)</summary>
+<div class="cols2">
+<table class="pos"><tr><th>#</th><th>word in list 1</th><th>initial (cipher)</th><th>key</th><th>plain</th></tr>
+<tr><td class="num">1</td><td>unencumbered</td><td class="mono"><b>U</b></td><td class="mono k">B</td><td class="mono p">T</td></tr>
+<tr><td class="num">2</td><td>lucubrate</td><td class="mono"><b>L</b></td><td class="mono k">E</td><td class="mono p">H</td></tr>
+<tr><td class="num">3</td><td>engender</td><td class="mono"><b>E</b></td><td class="mono k">A</td><td class="mono p">E</td></tr>
+<tr><td class="num">4</td><td>rebuff</td><td class="mono"><b>R</b></td><td class="mono k">R</td><td class="mono p">A</td></tr>
+<tr><td class="num">5</td><td>xylophone</td><td class="mono"><b>X</b></td><td class="mono k">S</td><td class="mono p">F</td></tr>
+<tr><td class="num">6</td><td>quantity</td><td class="mono"><b>Q</b></td><td class="mono k">K</td><td class="mono p">G</td></tr>
+<tr><td class="num">7</td><td>penury</td><td class="mono"><b>P</b></td><td class="mono k">I</td><td class="mono p">H</td></tr>
+<tr><td class="num">8</td><td>numb</td><td class="mono"><b>N</b></td><td class="mono k">N</td><td class="mono p">A</td></tr>
+<tr><td class="num">9</td><td>odor</td><td class="mono"><b>O</b></td><td class="mono k">B</td><td class="mono p">N</td></tr>
+<tr><td class="num">10</td><td>mettle</td><td class="mono"><b>M</b></td><td class="mono k">E</td><td class="mono p">I</td></tr>
+<tr><td class="num">11</td><td>savor</td><td class="mono"><b>S</b></td><td class="mono k">A</td><td class="mono p">S</td></tr>
+<tr><td class="num">12</td><td>knowledge</td><td class="mono"><b>K</b></td><td class="mono k">R</td><td class="mono p">T</td></tr>
+<tr><td class="num">13</td><td>shrill</td><td class="mono"><b>S</b></td><td class="mono k">S</td><td class="mono p">A</td></tr>
+<tr><td class="num">14</td><td>xerox</td><td class="mono"><b>X</b></td><td class="mono k">K</td><td class="mono p">N</td></tr>
+<tr><td class="num">15</td><td>indolence</td><td class="mono"><b>I</b></td><td class="mono k">I</td><td class="mono p">A</td></tr>
+<tr><td class="num">16</td><td>equilibrium</td><td class="mono"><b>E</b></td><td class="mono k">N</td><td class="mono p">R</td></tr>
+<tr><td class="num">17</td><td>negotiation</td><td class="mono"><b>N</b></td><td class="mono k">B</td><td class="mono p">M</td></tr>
+<tr><td class="num">18</td><td>cloture</td><td class="mono"><b>C</b></td><td class="mono k">E</td><td class="mono p">Y</td></tr>
+<tr><td class="num">19</td><td>dusty</td><td class="mono"><b>D</b></td><td class="mono k">A</td><td class="mono p">D</td></tr>
+<tr><td class="num">20</td><td>feint</td><td class="mono"><b>F</b></td><td class="mono k">R</td><td class="mono p">O</td></tr>
+<tr><td class="num">21</td><td>utopia</td><td class="mono"><b>U</b></td><td class="mono k">S</td><td class="mono p">C</td></tr>
+<tr><td class="num">22</td><td>derision</td><td class="mono"><b>D</b></td><td class="mono k">K</td><td class="mono p">T</td></tr>
+<tr><td class="num">23</td><td>waffle</td><td class="mono"><b>W</b></td><td class="mono k">I</td><td class="mono p">O</td></tr>
+<tr><td class="num">24</td><td>excoriation</td><td class="mono"><b>E</b></td><td class="mono k">N</td><td class="mono p">R</td></tr>
+<tr><td class="num">25</td><td>taciturn</td><td class="mono"><b>T</b></td><td class="mono k">B</td><td class="mono p">S</td></tr>
+<tr><td class="num">26</td><td>fleet</td><td class="mono"><b>F</b></td><td class="mono k">E</td><td class="mono p">B</td></tr>
+<tr><td class="num">27</td><td>lucubrate</td><td class="mono"><b>L</b></td><td class="mono k">A</td><td class="mono p">L</td></tr>
+<tr><td class="num">28</td><td>fool</td><td class="mono"><b>F</b></td><td class="mono k">R</td><td class="mono p">O</td></tr>
+<tr><td class="num">29</td><td>yoda</td><td class="mono"><b>Y</b></td><td class="mono k">S</td><td class="mono p">G</td></tr>
+<tr><td class="num">30</td><td>decry</td><td class="mono"><b>D</b></td><td class="mono k">K</td><td class="mono p">T</td></tr>
+<tr><td class="num">31</td><td>error</td><td class="mono"><b>E</b></td><td class="mono k">I</td><td class="mono p">W</td></tr>
+<tr><td class="num">32</td><td>revolution</td><td class="mono"><b>R</b></td><td class="mono k">N</td><td class="mono p">E</td></tr>
+<tr><td class="num">33</td><td>outside</td><td class="mono"><b>O</b></td><td class="mono k">B</td><td class="mono p">N</td></tr>
+<tr><td class="num">34</td><td>xylograph</td><td class="mono"><b>X</b></td><td class="mono k">E</td><td class="mono p">T</td></tr>
+<tr><td class="num">35</td><td>yacht</td><td class="mono"><b>Y</b></td><td class="mono k">A</td><td class="mono p">Y</td></tr>
+<tr><td class="num">36</td><td>endeavor</td><td class="mono"><b>E</b></td><td class="mono k">R</td><td class="mono p">N</td></tr>
+<tr><td class="num">37</td><td>apple</td><td class="mono"><b>A</b></td><td class="mono k">S</td><td class="mono p">I</td></tr>
+<tr><td class="num">38</td><td>x-ray</td><td class="mono"><b>X</b></td><td class="mono k">K</td><td class="mono p">N</td></tr>
+<tr><td class="num">39</td><td>bubble</td><td class="mono"><b>B</b></td><td class="mono k">I</td><td class="mono p">T</td></tr>
+<tr><td class="num">40</td><td>uranium</td><td class="mono"><b>U</b></td><td class="mono k">N</td><td class="mono p">H</td></tr>
+<tr><td class="num">41</td><td>protein</td><td class="mono"><b>P</b></td><td class="mono k">B</td><td class="mono p">O</td></tr>
+<tr><td class="num">42</td><td>jellyfish</td><td class="mono"><b>J</b></td><td class="mono k">E</td><td class="mono p">F</td></tr>
+<tr><td class="num">43</td><td>jerk</td><td class="mono"><b>J</b></td><td class="mono k">A</td><td class="mono p">J</td></tr>
+<tr><td class="num">44</td><td>lama</td><td class="mono"><b>L</b></td><td class="mono k">R</td><td class="mono p">U</td></tr>
+<tr><td class="num">45</td><td>force</td><td class="mono"><b>F</b></td><td class="mono k">S</td><td class="mono p">N</td></tr>
+<tr><td class="num">46</td><td>ocean</td><td class="mono"><b>O</b></td><td class="mono k">K</td><td class="mono p">E</td></tr>
+</table>
+</div>
+</details>
+
+<h2 id="viz">Visualizer</h2>
+<p>Each card is one word of list 1. From top to bottom: the word (its initial in bold), the initial (the cipher letter), the key letter, and the plain letter. The cards are grouped by plaintext word. Hover or click a card to see the arithmetic. Every card that uses the same key letter is shaded.</p>
+<div class="vz-ctrl">
+  <button id="vzStep">Step &#9654;</button>
+  <button id="vzAll">Show all</button>
+  <button id="vzHide">Hide plaintext</button>
+  <span class="small">Use the &larr; / &rarr; arrow keys to step while the pointer is over the cards.</span>
+</div>
+<div class="explain" id="vzExplain">Hover a card.</div>
+<div class="stream" id="vzStream"></div>
+
+<h2 id="tool">Encoder / decoder</h2>
+<div class="card">
+<label class="field" for="decIn">Word list (any text; the initial of every word is used; hyphenated words count once)</label>
+<textarea id="decIn" rows="4"></textarea>
+<div class="row">
+  <label class="small" for="decKey">Key</label> <input type="text" id="decKey" value="BEARSKIN" size="18">
+  <select id="decMode"><option value="vig">Vigen&egrave;re (C = P + K)</option><option value="beau">Beaufort (C = K &minus; P)</option><option value="var">Variant (C = P &minus; K)</option></select>
+  <button id="decGo">Decode</button>
+  <button id="decL1">Load list 1</button><button id="decL2">Load list 2</button><button id="decL3">Load list 3</button>
+</div>
+<div class="label">Initials</div><div class="out" id="decInit"></div>
+<div class="label" style="margin-top:8px">Plaintext</div><div class="out" id="decOut"></div>
+</div>
+<div class="card">
+<label class="field" for="encIn">Plaintext to hide (letters only are used)</label>
+<input type="text" id="encIn" value="THE AFGHANISTAN ARMY DOCTOR'S BLOG TWENTY NINTH OF JUNE" style="width:100%">
+<div class="row">
+  <label class="small" for="encKey">Key</label> <input type="text" id="encKey" value="BEARSKIN" size="18">
+  <button id="encGo">Encode into a word list</button>
+  <span class="small">Words are drawn at random from the e-mail's own vocabulary (plus a few fill-ins for letters it lacks).</span>
+</div>
+<div class="label">Cipher letters</div><div class="out" id="encCt"></div>
+<div class="label" style="margin-top:8px">Word list</div><div class="out" id="encOut"></div>
+<div class="label" style="margin-top:8px">Round trip (decode the word list again)</div><div class="out" id="encRt"></div>
+</div>
+
+<h2 id="decoys">Lists 2 and 3: why they look like padding</h2>
+<p>The sender's hint names list one only (&ldquo;initials in <i>one</i>&rdquo;). The letter statistics agree. When words are picked to spell a Vigen&egrave;re ciphertext, their initials are close to uniform, every letter equally likely, as list 1 shows. When words are picked freely, their initials follow the dictionary: many S, C, P, E, R, and almost no X, Z, Y or W. I scored each list two ways. One model is uniform letters. The other is the initial-letter distribution of the 20,000 most common English words. I then simulated 20,000 lists of the same length under each model.</p>
+<table>
+<tr><th>List</th><th class="num">letters</th><th class="num">distinct</th><th class="num">IC</th><th class="num">P(IC this high | uniform)</th><th class="num">log-LR words vs uniform</th><th class="num">P(LR this high | uniform)</th><th class="num">P(LR this low | free words)</th></tr>
+<tr><td>List 1</td><td class="num">46</td><td class="num">22</td><td class="num">0.0386</td><td class="num">0.4762</td><td class="num">-18.4</td><td class="num">0.500</td><td class="num">&lt; 0.0001</td></tr>
+<tr><td>List 2</td><td class="num">22</td><td class="num">16</td><td class="num">0.0390</td><td class="num">0.5065</td><td class="num">+0.4</td><td class="num">0.023</td><td class="num">0.034</td></tr>
+<tr><td>List 3</td><td class="num">70</td><td class="num">23</td><td class="num">0.0538</td><td class="num">0.0015</td><td class="num">+7.6</td><td class="num">&lt; 0.0001</td><td class="num">0.016</td></tr>
+</table>
+<ul>
+<li><b>List 1</b> is a typical uniform sample (p = 0.50) and could not have come from freely chosen words (no simulated word list scored that low). That is what a ciphertext looks like.</li>
+<li><b>List 3</b> could not have come from uniform letters. No uniform simulation reached its score, and its IC of 0.054 has p = 0.0015. It has 9 S, 8 E and 7 R, and not a single W, X or Z in 70 words. It fits freely chosen words: <i>broccoli, popcorn, kangaroo, embarrassed</i>&hellip; A Vigen&egrave;re ciphertext cannot have this profile, whatever the key. A mono-alphabetic solver also fails on it: it scores no better than a shuffled copy of the same letters (<a href="results/mono_sub_part3.txt">results</a>).</li>
+<li><b>List 2</b> has only 22 letters, so the test cannot tell the two cases apart. Its three constellation names (<i>Eridanus, Grus, Ursa</i>) look like deliberate picks, but none of the key searches below found anything.</li>
+</ul>
+<div id="barsBox"></div>
+
+<h2 id="negative">What was ruled out</h2>
+<p>All of these searches were scored with English 4-gram statistics and compared against shuffled-text controls. The scripts print scores and keys only.</p>
+<ul>
+<li><b>List 1 with other keys and ciphers:</b> none needed. The BEARSKIN decryption is exact on all 46 letters, with no adjustments.</li>
+<li><b>Lists 2 and 3 with BEARSKIN:</b> at all 8 key phases, forwards and backwards, as Vigen&egrave;re, Beaufort and variant Beaufort, and with the key continuing from list 1. I also used first, last, second and second-to-last letters and middle letters instead of initials. Nothing (<a href="results/extraction_sweep_parts23.txt">extraction sweep</a>).</li>
+<li><b>Dictionary keys:</b> all 261,025 words as repeating Vigen&egrave;re, Beaufort and variant keys (<a href="results/dict_vigenere_all_parts.txt">results</a>). The same list as plaintext- and ciphertext-autokey primers (<a href="results/dict_autokey_all_parts.txt">results</a>) and as Porta keys (<a href="results/dict_porta_all_parts.txt">results</a>). Two-word keys from the 6,000 most common words, on list 3 (<a href="results/twoword_keys_part3.txt">results</a>). BEARSKIN tops list 1 in the first search. Lists 2 and 3 produce only noise.</li>
+<li><b>Free key search:</b> simulated annealing on periodic Vigen&egrave;re and Beaufort keys. Periods 1&ndash;20 were tried on list 3, and periods 1&ndash;16 with one key shared by lists 2 and 3. Every score sits at the shuffled-control level (<a href="results/sa_vigenere_part3.txt">list 3</a>, <a href="results/sa_vigenere_shared_key_parts23.txt">shared</a>). The periodic IC of list 3 shows no period either (no period has p &lt; 0.07). Gronsfeld digit keys up to 7 digits, tried exhaustively (<a href="results/gronsfeld_part2.txt">list 2</a>, <a href="results/gronsfeld_part3.txt">list 3</a>).</li>
+<li><b>Keys from the blog:</b> every word and every run of 2&ndash;6 words from all 51 archived pages of John Watson's blog (112,347 keys), plus the whole blog text as a running key at every offset. I also tried the 29 June entry's letters and word initials as keys, from every substring of 3&ndash;30 letters (<a href="results/watson_blog_keys_parts23.txt">results</a>). Nothing.</li>
+<li><b><i>Sherlock</i> and <i>Sign of Three</i> keys:</b> SHOLTO, MAYFLYMAN, JONATHANSMALL, BLOODYGUARDSMAN, BAINBRIDGE, DEERSTALKER, RACHE, MORIARTY, hats and more, with autokey too. List 1's plaintext and its words were also tried as running keys (<a href="results/sherlock_theme_keys_parts23.txt">results</a>).</li>
+<li><b>Other classical ciphers with those keywords:</b> keyword substitution, Quagmire I&ndash;III, Playfair, Bifid, and columnar transposition before or after Vigen&egrave;re (<a href="results/classical_battery_parts23.txt">results</a>). List 3 cannot be Playfair: it contains an <code>RR</code> digraph at an even position, and it uses J.</li>
+<li><b>Word-level readings of list 2:</b> translations (German, Latin), letter names (Hebrew, runes), constellation and star-name meanings, hidden words across word boundaries. None gave anything consistent.</li>
+</ul>
+
+<h2 id="open">Open questions</h2>
+<ul>
+<li><b>Where was the solver meant to get BEARSKIN?</b> The e-mail names the method but not the key, and the key is a detail of the page the plaintext leads to. Most likely the setter expected solvers to run a dictionary attack on the key, or the key came in an earlier message of a series (&ldquo;reVenge <i>i</i>&rdquo; reads like part one). The deleted r/tipofmytongue post suggests at least one recipient got as far as &ldquo;the Afghanistan army doctor&rdquo;.</li>
+<li><b>Do lists 2 and 3 carry anything?</b> The hint and the letter statistics both say no for list 3. List 2 is too short to test either way. A message in it under a key I have not tried cannot be ruled out.</li>
+<li><b>Who sent it?</b> The same e-mail reached at least three Reddit users, in March 2020 and January 2021, so it was sent out repeatedly. No public source for it was found.</li>
+</ul>
+
+<h2 id="files">Files</h2>
+<ul>
+<li><code>src/post.json</code>, <code>src/related.json</code> (l8v4av, fq4kdn), <code>src/c_*.json</code>, <code>src/reddit/</code>: Reddit archive data. <code>src/pastebin/961c3P8r.txt</code>: Pastebin copy. <code>src/watson-blog/</code>: archived blog entries.</li>
+<li><code>work/solve_part1.py</code>: initials and BEARSKIN decryption, written to <code>results/part1_solution.json</code>. <code>work/bigdict.py</code>: the dictionary attack. <code>work/decoy_test.py</code>: the statistics above, written to <code>results/decoy_test.json</code>.</li>
+<li>Other searches: <code>work/*.py</code>, <code>work/*.c</code>, outputs in <code>results/</code>. <code>work/build_report.py</code> builds this page from <code>work/report_template.html</code>.</li>
+</ul>
+<p class="small">Report written 16 December 2026.</p>
+
+</main>
+<script>
+const DATA={"rows": [{"i": 1, "word": "unencumbered", "c": "U", "k": "B", "p": "T"}, {"i": 2, "word": "lucubrate", "c": "L", "k": "E", "p": "H"}, {"i": 3, "word": "engender", "c": "E", "k": "A", "p": "E"}, {"i": 4, "word": "rebuff", "c": "R", "k": "R", "p": "A"}, {"i": 5, "word": "xylophone", "c": "X", "k": "S", "p": "F"}, {"i": 6, "word": "quantity", "c": "Q", "k": "K", "p": "G"}, {"i": 7, "word": "penury", "c": "P", "k": "I", "p": "H"}, {"i": 8, "word": "numb", "c": "N", "k": "N", "p": "A"}, {"i": 9, "word": "odor", "c": "O", "k": "B", "p": "N"}, {"i": 10, "word": "mettle", "c": "M", "k": "E", "p": "I"}, {"i": 11, "word": "savor", "c": "S", "k": "A", "p": "S"}, {"i": 12, "word": "knowledge", "c": "K", "k": "R", "p": "T"}, {"i": 13, "word": "shrill", "c": "S", "k": "S", "p": "A"}, {"i": 14, "word": "xerox", "c": "X", "k": "K", "p": "N"}, {"i": 15, "word": "indolence", "c": "I", "k": "I", "p": "A"}, {"i": 16, "word": "equilibrium", "c": "E", "k": "N", "p": "R"}, {"i": 17, "word": "negotiation", "c": "N", "k": "B", "p": "M"}, {"i": 18, "word": "cloture", "c": "C", "k": "E", "p": "Y"}, {"i": 19, "word": "dusty", "c": "D", "k": "A", "p": "D"}, {"i": 20, "word": "feint", "c": "F", "k": "R", "p": "O"}, {"i": 21, "word": "utopia", "c": "U", "k": "S", "p": "C"}, {"i": 22, "word": "derision", "c": "D", "k": "K", "p": "T"}, {"i": 23, "word": "waffle", "c": "W", "k": "I", "p": "O"}, {"i": 24, "word": "excoriation", "c": "E", "k": "N", "p": "R"}, {"i": 25, "word": "taciturn", "c": "T", "k": "B", "p": "S"}, {"i": 26, "word": "fleet", "c": "F", "k": "E", "p": "B"}, {"i": 27, "word": "lucubrate", "c": "L", "k": "A", "p": "L"}, {"i": 28, "word": "fool", "c": "F", "k": "R", "p": "O"}, {"i": 29, "word": "yoda", "c": "Y", "k": "S", "p": "G"}, {"i": 30, "word": "decry", "c": "D", "k": "K", "p": "T"}, {"i": 31, "word": "error", "c": "E", "k": "I", "p": "W"}, {"i": 32, "word": "revolution", "c": "R", "k": "N", "p": "E"}, {"i": 33, "word": "outside", "c": "O", "k": "B", "p": "N"}, {"i": 34, "word": "xylograph", "c": "X", "k": "E", "p": "T"}, {"i": 35, "word": "yacht", "c": "Y", "k": "A", "p": "Y"}, {"i": 36, "word": "endeavor", "c": "E", "k": "R", "p": "N"}, {"i": 37, "word": "apple", "c": "A", "k": "S", "p": "I"}, {"i": 38, "word": "x-ray", "c": "X", "k": "K", "p": "N"}, {"i": 39, "word": "bubble", "c": "B", "k": "I", "p": "T"}, {"i": 40, "word": "uranium", "c": "U", "k": "N", "p": "H"}, {"i": 41, "word": "protein", "c": "P", "k": "B", "p": "O"}, {"i": 42, "word": "jellyfish", "c": "J", "k": "E", "p": "F"}, {"i": 43, "word": "jerk", "c": "J", "k": "A", "p": "J"}, {"i": 44, "word": "lama", "c": "L", "k": "R", "p": "U"}, {"i": 45, "word": "force", "c": "F", "k": "S", "p": "N"}, {"i": 46, "word": "ocean", "c": "O", "k": "K", "p": "E"}], "key": "BEARSKIN", "initials": {"part1": "ULERXQPNOMSKSXIENCDFUDWETFLFYDEROXYEAXBUPJJLFO", "part2": "RWFSVYEGUSFLNAFBCFWRHP", "part3": "MVJPIRGEEHAQNVERRLCREKKFEBKSSESIYSITHCSCJBTEIARRDSTKBIPNOEADRSPDAPUSUS"}, "words": {"part1": ["unencumbered", "lucubrate", "engender", "rebuff", "xylophone", "quantity", "penury", "numb", "odor", "mettle", "savor", "knowledge", "shrill", "xerox", "indolence", "equilibrium", "negotiation", "cloture", "dusty", "feint", "utopia", "derision", "waffle", "excoriation", "taciturn", "fleet", "lucubrate", "fool", "yoda", "decry", "error", "revolution", "outside", "xylograph", "yacht", "endeavor", "apple", "x-ray", "bubble", "uranium", "protein", "jellyfish", "jerk", "lama", "force", "ocean"], "part2": ["rack", "weed", "fat", "struggle", "valley", "year", "eridanus", "grus", "ursa", "shake", "follow", "leash", "national", "arm", "fame", "belong", "child", "fever", "wing", "revenge", "hunter", "protect"], "part3": ["maglev", "verdant", "jumper", "phi", "impossible", "ringing", "greater", "everyone", "excellent", "harbringer", "acute", "quicken", "never", "vengeance", "eternal", "rocky", "resolute", "llama", "car", "rebuke", "electric", "knockback", "kangaroo", "flute", "exquisite", "book", "knot", "squeal", "sunrise", "exhibition", "sticks", "irony", "young", "safari", "inquiry", "tramp", "historical", "clothes", "shoulder", "colossal", "job", "blank", "tense", "exchange", "idea", "apple", "regular", "release", "dress", "scientific", "talk", "kill", "broccoli", "intelligence", "popcorn", "nuance", "oval", "embarrassed", "actor", "disturbed", "reproduce", "super", "proud", "drain", "alluring", "price", "unlock", "surround", "uncle", "stranger"]}};
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const PTWORDS=[['THE',3],['AFGHANISTAN',11],['ARMY',4],["DOCTOR'S",7],['BLOG',4],['TWENTY',6],['NINTH',5],['OF',2],['JUNE',4]];
+/* ---------- visualizer ---------- */
+(function(){
+  const box=document.getElementById('vzStream'), ex=document.getElementById('vzExplain');
+  const cards=[]; let pos=0;
+  PTWORDS.forEach(([w,n])=>{
+    const g=document.createElement('div'); g.className='pw';
+    const lab=document.createElement('div'); lab.className='lab'; lab.textContent=w; g.appendChild(lab);
+    const cs=document.createElement('div'); cs.className='cards'; g.appendChild(cs);
+    for(let j=0;j<n;j++,pos++){
+      const r=DATA.rows[pos]; const d=document.createElement('div'); d.className='cd'; d.dataset.i=pos;
+      const word=r.word;
+      d.innerHTML='<span class="w"><b>'+word[0]+'</b>'+word.slice(1)+'</span><span class="c">'+r.c+'</span><span class="kk">'+r.k+'</span><span class="pl">'+r.p+'</span>';
+      d.addEventListener('mouseenter',()=>show(+d.dataset.i)); d.addEventListener('click',()=>show(+d.dataset.i));
+      cs.appendChild(d); cards.push(d);
+    }
+    box.appendChild(g);
+  });
+  let cur=-1;
+  function show(i){
+    cur=i; const r=DATA.rows[i]; const ki=i%DATA.key.length;
+    cards.forEach((c,j)=>{c.classList.toggle('on',j===i); c.classList.toggle('same',j%DATA.key.length===ki && j!==i);});
+    const c=A.indexOf(r.c), k=A.indexOf(r.k), p=A.indexOf(r.p);
+    ex.textContent='#'+(i+1)+'  "'+r.word+'"  ->  initial '+r.c+' ('+c+')   key letter '+(ki+1)+' of BEARSKIN = '+r.k+' ('+k+')\n'+
+      r.c+' - '+r.k+' = '+c+' - '+k+' = '+((c-k+26)%26)+' (mod 26) = '+r.p;
+  }
+  document.getElementById('vzStep').onclick=()=>show((cur+1)%cards.length);
+  document.getElementById('vzAll').onclick=()=>{cards.forEach(c=>c.classList.remove('on','same')); cur=-1; ex.textContent='THEAFGHANISTANARMYDOCTORSBLOGTWENTYNINTHOFJUNE';};
+  const hb=document.getElementById('vzHide');
+  hb.onclick=()=>{box.classList.toggle('hidept'); hb.textContent=box.classList.contains('hidept')?'Show plaintext':'Hide plaintext';};
+  box.tabIndex=0;
+  box.addEventListener('mouseenter',()=>box.focus());
+  box.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){show((cur+1)%cards.length);e.preventDefault();} if(e.key==='ArrowLeft'){show((cur-1+cards.length)%cards.length);e.preventDefault();}});
+})();
+/* ---------- encoder / decoder ---------- */
+function initials(text){
+  return text.split(/\s+/).map(w=>w.replace(/[^A-Za-z]/g,'')).filter(w=>w.length).map(w=>w[0].toUpperCase()).join('');
+}
+function crypt(s,key,mode,dir){ // dir=+1 encrypt, -1 decrypt
+  key=key.toUpperCase().replace(/[^A-Z]/g,''); if(!key) return s;
+  let out='';
+  for(let i=0;i<s.length;i++){
+    const x=A.indexOf(s[i]), k=A.indexOf(key[i%key.length]); let y;
+    if(mode==='vig') y = dir>0 ? x+k : x-k;
+    else if(mode==='var') y = dir>0 ? x-k : x+k;
+    else y = k-x; // Beaufort is its own inverse
+    out+=A[((y%26)+26)%26];
+  }
+  return out;
+}
+const decIn=document.getElementById('decIn');
+function decode(){
+  const ini=initials(decIn.value);
+  document.getElementById('decInit').textContent=ini+'   ('+ini.length+' letters)';
+  document.getElementById('decOut').textContent=crypt(ini,document.getElementById('decKey').value,document.getElementById('decMode').value,-1);
+}
+document.getElementById('decGo').onclick=decode;
+document.getElementById('decL1').onclick=()=>{decIn.value=DATA.words.part1.join(' ');decode();};
+document.getElementById('decL2').onclick=()=>{decIn.value=DATA.words.part2.join(' ');decode();};
+document.getElementById('decL3').onclick=()=>{decIn.value=DATA.words.part3.join(' ');decode();};
+decIn.value=DATA.words.part1.join(' '); decode();
+const BANK={};
+[].concat(DATA.words.part1,DATA.words.part2,DATA.words.part3).forEach(w=>{const L=w[0].toUpperCase(); (BANK[L]=BANK[L]||[]); if(!BANK[L].includes(w)) BANK[L].push(w);});
+const FILL={Z:['zealous','zenith','zephyr'],W:['wistful','wander'],X:['xenon'],Y:['yearn'],O:['obscure'],Q:['quaint'],I:['ignite'],T:['tranquil'],M:['meander'],G:['gregarious'],V:['vivid'],N:['nimble'],K:['keen'],J:['jovial'],H:['hapless']};
+for(const L of A){ if(!BANK[L]) BANK[L]=[]; (FILL[L]||[]).forEach(w=>{ if(!BANK[L].includes(w)) BANK[L].push(w);}); }
+function encode(){
+  const pt=document.getElementById('encIn').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const key=document.getElementById('encKey').value;
+  const ct=crypt(pt,key,'vig',+1);
+  document.getElementById('encCt').textContent=ct;
+  const words=[...ct].map(L=>{const b=BANK[L]; return b[Math.floor(Math.random()*b.length)];});
+  const list=words.join(' ');
+  document.getElementById('encOut').textContent=list;
+  const back=crypt(initials(list),key,'vig',-1);
+  const ok=back===pt;
+  document.getElementById('encRt').innerHTML=back+'  <span class="'+(ok?'ok':'bad')+'">'+(ok?'round trip OK':'MISMATCH')+'</span>';
+}
+document.getElementById('encGo').onclick=encode; encode();
+/* ---------- letter-count bars ---------- */
+(function(){
+  const box=document.getElementById('barsBox'); let h='';
+  [['part1','List 1 initials (46): what a ciphertext looks like','l1'],['part2','List 2 initials (22)',''],['part3','List 3 initials (70): dictionary-like, not uniform','']].forEach(([k,t,cls])=>{
+    const s=DATA.initials[k]; const cnt=Array(26).fill(0); for(const ch of s) cnt[A.indexOf(ch)]++;
+    const mx=Math.max(...cnt);
+    h+='<div class="label" style="margin-top:12px">'+t+'</div><div class="bars '+cls+'">'+cnt.map((c,i)=>'<div title="'+A[i]+': '+c+'" style="height:'+(c/mx*100)+'%"></div>').join('')+'</div><div class="barlab">'+[...A].map(x=>'<span>'+x+'</span>').join('')+'</div>';
+  });
+  box.innerHTML=h;
+})();
+</script>
+</body>
+</html>

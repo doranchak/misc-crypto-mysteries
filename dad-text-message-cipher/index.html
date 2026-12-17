@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dad's text-message cipher: solved (Caesar +3 and a 3-row column transposition with filler) — r/codes 1ylawee</title>
+<style>
+:root { color-scheme: light dark; --bg:#f9f9f7; --ink:#0b0b0b; --ink2:#52514e; --line:#dcdbd3; --card:#fcfcfb; --bad:#b3362f; --ok:#2f7d32; --warn:#8a5a00;
+  --acc:#0b6e4f; --acc-bg:#e3f3ec; --msg:#dcebfb; --msg-ink:#1d4f91; --fil:#eeede8; --fil-ink:#8a8984; --hl:#ffd75e; --hl-ink:#3a2d00;
+  --h1:#ffe08a; --h2:#a8d8ff; --h3:#c8f0b8; --h4:#f6c4e6; --mono:ui-monospace,Menlo,Consolas,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d0d0d; --ink:#f0efec; --ink2:#b9b8b0; --line:#2c2c2a; --card:#1a1a19; --bad:#e66767; --ok:#7bc67e; --warn:#e0b24a;
+  --acc:#5fd1a2; --acc-bg:#173326; --msg:#1b3150; --msg-ink:#a8cdfa; --fil:#242423; --fil-ink:#85847e; --hl:#8a6d10; --hl-ink:#fff6d8;
+  --h1:#6b5612; --h2:#1d4a6e; --h3:#2c5a22; --h4:#6a2a58; } }
+*{box-sizing:border-box}
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:960px; margin:0 auto; padding:28px 20px 70px; }
+h1 { font-size:1.55rem; margin:0 0 4px; line-height:1.25 } h2 { font-size:1.2rem; margin:40px 0 8px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+h3 { font-size:1.02rem; margin:22px 0 6px; }
+a { color:var(--acc) }
+p.sub { color:var(--ink2); margin:0 0 18px; }
+code,.mono { font-family:var(--mono); }
+table { border-collapse:collapse; width:100%; font-size:.92rem; margin:8px 0; } th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--ink2); font-weight:600; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.no { color:var(--bad); font-weight:600; } .meh { color:var(--warn); font-weight:600; } .yes { color:var(--ok); font-weight:600; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:10px 0; }
+.answer { background:var(--acc-bg); border-color:var(--acc); }
+.answer .pt { font:650 1.5rem/1.4 var(--mono); letter-spacing:.03em; margin:2px 0 6px; }
+.label { font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink2); margin-bottom:3px; }
+.verdict { border-left:4px solid var(--warn); }
+.old { border-left:4px solid var(--ink2); }
+nav ol { margin:6px 0 0; padding-left:22px; } nav li { margin:2px 0; }
+ul,ol { margin:6px 0 6px 0; } li { margin:3px 0; }
+.wrong { color:var(--bad); font-weight:600; }
+label { margin-right:14px; font-size:.92rem; }
+textarea, input[type=text], input[type=number], select { font:14px var(--mono); background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px 7px; }
+input[type=number] { width:4.5em; }
+textarea { width:100%; }
+button { font:inherit; font-size:.88rem; padding:4px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); cursor:pointer; }
+button:hover { border-color:var(--acc); }
+pre.out { white-space:pre-wrap; word-break:break-all; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font:14px var(--mono); min-height:2.4em; margin:6px 0; }
+small, .small { color:var(--ink2); font-size:.86rem; }
+.steps { counter-reset:st; list-style:none; padding-left:0; }
+.steps > li { counter-increment:st; position:relative; padding-left:34px; margin:12px 0; }
+.steps > li::before { content:counter(st); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; background:var(--acc); color:var(--bg); font-weight:700; text-align:center; line-height:24px; font-size:.85rem; }
+.m { background:var(--msg); color:var(--msg-ink); border-radius:3px; padding:0 2px; }
+.f { background:var(--fil); color:var(--fil-ink); border-radius:3px; padding:0 2px; }
+/* grids */
+.g { display:inline-grid; gap:3px; margin:6px 0; }
+.g .c { font:600 1.08rem var(--mono); text-align:center; border:1px solid var(--line); border-radius:4px; padding:2px 0 1px; min-width:1.9em; background:var(--card); cursor:pointer; position:relative; transition:background .1s; }
+.g .c sub { display:block; font:9px var(--mono); color:var(--ink2); font-weight:400; }
+.g .c.e { border-style:dashed; background:transparent; cursor:default; color:transparent; }
+.g .c.msg { background:var(--msg); color:var(--msg-ink); }
+.g .c.fil { background:var(--fil); color:var(--fil-ink); }
+.g .c.pat { box-shadow:inset 0 0 0 2px var(--bad); }
+.g .c.on { background:var(--hl) !important; color:var(--hl-ink) !important; }
+.g .c.done { outline:2px solid var(--acc); outline-offset:-2px; }
+.g .c.colh { font:600 .7rem var(--mono); border:none; background:transparent; color:var(--ink2); cursor:default; padding-top:6px; }
+.vz-ctrl { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:8px 0; font-size:.9rem; }
+.explain { font:14px var(--mono); min-height:2.8em; margin:6px 0 10px; padding:8px 12px; border-radius:6px; background:var(--fil); white-space:pre-wrap; color:var(--ink); }
+.readout { font:600 1.15rem var(--mono); letter-spacing:.04em; min-height:1.6em; word-break:break-all; }
+.readout span { cursor:pointer; border-radius:3px; }
+.readout span.on { background:var(--hl); color:var(--hl-ink); }
+.scroll { overflow-x:auto; }
+table.key td, table.key th { text-align:center; font-family:var(--mono); padding:3px 4px; }
+table.key th { font-family:system-ui,sans-serif; text-align:right; }
+.twocol { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:760px){ .twocol { grid-template-columns:1fr; } }
+.ok-badge { color:var(--ok); font-weight:600; } .bad-badge { color:var(--bad); font-weight:600; }
+details { margin:8px 0; } summary { cursor:pointer; color:var(--ink2); }
+</style>
+</head>
+<body>
+<main>
+<h1>"Hi, my dad sent me this to decode and I need help": solved</h1>
+<p class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/1ylawee/hi_my_dad_sent_me_this_to_decode_and_i_need_help/">1ylawee</a> by u/Ok_Confusion7540, 15 Dec 2026. The dad texted 48 capital letters. Solved the same day by <b>u/InJulyAndAugust</b> after the dad's hint "I'm always three steps ahead". The poster confirmed it with <code>[Solved]</code>. This page reproduces the solution, rebuilds the dad's method exactly, and explains why my first round (15 Dec) missed it.</p>
+
+<div class="card answer">
+<div class="label">Plaintext</div>
+<div class="pt">I AM EVER SO SURE THAT YOU CAN'T FIND ME</div>
+<div><b>Method:</b> Caesar shift of 3 plus a simple column transposition with 18 filler letters.
+The dad wrote the 30-letter message <code>IAMEVERSOSURETHATYOUCANTFINDME</code> down the columns of a 3-row grid (IAM / EVE / RSO …). He then read the rows across, added 9 random letters after row 1 and 9 after row 2, and shifted every letter 3 places forward (A→D).
+To decode, shift back by 3, write the text in rows of 19 letters (19 + 19 + 10) and read down the columns. The last 18 letters read are the filler <code>GGWIWMGXIYLWHZJEJH</code>.</div>
+<div style="margin-top:6px"><b>Credit:</b> solution by <a href="https://www.reddit.com/r/codes/comments/1ylawee/comment/19u6074vp0xr7/">u/InJulyAndAugust</a>; hint relayed by <a href="https://www.reddit.com/r/codes/comments/1ylawee/comment/19u5rdgijrf1d/">u/Ok_Confusion7540</a>, who confirmed it with <a href="https://www.reddit.com/r/codes/comments/1ylawee/comment/19u63gcexhy3n/">[Solved]</a>. Reproduced and verified here letter for letter: the encoder in §6 regenerates the dad's 48 letters exactly (<code>work/round2_solution.py</code>).</div>
+</div>
+
+<div class="card verdict">
+<b>Why my first round missed it (short version, details in §7):</b> round 1 ruled out "Caesar … and any transposition" because the letters are too flat for English (IC 0.036). That test assumed all 48 letters were message. In fact 18 of them (37.5%) are filler, and most of the filler uses letters the message lacks, which drags the IC down. The one transposition-plus-shift test only tried grid widths that divide 48 (2, 3, 4, 6, 8, 12, 16, 24); the real grid is 19 wide with a short last row. A plain search over Caesar shifts × every column width 2–47 (4,784 tries, under a second) puts the true setting at <b>rank 1</b> with a wide margin, so it would have been found even without the hint. The "Playfair fingerprint" that steered round 1 came from the filler and from chance.
+</div>
+
+<nav class="card"><b>Contents</b>
+<ol>
+<li><a href="#source">Source, people, timeline and credits</a></li>
+<li><a href="#transcription">Transcription</a></li>
+<li><a href="#solution">The solution step by step</a></li>
+<li><a href="#keytable">Full key table (shift, grid positions, filler)</a></li>
+<li><a href="#visualizer">Visualizer: the 19-wide grid, read down the columns</a></li>
+<li><a href="#tool">Encoder / decoder (plus width-and-shift search)</a></li>
+<li><a href="#missed">Why round 1 missed it</a></li>
+<li><a href="#open">Remaining questions</a></li>
+<li><a href="#round1">Round 1 (15 Dec, before the hint): what was tried</a></li>
+<li><a href="#files">Files</a></li>
+</ol></nav>
+
+<h2 id="source">1. Source, people, timeline and credits</h2>
+<ul>
+<li><b>Post:</b> <a href="https://www.reddit.com/r/codes/comments/1ylawee/hi_my_dad_sent_me_this_to_decode_and_i_need_help/">r/codes 1ylawee</a>, "Hi, my dad sent me this to decode and I need help", by <b>u/Ok_Confusion7540</b>, 2026-12-15 07:54 UTC. Context in the post: the dad is "quite cocky so it'll be something smarmy or just bragging that I can't solve it". He "only knows like basic ciphers" and it is "not a vigeirne's". He sent it as a text, so there is no image. (The ROT13 line "V sbyybjrq gur ehyrf" in the post just says "I followed the rules".)</li>
+<li><b>Hint</b>, <a href="https://www.reddit.com/r/codes/comments/1ylawee/comment/19u5rdgijrf1d/">comment 19u5rdgijrf1d</a> by u/Ok_Confusion7540, 12:27 UTC: "Hi, just an update. I've been trying this since yesterday and asking him for a clue so he's just said 'I'm always three steps ahead'. Apparently that's the clue."</li>
+<li><b>Solution</b>, <a href="https://www.reddit.com/r/codes/comments/1ylawee/comment/19u6074vp0xr7/">comment 19u6074vp0xr7</a> by <b>u/InJulyAndAugust</b>, 15:45 UTC: "apply a Caesar shift of -3 to every letter (this is where the hint of three steps probably applies) … rearrange it into rows of 19 letters … read vertically from top to bottom: IAM EVE RSO SUR ETH ATY OUC ANT FIN DME — 'i am ever so sure that you can't find me'".</li>
+<li><b>Confirmation</b>, <a href="https://www.reddit.com/r/codes/comments/1ylawee/comment/19u63gcexhy3n/">comment 19u63gcexhy3n</a> by u/Ok_Confusion7540, 16:58 UTC: <code>[Solved]</code>. (The archived post record still shows the flair "Unsolved" because it was captured when the post was made.)</li>
+<li><b>Timeline:</b> my round-1 report was finished at about 11:02 UTC on 15 Dec, 85 minutes <i>before</i> the hint. The last comment check then showed only the AutoModerator notice. This round (16 Dec) re-fetched the thread and found the hint, the solution and the confirmation.</li>
+<li><b>Data sources:</b> <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ylawee">Arctic Shift post record</a> and <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1ylawee&amp;limit=100">Arctic Shift comments</a> (saved in <code>src/</code>; <a href="https://api.pullpush.io/reddit/search/comment/?link_id=1ylawee&amp;size=100">pullpush</a> returned nothing in round 1). Round-1 resources: AZdecrypt 5-gram table (jarlve, reddit v1912), Wiktionary/Gutenberg word frequencies (<a href="https://gist.github.com/h3xx/1976236">h3xx gist</a>), first-name list (<a href="https://github.com/dominictarr/random-name">dominictarr/random-name</a>).</li>
+</ul>
+
+<h2 id="transcription">2. Transcription</h2>
+<p>Copied exactly from the post's raw <code>selftext</code> (typed text, so there is no reading uncertainty). The poster put a space between letters and wrote three lines of 16:</p>
+<pre class="out">L H U V H D R D I G J Z Z J L O
+K M M D Y V X W W X Q L P J L P
+A B Z C H K P H R U K B F W Q H</pre>
+<p>As one string (indices 0–47): <code>LHUVHDRDIGJZZJLOKMMDYVXWWXQLPJLPABZCHKPHRUKBFWQH</code>. The line breaks every 16 letters have nothing to do with the cipher. The cipher's own blocks are 10 + 9 + 10 + 9 + 10 (§3).</p>
+
+<h2 id="solution">3. The solution step by step</h2>
+<ol class="steps">
+<li><b>Caesar −3.</b> Move every letter back three places (D→A, E→B, … A→X, B→Y, C→Z):
+<pre class="out">LHUVHDRDIGJZZJLOKMMDYVXWWXQLPJLPABZCHKPHRUKBFWQH
+IERSEAOAFDGWWGILHJJAVSUTTUNIMGIMXYWZEHMEORHYCTNE</pre></li>
+<li><b>Rows of 19.</b> Write the shifted text in rows of 19: two full rows and a short third row of 10. Blue = message, grey = filler.
+<pre class="out"><span class="m">I E R S E A O A F D</span> <span class="f">G W W G I L H J J</span>
+<span class="m">A V S U T T U N I M</span> <span class="f">G I M X Y W Z E H</span>
+<span class="m">M E O R H Y C T N E</span></pre></li>
+<li><b>Read down the columns.</b> The first 10 columns have three letters each and spell the message. The last 9 columns have only two letters each and are filler:
+<pre class="out"><span class="m">IAM EVE RSO SUR ETH ATY OUC ANT FIN DME</span> <span class="f">GG WI WM GX IY LW HZ JE JH</span>
+I AM EVER SO SURE THAT YOU CAN'T FIND ME</pre></li>
+</ol>
+
+<h3>How the dad built it (reconstructed exactly)</h3>
+<p>The encoder that regenerates the 48 letters is the same process run backwards. It is simplest to picture it as a 3-row grid holding only the message:</p>
+<table style="width:auto">
+<tr><th>Step</th><th>Result</th></tr>
+<tr><td>1. Write the message down columns of 3</td><td class="mono">I E R S E A O A F D<br>A V S U T T U N I M<br>M E O R H Y C T N E</td></tr>
+<tr><td>2. Read the rows across, adding 9 random letters after row 1 and after row 2</td><td class="mono"><span class="m">IERSEAOAFD</span><span class="f">GWWGILHJJ</span><span class="m">AVSUTTUNIM</span><span class="f">GIMXYWZEH</span><span class="m">MEORHYCTNE</span></td></tr>
+<tr><td>3. Caesar +3 (A→D)</td><td class="mono"><span class="m">LHUVHDRDIG</span><span class="f">JZZJLOKMM</span><span class="m">DYVXWWXQLP</span><span class="f">JLPABZCHK</span><span class="m">PHRUKBFWQH</span></td></tr>
+</table>
+<p>Result: <code>LHUVHDRDIGJZZJLOKMMDYVXWWXQLPJLPABZCHKPHRUKBFWQH</code>, <span class="yes">identical to the text the dad sent</span>. In ciphertext positions:
+0–9 = message letters 1, 4, 7, …, 28 (every third letter); 10–18 filler; 19–28 = message letters 2, 5, 8, …; 29–37 filler; 38–47 = message letters 3, 6, 9, ….
+Because the filler makes rows 1 and 2 exactly 19 long, "rows of 19, read down" undoes the whole thing in one go. The Caesar step and the transposition can be done in either order; the result is the same, so the text cannot show which came first.</p>
+<p class="small">"Three steps ahead" fits the Caesar +3 (every letter is three places ahead in the alphabet). It may also be a double meaning: in each row, every letter is followed by the message letter three steps further on.</p>
+
+<h2 id="keytable">4. Full key table</h2>
+<h3>Caesar shift (+3 to encrypt, −3 to decrypt)</h3>
+<div class="scroll"><table class="key">
+<tr><th>plain</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+<tr><th>cipher</th><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td></tr>
+<tr><th>cipher</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+<tr><th>plain</th><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td></tr>
+</table></div>
+<h3>Transposition: where every message letter went</h3>
+<p>Message letter <i>j</i> (counting from 0) sits in grid row <i>j</i> mod 3 and column ⌊<i>j</i>/3⌋, which is ciphertext index 19·(<i>j</i> mod 3) + ⌊<i>j</i>/3⌋.</p>
+<div class="scroll"><table class="key" id="ttab"></table></div>
+<h3>Filler (18 letters)</h3>
+<div class="scroll"><table class="key" id="ftab"></table></div>
+<p class="small">Filler in ciphertext form: <code>JZZJLOKMM</code> (indices 10–18) and <code>JLPABZCHK</code> (29–37). Before the shift: <code>GWWGILHJJ</code> and <code>GIMXYWZEH</code>. No Caesar shift of the filler, in either reading order or reversed, reads as English. Its best 5-gram score is 68.2, while random 18-letter strings score 66.4 on average (<code>results/round2_filler_check.txt</code>). So it looks like letters picked at random.</p>
+
+<h2 id="visualizer">5. Visualizer: the 19-wide grid, read down the columns</h2>
+<p>Hover over (or tap) a column, a cell or a letter of the reading to see where each letter sits in the grid, in the text as sent, and in the plaintext. Press <b>Step</b> or <b>Play</b> to read the grid column by column.</p>
+<div class="vz-ctrl">
+<label><input type="checkbox" id="vzShift" checked> show letters after the −3 shift</label>
+<label><input type="checkbox" id="vzRole" checked> colour message / filler</label>
+<label><input type="checkbox" id="vzPat"> mark round-1 "fingerprints" (JZ|ZJ, XW|WX)</label>
+<button id="vzStep">Step</button><button id="vzPlay">Play</button><button id="vzReset">Reset</button>
+</div>
+<div class="label">Grid: rows of 19 (column numbers on top)</div>
+<div class="scroll"><div class="g" id="vzGrid" style="grid-template-columns:repeat(19, 2.05em)"></div></div>
+<div class="label" style="margin-top:8px">Text as sent (3 lines of 16, as posted); the small letter is the shifted letter</div>
+<div class="scroll"><div class="g" id="vzLin" style="grid-template-columns:repeat(16, 2.05em)"></div></div>
+<div class="label" style="margin-top:8px">Reading down the columns</div>
+<div class="readout" id="vzOut"></div>
+<div class="explain" id="vzExp">Hover over a column or cell.</div>
+
+<h2 id="tool">6. Encoder / decoder</h2>
+<div class="twocol">
+<div class="card">
+<b>Decode</b> (shift back, rows of <i>W</i>, read down)
+<textarea id="dIn" rows="3">LHUVHDRDIGJZZJLOKMMDYVXWWXQLPJLPABZCHKPHRUKBFWQH</textarea>
+<div class="vz-ctrl"><label>shift <input type="number" id="dK" value="3" min="0" max="25"></label>
+<label>width <input type="number" id="dW" value="19" min="1" max="200"></label></div>
+<pre class="out" id="dOut"></pre>
+<button id="dSearch">Search every width and shift</button>
+<pre class="out small" id="dSearchOut" style="display:none"></pre>
+<div class="small">The search tries every width 2…n−1, both directions of the grid and all 26 shifts. It ranks them by the best 30-letter stretch under a small English bigram score, so filler letters do not hide a good reading. On the dad's text it puts width 19, shift 3 first. This rough bigram score leaves only a small margin; the 5-gram score in §7.2 separates it clearly.</div>
+</div>
+<div class="card">
+<b>Encode</b> (the dad's way)
+<label style="display:block;margin-top:4px">message <input type="text" id="eMsg" value="I am ever so sure that you can't find me" style="width:100%"></label>
+<div class="vz-ctrl"><label>rows <input type="number" id="eR" value="3" min="2" max="9"></label>
+<label>shift <input type="number" id="eK" value="3" min="0" max="25"></label>
+<label>filler per row <input type="number" id="eF" value="9" min="0" max="40"></label></div>
+<label style="display:block">filler letters (before the shift; blank = random) <input type="text" id="eFill" value="GWWGILHJJ GIMXYWZEH" style="width:100%"></label>
+<pre class="out" id="eOut"></pre>
+<div class="small" id="eNote"></div>
+<button id="eRand">New random filler</button> <button id="eToDec">Send to decoder</button>
+</div>
+</div>
+<details><summary>Other systems tested in round 1 (Vigenère, Playfair, Bifid, …): general tool kept from the first report</summary>
+<div class="card">
+<label>System <select id="sys">
+<option value="vig">Vigenère</option><option value="beau">Beaufort</option><option value="varb">Variant Beaufort</option>
+<option value="auto">Autokey (plaintext, Vigenère)</option><option value="gron">Gronsfeld (digit key)</option><option value="porta">Porta</option>
+<option value="playfair">Playfair (I/J, X filler)</option><option value="bifid">Bifid (keyword, period)</option>
+<option value="caesar">Caesar (shift)</option><option value="atbash">Atbash</option><option value="affine">Affine (a,b)</option>
+<option value="rail">Rail fence (rails)</option><option value="rev">Reverse</option>
+</select></label>
+<label>Key <input type="text" id="key" value="DAD" size="18"></label>
+<label>Mode <select id="mode"><option value="d">decrypt</option><option value="e">encrypt</option></select></label>
+<textarea id="inp" rows="3">LHUVHDRDIGJZZJLOKMMDYVXWWXQLPJLPABZCHKPHRUKBFWQH</textarea>
+<pre class="out" id="outp"></pre>
+<div class="small" id="hint"></div>
+</div>
+</details>
+
+<h2 id="missed">7. Why round 1 missed it</h2>
+<p>This section checks, with numbers, what the round-1 scripts actually did and where they went wrong. Script: <code>work/round2_why_missed.py</code>, output <code>results/round2_why_missed.txt</code>.</p>
+
+<h3>7.1 The flatness test threw out the right family</h3>
+<p>Round 1 ruled out "Caesar, ROT13, Atbash, affine, keyword substitution, keyboard shift, and any transposition" in one sentence, because the index of coincidence (0.0363) is lower than 48 letters of English almost ever give (P ≈ 0.0003). That calibration silently assumed <b>all 48 letters were message</b>. They are not:</p>
+<table>
+<tr><th>Part</th><th class="num">Letters</th><th class="num">IC</th><th>Comment</th></tr>
+<tr><td>whole text</td><td class="num">48</td><td class="num">0.0363</td><td>what round 1 measured</td></tr>
+<tr><td>message only</td><td class="num">30</td><td class="num">0.0437</td><td>a flat sentence for English (only 4 E, 3 T, 3 A); 30-letter English chunks are this flat 6.7% of the time</td></tr>
+<tr><td>filler only</td><td class="num">18</td><td class="num">0.0588</td><td>11 of its 18 letters are G J L W X Z, none of which occurs in the message</td></tr>
+</table>
+<p>The mixture is flatter than either part because the two parts share few letters. Only 13 letter pairs match across them (E H I M Y). So the low IC is a side effect of padding a short, flat sentence with random letters. Under the right model the low IC is not surprising:</p>
+<table>
+<tr><th>Reference model</th><th class="num">mean IC</th><th class="num">P(IC ≤ 0.0363)</th></tr>
+<tr><td>48 letters of English (the round-1 gate)</td><td class="num">0.0703</td><td class="num">0.0003</td></tr>
+<tr><td>30 letters of English + 18 random letters</td><td class="num">0.0504</td><td class="num">0.049</td></tr>
+<tr><td>30 letters of English + this filler</td><td class="num">0.0493</td><td class="num">0.032</td></tr>
+<tr><td>this message + 18 random letters</td><td class="num">0.0404</td><td class="num">0.23</td></tr>
+</table>
+<p>The gate's p-value was off by a factor of about 160. Round 1 had planted controls for every key-based attack, but none of them had <b>null (filler) letters</b>, which are a common hand-cipher trick. This one assumption removed the whole "basic cipher" family the poster had described (shift + reshuffle), and the work went into Hill, Enigma and Playfair instead.</p>
+
+<h3>7.2 The one transposition-plus-shift test used too few grid widths</h3>
+<p><code>work/layered.py</code> first undid a transposition and then ran the periodic solvers (period 1 = Caesar). It tried reversal, rail fence 2–8, and "rows of <i>w</i>, read down" (and the inverse) only for <i>w</i> = 2, 3, 4, 6, 8, 12, 16, 24, the widths that divide 48 into a full rectangle. The dad's grid is <b>19 wide with a short last row</b> (19 + 19 + 10), which exists only because of the 9 + 9 filler letters. A 3-row grid with no filler was covered (for 48 letters it is exactly round 1's width-16 read). But the two 9-letter filler blocks push rows 2 and 3 along by 9 and 18 places, so that read gives nonsense.</p>
+<table>
+<tr><th>Search (Caesar × "rows of W, read down" and inverse, forward/reversed)</th><th class="num">Candidates</th><th class="num">Best whole-text score</th><th class="num">Best 30-letter window</th></tr>
+<tr><td>round-1 widths only (divisors of 48)</td><td class="num">832</td><td class="num">61.0</td><td class="num">76.8</td></tr>
+<tr><td>every width 2–47</td><td class="num">4,784</td><td class="num"><b>103.5</b> = W 19, shift 3 (rank 1)</td><td class="num"><b>156.7</b> = W 19, shift 3 (rank 1)</td></tr>
+<tr><td>null: same search on 150 random strings (max)</td><td class="num"></td><td class="num">50.5–75.1</td><td class="num">69.8–96.0</td></tr>
+<tr><td>null: same search on 150 shuffles of the ciphertext (max)</td><td class="num"></td><td class="num">58.7–78.5</td><td class="num">75.4–102.2</td></tr>
+</table>
+<p>So a brute force of under 5,000 candidates, run in under a second, would have solved it <b>without the hint</b>. The runner-up scores 70.5, far below the true setting. Missing it was a gap in coverage, not a limit of what the statistics can do.</p>
+
+<h3>7.3 The pass mark assumed no filler</h3>
+<p>Round 1 took 130–155 (AZdecrypt 5-gram mean) as "reads as English". With the 18 filler letters still in place, the correct decryption scores only <b>103.5</b>; the message alone scores 156.7. Re-running the round-1 layered pipeline on the missing width-19 read gives Vigenère period 1 key <code>D</code> = 103.5 (periods 2, 3, 4 and 7 find <code>DD…</code>, 103.5). The layered table only listed the best score over periods, and noise reached 95.7–112.3 at periods 7–8 there. So even if width 19 had been included, the right answer would have sat in the middle of that column. Only reading it period by period would show it: a period-1 key at 103.5 against a period-1 noise ceiling of about 56. A score that ignores filler, such as the best 30-letter window, gives 156.7 and makes it obvious.</p>
+
+<h3>7.4 The "fingerprints" were the filler and chance</h3>
+<table>
+<tr><th>Round-1 feature</th><th>What it actually is</th></tr>
+<tr><td>Mirrored pair <code>JZ|ZJ</code> (10–13), taken as a sign of Playfair</td><td>entirely <b>filler</b> (<code>GWWG</code> before the shift). The dad's random letters happened to be symmetrical.</td></tr>
+<tr><td>Mirrored pair <code>XW|WX</code> (22–25)</td><td>four <b>message</b> letters, s<b>U</b>r e<b>T</b>h a<b>T</b>y o<b>U</b>c, which line up as UTTU in row 2. Chance.</td></tr>
+<tr><td>Both pairs start at even positions ("aligned with Playfair digraphs")</td><td>coincidence. The cipher has no digraph structure.</td></tr>
+<tr><td>Same letter 3 apart, 6 times (P = 0.007)</td><td>2 inside the message, 1 inside the filler, 3 straddling a message/filler boundary. A by-product of the rows plus the symmetrical filler.</td></tr>
+<tr><td>Short QWERTY distances (2.68 vs 3.26 random), read as random typing</td><td>the message segments are short too (2.61), the filler 2.75. Chance on 47 steps, not typing.</td></tr>
+<tr><td>Both I and J present (an argument against Playfair)</td><td>correct, and it was the better clue: no digraph cipher was involved.</td></tr>
+</table>
+<p>None of these features was strong (round 1 called the Playfair likelihood ratio "about 8, weak"), but together they pointed away from the simple answer. Round 1 also had no hint. The dad's "three steps ahead" was posted 85 minutes after it finished.</p>
+
+<h3>7.5 Lessons carried forward</h3>
+<ul>
+<li>A flat IC rules out "transposition of English" only if no nulls were added. For short amateur messages, test with filler controls, or simply brute-force the cheap families anyway.</li>
+<li>For transpositions, try <b>every</b> width up to <i>n</i>−1, with short last rows (irregular grids), not just the divisors of <i>n</i>.</li>
+<li>Score candidate decryptions with a measure that tolerates filler (best window of about 25–30 letters), not only the whole-text mean.</li>
+<li>When a poster says the setter "only knows basic ciphers", the composites of two basic steps (shift + reshuffle, shift + reverse, Atbash + columns) come before Hill, Enigma or Playfair.</li>
+</ul>
+
+<h2 id="open">8. Remaining questions</h2>
+<ul>
+<li><b>Why 9 + 9 filler letters, and none after row 3?</b> One guess: to make 48 letters, or to make rows 1–2 look longer. Only the dad knows. The decoding is the same either way.</li>
+<li><b>Was the shift done before or after the transposition?</b> It cannot be told: a Caesar shift and a transposition commute.</li>
+<li><b>Is there anything in the filler?</b> No sign of it (§4). It scores like random letters under every shift and reading order tried.</li>
+</ul>
+
+<h2 id="round1">9. Round 1 (15 Dec, before the hint): what was tried</h2>
+<div class="card old"><b>Archive.</b> This is the round-1 analysis, condensed, with its tables unchanged. <span class="wrong">Its verdict ("unsolved; Playfair, long-key polyalphabetic, or random typing") was wrong.</span> §7 explains why. Notes in red mark the statements that are now known to be false.</div>
+
+<h3>9.1 Letter statistics (round 1)</h3>
+<table>
+<tr><th>Feature</th><th>Value</th><th>English text (48 letters)</th><th>Random letters</th></tr>
+<tr><td>Length / distinct letters</td><td>48 / 22</td><td>—</td><td>—</td></tr>
+<tr><td>Letter counts</td><td class="mono">H5 L4 D3 J3 Z3 K3 W3 P3 U2 V2 R2 M2 X2 Q2 B2, I G O Y A C F ×1</td><td></td><td></td></tr>
+<tr><td>Missing letters</td><td class="mono">E N S T</td><td>all four missing: 8 in 10,000 chunks</td><td>~4 missing expected</td></tr>
+<tr><td>Index of coincidence</td><td>0.0363 (×26 = 0.95)</td><td>mean 0.070; ≤0.0363 in 2 of 10,000 chunks</td><td>mean 0.0385; ≤0.0363 in 42%</td></tr>
+<tr><td>Doubled letters</td><td>ZZ, MM, WW</td><td colspan="2">1.8 expected at random</td></tr>
+<tr><td>Repeated bigrams</td><td><code>JL</code> at 13 and 29 (distance 16); <code>LP</code> at 27 and 30</td><td colspan="2">no repeated trigrams</td></tr>
+<tr><td>Same letter 3 apart</td><td>6 times (H…H 1/4, J…J 10/13, X…X 22/25, L…L 27/30, P…P 28/31, H…H 36/39)</td><td colspan="2">1.7 expected at random; P(≥6) = 0.007 (0.005 for shuffles)</td></tr>
+<tr><td>Mirrored 4-letter blocks</td><td><code>JZZJ</code> (10–13) and <code>XWWX</code> (22–25), both on even positions = reversed digraph pairs</td><td>Playfair-prepared English: P(≥2 aligned) = 0.004</td><td>P(≥2 aligned) = 0.0005</td></tr>
+</table>
+<p>Round 1 wrote: "The flat letter counts rule out every system that keeps English letter frequencies: Caesar, Atbash, affine, keyword substitution, keyboard shift, and rail fence or any other transposition." <span class="wrong">False: 18 filler letters (37.5%) diluted the IC; see §7.1.</span></p>
+
+<h3>9.2 Attacks run (round 1), each calibrated on planted controls</h3>
+<p>Planted controls were English sentences of exactly 48 letters, encrypted with the same system. Scores are the mean AZdecrypt 5-gram log-score per position: 48 letters of real English score 130–155, random letters about 26, the raw ciphertext 13.8.</p>
+<table>
+<tr><th>System</th><th>Search</th><th>Planted control</th><th>Ciphertext best</th><th>Verdict</th></tr>
+<tr><td>Caesar / ROT-n, Atbash, affine (all 312), reversed text</td><td>exhaustive</td><td>—</td><td class="num">≤ 63</td><td class="no">no</td></tr>
+<tr><td>Progressive (Trithemius-type) shift a+b·i, global and restarting every 16</td><td>exhaustive</td><td>—</td><td class="num">63.0</td><td class="no">no</td></tr>
+<tr><td>Each 16-letter line with its own affine/Caesar/Atbash key</td><td>top-30 per line, every combination</td><td>—</td><td class="num">82.5</td><td class="no">no</td></tr>
+<tr><td>Vigenère, Beaufort, variant Beaufort, Porta, plaintext autokey, ciphertext autokey; periods 1–24</td><td>coordinate ascent + pair moves, 30 restarts</td><td>periods 1–8: 36/36 solved per family</td><td class="num">at the noise floor (table below)</td><td class="no">no (period ≤ 8)</td></tr>
+<tr><td>Same 5 families with 310,230 dictionary words/names/phrases as key; Gronsfeld with 168,494 date/number keys</td><td>exhaustive</td><td>BANTER: 144.3; JACKFRUIT: 144.3</td><td class="num">81.2</td><td class="no">no</td></tr>
+<tr><td>Generalised word key P = ±C ± K + n</td><td>310k keys × 4 sign pairs × 26 shifts</td><td>WALRUS: 155.2</td><td class="num">86.8</td><td class="no">no</td></tr>
+<tr><td>Two-word phrase keys (25 M) plus first names</td><td>exhaustive</td><td>GOODLUCK: 153.8</td><td class="num">86.7</td><td class="no">no</td></tr>
+<tr><td>Crib dragging of 58 boast phrases (YOUCANTSOLVE…, IAMYOURFATHER…)</td><td>every position</td><td>planted crib found, 149.5</td><td>0 consistent placements</td><td class="no">no</td></tr>
+<tr><td>Simple transposition first (reverse, column reads of every rectangle, rail fence 2–8), then the periodic / dictionary attacks</td><td>48 variants</td><td>—</td><td class="num">periodic ≤ 112 (noise), dictionary ≤ 77</td><td class="no">no<br><span class="wrong">"every rectangle" = widths dividing 48 only; width 19 (short last row) was never tried. See §7.2.</span></td></tr>
+<tr><td>Hill 2×2 (A=0 and A=1)</td><td>all 26<sup>4</sup> matrices</td><td>144.5 found</td><td class="num">69.3</td><td class="no">no</td></tr>
+<tr><td>Hill 3×3</td><td>top-500 rows, every triple</td><td>exact key recovered</td><td class="num">110.6</td><td class="no">no</td></tr>
+<tr><td>Enigma I/M3 at default tool settings (rotors I–V, all starts, UKW-B/C)</td><td>2.1 M settings</td><td>144.3; AAAAA→BDZGO ok</td><td class="num">79.5</td><td class="no">no</td></tr>
+<tr><td>Playfair, keyword squares</td><td>9.3 M keywords</td><td>WHEELBARROW: 136.3</td><td class="num">86.6</td><td class="no">no keyword</td></tr>
+<tr><td>Playfair, any square (simulated annealing)</td><td>30 restarts × 60k</td><td>controls end on false optima 124–137</td><td class="num">124.0</td><td class="meh">undecidable</td></tr>
+<tr><td>Bifid, keyword squares, periods whole/2–12/16/24</td><td>~300k squares × 14 periods</td><td>LEMONADE p5: 151.8</td><td class="num">77.0</td><td class="no">no</td></tr>
+<tr><td>Phone keypad (T9) segmentation</td><td>DP over 30k words</td><td>English −78 to −121</td><td class="num">−184.7</td><td class="no">no</td></tr>
+</table>
+<p class="small">All of these "no" results still stand. None of these systems was used. The single relevant row is the transposition one.</p>
+<h3>Periodic attacks: ciphertext versus the noise floor (round 1)</h3>
+<table id="noise"><tr><th>Family</th><th class="num">Period</th><th class="num">Noise mean</th><th class="num">Noise max</th><th class="num">Ciphertext</th></tr></table>
+
+<h3>9.3 The Playfair and random-typing leads (round 1)</h3>
+<ul>
+<li>Round 1 noted two mirrored pairs on pair boundaries (<code>LH UV HD RD IG <b>JZ ZJ</b> LO KM MD YV <b>XW WX</b> QL …</code>), rare for random letters (0.05%) and less rare for Playfair English (0.4%), a weak likelihood ratio of about 8. <span class="wrong">Both came from the filler and from chance (§7.4).</span></li>
+<li>Against Playfair it noted that the text contains both I and J and that no keyword among 9.3 M worked. Simulated annealing on 48 letters could not decide. The ciphertext reached 124.0, at the random median and below 7 of 8 Playfair controls.</li>
+<li>Keyboard geometry: mean consecutive key distance 2.68 vs 3.26 random (P = 0.03), hand alternation 0.38 vs 0.49, and so on. It was read as "mildly toward letters chosen by hand". <span class="wrong">The message part shows the same short distances (§7.4); chance.</span></li>
+</ul>
+<p>Round-1 verdict, kept for the record: "Unsolved. (a) a hand-made Playfair, (b) a polyalphabetic cipher with a long key, or (c) letters typed at random. Every basic cipher with a short or dictionary key is ruled out at high confidence." <span class="wrong">Wrong: it was a basic cipher, Caesar +3 with a column transposition and filler.</span></p>
+
+<h2 id="files">10. Files</h2>
+<table>
+<tr><th>Path</th><th>What</th></tr>
+<tr><td><code>work/round2_solution.py</code> → <code>results/round2_solution.txt</code></td><td>round 2: reproduces the solution, rebuilds the dad's encoder (exact match), position map, key tables, source of each round-1 pattern (no numpy needed)</td></tr>
+<tr><td><code>work/round2_why_missed.py</code> → <code>results/round2_why_missed.txt</code></td><td>round 2: IC of message/filler parts with Monte-Carlo references, Caesar × all-width transposition search with null controls, round-1 layered pipeline re-run at width 19, keyboard split</td></tr>
+<tr><td><code>work/round2_filler_check.py</code> → <code>results/round2_filler_check.txt</code></td><td>filler under all shifts/orders vs random 18-letter strings</td></tr>
+<tr><td><code>src/post_1ylawee_arcticshift_round2.json</code>, <code>src/comments_1ylawee_arcticshift_round2.json</code></td><td>round-2 fetch: post plus the 4 comments (AutoModerator, hint, solution, [Solved])</td></tr>
+<tr><td><code>src/post_1ylawee_arcticshift.json</code>, <code>src/comments_1ylawee_arcticshift*.json</code>, <code>src/comments_1ylawee_pullpush.json</code></td><td>round-1 fetches (AutoModerator only)</td></tr>
+<tr><td><code>work/lm.py</code></td><td>ciphertext, AZdecrypt 5-gram loader, vectorised scorer</td></tr>
+<tr><td><code>work/periodic.py</code>, <code>work/noisefloor.py</code>, <code>work/dictkeys.py</code>, <code>work/dictshift.py</code>, <code>work/twoword.py</code>, <code>work/cribs.py</code>, <code>work/progressive.py</code>, <code>work/perline.py</code>, <code>work/layered.py</code></td><td>round 1: periodic / dictionary / crib / progressive / per-line / transposition-then-periodic attacks</td></tr>
+<tr><td><code>work/hill.py</code>, <code>work/hill3top.py</code>, <code>work/hill3ca.py</code>, <code>work/enigma.py</code>, <code>work/playfair.py</code>, <code>work/playfair_sa2.py</code>, <code>work/playfair_calib.py</code>, <code>work/bifid.py</code></td><td>round 1: Hill, Enigma, Playfair, Bifid attacks and calibration</td></tr>
+<tr><td><code>work/structure.py</code>, <code>work/repdist.py</code>, <code>work/abba_rate.py</code>, <code>work/keyboard.py</code>, <code>work/t9calib.py</code>, <code>work/ic_calib.py</code></td><td>round 1: structural statistics with Monte-Carlo nulls</td></tr>
+<tr><td><code>work/controls.txt</code>, <code>work/make_controls.py</code>, <code>src/en_corpus_tibia469.txt</code>, <code>src/wiki-100k_wiktionary_freq.txt</code>, <code>src/first-names_dominictarr.txt</code></td><td>controls, corpus and key lists</td></tr>
+<tr><td><code>results/*.tsv, *.log, *.txt</code></td><td>all round-1 scores and keys</td></tr>
+</table>
+<p class="small">Round 1 generated 2026-12-15; updated 2026-12-16 (solution, reconstruction, why-missed analysis). Run scripts from <code>work/</code>, with <code>python3.11</code> where numpy is needed. The folder was moved out of <code>(unresolved)/</code>.</p>
+</main>
+
+<script>
+(function () {
+"use strict";
+var CT = "LHUVHDRDIGJZZJLOKMMDYVXWWXQLPJLPABZCHKPHRUKBFWQH";
+var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var W = 19, N = CT.length;
+function md(x) { return ((x % 26) + 26) % 26; }
+function n(c) { return A.indexOf(c); }
+function clean(s) { return s.toUpperCase().replace(/[^A-Z]/g, ""); }
+function shift(s, k) { return s.split("").map(function (c) { return A[md(n(c) + k)]; }).join(""); }
+var S3 = shift(CT, -3);
+
+/* ---------- roles ---------- */
+var info = [];   // per ciphertext index
+var nrows = Math.ceil(N / W);
+function colHeight(c) { var h = 0; for (var r = 0; r < nrows; r++) if (r * W + c < N) h++; return h; }
+var readIdx = [];   // reading order -> ciphertext index
+for (var c = 0; c < W; c++) for (var r = 0; r < nrows; r++) if (r * W + c < N) readIdx.push(r * W + c);
+for (var i = 0; i < N; i++) info.push({ r: Math.floor(i / W), c: i % W, k: readIdx.indexOf(i), msg: (i % W) < 10 });
+var MSG = readIdx.slice(0, 30).map(function (i) { return S3[i]; }).join("");
+var FIL = readIdx.slice(30).map(function (i) { return S3[i]; }).join("");
+var PAT = new Set([10, 11, 12, 13, 22, 23, 24, 25]);
+
+/* ---------- key tables ---------- */
+(function () {
+  var t = document.getElementById("ttab"), html = "", h, a, b, d, e, idx;
+  for (var j0 = 0; j0 < 30; j0 += 10) {
+    h = "<tr><th>message #</th>"; a = "<tr><th>plain</th>"; b = "<tr><th>row, col</th>"; d = "<tr><th>ct index</th>"; e = "<tr><th>cipher</th>";
+    for (var j = j0; j < j0 + 10; j++) {
+      idx = readIdx[j];
+      h += "<td>" + (j + 1) + "</td>"; a += "<td><b>" + MSG[j] + "</b></td>"; b += "<td>" + (info[idx].r + 1) + "," + (info[idx].c + 1) + "</td>";
+      d += "<td>" + idx + "</td>"; e += "<td>" + CT[idx] + "</td>";
+    }
+    html += h + "</tr>" + a + "</tr>" + b + "</tr>" + d + "</tr>" + e + "</tr>" + (j0 < 20 ? "<tr><td colspan='11' style='border:none;height:8px'></td></tr>" : "");
+  }
+  t.innerHTML = html;
+  var f = document.getElementById("ftab"); h = "<tr><th>filler #</th>"; a = "<tr><th>before shift</th>"; b = "<tr><th>row, col</th>"; d = "<tr><th>ct index</th>"; e = "<tr><th>cipher</th>";
+  for (j = 30; j < N; j++) {
+    idx = readIdx[j];
+    h += "<td>" + (j - 29) + "</td>"; a += "<td>" + S3[idx] + "</td>"; b += "<td>" + (info[idx].r + 1) + "," + (info[idx].c + 1) + "</td>";
+    d += "<td>" + idx + "</td>"; e += "<td>" + CT[idx] + "</td>";
+  }
+  f.innerHTML = h + "</tr>" + a + "</tr>" + b + "</tr>" + d + "</tr>" + e + "</tr>";
+})();
+
+/* ---------- visualizer ---------- */
+var gridEl = document.getElementById("vzGrid"), linEl = document.getElementById("vzLin"), outEl = document.getElementById("vzOut"), expEl = document.getElementById("vzExp");
+var gCells = {}, lCells = {}, oSpans = [];
+var played = 0, timer = null;
+function build() {
+  gridEl.innerHTML = ""; linEl.innerHTML = ""; outEl.innerHTML = "";
+  var sh = document.getElementById("vzShift").checked, ro = document.getElementById("vzRole").checked, pa = document.getElementById("vzPat").checked;
+  for (var c = 0; c < W; c++) { var hd = document.createElement("div"); hd.className = "c colh"; hd.textContent = c + 1; hd.dataset.col = c; gridEl.appendChild(hd); }
+  for (var r = 0; r < nrows; r++) for (c = 0; c < W; c++) {
+    var i = r * W + c, d = document.createElement("div");
+    if (i >= N) { d.className = "c e"; d.innerHTML = "·<sub>&nbsp;</sub>"; gridEl.appendChild(d); continue; }
+    d.className = "c" + (ro ? (info[i].msg ? " msg" : " fil") : "") + (pa && PAT.has(i) ? " pat" : "") + (played >= 0 && info[i].k < played ? " done" : "");
+    d.innerHTML = (sh ? S3[i] : CT[i]) + "<sub>" + i + "</sub>"; d.dataset.i = i; gCells[i] = d; gridEl.appendChild(d);
+  }
+  for (i = 0; i < N; i++) {
+    d = document.createElement("div");
+    d.className = "c" + (ro ? (info[i].msg ? " msg" : " fil") : "") + (pa && PAT.has(i) ? " pat" : "");
+    d.innerHTML = CT[i] + "<sub>" + S3[i].toLowerCase() + " " + i + "</sub>"; d.dataset.i = i; lCells[i] = d; linEl.appendChild(d);
+  }
+  oSpans = [];
+  var upto = readUpto();
+  for (var k = 0; k < upto; k++) {
+    var idx = readIdx[k], s = document.createElement("span");
+    s.textContent = S3[idx]; s.dataset.i = idx;
+    if (ro && k >= 30) s.style.color = "var(--fil-ink)";
+    outEl.appendChild(s); oSpans[idx] = s;
+    var col = info[idx].c;
+    if (k + 1 < upto && info[readIdx[k + 1]].c !== col) outEl.appendChild(document.createTextNode(" "));
+  }
+  if (upto === N) { var dv = document.createElement("div"); dv.style.cssText = "font-weight:400;font-size:1rem;margin-top:2px"; dv.textContent = "= I AM EVER SO SURE THAT YOU CAN'T FIND ME (+ 18 filler letters)"; outEl.appendChild(dv); }
+}
+function readUpto() { return played < 0 ? N : played; }
+function clearHL() { [gCells, lCells].forEach(function (o) { for (var k in o) o[k].classList.remove("on"); }); oSpans.forEach(function (s) { if (s) s.classList.remove("on"); }); }
+function hlCells(list) { list.forEach(function (i) { if (gCells[i]) gCells[i].classList.add("on"); if (lCells[i]) lCells[i].classList.add("on"); if (oSpans[i]) oSpans[i].classList.add("on"); }); }
+function showCol(c) {
+  clearHL();
+  var list = []; for (var r = 0; r < nrows; r++) if (r * W + c < N) list.push(r * W + c);
+  hlCells(list);
+  var isMsg = c < 10;
+  expEl.textContent = "Column " + (c + 1) + ": ciphertext " + list.map(function (i) { return CT[i] + "@" + i; }).join(" ") +
+    "  →  −3  →  " + list.map(function (i) { return S3[i]; }).join("") +
+    (isMsg ? "   (message letters " + list.map(function (i) { return info[i].k + 1; }).join(", ") + ")" : "   (filler, 2-letter column)");
+}
+function showCell(i) {
+  clearHL(); hlCells([i]);
+  var f = info[i];
+  expEl.textContent = "Ciphertext index " + i + ": " + CT[i] + " → −3 → " + S3[i] + ", grid row " + (f.r + 1) + " column " + (f.c + 1) + ", " +
+    (f.msg ? "message letter " + (f.k + 1) + " of 30" : "filler letter " + (f.k - 29) + " of 18") + ".";
+}
+function onHover(ev) {
+  var t = ev.target.closest("[data-i],[data-col]"); if (!t) return;
+  if (t.dataset.col !== undefined) showCol(+t.dataset.col); else showCell(+t.dataset.i);
+}
+[gridEl, linEl, outEl].forEach(function (el) { el.addEventListener("mouseover", onHover); el.addEventListener("click", onHover); });
+gridEl.addEventListener("mouseleave", clearHL); linEl.addEventListener("mouseleave", clearHL); outEl.addEventListener("mouseleave", clearHL);
+function stepCol() {
+  if (played < 0) played = 0;
+  if (played >= N) { stop(); return false; }
+  var c = info[readIdx[played]].c, h = colHeight(c);
+  played += h; build(); showCol(c);
+  if (played >= N) { stop(); }
+  return played < N;
+}
+function stop() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("vzPlay").textContent = "Play"; }
+document.getElementById("vzStep").addEventListener("click", function () { stop(); stepCol(); });
+document.getElementById("vzPlay").addEventListener("click", function () {
+  if (timer) { stop(); return; }
+  if (played < 0 || played >= N) { played = 0; build(); }
+  this.textContent = "Pause";
+  timer = setInterval(function () { if (!stepCol()) stop(); }, 650);
+});
+document.getElementById("vzReset").addEventListener("click", function () { stop(); played = 0; build(); expEl.textContent = "Grid reset: press Step or Play."; });
+["vzShift", "vzRole", "vzPat"].forEach(function (id) { document.getElementById(id).addEventListener("change", build); });
+played = -1; build();
+
+/* ---------- English score (rough bigram model; used by search) ---------- */
+var F = [8.2,1.5,2.8,4.3,12.7,2.2,2.0,6.1,7.0,0.15,0.77,4.0,2.4,6.7,7.5,1.9,0.095,6.0,6.3,9.1,2.8,0.98,2.4,0.15,2.0,0.074];
+var COMMON = "TH HE IN ER AN RE ON AT EN ND TI ES OR TE OF ED IS IT AL AR ST TO NT NG SE HA AS OU IO LE VE CO ME DE HI RI RO IC NE EA RA CE LI CH LL BE MA SI OM UR".split(" ");
+var BG = new Float64Array(676);
+for (var a = 0; a < 26; a++) for (var b = 0; b < 26; b++) { var pr = F[a] * F[b] / 10000; if (COMMON.indexOf(A[a] + A[b]) >= 0) pr *= 4; BG[a * 26 + b] = Math.log10(pr); }
+function bscore(s) { if (s.length < 2) return 0; var t = 0; for (var i = 0; i + 1 < s.length; i++) t += BG[n(s[i]) * 26 + n(s[i + 1])]; return t / (s.length - 1); }
+function winscore(s, L) {
+  if (s.length <= L) return bscore(s);
+  var g = []; for (var i = 0; i + 1 < s.length; i++) g.push(BG[n(s[i]) * 26 + n(s[i + 1])]);
+  var m = L - 1, sum = 0, best = -1e9; for (i = 0; i < g.length; i++) { sum += g[i]; if (i >= m) sum -= g[i - m]; if (i >= m - 1 && sum > best) best = sum; }
+  return best / m;
+}
+
+/* ---------- decode / encode ---------- */
+function readCols(s, w) { var o = "", rows = Math.ceil(s.length / w); for (var c = 0; c < w; c++) for (var r = 0; r < rows; r++) if (r * w + c < s.length) o += s[r * w + c]; return o; }
+function unreadCols(s, w) { var idx = readCols(Array.from({ length: s.length }, function (_, i) { return i; }).map(function (i) { return String.fromCharCode(i + 256); }).join(""), w); var out = new Array(s.length); for (var k = 0; k < s.length; k++) out[idx.charCodeAt(k) - 256] = s[k]; return out.join(""); }
+function decodeRun() {
+  var s = clean(document.getElementById("dIn").value), k = +document.getElementById("dK").value || 0, w = Math.max(1, +document.getElementById("dW").value || 1);
+  var o = readCols(shift(s, -k), w);
+  var rows = []; var sh = shift(s, -k); for (var i = 0; i < sh.length; i += w) rows.push(sh.slice(i, i + w).split("").join(" "));
+  document.getElementById("dOut").textContent = "rows of " + w + " after shift −" + k + ":\n" + rows.join("\n") + "\n\nread down:\n" + o;
+}
+document.getElementById("dSearch").addEventListener("click", function () {
+  var s = clean(document.getElementById("dIn").value), res = [];
+  for (var w = 2; w < s.length; w++) for (var dir = 0; dir < 2; dir++) {
+    var t = dir ? unreadCols(s, w) : readCols(s, w);
+    for (var rev = 0; rev < 2; rev++) { var u = rev ? t.split("").reverse().join("") : t;
+      for (var k = 0; k < 26; k++) { var v = shift(u, -k); res.push([winscore(v, 30), w, dir, rev, k, v]); } }
+  }
+  res.sort(function (x, y) { return y[0] - x[0]; });
+  var out = document.getElementById("dSearchOut"); out.style.display = "block";
+  out.textContent = res.length + " settings tried. Top 6 (score = best 30-letter stretch; English ≈ −2.2, random ≈ −3.3):\n" + res.slice(0, 6).map(function (r) {
+    return r[0].toFixed(2) + "  width " + r[1] + (r[2] ? " (inverse grid)" : " (rows of W, read down)") + (r[3] ? " reversed" : "") + ", shift −" + r[4] + "  " + r[5];
+  }).join("\n");
+});
+["dIn", "dK", "dW"].forEach(function (id) { document.getElementById(id).addEventListener("input", decodeRun); });
+decodeRun();
+
+function randLetters(m) { var s = ""; for (var i = 0; i < m; i++) s += A[Math.floor(Math.random() * 26)]; return s; }
+function encodeRun() {
+  var msg = clean(document.getElementById("eMsg").value), R = Math.max(2, +document.getElementById("eR").value || 3), k = +document.getElementById("eK").value || 0,
+      Fn = Math.max(0, +document.getElementById("eF").value || 0), fill = clean(document.getElementById("eFill").value);
+  while (msg.length % R) msg += "X";
+  var need = Fn * (R - 1); if (fill.length < need) fill += randLetters(need - fill.length);
+  var rows = []; for (var r = 0; r < R; r++) { var row = ""; for (var j = r; j < msg.length; j += R) row += msg[j]; rows.push(row); }
+  var plainRows = "", f = 0; rows.forEach(function (row, r) { plainRows += row; if (r < R - 1) { plainRows += fill.slice(f, f + Fn); f += Fn; } });
+  var ct = shift(plainRows, k), w = msg.length / R + Fn;
+  document.getElementById("eOut").textContent = ct;
+  var note = "Decode with shift " + k + " and width " + w + " (" + (msg.length / R) + " message columns + " + Fn + " filler). ";
+  note += ct === CT ? "✓ identical to the dad's text." : "";
+  var back = readCols(shift(ct, -k), w).slice(0, msg.length);
+  note += back === msg ? " Round-trip ok." : " Round-trip FAILED.";
+  document.getElementById("eNote").textContent = note;
+  document.getElementById("eNote").className = "small" + (back === msg ? "" : " bad-badge");
+}
+["eMsg", "eR", "eK", "eF", "eFill"].forEach(function (id) { document.getElementById(id).addEventListener("input", encodeRun); });
+document.getElementById("eRand").addEventListener("click", function () { var Fn = +document.getElementById("eF").value || 0, R = +document.getElementById("eR").value || 3; document.getElementById("eFill").value = randLetters(Fn * (R - 1)); encodeRun(); });
+document.getElementById("eToDec").addEventListener("click", function () {
+  var msg = clean(document.getElementById("eMsg").value), R = Math.max(2, +document.getElementById("eR").value || 3); while (msg.length % R) msg += "X";
+  document.getElementById("dIn").value = document.getElementById("eOut").textContent; document.getElementById("dK").value = document.getElementById("eK").value;
+  document.getElementById("dW").value = msg.length / R + (+document.getElementById("eF").value || 0); decodeRun();
+});
+encodeRun();
+
+/* ---------- round-1 noise table ---------- */
+var NOISE = [
+["Vigenère",1,46.5,56.4,49.6],["Vigenère",2,56.6,62.4,59.9],["Vigenère",3,69.7,77.6,68.7],["Vigenère",4,74.2,78.4,74.2],
+["Vigenère",5,79.4,86.6,86.8],["Vigenère",6,88.6,103.0,84.4],["Vigenère",7,94.1,103.1,92.3],["Vigenère",8,98.3,105.6,102.4],
+["Vigenère",10,106.1,115.4,110.0],["Vigenère",12,114.4,120.1,109.6],["Vigenère",16,124.2,133.4,124.5],["Vigenère",24,140.2,149.3,143.6],
+["Beaufort",1,44.3,51.2,47.7],["Beaufort",4,75.4,80.0,72.9],["Beaufort",8,98.5,104.7,98.4],["Beaufort",12,112.9,120.1,121.5],["Beaufort",16,126.0,130.1,125.9],
+["Autokey",1,48.0,65.8,45.9],["Autokey",4,74.9,90.8,73.1],["Autokey",8,96.5,103.9,92.9],["Autokey",12,114.5,121.8,113.7],["Autokey",16,123.7,129.5,130.6]
+];
+var nt = document.getElementById("noise");
+NOISE.forEach(function (r) {
+  var tr = document.createElement("tr");
+  tr.innerHTML = "<td>" + r[0] + "</td><td class='num'>" + r[1] + "</td><td class='num'>" + r[2].toFixed(1) +
+    "</td><td class='num'>" + r[3].toFixed(1) + "</td><td class='num'>" + r[4].toFixed(1) + "</td>";
+  nt.appendChild(tr);
+});
+
+/* ---------- round-1 general tool ---------- */
+function keynums(k) { return clean(k).split("").map(n); }
+function periodic(t, k, f) { var K = keynums(k); if (!K.length) return t; var o = ""; for (var i = 0; i < t.length; i++) o += A[md(f(n(t[i]), K[i % K.length]))]; return o; }
+var A25 = "ABCDEFGHIKLMNOPQRSTUVWXYZ";
+function square(kw) { var s = ""; (clean(kw).replace(/J/g, "I") + A25).split("").forEach(function (c) { if (A25.indexOf(c) >= 0 && s.indexOf(c) < 0) s += c; }); return s; }
+function playfair(t, kw, enc) {
+  var sq = square(kw), p = clean(t).replace(/J/g, "I"), dg = [], i = 0, sh = enc ? 1 : 4;
+  if (enc) { while (i < p.length) { var a = p[i], b = i + 1 < p.length ? p[i + 1] : "X"; if (a === b) { dg.push([a, "X"]); i++; } else { dg.push([a, b]); i += 2; } } }
+  else { for (i = 0; i + 1 < p.length; i += 2) dg.push([p[i], p[i + 1]]); }
+  return dg.map(function (d) {
+    var ia = sq.indexOf(d[0]), ib = sq.indexOf(d[1]), ra = Math.floor(ia / 5), ca = ia % 5, rb = Math.floor(ib / 5), cb = ib % 5;
+    if (ra === rb) return sq[ra * 5 + (ca + sh) % 5] + sq[rb * 5 + (cb + sh) % 5];
+    if (ca === cb) return sq[((ra + sh) % 5) * 5 + ca] + sq[((rb + sh) % 5) * 5 + cb];
+    return sq[ra * 5 + cb] + sq[rb * 5 + ca];
+  }).join("");
+}
+function bifid(t, key, enc) {
+  var parts = key.split(/[ ,;]+/), kw = parts[0] || "", per = parseInt(parts[1] || "0", 10) || 0;
+  var sq = square(kw), p = clean(t).replace(/J/g, "I"), out = "", L = per > 0 ? per : p.length;
+  for (var s = 0; s < p.length; s += L) {
+    var blk = p.slice(s, s + L).split("").map(function (c) { return sq.indexOf(c); }), m = blk.length, seq;
+    if (enc) {
+      seq = blk.map(function (x) { return Math.floor(x / 5); }).concat(blk.map(function (x) { return x % 5; }));
+      for (var i = 0; i < m; i++) out += sq[seq[2 * i] * 5 + seq[2 * i + 1]];
+    } else {
+      seq = []; blk.forEach(function (x) { seq.push(Math.floor(x / 5)); seq.push(x % 5); });
+      for (i = 0; i < m; i++) out += sq[seq[i] * 5 + seq[m + i]];
+    }
+  }
+  return out;
+}
+function porta(t, k) { var K = keynums(k); if (!K.length) return t; var o = "";
+  for (var i = 0; i < t.length; i++) { var p = n(t[i]), q = Math.floor(K[i % K.length] / 2);
+    o += A[p < 13 ? 13 + (p + q) % 13 : md(p - 13 - q) % 13]; } return o; }
+function rail(t, r, enc) {
+  r = Math.max(2, r | 0); var L = t.length, pat = [], row = 0, d = 1;
+  for (var i = 0; i < L; i++) { pat.push(row); if (row === 0) d = 1; else if (row === r - 1) d = -1; row += d; }
+  var order = []; for (i = 0; i < L; i++) order.push(i);
+  order.sort(function (a, b) { return pat[a] - pat[b] || a - b; });
+  var out = new Array(L);
+  if (enc) return order.map(function (i) { return t[i]; }).join("");
+  order.forEach(function (idx, kk) { out[idx] = t[kk]; }); return out.join("");
+}
+function inv(a) { for (var x = 1; x < 26; x++) if ((a * x) % 26 === 1) return x; return null; }
+function run() {
+  var sys = document.getElementById("sys").value, key = document.getElementById("key").value,
+      enc = document.getElementById("mode").value === "e", t = clean(document.getElementById("inp").value), o = "", hint = "";
+  switch (sys) {
+    case "vig": o = periodic(t, key, enc ? function (c, k) { return c + k; } : function (c, k) { return c - k; }); break;
+    case "beau": o = periodic(t, key, function (c, k) { return k - c; }); break;
+    case "varb": o = periodic(t, key, enc ? function (c, k) { return c - k; } : function (c, k) { return c + k; }); break;
+    case "gron": { var dk = key.replace(/[^0-9]/g, "").split("").map(function (d) { return A[+d]; }).join(""); o = periodic(t, dk, enc ? function (c, k) { return c + k; } : function (c, k) { return c - k; }); hint = "digits used as shifts: " + dk; break; }
+    case "auto": { var K = keynums(key); if (!K.length) { o = t; break; }
+      if (enc) { var P = t.split("").map(n), ks = K.concat(P); o = P.map(function (p, i) { return A[md(p + ks[i])]; }).join(""); }
+      else { var pt = []; for (var i = 0; i < t.length; i++) { var kk = i < K.length ? K[i] : pt[i - K.length]; pt.push(md(n(t[i]) - kk)); } o = pt.map(function (x) { return A[x]; }).join(""); }
+      break; }
+    case "porta": o = porta(t, key); hint = "Porta is its own inverse"; break;
+    case "playfair": o = playfair(t, key, enc); hint = "square: " + square(key).match(/.{5}/g).join(" / "); break;
+    case "bifid": o = bifid(t, key, enc); hint = "key = keyword and optional period, e.g. \"LEMON 5\""; break;
+    case "caesar": { var s = parseInt(key, 10); if (isNaN(s)) s = clean(key) ? n(clean(key)[0]) : 0; o = t.split("").map(function (c) { return A[md(n(c) + (enc ? s : -s))]; }).join(""); hint = "shift " + s; break; }
+    case "atbash": o = t.split("").map(function (c) { return A[25 - n(c)]; }).join(""); break;
+    case "affine": { var ab = key.split(/[ ,;]+/).map(function (x) { return parseInt(x, 10); }), a = ab[0] || 1, b = ab[1] || 0, ai = inv(a);
+      if (ai === null) { o = ""; hint = "a must be coprime with 26"; break; }
+      o = t.split("").map(function (c) { return A[enc ? md(a * n(c) + b) : md(ai * (n(c) - b))]; }).join(""); hint = "E(x) = " + a + "x + " + b; break; }
+    case "rail": o = rail(t, parseInt(key, 10) || 2, enc); break;
+    case "rev": o = t.split("").reverse().join(""); break;
+  }
+  document.getElementById("outp").textContent = o;
+  document.getElementById("hint").textContent = (hint ? hint + " · " : "") + "bigram English-likeness (English ≈ −2.2, random ≈ −3.3): " + bscore(o).toFixed(2);
+}
+["sys", "key", "mode", "inp"].forEach(function (id) { document.getElementById(id).addEventListener("input", run); document.getElementById(id).addEventListener("change", run); });
+run();
+})();
+</script>
+</body>
+</html>

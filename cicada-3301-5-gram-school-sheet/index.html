@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cicada 3301’s 2014 “5-gram” message on a school sheet: solved (14-column transposition)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --on:#2357a8; --on-bg:#e6eefb; --z:#b4560c; --z-bg:#fbeee2;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --on:#8db4f5; --on-bg:#1c2a40; --z:#f2a768; --z-bg:#3a2717; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.3rem;font-weight:650;letter-spacing:.03em;line-height:1.5;margin-top:2px;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre{font-family:var(--mono);font-size:.9rem;white-space:pre-wrap;word-break:break-word;margin:6px 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  pre.ct{font-size:1.15rem;font-weight:600;letter-spacing:.06em}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid var(--line);color:var(--fg)}
+  blockquote .tr{display:block;color:var(--muted);font-size:.92rem;margin-top:4px}
+  nav.toc ol{columns:2 280px;column-gap:30px}
+  .on{color:var(--on);font-weight:700} .zz{color:var(--z);font-weight:700}
+
+  /* top grids */
+  .pair{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-start;margin-top:10px}
+  table.g{border-collapse:separate;border-spacing:3px;font-family:var(--mono)}
+  table.g td,table.g th{border:none;padding:0;text-align:center}
+  table.g th{font-size:.68rem;color:var(--muted);font-weight:400;height:16px}
+  table.g td{width:27px;height:29px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-weight:700;font-size:1rem;vertical-align:middle}
+  table.g td.o{background:var(--on-bg);color:var(--on);border-color:var(--on)}
+  table.g td.z{background:var(--z-bg);color:var(--z);border-color:var(--z)}
+  .gcap{font-size:.8rem;color:var(--muted);margin:2px 0 0 3px}
+
+  /* visualizer */
+  .viz{position:relative;margin:14px 0 6px;user-select:none}
+  .viz .col{position:absolute;top:0;width:44px;transition:left .7s cubic-bezier(.5,.1,.2,1);cursor:pointer}
+  .viz .col .hd{height:20px;font:600 .72rem var(--mono);color:var(--muted);text-align:center}
+  .viz .col .hd2{height:18px;font:600 .68rem var(--mono);color:var(--accent);text-align:center}
+  .viz .col .c{height:38px;margin:3px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);font:700 1.25rem var(--mono);display:flex;align-items:center;justify-content:center}
+  .viz .col.hl .c{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .viz .col .c.o{color:var(--on);border-color:var(--on)}
+  .viz .col .c.z{color:var(--z);border-color:var(--z)}
+  .viz .col.hl .c.o,.viz .col.hl .c.z{color:var(--bg)}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  button{font:inherit;font-size:.9rem;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.prim{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .readout{font-family:var(--mono);font-size:1rem;line-height:1.7;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;min-height:2.4em;word-break:break-all}
+  .readout span.h{background:var(--accent);color:var(--bg);border-radius:3px}
+  .stream{font-family:var(--mono);font-size:1.05rem;letter-spacing:.04em;line-height:1.9;word-break:break-all}
+  .stream span{padding:1px 1px;border-radius:3px}
+  .stream span.h{background:var(--accent);color:var(--bg)}
+  .stream span.grp{display:inline-block;white-space:nowrap;margin-right:.25em;padding:0}
+
+  /* key table */
+  table.key td,table.key th{text-align:center;font-family:var(--mono);padding:3px 7px}
+  table.key th:first-child,table.key td:first-child{text-align:left;font-family:inherit;color:var(--muted)}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed label.inl{display:inline;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0 14px 0 4px}
+  .ed textarea,.ed input[type=text]{width:100%;font-family:var(--mono);font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .ed textarea{min-height:80px;resize:vertical}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:4px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere}
+  .ed .msg.bad{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Cicada 3301’s 2014 “5-gram” message, found on a school sheet: solved</h1>
+<p class="sub">A 70-character block in five-letter groups is a <b>column transposition</b>: write it in 5 rows of 14, put the 14 columns back in order, and the rows read as English that ends in a Tor address.
+Posted on 17 December 2026 by <b>u/matcks</b> (in Spanish) as “Necesito ayuda para esto estoy muy frustrado” (“I need help with this, I’m really frustrated”):
+<a href="https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/">reddit.com/user/matcks/comments/1ymrxxx</a>.
+The poster found it on a sheet of paper at school. It is not new: it is the PGP-signed “5-gram” message from the <b>January 2014 Cicada 3301</b> puzzle, which Cicada’s solvers broke in 2014. The decryption below was done again from scratch and checks out, and Cicada’s PGP signature on the original message verifies.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">GOOD WORK<br>ULTIMATE TRUTH IS THE ULTIMATE ILLUSION<br>JOIN US AT <span class="on">FV7LYUCMEOZZD5J4</span>.ONIO(N)</div>
+  <p class="small" style="margin-top:8px">The text ends <code>…D5J4ONIO</code>. The final N of ONION was dropped so the message fits exactly 70 = 5 × 14 cells. The address <code class="on">fv7lyucmeozzd5j4.onion</code> was Cicada’s third Tor site of 2014. The trailing <span class="zz">ZZ</span> of the ciphertext is not padding: it is the “zz” inside that address.<br>
+  Spanish: <i>BUEN TRABAJO. LA VERDAD ÚLTIMA ES LA ILUSIÓN ÚLTIMA. ÚNETE A NOSOTROS EN fv7lyucmeozzd5j4.onion</i></p>
+  <div class="pair">
+    <div>
+      <table class="g" id="topCT"></table>
+      <div class="gcap">ciphertext, 5 rows × 14, columns numbered 0–13</div>
+    </div>
+    <div>
+      <table class="g" id="topPT"></table>
+      <div class="gcap">columns in the order 2 8 9 1 12 13 11 4 5 7 3 0 6 10</div>
+    </div>
+  </div>
+</div>
+
+<nav class="toc card">
+  <div class="label">Contents</div>
+  <ol>
+    <li><a href="#source">Source, translation and citations</a></li>
+    <li><a href="#transcription">Transcription</a></li>
+    <li><a href="#cicada">Where it comes from: Cicada 3301, January 2014</a></li>
+    <li><a href="#method">Method</a></li>
+    <li><a href="#key">Full key table</a></li>
+    <li><a href="#visualizer">Visualizer</a></li>
+    <li><a href="#encdec">Encoder / decoder</a></li>
+    <li><a href="#found">How it was found</a></li>
+    <li><a href="#negative">What was ruled out on the way</a></li>
+    <li><a href="#open">Open questions</a></li>
+    <li><a href="#files">Files</a></li>
+  </ol>
+</nav>
+
+<h2 id="source">1. Source, translation and citations</h2>
+<p><b>Original post</b> by u/matcks on their profile, 17 Dec 2026 02:48 UTC:
+<a href="https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/">https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/</a>.
+It was then crossposted to
+<a href="https://www.reddit.com/r/ciphers/comments/1ymrybv/necesito_ayuda_para_esto_estoy_muy_frustrado/">r/ciphers (1ymrybv)</a>,
+<a href="https://www.reddit.com/r/Cipher/comments/1yms0gu/necesito_ayuda_para_esto_estoy_muy_frustrado/">r/Cipher (1yms0gu)</a>,
+<a href="https://www.reddit.com/r/Decoders/comments/1yms1bj/necesito_ayuda_para_esto_estoy_muy_frustrado/">r/Decoders (1yms1bj)</a> (removed by AutoModerator because the account was less than a day old) and
+<a href="https://www.reddit.com/r/IberaAON/comments/1ymtdny/necesito_ayuda_para_esto_estoy_muy_frustrado/">r/IberaAON (1ymtdny)</a> (removed by Reddit). The crossposts carry no extra text.</p>
+<table>
+  <tr><th>Spanish (as posted)</th><th>English</th></tr>
+  <tr><td><i>Necesito ayuda para esto estoy muy frustrado</i> (title)</td><td>I need help with this, I’m really frustrated</td></tr>
+  <tr><td><i>Lo encontré en una hoja del colegio con esto otros</i></td><td>I found it on a sheet of paper at school, along with these other things</td></tr>
+  <tr><td><code>q6wmgv2zcsrix6t.onion</code> (third line of the post)</td><td>an onion address (see <a href="#cicada">section 3</a>)</td></tr>
+</table>
+
+<h3>Comments used</h3>
+<p>The thread on the profile post (<a href="https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/">1ymrxxx</a>) had 10 comments when it was fetched, between u/GIRASOL-GRU and the poster:</p>
+<blockquote><b><a href="https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/19u8o9673z8ub/">u/GIRASOL-GRU</a></b>, 03:38 UTC (they wrote it in both languages): “Is this for your own school work? If so, you’ve probably been given the tools to decipher it. I’ll point out the obvious to get you started: it’s a transposition cipher, and the last two letters are nulls. (Do you see why?)”</blockquote>
+<blockquote><b><a href="https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/19u8odtwj27pd/">u/matcks</a></b>, 03:41 UTC: <i>“No la verdad lo encontré en el colegio ni es que me lo hayan dejado de tarea lo encontré y me parese curioso y investige y el último mensaje lo utilizo cicada 3301 debe ser alguien que lo dejo para ver quien hacia algo y me interesaría saber que dice no se nada de cifrados”</i>
+<span class="tr">“No, honestly, I found it at school; it wasn’t set as homework. I found it, it seemed curious, and I looked into it: the last message [the .onion line] was used by Cicada 3301. It must be someone who left it to see who would do something. I’d like to know what it says; I don’t know anything about ciphers.”</span></blockquote>
+<blockquote><b><a href="https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/19u8pi5ycnszn/">u/GIRASOL-GRU</a></b>, 04:06 UTC: “…This one had nulls added at the end to make it equal 70 letters, which is probably a clue that it will be solved by rewriting the letters into a new grid with dimensions that equal 70 (for example 5x14 or 7x10). You might then need to ‘anagram the columns’, which just means you’re swapping the columns (always as entire columns) in ways that produce clear text fragments horizontally…”</blockquote>
+<blockquote><b><a href="https://www.reddit.com/user/matcks/comments/1ymrxxx/necesito_ayuda_para_esto_estoy_muy_frustrado/19u8qbgihxvgi/">u/matcks</a></b>, 04:24 and 04:30 UTC: <i>“Disculpa ojalá leas Dcode funciona y además el texto está en inglles por lo que veo (thi the and)” … “Perdoname lo ambiguo, no la verdad no, estoy probando Dcode que puede que funcion y tuve la pista que el texto está en ingles”</i>
+<span class="tr">“Sorry, hope you read this: dCode works, and the text is in English as far as I can see (thi the and)” … “Sorry for being unclear: no, actually not [not solved]. I’m trying dCode, which might work, and I got the hint that the text is in English.”</span></blockquote>
+<p>u/GIRASOL-GRU’s hint (14 columns, or 7 × 10, and anagram the columns) is the right method, and it is the method used here. One detail differs: the final two letters are not nulls (see <a href="#method">section 4</a>). Nobody in the thread had posted the plaintext when it was fetched. The poster has no other posts or comments.</p>
+
+<h3>Other sources</h3>
+<ul>
+  <li>Uncovering Cicada wiki, <a href="https://uncovering-cicada.fandom.com/wiki/What_Happened_Part_1_(2014)">“What Happened Part 1 (2014)”</a>, section “The 5 Gram Message”. It has the same ciphertext inside a PGP-signed message, the same 14-column solution, and the resulting third onion. Excerpt saved in <code>src/uncovering_cicada_2014_5gram_section.txt</code>.</li>
+  <li>Uncovering Cicada wiki, <a href="https://uncovering-cicada.fandom.com/wiki/What_Happened_(2012)">“What Happened (2012)”</a>, section “Agrippa”: the 2012 book code gave <code>sq6wmgv2zcsrix6t.onion</code>. Excerpt in <code>src/uncovering_cicada_2012_agrippa_excerpt.txt</code>.</li>
+  <li>Uncovering Cicada wiki, <a href="https://uncovering-cicada.fandom.com/wiki/Ports_of_Cicada_onions">“Ports of Cicada onions”</a>, which lists <code>fv7lyucmeozzd5j4.onion</code> as 2014 “onion 3” (port 5242).</li>
+  <li>Cicada 3301’s public PGP key 7A35090F (fingerprint <code>6D85 4CD7 9333 22A6 01C3 286D 181F 01E5 7A35 090F</code>), fetched from <a href="https://keyserver.ubuntu.com/pks/lookup?search=0x6D854CD7933322A601C3286D181F01E57A35090F&amp;op=index">keyserver.ubuntu.com</a>; saved as <code>src/cicada_3301_pubkey_7A35090F.asc</code>.</li>
+  <li>Reddit data came from the Arctic Shift archive (<code>https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ymrxxx</code>, <code>…/api/comments/search?link_id=1ymrxxx</code>, <code>…/api/posts/search?author=matcks</code>), last fetched 17 Dec 2026 about 05:30 UTC, under three hours after posting. Later comments are not included. Raw JSON is in <code>src/reddit/</code>.</li>
+</ul>
+
+<h2 id="transcription">2. Transcription</h2>
+<p>The post is plain text with no image. Raw <code>selftext</code>, which has no markdown escapes:</p>
+<pre class="ct">IDGTK UMLOO ARWOE RTHIS UTETL HUTIA TSLLO UIMNI TELNJ 7TFYV OIUAU SNOCO 5JI4M EODZZ
+
+Lo encontré en una hoja del colegio con esto otros
+
+q6wmgv2zcsrix6t.onion</pre>
+<p>14 groups of 5 make 70 characters: 67 letters and the digits 7, 5 and 4. This is character for character the block in Cicada’s 2014 message:</p>
+<pre>-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA1
+
+
+
+IDGTK UMLOO ARWOE RTHIS UTETL HUTIA TSLLO
+UIMNI TELNJ 7TFYV OIUAU SNOCO 5JI4M EODZZ
+
+Good luck.
+
+3301
+
+
+-----BEGIN PGP SIGNATURE-----
+Version: GnuPG v1.4.11 (GNU/Linux)
+…  (full block in src/cicada_2014_5gram_signed.asc)
+-----END PGP SIGNATURE-----</pre>
+<p class="small"><code>gpg --verify</code> on that block, using Cicada’s key from the keyserver, reports <b>“Good signature from Cicada 3301 (845145127)”</b>, signature made 7 Jan 2014 03:00:31 UTC (<code>results/pgp_verify.txt</code>). So the 70 characters on the school sheet are Cicada’s own 2014 ciphertext, not a lookalike.</p>
+
+<h2 id="cicada">3. Where it comes from: Cicada 3301, January 2014</h2>
+<ul>
+  <li>In the 2014 round, solvers found hex strings hidden in three images on Cicada’s second Tor site. XORing them together produced the PGP-signed message above, signed “Good luck. 3301”. The wiki calls it “the 5 Gram Message”.</li>
+  <li>The solvers found it was a simple column transposition with 14 columns. The plaintext gave the next address, <code>fv7lyucmeozzd5j4.onion</code>, and the wiki ends the section with “And off we went.”</li>
+  <li>The onion line in the post, <code>q6wmgv2zcsrix6t.onion</code>, is 15 characters long. Tor v2 addresses have 16. It is Cicada’s <b>2012</b> address <code>sq6wmgv2zcsrix6t.onion</code> with the leading “s” missing. That address came from the Agrippa book code in the January 2012 puzzle. This matches the poster’s comment that “the last message was used by Cicada 3301”.</li>
+  <li>Both are 16-character Tor v2 addresses. Tor stopped supporting v2 onion services in 2021, and the wiki says the 2014 site “has since been taken offline”. Neither address was visited for this page.</li>
+</ul>
+<p>Whoever left the sheet at school had copied Cicada material from two different years. Nothing on the sheet as posted is new or unsolved.</p>
+
+<h2 id="method">4. Method</h2>
+<ol>
+  <li>Ignore the five-letter grouping and write the 70 characters <b>row by row into 5 rows of 14</b>. Each row of the ciphertext is one row of the plaintext with its letters shuffled, and every row is shuffled in the same way.</li>
+  <li>Put the columns in the order <b>2 8 9 1 12 13 11 4 5 7 3 0 6 10</b> (ciphertext column numbers, counting from 0). Then read the rows left to right, top to bottom.</li>
+</ol>
+<p>Why the order is forced: column 2 is the only one with a G (<code>GOOD</code>), so it comes first. Its second and third rows are T and T. The O after G must head a column whose next two letters are E and I (<code>TE…</code>, <code>TI…</code>), and only column 8 (O/E/I) fits. Each later column is fixed the same way by the three stacked rows <code>GOODWORKULTIMA</code> / <code>TETRUTHISTHEUL</code> / <code>TIMATEILLUSION</code>. The last two rows then come out as <code>JOINUSATFV7LYU</code> and <code>CMEOZZD5J4ONIO</code> with no further choices.</p>
+<div class="note">The <span class="zz">ZZ</span> at the end of the ciphertext looks like padding, and u/GIRASOL-GRU read it as two nulls. It is not padding. The Zs sit in ciphertext columns 12 and 13, and those columns become the 5th and 6th letters of the last plaintext row: <code>CMEO<span class="zz">ZZ</span>D5J4ONIO</code>, part of the address <code>fv7lyucmeo<span class="zz">zz</span>d5j4</code>. The text has no padding at all. Instead the message was cut to 70 characters, which is why the final N of “ONION” is missing.</div>
+<p>To encrypt: write the plaintext in rows of 14. Then in each row, ciphertext position <i>j</i> takes plaintext position <i>INV[j]</i>, with INV = <code>11 3 0 10 7 8 12 9 1 2 13 6 4 5</code>, and the result is cut into groups of five. No keyword was found behind this permutation. A check of every 14-letter word among the 50,000 commonest English words, and of two-word phrases of 14 letters built from the 6,000 commonest, in both directions, found none.</p>
+
+<h2 id="key">5. Full key table</h2>
+<p>The key is one permutation of 14 columns, given here in both directions. The 1-based numbers are the same values plus one.</p>
+<table class="key" id="keytab"></table>
+<p class="small">Plaintext column <i>i</i> is ciphertext column ORDER[<i>i</i>], and ciphertext column <i>j</i> is plaintext column INV[<i>j</i>]. Written as a rank keyword over the plaintext columns (rank = ciphertext position, 1-based): 3 9 10 2 13 14 12 5 6 8 4 1 7 11.</p>
+<h3>Every character, position by position</h3>
+<p class="small">Ciphertext index (0–69) → plaintext index, for all 70 characters (row = index div 14).</p>
+<div style="overflow-x:auto"><table class="key" id="fulltab"></table></div>
+
+<h2 id="visualizer">6. Visualizer</h2>
+<p>The 14 columns slide between ciphertext order and plaintext order. Hover over (or tap) a column to see its numbers and its letters in both text streams. Address letters are <span class="on">blue</span>, and the two Zs are <span class="zz">orange</span>.</p>
+<div class="ctrl">
+  <button class="prim" id="vSolve">Plaintext order</button>
+  <button id="vCipher">Ciphertext order</button>
+  <button id="vStep">Place next column ▸</button>
+  <button id="vShuffle">Random order</button>
+  <span class="small" id="vInfo"></span>
+</div>
+<div class="viz" id="viz"></div>
+<div class="label" style="margin-top:6px">Rows read left to right in the current order</div>
+<div class="readout" id="vRead"></div>
+<div class="label" style="margin-top:14px">Ciphertext stream (five-letter groups)</div>
+<div class="stream" id="vCT"></div>
+<div class="label" style="margin-top:10px">Plaintext stream</div>
+<div class="stream" id="vPT"></div>
+
+<h2 id="encdec">7. Encoder / decoder</h2>
+<div class="card ed">
+  <label for="edKey">Key: ciphertext column for each plaintext column (0-based, space-separated; its length is the row width)</label>
+  <input type="text" id="edKey" value="2 8 9 1 12 13 11 4 5 7 3 0 6 10">
+  <label for="edIn">Input</label>
+  <textarea id="edIn">IDGTK UMLOO ARWOE RTHIS UTETL HUTIA TSLLO UIMNI TELNJ 7TFYV OIUAU SNOCO 5JI4M EODZZ</textarea>
+  <div class="ctrl">
+    <button class="prim" id="edDec">Decrypt</button>
+    <button id="edEnc">Encrypt</button>
+    <input type="checkbox" id="edPad" checked><label class="inl" for="edPad">pad last row with X when encrypting</label>
+    <input type="checkbox" id="edGrp" checked><label class="inl" for="edGrp">group ciphertext in fives</label>
+    <button id="edCicada">Load Cicada text</button>
+  </div>
+  <label>Output</label>
+  <textarea id="edOut" readonly></textarea>
+  <div class="msg" id="edMsg"></div>
+</div>
+<p class="small">Spaces and punctuation are removed before processing. Letters are uppercased, and digits are kept. Each result is run back through the opposite operation, and the message line reports whether the round trip matches.</p>
+
+<h2 id="found">8. How it was found</h2>
+<ol>
+  <li><b>Statistics.</b> The letter counts look like English (T 8, O 8, I 7, U 6, L 5, E 4; χ² against English 58, and shift 0 is by far the best Caesar fit). But consonants and vowels alternate no more than in a random shuffle of the same letters: 0.52, against 0.50 for shuffles and 0.65 for English. Ciphertext bigrams and quadgrams are no more English-like than shuffles either (z ≈ 1.4). That points to a transposition of English, with a non-English component causing J ×2, K, W, V, Y and three digits all between 2 and 7. Those digits fit a base-32 onion address.</li>
+  <li><b>Standard transpositions</b> (section 9) gave nothing that reads as text. Here the quadgram score was misleading. The true plaintext scores only −11.42 per quadgram, because the 20-character address is not English. Wide keys reach that level on noise alone (−11.2 to −11.5). The width-14 block-permutation run had already stopped at −11.44 on an order close to the right one, and it was set aside on score alone.</li>
+  <li><b>Column anagramming</b>, following u/GIRASOL-GRU’s 5 × 14 / 7 × 10 hint. For each grid shape and fill direction, the adjacency scores between pairs of columns (English bigrams summed over the rows) go into an exact Held–Karp path search, and the best paths are re-ranked with quadgrams (<code>work/column_anagram.py</code>, <code>work/col_sa.py</code>). The 5 × 14 grid filled by rows was the only shape whose top paths read as English (“…TRUTH IS THE ULTIMATE ILLUSION…”). The exact order then followed by hand from the three English rows (section 4).</li>
+  <li><b>Identification.</b> A search of the Uncovering Cicada wiki for the decrypted address found the 2014 “5 Gram Message” page. That page has the same ciphertext, the same column order 2 8 9 1 12 13 11 4 5 7 3 0 6 10 and the same plaintext. Cicada’s PGP signature on the message was then verified (section 2).</li>
+</ol>
+
+<h2 id="negative">9. What was ruled out on the way</h2>
+<p>All runs used the 70-character text and the 68-character text without “ZZ”, scored with English and Spanish letter-quadgram tables (−8.9 per quadgram for normal English, about −14 for random letters). None produced readable text. In hindsight that is expected, because the real key is a width-14 permutation of rows, which the exhaustive scans did not cover.</p>
+<table>
+  <tr><th>Family</th><th>Coverage</th><th class="num">best score</th><th>file</th></tr>
+  <tr><td>Rail fence</td><td>2–24 rails, all offsets, forward/reversed</td><td class="num">&lt; −12.5</td><td><code>results/transp_scan.txt</code></td></tr>
+  <tr><td>Columnar (both directions)</td><td>widths 2–9 exhaustive</td><td class="num">−12.46</td><td><code>results/transp_scan.txt</code></td></tr>
+  <tr><td>Columnar, annealing</td><td>widths 10–24</td><td class="num">−11.25 (noise)</td><td><code>results/transp_sa.txt</code></td></tr>
+  <tr><td>Route ciphers</td><td>every full grid of 68/70; rows, columns, snakes, spirals, diagonals × 4 symmetries, write × read</td><td class="num">−12.69</td><td><code>results/route_scan.txt</code></td></tr>
+  <tr><td>Decimation, Redefence, AMSCO, columnar with alternating directions</td><td>all a,b; 3–7 rails × all rail orders; AMSCO widths 3–8; widths 2–8</td><td class="num">−12.16</td><td><code>results/misc_scan.txt</code></td></tr>
+  <tr><td>Digits removed / text reversed, then columnar and rail fence</td><td>widths 2–9</td><td class="num">−12.25</td><td><code>results/variants_scan.txt</code></td></tr>
+  <tr><td>Double columnar</td><td>all key pairs of widths 2–7, both directions</td><td class="num">−11.95</td><td><code>results/double_col_en.txt</code></td></tr>
+  <tr><td>Periodic block permutation (the real family)</td><td>widths 2–9 exhaustive; 10–14 short annealing</td><td class="num">−11.44 at width 14 (a near-miss of the true key, not inspected)</td><td><code>results/block_scan.txt</code></td></tr>
+  <tr><td>Keyword-derived columnar / Myszkowski</td><td>words from the post (onion string, COLEGIO, HOJA, MATCKS, …)</td><td class="num">−13.06</td><td><code>results/keyword_scan.txt</code></td></tr>
+  <tr><td>Latin-American school ciphers</td><td>Zenit-Polar swap and Murciélago digits, then columnar/rail fence</td><td class="num">−12.09</td><td><code>results/zp_scan.txt</code></td></tr>
+  <tr><td>Base32 of the block</td><td>direct decode of 64/68 characters</td><td class="num">binary</td><td>–</td></tr>
+  <tr><td>Playfair (5×5 or 6×6)</td><td>ruled out structurally: OO and LL fall inside digraphs</td><td class="num">–</td><td>–</td></tr>
+</table>
+
+<h2 id="open">10. Open questions</h2>
+<ul>
+  <li>Who left the sheet at the school, and what else was on it? The post says it was found “con esto otros” (with these other things), but only the ciphertext and the 2012 onion line were posted. If the sheet also had other Cicada material (the 2012 Agrippa book code, 2013–2014 images, Liber Primus runes), a photo would show what it is.</li>
+  <li>Why the 2012 address is missing its leading “s”. It could be a copying slip on the sheet or a typing slip in the post.</li>
+  <li>Both onion addresses are Tor v2 and have been unreachable since 2021. The 2014 site was taken down long before that. The message has no live destination.</li>
+</ul>
+
+<h2 id="files">11. Files</h2>
+<ul>
+  <li><code>work/solve.py</code>: standalone decryption plus re-encryption check, writes <code>results/solution.txt</code>.</li>
+  <li><code>work/column_anagram.py</code>, <code>work/col_sa.py</code>: column-anagram path search and quadgram annealing over column orders.</li>
+  <li><code>work/transp_scan.py</code>, <code>transp_sa.py</code>, <code>route_scan.py</code>, <code>misc_scan.py</code>, <code>variants_scan.py</code>, <code>double_col.py</code>, <code>block_scan.py</code>, <code>keyword_scan.py</code>, <code>zp_scan.py</code>: the searches in section 9. Outputs are in <code>results/</code>.</li>
+  <li><code>work/build_ngrams.py</code> + <code>work/common.py</code>: quadgram tables. The .npy tables are not stored. Rebuild them from Project Gutenberg #1342, #11, #84, #98, #1661 (English) and #2000 (Spanish).</li>
+  <li><code>work/fetch.sh</code>: Arctic Shift fetcher. <code>src/reddit/</code>: post, crossposts and comments JSON.</li>
+  <li><code>src/cicada_2014_5gram_signed.asc</code>, <code>src/cicada_3301_pubkey_7A35090F.asc</code>, <code>results/pgp_verify.txt</code>: the signed message, Cicada’s key and the verification output.</li>
+  <li><code>src/uncovering_cicada_*.txt</code>: wiki excerpts (CC BY-SA, Uncovering Cicada contributors).</li>
+</ul>
+
+</main>
+<script>
+(function(){
+  const CT = "IDGTKUMLOOARWOERTHISUTETLHUTIATSLLOUIMNITELNJ7TFYVOIUAUSNOCO5JI4MEODZZ";
+  const W = 14, R = 5;
+  const ORDER = [2,8,9,1,12,13,11,4,5,7,3,0,6,10];
+  const INV = []; ORDER.forEach((c,i)=>INV[c]=i);
+  const PT = Array.from({length:R},(_,r)=>ORDER.map(c=>CT[r*W+c]).join("")).join("");
+  const ONION = new Set(); for(let i=50;i<66;i++) ONION.add(i);           // FV7LYUCMEOZZD5J4 in plaintext
+  const ctIdx = (r,c)=>r*W+c, ptIdxOfCt = (r,c)=>r*W+INV[c];
+  function cls(r,c){ const p=ptIdxOfCt(r,c); if(CT[ctIdx(r,c)]==="Z") return "z"; return ONION.has(p)?"o":""; }
+
+  // top grids
+  function grid(id, order){
+    const t=document.getElementById(id); let h="<tr>"+order.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+    for(let r=0;r<R;r++){ h+="<tr>"+order.map(c=>`<td class="${cls(r,c)}">${CT[ctIdx(r,c)]}</td>`).join("")+"</tr>"; }
+    t.innerHTML=h;
+  }
+  grid("topCT",[...Array(W).keys()]); grid("topPT",ORDER);
+
+  // key tables
+  (function(){
+    const k=document.getElementById("keytab"); let h="";
+    h+="<tr><th>plaintext column i</th>"+ORDER.map((_,i)=>`<th>${i}</th>`).join("")+"</tr>";
+    h+="<tr><td>ORDER[i] = ciphertext column</td>"+ORDER.map(c=>`<td>${c}</td>`).join("")+"</tr>";
+    h+="<tr><td>1-based</td>"+ORDER.map((c,i)=>`<td>${i+1}→${c+1}</td>`).join("")+"</tr>";
+    h+="<tr><th>ciphertext column j</th>"+INV.map((_,j)=>`<th>${j}</th>`).join("")+"</tr>";
+    h+="<tr><td>INV[j] = plaintext column</td>"+INV.map(p=>`<td>${p}</td>`).join("")+"</tr>";
+    h+="<tr><td>1-based</td>"+INV.map((p,j)=>`<td>${j+1}→${p+1}</td>`).join("")+"</tr>";
+    k.innerHTML=h;
+    const f=document.getElementById("fulltab"); let g="";
+    for(let r=0;r<R;r++){
+      g+=`<tr><td>row ${r}</td>`;
+      for(let c=0;c<W;c++){ const i=ctIdx(r,c), p=ptIdxOfCt(r,c); g+=`<td title="ciphertext ${i} -> plaintext ${p}">${CT[i]}<br><span class="small">${i}→${p}</span></td>`; }
+      g+="</tr>";
+    }
+    f.innerHTML=g;
+  })();
+
+  // visualizer
+  const viz=document.getElementById("viz"), cw=46;
+  viz.style.height=(20+18+R*44+6)+"px"; viz.style.width=(W*cw)+"px"; viz.style.maxWidth="100%";
+  const cols=[];
+  for(let c=0;c<W;c++){
+    const d=document.createElement("div"); d.className="col"; d.dataset.c=c;
+    let h=`<div class="hd">ct ${c}</div><div class="hd2">pt ${INV[c]}</div>`;
+    for(let r=0;r<R;r++) h+=`<div class="c ${cls(r,c)}">${CT[ctIdx(r,c)]}</div>`;
+    d.innerHTML=h; viz.appendChild(d); cols.push(d);
+  }
+  let cur=[...Array(W).keys()];
+  function scale(){ const avail=viz.parentElement.clientWidth; const s=Math.min(1,avail/(W*cw)); viz.style.transform=`scale(${s})`; viz.style.transformOrigin="top left"; viz.style.marginBottom=((s-1)*(20+18+R*44))+"px"; }
+  function layout(){ cur.forEach((c,pos)=>{ cols[c].style.left=(pos*cw)+"px"; }); readout(); }
+  let hl=-1;
+  function readout(){
+    let s=""; for(let r=0;r<R;r++){ s+=cur.map(c=>{ const ch=CT[ctIdx(r,c)]; return c===hl?`<span class="h">${ch}</span>`:ch; }).join("")+(r<R-1?" / ":""); }
+    document.getElementById("vRead").innerHTML=s;
+    const ok=cur.every((c,i)=>c===ORDER[i]);
+    document.getElementById("vInfo").textContent=ok?"order 2 8 9 1 12 13 11 4 5 7 3 0 6 10 = plaintext":"order: "+cur.join(" ");
+    let a="", b="";
+    for(let i=0;i<CT.length;i++){ const c=i%W; if(i%5===0) a+='<span class="grp">'; a+=`<span class="${c===hl?'h':''}">${CT[i]}</span>`; if(i%5===4) a+='</span> '; }
+    for(let i=0;i<PT.length;i++){ const r=Math.floor(i/W), p=i%W, c=ORDER[p]; b+=`<span class="${c===hl?'h':''}">${PT[i]}</span>`; }
+    document.getElementById("vCT").innerHTML=a; document.getElementById("vPT").innerHTML=b;
+  }
+  cols.forEach(d=>{
+    const c=+d.dataset.c;
+    const on=()=>{ hl=c; cols.forEach(x=>x.classList.toggle("hl",x===d)); readout(); };
+    d.addEventListener("mouseenter",on); d.addEventListener("click",on);
+    d.addEventListener("mouseleave",()=>{ hl=-1; d.classList.remove("hl"); readout(); });
+  });
+  document.getElementById("vSolve").onclick=()=>{ cur=ORDER.slice(); layout(); };
+  document.getElementById("vCipher").onclick=()=>{ cur=[...Array(W).keys()]; layout(); };
+  document.getElementById("vShuffle").onclick=()=>{ for(let i=W-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [cur[i],cur[j]]=[cur[j],cur[i]]; } layout(); };
+  document.getElementById("vStep").onclick=()=>{
+    let k=0; while(k<W && cur[k]===ORDER[k]) k++;
+    if(k>=W) return; const j=cur.indexOf(ORDER[k]); const x=cur.splice(j,1)[0]; cur.splice(k,0,x); layout();
+  };
+  window.addEventListener("resize",scale); scale(); layout();
+
+  // encoder / decoder
+  const $=id=>document.getElementById(id);
+  function parseKey(){
+    const k=$("edKey").value.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    const n=k.length; const seen=new Set(k);
+    if(!n || k.some(x=>!Number.isInteger(x)||x<0||x>=n) || seen.size!==n) throw new Error("key must be a permutation of 0.."+(n?n-1:"n-1"));
+    const inv=[]; k.forEach((c,i)=>inv[c]=i); return {order:k,inv:inv,w:n};
+  }
+  const clean=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  function dec(s,K){ if(s.length%K.w) throw new Error(`length ${s.length} is not a multiple of ${K.w}`); let o=""; for(let i=0;i<s.length;i+=K.w){ const row=s.slice(i,i+K.w); o+=K.order.map(c=>row[c]).join(""); } return o; }
+  function enc(s,K){ let o=""; for(let i=0;i<s.length;i+=K.w){ const row=s.slice(i,i+K.w); o+=K.inv.map(p=>row[p]).join(""); } return o; }
+  const grp=s=>$("edGrp").checked?s.replace(/(.{5})/g,"$1 ").trim():s;
+  function msg(t,bad){ const m=$("edMsg"); m.textContent=t; m.className="msg"+(bad?" bad":""); }
+  $("edDec").onclick=()=>{ try{ const K=parseKey(); const s=clean($("edIn").value); const o=dec(s,K); $("edOut").value=o; msg(`decrypted ${s.length} characters in rows of ${K.w}; round trip ${enc(o,K)===s?"OK":"FAILED"}`); }catch(e){ msg(e.message,true); } };
+  $("edEnc").onclick=()=>{ try{ const K=parseKey(); let s=clean($("edIn").value); if(s.length%K.w){ if($("edPad").checked) s+= "X".repeat(K.w - s.length%K.w); else throw new Error(`length ${s.length} is not a multiple of ${K.w} (tick padding)`); } const o=enc(s,K); $("edOut").value=grp(o); msg(`encrypted ${s.length} characters; round trip ${dec(o,K)===s?"OK":"FAILED"}`); }catch(e){ msg(e.message,true); } };
+  $("edCicada").onclick=()=>{ $("edKey").value=ORDER.join(" "); $("edIn").value="IDGTK UMLOO ARWOE RTHIS UTETL HUTIA TSLLO UIMNI TELNJ 7TFYV OIUAU SNOCO 5JI4M EODZZ"; $("edDec").click(); };
+  $("edDec").click();
+})();
+</script>
+</body>
+</html>

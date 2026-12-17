@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"What a curious base": solved (base-128, 7 bits per character)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --ca:#2357a8; --ca-bg:#e6eefb; --cb:#b4560c; --cb-bg:#fbeee2; --pad:#8a8a84;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --ca:#8db4f5; --ca-bg:#1c2a40; --cb:#f2a768; --cb-bg:#3a2717; --pad:#8a8a84; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.3rem;font-weight:650;line-height:1.45;margin-top:2px;font-family:var(--mono)}
+  .answer .word{font-size:1.6rem;font-weight:750;letter-spacing:.06em;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.95rem;white-space:pre-wrap;word-break:break-all;margin:0}
+  pre.ct.big{font-size:1.45rem;line-height:1.5;letter-spacing:.03em}
+  .esc{background:var(--warn-bg);color:var(--warn);border-radius:3px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg);font-weight:600}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  nav.toc ol{columns:2 260px;column-gap:30px}
+  .hi{color:var(--ca);font-weight:600} .lo{color:var(--cb);font-weight:600}
+
+  /* key grid */
+  table.kg{border-collapse:separate;border-spacing:3px;font-family:var(--mono)}
+  table.kg th,table.kg td{border:none;padding:0;text-align:center}
+  table.kg th{font-size:.72rem;color:var(--muted);font-weight:400;padding:0 3px}
+  table.kg td{width:54px;height:50px;border:1px solid var(--line);border-radius:6px;background:var(--card);vertical-align:middle;line-height:1.1}
+  table.kg td .g{display:block;font-size:1.25rem;font-weight:700}
+  table.kg td .v{display:block;font-size:.62rem;color:var(--muted)}
+  table.kg td.ctl{background:var(--ca-bg)}
+  table.kg td.ctl .g{color:var(--ca)}
+  table.kg td.used{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  table.kg td.unused .g{opacity:.45}
+  table.kg td.guess{background:var(--spare)}
+  .legend{font-size:.85rem;color:var(--muted);margin-top:6px}
+
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.9rem;min-height:3.2em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .ptline{font-family:var(--mono);font-size:1.05rem;line-height:1.9;margin:6px 0 14px;word-break:break-all}
+  .ptline span{cursor:pointer;border-radius:3px;padding:1px 0}
+  .ptline span.on{background:var(--accent);color:var(--bg)}
+  .blk{display:grid;grid-template-columns:repeat(56,12px);margin:0 0 16px;font-family:var(--mono)}
+  .blk .bn{grid-column:1 / span 56;font-size:.7rem;color:var(--muted);margin-bottom:2px}
+  .cc{border:1px solid var(--line);border-radius:5px;margin:0 1px;text-align:center;cursor:pointer;background:var(--card);line-height:1.15;padding:2px 0}
+  .cc .g{display:block;font-size:1.15rem;font-weight:700}
+  .cc .v{display:block;font-size:.6rem;color:var(--muted)}
+  .cc.a .g{color:var(--ca)} .cc.b .g{color:var(--cb)}
+  .bit{font-size:.72rem;text-align:center;padding:2px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .bit.a{background:var(--ca-bg);color:var(--ca)} .bit.b{background:var(--cb-bg);color:var(--cb)}
+  .bit.byteL{border-left:2px solid var(--fg)}
+  .bit.pad{background:var(--spare);color:var(--pad)}
+  .pc{border:1px solid var(--line);border-radius:5px;margin:0 1px;text-align:center;cursor:pointer;background:var(--card);line-height:1.15;padding:2px 0}
+  .pc .g{display:block;font-size:1.15rem;font-weight:700;color:var(--accent);min-height:1.3em}
+  .pc .v{display:block;font-size:.6rem;color:var(--muted)}
+  .pc.padc{cursor:default;opacity:.7}
+  .on{outline:2px solid var(--accent);outline-offset:-1px}
+  .bit.on{outline:none;background:var(--accent);color:var(--bg)}
+  .hidept .pc:not(.seen) .g{color:transparent}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed label.inl{display:inline;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0 14px 0 4px}
+  .ed textarea{width:100%;font-family:var(--mono);font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-height:90px;resize:vertical}
+  .ed .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:4px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere}
+  .ed .msg.bad{color:var(--warn)}
+  .ed .pretty{font-family:var(--mono);font-size:.92rem;line-height:1.8;padding:7px 10px;border:1px dashed var(--line);border-radius:6px;min-height:2.2em;word-break:break-all}
+  .ed .pretty .bad{background:var(--warn-bg);color:var(--warn);border-radius:3px}
+  .selftest{font-family:var(--mono);font-size:.85rem}
+  .ok{color:var(--accent);font-weight:700} .fail{color:var(--warn);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“What a curious base”: solved</h1>
+<p class="sub">A 94-character string of ASCII and accented letters, posted to r/Decoders on 16 December 2026 by <b><a href="https://www.reddit.com/user/Honest-Marsupial1849/">u/Honest-Marsupial1849</a></b> as
+<a href="https://www.reddit.com/r/Decoders/comments/1ym65ol/help_me_decode_this_most_likely_an_english_word/">“help me decode this, most likely an english word”</a>.
+It is a <b>base-128 encoding</b>: every character stands for 7 bits, the 32 control codes are written as U+0100–U+011F (Ā ā Ă ă … Ĝ ĝ Ğ ğ), and the 7-bit groups re-cut into 8-bit bytes give plain ASCII. No key is involved.
+The same string was posted again that evening by a different user (<a href="#repost">repost</a>).</p>
+
+<div class="card answer">
+  <div class="label">Plaintext (82 bytes of ASCII, plus 2 zero padding bits)</div>
+  <div class="pt" id="ptTop">What a curious base... Good job decoding me! The password to proceed is trebuchet.</div>
+  <div class="label" style="margin-top:12px">The English word</div>
+  <div class="word">trebuchet</div>
+  <p class="small" style="margin-top:8px">Every one of the 94 posted characters is used and the decoding is exact: re-encoding the plaintext gives back the posted string character for character, including the 2 zero bits at the end (see the <a href="#selftest">self-test</a>).</p>
+</div>
+
+<div class="card">
+  <div class="label">The message as posted</div>
+  <pre class="ct big" id="ctBig"></pre>
+</div>
+
+<nav class="toc card">
+  <div class="label">Contents</div>
+  <ol>
+    <li><a href="#source">Source and citations</a></li>
+    <li><a href="#transcription">Transcription (raw markdown vs. displayed text)</a></li>
+    <li><a href="#method">How it was solved</a></li>
+    <li><a href="#key">Full key table (all 128 symbols)</a></li>
+    <li><a href="#viz">Visualizer: 8 characters = 7 bytes</a></li>
+    <li><a href="#ed">Encoder / decoder</a></li>
+    <li><a href="#negative">What was ruled out</a></li>
+    <li><a href="#repost">Repost: “need help -” (1ymlpbx)</a></li>
+    <li><a href="#open">Open questions</a></li>
+    <li><a href="#files">Files</a></li>
+  </ol>
+</nav>
+
+<h2 id="source">Source and citations</h2>
+<ul>
+  <li><b>Post:</b> <a href="https://www.reddit.com/r/Decoders/comments/1ym65ol/help_me_decode_this_most_likely_an_english_word/">r/Decoders 1ym65ol</a>, “help me decode this, most likely an english word”, flair “Letters”, by <a href="https://www.reddit.com/user/Honest-Marsupial1849/">u/Honest-Marsupial1849</a>, created 2026-12-16 10:08:46 UTC. Text post, no image, no extra context.</li>
+  <li><b>Comments:</b> none when this page was first written. Arctic Shift (<a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1ym65ol&amp;limit=100"><code>comments/search?link_id=1ym65ol</code></a>) and pullpush (<a href="https://api.pullpush.io/reddit/search/comment/?link_id=1ym65ol&amp;size=100"><code>search/comment/?link_id=1ym65ol</code></a>) both returned an empty list, and the post record shows <code>num_comments: 0</code>. A re-check on 17 December found one comment, by <a href="https://www.reddit.com/user/doranchak/">u/doranchak</a> (the author of this collection) at 14:46:33 UTC, giving the decoded sentence behind a spoiler tag (<a href="https://www.reddit.com/r/Decoders/comments/1ym65ol/comment/19u7ptb2ztksk/">link</a>; saved as <a href="src/reddit-comments-arctic-shift-2026-12-17.json"><code>src/reddit-comments-arctic-shift-2026-12-17.json</code></a>).</li>
+  <li><b>Post text</b> was taken from Arctic Shift: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ym65ol"><code>api/posts/ids?ids=1ym65ol</code></a> (saved as <a href="src/reddit-post-arctic-shift.json"><code>src/reddit-post-arctic-shift.json</code></a>).</li>
+  <li><b>Repost:</b> the identical string was posted again 11 h 44 min later as <a href="https://www.reddit.com/r/Decoders/comments/1ymlpbx/need_help/">r/Decoders 1ymlpbx</a> “need help -” by <a href="https://www.reddit.com/user/Chance-Drawer1355/">u/Chance-Drawer1355</a> (2026-12-16 21:52 UTC); see <a href="#repost">Repost</a>.</li>
+  <li><b>The poster's other Reddit activity</b> (Arctic Shift <code>posts/search</code> and <code>comments/search</code> by author) was checked for hints. Nothing in it relates to this string or names the puzzle it came from, so it is not reproduced here.</li>
+  <li><b>Web searches</b> for the decoded sentences (“What a curious base”, “Good job decoding me”, “The password to proceed is trebuchet”) found no page, so the puzzle or game that produced the string was not identified.</li>
+  <li>For comparison only: the npm package <a href="https://registry.npmjs.org/base128"><code>base128</code></a> (Yoshimasa Niwa, <a href="https://github.com/niw/node-base128">github.com/niw/node-base128</a>) is a typical base-128 that outputs the raw code points U+0000–U+007F, invisible control codes included, and packs bits least-significant first. The posted string uses a different, “curious” variant (see <a href="#method">method</a>).</li>
+</ul>
+
+<h2 id="transcription">Transcription</h2>
+<p>The post is plain text, so no transcription from an image is needed. There is one trap: Reddit's editor stores the text as markdown and inserted backslashes before characters that markdown would otherwise interpret. The stored <code>selftext</code> is 100 characters long, but readers see 94.</p>
+<div class="card">
+  <div class="label">Stored markdown (100 characters; the 6 escape backslashes are highlighted)</div>
+  <pre class="ct" id="ctRaw"></pre>
+</div>
+<div class="card">
+  <div class="label">Displayed text = the message (94 characters)</div>
+  <pre class="ct" id="ctShown"></pre>
+</div>
+<p>The six escapes are <code>\+</code> (a “+” at the start of a line would start a list), <code>\]</code> twice, <code>\^</code>, <code>\`</code>, and <code>\\</code>, which stands for one real backslash (character 23 of the message, value 92). Decoding confirms this reading: with the escapes removed the result is perfect ASCII, while keeping the extra backslashes breaks the bit stream from the first byte on (only 30 of 87 bytes printable).</p>
+<details>
+  <summary>Character-by-character listing (position, character, code point, 7-bit value)</summary>
+  <div style="columns:3 240px;column-gap:24px;margin-top:8px"><table id="posTable" class="mono"></table></div>
+</details>
+
+<h2 id="method">How it was solved</h2>
+<ol>
+  <li><b>The character set is the first clue.</b> The 94 characters are printable ASCII from U+0020 (space) to U+007B (<code>{</code>), plus 17 different letters from Latin Extended-A, U+0101 (ā) to U+011C (Ĝ). Not one character falls in U+007F–U+00FF. Any cipher that adds key values to ASCII would fill that gap, so it is a deliberately chosen alphabet.</li>
+  <li><b>U+0100 + v looks like a control code moved out of the way.</b> If each Latin Extended-A letter is read as its code point minus 256, every character becomes a number from 1 to 123: exactly the 7-bit range 0–127, with the 32 invisible control codes (0–31) lifted by 256 so they can be printed and pasted. The values are spread evenly over 0–127 and each of the 7 bit positions is set about half the time (38–47 of 94), which is what packed binary data looks like.</li>
+  <li><b>A second hint from a failed key search.</b> A repeating-key XOR / mod-128 Vigenère search (<a href="#negative">below</a>) found nothing readable, but periods 8, 16 and 24 scored above a random control. That is the fingerprint of base-128: 8 characters × 7 bits = 56 bits = 7 bytes, so every 8th character starts at a byte boundary and carries the top 7 bits of an ASCII byte.</li>
+  <li><b>Re-cutting the bits.</b> Writing each value as 7 bits, most significant bit first, joining them (94 × 7 = 658 bits) and cutting into bytes gives 82 bytes plus 2 leftover bits. All 82 bytes are printable ASCII and read as English. The leftover bits are <code>00</code>, which is ordinary zero padding.</li>
+</ol>
+<table>
+  <tr><th>character → value</th><th>bit order</th><th>offset</th><th class="num">printable bytes</th><th>start of output</th></tr>
+  <tr class="best"><td>U+0100+v → v, ASCII → itself</td><td>MSB first</td><td class="num">0</td><td class="num">82 / 82</td><td class="mono">What a curious base...</td></tr>
+  <tr><td>U+0100+v → v, ASCII → itself</td><td>MSB first</td><td class="num">4</td><td class="num">41 / 81</td><td class="mono">(shifted copy, unreadable)</td></tr>
+  <tr><td>U+0100+v → v, ASCII → itself</td><td>LSB first</td><td class="num">best of 8</td><td class="num">39 / 81</td><td class="mono">–</td></tr>
+  <tr><td>alphabet “ ”…“~” then Ā… (0–127)</td><td>MSB first</td><td class="num">best of 8</td><td class="num">56 / 82</td><td class="mono">–</td></tr>
+  <tr><td>alphabet “ ”…“~” then Ā… (0–127)</td><td>LSB first</td><td class="num">best of 8</td><td class="num">43 / 81</td><td class="mono">–</td></tr>
+</table>
+<p class="small">From <a href="work/bit_regroup_scan.py"><code>work/bit_regroup_scan.py</code></a> (all 32 rows in <a href="results/bit_regroup_scan.txt"><code>results/bit_regroup_scan.txt</code></a>). Random bytes would give about 95/256 × 82 ≈ 30 printable bytes; only one setting is clean.</p>
+<p>So the whole scheme is: <b>bytes → bit string → 7-bit groups (pad the end with zeros) → each group v written as <code>chr(v)</code> if v ≥ 32, else <code>chr(256 + v)</code></b>. The message itself calls it “a curious base”, and the decoded text gives the answer the poster was looking for: the password <b>trebuchet</b>.</p>
+
+<h2 id="key">Full key table</h2>
+<p>A base encoding has no secret key; its “key” is the alphabet of 128 symbols, one per 7-bit value. The grid below lists all of them. Row + column = value (row 0x10 + column 0x3 = 0x13 = 19 → <span class="mono">ē</span>). Read it both ways: symbol → value and value → symbol.</p>
+<table class="kg" id="keyGrid" aria-label="128-symbol alphabet"></table>
+<div class="legend">Blue cells are the 32 control codes written as U+0100 + v. Cells with a green border occur in the message (small number after “×” = how often). Value 32 is a plain space (shown as ␣). Value 127 never occurs, so its symbol is unknown; U+017F (ſ), the same “+256” rule, is only a guess (grey).</div>
+<p class="small">The message uses 61 of the 128 symbols (44 ASCII, 17 from Ā–ğ). Because the bits of a plaintext letter are spread over two neighbouring characters, a plaintext letter has no fixed symbol: the same “e” comes out differently depending on where it sits in the 8-character block. The <a href="#viz">visualizer</a> shows the exact bits for every letter of this message.</p>
+
+<h2 id="viz">Visualizer: 8 characters = 7 bytes</h2>
+<p class="small">The message falls into 12 blocks. In each block, 8 posted characters (7 bits each, top row) give 56 bits (middle) that are read as 7 plaintext bytes (8 bits each, bottom row). The last block has 6 characters, 5 bytes and 2 padding bits. Click or hover any character, bit, plaintext letter or a letter in the line below to see which bits it shares with what.</p>
+<div class="card">
+  <div class="vz-ctrl">
+    <button id="vzPrev">◀ Prev</button>
+    <button id="vzNext">Next ▶</button>
+    <button id="vzPlay">▶ Play</button>
+    <button id="vzReset">Reset</button>
+    <label style="margin-left:8px"><input type="checkbox" id="vzHide"> hide plaintext until stepped</label>
+  </div>
+  <div class="explain" id="vzExplain">Hover or click a character, or press Next to step through the plaintext.</div>
+  <div class="ptline" id="ptLine"></div>
+  <div id="blocks"></div>
+</div>
+
+<h2 id="ed">Encoder / decoder</h2>
+<div class="card ed">
+  <label for="edIn">Input (base-128 text to decode, or plain text to encode)</label>
+  <textarea id="edIn" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="edDec">Decode ▼</button>
+    <button id="edEnc">Encode ▼</button>
+    <button id="edSwap">▲ Move output to input</button>
+    <button id="edLoad">Load the message</button>
+    <button id="edLoadRaw">Load the stored markdown</button>
+    <span><input type="checkbox" id="edMd"><label class="inl" for="edMd">remove Reddit backslash escapes before decoding</label></span>
+  </div>
+  <label for="edOut">Output</label>
+  <textarea id="edOut" spellcheck="false" readonly></textarea>
+  <div class="msg" id="edMsg"></div>
+  <label>Input as read by the decoder</label>
+  <div class="pretty" id="edPretty"></div>
+  <p class="small">Encoding takes the text as UTF-8 bytes, so any language and emoji work. Decoding accepts U+0020–U+007F and U+0100–U+011F (and U+017F as a guess for 127); line breaks and tabs are skipped, but a space is a real symbol (value 32). Characters outside the alphabet are highlighted and skipped. The decoded bytes are shown as UTF-8; the leftover bits at the end should be zeros.</p>
+  <p class="selftest" id="selftest">Self-test: running…</p>
+</div>
+
+<h2 id="negative">What was ruled out</h2>
+<ul>
+  <li><b>Repeating-key XOR and Vigenère mod 128</b> on the 7-bit values, key lengths 1–24, scored by English letter frequencies, against 20 random strings of the same length (<a href="work/negative_xor_vigenere.py"><code>work/negative_xor_vigenere.py</code></a>, <a href="results/negative_xor_vigenere.txt"><code>results/negative_xor_vigenere.txt</code></a>). No key gives readable text. The only scores above the random control were at periods 8, 16 and 24, which turned out to be the base-128 block structure, not a key.</li>
+  <li><b>Other bit orders and alphabets</b>: least-significant-bit-first packing, and an alphabet that starts at the space (“ ” = 0 … “~” = 94, Ā = 95 …), give 30–56 printable bytes out of 82 and nothing readable (table in <a href="#method">method</a>).</li>
+  <li><b>Known text encodings with similar looks</b>: Base85/Ascii85 and basE91 use only ASCII (and basE91 excludes the backslash); Base122 never outputs <code>"</code>, <code>&amp;</code> or <code>\</code>, all of which occur here, and its two-byte characters have bit 7 set (U+0080 and up in each 256 block), unlike U+0101–U+011C. None fits the character set.</li>
+  <li><b>Keeping the markdown backslashes</b>: decoding the 100-character stored markdown fails from the first byte (30 of 87 bytes printable), so the backslashes are Reddit escapes, not part of the message.</li>
+</ul>
+
+<h2 id="repost">Repost: “need help -” (r/Decoders 1ymlpbx)</h2>
+<p>11 h 44 min after the first post, <a href="https://www.reddit.com/user/Chance-Drawer1355/">u/Chance-Drawer1355</a> posted the same string to r/Decoders under the title <a href="https://www.reddit.com/r/Decoders/comments/1ymlpbx/need_help/">“need help -”</a> (flair “Other/Multiple”, 2026-12-16 21:52:21 UTC), with no other text, image or hint. It was decoded again from its own archived text: the same 94 characters give the same 82 bytes and 2 zero padding bits, and re-encoding the plaintext gives back the posted string exactly.</p>
+<table>
+  <tr><th></th><th>1ym65ol (first post)</th><th>1ymlpbx (repost)</th></tr>
+  <tr><td>author</td><td><a href="https://www.reddit.com/user/Honest-Marsupial1849/">u/Honest-Marsupial1849</a></td><td><a href="https://www.reddit.com/user/Chance-Drawer1355/">u/Chance-Drawer1355</a></td></tr>
+  <tr><td>created (UTC)</td><td>2026-12-16 10:08:46</td><td>2026-12-16 21:52:21</td></tr>
+  <tr><td>title</td><td>help me decode this, most likely an english word</td><td>need help -</td></tr>
+  <tr><td>flair</td><td>Letters</td><td>Other/Multiple</td></tr>
+  <tr><td>stored markdown</td><td class="mono">100 characters</td><td class="mono">100 characters, identical</td></tr>
+  <tr><td>displayed text</td><td class="mono">94 characters</td><td class="mono">94 characters, identical</td></tr>
+  <tr><td>comments when checked</td><td>1 (the decoding, spoiler-tagged)</td><td>0 (2026-12-17 03:25 UTC)</td></tr>
+</table>
+<p>The two stored texts match byte for byte, including the six backslashes that Reddit's editor inserted. Those escapes come from the editor, so the same input always gets the same escapes: the match does not tell whether the second poster copied the text from the first thread or from the original source. The two accounts show no other link to each other. Two different people asking about the same string on the same day suggests that it comes from a puzzle, game or class exercise that several people were working through.</p>
+<ul>
+  <li><b>Post text</b> from Arctic Shift <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ymlpbx"><code>api/posts/ids?ids=1ymlpbx</code></a>, captured 13 seconds after posting (<a href="src/repost-1ymlpbx/reddit-post-arctic-shift.json"><code>src/repost-1ymlpbx/reddit-post-arctic-shift.json</code></a>). Pullpush (<a href="https://api.pullpush.io/reddit/search/submission/?ids=1ymlpbx"><code>search/submission/?ids=1ymlpbx</code></a>) did not have the post yet.</li>
+  <li><b>Comments:</b> none as of 2026-12-17 03:25 UTC, about 5½ hours after posting. Arctic Shift (<a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1ymlpbx&amp;limit=100"><code>comments/search?link_id=1ymlpbx</code></a>) and pullpush (<a href="https://api.pullpush.io/reddit/search/comment/?link_id=1ymlpbx&amp;size=100"><code>search/comment/?link_id=1ymlpbx</code></a>) both returned an empty list. Comments written later are not covered.</li>
+  <li><b>The poster's other Reddit activity</b> (Arctic Shift <code>posts/search</code> and <code>comments/search</code> by author): this is the account's only post; its only two comments are from April and May 2026 in an unrelated subreddit. Nothing names the source of the string.</li>
+  <li><b>Search for other copies:</b> recent posts in r/Decoders, r/Cipher and r/puzzles (from 13 December) and r/codes and r/ciphers (from 10 December) were scanned through Arctic Shift <code>posts/search</code> for this string, for “trebuchet”, for “curious base” and for bodies with Latin Extended-A letters. Only these two posts matched (<a href="src/repost-1ymlpbx/decoders-posts-with-this-string.json"><code>src/repost-1ymlpbx/decoders-posts-with-this-string.json</code></a>).</li>
+  <li><b>Shuffled-text controls</b>, added in the re-check: the same 94 characters shuffled 300 times reach only 35–48 printable bytes (median 40) at their best of the 32 bit-regrouping settings, against 82 / 82 for the real string. In the XOR / Vigenère mod-128 search against 30 shuffled copies, period 8 stands clearly above the control (XOR 0.61 against a control maximum of 0.42), which is the 8-characters-to-7-bytes block structure; long periods such as 24 score high on shuffled text too, so they mean nothing (<a href="results/repost-1ymlpbx/bit_regroup_scan.txt"><code>results/repost-1ymlpbx/bit_regroup_scan.txt</code></a>, <a href="results/repost-1ymlpbx/negative_xor_vigenere.txt"><code>results/repost-1ymlpbx/negative_xor_vigenere.txt</code></a>).</li>
+</ul>
+
+<h2 id="open">Open questions</h2>
+<ul>
+  <li><b>Where it comes from.</b> “The password to proceed is …” suggests one stage of a puzzle chain, game or challenge site. With two unrelated people posting it within 12 hours (see <a href="#repost">Repost</a>), it is probably in circulation somewhere, but neither poster said where they got it, and searches for the decoded sentences found nothing.</li>
+  <li><b>Value 127.</b> It does not occur in the message, so its symbol is unknown. If the encoder lifts every non-printable code by 256, it would be U+017F (ſ).</li>
+  <li><b>Which tool.</b> No published encoder with this exact alphabet (control codes moved to U+0100–U+011F, MSB-first packing) was found; it may be custom-made for the puzzle, which would explain “What a curious base”.</li>
+</ul>
+
+<h2 id="files">Files</h2>
+<ul>
+  <li><a href="work/solve.py"><code>work/solve.py</code></a>: decodes the post from the saved JSON, checks the round trip, compares with the raw markdown, and writes <a href="results/results.json"><code>results/results.json</code></a> (values, bytes, plaintext, full 128-symbol table), <a href="results/plaintext.txt"><code>results/plaintext.txt</code></a>, <a href="results/ciphertext.txt"><code>results/ciphertext.txt</code></a>; console output in <a href="results/solve_output.txt"><code>results/solve_output.txt</code></a>. Standard library only: <code>python3 -I work/solve.py src/reddit-post-arctic-shift.json results</code>.</li>
+  <li><a href="work/bit_regroup_scan.py"><code>work/bit_regroup_scan.py</code></a>: the scan that found the answer (2 alphabets × 2 bit orders × 8 offsets).</li>
+  <li><a href="work/negative_xor_vigenere.py"><code>work/negative_xor_vigenere.py</code></a>: the negative key search with its random control.</li>
+  <li><a href="src/reddit-post-arctic-shift.json"><code>src/reddit-post-arctic-shift.json</code></a>, <a href="src/reddit-comments-arctic-shift.json"><code>src/reddit-comments-arctic-shift.json</code></a>, <a href="src/reddit-comments-pullpush.json"><code>src/reddit-comments-pullpush.json</code></a>: the post and the (empty) comment lists as archived on 16 December; <a href="src/reddit-comments-arctic-shift-2026-12-17.json"><code>src/reddit-comments-arctic-shift-2026-12-17.json</code></a>: the one comment found on 17 December.</li>
+  <li><b>Repost 1ymlpbx</b>: <a href="work/repost-1ymlpbx/decode.py"><code>work/repost-1ymlpbx/decode.py</code></a> decodes the repost from its saved JSON, checks that its stored text equals that of 1ym65ol, checks the round trip and the effect of keeping the escapes, and writes <a href="results/repost-1ymlpbx/results.json"><code>results/repost-1ymlpbx/results.json</code></a>, <a href="results/repost-1ymlpbx/plaintext.txt"><code>plaintext.txt</code></a>, <a href="results/repost-1ymlpbx/ciphertext.txt"><code>ciphertext.txt</code></a> (console output in <a href="results/repost-1ymlpbx/decode_output.txt"><code>decode_output.txt</code></a>): <code>python3 -I work/repost-1ymlpbx/decode.py src/repost-1ymlpbx/reddit-post-arctic-shift.json src/repost-1ymlpbx/decoders-posts-with-this-string.json results/repost-1ymlpbx</code>. <a href="work/repost-1ymlpbx/scan_and_controls.py"><code>work/repost-1ymlpbx/scan_and_controls.py</code></a> runs the bit-regrouping scan and the XOR / Vigenère search with shuffled-text controls: <code>python3 -I work/repost-1ymlpbx/scan_and_controls.py results/repost-1ymlpbx/results.json results/repost-1ymlpbx</code>. Archived post and (empty) comment lists: <a href="src/repost-1ymlpbx/reddit-post-arctic-shift.json"><code>src/repost-1ymlpbx/reddit-post-arctic-shift.json</code></a>, <a href="src/repost-1ymlpbx/reddit-post-pullpush.json"><code>reddit-post-pullpush.json</code></a>, <a href="src/repost-1ymlpbx/reddit-comments-arctic-shift.json"><code>reddit-comments-arctic-shift.json</code></a>, <a href="src/repost-1ymlpbx/reddit-comments-pullpush.json"><code>reddit-comments-pullpush.json</code></a>.</li>
+</ul>
+
+</main>
+<script>
+"use strict";
+// ---- data ----
+const RAW = "\\+Z\u010c\u0117!\u0101B 1\\].&K=js\u0110\u0118L\u0117\u011b\u0114\\\\.\u0117\u0108\u0108v{=H 5\u011bl\"\u0103\u0111Jc7Y\u010d\u0116s\u011c@m2H$\u0105#!J 8\u0118.7\u011b\\]\\^r2\u0108\u010eFy\u0101\\`r7XlV+\u0110@i9H\u010eG\u0113\u0115Du1Z\u010cW!8";
+const CT = "+Z\u010c\u0117!\u0101B 1].&K=js\u0110\u0118L\u0117\u011b\u0114\\.\u0117\u0108\u0108v{=H 5\u011bl\"\u0103\u0111Jc7Y\u010d\u0116s\u011c@m2H$\u0105#!J 8\u0118.7\u011b]^r2\u0108\u010eFy\u0101`r7XlV+\u0110@i9H\u010eG\u0113\u0115Du1Z\u010cW!8";
+const PT_EXPECTED = "What a curious base... Good job decoding me! The password to proceed is trebuchet.";
+const esc = s => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const hex = (n, w) => n.toString(16).toUpperCase().padStart(w, "0");
+const bin = (n, w) => n.toString(2).padStart(w, "0");
+
+// ---- the scheme ----
+function charToVal(c) {
+  const o = c.codePointAt(0);
+  if (o >= 0x20 && o <= 0x7F) return o;
+  if (o >= 0x100 && o <= 0x11F) return o - 0x100;
+  if (o === 0x17F) return 127;          // guess, never seen
+  return -1;
+}
+function valToChar(v) { return v < 32 ? String.fromCodePoint(0x100 + v) : v === 127 ? "\u017F" : String.fromCharCode(v); }
+function unescapeMd(s) { return s.replace(/\\(.)/gsu, "$1"); }
+function decodeVals(vals) {
+  let bits = vals.map(v => bin(v, 7)).join("");
+  const n = Math.floor(bits.length / 8), bytes = new Uint8Array(n);
+  for (let i = 0; i < n; i++) bytes[i] = parseInt(bits.slice(8 * i, 8 * i + 8), 2);
+  return {bytes, leftover: bits.slice(8 * n)};
+}
+function encodeBytes(bytes) {
+  let bits = Array.from(bytes, b => bin(b, 8)).join("");
+  while (bits.length % 7) bits += "0";
+  let out = "";
+  for (let i = 0; i < bits.length; i += 7) out += valToChar(parseInt(bits.slice(i, i + 7), 2));
+  return out;
+}
+const CHARS = Array.from(CT);
+const VALS = CHARS.map(charToVal);
+const DEC = decodeVals(VALS);
+const PT = new TextDecoder().decode(DEC.bytes);
+
+// ---- top displays ----
+document.getElementById("ctBig").textContent = CT;
+document.getElementById("ctShown").textContent = CT;
+document.getElementById("ptTop").textContent = PT;
+document.getElementById("ctRaw").innerHTML = esc(RAW).replace(/\\(&amp;|&lt;|&gt;|&quot;|.)/gsu, (m, c) => `<span class="esc">\\</span>${c}`);
+
+// position table
+document.getElementById("posTable").innerHTML = "<tr><th class='num'>#</th><th>char</th><th>code</th><th class='num'>v</th><th>bits</th></tr>" +
+  CHARS.map((c, i) => `<tr><td class="num">${i + 1}</td><td>${c === " " ? "␣" : esc(c)}</td><td>U+${hex(c.codePointAt(0), 4)}</td><td class="num">${VALS[i]}</td><td>${bin(VALS[i], 7)}</td></tr>`).join("");
+
+// ---- key grid ----
+(function () {
+  const cnt = new Array(128).fill(0);
+  VALS.forEach(v => cnt[v]++);
+  let h = "<tr><th></th>" + Array.from({length: 16}, (_, c) => `<th>+${hex(c, 1)}</th>`).join("") + "</tr>";
+  for (let r = 0; r < 8; r++) {
+    h += `<tr><th>0x${hex(r * 16, 2)}</th>`;
+    for (let c = 0; c < 16; c++) {
+      const v = r * 16 + c, ch = valToChar(v);
+      const cls = [v < 32 ? "ctl" : "", cnt[v] ? "used" : "unused", v === 127 ? "guess" : ""].join(" ");
+      const glyph = v === 32 ? "␣" : esc(ch);
+      const title = `value ${v} (0x${hex(v, 2)}, ${bin(v, 7)}) = U+${hex(ch.codePointAt(0), 4)}${v === 127 ? " (guess)" : ""}; ${cnt[v]}× in the message`;
+      h += `<td class="${cls}" title="${title}"><span class="g">${glyph}</span><span class="v">${v}${cnt[v] ? " ×" + cnt[v] : ""}</span></td>`;
+    }
+    h += "</tr>";
+  }
+  document.getElementById("keyGrid").innerHTML = h;
+})();
+
+// ---- visualizer ----
+const NB = DEC.bytes.length;                 // 82
+const TOTALBITS = VALS.length * 7;           // 658
+const blocksEl = document.getElementById("blocks");
+const ptLine = document.getElementById("ptLine");
+const explain = document.getElementById("vzExplain");
+(function build() {
+  let html = "";
+  const nBlocks = Math.ceil(VALS.length / 8);
+  for (let k = 0; k < nBlocks; k++) {
+    html += `<div class="blk"><div class="bn">block ${k + 1}: characters ${8 * k + 1}–${Math.min(8 * k + 8, VALS.length)}, bytes ${7 * k + 1}–${Math.min(7 * k + 7, NB)}</div>`;
+    const c0 = 8 * k, c1 = Math.min(c0 + 8, VALS.length);
+    // row 1: characters
+    for (let i = c0; i < c1; i++) {
+      const col = (i - c0) * 7 + 1;
+      html += `<div class="cc ${i % 2 ? "b" : "a"}" data-c="${i}" style="grid-column:${col} / span 7;grid-row:2"><span class="g">${CHARS[i] === " " ? "␣" : esc(CHARS[i])}</span><span class="v">${VALS[i]} · ${bin(VALS[i], 7)}</span></div>`;
+    }
+    // row 2: bits
+    for (let b = c0 * 7; b < c1 * 7; b++) {
+      const i = Math.floor(b / 7), col = b - c0 * 7 + 1;
+      const pad = b >= NB * 8;
+      const bit = (VALS[i] >> (6 - (b % 7))) & 1;
+      html += `<div class="bit ${pad ? "pad" : (i % 2 ? "b" : "a")}${b % 8 === 0 ? " byteL" : ""}" data-b="${b}" style="grid-column:${col};grid-row:3">${bit}</div>`;
+    }
+    // row 3: bytes
+    for (let j = 7 * k; j < Math.min(7 * k + 7, NB); j++) {
+      const col = (j - 7 * k) * 8 + 1, byte = DEC.bytes[j], ch = String.fromCharCode(byte);
+      html += `<div class="pc" data-p="${j}" style="grid-column:${col} / span 8;grid-row:4"><span class="g">${ch === " " ? "␣" : esc(ch)}</span><span class="v">${bin(byte, 8)} · ${hex(byte, 2)}</span></div>`;
+    }
+    if (k === nBlocks - 1 && NB * 8 < TOTALBITS) {
+      const col = (NB - 7 * k) * 8 + 1, span = TOTALBITS - NB * 8;
+      html += `<div class="pc padc" style="grid-column:${col} / span ${span};grid-row:4"><span class="g">·</span><span class="v">pad</span></div>`;
+    }
+    html += "</div>";
+  }
+  blocksEl.innerHTML = html;
+  ptLine.innerHTML = Array.from(PT).map((ch, j) => `<span data-p="${j}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
+})();
+function clearOn() { document.querySelectorAll("#blocks .on, #ptLine .on").forEach(e => e.classList.remove("on")); }
+function markBits(b0, b1) { for (let b = b0; b < b1; b++) { const e = blocksEl.querySelector(`[data-b="${b}"]`); if (e) e.classList.add("on"); } }
+let cur = -1;
+function showChar(i) {
+  clearOn();
+  blocksEl.querySelector(`[data-c="${i}"]`).classList.add("on");
+  const b0 = 7 * i, b1 = 7 * i + 7;
+  markBits(b0, b1);
+  const js = [];
+  for (let j = Math.floor(b0 / 8); j <= Math.floor((b1 - 1) / 8); j++) if (j < NB) {
+    js.push(j);
+    blocksEl.querySelector(`.pc[data-p="${j}"]`).classList.add("on");
+    ptLine.querySelector(`[data-p="${j}"]`).classList.add("on");
+  }
+  const c = CHARS[i], o = c.codePointAt(0);
+  explain.textContent = `character ${i + 1}: “${c === " " ? "␣" : c}” U+${hex(o, 4)}` + (o >= 0x100 ? ` − 0x100` : ``) + ` = ${VALS[i]} = ${bin(VALS[i], 7)}\n` +
+    `= bits ${b0 + 1}–${b1} of the stream, feeding ` + (js.length ? js.map(j => `byte ${j + 1} “${PT[j]}”`).join(" and ") : "") + (b1 > NB * 8 ? ` (+ ${b1 - Math.max(b0, NB * 8)} padding bits)` : "");
+}
+function showByte(j) {
+  clearOn();
+  cur = j;
+  blocksEl.querySelector(`.pc[data-p="${j}"]`).classList.add("on", "seen");
+  ptLine.querySelector(`[data-p="${j}"]`).classList.add("on");
+  const b0 = 8 * j, b1 = 8 * j + 8;
+  markBits(b0, b1);
+  const is = [];
+  for (let i = Math.floor(b0 / 7); i <= Math.floor((b1 - 1) / 7); i++) { is.push(i); blocksEl.querySelector(`[data-c="${i}"]`).classList.add("on"); }
+  const parts = is.map(i => {
+    const lo = Math.max(b0, 7 * i), hi = Math.min(b1, 7 * i + 7);
+    return `“${CHARS[i] === " " ? "␣" : CHARS[i]}” (${VALS[i]} = ${bin(VALS[i], 7)}) gives ${hi - lo} bit(s) ${bin(VALS[i], 7).slice(lo - 7 * i, hi - 7 * i)}`;
+  });
+  explain.textContent = `byte ${j + 1}: ${parts.join(" + ")}\n= ${bin(DEC.bytes[j], 8)} = 0x${hex(DEC.bytes[j], 2)} = “${PT[j]}”`;
+}
+blocksEl.addEventListener("mouseover", e => {
+  const c = e.target.closest("[data-c]"), p = e.target.closest(".pc[data-p]"), b = e.target.closest("[data-b]");
+  if (c) showChar(+c.dataset.c); else if (p) showByte(+p.dataset.p);
+  else if (b) { const bb = +b.dataset.b; if (bb < NB * 8) showByte(Math.floor(bb / 8)); else showChar(Math.floor(bb / 7)); }
+});
+blocksEl.addEventListener("click", e => {
+  const c = e.target.closest("[data-c]"), p = e.target.closest(".pc[data-p]");
+  if (c) showChar(+c.dataset.c); else if (p) showByte(+p.dataset.p);
+});
+ptLine.addEventListener("mouseover", e => { const s = e.target.closest("[data-p]"); if (s) showByte(+s.dataset.p); });
+ptLine.addEventListener("click", e => { const s = e.target.closest("[data-p]"); if (s) { showByte(+s.dataset.p); blocksEl.querySelector(`.pc[data-p="${s.dataset.p}"]`).scrollIntoView({block: "nearest"}); } });
+const step = d => showByte(Math.min(Math.max(cur + d, 0), NB - 1));
+document.getElementById("vzNext").onclick = () => step(1);
+document.getElementById("vzPrev").onclick = () => step(-1);
+let timer = null;
+const playBtn = document.getElementById("vzPlay");
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ Play"; } }
+playBtn.onclick = () => {
+  if (timer) { stopPlay(); return; }
+  if (cur >= NB - 1) cur = -1;
+  playBtn.textContent = "❚❚ Pause";
+  timer = setInterval(() => { if (cur >= NB - 1) { stopPlay(); return; } step(1); }, 350);
+};
+document.getElementById("vzReset").onclick = () => {
+  stopPlay(); cur = -1; clearOn();
+  blocksEl.querySelectorAll(".pc.seen").forEach(e => e.classList.remove("seen"));
+  explain.textContent = "Hover or click a character, or press Next to step through the plaintext.";
+};
+document.getElementById("vzHide").onchange = e => blocksEl.classList.toggle("hidept", e.target.checked);
+
+// ---- encoder / decoder ----
+const edIn = document.getElementById("edIn"), edOut = document.getElementById("edOut");
+const edMsg = document.getElementById("edMsg"), edPretty = document.getElementById("edPretty");
+const edMd = document.getElementById("edMd");
+function setMsg(t, bad) { edMsg.textContent = t; edMsg.classList.toggle("bad", !!bad); }
+function decodeText(text) {
+  if (edMd.checked) text = unescapeMd(text);
+  const vals = [], pretty = []; let bad = 0;
+  for (const c of text) {
+    if (c === "\n" || c === "\r" || c === "\t") continue;
+    const v = charToVal(c);
+    if (v < 0) { bad++; pretty.push(`<span class="bad" title="U+${hex(c.codePointAt(0), 4)} is not in the alphabet">${esc(c)}</span>`); continue; }
+    pretty.push(esc(c === " " ? "␣" : c));
+  }
+  for (const c of text) { if (c === "\n" || c === "\r" || c === "\t") continue; const v = charToVal(c); if (v >= 0) vals.push(v); }
+  const d = decodeVals(vals);
+  edPretty.innerHTML = pretty.join("");
+  const out = new TextDecoder("utf-8", {fatal: false}).decode(d.bytes);
+  const padOk = /^0*$/.test(d.leftover);
+  setMsg(`${vals.length} symbols = ${vals.length * 7} bits → ${d.bytes.length} bytes + ${d.leftover.length} leftover bit(s) "${d.leftover}"` +
+    (padOk ? " (zero padding, OK)" : " (not zero: wrong input or truncated?)") + (bad ? `; skipped ${bad} character(s) outside the alphabet` : ""), bad > 0 || !padOk);
+  return out;
+}
+function encodeText(text) {
+  const bytes = new TextEncoder().encode(text);
+  const out = encodeBytes(bytes);
+  edPretty.innerHTML = "";
+  setMsg(`${bytes.length} UTF-8 bytes = ${bytes.length * 8} bits → ${Array.from(out).length} symbols (${(7 - (bytes.length * 8) % 7) % 7} zero padding bits)`, false);
+  return out;
+}
+document.getElementById("edDec").onclick = () => edOut.value = decodeText(edIn.value);
+document.getElementById("edEnc").onclick = () => edOut.value = encodeText(edIn.value);
+document.getElementById("edSwap").onclick = () => { edIn.value = edOut.value; edOut.value = ""; setMsg("", false); edPretty.innerHTML = ""; };
+document.getElementById("edLoad").onclick = () => { edMd.checked = false; edIn.value = CT; edOut.value = decodeText(CT); };
+document.getElementById("edLoadRaw").onclick = () => { edMd.checked = true; edIn.value = RAW; edOut.value = decodeText(RAW); };
+edIn.value = CT; edOut.value = decodeText(CT);
+
+// ---- self-test ----
+(function () {
+  const t1 = PT === PT_EXPECTED;
+  const t2 = encodeBytes(new TextEncoder().encode(PT)) === CT;
+  const t3 = DEC.leftover === "00";
+  const t4 = new TextDecoder().decode(decodeVals(Array.from(unescapeMd(RAW)).map(charToVal)).bytes) === PT;
+  const sample = "Ünïcödé ✓ and control codes \u0001\u001f too";
+  const t5 = new TextDecoder().decode(decodeVals(Array.from(encodeBytes(new TextEncoder().encode(sample))).map(charToVal)).bytes) === sample;
+  const mark = ok => ok ? '<span class="ok">✓</span>' : '<span class="fail">✗</span>';
+  document.getElementById("selftest").innerHTML = `Self-test: decode(message) = plaintext ${mark(t1)} · encode(plaintext) = message ${mark(t2)} · padding bits “${esc(DEC.leftover)}” ${mark(t3)} · stored markdown with escapes removed ${mark(t4)} · round trip of a UTF-8 sample ${mark(t5)}`;
+  document.getElementById("selftest").id = "selftest";
+})();
+</script>
+</body>
+</html>

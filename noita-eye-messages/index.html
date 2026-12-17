@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noita eye messages: solved (an 83-card deck), checked, and why our attempt missed</title>
+<style>
+:root{
+  color-scheme: light;
+  --surface:#fcfcfb; --surface-2:#f3f2ef; --grid:#e4e3df; --text:#0b0b0b; --text-2:#52514e; --muted:#8a8984;
+  --series-1:#257de0; --series-1-wash:rgba(37,125,224,.20); --series-2:#f47230; --series-2-wash:rgba(244,114,48,.24);
+  --series-3:#00b894; --series-3-wash:rgba(0,184,148,.24);
+  --null:#a3a29c; --ok:#008300; --bad:#c03a39; --border:#dcdbd6; --eye:#161616; --eyebg:#efe7e9;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface:#1a1a19; --surface-2:#242422; --grid:#34342f; --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e87;
+    --series-1:#338ced; --series-1-wash:rgba(51,140,237,.30); --series-2:#e76624; --series-2-wash:rgba(231,102,36,.32);
+    --series-3:#00a888; --series-3-wash:rgba(0,168,136,.32);
+    --null:#6f6e69; --ok:#0ca30c; --bad:#e66767; --border:#3a3a36; --eye:#ecebe6; --eyebg:#2b2729;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:28px;margin:0 0 4px;line-height:1.25} h2{font-size:21px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:16px;margin:24px 0 8px}
+.sub{color:var(--text-2);margin:0 0 18px}
+.small{font-size:12.5px;color:var(--text-2)} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.verdict{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:18px 0}
+.verdict h3{margin-top:4px} .verdict li{margin:5px 0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:9px;border:1px solid var(--border);color:var(--text-2);margin-right:4px}
+.tag.neg{border-color:var(--bad);color:var(--bad)} .tag.open{border-color:var(--series-2);color:var(--series-2)} .tag.ok{border-color:var(--ok);color:var(--ok)}
+nav.toc{columns:2;font-size:14px;margin:6px 0 10px} nav.toc a{color:var(--series-1);text-decoration:none}
+a{color:var(--series-1)}
+table{border-collapse:collapse;font-size:13.5px;margin:8px 0}
+th,td{border-bottom:1px solid var(--grid);padding:5px 9px;text-align:left;vertical-align:top}
+th{color:var(--text-2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0}
+.ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;margin:8px 0}
+select,input[type=text],textarea,button{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 7px}
+button{cursor:pointer;font-family:inherit;font-size:13px} button:hover{border-color:var(--series-1)}
+textarea{width:100%;min-height:70px}
+.stage{background:var(--eyebg);border-radius:8px;padding:10px;overflow-x:auto;line-height:0}
+canvas{image-rendering:pixelated;display:block}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0}
+.thumb{background:var(--eyebg);border:2px solid transparent;border-radius:8px;padding:6px;cursor:pointer}
+.thumb.on{border-color:var(--series-1)}
+.thumb .nm{font:600 12px/1.4 -apple-system,sans-serif;color:var(--text-2);margin-bottom:3px}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--text-2);margin:6px 0;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;background:var(--c);border:var(--b,none)}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12.5px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:340px;display:none;line-height:1.45}
+/* trigram strip */
+.strip{overflow-x:auto;font:12px/1 ui-monospace,Menlo,Consolas,monospace;padding-bottom:6px}
+.srow{display:flex;white-space:nowrap;align-items:center;height:17px}
+.srow .lab{width:44px;flex:none;color:var(--text-2);font-weight:600;font-family:-apple-system,sans-serif;font-size:12px}
+.srow .lab.sm{font-weight:400;font-size:10.5px}
+.c{width:11px;flex:none;text-align:center;height:16px;line-height:16px;border-radius:2px;cursor:default}
+.c.sh{background:var(--series-1-wash)}
+.c.hc{outline:1px solid var(--muted)}
+.c.hv{background:var(--series-2-wash)!important;outline:1px solid var(--series-2)}
+.c.pl{color:var(--text-2)}
+.c.src{background:var(--series-1-wash)} .c.shift{background:var(--series-2-wash)} .c.same{background:var(--series-3-wash)}
+.c.diff{outline:1px dashed var(--series-3);outline-offset:-1px}
+.ruler .c{color:var(--muted);font-size:9px}
+/* propagator */
+.prow{display:flex;align-items:center;gap:6px;margin:2px 0}
+.prow .lab{width:30px;font-weight:600;font-size:12px;color:var(--text-2)}
+.prow input{flex:1;font-size:12px;padding:2px 5px}
+.pout .c.given{font-weight:700}
+.pout .c.der{color:var(--series-1);font-style:italic;font-weight:600}
+.pout .c.bad{background:var(--bad);color:#fff}
+.pout .c.dbl{text-decoration:underline wavy var(--bad)}
+.alist{max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12.5px;columns:2}
+.alist label{display:block;break-inside:avoid}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;font-size:13px}
+.out{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--surface-2);border-radius:6px;padding:8px;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+svg text{fill:var(--text-2);font-size:11px}
+svg .ax{stroke:var(--grid);stroke-width:1}
+.chk-bad{color:var(--bad);font-weight:600} .chk-ok{color:var(--ok);font-weight:600}
+details{margin:8px 0} summary{cursor:pointer;color:var(--series-1)}
+blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--border);color:var(--text-2)}
+img.ref{max-width:100%;border:1px solid var(--border);border-radius:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px} @media(max-width:860px){.two{grid-template-columns:1fr}}
+/* deck stepper */
+.deckbox{overflow-x:auto;padding-bottom:4px}
+.deckrow{display:flex;gap:2px;margin:2px 0;white-space:nowrap}
+.dc{flex:none;width:24px;border:1px solid var(--grid);border-radius:3px;text-align:center;font:11px/1.25 ui-monospace,Menlo,Consolas,monospace;padding:1px 0;cursor:default}
+.dc b{display:block;font-weight:600}
+.dc i{display:block;font-style:normal;color:var(--muted);font-size:10px}
+.dc.sel{background:var(--series-2-wash);border-color:var(--series-2)}
+.dc.mov{background:var(--series-1-wash);border-color:var(--series-1)}
+.dc.sh{background:var(--series-3-wash)}
+</style>
+</head>
+<body>
+<main>
+<h1>Noita eye messages: solved (an 83-card deck), checked, and why our attempt missed</h1>
+<p class="sub">Nine messages written in five kinds of eye glyph in the East and West parallel worlds of <i>Noita</i> (Nolla Games, 2020).
+Status: <span class="tag ok">solved</span> by others on 13–16 Dec 2026 and independently verified here on 16 Dec 2026 · our rounds 1–2 (1 Dec 2026): unsolved · Reddit “Hermetic” claim of 29 Nov 2026: <span class="tag neg">rejected</span>, and now shown false ·
+Main reference: <a href="https://noita.wiki.gg/wiki/Eye_Messages">noita.wiki.gg/wiki/Eye_Messages</a></p>
+
+<nav class="toc">
+<a href="#verdict">1. Summary</a><br>
+<a href="#solution">2. The solution</a><br>
+<a href="#stepper">3. Deck stepper (visualizer)</a><br>
+<a href="#solcodec">4. Encoder / decoder for the solved cipher (tool)</a><br>
+<a href="#missed">5. Why rounds 1–2 missed, and how close they got</a><br>
+<a href="#explained">6. The old fingerprints, explained</a><br>
+<a href="#viewer">7. Message viewer</a><br>
+<a href="#strip">8. All nine messages as trigrams</a><br>
+<a href="#reading">9. How eyes become trigrams</a><br>
+<a href="#round2">10. Archive: rounds 1–2</a><br>
+<a href="#claim">11. The Reddit “Corpus Hermeticum” claim</a><br>
+<a href="#evidence">12. What the ciphertext shows</a><br>
+<a href="#scorecard">13. Which cipher families fit</a><br>
+<a href="#propagator">14. Crib propagator (tool)</a><br>
+<a href="#codec">15. Eyes ↔ trigrams (tool)</a><br>
+<a href="#leads">16. Leads after round 2, and what became of them</a><br>
+<a href="#sources">17. Sources</a>
+</nav>
+
+<div class="verdict" id="verdict">
+<h3>Summary</h3>
+<p><b>The eye messages are solved, and the solution checks out.</b> Chase Brower found the key on 13 Dec 2026. Amon0x found the deck rule and published the full decryption on 16 Dec 2026. I verified it on 16 Dec 2026 with my own code and our own transcription. The nine messages are short English sentences, numbered 1 to 9 in the order the game stores them:</p>
+<div class="out" id="sumTexts"></div>
+<ul>
+<li><b>The cipher is a deck of 83 cards.</b> Each eye triangle (a base-5 trigram, read exactly as the community always read it) names a card. The card's <i>position</i> in the deck is the plaintext character. After each character, the bottom card is moved up into that position, and the deck is given one perfect riffle (split 41/42, longer half first). Every message starts from the same deck.</li>
+<li><b>The key is the starting order of the deck.</b> It comes from a backward Fisher–Yates shuffle of cards 0–82, driven by the Park–Miller “minimal standard” generator (a = 16807, m = 2<sup>31</sup> − 1) from state <b>234899046</b>, with round-to-nearest. The game's own code contains this generator. The message numbers 1–9 sit in the deck's last nine slots, so the nine opening trigrams are the last nine cards of the shuffled deck. That is how the seed was found.</li>
+<li><b>Independent check (§2.4):</b> my decoder, written from the published rule without any of the claim's code, turns all 1,036 trigrams of our transcription (rebuilt on 1 Dec 2026 from Xkeeper's eye digits) into the nine texts. Re-encrypting those texts gives back every trigram. An exhaustive search of all 2,147,483,646 generator states finds exactly one state (234899046) that puts even the unordered set of nine openings in the last nine slots. About 0.0065 such states are expected by chance. The claim's own scripts also pass: 3,108 eyes and 86 row breaks.</li>
+<li><b>Why our rounds 1–2 missed (§5):</b> we never considered that the key could be a shuffle seeded from the game's random-number generator. With a free starting deck there are 83! ≈ 4×10<sup>124</sup> keys. With the generator there are 2<sup>31</sup>, and searching them all took 11 seconds. We also modelled each letter's change to the deck as 2–4 random swaps instead of a single card move, and we trusted a header “chain” that turned out to be a coincidence.</li>
+<li><b>How close we got (§5):</b> we had the right family (a deck of 83 cards; all arithmetic ciphers excluded exactly). All 23 of our literal alignments and 114 of our 129 isomorph pairs are true plaintext repeats. Our edit skeleton (R2.4) matches the real wording edit for edit, for example “eyes → hands” and “see → feel” in West 4 and “gold → happiness” in East 2. The phrase repeats we listed in West 1 and East 2 are the same ones the solvers used to pick the deck rule. Our rejection of the “Hermetic” claim was right, and so was its forced extra letter in West 4 at East 4 index 68/69: “eyes” becomes “hands” there.</li>
+</ul>
+</div>
+
+<h2 id="solution">2. The solution</h2>
+<h3>2.1 The nine messages</h3>
+<p>The game stores the messages in the order East 1, West 1, East 2, West 2, East 3, West 3, East 4, West 4, East 5. Each one starts with its own number, so this is also the reading order. Message 4 really does say “why do seek it?” and message 9 “so that our God hear the truth”. Message 4 also ends with a space. The table keeps the game's wording.</p>
+<table id="solTable"></table>
+
+<h3>2.2 The rule</h3>
+<ol>
+<li><b>Start deck.</b> Put cards 0, 1, …, 82 in slots 0–82. Set s = 234899046. For i = 82 down to 1: s = 16807·s mod (2<sup>31</sup>−1); j = round(i·s / (2<sup>31</sup>−1)); swap slots i and j.</li>
+<li><b>Read one character.</b> Find the eye triangle's card in the deck. Its slot p gives the character (table below).</li>
+<li><b>Update.</b> Take the bottom card (slot 82) and insert it at slot p, so the cards from p onward move down one place. Then riffle: the new deck alternates the old slots 41–82 and 0–40, starting with old slot 41. Counting slots from 1, a card in slot k moves to slot 2k mod 83 (with 0 read as 83).</li>
+<li>Repeat for the next triangle. Each message starts again from the deck of step 1. Row breaks do not reset anything.</li>
+</ol>
+<p>Encryption is the same walk in reverse: look up the character's slot and show the card that is there. Only 40 of the 83 slots occur in the messages. The rest of the alphabet is unknown.</p>
+<table id="alphaTable"></table>
+
+<h3>2.3 Who found what, and when</h3>
+<table>
+<tr><th>date</th><th>who</th><th>step</th></tr>
+<tr><td>2020–2026</td><td>the eye-message community (Lymm, Pyry, Toboter, CodeWarrior0, Xkeeper, The_Duck1, Ninji and many others)</td><td>The eye digits from the executable; the trigram reading order (83 values); the shared openings; isomorphs and alignments; group-theory arguments for a deck of 83 cards.</td></tr>
+<tr><td>29 Nov 2026</td><td>u/DifferentFilm1040</td><td>“Corpus Hermeticum” partial result. We rejected it on 1 Dec (§11), and it is false.</td></tr>
+<tr><td>1 Dec 2026</td><td>this report, rounds 1–2</td><td>Unsolved. Excluded arithmetic ciphers and four deck families, and built the edit skeleton (§10).</td></tr>
+<tr><td>13 Dec 2026</td><td>Chase Brower (<a href="https://github.com/camelCase12/noita-brief">camelCase12/noita-brief</a>, “in concert with Astra 6.3 Pro”)</td><td>Park–Miller state 234899046: a rounded backward shuffle puts all nine openings in the last nine slots, in message order. He showed that no other state matches and described it as “not a decryption”.</td></tr>
+<tr><td>16 Dec 2026</td><td>Amon0x (<a href="https://github.com/Amon0x/noita-eyes">Amon0x/noita-eyes</a>), posted to r/noita by u/TheBrassrhino</td><td>Derives the same seed from six openings with lattice reduction, picks the deck rule from 45 candidates by a repeated-phrase test, reads the alphabet, and re-encrypts all nine messages to the game's eyes. Its GAME.md shows that the game's eye-placement code uses the same Park–Miller generator.</td></tr>
+</table>
+<p class="small">The Reddit thread is mostly about the use of AI models. One commenter says another person had found the solution about a week earlier and kept quiet. I could not check that. Nothing in this report depends on who found the solution or how.</p>
+
+<h3>2.4 How I checked it</h3>
+<ul>
+<li><b>Own code, own data.</b> <span class="mono">work/solution/verify_solution.py</span> is about 60 lines, written from the prose rule. It uses none of the claim's code. It reads our transcription (<span class="mono">work/raw_lines.json</span> → <span class="mono">work/noita.py</span>, the same 1,036 trigrams as in round 1). All nine messages decrypt to the texts above with no unknown slot, and re-encrypting the texts gives back every trigram exactly.</li>
+<li><b>Seed uniqueness.</b> <span class="mono">work/solution/seed_exhaustive.c</span> tries every nonzero Park–Miller state (2,147,483,646 of them, 11 s). With round-to-nearest, exactly one state, 234899046, puts the nine openings in slots 74–82 in order, and it is also the only state that puts them there in any order. With floor rounding (the other common convention) no state works. A random 31-bit state would match the ordered openings with probability about 1.8×10<sup>−8</sup>.</li>
+<li><b>The claim's own scripts.</b> I read them first; they are pure arithmetic with no network or file writes. I ran them isolated from a separate directory. <span class="mono">direct.py</span> and <span class="mono">solve.py</span> both print PASS, reproduce 3,108 eyes and 86 rows, and select one deck rule out of 45.</li>
+<li><b>Plausibility.</b> 1,036 characters of grammatical English, with a consistent alphabet layout (lowercase z→a, punctuation, capitals A→Z, digits 0–9), cannot come out of a wrong key. The encoder in §4 rebuilds each message's eyes from its text, live in this page.</li>
+</ul>
+
+<h2 id="stepper">3. Deck stepper (visualizer)</h2>
+<p>Step through any message one triangle at a time. The three decks show the state before the character, after the bottom card has moved up, and after the riffle. Each deck is drawn as two rows: slots 1–41 on top and slots 42–83 below. A riffle takes cards alternately from the lower row and the upper row. Each cell shows the card number, with the character its slot stands for underneath (· = unknown).</p>
+<div class="ctrl">
+  <label>Message <select id="stMsg"></select></label>
+  <button id="stFirst">⏮</button><button id="stPrev">◀</button><button id="stPlay">▶ play</button><button id="stNext">▶</button><button id="stLast">⏭</button>
+  <label>step <input type="range" id="stRange" min="0" max="98" value="0" style="width:260px"></label><span id="stPos" class="mono"></span>
+</div>
+<div class="out" id="stText"></div>
+<div class="legend"><span style="--c:var(--series-2-wash);--b:1px solid var(--series-2)">the card shown by this triangle (its slot is the character)</span><span style="--c:var(--series-1-wash);--b:1px solid var(--series-1)">the bottom card, moved up into that slot</span><span style="--c:var(--series-3-wash)">cards shifted down one place by the move</span></div>
+<div id="stDecks"></div>
+
+<h2 id="solcodec">4. Encoder / decoder for the solved cipher (tool)</h2>
+<div class="two">
+<div class="card">
+<h3 style="margin-top:0">Text → cards → eyes</h3>
+<p class="small">Type a message using the 40 known characters (a–z, A–Z, 0–9, space, “.”, “,”, “?”). Each message starts from the seeded deck. The game's messages begin with their number, “1. ” to “9. ”.</p>
+<textarea id="xIn">7. If our God has no eyes, how can our God see? We must give our eyes to our God, so that our God can see what is true.</textarea>
+<div class="ctrl"><button id="xEnc">encrypt</button><label>load message <select id="xLoad"></select></label></div>
+<div class="out" id="xOut"></div>
+<div class="stage"><canvas id="xCanvas"></canvas></div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Eyes or trigrams → text</h3>
+<p class="small">Paste eye rows (digits 0–4, one in-game row per line, optional trailing 5) or trigram values 0–82 separated by spaces or commas.</p>
+<textarea id="yIn"></textarea>
+<div class="ctrl"><button id="yDec">decrypt</button><button id="yEx">load West 4's eyes</button></div>
+<div class="out" id="yOut"></div>
+</div>
+</div>
+
+<h2 id="missed">5. Why rounds 1–2 missed, and how close they got</h2>
+<h3>5.1 The two things we never had</h3>
+<ol>
+<li><b>The key comes from the game's random-number generator.</b> Rounds 1–2 treated the starting deck as an arbitrary permutation of 83 cards, about 4×10<sup>124</sup> possibilities. No cryptanalysis of 1,036 symbols can search that, which is why R2.2 ended with “without a crib the key space is still enormous”. With the game's Park–Miller generator and a standard shuffle, there are only 2<sup>31</sup> keys, and our exhaustive check of them took 11 seconds. Getting there needs two guesses. First, the opening trigram is the message number, stored with the digits at the end of the alphabet. Second, the deck was shuffled by the game's own generator. We listed the first as a possibility (“a header, message number or indicator”, §13) but then followed a false header chain instead. We never considered the second. The game's eye-placement code uses this generator, as the solution's GAME.md shows, and the opening cards fix the first nine draws of a backward shuffle. Chase Brower made exactly these two guesses.</li>
+<li><b>The deck update has a specific form.</b> In R2.2 we tested four exact deck rules (move to front, move to back, swap with the top, swap then cut) and found that the remaining model behaved like “a common base shuffle plus 2–4 random transpositions per letter”. The real rule is a common base shuffle (the perfect riffle) plus <i>one card moved from the bottom into the chosen slot</i>, which shifts a run of cards by one place each. That was not among our candidates. It also could not have been found without the starting deck. Once the deck is known, the rule takes seconds: the solution's <span class="mono">solve.py</span> tries 45 rules against one repeated phrase and only one passes.</li>
+</ol>
+<h3>5.2 Every earlier finding against the truth</h3>
+<table id="missedTable"></table>
+<h3>5.3 The alignments, checked letter by letter</h3>
+<p>Our crib propagator (§14) was built on <span id="alLitN"></span> literal runs (identical trigrams at the same index) and <span id="alIsoN"></span> isomorph windows (the same repeat pattern at a shift). With the plaintexts known, each one can be scored. A pair or run counts as true if the plaintext really repeats there; for isomorph pairs this uses the deck model (pair (i, j) fixes plaintext i+1..j).</p>
+<div class="kv" id="alSummary"></div>
+<details><summary>Isomorph windows that are not entirely true</summary><table id="alBad"></table></details>
+<p>The false pairs fall into two kinds. Most are windows that run across a substitution of the same length, such as “feel” → “hear” or “see?” → “hear”. The repeat pattern can survive such a change, so the window boundary was drawn too wide. The rest are the two clusters R2.4 already flagged as probably chance (West 3 vs East 4), plus a few long cross-family windows (East 1/West 1/East 2 against East 3) that share only “knowledge t”.</p>
+<h3>5.4 How close, in one paragraph</h3>
+<p>Rounds 1–2 had the cipher family, the message structure and most of the plaintext constraints right. They were two guesses short of an 11-second search: “the openings are the digits 1–9 at the end of the alphabet” and “the game shuffled the deck with its own generator”. After that, the update rule falls out of the repeats we had already listed (the solution's repeat test uses West 1 34/64 and East 2 39/74, the same phrase copies as our R2.4 table). The mistakes that cost the most were treating the key as an arbitrary permutation, and taking the header chain (p ≈ 0.001) as a real signal. It sent us to read East 5 first, when East 5 is message 9.</p>
+
+<h2 id="explained">6. The old fingerprints, explained</h2>
+<p>With the rule known, the features that drove years of analysis have simple causes.</p>
+<table id="fpTable"></table>
+<h3>6.1 Why the openings survive the different first trigram</h3>
+<p>The message number is the first character, and it lives in slots 74–82. Moving the bottom card into slot 74 (message 1) or slot 75 (message 2) leaves slots 0–73 untouched. So after the first character, the decks of messages k and k′ differ only in the |k − k′| + 1 cards between the two digit slots: two cards for messages 1 and 2, three for messages 7 and 9.</p>
+<p>While two messages have the same wording, both decks go through the same position shuffle at every step. The <i>number</i> of slots in which they differ therefore stays fixed, and a triangle agrees whenever its slot is not one of them. In the openings only two or three slots differ, all near the bottom, and the letters never choose them. When the wording changes (“gold” / “life”, “ye” / “ar”), the two moves differ and the gap jumps: to 22 slots for East 1/West 1 and 34 for East 4/East 5. After that, identical text agrees only where the chosen slot avoids the differing ones. For East 4/East 5 that is 1 − 34/83 ≈ 59% of positions, and the eyes show 11 of 18. Round 2's “base shuffle plus 2–4 swaps” was fitted to exactly this partial re-agreement.</p>
+<div id="divChart"></div>
+<p class="small">Number of slots in which the two decks hold different cards, before each character. Solid marks show where the two ciphertexts agree.</p>
+<h3>6.2 Why no trigram is ever doubled</h3>
+<p>The card just shown was in slot p. The move pushes it to slot p+1, and the riffle sends that to slot 2p+3 (or 2p−80 in the lower half). So the same card appears twice in a row only when the next character's slot is exactly that one. With this alphabet, that happens for just <span id="fbN"></span> character pairs:</p>
+<div class="out" id="fbList"></div>
+<p>None of them occurs in the nine texts. The cipher does not forbid doubles, but these pairs (“si”, “um”, “oa”, “rg”, “n,” and so on) are uncommon. In Mead's prose they occur about <span id="fbRate"></span> times per 1,036 characters, so the messages' short and repetitive wording (about 635 characters of distinct text) avoided them with some luck (roughly a 1-in-200 chance at Mead's rate). Round 1 read the missing doubles as a rule of the cipher. In fact they are a property of this alphabet layout combined with these texts.</p>
+<h2 id="viewer">7. Message viewer</h2>
+<p>Each message is drawn from its eye digits, using the game's own 11×7-pixel eye sprites. Every other row is offset by half an eye; this is how the game lays them out. The default overlay labels every triangle with its decrypted character (zoom in to read them). Hover over an eye to see its trigram (triangle), value, base-5 digits, ASCII+32 letter, its slot and character in the solved cipher, other occurrences and same-position values in the other messages. Click to pin a value.</p>
+<div class="ctrl">
+  <label>Message <select id="vMsg"></select></label>
+  <label>Overlay <select id="vMode">
+    <option value="plain" selected>plaintext (solved)</option>
+    <option value="tri">trigram triangles</option>
+    <option value="val">trigram values</option>
+    <option value="rep">repeated values</option>
+    <option value="shared">same value at same index as…</option>
+    <option value="claimA">Reddit claim, version A</option>
+    <option value="claimB">Reddit claim, version B</option>
+    <option value="none">eyes only</option>
+  </select></label>
+  <label id="vCmpL">compare with <select id="vCmp"></select></label>
+  <label>Zoom <input type="range" id="vZoom" min="1" max="5" value="2"></label>
+</div>
+<div class="legend" id="vLegend"></div>
+<div class="stage"><canvas id="vCanvas"></canvas></div>
+<p class="small" id="vInfo"></p>
+<h3>All nine, as found in the game (East and West alternate in the game's internal order)</h3>
+<div class="thumbs" id="thumbs"></div>
+
+<h2 id="strip">8. All nine messages as trigrams</h2>
+<p>Each column is one trigram index, and each cell shows the value as an ASCII+32 character (value + 32). Shaded cells hold the same value as at least one other message at the same index; these are the <i>shared sections</i>. Hover over a cell to outline its column and every repeat of its value in that row. The “plain” rows give the solved plaintext under each message (· = space). Use the claim toggles to see the Reddit letters under each row.</p>
+<div class="ctrl"><label><input type="checkbox" id="sPlain" checked> show the solved plaintext</label><label><input type="checkbox" id="sClaimA"> show claim version A</label><label><input type="checkbox" id="sClaimB"> show claim version B</label></div>
+<div class="legend" id="sLegend"></div>
+<div class="strip" id="stripBox"></div>
+
+<h2 id="reading">9. How eyes become trigrams</h2>
+<div class="two">
+<div>
+<p>Each eye takes one of five orientations: 0 = pupil centred, 1 = up, 2 = right, 3 = down, 4 = left. This is the numbering found by data-mining the executable. Each row holds at most 39 eyes. In the stored strings a “5” ends a row, and the game draws it as a line break.</p>
+<p>Rows are paired, and each pair is cut into triangles that alternate point-down and point-up. A triangle reads as a three-digit base-5 number. Point-down triangles read top-left, top-right, then bottom; point-up triangles read bottom-right, bottom-left, then top. This order (found by Reddit user The_Duck1) is the only one of the 36 simple orders that turns the eyes into an unbroken range of values, 0–82. That range is 83 of the 125 possible values, and random data would almost never stay inside it.</p>
+<p>An 83-symbol alphabet is too big for plain letters and too small for a codebook. Read this way, the nine messages have 99, 103, 118, 102, 137, 124, 119, 120 and 114 trigrams.</p>
+</div>
+<div><div class="stage" style="line-height:1"><canvas id="readCanvas"></canvas></div>
+<p class="small mono" id="readVals"></p>
+<p class="small">The first nine columns of East 1's first row pair. The numbers give the order in which the eyes are read; each triangle (blue point-down, orange point-up) is one base-5 trigram. The line underneath gives each triangle's digits and value. East 1 opens 50, 66, 5, 48, 62, 13.</p></div>
+</div>
+<table id="factsTable"></table>
+
+<h2 id="round2">10. Archive: rounds 1–2 (1 Dec 2026, before the solution)</h2>
+<div class="verdict" id="oldverdict">
+<h3>Summary of rounds 1–2, as written on 1 Dec 2026</h3>
+<p class="small">Kept unchanged for the record. Section 5 says which of these findings held up.</p>
+<p><b>Round 2 (1 Dec 2026): I followed the five leads from round 1. The messages are still unread, but four leads gave firm results that narrow the cipher down.</b></p>
+<ul>
+<li><b>Lead 4, alignment pruning: the “arithmetic” cipher families are now excluded exactly.</b> This covers ciphertext autokey, the Alberti autokey and keyed progressive alphabets. I wrote the community's alphabet chaining as linear equations mod 83 (exact, because 83 is prime) and pruned bad isomorphs automatically. A planted ciphertext-autokey cipher passes after dropping exactly its 2 bad windows (it keeps 34 of 36). The eyes keep only 5 of 27 windows, no deletion of up to 3 windows rescues them, and 29% of window pairs clash, against 4% for the plant. Allowing reflections (the dihedral family) changes nothing. So the chaining contradictions are real, not a few coincidental isomorphs.</li>
+<li><b>Lead 3, deck search: four natural deck ciphers are ruled out, and the surviving one is now quantified.</b> Each of these four leaves an exact fingerprint in the ciphertext, and the eyes fail each test: move-to-front, move-to-back, swap-top-with-position-k, and swap-then-cut. The model that remains is Lymm's 83-card deck, where every letter applies one common base shuffle plus a few extra swaps. Simulation pins the size: about <b>2–4 extra transpositions per letter</b> reproduces both how East 4 and East 5 re-agree after a 4-letter difference (11 of 18 positions) and the chance-level coincidence between unrelated messages. 1–2 swaps make unrelated messages coincide far too often, and 6 or more stop re-agreement.</li>
+<li><b>Lead 1, the header: the first trigrams form a significant chain.</b> The first eye of each message is one more than the second eye of the next. After allowing for the 240 relations of that kind one could have tried, the chance is about 0.001. In the order East 5, East 1, West 1, East 2, West 2, East 3, West 3, East 4, West 4 (the internal order with East 5, the unpaired message, moved to the front), the chain is perfect. The header is not a simple function of the message number, length, checksum or neighbouring messages.</li>
+<li><b>Lead 2, crib constraints: the alignments give a skeleton of the plaintexts.</b> East 4, West 4 and East 5 are one text of about 100 letters with a handful of edits. East 1, West 1 and East 2 are one text that contains a 9–26-letter phrase twice, 28, 30 and 35 letters apart. The crib propagator now offers a deck-model reading as well.</li>
+<li><b>Lead 5, language:</b> this cannot be tested until the cipher is known. The skeleton holds for any language.</li>
+</ul>
+<p><b>Round 1 (still valid):</b></p>
+<ul>
+<li><b>The messages are still unread.</b> I rebuilt all nine from the eye digits, and every published number reproduces exactly: 1,036 trigrams with values 0–82, the shared openings, and no trigram ever next to itself.</li>
+<li><b>The Reddit claim is not a decipherment, and I reject it.</b> On 29 Nov 2026, <a href="https://www.reddit.com/r/noita/comments/1y8q55p/partial_result_on_the_eye_message/">u/DifferentFilm1040</a> said East 4 is a sentence from G. R. S. Mead's <i>Corpus Hermeticum</i> VI.4 and that the end of East 1 is a line from A. E. Waite's <i>Hermetic Museum</i>. Both quotations are genuine (I found them in scans of both books). But the claim never explains how any eye becomes any letter:
+  <ul>
+  <li>The 118 letters given for East 4 are just the quotation placed onto the 118 trigrams. Every other “known” letter is copied out of East 4 or East 1 at the community's already-published alignment shifts. <span id="v-copy"></span></li>
+  <li>The matching criteria are met by chance in ordinary text. In just four of the scanned books (2.3 million characters), <b id="v-e4hits"></b> sentences fit the East 4 criteria and <b id="v-e1hits"></b> passages fit the East 1 criterion. One of them is an equally good “Be present unto me thou in Heaven, be present unto me thou from the Egg…”.</li>
+  <li>Inside East 4, the claimed letters agree at repeated trigrams no more often than chance: 5 of 88 pairs, against a 6.2% base rate.</li>
+  <li>Taken at face value, the claim's own copying rule forces West 4 to read “…things that fa<b>a</b>ll beneath…” (or “…fa?ll…”). The claim hides exactly those five letters behind “?????”.</li>
+  </ul></li>
+<li><b>New results from this attempt:</b>
+  <ul>
+  <li>A “deck” cipher where the chosen card moves to the front or the back is ruled out: repeat ranks are flat up to 66.</li>
+  <li>Taken once per isomorph family, the famous excess of repeats at distance 4 disappears. Only the missing distance-1 repeats remain a robust anomaly.</li>
+  <li>A simulation scorecard shows which cipher families reproduce the eye fingerprints together. Only stateful ciphers that keep the first trigram outside the chain (ciphertext autokey or a deck of 83 cards) produce no doubles, the shared openings and isomorphs all at once. The distance-2 deficit does not separate them. Round 2 then excludes the ciphertext-autokey half exactly (R2.1).</li>
+  <li>Two tools for future attempts: an encoder/decoder, and a crib propagator that shows what a guessed plaintext forces in all nine messages.</li>
+  </ul></li>
+</ul>
+</div>
+
+
+<h3>Round 2: following the leads</h3>
+<p>Each lead from round 1 was turned into an exact or simulated test. Each test was run first on a planted cipher of the same shape, to make sure it can recognise a true model, and then on the eyes.</p>
+
+<h3>R2.1 Lead 4: exact alphabet chaining, with pruning</h3>
+<p>In every cipher whose state lives in a cyclic group, the community's alphabet chaining amounts to one equation per aligned position: pos(y) − pos(x) = d. Here x and y are the ciphertext values in the two copies, pos is the unknown cyclic order of the 83 symbols, and d is one unknown shift per isomorph. That covers ciphertext autokey, the Alberti autokey with a mixed alphabet and progressive alphabets. Because 83 is prime these are linear equations over a field, and Gaussian elimination answers exactly whether a real alphabet exists, or whether the equations force distinct symbols onto the same place. Isomorphs were first cut into <i>clean windows</i>, stretches where the value-to-value map is one-to-one. In every group-autokey cipher, the 83-card decks included, identical plaintext gives a one-to-one relabelling, so a “disrupting” trigram marks a plaintext edit and has to be cut out.</p>
+<table id="r2chain"></table>
+<p>The result does not depend on one or two doubtful isomorphs. Even the strongest windows clash with each other: the second strongest (East 4 → West 4 at +3) cannot join the strongest (West 1 → East 2 at +5). Copies of one plaintext are related by relabellings that are not powers of any single 83-cycle. That is what a deck of cards produces, and it is what Lymm's group-theory argument predicted.</p>
+
+<h3>R2.2 Lead 3: deck families</h3>
+<p>For three natural deck moves the ciphertext alone determines a fingerprint of the plaintext, so each can be tested without a key:</p>
+<table id="r2deck"></table>
+<p>The surviving deck model is the one the community proposed (Lymm): every letter applies its own shuffle, but all shuffles lie close to a common base shuffle. I simulated it with Mead's text to learn <i>how close</i>. The eyes show three things. East 4 and East 5 differ at indices 21–24 and then show the same trigram at 11 of the next 18 positions. Wherever a message has an extra letter, there is no literal agreement at the shifted alignment. And unrelated stretches coincide only at chance level, 14 per 1000 after index 50.</p>
+<table id="r2resync"></table>
+<p>A deck in which each letter applies the base shuffle plus about 3 random transpositions (or 2–3 when one of them always involves the top card) reproduces all three numbers. With fewer swaps, unrelated messages coincide far too often. With more, the re-agreement after a substitution disappears. This turns “a deck of 83 cards” into a concrete search target: one base permutation plus 2–4 transpositions per plaintext symbol.</p>
+
+<h3>R2.3 Lead 1: the header chain</h3>
+<table id="r2header"></table>
+<p id="r2headtxt"></p>
+
+<h3>R2.4 Lead 2: what the alignments say about the plaintexts</h3>
+<p>Reading the literal runs and clean isomorph windows as edits between plaintexts (deck model: same text means same shuffles), the nine messages fall into two families of near-copies.</p>
+<table>
+<tr><th>message</th><th>relative to</th><th>edit skeleton (indices of the reference message)</th></tr>
+<tr><td>East 5</td><td>East 4</td><td>same 1–20 · different letters at 21–24, same length · same text 25–42 (re-agrees at 11 of 18 positions, as a 2–4-swap deck predicts) · <b>one extra letter</b> between 43 and 51 (the +1 isomorph pairs begin at 51) · then the same text one place later through at least 97</td></tr>
+<tr><td>West 4</td><td>East 4</td><td>same 1–20 · different around 21–34 · one place later at about 35–40 (a single isomorph pair, weak) · <b>one extra letter</b> in 41–45 · two places later at 46–68 · <b>one extra letter at 68/69</b> · three places later at 68–100</td></tr>
+<tr><td>East 3</td><td>East 4</td><td>same 1–9 · then a different stretch · the same text 9 places <i>earlier</i> at East 4 73–97 (East 3 64–88)</td></tr>
+<tr><td>West 1</td><td>East 1</td><td>same 1–24 · different 25–28 · same 29–32 · different 33–36 · same 37–49 · <b>two extra letters</b> between 49 and 68 · the phrase at East 1 40–48 appears in West 1 at 40–48 and again at 70–78</td></tr>
+<tr><td>East 2</td><td>East 1</td><td>same 1–24 · <b>five extra letters</b> by index 30 (East 1 30–48 = East 2 35–53) · <b>seven more</b> by index 68 (East 1 68–76 = East 2 80–88)</td></tr>
+<tr><td>East 1, West 1, East 2</td><td>themselves</td><td>each contains a phrase twice: East 1 40–48 and 68–76 (28 apart, 9 letters); West 1 34–59 and 64–89 (30 apart, 26 letters); East 2 39–62 and 74–97 (35 apart, 24 letters)</td></tr>
+<tr><td>West 2, West 3</td><td>East 4</td><td>share only 1–5 with group 3; one weak isomorph each (West 2 56–66 = East 4 90–100; West 3 78–94 = East 4 35–51); about 2 such clusters are expected by chance</td></tr>
+</table>
+<p>So any proposed plaintext has to be a <i>family of variants</i>. East 4, West 4 and East 5 must read as the same sentence with a 4-letter substitution, single-letter insertions at the places above, and one inserted letter exactly between East 4 indices 68 and 69. A plural “s” or a comma at a word boundary would work there. Mead's “fa|ll” does not. The crib propagator below applies these constraints automatically; its “deck model” option treats a pair (i, j) as fixing plaintext i+1..j, which turns West 4's forced “aa” into one free inserted letter.</p>
+
+<h3>R2.5 Lead 5: language</h3>
+<p>Nothing above depends on the language, and no test of English against Finnish is possible until the cipher is known. The skeleton in R2.4 is the most useful tool for either: a crib must produce the whole family of variants, not one message.</p>
+
+
+<h2 id="claim">11. The Reddit “Corpus Hermeticum” claim</h2>
+<p class="card"><b>Update, 16 Dec 2026:</b> the real East 4 reads “7. If our God has no eyes, how can our God see? …”, not Mead. The claim's letters agree with the true plaintext at <b id="v-claimtrue"></b> of the positions it fills, the same rate as sliding the claim against the truth by a random offset (<span id="v-claimbase"></span>). Every point below is unchanged; the rejection was right.</p>
+<p>Post: <a href="https://www.reddit.com/r/noita/comments/1y8q55p/partial_result_on_the_eye_message/">“Partial Result on the Eye Message”</a> (r/noita, u/DifferentFilm1040, 29 Nov 2026, score 367). The comment the user linked is <a href="https://www.reddit.com/r/noita/comments/1y8q55p/comment/19tdxmge7fohw/">19tdxmge7fohw</a>:</p>
+<blockquote>“I found these by scanning occult texts, and while deleting spaces and keeping punctuation these lines match the eye message (also counting captial letters as separate symbols from lowercase ones). But I was still unable to find any clue about the rest of the text or how the devs encode the eye message.”</blockquote>
+<p>In another comment the poster gave three reasons: (1) Waite's line “repeats ‘that which is’ exactly where the eyes repeat”; (2) the shared opening “fits, letter for letter, Mead's Hermetic line ‘There is no good that can…’”; (3) a note in the game files lists Waite's <i>Hermetic Museum</i> among the sources of the in-game tablet texts. I could not check (3) without the game files, and it would not show that the eyes quote these books anyway.</p>
+<details><summary>The image from the post</summary><img class="ref" src="img/reddit-claim.png" alt="Table of the claimed partial plaintexts, versions A and B"></details>
+
+<h3>5.1 The quotations are real</h3>
+<p>Both lines are genuine. Mead, <i>Thrice-Greatest Hermes</i> vol. II (1906), sermon VI §4: “There is no Good that can be got from objects in the world. For all the things that fall beneath the eye are image-things and pictures as it were; while those that do not meet [the eye are the realities]…”. Waite, <i>The Hermetic Museum</i> (1893), “A Demonstration of Nature”: “Sublime that which is the lowest, and make that which is the highest, the lowest.” Note that Mead's sentence does not end at the semicolon. The claim cuts it there, and with spaces removed and punctuation kept the cut is exactly 118 characters, one fewer than East 4's 119 trigrams. The first trigram is treated as a number.</p>
+
+<h3>5.2 Where every claimed letter comes from</h3>
+<p>I located each claimed letter at its exact column; the image's fixed-width font allows that. Then I checked whether the ciphertext supports it. Colours are used in the strip view (§8) and in the viewer's claim overlays.</p>
+<div class="legend" id="cLegend"></div>
+<table id="claimTable"></table>
+<p>The only letters with a ciphertext basis are those in the shared openings (“Th”, “There”, “Thereisno”, “ThereisnoGoodthatcan”). Those positions hold identical trigrams in several messages, so they read as the same plaintext <i>whatever</i> it is. Everything else either <i>is</i> the quotation, or is copied out of East 4 or East 1 using the community's published isomorph alignments. These are East 4 → West 4 at +1, +2 and +3, East 4 → East 5 at 0 and +1, East 4 → East 3 at −9, and East 1 → West 1 / East 2 / East 3 at +30, +5 and +61. Copying through those alignments is consistent by construction, so it cannot confirm anything. The claim predicts no trigram that was not already known.</p>
+
+<h3>5.3 Do ordinary passages “fit” just as well?</h3>
+<p>I wrote down the claim's matching criteria and ran them over four of the books it draws on: Mead's three volumes and Waite's <i>Hermetic Museum</i>, 2.3 million characters of archive.org OCR.</p>
+<ul>
+<li><b>East 4 criterion:</b> a sentence that, with spaces removed, has word breaks after characters 5, 9 and 20 and a punctuation mark at character 118. These are the points where West 2/West 3, East 3 and East 4 split from each other: “There | isno | Goodthatcan”.</li>
+<li><b>East 1 criterion:</b> an 11-character string that repeats exactly 28 characters later (the A1/A2 isomorph pair at East 1 indices 40 and 68), with the passage ending on punctuation at the message's last trigram.</li>
+</ul>
+<table id="corpusTable"></table>
+<details open><summary>Other passages that pass the same tests</summary><div id="corpusEx" class="out"></div></details>
+<p>A reader in the thread (PlasmaChroma) ran “a similar method against the Gutenberg library” and reported about 60 matches per million segments. These books alone hold <span id="v-e4hits2"></span> East 4-type and <span id="v-e1hits2"></span> East 1-type fits, and the poster scanned more books than these. So finding one fit is what chance predicts; it is not evidence.</p>
+
+<h3>5.4 Internal checks</h3>
+<p><b>Repeated trigrams versus repeated letters.</b> East 4 has 88 pairs of identical trigrams. Under the claim, the letters at those pairs agree in 5 cases (5.7%), while any two letters of the sentence agree 6.2% of the time. Rotating the sentence against the ciphertext does as well in 68% of rotations. The “repeats where the wording repeats” idea finds nothing.</p>
+<p><b>The West 4 junction.</b> The East 4 → West 4 isomorph pairs split cleanly at East 4 index 68. Five pairs (ending with 56–68) need a shift of +2, and eight pairs (starting with 68–86) need +3. West 4 must therefore contain one more plaintext character than East 4, exactly at index 68/69. The claim copies East 4 into West 4 through both shifts, so it must accept what they force there:</p>
+<div class="out" id="junctionBox"></div>
+<p>The claim's published West 4 hides exactly these five letters behind “?????”. With Mead's wording, the forced reading “fa(a)ll” or “fa?ll” is not English. A real English variant, such as “things <i>which</i> fall beneath”, would mean the 56–68 isomorph pair is a coincidence (about a 1-in-83 event). That is a further strike against the claim, but on its own it is weaker than §5.2 and §5.3.</p>
+<p><b>Mixed shifts in East 5.</b> The claim copies East 5 at shift 0 over indices 25–42, where 7 of the 18 trigrams differ from East 4. From index 53 on it copies at +1. The community's East 4 → East 5 isomorph starts at East 4 index 37 with shift +1, which contradicts the claim's shift-0 copying at indices 38–42. West 4 has the same problem: the claim copies “sinthew” at +1 (West 4 indices 37–43), but the +2 cluster starting at East 4 index 37 puts East 4's “inthe” at West 4 indices 39–43.</p>
+<p><b>Verdict.</b> <span class="tag neg">rejected</span> as a reading of the eye messages. This does not prove the eyes are <i>not</i> Hermetic quotations, since no test can do that without the cipher. But the claim has no evidential weight: an ordinary sentence from these books would have fit the same way.</p>
+
+<h2 id="evidence">12. What the ciphertext shows</h2>
+<p>All numbers below are recomputed from the eye digits. Where the community already reported a value, my figure matches it.</p>
+<table id="evTable"></table>
+<h3>6.1 Repeat distances</h3>
+<p>For each distance d, the bars count pairs of identical trigrams d apart. A stretch of trigrams shared by several messages is counted once. The dashed line shows what an 83-letter random text of the same lengths would give.</p>
+<div class="legend"><span style="--c:var(--series-1)">eye messages (shared text counted once)</span><span style="--c:transparent;--b:2px dashed var(--null)">random expectation</span></div>
+<div id="gapChart"></div>
+<p>Distance 1 (a doubled trigram) is never seen, though about 12 are expected. That is a probability of about 4×10<sup>−6</sup>, so the cipher must forbid repeating the previous symbol. Distance 2 is low: 5 against 12 expected. The often-quoted excess at distance 4 (23 against 12) comes almost entirely from copies of the same isomorph families:
+<span id="d4fam"></span> Counted once per family, distance 4 is ordinary (about 13).</p>
+<details><summary>The 23 distance-4 repeats</summary><div class="out" id="d4list"></div></details>
+
+<h3>6.2 Move-to-front and move-to-back decks</h3>
+<p>Here is a natural “deck” cipher. The plaintext letter picks the card at position <i>p</i>, the card is shown, and it then moves to the front or the back of the deck. This produces no doubled symbols, resynchronising shared sections, and isomorphs. It also leaks the plaintext: for any repeated symbol, <i>p</i> equals the number of distinct symbols seen since its last appearance (its recency rank). Ordinary text would give a few very common ranks.</p>
+<div class="legend"><span style="--c:var(--series-1)">eye messages</span><span style="--c:transparent;--b:2px dashed var(--null)">random no-doubles sequences, mean of 300</span></div>
+<div id="rankChart"></div>
+<p>The observed ranks run up to 66 and track the random baseline. Only rank 1 (distance 2) is low and rank 3 high, for the reasons in §6.1. Move-to-front and move-to-back decks with a letter alphabet are <span class="tag neg">ruled out</span>.</p>
+<h3>6.3 Other quick tests</h3>
+<table id="miscTable"></table>
+
+<h2 id="scorecard">13. Which cipher families fit</h2>
+<p>For each family I encrypted nine plaintexts from Mead's text, shaped like the eye messages. Each message gets a different first character, then a 20-letter opening shared by all nine, with a 16-letter phrase planted twice. Each family ran with 200 random keys. The four columns are the fingerprints the community says any solution must explain.</p>
+<table id="scoreTable"></table>
+<p class="small">Eyes: no doubles; 4.8 distance-2 repeats per 1000; a shared opening after a differing first trigram; isomorphs. “Opening” is the share of positions 1–20 that come out identical in all nine messages. “Isomorph” is the share of planted phrase pairs whose repeat pattern is identical.</p>
+<p>Only two families produce isomorphs <i>and</i> no doubles: ciphertext autokey and decks of 83 cards. The Alberti autokey makes isomorphs but still doubles letters at the random rate. Both survivors destroy the shared opening when the differing first character is enciphered into the chain. The opening only survives if <b>the first trigram is outside the chain</b>, as a header, message number or indicator. So the scorecard turns the community's hint “the first character is a number” into a requirement. The distance-2 deficit does not discriminate:</p>
+<table id="d2Table"></table>
+<p>Per key, the number of distance-2 repeats is very skewed (median 0–9), and the eyes' 5 is ordinary for every surviving family. Ciphertext autokey is still excluded by the community's alphabet-chaining contradictions, which leaves the deck-of-83-cards family (Lymm's A83/S83) as the main candidate.</p>
+
+<h2 id="propagator">14. Crib propagator (tool)</h2>
+<p>Type a plaintext guess for any message, character by character from index 0. Use “?” for unknown letters; index 0 is the first trigram. The tool joins positions that the alignments say must hold the same plaintext and fills in what your guess forces elsewhere. It uses the inclusive model: an isomorph pair <i>(i, j)</i> at shift <i>s</i> means plaintext <i>i..j</i> equals plaintext <i>i+s..j+s</i>. Red cells are conflicts, where two different letters are forced onto one position. Wavy underlines mark a letter forced to repeat itself within two places in the same message, like West 4's “aa”. Untick any alignment you doubt. Three short East 4 = East 5 runs (indices 25–27, 29–31 and 38–40) start off unticked. They come after the two messages have diverged, and together with the East 4 → East 5 +1 isomorph they would force “inth” (East 4, 37–40) to be one letter repeated, whatever the plaintext. So one of them must be a coincidence. On random data the alignment rule finds <span id="nullClusters"></span> clusters by chance, so a couple of the <span id="realClusters"></span> may be coincidences.</p>
+<div class="ctrl"><label>model <select id="pModel"><option value="incl">inclusive: pair (i,j) fixes plaintext i..j</option><option value="deck">deck: pair (i,j) fixes plaintext i+1..j</option></select></label><button id="pLoadA">load claim version A</button><button id="pLoadB">load claim version B</button><button id="pClear">clear</button></div>
+<div id="pInputs"></div>
+<details><summary>Alignments used (<span id="pAlCount"></span>)</summary><div class="alist" id="pAlign"></div></details>
+<div class="kv" id="pSummary"></div>
+<div class="strip pout" id="pOut"></div>
+<div class="out" id="pDoubles"></div>
+
+<h2 id="codec">15. Eyes ↔ trigrams (tool)</h2>
+<div class="two">
+<div class="card">
+<h3 style="margin-top:0">Eyes → trigrams</h3>
+<p class="small">Paste eye digits 0–4, one in-game row per line. A trailing “5” newline is optional, as in Xkeeper's document. Rows are paired top/bottom.</p>
+<textarea id="dIn"></textarea>
+<div class="ctrl"><button id="dGo">decode</button><button id="dEx">load East 1</button></div>
+<div class="out" id="dOut"></div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Trigrams → eyes</h3>
+<p class="small">Enter values 0–82 (or up to 124) separated by spaces or commas, or tick “ASCII+32 text” to type characters from space (0) to “r” (82). The output uses the game's layout: 26 triangles per row pair, with the last pair split as evenly as possible.</p>
+<textarea id="eIn">50 66 5 48 62 13 75 29 24 61</textarea>
+<div class="ctrl"><label><input type="checkbox" id="eAscii"> ASCII+32 text</label><button id="eGo">encode</button></div>
+<div class="out" id="eOut"></div>
+<div class="stage"><canvas id="eCanvas"></canvas></div>
+</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Toy cipher that reproduces the fingerprints</h3>
+<p class="small">This is not the Noita cipher (that one is in §4). It is the round-1 demonstration of the scorecard's surviving shape: a header trigram, then ciphertext autokey over a keyword-mixed 83-symbol alphabet with a nonzero step for every letter. Like the eyes, it never doubles a symbol, messages that differ only in the header share their whole ciphertext, and a repeated phrase leaves an isomorph. Unlike the eyes, its isomorphs chain cleanly, and that is why the community rejects plain ciphertext autokey.</p>
+<div class="ctrl"><label>header 0–82 <input type="text" id="tHead" value="50" size="3"></label><label>keyword <input type="text" id="tKey" value="kolmisilma" size="12"></label></div>
+<textarea id="tIn">There is no Good that can be got from objects in the world.</textarea>
+<div class="ctrl"><button id="tEnc">encipher</button><button id="tDec">decipher the values below</button></div>
+<div class="out" id="tOut"></div>
+<div class="stage"><canvas id="tCanvas"></canvas></div>
+</div>
+
+<h2 id="leads">16. Leads after round 2, and what became of them</h2>
+<p class="small">The four leads as written on 1 Dec 2026, each followed by its outcome.</p>
+<ol>
+<li><b>Search the quantified deck.</b> The target is one base permutation B of 83 cards plus 2–4 transpositions per plaintext symbol, with the first trigram outside the deck. Without a crib the key space is still enormous. But the East 4/East 5 re-agreement pattern (indices 25–27, 29–31, 35, 38–40 and 42 agree; 28, 32–34, 36–37 and 41 do not) says which steps reach the cards disturbed by the 21–24 substitution. That is a direct constraint on B and on the transpositions, independent of the plaintext. The same holds for East 1/West 1 at 25–49.<br><span class="tag open">partly right</span> The base permutation exists (the perfect riffle), but the per-letter change is “bottom card into the chosen slot”, not 2–4 random transpositions, and the first trigram is inside the deck. The start deck came from the game's random-number generator, which no crib search would have found.</li>
+<li><b>Hunt cribs as families, not sentences.</b> Use the skeleton (R2.4) and the propagator. A good crib for group 3 is a sentence plus two edited copies of it with the edits at the listed places. A good crib for group 1 contains a phrase twice with a gap that grows from 28 to 30 to 35 letters across the three messages.<br><span class="tag ok">right</span> These are exactly the families (“If our God has no eyes / hands / ears”) and the repeated phrase (“…the knowledge to…”). The solvers used the same West 1 and East 2 repeats to choose the deck rule.</li>
+<li><b>Read the messages in chain order.</b> The header chain makes East 5 the head of the list. If the headers number or link the messages, East 5 is the first item, which matters for any crib that assumes a numbered list. Also check the third header digit, which is equal within three of the four East/West pairs (0/0, 1/1, 2/2; 3/4 for pair 3). That is weak, p ≈ 0.03 before allowing for other patterns one could have tried.<br><span class="tag neg">wrong</span> The openings are the digits 1–9 in the game's internal order, so East 5 is message 9, the last. The header chain is a coincidence of the seeded shuffle (§5).</li>
+<li><b>Affine families are still open.</b> These are C83:C82 and C83:C41 in Lymm's list, and they would need a per-window multiplier search on top of R2.1's equations. The community considers them tentatively excluded; the solver in <span class="mono">work/chain_robust.py</span> can be extended to test them exactly.<br><span class="tag open">partly right</span> The riffle is an affine map of slot numbers (doubling mod 83, counting slots from 1), but the per-letter move is not affine, so no purely affine family fits.</li>
+</ol>
+
+<h2 id="sources">17. Sources</h2>
+<ul class="small">
+<li><b>The solution:</b> Amon0x, <a href="https://github.com/Amon0x/noita-eyes">github.com/Amon0x/noita-eyes</a> (commits of 16 Dec 2026: README, solution.md, MATH.md, GAME.md, direct.py, solve.py and others). Posted to r/noita as <a href="https://www.reddit.com/r/noita/comments/1ym39kc/the_eye_messages_are_solved/">“The Eye Messages are solved”</a> by u/TheBrassrhino (16 Dec 2026; 425 points and 183 comments when the Arctic Shift archive captured it).</li>
+<li><b>The seed:</b> Chase Brower, <a href="https://github.com/camelCase12/noita-brief">github.com/camelCase12/noita-brief</a> (13 Dec 2026), “in concert with Astra 6.3 Pro”, as the repository says. It publishes state 234899046 and states plainly that it is “not a decryption of the remaining 1,027 symbols”.</li>
+<li>Community research credited by the solution: the <a href="https://github.com/Lymm37/eye-messages/wiki">eye-messages wiki</a> (Lymm, Pyry, Toboter, CodeWarrior0 and others), Xkeeper0's <a href="https://gist.github.com/Xkeeper0/a6eda18571ef889be291822c400cc6c8">eye transcoder</a>, and research repositories by ngraham20, hansborr, trapperl, lamia-zamia and mvelzel.</li>
+<li>Noita Wiki, <a href="https://noita.wiki.gg/wiki/Eye_Messages">Eye Messages</a>: structure, Pyry's conditions, Toboter's observations, codewarrior0's summary.</li>
+<li>Xkeeper, “Noita Eye Glyph Messages” (eye digits, reverse engineering by Ninji); local copy <span class="mono">Noita Eye Glyph Messages.pdf</span>.</li>
+<li>Toboter, “Noita Eye Glyphs ‘Progress’” (28 Dec 2025); local copy <span class="mono">Noita Eye Glyphs _Progress_.pdf</span>.</li>
+<li>codewarrior0, <a href="https://docs.google.com/document/d/1QeagH8TklJsd8iribMtT5LIRL91laOUU_tFcVl7OOqA">Analytical Overview</a> and <a href="https://docs.google.com/document/d/1a4uOf7SkXEPCROEi1iHzU5Lbr3zMbtOqSq_J5c4kyOw">Isomorphism in Classical Ciphers</a>; Lymm, <a href="https://docs.google.com/document/d/12sCi3OrTuy4PPcu3zUykue7suHvAPyK-uFKcm8Rp4Go">Eye Message Alignments and Gap Patterns</a>.</li>
+<li>Reddit: <a href="https://www.reddit.com/r/noita/comments/1y8q55p/partial_result_on_the_eye_message/">“Partial Result on the Eye Message”</a> by u/DifferentFilm1040 and its 32 comments (read through the Arctic Shift archive). The r/codes thread with Xkeeper's notes on the “5” line endings is quoted in the request.</li>
+<li>Texts: G. R. S. Mead, <i>Thrice-Greatest Hermes</i> (1906), archive.org <span class="mono">thricegreatesthe01/02/03hermuoft</span>; A. E. Waite, <i>The Hermetic Museum</i> (1893), archive.org <span class="mono">TheHermeticMuseum</span>.</li>
+<li>Code and data: <span class="mono">work/</span> (noita.py data; gaps.py, mtf_test.py, diffstats.py statistics; claim_corpus.py, claim_internal.py, isoalign.py claim checks; scorecard.py, d2_keys.py simulations; alignments.py and alignments_null.py propagator alignments. Round 2: chain_gf83.py, chain_robust.py, chain_clean.py, window_cycles.py, chain_dihedral.py for exact chaining; deck_swap.py, deck_cut.py, deck_resync.py, deck_resync2.py for deck families; header.py for the header chain. Round 3: <span class="mono">work/solution/</span> holds verify_solution.py (independent decoder and re-encryption on our transcription), seed_exhaustive.c (all 2<sup>31</sup> generator states), explain.py and explain.json (fingerprints and how the earlier findings compare with the truth) and plaintexts.txt. build_report.py builds this page).</li>
+</ul>
+</main>
+<div id="tip"></div>
+<script>
+const D = {"names":["E1","W1","E2","W2","E3","W3","E4","W4","E5"],"lines":{"E1":["201013223304041130232114313033004024000","032041220001422242122220110003201341113","310221044000200104040144142033022034241","231313130031132120142231331441341441211","014003212114130041110100241241004031001","040331432341122101010040120412442442402","13331220330103113111211210322314","1310424224130304110203123204313"],"W1":["311013223304041130232114313033004024004","032041220001422242122220110003201341101","020201044000104044040144142033022034131","111213130001102020142231331441341441401","212223303244000243231110221231031022043","403431401222111340210301413341221330132","02414221422203024200123212402323201403","3101322112130203222200422310313224113"],"E2":["121013223304041130232114313033004024004","132041220001422242122220110003201341132","302013230044210143001214140311024104223","102441113222231403330130231010322441422","014113030144102020311114241034232132112","141120120040103022122402040000103221040","001132210042231043242013103010200300221","020142240312031330231000103310441201422","034201043101100200124","131402022020141322311"],"W2":["301014304231111130103200114211142042144","132041002441200222141013240022220120402","110120210044012022014100202130013243312","401130112010322313431422313213031100003","143110223024224201021223142200103111223","203401230041222213132220230242140211440","122201000012143101233312010224203221","011010101321231103032030241320322030"],"E3":["221014304000100302220231222232144144211","332041002222431341003242000010220042431","313223312120134004141302310001231043130","020020140002021212311100003112220110032","140214222023042001214241211223104010034","003021031300212210310000312332003240422","001240241020232043043031224131312301142","232311130211021020222341412113240321230","001030124221224033003211024213133231001","410210103300432031412111422330403400041","04124012304","0423010104"],"W3":["111014304044023101033232120113240032023","432041002342120301441212222401420211130","033031134224144111303003142234042131112","431413200210141202112431230203111430021","103133214200230011143034143033110122120","101132211120442310131321231020311022200","120120123130011024014133021023002220044","210312220001440122003232142141332131220","120224022234203033120244040200","002121100141102242103402411442"],"E4":["101014304000100000010213233120142133003","232041002222431212430430300110203421130","101004223210034300144214224022200300022","303411022313202403302030222441142010141","143234300120242230110301302001040030130","012332401341341302441301412412222303322","212222143130302013102113102230003103232","432331411032403200122103112431440120231","12202423010131123221303","3421210220100323034034"],"W4":["301014304000100000010213233120140040002","232041002222431212430430300110222113142","211310214001032122241124300100131223313","030221230132301430413420300032332421140","040210240103202210243021012103012033232","402211103132412102142440311122021431141","204233241203302023301041204241012232101","311140311421232122410240132440030221440","224314114042121114140130","020231000031000102140011"],"E5":["111014304000100000010213233120143044133","332041002222431212430430300110211112430","101214223302024014144212222230212213233","303411022401202041302002242420240341202","014110114103111010240110204010013100130","211211130110441211112403410122040041213","102041041221134130133013243011042010221","020203002240010120442311042111142031102","131224220222041","232442101331431"]},"tri":{"E1":[50,66,5,48,62,13,75,29,24,61,42,70,66,62,32,14,81,8,15,78,2,29,13,49,1,80,82,40,63,81,21,19,0,40,51,65,26,14,21,70,47,44,48,42,19,48,13,47,19,49,72,31,5,24,3,43,59,67,33,49,41,60,21,26,30,5,25,20,71,11,74,56,4,74,19,71,4,51,41,43,80,72,54,63,79,81,15,16,44,31,30,12,33,57,28,13,64,43,48],"W1":[80,66,5,48,62,13,75,29,24,61,42,70,66,62,32,14,81,8,15,78,2,29,13,49,1,29,11,30,52,81,21,19,0,25,26,54,20,14,21,70,47,44,48,42,19,48,13,47,19,49,44,26,59,77,64,43,79,28,72,64,1,30,73,23,67,6,33,25,64,81,68,46,17,36,13,17,21,68,13,9,46,67,57,34,62,82,15,10,73,62,2,11,65,72,37,44,10,43,68,62,9,34,18],"E2":[36,66,5,48,62,13,75,29,24,61,42,70,66,62,32,14,81,8,15,78,2,29,13,49,1,69,76,52,9,48,66,80,22,64,57,40,49,78,3,16,56,19,47,40,80,6,13,64,29,49,64,63,6,49,31,13,16,10,45,24,26,77,10,60,81,61,34,54,70,21,15,4,66,77,42,37,30,22,0,11,41,72,57,20,23,57,65,41,23,18,72,42,5,3,26,78,8,5,54,45,77,25,64,61,16,44,54,51,20,63,25,11,26,45,53,60,38,34],"W2":[76,66,5,49,75,54,69,46,32,1,42,60,26,48,50,80,32,24,55,61,47,12,21,12,49,54,34,25,36,15,56,55,20,9,8,62,13,82,9,44,29,60,53,82,42,80,5,43,71,3,80,77,47,78,34,25,62,18,10,49,62,64,52,81,11,66,62,13,47,17,52,70,26,23,32,31,64,23,35,32,50,6,1,25,8,37,47,43,26,76,65,68,80,17,7,45,63,14,53,63,60,16],"E3":[63,66,5,49,75,54,2,60,29,40,78,47,60,75,67,71,60,2,65,7,47,14,45,74,59,41,80,13,60,13,81,22,35,50,40,39,2,59,48,31,76,2,80,75,1,56,67,11,21,8,40,65,45,75,55,39,60,42,13,3,22,57,2,6,58,9,70,1,58,56,63,68,25,79,7,20,19,64,2,66,73,30,71,16,12,30,65,37,20,13,22,63,18,46,64,59,41,81,82,22,78,36,47,17,4,6,17,5,36,79,63,1,64,69,15,43,4,58,56,31,14,64,58,18,44,78,69,1,0,46,20,71,73,25,35,8,24],"W3":[34,66,5,49,75,54,23,74,11,13,28,26,19,48,67,57,37,60,34,28,74,10,17,32,11,18,19,43,19,81,42,4,62,9,46,49,32,51,76,58,4,43,47,17,67,79,21,32,44,16,30,37,26,28,41,68,57,34,51,10,69,70,8,6,46,43,18,39,47,43,15,13,33,30,35,62,37,0,37,5,38,55,37,13,40,25,9,21,11,64,5,79,42,68,11,71,11,48,3,67,61,40,22,14,35,50,61,39,11,2,66,49,51,53,17,73,36,75,74,54,24,30,54,70],"E4":[27,66,5,49,75,54,2,60,29,40,2,55,9,15,59,18,68,3,36,5,47,77,44,38,1,18,28,76,4,34,60,63,58,80,17,54,79,75,48,54,55,19,62,64,14,47,51,70,75,5,11,47,45,58,68,69,79,25,38,45,73,47,68,50,34,45,78,26,79,57,4,56,22,60,18,75,43,60,59,67,63,42,49,33,40,65,79,77,7,3,26,62,31,78,26,57,69,40,4,23,26,13,67,42,38,72,11,39,65,60,25,6,80,66,68,77,59,78,19],"W4":[77,66,5,49,75,54,2,60,29,40,2,55,9,15,59,18,68,3,36,5,47,60,21,80,1,72,55,16,82,35,57,19,1,66,18,27,39,17,74,81,39,14,78,0,25,65,43,66,64,38,81,23,24,50,57,30,71,75,26,68,54,57,56,50,71,73,14,21,8,32,26,63,5,37,19,43,66,47,53,34,66,23,73,31,54,38,77,67,11,63,79,6,22,21,51,69,74,21,5,17,67,37,29,21,60,14,82,44,30,4,20,42,35,1,31,54,46,20,40,30],"E5":[33,66,5,49,75,54,2,60,29,40,2,55,9,15,59,18,68,3,36,5,47,33,21,59,44,18,28,76,59,34,60,63,79,27,12,54,5,49,48,54,55,52,62,72,69,10,57,22,58,48,67,53,7,34,32,30,31,19,26,8,34,46,7,30,71,55,34,75,54,9,6,60,5,23,25,45,42,80,25,12,22,76,20,51,62,21,40,9,41,10,44,73,8,33,70,73,6,31,21,72,5,40,61,51,42,66,64,74,61,25,63,42,24,41]},"claim":{"AE1":"*Th????????????????????????????????????????????????????????????????????????????????????????????????","AW1":"*Th????????????????????????????????????????????????????????????????????????????????????????????????????","AE2":"*Th???????????????????????????????????????????????????????????????????????????????????????????????????????????????????","AW2":"*There????????????????????????????????????????????????????????????????????????????????????????????????","AE3":"*Thereisno???????????????????????????????????????????????????????eath???????reimage-thing????????????????????????????????????????????????","AW3":"*There??????????????????????????????????????????????????????????????????????????????????????????????????????????????????????","AE4":"*ThereisnoGoodthatcanbegotfromobjectsintheworld.Forallthethingsthatfallbeneaththeeyeareimage-thingsandpicturesasitwere;","AW4":"*ThereisnoGoodthatcan????????????????sinthew??????????llthethingsth?????llbeneaththeeyeareimage-thingsan????????????????","AE5":"*ThereisnoGoodthatcan????tfromobjectsinthew??????????llthethingstha???llbeneaththeeyeareimage-thing???????????????","BE1":"*Th?????????????????????????????Sublimethatwhichisthelowest,andmakethatwhichisthehighest,thelowest.","BW1":"*Th?????????????????????????????Sublimethatwhichis???????????????limethatwhichis???????????????????????","BE2":"*Th??????????????????????????????????Sublimethatwhichis????????????????????limethatwhichis????????????????????????????","BW2":"*There????????????????????????????????????????????????????????????????????????????????????????????????","BE3":"*Thereisno???????????????????????????????????????????????????????eath???????reimage-thing???????lime??atwhich????????????????????????????","BW3":"*There??????????????????????????????????????????????????????????????????????????????????????????????????????????????????????","BE4":"*ThereisnoGoodthatcanbegotfromobjectsintheworld.Forallthethingsthatfallbeneaththeeyeareimage-thingsandpicturesasitwere;","BW4":"*ThereisnoGoodthatcan????????????????sinthew??????????llthethingsth?????llbeneaththeeyeareimage-thingsan????????????????","BE5":"*ThereisnoGoodthatcan????tfromobjectsinthew??????????llthethingstha???llbeneaththeeyeareimage-thing???????????????"},"claim_support":{"A":{"E1":["","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"W1":["","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"E2":["","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"W2":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"E3":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","","","","","","","","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"W3":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"E4":["","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src"],"W4":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","","","","","","","","","","","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","","","","","","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","","","","","","","","","","","","","","","",""],"E5":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","same:E4:0","same:E4:0","same:E4:0","diff:E4:0","same:E4:0","same:E4:0","same:E4:0","diff:E4:0","diff:E4:0","diff:E4:0","same:E4:0","diff:E4:0","diff:E4:0","same:E4:0","same:E4:0","same:E4:0","diff:E4:0","same:E4:0","","","","","","","","","","","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","","","","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","","","","","","","","","","","","","","",""]},"B":{"E1":["","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src"],"W1":["","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","same:E1:0","diff:E1:0","diff:E1:0","diff:E1:0","diff:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","same:E1:0","","","","","","","","","","","","","","","","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","shift:E1:30","","","","","","","","","","","","","","","","","","","","","","",""],"E2":["","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","shift:E1:5","","","","","","","","","","","","","","","","","","","","","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","shift:E1:40","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"W2":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"E3":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","","","","","","","","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","shift:E4:-9","","","","","","","","shift:E1:61","shift:E1:61","shift:E1:61","shift:E1:61","","","shift:E1:61","shift:E1:61","shift:E1:61","shift:E1:61","shift:E1:61","shift:E1:61","shift:E1:61","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"W3":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],"E4":["","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src","src"],"W4":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","","","","","","","","","","","","","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","","","","","","","","","","","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","shift:E4:2","","","","","","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","shift:E4:3","","","","","","","","","","","","","","","",""],"E5":["","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","same:E4:0","","","","","same:E4:0","same:E4:0","same:E4:0","diff:E4:0","same:E4:0","same:E4:0","same:E4:0","diff:E4:0","diff:E4:0","diff:E4:0","same:E4:0","diff:E4:0","diff:E4:0","same:E4:0","same:E4:0","same:E4:0","diff:E4:0","same:E4:0","","","","","","","","","","","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","","","","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","shift:E4:1","","","","","","","","","","","","","","",""]}},"claim_counts":{"A":{"same":76,"shift":112,"src":118,"diff":7},"B":{"same":90,"src":185,"diff":11,"shift":171}},"gaps":[{"d":1,"raw":0,"dedup":0,"expected":12.37},{"d":2,"raw":5,"dedup":5,"expected":12.27},{"d":3,"raw":9,"dedup":8,"expected":12.16},{"d":4,"raw":26,"dedup":23,"expected":12.05},{"d":5,"raw":11,"dedup":11,"expected":11.94},{"d":6,"raw":12,"dedup":12,"expected":11.83},{"d":7,"raw":12,"dedup":11,"expected":11.72},{"d":8,"raw":11,"dedup":11,"expected":11.61},{"d":9,"raw":18,"dedup":16,"expected":11.51},{"d":10,"raw":11,"dedup":11,"expected":11.4},{"d":11,"raw":10,"dedup":8,"expected":11.29},{"d":12,"raw":7,"dedup":7,"expected":11.18},{"d":13,"raw":19,"dedup":19,"expected":11.07},{"d":14,"raw":12,"dedup":10,"expected":10.96},{"d":15,"raw":4,"dedup":4,"expected":10.86},{"d":16,"raw":10,"dedup":10,"expected":10.75},{"d":17,"raw":18,"dedup":14,"expected":10.64},{"d":18,"raw":13,"dedup":13,"expected":10.53},{"d":19,"raw":3,"dedup":3,"expected":10.42},{"d":20,"raw":5,"dedup":5,"expected":10.31}],"d4":[{"msg":"E1","pos":44,"text":"3P-O3"},{"msg":"E1","pos":72,"text":"$j3g$"},{"msg":"W1","pos":21,"text":"=-Q!="},{"msg":"W1","pos":74,"text":"-15d-"},{"msg":"E2","pos":49,"text":"Q`_&Q"},{"msg":"E2","pos":84,"text":"7YaI7"},{"msg":"W2","pos":56,"text":"^2*Q^"},{"msg":"W2","pos":73,"text":"7@?`7"},{"msg":"E3","pos":12,"text":"\\kcg\\"},{"msg":"E3","pos":64,"text":"Z)f!Z"},{"msg":"E3","pos":81,"text":">g0,>"},{"msg":"W3","pos":65,"text":"K2GOK"},{"msg":"W3","pos":78,"text":"E%FWE"},{"msg":"E4","pos":6,"text":"\"\\=H\""},{"msg":"E4","pos":35,"text":"VokPV"},{"msg":"E4","pos":73,"text":"\\2kK\\"},{"msg":"E4","pos":90,"text":":^?n:"},{"msg":"W4","pos":36,"text":"G1jqG"},{"msg":"W4","pos":76,"text":"bOUBb"},{"msg":"W4","pos":93,"text":"5Sej5"},{"msg":"E5","pos":35,"text":"V%QPV"},{"msg":"E5","pos":74,"text":"9MJp9"},{"msg":"E5","pos":91,"text":"i(Afi"}],"d2":[{"msg":"W2","pos":21,"text":",5,"},{"msg":"E3","pos":27,"text":"-\\-"},{"msg":"W3","pos":26,"text":"3K3"},{"msg":"W3","pos":76,"text":"E E"},{"msg":"W3","pos":94,"text":"+g+"}],"p_zero_doubles":4.24401840716993e-06,"mtf":{"n":474,"max":66,"eye":[0,5,9,26,11,18,9,12,15,7,10,15,15,10,7,12,7,10,6,10,11,12,6,17,16,9,12,13,7,6,8,10,6,5,9,7,6,10,6,5,3,5,8,8,6,5,3,4,3,3,5,3,0,4,5,3,0,0,0,1,5,2,0,2,0,0,1,0,0,0],"null":[0.0,12.28,12.66,12.5,12.04,12.28,11.75,11.86,11.67,11.49,11.2,11.18,10.93,10.93,11.24,10.45,10.52,9.99,10.12,10.13,10.09,10.06,9.76,9.66,9.21,9.36,9.2,8.97,9.01,8.61,8.65,8.32,8.14,7.73,7.81,7.32,7.37,7.26,7.11,6.56,6.42,6.16,5.99,5.85,5.83,5.17,5.08,4.95,4.82,4.42,3.93,3.75,3.43,3.37,3.03,2.72,2.47,2.21,1.78,1.45,1.05,0.96,0.72,0.47,0.42,0.22,0.13,0.1,0.03,0.03]},"facts":[{"name":"E1","len":99,"distinct":57,"first":50,"rows":8,"eyes":297},{"name":"W1","len":103,"distinct":57,"first":80,"rows":8,"eyes":309},{"name":"E2","len":118,"distinct":62,"first":36,"rows":10,"eyes":354},{"name":"W2","len":102,"distinct":61,"first":76,"rows":8,"eyes":306},{"name":"E3","len":137,"distinct":67,"first":63,"rows":12,"eyes":411},{"name":"W3","len":124,"distinct":65,"first":34,"rows":10,"eyes":372},{"name":"E4","len":119,"distinct":62,"first":27,"rows":10,"eyes":357},{"name":"W4","len":120,"distinct":68,"first":77,"rows":10,"eyes":360},{"name":"E5","len":114,"distinct":63,"first":33,"rows":10,"eyes":342}],"nvalues":83,"vmin":0,"vmax":82,"freq":[6,14,17,10,11,26,11,6,12,13,9,16,6,23,13,12,8,12,14,17,11,19,11,10,10,17,19,3,7,14,15,11,12,8,16,7,9,11,7,7,17,9,18,15,13,10,9,21,16,21,8,10,5,6,22,11,8,14,8,12,23,10,19,16,18,10,23,13,14,9,12,10,10,10,9,18,8,10,13,12,15,14,7],"corpus":{"thricegreatesthe01hermuoft.txt":{"chars":669085,"sentences":5791,"breaks_5_9_20":38,"plus_punct_118":2,"windows":669025,"repeat11_at_28":25,"plus_punct_end":3,"ex_E4":["AndofthisMenardseemstobepartlyconsciouswhenwriting:WecanfollowintheHermeticbooksthedestinyofthisJudseo-EgyptianGnosis,","Theirsoleaccomplish-ment,isthebusinessoftheEunuch,fortheymostseverelyandvigilantlyenjointoabstain,asthoughemasculated,"],"ex_E1":["appear.BepresentuntomethouinHeaven,bepresentuntomethoufromtheEgg...","ppear.BepresentuntomethouinHeaven,bepresentuntomethoufromtheEgg....","BepresentuntomethouinHeaven,bepresentuntomethoufromtheEgg....Speak,"]},"thricegreatesthe02hermuoft.txt":{"chars":436381,"sentences":4877,"breaks_5_9_20":38,"plus_punct_118":3,"windows":436321,"repeat11_at_28":10,"plus_punct_end":0,"ex_E4":["ThereisnoGoodthatcanbegotfromobjectsintheworld.Forallthethingsthatfallbeneaththeeyeareimage-thingsandpicturesasitwere;","S.A.,xi.,xxxvii.;andEx.i..THEKEYthroughhiswholesoul,anddrawsitoutofbody,transformingallofhimtoessence.Foritispossible,","XXIV.Asc.Thoudostnotmeantheirstatues,dostthou,Thrice-greatestone?Tris.statues,Asclepius,dostthounotseehowmuchthoueven,"],"ex_E1":[]},"thricegreatesthe03hermuoft.txt":{"chars":460905,"sentences":6683,"breaks_5_9_20":36,"plus_punct_118":3,"windows":460845,"repeat11_at_28":18,"plus_punct_end":1,"ex_E4":["Then,whentheSunshoneforth,andwithoutceasingburnedanddrieditup,theEarthstoodcompactintheWaters,withWaterallaround.Of.R.","AloneGoodFather,ii..Alone-begotten,i.,iii..Alter-egos,ii..Amasis,i..Ambrosia,i..Amelineau,i..Amen,i.,,.Amen-Ra,Hymnto,","Yoga,ii.;ofFlotinus,i..Yoga-practices,ii..Yogiu,Plutarch's,iii..INDEXYokeofhorses,i..Yonge,i..YoungTern,i..Youngerson,"],"ex_E1":[";proemtothefourth,ii.;quotationsfromthefourth,i.;AccordingtoThomas,"]},"waite_hm.txt":{"chars":724633,"sentences":5474,"breaks_5_9_20":81,"plus_punct_118":3,"windows":724573,"repeat11_at_28":21,"plus_punct_end":1,"ex_E4":["Inthesameway,thereisnoothertruesolution,sublimation,consolidation,putrefaction.Ithereforeadviseyoutohavedonewithalums,","Inthesameway,hismindissuitablyconstructedforthepurposeofgainingarationalknowledgeofthephysicalworld.Thatthisisthecase,","Henceitiscomparedtoaman,becausetheSunisinthewater.Itisalsocalledlivingwater;forthelifeofthedeadbodyishiddeninthewater."],"ex_E1":["Sublimethatwhichisthelowest,andmakethatwhichisthehighest,thelowest."]}},"scorecard":[{"doubles":11.71707227619089,"d2":11.71707227619089,"opening":1.0,"isomorph":0.07347972972972973,"model":"Vigen\u00e8re, period 14"},{"doubles":32.461986131150866,"d2":34.454969670940564,"opening":1.0,"isomorph":1.0,"model":"Progressive alphabet (shift +1 per letter)"},{"doubles":12.446130310356976,"d2":20.486166408478233,"opening":0.09875000000000007,"isomorph":0.044036697247706424,"model":"Homophonic substitution"},{"doubles":11.581502410400189,"d2":12.956805821635212,"opening":0.9499999999999976,"isomorph":0.5421348314606742,"model":"Plaintext autokey"},{"doubles":11.050896859904547,"d2":12.281455243867718,"opening":0.0,"isomorph":1.0,"model":"Alberti autokey (Pyry)"},{"doubles":10.978511072612596,"d2":12.29110668217331,"opening":1.0,"isomorph":1.0,"model":"Alberti autokey, first char = header"},{"doubles":0.0,"d2":11.108805489738108,"opening":0.0,"isomorph":1.0,"model":"CTAK, first char in chain"},{"doubles":0.09168866390313817,"d2":11.07502545566853,"opening":1.0,"isomorph":1.0,"model":"CTAK, first char = separate header"},{"doubles":0.0,"d2":13.28520482764944,"opening":0.14575000000000013,"isomorph":1.0,"model":"Move-to-front deck"},{"doubles":0.0,"d2":38.48882154524705,"opening":0.27199999999999996,"isomorph":1.0,"model":"Deck, 5 swaps per letter (S83)"},{"doubles":0.08686042976610417,"d2":38.11725192902538,"opening":1.0,"isomorph":1.0,"model":"Deck, 5 swaps, first char = header"},{"doubles":0.0,"d2":12.470260070555419,"opening":0.0,"isomorph":1.0,"model":"Deck, random shuffle per letter (S83)"},{"doubles":0.0,"d2":16.287588133949125,"opening":0.3352500000000003,"isomorph":1.0,"model":"Deck, common base + 5 swaps (Lymm)"},{"doubles":0.10134499283346123,"d2":16.268284325790372,"opening":1.0,"isomorph":1.0,"model":"Deck, common base + 5 swaps, header"}],"d2keys":{"CTAK, first char = separate header":{"median":6,"p10":1,"frac_le5":0.48},"Deck, common base + 5 swaps, header":{"median":0,"p10":0,"frac_le5":0.8933333333333333},"Deck, random shuffle per letter (S83)":{"median":9,"p10":1,"frac_le5":0.38666666666666666},"Move-to-front deck":{"median":0,"p10":0,"frac_le5":0.7233333333333334}},"alignments":{"literal":[{"a":"E1","b":"W1","shift":0,"start":1,"end":24},{"a":"E1","b":"W1","shift":0,"start":29,"end":32},{"a":"E1","b":"W1","shift":0,"start":37,"end":49},{"a":"E1","b":"E2","shift":0,"start":1,"end":24},{"a":"W1","b":"E2","shift":0,"start":1,"end":24},{"a":"W2","b":"E3","shift":0,"start":1,"end":5},{"a":"W2","b":"W3","shift":0,"start":1,"end":5},{"a":"W2","b":"E4","shift":0,"start":1,"end":5},{"a":"W2","b":"W4","shift":0,"start":1,"end":5},{"a":"W2","b":"E5","shift":0,"start":1,"end":5},{"a":"E3","b":"W3","shift":0,"start":1,"end":5},{"a":"E3","b":"E4","shift":0,"start":1,"end":9},{"a":"E3","b":"W4","shift":0,"start":1,"end":9},{"a":"E3","b":"E5","shift":0,"start":1,"end":9},{"a":"W3","b":"E4","shift":0,"start":1,"end":5},{"a":"W3","b":"W4","shift":0,"start":1,"end":5},{"a":"W3","b":"E5","shift":0,"start":1,"end":5},{"a":"E4","b":"W4","shift":0,"start":1,"end":20},{"a":"E4","b":"E5","shift":0,"start":1,"end":20},{"a":"E4","b":"E5","shift":0,"start":25,"end":27},{"a":"E4","b":"E5","shift":0,"start":29,"end":31},{"a":"E4","b":"E5","shift":0,"start":38,"end":40},{"a":"W4","b":"E5","shift":0,"start":1,"end":20}],"isomorph":[{"a":"E1","b":"E1","shift":28,"start":40,"end":48,"pairs":[[40,47],[42,45],[44,48]],"span":[40,48]},{"a":"E1","b":"W1","shift":-28,"start":68,"end":76,"pairs":[[68,75],[70,73],[72,76]],"span":[68,76]},{"a":"E1","b":"W1","shift":2,"start":68,"end":76,"pairs":[[68,75],[70,73],[72,76]],"span":[68,76]},{"a":"E1","b":"W1","shift":30,"start":40,"end":48,"pairs":[[40,47],[42,45],[44,48]],"span":[40,48]},{"a":"E1","b":"E2","shift":-23,"start":68,"end":76,"pairs":[[68,75],[70,73],[72,76]],"span":[68,76]},{"a":"E1","b":"E2","shift":5,"start":30,"end":48,"pairs":[[30,38],[31,44],[31,48],[40,47],[42,45],[44,48]],"span":[30,48]},{"a":"E1","b":"E2","shift":12,"start":68,"end":76,"pairs":[[68,75],[70,73],[72,76]],"span":[68,76]},{"a":"E1","b":"E2","shift":40,"start":40,"end":48,"pairs":[[40,47],[42,45],[44,48]],"span":[40,48]},{"a":"E1","b":"E3","shift":61,"start":40,"end":65,"pairs":[[40,47],[42,45],[52,65]],"span":[40,65]},{"a":"W1","b":"W1","shift":30,"start":34,"end":59,"pairs":[[34,51],[40,47],[41,50],[42,45],[44,48],[54,59]],"span":[34,59]},{"a":"W1","b":"E2","shift":-25,"start":64,"end":81,"pairs":[[64,81],[70,77],[71,80],[72,75],[74,78]],"span":[64,81]},{"a":"W1","b":"E2","shift":5,"start":7,"end":51,"pairs":[[7,25],[30,38],[31,44],[31,48],[34,51],[40,47],[41,50],[42,45],[44,48]],"span":[7,51]},{"a":"W1","b":"E2","shift":10,"start":64,"end":81,"pairs":[[64,81],[70,77],[71,80],[72,75],[74,78]],"span":[64,81]},{"a":"W1","b":"E2","shift":40,"start":34,"end":51,"pairs":[[34,51],[40,47],[41,50],[42,45],[44,48]],"span":[34,51]},{"a":"W1","b":"E3","shift":31,"start":59,"end":77,"pairs":[[59,68],[70,77],[72,75]],"span":[59,77]},{"a":"E2","b":"E2","shift":35,"start":39,"end":62,"pairs":[[39,56],[45,52],[46,55],[47,50],[49,53],[57,62]],"span":[39,62]},{"a":"E2","b":"E3","shift":21,"start":73,"end":100,"pairs":[[73,100],[80,87],[82,85]],"span":[80,87]},{"a":"W2","b":"E4","shift":34,"start":56,"end":66,"pairs":[[56,60],[56,66],[60,66]],"span":[56,66]},{"a":"W2","b":"W4","shift":37,"start":56,"end":66,"pairs":[[56,60],[56,66],[60,66]],"span":[56,66]},{"a":"E3","b":"E4","shift":9,"start":64,"end":88,"pairs":[[64,68],[75,88],[81,85]],"span":[64,88]},{"a":"E3","b":"W4","shift":12,"start":64,"end":88,"pairs":[[64,68],[75,88],[81,85]],"span":[64,88]},{"a":"E3","b":"E5","shift":10,"start":29,"end":88,"pairs":[[29,58],[64,68],[75,88],[81,85]],"span":[64,88]},{"a":"W3","b":"E4","shift":-43,"start":50,"end":94,"pairs":[[50,73],[78,82],[88,94]],"span":[78,94]},{"a":"E4","b":"W4","shift":2,"start":37,"end":68,"pairs":[[37,48],[51,61],[52,59],[54,62],[56,68]],"span":[37,68]},{"a":"E4","b":"W4","shift":3,"start":68,"end":100,"pairs":[[68,86],[69,95],[70,98],[73,77],[84,97],[90,94],[90,100],[94,100]],"span":[68,100]},{"a":"E4","b":"E5","shift":1,"start":37,"end":97,"pairs":[[37,48],[51,61],[52,59],[52,65],[54,62],[59,65],[68,86],[69,95],[73,77],[84,97],[90,94]],"span":[37,97]},{"a":"W4","b":"E5","shift":-2,"start":71,"end":100,"pairs":[[71,89],[72,98],[76,80],[87,100],[93,97]],"span":[71,100]},{"a":"W4","b":"E5","shift":-1,"start":30,"end":101,"pairs":[[30,54],[30,61],[36,40],[39,50],[41,66],[53,63],[54,61],[56,64],[73,101]],"span":[36,64]}]},"sol":{"seed":234899046,"deck0":[70,16,0,74,30,13,49,12,78,60,56,45,11,67,2,62,51,79,40,72,65,47,8,44,35,43,32,14,73,15,19,26,46,28,1,17,38,21,25,53,29,81,23,57,18,24,69,75,55,48,42,59,82,64,66,22,6,9,71,61,31,58,7,52,37,39,3,68,5,54,4,20,10,41,50,80,36,76,63,34,27,77,33],"alpha":["z","y","x","w","v","u","t","s","r","q","p","o","n","m","l","k","j","i","h","g","f","e","d","c","b","a",".",","," ","","","","","?","","","","","","","","","","","","","","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9"],"plaintexts":{"E1":"1. What is more valuable gold or the knowledge to make gold? The knowledge to make gold, of course.","W1":"2. What is more valuable life or the knowledge to create life? The knowledge to create life, of course.","E2":"3. What is more valuable happiness or the knowledge to create happiness? The knowledge to create happiness, of course.","W2":"4. If gold has no value, why do seek it? We seek it, so our God can use the riches to gain knowledge. ","E3":"5. If our lives have no value, why do we live? We live to serve our God, so that our God may gain knowledge through our lives and deaths.","W3":"6. If happiness has no value, why do we exist? We exist to serve our God, may our God use our empty lives to gain knowledge.","E4":"7. If our God has no eyes, how can our God see? We must give our eyes to our God, so that our God can see what is true.","W4":"8. If our God has no hands, how can our God feel? We must give our hands to our God, so that our God can feel the truth.","E5":"9. If our God has no ears, how can our God hear? We must give our ears to our God, so that our God hear the truth."},"slots":{"E1":[74,26,28,69,18,25,6,28,17,7,28,13,11,8,21,28,4,25,14,5,25,24,14,21,28,19,11,14,22,28,11,8,28,6,18,21,28,15,12,11,3,14,21,22,19,21,28,6,11,28,13,25,15,21,28,19,11,14,22,33,28,66,18,21,28,15,12,11,3,14,21,22,19,21,28,6,11,28,13,25,15,21,28,19,11,14,22,27,28,11,20,28,23,11,5,8,7,21,26],"W1":[75,26,28,69,18,25,6,28,17,7,28,13,11,8,21,28,4,25,14,5,25,24,14,21,28,14,17,20,21,28,11,8,28,6,18,21,28,15,12,11,3,14,21,22,19,21,28,6,11,28,23,8,21,25,6,21,28,14,17,20,21,33,28,66,18,21,28,15,12,11,3,14,21,22,19,21,28,6,11,28,23,8,21,25,6,21,28,14,17,20,21,27,28,11,20,28,23,11,5,8,7,21,26],"E2":[76,26,28,69,18,25,6,28,17,7,28,13,11,8,21,28,4,25,14,5,25,24,14,21,28,18,25,10,10,17,12,21,7,7,28,11,8,28,6,18,21,28,15,12,11,3,14,21,22,19,21,28,6,11,28,23,8,21,25,6,21,28,18,25,10,10,17,12,21,7,7,33,28,66,18,21,28,15,12,11,3,14,21,22,19,21,28,6,11,28,23,8,21,25,6,21,28,18,25,10,10,17,12,21,7,7,27,28,11,20,28,23,11,5,8,7,21,26],"W2":[77,26,28,55,20,28,19,11,14,22,28,18,25,7,28,12,11,28,4,25,14,5,21,27,28,3,18,1,28,22,11,28,7,21,21,15,28,17,6,33,28,69,21,28,7,21,21,15,28,17,6,27,28,7,11,28,11,5,8,28,53,11,22,28,23,25,12,28,5,7,21,28,6,18,21,28,8,17,23,18,21,7,28,6,11,28,19,25,17,12,28,15,12,11,3,14,21,22,19,21,26,28],"E3":[78,26,28,55,20,28,11,5,8,28,14,17,4,21,7,28,18,25,4,21,28,12,11,28,4,25,14,5,21,27,28,3,18,1,28,22,11,28,3,21,28,14,17,4,21,33,28,69,21,28,14,17,4,21,28,6,11,28,7,21,8,4,21,28,11,5,8,28,53,11,22,27,28,7,11,28,6,18,25,6,28,11,5,8,28,53,11,22,28,13,25,1,28,19,25,17,12,28,15,12,11,3,14,21,22,19,21,28,6,18,8,11,5,19,18,28,11,5,8,28,14,17,4,21,7,28,25,12,22,28,22,21,25,6,18,7,26],"W3":[79,26,28,55,20,28,18,25,10,10,17,12,21,7,7,28,18,25,7,28,12,11,28,4,25,14,5,21,27,28,3,18,1,28,22,11,28,3,21,28,21,2,17,7,6,33,28,69,21,28,21,2,17,7,6,28,6,11,28,7,21,8,4,21,28,11,5,8,28,53,11,22,27,28,13,25,1,28,11,5,8,28,53,11,22,28,5,7,21,28,11,5,8,28,21,13,10,6,1,28,14,17,4,21,7,28,6,11,28,19,25,17,12,28,15,12,11,3,14,21,22,19,21,26],"E4":[80,26,28,55,20,28,11,5,8,28,53,11,22,28,18,25,7,28,12,11,28,21,1,21,7,27,28,18,11,3,28,23,25,12,28,11,5,8,28,53,11,22,28,7,21,21,33,28,69,21,28,13,5,7,6,28,19,17,4,21,28,11,5,8,28,21,1,21,7,28,6,11,28,11,5,8,28,53,11,22,27,28,7,11,28,6,18,25,6,28,11,5,8,28,53,11,22,28,23,25,12,28,7,21,21,28,3,18,25,6,28,17,7,28,6,8,5,21,26],"W4":[81,26,28,55,20,28,11,5,8,28,53,11,22,28,18,25,7,28,12,11,28,18,25,12,22,7,27,28,18,11,3,28,23,25,12,28,11,5,8,28,53,11,22,28,20,21,21,14,33,28,69,21,28,13,5,7,6,28,19,17,4,21,28,11,5,8,28,18,25,12,22,7,28,6,11,28,11,5,8,28,53,11,22,27,28,7,11,28,6,18,25,6,28,11,5,8,28,53,11,22,28,23,25,12,28,20,21,21,14,28,6,18,21,28,6,8,5,6,18,26],"E5":[82,26,28,55,20,28,11,5,8,28,53,11,22,28,18,25,7,28,12,11,28,21,25,8,7,27,28,18,11,3,28,23,25,12,28,11,5,8,28,53,11,22,28,18,21,25,8,33,28,69,21,28,13,5,7,6,28,19,17,4,21,28,11,5,8,28,21,25,8,7,28,6,11,28,11,5,8,28,53,11,22,27,28,7,11,28,6,18,25,6,28,11,5,8,28,53,11,22,28,18,21,25,8,28,6,18,21,28,6,8,5,6,18,26]},"forbidden":[" M",",K",".I","0T","1V","2X","3Z","41","53","65","77","89","99","?W","Al","Bj","Ch","Df","Ed","Fb","G.","H ","RB","SD","TF","UH","VJ","WL","XN","YP","ZR","aG","bE","cC","dA","k?","n,","oa","pc","qe","rg","si","tk","um","vo","wq","xs","yu","zw"],"forbidden_per_1036":8.51,"gap_eyes":{"1":0,"2":5,"3":9,"4":26,"5":11,"6":12},"gap_sim":{"1":7.5,"2":8.6,"3":10.3,"4":3.4,"5":8.6,"6":10.2},"gap_random":{"1":12.4,"2":12.3,"3":12.2,"4":12.0,"5":11.9,"6":11.8},"literal":[{"a":"E1","b":"W1","s":0,"i0":1,"i1":24,"ok":true,"text":". What is more valuable "},{"a":"E1","b":"W1","s":0,"i0":29,"i1":32,"ok":true,"text":" or "},{"a":"E1","b":"W1","s":0,"i0":37,"i1":49,"ok":true,"text":"knowledge to "},{"a":"E1","b":"E2","s":0,"i0":1,"i1":24,"ok":true,"text":". What is more valuable "},{"a":"W1","b":"E2","s":0,"i0":1,"i1":24,"ok":true,"text":". What is more valuable "},{"a":"W2","b":"E3","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"W2","b":"W3","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"W2","b":"E4","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"W2","b":"W4","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"W2","b":"E5","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"E3","b":"W3","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"E3","b":"E4","s":0,"i0":1,"i1":9,"ok":true,"text":". If our "},{"a":"E3","b":"W4","s":0,"i0":1,"i1":9,"ok":true,"text":". If our "},{"a":"E3","b":"E5","s":0,"i0":1,"i1":9,"ok":true,"text":". If our "},{"a":"W3","b":"E4","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"W3","b":"W4","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"W3","b":"E5","s":0,"i0":1,"i1":5,"ok":true,"text":". If "},{"a":"E4","b":"W4","s":0,"i0":1,"i1":20,"ok":true,"text":". If our God has no "},{"a":"E4","b":"E5","s":0,"i0":1,"i1":20,"ok":true,"text":". If our God has no "},{"a":"E4","b":"E5","s":0,"i0":25,"i1":27,"ok":true,"text":", h"},{"a":"E4","b":"E5","s":0,"i0":29,"i1":31,"ok":true,"text":"w c"},{"a":"E4","b":"E5","s":0,"i0":38,"i1":40,"ok":true,"text":" Go"},{"a":"W4","b":"E5","s":0,"i0":1,"i1":20,"ok":true,"text":". If our God has no "}],"isomorph":[{"a":"E1","b":"E1","s":28,"i0":40,"i1":48,"npairs":3,"ok":3,"ta":"wledge to","tb":"wledge to"},{"a":"E1","b":"W1","s":-28,"i0":68,"i1":76,"npairs":3,"ok":3,"ta":"wledge to","tb":"wledge to"},{"a":"E1","b":"W1","s":2,"i0":68,"i1":76,"npairs":3,"ok":3,"ta":"wledge to","tb":"wledge to"},{"a":"E1","b":"W1","s":30,"i0":40,"i1":48,"npairs":3,"ok":3,"ta":"wledge to","tb":"wledge to"},{"a":"E1","b":"E2","s":-23,"i0":68,"i1":76,"npairs":3,"ok":3,"ta":"wledge to","tb":"wledge to"},{"a":"E1","b":"E2","s":5,"i0":30,"i1":48,"npairs":6,"ok":6,"ta":"or the knowledge to","tb":"or the knowledge to"},{"a":"E1","b":"E2","s":12,"i0":68,"i1":76,"npairs":3,"ok":3,"ta":"wledge to","tb":"wledge to"},{"a":"E1","b":"E2","s":40,"i0":40,"i1":48,"npairs":3,"ok":3,"ta":"wledge to","tb":"wledge to"},{"a":"E1","b":"E3","s":61,"i0":40,"i1":65,"npairs":3,"ok":2,"ta":"wledge to make gold? The k","tb":"wledge through our lives a"},{"a":"W1","b":"W1","s":30,"i0":34,"i1":59,"npairs":6,"ok":6,"ta":"he knowledge to create lif","tb":"he knowledge to create lif"},{"a":"W1","b":"E2","s":-25,"i0":64,"i1":81,"npairs":5,"ok":5,"ta":"he knowledge to cr","tb":"he knowledge to cr"},{"a":"W1","b":"E2","s":5,"i0":7,"i1":51,"npairs":9,"ok":8,"ta":" is more valuable life or the knowledge to cr","tb":"ore valuable happiness or the knowledge to cr"},{"a":"W1","b":"E2","s":10,"i0":64,"i1":81,"npairs":5,"ok":5,"ta":"he knowledge to cr","tb":"he knowledge to cr"},{"a":"W1","b":"E2","s":40,"i0":34,"i1":51,"npairs":5,"ok":5,"ta":"he knowledge to cr","tb":"he knowledge to cr"},{"a":"W1","b":"E3","s":31,"i0":59,"i1":77,"npairs":3,"ok":2,"ta":"fe? The knowledge t","tb":"ay gain knowledge t"},{"a":"E2","b":"E2","s":35,"i0":39,"i1":62,"npairs":6,"ok":6,"ta":"he knowledge to create h","tb":"he knowledge to create h"},{"a":"E2","b":"E3","s":21,"i0":73,"i1":100,"npairs":3,"ok":2,"ta":"The knowledge to create happ","tb":"ain knowledge through our li"},{"a":"W2","b":"E4","s":34,"i0":56,"i1":66,"npairs":3,"ok":3,"ta":"our God can","tb":"our God can"},{"a":"W2","b":"W4","s":37,"i0":56,"i1":66,"npairs":3,"ok":3,"ta":"our God can","tb":"our God can"},{"a":"E3","b":"E4","s":9,"i0":64,"i1":88,"npairs":3,"ok":3,"ta":"our God, so that our God ","tb":"our God, so that our God "},{"a":"E3","b":"W4","s":12,"i0":64,"i1":88,"npairs":3,"ok":3,"ta":"our God, so that our God ","tb":"our God, so that our God "},{"a":"E3","b":"E5","s":10,"i0":29,"i1":88,"npairs":4,"ok":3,"ta":", why do we live? We live to serve our God, so that our God ","tb":"God hear? We must give our ears to our God, so that our God "},{"a":"W3","b":"E4","s":-43,"i0":50,"i1":94,"npairs":3,"ok":1,"ta":"exist to serve our God, may our God use our e","tb":"ur God has no eyes, how can our God see? We m"},{"a":"E4","b":"W4","s":2,"i0":37,"i1":68,"npairs":5,"ok":3,"ta":"r God see? We must give our eyes","tb":" God feel? We must give our hand"},{"a":"E4","b":"W4","s":3,"i0":68,"i1":100,"npairs":8,"ok":8,"ta":"s to our God, so that our God can","tb":"s to our God, so that our God can"},{"a":"E4","b":"E5","s":1,"i0":37,"i1":97,"npairs":11,"ok":10,"ta":"r God see? We must give our eyes to our God, so that our God ","tb":" God hear? We must give our ears to our God, so that our God "},{"a":"W4","b":"E5","s":-2,"i0":71,"i1":100,"npairs":5,"ok":5,"ta":"s to our God, so that our God ","tb":"s to our God, so that our God "},{"a":"W4","b":"E5","s":-1,"i0":30,"i1":101,"npairs":9,"ok":4,"ta":"w can our God feel? We must give our hands to our God, so that our God c","tb":"w can our God hear? We must give our ears to our God, so that our God he"}],"claim":{"A":{"known":313,"same_index":16},"B":{"known":457,"same_index":21}},"claim_base":{"A":0.0464,"B":0.0442},"div":{"E1-W1":[[0,0],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,0],[8,0],[15,0],[21,0],[22,1],[22,1],[22,1],[22,1],[22,0],[22,0],[22,0],[22,0],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,1],[22,0],[31,0],[46,0],[50,0],[52,0],[59,1],[59,0],[64,0],[64,0],[64,0],[65,0],[66,0],[75,0],[75,0],[81,0],[81,0],[81,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[81,0],[81,0],[81,0],[81,0],[81,1],[82,0],[82,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[82,0],[81,0],[80,1],[81,0]],"E1-E2":[[0,0],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,0],[5,0],[20,0],[24,0],[32,0],[37,0],[38,0],[46,0],[56,0],[56,0],[57,0],[60,0],[62,0],[67,0],[66,0],[68,0],[70,0],[72,0],[73,0],[74,0],[74,0],[76,1],[76,0],[78,0],[79,1],[79,0],[79,0],[79,0],[79,0],[79,0],[79,0],[80,0],[80,0],[80,0],[80,0],[81,0],[81,0],[80,0],[80,0],[81,0],[81,0],[81,0],[81,0],[80,0],[80,0],[80,0],[80,0],[80,0],[80,0],[81,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,1],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[82,0],[82,0]],"E4-E5":[[0,0],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,1],[3,0],[3,0],[27,0],[34,0],[34,1],[34,1],[34,1],[34,0],[34,1],[34,1],[34,1],[34,0],[34,0],[34,0],[34,1],[34,0],[34,0],[34,1],[34,1],[34,1],[34,0],[34,1],[34,0],[43,0],[43,0],[46,0],[59,0],[61,0],[69,0],[74,0],[75,0],[75,0],[75,0],[76,0],[76,0],[76,0],[77,0],[77,0],[77,0],[76,0],[77,0],[79,0],[79,0],[80,0],[79,0],[79,0],[79,0],[80,0],[80,0],[80,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[82,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[82,0]],"E4-W4":[[0,0],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,0],[6,0],[30,0],[36,1],[43,0],[52,0],[52,0],[54,0],[58,0],[60,0],[64,0],[65,0],[66,0],[68,0],[71,0],[74,0],[73,0],[72,0],[73,0],[74,0],[80,0],[80,0],[81,0],[81,0],[81,0],[81,0],[81,0],[80,0],[80,0],[80,0],[80,0],[80,0],[81,0],[81,0],[81,0],[81,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,1],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[83,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[81,0],[82,0],[82,0],[82,0],[82,0],[83,0],[83,0],[83,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[82,0],[83,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[80,0],[80,0],[80,0],[80,0],[80,0],[81,0]],"W2-E4":[[0,0],[4,1],[4,1],[4,1],[4,1],[4,1],[4,0],[12,0],[19,0],[24,0],[26,0],[42,0],[47,0],[49,0],[59,0],[60,0],[63,0],[64,0],[64,0],[65,0],[66,1],[69,0],[71,0],[71,0],[72,0],[72,0],[74,0],[74,0],[75,0],[76,0],[76,0],[77,0],[77,0],[77,0],[77,0],[77,0],[77,0],[80,0],[80,0],[80,0],[80,0],[80,0],[80,0],[80,0],[79,0],[79,0],[79,0],[78,0],[78,0],[79,0],[79,0],[79,0],[80,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[81,0],[80,0],[80,0],[80,0],[81,0],[81,0],[81,0],[81,0],[82,0],[81,0],[81,0],[80,0],[80,0],[80,0],[81,0],[79,0],[79,0],[80,0],[80,0],[80,0],[80,0],[80,0],[81,0],[81,0],[81,0],[81,0],[81,0],[80,0],[80,0],[79,0],[79,0],[78,0],[82,0],[82,0],[81,0],[81,0],[81,0],[81,0],[81,0]]}},"r2":{"chain_clean":{"planted":{"windows":36,"kept":34,"skipped":["E2->E5+1@39","W3->W4-7@21"]},"windows":["W1->E2+5@29","E4->W4+3@68","E1->E2+5@30","W1->W1+30@34","E2->E2+35@39","W1->E2-25@64","W1->E2+10@64","W1->E2+40@34","W4->E5-2@71","W4->E5-1@36","E1->E1+28@40","E1->W1-28@68","E1->W1+2@68","E1->W1+30@40","E1->E2-23@68","E1->E2+12@68","E1->E2+40@40","W1->E3+31@59","W2->E4+34@56","W2->W4+37@56","E3->E4+9@64","E3->W4+12@64","E3->E5+10@64","E4->W4+2@46","E4->E5+1@57","E1->E3+61@40","E2->E3+21@80"],"all":"contradiction","greedy_kept":["W1->E2+5@29","E2->E2+35@39","W1->E2+40@34","E1->W1+2@68","E1->E2+40@40"],"greedy_skipped":["E4->W4+3@68","E1->E2+5@30","W1->W1+30@34","W1->E2-25@64","W1->E2+10@64","W4->E5-2@71","W4->E5-1@36","E1->E1+28@40","E1->W1-28@68","E1->W1+30@40","E1->E2-23@68","E1->E2+12@68","W1->E3+31@59","W2->E4+34@56","W2->W4+37@56","E3->E4+9@64","E3->W4+12@64","E3->E5+10@64","E4->W4+2@46","E4->E5+1@57","E1->E3+61@40","E2->E3+21@80"],"min_drop":null,"solutions":[],"K":3},"window_cycles":{"rows":[{"win":"W1->E2+5@29","length":23,"pairs":8,"mapped":16,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E4->W4+3@68","length":33,"pairs":8,"mapped":26,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->E2+5@30","length":19,"pairs":6,"mapped":14,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W1->W1+30@34","length":26,"pairs":6,"mapped":20,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E2->E2+35@39","length":24,"pairs":6,"mapped":18,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W1->E2-25@64","length":18,"pairs":5,"mapped":13,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W1->E2+10@64","length":18,"pairs":5,"mapped":13,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W1->E2+40@34","length":18,"pairs":5,"mapped":13,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W4->E5-2@71","length":30,"pairs":5,"mapped":25,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W4->E5-1@36","length":29,"pairs":5,"mapped":24,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->E1+28@40","length":9,"pairs":3,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->W1-28@68","length":9,"pairs":3,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->W1+2@68","length":9,"pairs":3,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->W1+30@40","length":9,"pairs":3,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->E2-23@68","length":9,"pairs":3,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->E2+12@68","length":9,"pairs":3,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->E2+40@40","length":9,"pairs":3,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W1->E3+31@59","length":19,"pairs":3,"mapped":16,"loops":[1],"fixed":1,"alone":"contradiction"},{"win":"W2->E4+34@56","length":11,"pairs":3,"mapped":9,"loops":[],"fixed":0,"alone":"consistent"},{"win":"W2->W4+37@56","length":11,"pairs":3,"mapped":9,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E3->E4+9@64","length":25,"pairs":3,"mapped":22,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E3->W4+12@64","length":25,"pairs":3,"mapped":22,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E3->E5+10@64","length":25,"pairs":3,"mapped":22,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E4->W4+2@46","length":19,"pairs":3,"mapped":16,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E4->E5+1@57","length":33,"pairs":3,"mapped":30,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E1->E3+61@40","length":8,"pairs":2,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"},{"win":"E2->E3+21@80","length":8,"pairs":2,"mapped":6,"loops":[],"fixed":0,"alone":"consistent"}],"n_bad":1,"planted_bad":0,"planted_n":36,"good":26,"bad_pairs":[["W1->E2+5@29","E4->W4+3@68"],["W1->E2+5@29","E1->E2+5@30"],["W1->E2+5@29","W1->W1+30@34"],["W1->E2+5@29","W1->E2-25@64"],["W1->E2+5@29","W4->E5-1@36"],["W1->E2+5@29","E1->E1+28@40"],["W1->E2+5@29","E1->W1-28@68"],["W1->E2+5@29","E1->E2-23@68"],["W1->E2+5@29","E3->E4+9@64"],["W1->E2+5@29","E4->W4+2@46"],["W1->E2+5@29","E4->E5+1@57"],["W1->E2+5@29","E1->E3+61@40"],["E4->W4+3@68","E1->E2+5@30"],["E4->W4+3@68","W1->W1+30@34"],["E4->W4+3@68","E2->E2+35@39"],["E4->W4+3@68","W1->E2+40@34"],["E4->W4+3@68","W4->E5-2@71"],["E4->W4+3@68","W4->E5-1@36"],["E4->W4+3@68","E1->E1+28@40"],["E4->W4+3@68","E1->W1-28@68"],["E4->W4+3@68","E1->W1+2@68"],["E4->W4+3@68","E1->E2-23@68"],["E4->W4+3@68","E3->E4+9@64"],["E4->W4+3@68","E3->W4+12@64"],["E4->W4+3@68","E3->E5+10@64"],["E4->W4+3@68","E4->E5+1@57"],["E1->E2+5@30","W1->W1+30@34"],["E1->E2+5@30","E2->E2+35@39"],["E1->E2+5@30","W1->E2-25@64"],["E1->E2+5@30","W1->E2+40@34"],["E1->E2+5@30","W4->E5-1@36"],["E1->E2+5@30","E1->E1+28@40"],["E1->E2+5@30","E1->W1-28@68"],["E1->E2+5@30","E1->E2-23@68"],["E1->E2+5@30","E3->E5+10@64"],["E1->E2+5@30","E4->E5+1@57"],["E1->E2+5@30","E1->E3+61@40"],["W1->W1+30@34","E2->E2+35@39"],["W1->W1+30@34","W1->E2-25@64"],["W1->W1+30@34","W4->E5-2@71"],["W1->W1+30@34","W2->W4+37@56"],["W1->W1+30@34","E4->E5+1@57"],["W1->W1+30@34","E1->E3+61@40"],["E2->E2+35@39","W4->E5-2@71"],["E2->E2+35@39","W4->E5-1@36"],["E2->E2+35@39","W2->E4+34@56"],["E2->E2+35@39","E3->E4+9@64"],["E2->E2+35@39","E3->W4+12@64"],["E2->E2+35@39","E3->E5+10@64"],["E2->E2+35@39","E4->E5+1@57"],["W1->E2-25@64","E1->W1+30@40"],["W1->E2-25@64","E3->W4+12@64"],["W1->E2-25@64","E3->E5+10@64"],["W1->E2-25@64","E4->W4+2@46"],["W1->E2+10@64","W2->W4+37@56"],["W1->E2+10@64","E3->E4+9@64"],["W1->E2+10@64","E4->E5+1@57"],["W1->E2+10@64","E2->E3+21@80"],["W1->E2+40@34","W4->E5-2@71"],["W1->E2+40@34","E3->E5+10@64"],["W1->E2+40@34","E4->E5+1@57"],["W4->E5-2@71","W4->E5-1@36"],["W4->E5-2@71","W2->W4+37@56"],["W4->E5-2@71","E3->E4+9@64"],["W4->E5-2@71","E3->W4+12@64"],["W4->E5-2@71","E3->E5+10@64"],["W4->E5-2@71","E4->W4+2@46"],["W4->E5-2@71","E4->E5+1@57"],["W4->E5-2@71","E2->E3+21@80"],["W4->E5-1@36","W2->W4+37@56"],["W4->E5-1@36","E3->E4+9@64"],["W4->E5-1@36","E3->W4+12@64"],["W4->E5-1@36","E4->W4+2@46"],["W4->E5-1@36","E4->E5+1@57"],["W4->E5-1@36","E2->E3+21@80"],["E1->W1+2@68","E4->W4+2@46"],["E1->W1+30@40","E1->E3+61@40"],["E1->E2-23@68","E3->W4+12@64"],["E1->E2+12@68","W2->E4+34@56"],["E1->E2+12@68","E3->E4+9@64"],["E1->E2+12@68","E3->W4+12@64"],["E1->E2+40@40","E4->E5+1@57"],["W2->E4+34@56","E3->E5+10@64"],["E3->E4+9@64","E3->W4+12@64"],["E3->E4+9@64","E3->E5+10@64"],["E3->E4+9@64","E4->W4+2@46"],["E3->E4+9@64","E4->E5+1@57"],["E3->W4+12@64","E3->E5+10@64"],["E3->W4+12@64","E4->W4+2@46"],["E3->W4+12@64","E4->E5+1@57"],["E3->W4+12@64","E2->E3+21@80"],["E3->E5+10@64","E4->W4+2@46"],["E3->E5+10@64","E4->E5+1@57"],["E4->W4+2@46","E4->E5+1@57"]]},"window_pairs_planted":{"bad":49,"total":1263},"chain_dihedral":{"planted_kept":34,"planted_n":36,"kept":5,"n":27,"labels":["W1->E2+5@29","E2->E2+35@39","W1->E2+40@34","E1->W1+2@68","E1->E2+40@40"],"signs":[1,1,1,1,1]},"chain_robust":{"planted":{"n":37,"greedy_kept":33,"greedy_skipped":["E1->E2+22@9","W3->W4-7@18","E2->E5+1@39","W1->W2+17@48"]},"eyes_greedy":{"kept":["W4->E5-1@36","W1->W1+30@34","E3->E5+10@64","E1->W1+30@40","E1->E2+12@68"],"skipped":["E4->E5+1@37","W1->E2+5@7","E4->W4+3@68","E1->E2+5@30","E2->E2+35@39","W1->E2-25@64","W1->E2+10@64","W1->E2+40@34","E4->W4+2@37","W4->E5-2@71","E1->E1+28@40","E1->W1-28@68","E1->W1+2@68","E1->E2-23@68","E1->E2+40@40","E1->E3+61@40","W1->E3+31@59","E2->E3+21@80","W2->E4+34@56","W2->W4+37@56","E3->E4+9@64","E3->W4+12@64","W3->E4-43@78"]},"eyes_exhaustive":{"K":3,"min_drop":null,"solutions":[]}},"deck_swap":{"planted_h1":{"windows":384,"agree":1188,"total":4279,"rate":0.2776349614395887,"null_mean":91.65,"null_max":118},"planted_h3":{"windows":125,"agree":1014,"total":2109,"rate":0.48079658605974396,"null_mean":24.51,"null_max":45},"eyes":{"windows":27,"agree":2,"total":485,"rate":0.004123711340206186,"null_mean":5.005,"null_max":18},"eyes_codes":{"E1":{"distinct":56,"doubled":0},"W1":{"distinct":56,"doubled":0},"E2":{"distinct":61,"doubled":0},"W2":{"distinct":61,"doubled":1},"E3":{"distinct":67,"doubled":1},"W3":{"distinct":65,"doubled":3},"E4":{"distinct":61,"doubled":0},"W4":{"distinct":68,"doubled":0},"E5":{"distinct":63,"doubled":0}}},"deck_cut":{"agree":5,"total":73,"expected":1.403507894581312},"deck_resync":{"1":{"sub_mean":14.933333333333334,"p_ge11":0.9766666666666667,"ins_mean":0.05},"2":{"sub_mean":12.433333333333334,"p_ge11":0.8066666666666666,"ins_mean":0.08333333333333333},"3":{"sub_mean":10.376666666666667,"p_ge11":0.48,"ins_mean":0.06},"4":{"sub_mean":8.356666666666667,"p_ge11":0.17,"ins_mean":0.10333333333333333},"6":{"sub_mean":5.753333333333333,"p_ge11":0.01,"ins_mean":0.12333333333333334},"8":{"sub_mean":4.203333333333333,"p_ge11":0.0033333333333333335,"ins_mean":0.19},"12":{"sub_mean":1.9833333333333334,"p_ge11":0.0,"ins_mean":0.21333333333333335},"20":{"sub_mean":0.5466666666666666,"p_ge11":0.0,"ins_mean":0.2},"40":{"sub_mean":0.23,"p_ge11":0.0,"ins_mean":0.22333333333333333},"400":{"sub_mean":0.20333333333333334,"p_ge11":0.0,"ins_mean":0.18666666666666668}},"deck_resync2":{"swaps_1":{"sub":15.04,"ins":0.025,"unrelated_per_1000":94.875,"doubles_per_1000":0.0},"swaps_2":{"sub":12.135,"ins":0.06,"unrelated_per_1000":28.4375,"doubles_per_1000":0.0},"swaps_3":{"sub":10.355,"ins":0.085,"unrelated_per_1000":14.3125,"doubles_per_1000":0.0},"swaps_4":{"sub":8.595,"ins":0.12,"unrelated_per_1000":14.0,"doubles_per_1000":0.0},"swaps_6":{"sub":5.96,"ins":0.105,"unrelated_per_1000":11.4375,"doubles_per_1000":0.0},"topswap_1":{"sub":15.4,"ins":0.135,"unrelated_per_1000":20.375,"doubles_per_1000":0.0},"topswap_2":{"sub":12.6,"ins":0.145,"unrelated_per_1000":13.375,"doubles_per_1000":0.0},"topswap_3":{"sub":10.565,"ins":0.135,"unrelated_per_1000":12.25,"doubles_per_1000":0.0},"topswap_4":{"sub":8.515,"ins":0.155,"unrelated_per_1000":11.9375,"doubles_per_1000":0.0},"topswap_6":{"sub":5.85,"ins":0.245,"unrelated_per_1000":13.375,"doubles_per_1000":0.0}},"header":{"headers":[50,80,36,76,63,34,27,77,33],"digits":[[2,0,0],[3,1,0],[1,2,1],[3,0,1],[2,2,3],[1,1,4],[1,0,2],[3,0,2],[1,1,3]],"pattern_count":8,"p_exact":0.0,"p_any":0.0009,"n_relations":240,"strong":[[8,[0,1,1,1]]],"features":{"index (internal order 0-8) mod 83":{"best":3,"ab":[30,50],"null_max":3,"null_mean":2.625},"East/West number (1-5) mod 83":{"best":3,"ab":[41,77],"null_max":3,"null_mean":2.425},"length in trigrams mod 83":{"best":3,"ab":[2,38],"null_max":4,"null_mean":2.775},"length - 1 mod 83":{"best":3,"ab":[2,40],"null_max":3,"null_mean":2.675},"sum of trigrams after header mod 83":{"best":3,"ab":[33,3],"null_max":4,"null_mean":2.8},"last trigram mod 83":{"best":3,"ab":[38,52],"null_max":4,"null_mean":2.7},"last trigram of previous message mod 83":{"best":3,"ab":[24,7],"null_max":4,"null_mean":2.675},"second trigram of next message  mod 83":{"best":1,"ab":[0,27],"null_max":1,"null_mean":1.0},"number of distinct values mod 83":{"best":3,"ab":[6,70],"null_max":4,"null_mean":2.575},"number of eyes mod 83":{"best":3,"ab":[56,38],"null_max":4,"null_mean":2.8},"header of previous message mod 83":{"best":3,"ab":[5,51],"null_max":4,"null_mean":2.625},"index (internal order 0-8) mod 125":{"best":2,"ab":[3,9],"null_max":3,"null_mean":2.45},"East/West number (1-5) mod 125":{"best":2,"ab":[6,3],"null_max":3,"null_mean":2.4},"length in trigrams mod 125":{"best":3,"ab":[83,117],"null_max":3,"null_mean":2.55},"length - 1 mod 125":{"best":3,"ab":[83,75],"null_max":3,"null_mean":2.45},"sum of trigrams after header mod 125":{"best":3,"ab":[39,65],"null_max":3,"null_mean":2.475},"last trigram mod 125":{"best":2,"ab":[1,2],"null_max":3,"null_mean":2.45},"last trigram of previous message mod 125":{"best":2,"ab":[8,92],"null_max":4,"null_mean":2.55},"second trigram of next message  mod 125":{"best":1,"ab":[0,27],"null_max":1,"null_mean":1.0},"number of distinct values mod 125":{"best":2,"ab":[6,30],"null_max":3,"null_mean":2.45},"number of eyes mod 125":{"best":3,"ab":[111,117],"null_max":4,"null_mean":2.575},"header of previous message mod 125":{"best":3,"ab":[108,105],"null_max":3,"null_mean":2.425}}}}};
+const NAMES = D.names;
+const LONG = {E1:'East 1',W1:'West 1',E2:'East 2',W2:'West 2',E3:'East 3',W3:'West 3',E4:'East 4',W4:'West 4',E5:'East 5'};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chr = v => String.fromCharCode(v + 32);
+const b5 = v => [Math.floor(v/25), Math.floor(v/5)%5, v%5].join('');
+const tip = $('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip(){ tip.style.display = 'none'; }
+
+/* ---------------- eye sprites (11x7, from the game's glyphs) ---------------- */
+const SPR = [
+ ["....###....","..##...##..",".#...#...#.","#...###...#",".#...#...#.","..##...##..","....###...."],
+ ["....###....","..##.#.##..",".#..###..#.","#....#....#",".#.......#.","..##...##..","....###...."],
+ ["....###....","..##...##..",".#....#..#.","#....###..#",".#....#..#.","..##...##..","....###...."],
+ ["....###....","..##...##..",".#.......#.","#....#....#",".#..###..#.","..##.#.##..","....###...."],
+ ["....###....","..##...##..",".#..#....#.","#..###....#",".#..#....#.","..##...##..","....###...."]];
+const PX = 12, PY = 7;   // eye pitch in game pixels; odd rows shift right by 6
+
+function geometry(lines){
+  // returns triangles: [{cells:[[r,c],..], val, cx, cy}], plus size
+  const tris = [];
+  for (let p = 0; p < lines.length; p += 2){
+    const top = lines[p], bot = lines[p+1] || '';
+    for (let m = 0; ; m++){
+      let cells;
+      if (m % 2 === 0){ const i = 3*m/2; cells = [[p,i],[p,i+1],[p+1,i]]; }
+      else { const i = 3*(m-1)/2; cells = [[p+1,i+2],[p+1,i+1],[p,i+2]]; }
+      const rows = [top, bot];
+      if (cells.some(([r,c]) => c >= rows[r-p].length)) break;
+      const d = cells.map(([r,c]) => +rows[r-p][c]);
+      const ctr = cells.map(([r,c]) => [c*PX + (r%2 ? 6 : 0) + 5.5, r*PY + 3.5]);
+      tris.push({cells, digits:d, val:d[0]*25 + d[1]*5 + d[2], ctr,
+        cx:(ctr[0][0]+ctr[1][0]+ctr[2][0])/3, cy:(ctr[0][1]+ctr[1][1]+ctr[2][1])/3});
+    }
+  }
+  const W = Math.max(...lines.map((l,r) => l.length*PX + (r%2?6:0))) + 2, H = lines.length*PY + 2;
+  return {tris, W, H};
+}
+
+function drawEyes(ctx, lines, s, color){
+  ctx.fillStyle = color;
+  lines.forEach((l, r) => { for (let c = 0; c < l.length; c++){
+    const g = SPR[+l[c]], x0 = c*PX + (r%2 ? 6 : 0) + 1, y0 = r*PY + 1;
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 11; x++) if (g[y][x] === '#') ctx.fillRect((x0+x)*s, (y0+y)*s, s, s);
+  }});
+}
+function triPath(ctx, t, s, grow){
+  const cx = t.cx, cy = t.cy; ctx.beginPath();
+  t.ctr.forEach(([x,y], k) => { const X = (cx + (x-cx)*grow + 1)*s, Y = (cy + (y-cy)*grow + 1)*s; k ? ctx.lineTo(X,Y) : ctx.moveTo(X,Y); });
+  ctx.closePath();
+}
+
+/* ---------------- viewer ---------------- */
+const V = {msg:'E1', mode:'plain', cmp:'W1', zoom:2, pin:null, hover:null};
+const GEO = {}; NAMES.forEach(n => GEO[n] = geometry(D.lines[n]));
+function catOf(version, n, i){ const c = D.claim_support[version][n][i]; return c ? c.split(':')[0] : ''; }
+function catColor(cat){ return cat === 'src' ? css('--series-1-wash') : cat === 'shift' ? css('--series-2-wash') : cat === 'same' ? css('--series-3-wash') : null; }
+function renderViewer(){
+  const n = V.msg, g = GEO[n], s = V.zoom, cv = $('vCanvas'), ctx = cv.getContext('2d');
+  cv.width = g.W*s; cv.height = g.H*s; ctx.clearRect(0,0,cv.width,cv.height);
+  const tri = D.tri[n], counts = {}; tri.forEach(v => counts[v] = (counts[v]||0) + 1);
+  const hv = V.pin !== null ? V.pin : (V.hover !== null ? tri[V.hover] : null);
+  g.tris.forEach((t, i) => {
+    let fill = null, stroke = null, dash = null;
+    if (V.mode === 'tri' || V.mode === 'val' || V.mode === 'plain') fill = i % 2 ? css('--series-2-wash') : css('--series-1-wash');
+    if (V.mode === 'rep' && counts[t.val] > 1) fill = css('--series-1-wash');
+    if (V.mode === 'shared'){ const o = D.tri[V.cmp]; if (i < o.length && o[i] === t.val) fill = css('--series-1-wash'); }
+    if (V.mode === 'claimA' || V.mode === 'claimB'){
+      const cat = catOf(V.mode.slice(-1), n, i); fill = catColor(cat); if (cat === 'diff'){ stroke = css('--series-3'); dash = [3,2]; }
+    }
+    if (hv !== null && t.val === hv){ fill = css('--series-2-wash'); stroke = css('--series-2'); dash = null; }
+    if (fill){ triPath(ctx, t, s, 1.3); ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke){ triPath(ctx, t, s, 1.12); ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1, s/1.5); ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+  });
+  drawEyes(ctx, D.lines[n], s, css('--eye'));
+  if ((V.mode === 'val' || V.mode === 'plain' || V.mode.startsWith('claim')) && s >= 2){
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    g.tris.forEach((t, i) => {
+      let txt = V.mode === 'val' ? String(t.val) : V.mode === 'plain' ? (D.sol.plaintexts[n][i] === ' ' ? '␣' : D.sol.plaintexts[n][i]) : (D.claim[V.mode.slice(-1) + n][i] || '');
+      if (txt === '?' ) return;
+      ctx.font = `700 ${Math.max(8, s*4)}px ui-monospace,Menlo,monospace`;
+      ctx.lineWidth = 3; ctx.strokeStyle = css('--eyebg'); ctx.strokeText(txt, (t.cx+1)*s, (t.cy+1)*s);
+      ctx.fillStyle = css('--text'); ctx.fillText(txt, (t.cx+1)*s, (t.cy+1)*s);
+    });
+  }
+  const leg = $('vLegend');
+  if (V.mode.startsWith('claim')) leg.innerHTML = claimLegendHTML();
+  else if (V.mode === 'rep') leg.innerHTML = '<span style="--c:var(--series-1-wash)">value occurs more than once in this message</span><span style="--c:var(--series-2-wash)">hovered or pinned value</span>';
+  else if (V.mode === 'plain') leg.innerHTML = '<span style="--c:var(--series-1-wash)">point-down triangle</span><span style="--c:var(--series-2-wash)">point-up triangle</span><span style="--c:transparent">each triangle is labelled with its decrypted character (␣ = space)</span>';
+  else if (V.mode === 'tri' || V.mode === 'val') leg.innerHTML = '<span style="--c:var(--series-1-wash)">point-down triangle (top, top, bottom)</span><span style="--c:var(--series-2-wash)">point-up triangle (bottom, bottom, top)</span>';
+  else if (V.mode === 'shared') leg.innerHTML = `<span style="--c:var(--series-1-wash)">same value as ${LONG[V.cmp]} at the same index</span>`;
+  else leg.innerHTML = '';
+  $('vCmpL').style.display = V.mode === 'shared' ? '' : 'none';
+  const f = D.facts[NAMES.indexOf(n)];
+  $('vInfo').textContent = `${LONG[n]}: ${f.rows} rows, ${f.eyes} eyes, ${f.len} trigrams, ${f.distinct} distinct values, first trigram ${f.first}.` + (V.pin !== null ? `  Pinned value ${V.pin} (“${chr(V.pin)}”). Click again to unpin.` : '');
+}
+function claimLegendHTML(){
+  return '<span style="--c:var(--series-1-wash)">the quotation itself (no ciphertext basis)</span>' +
+         '<span style="--c:var(--series-2-wash)">copied from another message at an isomorph shift</span>' +
+         '<span style="--c:var(--series-3-wash)">same trigram at the same index as the source message</span>' +
+         '<span style="--c:transparent;--b:1px dashed var(--series-3)">copied to the same index although the trigram differs</span>';
+}
+function hitTri(n, e, cv, s){
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)*(cv.width/r.width)/s - 1, y = (e.clientY - r.top)*(cv.height/r.height)/s - 1;
+  let best = null, bd = 1e9; GEO[n].tris.forEach((t, i) => { const d = (t.cx-x)**2 + ((t.cy-y)*1.6)**2; if (d < bd){ bd = d; best = i; } });
+  return bd < 60 ? best : null;
+}
+function triTip(n, i){
+  const tri = D.tri[n], v = tri[i], occ = []; tri.forEach((x, j) => { if (x === v && j !== i) occ.push(j); });
+  const same = NAMES.filter(m => m !== n && D.tri[m][i] === v);
+  let h = `<b>${LONG[n]} · trigram ${i}</b><br>value <b>${v}</b> · base-5 ${b5(v)} · ASCII+32 “<span class="mono">${esc(chr(v))}</span>”`;
+  h += `<br><b>solved:</b> card ${v} sits in slot ${D.sol.slots[n][i] + 1} → “<span class="mono">${esc(D.sol.plaintexts[n][i] === ' ' ? '␣' : D.sol.plaintexts[n][i])}</span>”`;
+  h += `<br>other occurrences here: ${occ.length ? occ.map(j => j + ' (Δ' + (j - i) + ')').join(', ') : 'none'}`;
+  h += `<br>same value at index ${i} in: ${same.length ? same.join(', ') : 'no other message'}`;
+  h += `<br>index ${i} elsewhere: ` + NAMES.filter(m => m !== n && i < D.tri[m].length).map(m => m + ' ' + D.tri[m][i]).join(' · ');
+  for (const ver of ['A','B']){ const L = D.claim[ver + n][i]; if (L && L !== '?' && L !== '*'){ const c = D.claim_support[ver][n][i].split(':');
+    h += `<br>claim ${ver}: “${esc(L)}” — ${({src:'the quotation itself',same:'copied, same trigram at the same index',diff:'copied to the same index, different trigram',shift:'copied at shift ' + (c[2] > 0 ? '+' : '') + c[2] + ' from ' + c[1]})[c[0]] || ''}`; } }
+  return h;
+}
+function initViewer(){
+  const sel = $('vMsg'), cmp = $('vCmp');
+  NAMES.forEach(n => { sel.add(new Option(LONG[n] + ` (${D.tri[n].length})`, n)); cmp.add(new Option(LONG[n], n)); });
+  cmp.value = 'W1';
+  sel.onchange = () => { V.msg = sel.value; V.pin = null; renderViewer(); markThumbs(); };
+  $('vMode').onchange = e => { V.mode = e.target.value; renderViewer(); };
+  cmp.onchange = () => { V.cmp = cmp.value; renderViewer(); };
+  $('vZoom').oninput = e => { V.zoom = +e.target.value; renderViewer(); };
+  const cv = $('vCanvas');
+  cv.onmousemove = e => { const i = hitTri(V.msg, e, cv, V.zoom); if (i !== V.hover){ V.hover = i; renderViewer(); }
+    if (i === null) hideTip(); else showTip(e, triTip(V.msg, i)); };
+  cv.onmouseleave = () => { V.hover = null; hideTip(); renderViewer(); };
+  cv.onclick = e => { const i = hitTri(V.msg, e, cv, V.zoom); if (i === null) return; const v = D.tri[V.msg][i]; V.pin = V.pin === v ? null : v; renderViewer(); };
+  const box = $('thumbs');
+  NAMES.forEach(n => { const d = document.createElement('div'); d.className = 'thumb'; d.dataset.n = n;
+    d.innerHTML = `<div class="nm">${LONG[n]} · ${D.tri[n].length} trigrams</div>`; const c = document.createElement('canvas'); d.appendChild(c);
+    const g = GEO[n]; c.width = g.W; c.height = g.H; c.style.width = '100%'; drawEyes(c.getContext('2d'), D.lines[n], 1, css('--eye'));
+    d.onclick = () => { sel.value = n; sel.onchange(); $('viewer').scrollIntoView({behavior:'smooth'}); }; box.appendChild(d); });
+  markThumbs(); renderViewer();
+}
+function markThumbs(){ document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('on', t.dataset.n === V.msg)); }
+
+/* ---------------- reading-order diagram ---------------- */
+function drawReading(){
+  const lines = D.lines.E1.slice(0, 2).map(l => l.slice(0, 9)), g = geometry(lines), s = 7, pad = 4, cv = $('readCanvas'), ctx = cv.getContext('2d');
+  cv.width = (g.W + 2*pad)*s; cv.height = (g.H + 2*pad)*s; cv.style.width = '100%'; cv.style.maxWidth = cv.width + 'px';
+  ctx.save(); ctx.translate(pad*s, pad*s);
+  g.tris.forEach((t, i) => { triPath(ctx, t, s, 1.35); ctx.fillStyle = i % 2 ? css('--series-2-wash') : css('--series-1-wash'); ctx.fill();
+    triPath(ctx, t, s, 1.0); ctx.strokeStyle = i % 2 ? css('--series-2') : css('--series-1'); ctx.lineWidth = 2; ctx.stroke(); });
+  drawEyes(ctx, lines, s, css('--eye'));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const halo = (txt, x, y, font, col) => { ctx.font = font; ctx.lineWidth = 4; ctx.strokeStyle = css('--eyebg'); ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); };
+  g.tris.forEach((t, i) => {
+    t.cells.forEach(([r, c], k) => { const x = (c*PX + (r%2?6:0) + 1 + 5.5)*s, y = (r*PY + 1 + (r%2 ? 8.6 : -1.6))*s;
+      halo(String(3*i + k + 1), x, y, `700 ${2.2*s}px ui-monospace,Menlo,monospace`, css('--text')); });
+  });
+  ctx.restore();
+  $('readVals').textContent = g.tris.map((t, i) => `triangle ${i+1}: ${t.digits.join('')} (base 5) = ${t.val}`).join(' · ');
+}
+
+/* ---------------- strip ---------------- */
+function renderStrip(){
+  const box = $('stripBox'), maxL = Math.max(...NAMES.map(n => D.tri[n].length)), showA = $('sClaimA').checked, showB = $('sClaimB').checked;
+  let h = '<div class="srow ruler"><span class="lab"></span>';
+  for (let i = 0; i < maxL; i++) h += `<span class="c">${i % 10 === 0 ? i : (i % 5 === 0 ? '·' : '')}</span>`;
+  h += '</div>';
+  NAMES.forEach(n => {
+    const t = D.tri[n];
+    h += `<div class="srow"><span class="lab">${n}</span>`;
+    t.forEach((v, i) => { const sh = NAMES.some(m => m !== n && D.tri[m][i] === v);
+      h += `<span class="c${sh ? ' sh' : ''}" data-n="${n}" data-i="${i}">${esc(chr(v))}</span>`; });
+    h += '</div>';
+    if ($('sPlain').checked){ const p = D.sol.plaintexts[n]; h += '<div class="srow"><span class="lab sm">plain</span>';
+      for (let i = 0; i < p.length; i++) h += `<span class="c pl" data-n="${n}" data-i="${i}" data-v="P">${esc(p[i] === ' ' ? '·' : p[i])}</span>`;
+      h += '</div>'; }
+    for (const [on, ver] of [[showA,'A'],[showB,'B']]) if (on){
+      const p = D.claim[ver + n]; h += `<div class="srow"><span class="lab sm">claim ${ver}</span>`;
+      for (let i = 0; i < p.length; i++){ const c = catOf(ver, n, i); h += `<span class="c pl ${c}" data-n="${n}" data-i="${i}" data-v="${ver}">${esc(p[i] === '?' ? '' : p[i])}</span>`; }
+      h += '</div>';
+    }
+  });
+  box.innerHTML = h;
+  $('sLegend').innerHTML = '<span style="--c:var(--series-1-wash)">same value as another message at this index (shared section)</span><span style="--c:var(--series-2-wash)">hovered value and its repeats in the same row</span>' + (showA || showB ? claimLegendHTML() : '');
+}
+function initStrip(){
+  $('sClaimA').onchange = renderStrip; $('sClaimB').onchange = renderStrip; $('sPlain').onchange = renderStrip; renderStrip();
+  const box = $('stripBox');
+  box.addEventListener('mouseover', e => {
+    const el = e.target.closest('.c[data-n]'); box.querySelectorAll('.hc,.hv').forEach(x => x.classList.remove('hc','hv'));
+    if (!el){ hideTip(); return; }
+    const n = el.dataset.n, i = +el.dataset.i, v = D.tri[n][i];
+    box.querySelectorAll(`.c[data-i="${i}"]`).forEach(x => x.classList.add('hc'));
+    box.querySelectorAll(`.c[data-n="${n}"]:not([data-v])`).forEach(x => { if (D.tri[n][+x.dataset.i] === v) x.classList.add('hv'); });
+    showTip(e, triTip(n, i));
+  });
+  box.addEventListener('mouseleave', () => { hideTip(); box.querySelectorAll('.hc,.hv').forEach(x => x.classList.remove('hc','hv')); });
+}
+
+/* ---------------- tables ---------------- */
+function table(el, head, rows, numCols){
+  numCols = numCols || [];
+  $(el).innerHTML = '<tr>' + head.map((x, k) => `<th class="${numCols.includes(k) ? 'num' : ''}">${x}</th>`).join('') + '</tr>' +
+    rows.map(r => '<tr>' + r.map((x, k) => `<td class="${numCols.includes(k) ? 'num' : ''}">${x}</td>`).join('') + '</tr>').join('');
+}
+function fillTables(){
+  table('factsTable', ['message','rows','eyes','trigrams','distinct values','first trigram','opening (ASCII+32)'],
+    D.facts.map(f => [LONG[f.name], f.rows, f.eyes, f.len, f.distinct, f.first, '<span class="mono">' + esc(D.tri[f.name].slice(0, 24).map(chr).join('')) + '…</span>']), [1,2,3,4,5]);
+  // claim table
+  const cats = ['src','same','diff','shift'];
+  const lab = {src:'quotation itself', same:'same trigram, same index', diff:'same index, different trigram', shift:'isomorph shift copy'};
+  const rows = [];
+  for (const ver of ['A','B']){
+    NAMES.forEach(n => { const c = {}; D.claim_support[ver][n].forEach(x => { if (x){ const k = x.split(':')[0]; c[k] = (c[k]||0) + 1; } });
+      const known = Object.values(c).reduce((a,b) => a + b, 0);
+      const shifts = [...new Set(D.claim_support[ver][n].filter(x => x.startsWith('shift')).map(x => { const p = x.split(':'); return p[1] + (p[2] > 0 ? '+' : '') + p[2]; }))];
+      rows.push([ver, LONG[n], D.tri[n].length - 1, known, ...cats.map(k => c[k] || ''), shifts.join(', ')]); });
+  }
+  table('claimTable', ['version','message','length','known', ...cats.map(k => lab[k]), 'shifts used'], rows, [2,3,4,5,6,7]);
+  $('cLegend').innerHTML = claimLegendHTML();
+  const A = D.claim_counts.A, B = D.claim_counts.B;
+  $('v-copy').textContent = `Of the ${Object.values(B).reduce((a,b)=>a+b,0)} letters in version B, ${B.src} are the quotations themselves, ${B.shift} are copied at an isomorph shift, ${B.diff} are copied to positions where the trigram differs, and only ${B.same} sit on trigrams identical to those of the message they were copied from. Those are shared sections, which every reading must share anyway.`;
+  // corpus
+  const cr = D.corpus, keys = Object.keys(cr);
+  const nm = {'thricegreatesthe01hermuoft.txt':'Mead, Thrice-Greatest Hermes I','thricegreatesthe02hermuoft.txt':'Mead, Thrice-Greatest Hermes II','thricegreatesthe03hermuoft.txt':'Mead, Thrice-Greatest Hermes III','waite_hm.txt':'Waite, The Hermetic Museum'};
+  let tE4 = 0, tE1 = 0;
+  table('corpusTable', ['book','characters','sentences','breaks at 5, 9, 20','+ punctuation at 118 (East 4 fit)','11-letter repeat at distance 28','+ ends at message end (East 1 fit)'],
+    keys.map(k => { const r = cr[k]; tE4 += r.plus_punct_118; tE1 += r.plus_punct_end;
+      return [nm[k] || k, r.chars.toLocaleString(), r.sentences.toLocaleString(), r.breaks_5_9_20, '<b>' + r.plus_punct_118 + '</b>', r.repeat11_at_28, '<b>' + r.plus_punct_end + '</b>']; }), [1,2,3,4,5,6]);
+  ['v-e4hits','v-e4hits2'].forEach(id => $(id).textContent = tE4); ['v-e1hits','v-e1hits2'].forEach(id => $(id).textContent = tE1);
+  let ex = '';
+  keys.forEach(k => { cr[k].ex_E4.forEach(x => ex += 'East 4 fit  · ' + (nm[k]||k) + '\n  ' + x + '\n'); });
+  keys.forEach(k => { cr[k].ex_E1.forEach(x => ex += 'East 1 fit  · ' + (nm[k]||k) + '\n  ' + x + '\n'); });
+  $('corpusEx').textContent = ex;
+  $('junctionBox').textContent =
+`East 4 (claim) indices 54-70:   t h e t h i n g s t h a t f a l l      (index 68 = "a")
+isomorph pairs, shift +2:       (37,48) (51,61) (52,59) (54,62) (56,68)   -> West 4 = East 4 shifted +2 up to East 4 index 68
+isomorph pairs, shift +3:       (68,86) (69,95) (70,98) (73,77) (84,97) (90,94) (90,100) (94,100) -> +3 from East 4 index 68 on
+
+forced West 4, indices 56-91 (pair (i,j) fixes plaintext i..j):          ??ethingsthatfaallbeneaththeeyeare??
+forced West 4 (deck model: pair (i,j) fixes the shuffles i+1..j):      ???thingsthatfa?llbeneaththeeyeare??
+the claim's published West 4, indices 56-91:                            thethingsth?????llbeneaththeeyeareim`;
+  // evidence table
+  const g = D.gaps;
+  table('evTable', ['observation','eye messages','what chance gives','note'], [
+    ['distinct trigram values', `${D.nvalues} (${D.vmin}–${D.vmax})`, '≈ 125 for random eyes', 'only the orthodox reading order gives an unbroken range'],
+    ['total trigrams', D.facts.reduce((a,f) => a + f.len, 0), '', 'per message: ' + D.facts.map(f => f.len).join(', ')],
+    ['doubled trigram (distance 1)', g[0].raw, g[0].expected.toFixed(1), `P(0 | random) ≈ ${D.p_zero_doubles.toExponential(1)}; the same value <i>can</i> sit at adjacent indices in different messages`],
+    ['distance-2 repeats', g[1].dedup, g[1].expected.toFixed(1), 'low, but see §7: not diagnostic'],
+    ['distance-4 repeats', `${g[3].raw} (${g[3].dedup} once per shared run)`, g[3].expected.toFixed(1), 'mostly copies of isomorph families; ≈13 when counted once per family'],
+    ['index of coincidence ×83', '1.03', '0.97–1.03', 'flat; also flat for C[t]−C[t−1], C[t]+C[t−1], C[t]−C[t−2] (§6.3)'],
+    ['shared openings', 'all 9 share indices 1–2; 6 share 1–5; 4 share 1–9; 3 share 1–20; E1/W1/E2 share 1–24', '', 'the first trigram differs in every message'],
+    ['isomorph clusters (rule of §8)', D.alignments.isomorph.length, '1.65 on random data', "includes all of the community's published isomorph families"],
+  ], []);
+  const ev = D.d4.map(x => `${x.msg} @${x.pos}  ${x.text}`).join('\n'); $('d4list').textContent = ev;
+  $('d4fam').textContent = 'E1/W1/E2 (5 copies of a–b–cb–ac), E3/E4/W4/E5 (4 copies of Lymm\'s A…A pattern), E4/W4/E5 at 90/93/91, and the E4/E5 shared run at 35.';
+  table('miscTable', ['test','result','meaning'], [
+    ['IoC of C[t]−C[t−1] (mod 83), shared runs removed', '1.010', 'not ciphertext autokey over the natural 0–82 order'],
+    ['IoC of C[t]+C[t−1] and C[t]−C[t−2]', '1.008 / 0.991', 'no additive two-step structure in natural order'],
+    ['recency ranks (§6.2): top-5 share', '0.194 vs 0.169 random (p ≈ 0.02, driven by rank 3)', 'move-to-front/back with letter alphabet ruled out'],
+    ['recency ranks: maximum', '66 vs 64 random', 'no bounded index range'],
+    ['Reddit claim: repeated trigrams vs equal letters in East 4', '5 / 88 (5.7%) vs 6.2% base rate; p = 0.68', 'no link between the claimed text and the ciphertext'],
+  ], []);
+  table('scoreTable', ['family','doubles per 1000','distance-2 per 1000','opening','isomorph'],
+    D.scorecard.map(r => { const good = r.doubles < 0.5 && r.opening > 0.95 && r.isomorph > 0.95;
+      return [(good ? '<span class="chk-ok">✓</span> ' : '') + esc(r.model), r.doubles.toFixed(1), r.d2.toFixed(1), r.opening.toFixed(2), (r.isomorph||0).toFixed(2)]; }), [1,2,3,4]);
+  table('d2Table', ['family','median distance-2 repeats per 1036 letters','10th percentile','share of keys with ≤ 5 (eyes: 5)'],
+    Object.entries(D.d2keys).map(([k, r]) => [esc(k), r.median, r.p10, r.frac_le5.toFixed(2)]), [1,2,3]);
+  $('realClusters').textContent = D.alignments.isomorph.length; $('nullClusters').textContent = 'about 1.65 (0–6)';
+}
+
+/* ---------------- round 2 tables ---------------- */
+function fillRound2(){
+  const R = D.r2, cc = R.chain_clean, wc = R.window_cycles, wp = R.window_pairs_planted, dh = R.chain_dihedral;
+  const pct = (a, b) => `${a} of ${b} (${(100*a/b).toFixed(0)}%)`;
+  table('r2chain', ['test','planted ciphertext autokey (control)','eye messages'], [
+    ['clean isomorph windows', cc.planted.windows, cc.windows.length],
+    ['windows that contradict the family on their own', wc.planted_bad, wc.n_bad + ' (West 1 → East 3 +31 maps a value to itself)'],
+    ['pairs of windows that contradict each other', pct(wp.bad, wp.total) + ' (three plants)', pct(wc.bad_pairs.length, wc.good*(wc.good-1)/2)],
+    ['largest consistent set, adding windows strongest first', `${cc.planted.kept} of ${cc.planted.windows} (drops exactly its 2 bad windows)`, `<span class="chk-bad">${cc.greedy_kept.length} of ${cc.windows.length}</span>`],
+    ['deleting any 0–3 windows makes the rest consistent?', 'yes (2 deletions)', '<span class="chk-bad">no</span> (all 3,304 deletion sets fail)'],
+    ['dihedral family (copies related by y = ±x + d)', `${dh.planted_kept} of ${dh.planted_n} kept`, `<span class="chk-bad">${dh.kept} of ${dh.n} kept</span>`],
+  ], []);
+  const ds = R.deck_swap, dc = R.deck_cut;
+  table('r2deck', ['deck move per letter','what the ciphertext must show','planted control','eye messages','verdict'], [
+    ['take card at position p, show it, move it to the front (or back)', 'recency ranks of repeats = a few letter codes (round 1, §6.2)', 'peaked', 'flat up to rank 66', '<span class="tag neg">ruled out</span>'],
+    ['swap the top card with the card at position p, show the new top', 'position code h[t] (h = C[t] at a first occurrence, else h[prev(C[t])+1]) identical in copies of the same plaintext',
+      `${(100*ds.planted_h1.rate).toFixed(0)}–${(100*ds.planted_h3.rate).toFixed(0)}% equal (chance 1–2%)`, `${ds.eyes.agree} of ${ds.eyes.total} equal (${(100*ds.eyes.rate).toFixed(1)}%; chance ${(100*ds.eyes.null_mean/ds.eyes.total).toFixed(1)}%)`, '<span class="tag neg">ruled out</span>'],
+    ['swap with position p, show the new top, then cut the deck by a fixed amount', 'gap back to the previous occurrence depends only on the letter, so copies share even long-range gaps',
+      'all equal (by construction)', `${dc.agree} of ${dc.total} equal (${dc.expected.toFixed(1)} by chance)`, '<span class="tag neg">ruled out</span>'],
+  ], []);
+  const r = R.deck_resync2, rows = [];
+  for (const [fam, lab] of [['swaps','base + m random transpositions'],['topswap','base + swap(top, k) + m−1 random transpositions']])
+    for (const m of [1,2,3,4,6]){ const x = r[fam + '_' + m]; const fit = x.sub >= 8.5 && x.sub <= 12.8 && x.unrelated_per_1000 <= 16;
+      rows.push([(fit ? '<span class="chk-ok">✓</span> ' : '') + lab, m, x.sub.toFixed(1), x.ins.toFixed(1), x.unrelated_per_1000.toFixed(1), x.doubles_per_1000.toFixed(1)]); }
+  rows.push(['<b>eye messages</b>', '', '11 (East 4/East 5)', '≈ 0', '14', '0']);
+  table('r2resync', ['deck family (each letter = common base shuffle B, then…)','m','re-agreement in 18 positions after a 4-letter substitution','agreement at the shifted alignment after an inserted letter','coincidence of unrelated text per 1000','doubled trigrams per 1000'], rows, [1,2,3,4,5]);
+  const h = R.header, order = [8,0,1,2,3,4,5,6,7];
+  table('r2header', ['chain order','message','first trigram','base-5 digits','first eye','second eye','second eye + 1 = first eye of the previous message?'],
+    order.map((k, i) => { const d = h.digits[k], prev = i ? h.digits[order[i-1]] : null;
+      return [i + 1, LONG[NAMES[k]], h.headers[k], d.join(''), d[0], d[1], prev ? (d[1] + 1 === prev[0] ? '<span class="chk-ok">yes</span>' : '<span class="chk-bad">no</span>') : '(head of the chain)']; }), [0,2,4,5]);
+  $('r2headtxt').innerHTML = `In the game's internal order (East 1 … East 5, cyclic) the relation holds ${h.pattern_count} of 9 times. I tried the same test on random headers (distinct values 27–82, matching the observed range) over all ${h.n_relations} relations of this kind: any digit of one header against any digit of a header 1–4 places later, offsets −3 to +3. One of them reaches 8 of 9 by chance with probability ${h.p_any}; the observed relation itself, with probability below 0.00005. The only order with no break starts at East 5, the message with no West twin. Linear fits of the header (mod 83 or mod 125) against the message number, East/West number, length, checksum, last trigram, distinct count, eye count, or the previous message's header or last trigram all reach at most 3 of 9. That is exactly what random headers reach.`;
+}
+
+/* ---------------- charts ---------------- */
+function barLine(el, xs, bars, line, opt){
+  const W = 1000, H = 260, L = 44, R = 12, T = 14, B = 34, n = xs.length;
+  const ymax = Math.max(...bars, ...line) * 1.12, bw = (W - L - R) / n;
+  const y = v => T + (H - T - B) * (1 - v / ymax);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(opt.label)}">`;
+  const step = ymax > 40 ? 10 : 5;
+  for (let v = 0; v <= ymax; v += step) s += `<line class="ax" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  xs.forEach((x, k) => { const bx = L + k*bw + 1, bh = y(0) - y(bars[k]), w = Math.max(1, bw - 2);
+    s += `<path d="${roundedTop(bx, y(bars[k]), w, bh, Math.min(4, w/2))}" fill="${css('--series-1')}"/>`;
+    if (opt.tick(x)) s += `<text x="${bx + w/2}" y="${H - B + 16}" text-anchor="middle">${x}</text>`;
+    s += `<rect class="hit" x="${L + k*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-k="${k}"/>`; });
+  s += `<polyline points="${xs.map((x,k) => `${L + k*bw + bw/2},${y(line[k])}`).join(' ')}" fill="none" stroke="${css('--null')}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--text-2')}" stroke-width="1"/>`;
+  s += `<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle">${esc(opt.xlab)}</text></svg>`;
+  const box = $(el); box.innerHTML = s;
+  box.querySelectorAll('.hit').forEach(r => { r.onmousemove = e => showTip(e, opt.tip(+r.dataset.k)); r.onmouseleave = hideTip; });
+}
+function roundedTop(x, y, w, h, r){ if (h <= 0) return ''; r = Math.min(r, h);
+  return `M${x},${y+h} L${x},${y+r} Q${x},${y} ${x+r},${y} L${x+w-r},${y} Q${x+w},${y} ${x+w},${y+r} L${x+w},${y+h} Z`; }
+function charts(){
+  const g = D.gaps;
+  barLine('gapChart', g.map(r => r.d), g.map(r => r.dedup), g.map(r => r.expected), {label:'Repeat distances', xlab:'distance between identical trigrams', tick:() => true,
+    tip:k => `<b>distance ${g[k].d}</b><br>${g[k].raw} pairs (${g[k].dedup} with shared runs counted once)<br>random expectation ${g[k].expected.toFixed(1)}`});
+  const m = D.mtf, xs = [...Array(67).keys()];
+  barLine('rankChart', xs, xs.map(i => m.eye[i] || 0), xs.map(i => m.null[i] || 0), {label:'Recency ranks', xlab:'recency rank = number of distinct trigrams since the previous occurrence', tick:x => x % 5 === 0,
+    tip:k => `<b>rank ${k}</b><br>eye messages: ${m.eye[k] || 0}<br>random no-doubles mean: ${(m.null[k] || 0).toFixed(1)}`});
+}
+
+/* ---------------- crib propagator ---------------- */
+const P = {inputs:{}, enabled:[]};
+function alignmentList(){
+  const out = [];
+  D.alignments.literal.forEach(r => { const weak = r.start > 1 && r.end - r.start < 3;   // 3-long runs after a divergence
+    out.push({kind:'literal', a:r.a, b:r.b, shift:0, s0:r.start, s1:r.end, on:!weak,
+      label:`${r.a} = ${r.b} at the same index, ${r.start}–${r.end} (identical trigrams)` + (weak ? ' — short run after divergence, off by default' : '')}); });
+  D.alignments.isomorph.forEach(r => out.push({kind:'iso', a:r.a, b:r.b, shift:r.shift, s0:r.span[0], s1:r.span[1],
+    on:true, pairs:r.pairs, label:`${r.a} ${r.span[0]}–${r.span[1]} → ${r.b} ${r.span[0] + r.shift}–${r.span[1] + r.shift} (shift ${r.shift > 0 ? '+' : ''}${r.shift}; ${r.pairs.length} pairs)`}));
+  return out;
+}
+const ALS = alignmentList();
+function initProp(){
+  const box = $('pInputs');
+  NAMES.forEach(n => { const d = document.createElement('div'); d.className = 'prow';
+    d.innerHTML = `<span class="lab">${n}</span><input type="text" id="pin-${n}" spellcheck="false">`; box.appendChild(d);
+    d.querySelector('input').oninput = runProp; });
+  const al = $('pAlign'); al.innerHTML = ALS.map((a, k) => `<label><input type="checkbox" data-k="${k}"${a.on ? ' checked' : ''}> ${esc(a.label)}</label>`).join('');
+  al.querySelectorAll('input').forEach(c => c.onchange = runProp);
+  $('pAlCount').textContent = `${D.alignments.literal.length} literal runs + ${D.alignments.isomorph.length} isomorph clusters`;
+  $('pModel').onchange = runProp; $('pLoadA').onclick = () => loadClaim('A'); $('pLoadB').onclick = () => loadClaim('B');
+  $('pClear').onclick = () => { NAMES.forEach(n => $('pin-' + n).value = ''); runProp(); };
+  loadClaim('A');
+}
+function loadClaim(ver){
+  NAMES.forEach(n => { $('pin-' + n).value = (n === 'E4' || (ver === 'B' && n === 'E1')) ? D.claim[ver + n] : ''; });
+  if (ver === 'B') $('pin-E1').value = '*' + '?'.repeat(31) + D.claim.BE1.slice(32);
+  runProp();
+}
+function runProp(){
+  const off = {}; let base = 0; NAMES.forEach(n => { off[n] = base; base += D.tri[n].length; });
+  const par = [...Array(base).keys()], find = x => { while (par[x] !== x){ par[x] = par[par[x]]; x = par[x]; } return x; };
+  const unite = (x, y) => { x = find(x); y = find(y); if (x !== y) par[x] = y; };
+  const deck = $('pModel').value === 'deck';
+  document.querySelectorAll('#pAlign input').forEach(c => { if (!c.checked) return; const a = ALS[+c.dataset.k];
+    let ks = [];
+    if (a.kind === 'iso' && deck){ const set = new Set(); a.pairs.forEach(([i, j]) => { if (j - i <= 20) for (let k = i + 1; k <= j; k++) set.add(k); }); ks = [...set]; }
+    else for (let k = a.s0; k <= a.s1; k++) ks.push(k);
+    ks.forEach(k => { const j = k + a.shift; if (k < D.tri[a.a].length && j >= 0 && j < D.tri[a.b].length) unite(off[a.a] + k, off[a.b] + j); }); });
+  const given = {}, cls = {};
+  NAMES.forEach(n => { const s = $('pin-' + n).value; for (let i = 0; i < D.tri[n].length; i++){ const ch = s[i];
+    if (ch && ch !== '?' && ch !== '*' && ch !== ' '){ given[off[n] + i] = ch; const r = find(off[n] + i); (cls[r] = cls[r] || new Set()).add(ch); } } });
+  // forced near-doubles: class containing two positions of one message within distance 2
+  const members = {}; for (let x = 0; x < base; x++){ const r = find(x); (members[r] = members[r] || []).push(x); }
+  const dbl = new Set(), dblList = [];
+  Object.values(members).forEach(ms => { if (ms.length < 2) return;
+    NAMES.forEach(n => { const ps = ms.filter(x => x >= off[n] && x < off[n] + D.tri[n].length).map(x => x - off[n]).sort((a,b) => a - b);
+      for (let k = 1; k < ps.length; k++) if (ps[k] - ps[k-1] <= 2){ dbl.add(off[n] + ps[k]); dbl.add(off[n] + ps[k-1]);
+        const L = cls[find(off[n] + ps[k])]; dblList.push(`${n} ${ps[k-1]} = ${n} ${ps[k]}` + (L ? `  → forced letter “${[...L].join('/')}” twice` : '  (no letter given yet)')); } }); });
+  let h = '', nGiven = 0, nDer = 0, nBad = 0; const maxL = Math.max(...NAMES.map(n => D.tri[n].length));
+  h += '<div class="srow ruler"><span class="lab"></span>'; for (let i = 0; i < maxL; i++) h += `<span class="c">${i % 10 === 0 ? i : (i % 5 === 0 ? '·' : '')}</span>`; h += '</div>';
+  NAMES.forEach(n => { h += `<div class="srow"><span class="lab">${n}</span>`;
+    for (let i = 0; i < D.tri[n].length; i++){ const x = off[n] + i, L = cls[find(x)]; let cl = 'c', t = '';
+      if (L && L.size > 1){ cl += ' bad'; t = '!'; nBad++; }
+      else if (given[x] !== undefined){ cl += ' given'; t = given[x]; nGiven++; }
+      else if (L){ cl += ' der'; t = [...L][0]; nDer++; }
+      else t = '·';
+      if (dbl.has(x)) cl += ' dbl';
+      h += `<span class="${cl}" title="${n} ${i}${L ? ': ' + esc([...L].join(' / ')) : ''}">${esc(t)}</span>`; }
+    h += '</div>'; });
+  $('pOut').innerHTML = h;
+  $('pSummary').innerHTML = `<span>letters given</span><b>${nGiven}</b><span>letters forced elsewhere</span><b>${nDer}</b><span>conflicting positions</span><b class="${nBad ? 'chk-bad' : 'chk-ok'}">${nBad}</b><span>letters forced to repeat within 2 places</span><b class="${dblList.length ? 'chk-bad' : 'chk-ok'}">${dblList.length}</b>`;
+  $('pDoubles').textContent = dblList.length ? 'Positions forced to hold the same letter within two places of each other:\n' + dblList.join('\n') : 'No near-doubles forced by the enabled alignments.';
+}
+
+/* ---------------- encoder / decoder ---------------- */
+function decodeEyes(txt){
+  const rows = txt.replace(/5/g, '\n').split(/\n+/).map(r => r.replace(/[^0-4]/g, '')).filter(r => r.length);
+  const vals = []; const errs = [];
+  for (let p = 0; p < rows.length; p += 2){
+    const g = geometry([rows[p], rows[p+1] || '']); const used = g.tris.length * 3;
+    if (used !== rows[p].length + (rows[p+1] || '').length) errs.push(`row pair ${p/2 + 1}: ${rows[p].length}+${(rows[p+1]||'').length} eyes do not split into whole triangles`);
+    g.tris.forEach(t => vals.push(t.val));
+  }
+  return {rows, vals, errs};
+}
+function encodeVals(vals){
+  const rows = [];
+  for (let k = 0; k < vals.length; k += 26){
+    const chunk = vals.slice(k, k + 26), n = chunk.length, gr = Math.floor(n/2), r = n % 2;
+    const tl = 3*gr + 2*r, bl = 3*gr + r, top = Array(tl).fill('0'), bot = Array(bl).fill('0');
+    chunk.forEach((v, m) => { const d = [Math.floor(v/25), Math.floor(v/5)%5, v%5];
+      let cells; if (m % 2 === 0){ const i = 3*m/2; cells = [[0,i],[0,i+1],[1,i]]; } else { const i = 3*(m-1)/2; cells = [[1,i+2],[1,i+1],[0,i+2]]; }
+      cells.forEach(([rr, c], q) => (rr ? bot : top)[c] = String(d[q])); });
+    rows.push(top.join(''), bot.join(''));
+  }
+  return rows;
+}
+function drawTo(cvId, rows){ const g = geometry(rows), s = 2, cv = $(cvId), ctx = cv.getContext('2d');
+  cv.width = g.W*s; cv.height = g.H*s; ctx.clearRect(0,0,cv.width,cv.height); drawEyes(ctx, rows, s, css('--eye')); }
+function initCodec(){
+  $('dEx').onclick = () => { $('dIn').value = D.lines.E1.map(l => l + '5').join('\n'); $('dGo').onclick(); };
+  $('dGo').onclick = () => { const r = decodeEyes($('dIn').value);
+    $('dOut').textContent = (r.errs.length ? 'warning: ' + r.errs.join('; ') + '\n\n' : '') +
+      `${r.vals.length} trigrams\nvalues:   ${r.vals.join(' ')}\nbase-5:   ${r.vals.map(b5).join(' ')}\nASCII+32: ${r.vals.map(v => v <= 94 ? chr(v) : '¿').join('')}` +
+      (r.vals.some(v => v > 82) ? '\nnote: values above 82 never occur in the real messages' : ''); };
+  $('eGo').onclick = () => { const txt = $('eIn').value; let vals;
+    if ($('eAscii').checked) vals = [...txt].map(c => c.charCodeAt(0) - 32);
+    else vals = txt.split(/[^0-9]+/).filter(x => x !== '').map(Number);
+    const bad = vals.filter(v => !(v >= 0 && v <= 124));
+    if (bad.length){ $('eOut').textContent = 'out of range (0–124): ' + bad.join(' '); return; }
+    const rows = encodeVals(vals); $('eOut').textContent = `${vals.length} trigrams → ${rows.length} rows\n` + rows.map(r => r + '5').join('\n'); drawTo('eCanvas', rows); };
+  $('eGo').onclick(); $('dEx').onclick();
+  $('tEnc').onclick = () => { const r = toyEncrypt($('tIn').value, +$('tHead').value, $('tKey').value);
+    if (r.err){ $('tOut').textContent = r.err; return; }
+    const rows = encodeVals(r.vals); drawTo('tCanvas', rows);
+    let dbl = 0; for (let i = 1; i < r.vals.length; i++) if (r.vals[i] === r.vals[i-1]) dbl++;
+    $('tOut').textContent = `values (${r.vals.length}): ${r.vals.join(' ')}\nASCII+32: ${r.vals.map(chr).join('')}\ndoubled trigrams: ${dbl}\neye rows:\n` + rows.map(x => x + '5').join('\n'); };
+  $('tDec').onclick = () => { const m = $('tOut').textContent.match(/values \(\d+\): ([0-9 ]+)/); if (!m){ $('tOut').textContent = 'encipher something first (or paste "values (n): …")'; return; }
+    const vals = m[1].trim().split(/\s+/).map(Number); const r = toyDecrypt(vals, $('tKey').value);
+    $('tOut').textContent += `\n\ndeciphered: header ${r.head}, text “${r.text}”`; };
+  $('tEnc').onclick();
+}
+const TA = " abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;:'!?-()";
+function toyKey(kw){
+  const seen = new Set(), sig = []; for (const ch of kw){ const v = ch.charCodeAt(0) % 83; if (!seen.has(v)){ seen.add(v); sig.push(v); } }
+  for (let v = 0; v < 83; v++) if (!seen.has(v)){ sig.push(v); }
+  let a = 3, b = 0; for (const ch of kw){ b = (b*31 + ch.charCodeAt(0)) % 82; } a = [3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39][b % 19];
+  const step = p => 1 + ((a*p + b) % 82);     // 1..82: never zero, so no doubled symbol
+  return {sig, inv:Object.fromEntries(sig.map((v, k) => [v, k])), step};
+}
+function toyEncrypt(text, head, kw){
+  if (!(head >= 0 && head <= 82)) return {err:'header must be 0–82'};
+  const K = toyKey(kw || 'x'), vals = [K.sig[head]]; let x = 0;
+  for (const ch of text){ const p = TA.indexOf(ch); if (p < 0) return {err:`character “${ch}” is not in the toy alphabet`}; x = (x + K.step(p)) % 83; vals.push(K.sig[x]); }
+  return {vals};
+}
+function toyDecrypt(vals, kw){
+  const K = toyKey(kw || 'x'), inv = {}; for (let p = 0; p < TA.length; p++) inv[K.step(p)] = p;
+  let prev = 0, out = ''; for (let t = 1; t < vals.length; t++){ const x = K.inv[vals[t]]; const d = ((x - prev) % 83 + 83) % 83; out += inv[d] !== undefined ? TA[inv[d]] : '¿'; prev = x; }
+  return {head:K.inv[vals[0]], text:out};
+}
+
+/* ---------------- solved cipher (round 3) ---------------- */
+const SOL = D.sol;
+const ALPH = SOL.alpha;                       // slot -> character ('' = unknown)
+const ORDER9 = ['E1','W1','E2','W2','E3','W3','E4','W4','E5'];
+const vis = ch => ch === ' ' ? '␣' : ch;
+function riffle(e){ const nd = new Array(83); for (let i = 0; i < 42; i++) nd[2*i] = e[41+i]; for (let i = 0; i < 41; i++) nd[2*i+1] = e[i]; return nd; }
+function solWalk(cards){
+  let d = SOL.deck0.slice(); const st = [];
+  for (const c of cards){
+    const p = d.indexOf(c); if (p < 0) return {err:`value ${c} is not a card (0–82)`};
+    const before = d.slice(), last = d[82], mid = d.slice(); mid.splice(p, 0, mid.pop());
+    const after = riffle(mid); st.push({c, p, ch: ALPH[p], last, before, mid, after}); d = after;
+  }
+  return {st};
+}
+function solEncrypt(text){
+  let d = SOL.deck0.slice(); const out = [];
+  for (const ch of text){ const p = ALPH.indexOf(ch); if (ch === '' || p < 0) return {err:`“${ch}” is not one of the 40 known characters`};
+    out.push(d[p]); d.splice(p, 0, d.pop()); d = riffle(d); }
+  return {vals: out};
+}
+function fillSolution(){
+  $('sumTexts').textContent = ORDER9.map(n => `${LONG[n].padEnd(7)} ${SOL.plaintexts[n]}`).join('\n');
+  let h = '<tr><th>no.</th><th>message</th><th class="num">trigrams</th><th>plaintext</th></tr>';
+  ORDER9.forEach((n, k) => h += `<tr><td class="num">${k+1}</td><td>${LONG[n]}</td><td class="num">${D.tri[n].length}</td><td>${esc(SOL.plaintexts[n])}</td></tr>`);
+  $('solTable').innerHTML = h;
+  // alphabet table: 83 slots in rows of 21 (slot numbers counted from 1)
+  const used = new Set(); ORDER9.forEach(n => SOL.slots[n].forEach(p => used.add(p)));
+  let a = '';
+  for (let r = 0; r < 83; r += 21){
+    a += '<tr><th>slot</th>' + Array.from({length: Math.min(21, 83 - r)}, (_, k) => `<td class="num small">${r+k+1}</td>`).join('') + '</tr>';
+    a += '<tr><th>char</th>' + Array.from({length: Math.min(21, 83 - r)}, (_, k) => { const p = r + k, c = ALPH[p];
+      return `<td class="mono" style="text-align:center;${used.has(p) ? 'font-weight:700' : 'color:var(--muted)'}">${c ? esc(vis(c)) : '·'}</td>`; }).join('') + '</tr>';
+  }
+  $('alphaTable').innerHTML = a;
+}
+/* stepper */
+const ST = {msg:'E1', k:0, timer:null, walk:null};
+function deckHTML(title, deck, mark){
+  // mark: slot -> class
+  let h = `<div class="small" style="margin:8px 0 2px;font-weight:600">${title}</div><div class="deckbox">`;
+  for (const [lo, hi] of [[0, 41], [41, 83]]){
+    h += '<div class="deckrow">';
+    for (let p = lo; p < hi; p++) h += `<span class="dc ${mark[p] || ''}" data-p="${p}" data-c="${deck[p]}"><b>${deck[p]}</b><i>${ALPH[p] ? esc(vis(ALPH[p])) : '·'}</i></span>`;
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function renderStepper(){
+  const W = ST.walk, n = W.length, k = Math.max(0, Math.min(ST.k, n - 1)); ST.k = k;
+  $('stRange').max = n - 1; $('stRange').value = k;
+  const s = W[k], txt = SOL.plaintexts[ST.msg];
+  $('stPos').textContent = `${k + 1} / ${n}`;
+  $('stText').innerHTML = esc(txt.slice(0, k)) + `<b style="background:var(--series-2-wash);outline:1px solid var(--series-2)">${esc(vis(txt[k]))}</b>` + `<span style="color:var(--muted)">${esc(txt.slice(k + 1))}</span>` +
+    `\n\ntriangle ${k}: card ${s.c} is in slot ${s.p + 1} → “${esc(vis(s.ch))}”.  Bottom card ${s.last} moves up into slot ${s.p + 1}; cards in slots ${s.p + 1}–82 move down one place; then the riffle.`;
+  const m1 = {}; m1[s.p] = 'sel'; m1[82] = 'mov';
+  const m2 = {}; m2[s.p] = 'mov'; for (let p = s.p + 1; p < 83; p++) m2[p] = p === s.p + 1 ? 'sel' : 'sh';
+  const m3 = {}; s.after.forEach((c, p) => { if (c === s.c) m3[p] = 'sel'; else if (c === s.last) m3[p] = 'mov'; });
+  $('stDecks').innerHTML = deckHTML('1. before this character: the triangle shows the card in the chosen slot', s.before, m1) +
+    deckHTML('2. the bottom card moves up into the chosen slot', s.mid, m2) +
+    deckHTML('3. after the riffle (new slot = 2 × old slot mod 83, counting from 1): this is the deck for the next character', s.after, m3);
+}
+function initStepper(){
+  const sel = $('stMsg'); ORDER9.forEach((n, k) => sel.add(new Option(`${k+1}. ${LONG[n]}`, n)));
+  const load = () => { ST.msg = sel.value; ST.walk = solWalk(D.tri[ST.msg]).st; ST.k = 0; renderStepper(); };
+  sel.onchange = load;
+  const stop = () => { if (ST.timer){ clearInterval(ST.timer); ST.timer = null; $('stPlay').textContent = '▶ play'; } };
+  $('stFirst').onclick = () => { stop(); ST.k = 0; renderStepper(); };
+  $('stLast').onclick = () => { stop(); ST.k = ST.walk.length - 1; renderStepper(); };
+  $('stPrev').onclick = () => { stop(); ST.k--; renderStepper(); };
+  $('stNext').onclick = () => { stop(); ST.k++; renderStepper(); };
+  $('stRange').oninput = e => { stop(); ST.k = +e.target.value; renderStepper(); };
+  $('stPlay').onclick = () => { if (ST.timer){ stop(); return; } $('stPlay').textContent = '❚❚ pause';
+    ST.timer = setInterval(() => { if (ST.k >= ST.walk.length - 1){ stop(); return; } ST.k++; renderStepper(); }, 450); };
+  $('stDecks').addEventListener('mousemove', e => { const el = e.target.closest('.dc'); if (!el){ hideTip(); return; }
+    const p = +el.dataset.p; showTip(e, `slot ${p + 1} (index ${p}) · card ${el.dataset.c}<br>stands for: ${ALPH[p] ? '“' + esc(vis(ALPH[p])) + '”' : 'unknown (never used)'}`); });
+  $('stDecks').addEventListener('mouseleave', hideTip);
+  load();
+}
+/* codec */
+function initSolCodec(){
+  const ls = $('xLoad'); ls.add(new Option('—', '')); ORDER9.forEach((n, k) => ls.add(new Option(`${k+1}. ${LONG[n]}`, n)));
+  ls.onchange = () => { if (ls.value){ $('xIn').value = SOL.plaintexts[ls.value]; $('xEnc').onclick(); } };
+  $('xEnc').onclick = () => {
+    const text = $('xIn').value.replace(/\n/g, ' '), r = solEncrypt(text);
+    if (r.err){ $('xOut').textContent = r.err; return; }
+    const rows = encodeVals(r.vals); drawTo('xCanvas', rows);
+    const match = ORDER9.find(n => D.lines[n].length === rows.length && D.lines[n].every((l, i) => l === rows[i]));
+    $('xOut').textContent = `${r.vals.length} characters → ${r.vals.length} cards → ${rows.length} eye rows` +
+      (match ? `\n✓ identical, eye for eye, to the game's ${LONG[match]}` : '') +
+      `\ncards: ${r.vals.join(' ')}\n\neye rows (5 = end of row):\n` + rows.map(x => x + '5').join('\n');
+  };
+  $('yEx').onclick = () => { $('yIn').value = D.lines.W4.map(l => l + '5').join('\n'); $('yDec').onclick(); };
+  $('yDec').onclick = () => {
+    const raw = $('yIn').value; let vals, note = '';
+    const lines = raw.split(/\n+/).map(x => x.trim()).filter(x => x);
+    if (lines.length && lines.every(l => /^[0-5]+$/.test(l)) && lines.some(l => l.length > 12)){
+      const r = decodeEyes(raw); vals = r.vals; note = (r.errs.length ? 'warning: ' + r.errs.join('; ') + '\n' : '') + `read ${r.rows.length} eye rows → ${vals.length} trigrams\n`;
+    } else vals = raw.split(/[^0-9]+/).filter(x => x !== '').map(Number);
+    if (!vals.length){ $('yOut').textContent = 'nothing to decrypt'; return; }
+    const w = solWalk(vals); if (w.err){ $('yOut').textContent = w.err; return; }
+    const txt = w.st.map(s => s.ch || '¿').join('');
+    $('yOut').textContent = note + `plaintext: ${txt}\nslots:     ${w.st.map(s => s.p + 1).join(' ')}` + (txt.includes('¿') ? '\n¿ = a slot whose character is unknown' : '');
+  };
+  $('xEnc').onclick(); $('yEx').onclick();
+}
+/* how close */
+const MISSED = [
+ ['R1', 'Eye reading: 1,036 trigrams, values 0–82, community reading order', 'The same 83 values are the card labels.', 'ok', 'right'],
+ ['R1', 'The “Hermetic” claim is not a decipherment', `East 4 is “7. If our God has no eyes…”. The claim's letters match the truth at ${SOL.claim.A.same_index} of ${SOL.claim.A.known} filled positions (version A), the same as chance.`, 'ok', 'right'],
+ ['R1', 'The claim forces an extra letter into West 4 at East 4 index 68/69 (“fa<b>a</b>ll”)', 'West 4 has “hands” where East 4 has “eyes”: exactly one extra letter at that point.', 'ok', 'right'],
+ ['R1', 'Move-to-front / move-to-back decks ruled out', 'The real move is bottom card into the chosen slot, then a riffle.', 'ok', 'right'],
+ ['R1', 'The distance-4 excess comes from copies of the same phrases', `17 of the 26 distance-4 repeats sit inside “our G” of “our God”, which occurs 17 times; the cipher always repeats a card there.`, 'ok', 'right'],
+ ['R1', 'No doubled trigram means the cipher forbids repeats', `It allows them for ${SOL.forbidden.length} character pairs; none occurs in these texts (§6.2).`, 'neg', 'wrong'],
+ ['R1', 'Scorecard: a deck of 83 cards, with the first trigram outside the chain', 'Deck of 83 cards: right. But the message number is enciphered like any character; the openings survive because its slot is at the bottom (§6.1).', 'open', 'half right'],
+ ['R2.1', 'Cyclic / arithmetic families (ciphertext autokey, Alberti, progressive) excluded exactly', 'True: the cipher is a deck, and copies of a phrase are related by relabellings that are not powers of one cycle.', 'ok', 'right'],
+ ['R2.2', 'Swap-top and swap-then-cut decks excluded', 'True.', 'ok', 'right'],
+ ['R2.2', 'Remaining model: common base shuffle + 2–4 random transpositions per letter', 'Base shuffle = perfect riffle (doubling mod 83). The per-letter change is one card moved from the bottom, which shifts a run by one place. The swap count was fitted to the same partial re-agreement that the real drift produces (§6.1), but the form was wrong, and it cannot be searched without the start deck.', 'open', 'close'],
+ ['R2.3', 'Header chain: first eye(k) = second eye(k+1) + 1, p ≈ 0.001; East 5 comes first', 'The openings are the last nine cards of a seeded shuffle, in message order 1–9 = East 1, West 1, …, East 5. The chain is a coincidence, and East 5 is message 9.', 'neg', 'wrong'],
+ ['R2.4', 'East 4, West 4, East 5 are one text with a few edits', '“If our God has no eyes / hands / ears, how can our God see / feel / hear? …”', 'ok', 'right'],
+ ['R2.4', 'East 5 vs East 4: same-length change at 21–24, one extra letter at 43–51, then shifted by one', '“eyes” → “ears” (same length); “see” → “hear” (+1).', 'ok', 'right'],
+ ['R2.4', 'West 4 vs East 4: +1 near 21–24, +1 at 41–45, +1 at 68/69', '“eyes” → “hands” (+1), “see” → “feel” (+1), “eyes” → “hands” (+1).', 'ok', 'right'],
+ ['R2.4', 'West 1 vs East 1: different at 25–28 and 33–36, two extra letters by 68', '“gold” → “life” (25–28) and “make” → “create” (+2): right. But 33–36 (“ the ”) is the same text; the ciphertext differs only because the decks had drifted.', 'open', 'mostly right'],
+ ['R2.4', 'East 2 vs East 1: five extra letters by 30, seven more by 68', '“gold” → “happiness” (+5), then “make” → “create” (+2) and “gold” → “happiness” (+5).', 'ok', 'right'],
+ ['R2.4', 'A phrase twice in East 1, West 1, East 2, 28 / 30 / 35 apart', '“…the knowledge to make gold? The knowledge to make…”. The solvers used the same West 1 and East 2 copies to choose the deck rule.', 'ok', 'right'],
+ ['R2.4', 'West 2 / West 3 weak isomorphs with East 4, probably chance', 'West 2 56–66 = East 4 90–100 is real (“our God can”). West 3 78–94 = East 4 35–51 is chance.', 'open', 'half right'],
+ ['R2.5', 'Language unknown', 'English.', '', '—'],
+];
+function fillMissed(){
+  let h = '<tr><th>round</th><th>finding (1 Dec 2026)</th><th>what the solution shows</th><th>verdict</th></tr>';
+  MISSED.forEach(([r, f, t, c, v]) => h += `<tr><td>${r}</td><td>${f}</td><td>${t}</td><td><span class="tag ${c}">${v}</span></td></tr>`);
+  $('missedTable').innerHTML = h;
+  const lit = SOL.literal, iso = SOL.isomorph;
+  $('alLitN').textContent = lit.length; $('alIsoN').textContent = iso.length;
+  const litOk = lit.filter(x => x.ok).length, pairs = iso.reduce((a, x) => a + x.npairs, 0), pOk = iso.reduce((a, x) => a + x.ok, 0), wOk = iso.filter(x => x.ok === x.npairs).length;
+  $('alSummary').innerHTML = `<span>literal runs that are true plaintext repeats</span><b>${litOk} of ${lit.length}</b><span>isomorph pairs that are true</span><b>${pOk} of ${pairs}</b><span>isomorph windows with every pair true</span><b>${wOk} of ${iso.length}</b>`;
+  let b = '<tr><th>window</th><th class="num">true pairs</th><th>plaintext A</th><th>plaintext B (at the shift)</th></tr>';
+  iso.filter(x => x.ok < x.npairs).forEach(x => b += `<tr><td>${x.a}→${x.b} ${x.s > 0 ? '+' : ''}${x.s}, ${x.i0}–${x.i1}</td><td class="num">${x.ok} / ${x.npairs}</td><td class="mono">${esc(x.ta)}</td><td class="mono">${esc(x.tb)}</td></tr>`);
+  $('alBad').innerHTML = b;
+  $('v-claimtrue').textContent = `${SOL.claim.A.same_index} of ${SOL.claim.A.known} (version A) and ${SOL.claim.B.same_index} of ${SOL.claim.B.known} (version B)`;
+  $('v-claimbase').textContent = `${(SOL.claim_base.A*100).toFixed(1)}% and ${(SOL.claim_base.B*100).toFixed(1)}%`;
+}
+function fillExplained(){
+  const g = SOL.gap_eyes, sm = SOL.gap_sim, rd = SOL.gap_random;
+  const rows = [
+    ['Only 83 trigram values (0–82) occur', 'There are 83 cards. A trigram is a card label, not a letter.'],
+    ['Different first trigram, then 24 (or 5, or 9, or 20) identical trigrams', 'The first character is the message number at the bottom of the deck, which barely disturbs it (§6.1).'],
+    [`No doubled trigram (0 seen, ${rd['1']} expected at random)`, `The cipher can double only on ${SOL.forbidden.length} character pairs, and these texts contain none (§6.2). On Mead's sentences the same cipher gives about ${sm['1']}.`],
+    [`Distance-2 repeats low (${g['2']} seen, ${rd['2']} at random)`, `Partly the cipher: on Mead's sentences it gives about ${sm['2']}.`],
+    [`Distance-4 repeats high (${g['4']} seen, ${rd['4']} at random)`, `“our God” occurs 17 times, and every “our G” repeats a card at distance 4 (17 of the ${g['4']}). On Mead's sentences the cipher gives only about ${sm['4']}.`],
+    ['Isomorphs: repeated phrases show the same repeat pattern under different values', 'The same wording selects the same slots. In different decks those slots hold different cards, but they repeat in the same places.'],
+    ['Alphabet chaining contradictions', 'Two decks are related by an arbitrary relabelling of cards, not by a power of one fixed cycle.'],
+    ['Partial re-agreement after a change (East 4 / East 5: 11 of 18)', 'After the change the decks differ in 34 slots, so about 59% of identical letters still give identical cards (§6.1).'],
+  ];
+  $('fpTable').innerHTML = '<tr><th>fingerprint the community catalogued</th><th>cause</th></tr>' + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  $('fbN').textContent = SOL.forbidden.length;
+  $('fbList').textContent = SOL.forbidden.map(x => '“' + x.replace(/ /g, '␣') + '”').join(' ');
+  $('fbRate').textContent = SOL.forbidden_per_1036;
+  drawDivergence();
+}
+function drawDivergence(){
+  const pairs = [['E1-W1', 'East 1 / West 1', '--series-1'], ['E4-E5', 'East 4 / East 5', '--series-2'], ['E4-W4', 'East 4 / West 4', '--series-3']];
+  const W = 1000, H = 250, L = 40, R = 10, T = 30, B = 30, N = 100;
+  const x = i => L + i * (W - L - R) / (N - 1), y = v => T + (H - T - B) * (1 - v / 83);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">`;
+  for (const v of [0, 20, 40, 60, 83]) svg += `<line class="ax" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let i = 0; i < N; i += 10) svg += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${i}</text>`;
+  pairs.forEach(([k, lab, col], j) => {
+    const d = SOL.div[k].slice(0, N);
+    svg += `<polyline fill="none" stroke="var(${col})" stroke-width="2" points="${d.map((r, i) => `${x(i)},${y(r[0])}`).join(' ')}"/>`;
+    d.forEach((r, i) => { if (r[1]) svg += `<circle cx="${x(i)}" cy="${y(r[0])}" r="2.6" fill="var(${col})"/>`; });
+    svg += `<rect x="${L + 10 + j * 170}" y="4" width="12" height="12" rx="3" fill="var(${col})"/><text x="${L + 28 + j * 170}" y="14">${lab}</text>`;
+  });
+  svg += `<text x="${(L + W) / 2}" y="${H}" text-anchor="middle">trigram index</text></svg>`;
+  $('divChart').innerHTML = svg;
+}
+function initSolution(){ fillSolution(); initStepper(); initSolCodec(); fillMissed(); fillExplained(); }
+
+fillRound2(); initViewer(); drawReading(); initStrip(); fillTables(); charts(); initProp(); initCodec(); initSolution();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { renderViewer(); drawReading(); charts(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><title>tool tests</title>
+<!-- serve the report folder over http, open work/test_tools.html: loads ../index.html in an iframe and clicks every tool -->
+<pre id="log">running</pre>
+<iframe id="f" src="../index.html" style="width:1200px;height:800px"></iframe>
+<script>
+const log = s => document.getElementById('log').textContent += '\n' + s;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('f').onload = async () => {
+  const d = document.getElementById('f').contentDocument;
+  const click = id => d.getElementById(id).click();
+  click('wtest'); log('WS: ' + d.getElementById('wout').textContent);
+  click('xtest'); log('XOR: ' + d.getElementById('xout').textContent.split('\n').pop());
+  d.getElementById('wsec').value = 'hello ⊥'; click('wenc'); click('wdec'); log('WS manual: ' + d.getElementById('wout').textContent);
+  const chains = [['BIRCH MINARET 218'], ['BIRCH MINARET 218','TUNDRA70'], ['BIRCH MINARET 218','TUNDRA70','GALLEON97'], ['BIRCH MINARET 218','TUNDRA70','GALLEON97','SPIRE28'], ['imitation game'], ['nonsense phrase']];
+  for (const c of chains) {
+    d.getElementById('gchain').value = c.join('\n'); click('gbtn');
+    await new Promise(res => { const o = d.getElementById('gout'); const mo = new MutationObserver(() => { if (!/deriving/.test(o.textContent)) { mo.disconnect(); res(); } }); mo.observe(o, { childList: true, characterData: true, subtree: true }); });
+    log('GATE ' + c.join('|') + ' => ' + d.getElementById('gout').textContent.split('\n').pop());
+  }
+  log('DONE');
+};
+</script>

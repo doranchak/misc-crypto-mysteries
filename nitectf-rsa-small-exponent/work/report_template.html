@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>niteCTF 2022 “itsybitsyrsa” (r/codes zu41vf): solved, the ciphertext is an exact 19th power</title>
+<style>
+{{STYLE}}
+  .bignum{font-family:var(--mono);font-size:.78rem;line-height:1.35;word-break:break-all;max-height:190px;overflow:auto;background:var(--spare);border-radius:6px;padding:8px 10px}
+  .bytes{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+  .bytes span{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:4px;padding:1px 4px;text-align:center;min-width:26px;background:var(--bg)}
+  .bytes span.p{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .bytes span.n{color:var(--muted)}
+  .stat{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;font-size:.92rem;margin:8px 0}
+  .stat div:nth-child(odd){color:var(--muted)}
+  input[type=range]{width:100%}
+</style>
+</head>
+<body>
+<main>
+
+<h1>niteCTF 2022 “itsybitsyrsa”: solved</h1>
+<p class="sub">A 1,549-digit number posted to r/codes on 24&nbsp;December&nbsp;2022 by <b>u/Mr_Peanuts_</b> (post <code>zu41vf</code>, “Part of a ctf I am doing pretty new to this can someone help me crack this?”, flair: Unsolved). It is the ciphertext of the crypto challenge <b>itsybitsyrsa</b> from <b>niteCTF 2022</b>. The number is an exact 19th power, so its integer 19th root is the plaintext. Decoded and checked on 16&nbsp;December&nbsp;2026.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext (the flag)</div>
+  <div class="pt">nitectf{rsa_can_be_very_adaptable}</div>
+  <p class="small" style="margin-top:8px">The posted number is <i>c</i> = <i>m</i><sup>19</sup> over the ordinary integers. The modulus is so large that the “mod <i>n</i>” step never reduces anything. Of all exponents from 2 to 2000, only 19 gives an exact integer root. That root is a 271-bit number, and its 34 bytes are the ASCII flag above. Two public writeups of the contest give the same flag and confirm <i>e</i>&nbsp;=&nbsp;19. Nobody in the Reddit thread posted the answer.</p>
+</div>
+
+<div class="card toc">
+  <div class="label">Contents</div>
+  <ol>
+    <li><a href="#source">Source and citations</a></li>
+    <li><a href="#transcription">Transcription</a></li>
+    <li><a href="#method">How it decodes</a></li>
+    <li><a href="#key">Full key table (parameters)</a></li>
+    <li><a href="#viz">Visualizer (exponent explorer)</a></li>
+    <li><a href="#tools">Encoder / decoder</a></li>
+    <li><a href="#claims">Checking the post's claims</a></li>
+    <li><a href="#ruled">What was ruled out</a></li>
+    <li><a href="#open">Open questions</a></li>
+    <li><a href="#files">Files</a></li>
+  </ol>
+</div>
+
+<h2 id="source">1. Source and citations</h2>
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/codes/comments/zu41vf/part_of_a_ctf_i_am_doing_pretty_new_to_this_can/">r/codes zu41vf</a> by <a href="https://www.reddit.com/user/Mr_Peanuts_">u/Mr_Peanuts_</a>, 2022-12-24 06:50 UTC. A text post: <code>ciphertext = </code> followed by one 1,549-digit integer, and the line <code>V sbyybjrq gur ehyrf</code>. Not edited.</li>
+  <li>Fetched from <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=zu41vf">Arctic Shift (post)</a> and <a href="https://api.pullpush.io/reddit/comment/search?link_id=zu41vf&amp;size=100">pullpush (comments)</a>. Raw copies are in <a href="src/"><code>src/</code></a>.</li>
+  <li>Contest: <a href="https://ctftime.org/event/1758/">niteCTF 2022 on CTFtime</a> (event 1758), organised by the team <b>Cryptonite</b> (<a href="https://capturetheflag.cryptonitemit.com/">capturetheflag.cryptonitemit.com</a>, GitHub <a href="https://github.com/Cryptonite-MIT">Cryptonite-MIT</a>). It ran from 2022-12-23 16:00 to 2022-12-25 16:00 UTC.</li>
+  <li>Writeups of the same challenge that give the same flag:
+    <ul>
+      <li><a href="https://github.com/javelineou/ctf-writeups/blob/main/2022/niteCTF%202022/README.md">javelineou/ctf-writeups, “niteCTF 2022”</a>. It gives the challenge text: “you have n , e , c . can you figure out the message ? n = very big modulus (500k chars), e = 19, c = not so big ciphertext”. It names the weakness (“m<sup>e</sup> mod n = m<sup>e</sup>”) and cites <a href="https://crypto.stackexchange.com/questions/80311/attack-rsa-with-very-big-module-n-and-very-small-e-7">Crypto StackExchange 80311</a>.</li>
+      <li><a href="https://github.com/i-m-down-QQ/writeups/blob/main/2022/niteCTF.md">i-m-down-QQ/writeups, “niteCTF”</a> (in Chinese). It shows <code>e = 19</code> and solves the challenge with <code>gmpy2.iroot(ciphertext, 19)</code>.</li>
+    </ul></li>
+  <li>The factorisation of <i>c</i> is recorded on <a href="http://factordb.com/index.php?id=1100000004116716994">factordb</a> with status FF (fully factored): 3<sup>19</sup> · 10667<sup>19</sup> · <i>p</i><sub>78</sub><sup>19</sup>.</li>
+  <li>The ROT13 line comes from rule 10 of r/codes, <a href="https://www.reddit.com/r/codes/comments/w4ap6s/read_me_before_posting/">“READ ME BEFORE POSTING”</a> (by u/YefimShifrin): “include ROT-13 encrypted form of the text ‘I followed the rules’ in your post.”</li>
+</ul>
+<h3>Comments (5, all read)</h3>
+<table>
+<tr><th>Who</th><th>When (UTC)</th><th>What</th></tr>
+<tr><td>AutoModerator</td><td>12-24 06:50</td><td>Standard r/codes rules reminder.</td></tr>
+<tr><td>u/YefimShifrin</td><td>12-24 10:22</td><td>“Is this CTF still going? Are you allowed to ask for help at public forums?”</td></tr>
+<tr><td>u/Mr_Peanuts_ (OP)</td><td>12-24 11:21</td><td>“The cryptology part is done I just wanted to know how to do it I still have the files of it.”</td></tr>
+<tr><td>u/BourgeoisAreBest</td><td>12-24 17:46</td><td>“Is this from NCrypt ?”</td></tr>
+<tr><td>u/Mr_Peanuts_ (OP)</td><td>12-24 19:04</td><td>“Idk what that is it is from a ctf held by our college”</td></tr>
+</table>
+
+<h2 id="transcription">2. Transcription</h2>
+<p>The post body, copied exactly (the <code>&amp;#x200B;</code> zero-width space Reddit inserts between paragraphs is left out):</p>
+<div class="label">ciphertext (1,549 digits, 5,145 bits)</div>
+<div class="bignum" id="cfull"></div>
+<p style="margin-top:10px"><code>V sbyybjrq gur ehyrf</code> → ROT13 → <code>I followed the rules</code>. This is the r/codes posting requirement, not part of the puzzle.</p>
+<p class="small">The post gives only <i>c</i>. Per the writeup above, the contest also handed out <i>n</i> (about 500,000 characters) and <i>e</i>&nbsp;=&nbsp;19, but the OP did not post them. They are not needed: the shape of <i>c</i> gives <i>e</i> away (section 3).</p>
+
+<h2 id="method">3. How it decodes</h2>
+<ol>
+  <li><b>Raw bytes are noise.</b> Read <i>c</i> directly as big-endian bytes and only 35% are printable, with no structure. Reading the decimal digits two or three at a time as ASCII codes also gives nothing.</li>
+  <li><b>Factor it.</b> factordb already holds a full factorisation: <i>c</i> = 3<sup>19</sup> · 10667<sup>19</sup> · <i>p</i><sup>19</sup>, where <i>p</i> is a 78-digit prime. Every factor has exponent 19. So <i>c</i> is a perfect 19th power, and an RSA ciphertext reduced mod a real modulus would almost never look like that.</li>
+  <li><b>Or find the exponent without factoring.</b> Take the integer <i>e</i>-th root of <i>c</i> for each <i>e</i> = 2 … 2000 and check whether it is exact. Only <i>e</i>&nbsp;=&nbsp;19 is (<a href="work/solve.py"><code>work/solve.py</code></a>). You can watch this in the explorer in section 5.</li>
+  <li><b>Decode the root.</b> <i>m</i> = 3 · 10667 · <i>p</i> = 3272916049721142499947688295733093290957148771109821577914942913616526059378599293. Written as 34 big-endian bytes, that is <code>nitectf{rsa_can_be_very_adaptable}</code>.</li>
+</ol>
+<p><b>Why this works.</b> Textbook RSA computes <i>c</i> = <i>m</i><sup><i>e</i></sup> mod <i>n</i>. With no padding, <i>m</i> is just the flag's bytes, a 271-bit number. With <i>e</i>&nbsp;=&nbsp;19, <i>m</i><sup>19</sup> is about 5,145 bits. The contest's <i>n</i> had roughly 500,000 digits (about 1.66 million bits), so <i>m</i><sup>19</sup> &lt; <i>n</i> and the reduction mod <i>n</i> did nothing. Without the modular wrap-around, RSA is plain exponentiation, and you undo it with an ordinary root. This is the small-<i>e</i> / no-padding mistake behind the classic “cube-root attack”, here with 19 instead of 3. The flag text (“RSA can be very adaptable”) and the name “itsybitsyrsa” both point at it. Real RSA avoids it by padding the message (OAEP) up to the size of the modulus.</p>
+
+<h2 id="key">4. Full key table (parameters)</h2>
+<table>
+<tr><th>Quantity</th><th>Value</th><th>Size</th></tr>
+<tr><td>public exponent <i>e</i></td><td class="mono">19</td><td>from the writeups; also the only exact root of <i>c</i> for <i>e</i> ≤ 2000</td></tr>
+<tr><td>modulus <i>n</i></td><td>not posted</td><td>≈ 500,000 decimal digits per the writeup</td></tr>
+<tr><td>ciphertext <i>c</i></td><td>see section 2</td><td class="mono">1,549 digits · 5,145 bits</td></tr>
+<tr><td>factor 1</td><td class="mono">3</td><td>exponent 19 in <i>c</i></td></tr>
+<tr><td>factor 2</td><td class="mono">10667</td><td>exponent 19 in <i>c</i></td></tr>
+<tr><td>factor 3 (<i>p</i><sub>78</sub>)</td><td class="mono" style="word-break:break-all">102275430446584247365635083145310874377586599515947050964499325446596233223293</td><td>78 digits, exponent 19 in <i>c</i></td></tr>
+<tr><td>plaintext integer <i>m</i></td><td class="mono" style="word-break:break-all">3272916049721142499947688295733093290957148771109821577914942913616526059378599293</td><td class="mono">82 digits · 271 bits · 34 bytes</td></tr>
+<tr><td>plaintext bytes (hex)</td><td class="mono" style="word-break:break-all" id="mhex"></td><td></td></tr>
+<tr><td>plaintext (ASCII)</td><td class="mono"><b>nitectf{rsa_can_be_very_adaptable}</b></td><td></td></tr>
+</table>
+<p class="small">The factorisation of <i>m</i> (3 · 10667 · <i>p</i><sub>78</sub>) is just a property of the flag's bytes read as a number. It means nothing in itself.</p>
+
+<h2 id="viz">5. Visualizer (exponent explorer)</h2>
+<p>Pick an exponent. The page takes the integer <i>e</i>-th root <i>r</i> of the posted <i>c</i> (with JavaScript BigInt) and checks whether <i>r</i><sup><i>e</i></sup> equals <i>c</i> exactly. It also shows <i>r</i>'s bytes, with printable characters in green. Only one setting lights up.</p>
+<div class="card">
+  <div class="btns"><label for="es" class="small">exponent <i>e</i> = <b id="ev">19</b></label>
+    <button id="bprev">−1</button><button id="bnext">+1</button><button id="bscan">scan 2–200 for exact roots</button></div>
+  <input type="range" id="es" min="2" max="64" value="19">
+  <div class="stat">
+    <div>root <i>r</i> (bits)</div><div id="rbits" class="mono"></div>
+    <div>exact? <i>r</i><sup><i>e</i></sup> = <i>c</i></div><div id="rexact"></div>
+    <div>remainder <i>c</i> − <i>r</i><sup><i>e</i></sup></div><div id="rrem" class="mono"></div>
+    <div>printable bytes</div><div id="rpr" class="mono"></div>
+  </div>
+  <div class="bytes" id="rbytes"></div>
+  <div class="readout" id="rtext"></div>
+  <div class="small" id="scanout" style="margin-top:6px"></div>
+</div>
+
+<h2 id="tools">6. Encoder / decoder</h2>
+<div class="grid2 ed">
+  <div class="card">
+    <div class="label">Encode (textbook RSA, no padding)</div>
+    <label for="etext">plaintext</label>
+    <input type="text" id="etext" value="nitectf{rsa_can_be_very_adaptable}">
+    <label for="ee">public exponent e</label>
+    <input type="text" id="ee" value="19">
+    <label for="en">modulus n (optional; blank = a modulus larger than m<sup>e</sup>, like the contest's)</label>
+    <input type="text" id="en" value="" placeholder="leave blank">
+    <div class="btns"><button id="benc">Encrypt</button></div>
+    <label>ciphertext c</label>
+    <textarea id="eout" readonly></textarea>
+    <div class="msg" id="emsg"></div>
+  </div>
+  <div class="card">
+    <div class="label">Decode (integer root attack)</div>
+    <label for="dc">ciphertext c (decimal)</label>
+    <textarea id="dc"></textarea>
+    <label for="de">exponent e (or “auto” to try 2–200)</label>
+    <input type="text" id="de" value="auto">
+    <div class="btns"><button id="bdec">Take the root</button><button id="bfill">Load the posted c</button></div>
+    <label>result</label>
+    <textarea id="dout" readonly></textarea>
+    <div class="msg" id="dmsg"></div>
+  </div>
+</div>
+
+<h2 id="claims">7. Checking the post's claims</h2>
+<ul>
+  <li><b>“Part of a ctf”</b>: true. The number is the ciphertext of niteCTF 2022's crypto challenge <i>itsybitsyrsa</i>. The flag decoded here is the same as in two independent writeups.</li>
+  <li><b>“from a ctf held by our college”</b>: niteCTF is run by the student team Cryptonite (CTFtime event 1758). This report does not try to identify the OP beyond that.</li>
+  <li><b>Timing</b>: the post went up at 2022-12-24 06:50 UTC, while the contest was still running (it ended 2022-12-25 16:00 UTC). When u/YefimShifrin asked about that, the OP replied that “the cryptology part is done”.</li>
+  <li><b>“V sbyybjrq gur ehyrf”</b> is r/codes rule 10 (“I followed the rules” in ROT13). It is not a hint. The same line appears in about 800 other r/codes posts in this repository's <a href="../reddit-codes-index/">r/codes index</a>.</li>
+</ul>
+
+<h2 id="ruled">8. What was ruled out</h2>
+<table>
+<tr><th>Idea</th><th>Result</th></tr>
+<tr><td><i>c</i> as big-endian bytes (644 bytes)</td><td class="bad">35% printable, no structure</td></tr>
+<tr><td><i>c</i> as little-endian bytes</td><td class="bad">noise</td></tr>
+<tr><td>decimal digits read in pairs / triples as ASCII codes</td><td class="bad">noise</td></tr>
+<tr><td><i>c</i> written in base 36</td><td class="bad">random-looking string</td></tr>
+<tr><td>7-bit / 8-bit chunks of the binary expansion</td><td class="bad">5,145 bits is a multiple of 7, but the chunks are noise</td></tr>
+<tr><td>exact square, cube, 5th, 7th power …</td><td class="bad">no; of 2…2000, only 19 gives an exact root</td></tr>
+<tr><td>exact 19th root</td><td class="ok">271-bit root, decodes to the flag</td></tr>
+</table>
+
+<h2 id="open">9. Open questions</h2>
+<ul>
+  <li>None about the decryption. The contest's <i>n</i> was never posted and isn't needed. The writeup describes it as about 500,000 characters, which agrees with <i>m</i><sup>19</sup> never being reduced.</li>
+</ul>
+
+<h2 id="files">10. Files</h2>
+<ul>
+  <li><a href="src/post_zu41vf.json"><code>src/post_zu41vf.json</code></a>: the post (Arctic Shift).</li>
+  <li><a href="src/comments_zu41vf.json"><code>src/comments_zu41vf.json</code></a>: the 5 comments (pullpush).</li>
+  <li><a href="src/ciphertext.txt"><code>src/ciphertext.txt</code></a>: the posted integer.</li>
+  <li><a href="work/solve.py"><code>work/solve.py</code></a>: exponent scan, root, decode and factordb cross-check. Output: <a href="results/solve_output.txt"><code>results/solve_output.txt</code></a>.</li>
+  <li><a href="work/build_report.py"><code>work/build_report.py</code></a> and <a href="work/report_template.html"><code>work/report_template.html</code></a>: build this page.</li>
+</ul>
+
+</main>
+<script>
+const C = {{C}}n;
+const CSTR = C.toString();
+document.getElementById('cfull').textContent = CSTR;
+
+function bitlen(x){ return x === 0n ? 0 : x.toString(2).length; }
+function iroot(x, n){
+  if (x < 2n) return x;
+  const k = BigInt(n);
+  let r = 1n << BigInt(Math.ceil(bitlen(x) / n) + 1);
+  while (true) {
+    const y = ((k - 1n) * r + x / (r ** (k - 1n))) / k;
+    if (y >= r) break;
+    r = y;
+  }
+  while (r ** k > x) r -= 1n;
+  while ((r + 1n) ** k <= x) r += 1n;
+  return r;
+}
+function toBytes(x){
+  let h = x.toString(16); if (h.length % 2) h = '0' + h;
+  const out = [];
+  for (let i = 0; i < h.length; i += 2) out.push(parseInt(h.slice(i, i + 2), 16));
+  return out;
+}
+function bytesToText(b){ return b.map(v => (v >= 32 && v < 127) ? String.fromCharCode(v) : '·').join(''); }
+function textToInt(s){
+  const b = new TextEncoder().encode(s); let x = 0n;
+  for (const v of b) x = (x << 8n) | BigInt(v);
+  return x;
+}
+function modpow(b, e, m){ let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+
+document.getElementById('mhex').textContent = toBytes(3272916049721142499947688295733093290957148771109821577914942913616526059378599293n).map(v=>v.toString(16).padStart(2,'0')).join(' ');
+
+const es = document.getElementById('es');
+function showE(e){
+  e = Math.max(2, Math.min(64, e)); es.value = e;
+  document.getElementById('ev').textContent = e;
+  const r = iroot(C, e);
+  const exact = (r ** BigInt(e)) === C;
+  const rem = C - r ** BigInt(e);
+  document.getElementById('rbits').textContent = bitlen(r) + ' bits';
+  document.getElementById('rexact').innerHTML = exact ? '<span class="ok">yes, exact</span>' : '<span class="bad">no</span>';
+  const rs = rem.toString();
+  document.getElementById('rrem').textContent = exact ? '0' : (rs.length > 24 ? rs.slice(0, 12) + '… (' + rs.length + ' digits)' : rs);
+  const b = toBytes(r);
+  const pr = b.filter(v => v >= 32 && v < 127).length;
+  document.getElementById('rpr').textContent = pr + ' / ' + b.length + ' (' + Math.round(100 * pr / b.length) + '%)';
+  const show = b.slice(0, 96);
+  document.getElementById('rbytes').innerHTML = show.map(v => {
+    const p = v >= 32 && v < 127;
+    return '<span class="' + (p ? 'p' : 'n') + '" title="0x' + v.toString(16).padStart(2,'0') + '">' + (p ? (v === 32 ? '␠' : String.fromCharCode(v).replace('&','&amp;').replace('<','&lt;')) : v.toString(16).padStart(2,'0')) + '</span>';
+  }).join('') + (b.length > 96 ? '<span class="n">…+' + (b.length - 96) + '</span>' : '');
+  document.getElementById('rtext').innerHTML = exact ? '<b>' + bytesToText(b) + '</b>' : 'root is not exact: <span class="mono">' + bytesToText(b).slice(0, 80) + '</span>';
+}
+es.addEventListener('input', () => showE(+es.value));
+document.getElementById('bprev').onclick = () => showE(+es.value - 1);
+document.getElementById('bnext').onclick = () => showE(+es.value + 1);
+document.getElementById('bscan').onclick = () => {
+  const hits = [];
+  for (let e = 2; e <= 200; e++) { const r = iroot(C, e); if (r ** BigInt(e) === C) hits.push(e); }
+  document.getElementById('scanout').innerHTML = 'Exponents 2–200 with an exact root: <b>' + (hits.join(', ') || 'none') + '</b>';
+};
+showE(19);
+
+document.getElementById('benc').onclick = () => {
+  const msg = document.getElementById('emsg'); msg.className = 'msg';
+  try {
+    const m = textToInt(document.getElementById('etext').value);
+    const e = BigInt(document.getElementById('ee').value.trim());
+    const ns = document.getElementById('en').value.trim();
+    let c;
+    if (ns) {
+      const n = BigInt(ns);
+      c = modpow(m, e, n);
+      const plain = m ** e;
+      msg.textContent = 'm = ' + bitlen(m) + ' bits; m^e = ' + bitlen(plain) + ' bits; n = ' + bitlen(n) + ' bits. ' + (plain < n ? 'm^e < n: the mod does nothing, so the root attack recovers m.' : 'm^e ≥ n: the value wraps, so a plain root will NOT recover m.');
+    } else {
+      c = m ** e;
+      msg.textContent = 'm = ' + bitlen(m) + ' bits; c = m^e = ' + bitlen(c) + ' bits (' + c.toString().length + ' digits).';
+    }
+    document.getElementById('eout').value = c.toString();
+  } catch (err) { msg.className = 'msg bad'; msg.textContent = 'Error: ' + err.message; }
+};
+document.getElementById('bfill').onclick = () => { document.getElementById('dc').value = CSTR; };
+document.getElementById('bdec').onclick = () => {
+  const msg = document.getElementById('dmsg'); msg.className = 'msg';
+  try {
+    const c = BigInt(document.getElementById('dc').value.replace(/\s+/g, ''));
+    const es2 = document.getElementById('de').value.trim().toLowerCase();
+    let list = es2 === 'auto' || es2 === '' ? Array.from({length: 199}, (_, i) => i + 2) : [parseInt(es2, 10)];
+    const hits = [];
+    for (const e of list) { const r = iroot(c, e); if (r ** BigInt(e) === c) hits.push([e, r]); }
+    if (!hits.length) {
+      if (list.length === 1) { const r = iroot(c, list[0]); document.getElementById('dout').value = bytesToText(toBytes(r)); msg.className = 'msg bad'; msg.textContent = 'Root is not exact for e = ' + list[0] + ' (shown anyway).'; }
+      else { document.getElementById('dout').value = ''; msg.className = 'msg bad'; msg.textContent = 'No exact root for e = 2…200.'; }
+      return;
+    }
+    const best = hits[hits.length - 1];
+    const b = toBytes(best[1]);
+    let txt; try { txt = new TextDecoder('utf-8', {fatal: true}).decode(new Uint8Array(b)); } catch (e2) { txt = bytesToText(b); }
+    document.getElementById('dout').value = txt;
+    msg.textContent = 'Exact root for e = ' + hits.map(h => h[0]).join(', ') + '. Showing e = ' + best[0] + ' (' + bitlen(best[1]) + '-bit root).';
+  } catch (err) { msg.className = 'msg bad'; msg.textContent = 'Error: ' + err.message; }
+};
+</script>
+</body>
+</html>

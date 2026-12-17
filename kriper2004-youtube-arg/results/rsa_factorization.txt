@@ -1,0 +1,45 @@
+KRIPER2004 ARG — FINAL "RSA" BLOCK  (video 6: mPEs-TdmdQk "конец")
+==================================================================
+Transcribed from the video frame (public key verified by parsing the PEM with openssl):
+
+RSA-1024 | Padding: OAEP | Hash: SHA-256 | MGF: MGF1(SHA-256) | Label: empty
+Plaintext encoding: UTF-8 | Ciphertext encoding: Base64 | e = 65537
+
+n (hex, from PEM; one byte "7d3d" was misread as "73b" off the low-res frame — PEM is authoritative):
+a202adab54b18f3db7ee00deaa4c88a5629e39ad6ce84595c0f581bd8644a539
+6b1bc0ba3df054280fb44b3512c4390b44b32a387442ca70cbb1c98a435049c0
+6a1247b20efa0e68406fa4a0227d3ddf62c55a0c6e954f4e5ec69a15d554f9d9
+6fafebdae0d217aa58f2ac8e8b4443657402bb3048374a3b1844d65d9df3f07f
+
+Ciphertext (Base64):
+CiDCtRTJlqBj7ambkFrznmadXloFrzeCJxffEM7F5/TEzIFOkaMbM1Wazc6Hp46c
+Ov3aZNzU/R4T0QNzGjlSlqD+n4q2Yvl9CGJ1/jOk+w83pNpLjRjVu+byRM7m9kb5
+L9g2wx5aQxCQyNHSoFX9mxHWGJC1dkKTyh5AqiqG+ek=
+
+PEM public key:
+-----BEGIN PUBLIC KEY-----
+MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCiAq2rVLGPPbfuAN6qTIilYp45
+rWzoRZXA9YG9hkSlOWsbwLo98FQoD7RLNRLEOQtEsyo4dELKcMuxyYpDUEnAahJH
+sg76DmhAb6SgIn0932LFWgxulU9OXsaaFdVU+dlvr+va4NIXqljyrI6LREN1dAK7
+MEg3SjsYRNZdnfPwfwIDAQAB
+-----END PUBLIC KEY-----
+
+KEY FINDING — THE MODULUS IS NOT A REAL RSA SEMIPRIME
+----------------------------------------------------
+A genuine RSA-1024 modulus is a product of two ~512-bit primes and is never divisible by 3.
+This n is divisible by 3 (and 3^2, 23251, ...). It was hand-built as a product of several primes,
+so the "RSA-1024, see you in 100000 years" framing is a bluff: the modulus is weak by construction.
+
+Partial factorization (verified, product == n):
+  n = 3^2 . 23251 . 68819489 . 30579195466843 . P
+      where P is a 935-bit composite (282 digits), still being factored.
+  3, 23251, 68819489, 30579195466843  are all prime.
+  Found via: FactorDB (3^2, 23251), then Pollard-rho (68819489, 30579195466843) via sympy.factorint.
+  FactorDB has NO factors for P beyond this; p-1 (B1<=1e7) found none; GMP-ECM escalation in progress.
+
+CONSEQUENCE
+  Once P is fully factored, lambda(n) = lcm of (p_i^{k_i}-p_i^{k_i-1}) is known, d = e^{-1} mod lambda(n),
+  and the ciphertext decrypts (CRT over the prime powers; the 3^2 part needs a small per-residue check).
+  No private key or "100000 years" is required — only finishing the factorization of P.
+  (If P = product of two ~450+ bit primes, that final step is classically infeasible; the small-factor
+   structure strongly suggests the author instead intends P to peel apart into further moderate primes.)
