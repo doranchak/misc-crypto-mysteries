@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>r/SocialMixer word posts: a bot network's Base64-as-words encoding of encrypted messages (explained)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --ct:#2357a8; --ct-bg:#e6eefb; --sh:#b4560c; --sh-bg:#fbeee2; --grid:#e8e7e0;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --ct:#8db4f5; --ct-bg:#1c2a40; --sh:#f2a768; --sh-bg:#3a2717; --grid:#2a2c2e; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.15rem;font-weight:650;line-height:1.45;margin-top:2px;font-family:var(--mono);overflow-wrap:anywhere}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ctbig{font-family:var(--mono);font-size:1.05rem;font-weight:600;color:var(--ct);margin:2px 0 10px;overflow-wrap:anywhere}
+  .ctbig .tr{color:var(--muted);font-size:.9rem;font-weight:400}
+  pre.raw{font-family:var(--mono);font-size:.82rem;white-space:pre-wrap;word-break:break-word;margin:0;background:var(--spare);padding:10px 12px;border-radius:6px}
+  pre.raw.nowrap{white-space:pre;overflow-x:auto;word-break:normal}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  .toc{columns:2 300px;column-gap:30px}
+  .toc li{break-inside:avoid}
+  img.shot{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+  .figs{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .figs figure{margin:0} .figs figcaption{font-size:.82rem;color:var(--muted);margin-top:4px;max-width:760px}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  select,input[type=text],input[type=number]{font:inherit;font-size:.9rem;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  .explain{font-family:var(--mono);font-size:.86rem;min-height:3.2em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .tiles{display:flex;flex-wrap:wrap;gap:4px;max-height:420px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .wd{display:flex;flex-direction:column;align-items:center;min-width:50px;padding:2px 4px 3px;border:1px solid var(--line);border-radius:6px;font-family:var(--mono);line-height:1.2;cursor:pointer;background:var(--bg)}
+  .wd b{font-size:.92rem;color:var(--ct)}
+  .wd i{font-style:normal;font-size:.8rem;color:var(--sh)}
+  .wd small{font-size:.68rem;color:var(--muted)}
+  .wd.tail{border-style:dashed}
+  .wd.on{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-bg)}
+  .hex{font-family:var(--mono);font-size:.8rem;line-height:1.45;margin-top:10px;max-height:420px;overflow:auto;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);white-space:pre}
+  .hex span.b{cursor:pointer;padding:0 1px;border-radius:2px}
+  .hex span.on{background:var(--accent);color:var(--bg)}
+  .hex .off{color:var(--muted)}
+  .hex .asc span.on{background:var(--accent);color:var(--bg)}
+
+  /* key table */
+  .ktwrap{max-height:460px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  table.kt{font-family:var(--mono);font-size:.82rem;width:100%}
+  table.kt th{position:sticky;top:0;background:var(--card)}
+  table.kt td,table.kt th{padding:2px 10px}
+  canvas{max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed label.inl{display:inline;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0 4px 0 0}
+  .ed textarea{width:100%;font-family:var(--mono);font-size:.86rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-height:90px;resize:vertical}
+  .ed .row{display:flex;gap:8px 14px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:4px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere}
+  .ed .out{font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;word-break:break-all;background:var(--spare);padding:8px 10px;border-radius:6px;margin-top:8px;max-height:480px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+
+<h1>The r/SocialMixer “word posts”: a bot network writing encrypted messages as words (explained)</h1>
+<p class="sub">Posted to r/codes on 27 February 2020 (14:57 UTC) by <b><a href="https://www.reddit.com/user/pewpyskewpy/">u/pewpyskewpy</a></b>, flaired <i>Unsolved</i>:
+<a href="https://www.reddit.com/r/codes/comments/fad9cf/hmm_sobased_on_the_fact_that_there_are_281/">“Hmm. So...based on the fact that there are 281 readers on the social mixer subreddit and only 82 that are subscribed and basically a unending amount of simalar posts that clearly contain a cipher of some sort....Im gonna leave this here.”</a>
+The post linked two Imgur screenshots of <a href="https://old.reddit.com/r/SocialMixer/">r/SocialMixer</a>, a restricted subreddit full of machine-made posts made of short words.
+Report written 17 December 2026.</p>
+
+<div class="card">
+  <div class="label">The post as screenshotted (Imgur l4oou6D), 406 words</div>
+  <div class="ctbig">test170:test163:1582814633:Ito debe cock fare Enos Bond Hour inks ecus Jerd Due Amer cell JOB Bona EVER cold cen floe Eve … Brer boot Huge ALVA Dey jerk gibe Cow HALL
+    <span class="tr">(full transcription <a href="#transcription">below</a>)</span></div>
+  <div class="figs">
+    <figure><img class="shot" src="src/socialmixer-post-Vsx3UCH.png" alt="Screenshot of an r/SocialMixer post titled New post by AcrobaticEstate, whose body is test170:test163:1582814633: followed by 406 capitalised and lowercase three- and four-letter words" width="760">
+      <figcaption>The cipher post: <a href="https://i.imgur.com/Vsx3UCH.png">i.imgur.com/Vsx3UCH.png</a> (album <a href="https://imgur.com/a/l4oou6D">l4oou6D</a>), “submitted 7 minutes ago by AcrobaticEstate”.</figcaption></figure>
+    <figure><img class="shot" src="src/socialmixer-sidebar-x0Slqmj.png" alt="r/SocialMixer sidebar: 82 readers, 281 users here now, created by shahofblah, moderator hvk3" width="220">
+      <figcaption>Sidebar: <a href="https://i.imgur.com/x0Slqmj.png">x0Slqmj</a> (album <a href="https://imgur.com/a/qgR861j">qgR861j</a>).</figcaption></figure>
+  </div>
+</div>
+
+<div class="card answer">
+  <div class="label">Verdict</div>
+  <p style="margin-top:0"><b>Explained.</b> I fully broke the word encoding, but what it carries is encrypted, so there is no hidden English message to read.</p>
+  <ul>
+    <li>r/SocialMixer was a test bed for a bot network. Its title was <i>“A work in progress. Sorry for the spam.”</i> and its description <i>“Kindly ignore any posts showing up on this subreddit.”</i> The bot accounts <a href="https://www.reddit.com/user/AcrobaticEstate/">u/AcrobaticEstate</a> and <a href="https://www.reddit.com/user/EstateAcrobatic/">u/EstateAcrobatic</a> posted messages between nodes named <span class="mono">test1</span> … <span class="mono">test997</span>.</li>
+    <li>Each message is <span class="mono">sender:recipient:unix-time:</span> followed by one or more fields separated by <span class="mono">|</span>. A field is <b>Base64 text written as words</b>. Each word stands for <b>two Base64 characters</b> (12 bits), taken from a fixed 4,096-word codebook. Seventeen extra words stand for the padded tail (<span class="mono">X=</span> and <span class="mono">==</span>).</li>
+    <li>I recovered the whole codebook. Sort the 4,096 words alphabetically, with lowercase before Capitalised before ALL-CAPS for the same spelling. Word number <i>r</i> is then the character pair <span class="mono">D[r ÷ 64] D[r mod 64]</span>, where <span class="mono">D = a–z A–Z 0–9 + /</span>. Three checks confirm it. All 55 word values I had derived before finding the rule agree with it. All 787 archived fields decode as valid Base64. All <b>87 OpenPGP armour blocks decode with correct CRC-24 checksums</b>.</li>
+    <li>The screenshotted post decodes to sender <span class="mono">test170</span>, recipient <span class="mono">test163</span>, time <span class="mono">2020-02-27 14:43:53 UTC</span>, and a <b>608-byte payload: 38 blocks of 16 bytes of random-looking ciphertext</b>. Its entropy is 7.65 bits/byte and no block repeats. Other posts carry OpenPGP messages encrypted to RSA-4096 keys (26 different key IDs), alongside more binary blobs whose sizes are multiples of 16 bytes, as AES ciphertext would be.</li>
+    <li>The words only transport the data, and the data is ciphertext for keys that only the bot's operator had. <a href="https://www.reddit.com/r/codes/comments/fad9cf/_/fixmbj0/">u/RecentWeird</a> answered the post correctly in one line: <i>“I think it's just some guy learning to make a bot?”</i></li>
+  </ul>
+  <div class="label" style="margin-top:10px">The target post, decoded</div>
+  <div class="pt" id="verdictDec">sender test170 → recipient test163 · 1582814633 = 2020-02-27 14:43:53 UTC · 608 bytes (38 × 16)</div>
+  <p class="small" id="selftest">Self-test: (running…)</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#source">Source and citations</a></li>
+  <li><a href="#subreddit">What r/SocialMixer was</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#method">How the encoding was broken</a></li>
+  <li><a href="#inside">What the messages contain</a></li>
+  <li><a href="#key">Full key table (all 4,113 words)</a></li>
+  <li><a href="#visualizer">Visualizer: words → Base64 → bytes</a></li>
+  <li><a href="#coder">Encoder / decoder</a></li>
+  <li><a href="#negative">Negative results and what was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ol>
+
+<h2 id="source">1. Source and citations</h2>
+<ul>
+  <li><b>The r/codes post</b> (id <span class="mono">fad9cf</span>, 2020-02-27 14:57 UTC, score 28, 5 comments) by
+    <a href="https://www.reddit.com/user/pewpyskewpy/">u/pewpyskewpy</a>:
+    <a href="https://www.reddit.com/r/codes/comments/fad9cf/hmm_sobased_on_the_fact_that_there_are_281/">https://www.reddit.com/r/codes/comments/fad9cf/hmm_sobased_on_the_fact_that_there_are_281/</a>.
+    The body links the two Imgur albums with the captions “Wonder who is hiding here” and “Clearly some world class jokester's here”. It says the posts remind the OP of “a masonic sort of codes” and ends with the ROT13 line <span class="mono">V sbyybjrq gur ehyrf</span> = “I followed the rules”.</li>
+  <li><b>Imgur</b>: album <a href="https://imgur.com/a/qgR861j">qgR861j</a> → <a href="https://i.imgur.com/x0Slqmj.png">x0Slqmj.png</a> (sidebar, 413×398), album <a href="https://imgur.com/a/l4oou6D">l4oou6D</a> → <a href="https://i.imgur.com/Vsx3UCH.png">Vsx3UCH.png</a> (the post, 1209×725). Both were fetched through the Imgur album API and copied to <span class="mono">src/</span>.</li>
+  <li><b>Comments on the post</b>:
+    <ul>
+      <li><a href="https://www.reddit.com/r/codes/comments/fad9cf/_/fix904p/">u/pewpyskewpy (fix904p)</a>: link to <span class="mono">https://old.reddit.com/r/SocialMixer/</span>.</li>
+      <li><a href="https://www.reddit.com/r/codes/comments/fad9cf/_/fixmbj0/">u/RecentWeird (fixmbj0)</a>: “I think it's just some guy learning to make a bot?” This turned out to be right.</li>
+      <li><a href="https://www.reddit.com/r/codes/comments/fad9cf/_/fiz81lm/">u/gmorris6210 (fiz81lm)</a>: a tongue-in-cheek “secret Illuminati codes” reply.</li>
+      <li><a href="https://www.reddit.com/r/codes/comments/fad9cf/_/fkow4s7/">[deleted] (fkow4s7, 2020-03-16)</a>: “Aw, it was banned. Is there any backup?” So r/SocialMixer was banned within three weeks.</li>
+      <li><a href="https://www.reddit.com/r/codes/comments/fad9cf/_/fix8zbc/">AutoModerator (fix8zbc)</a>: the standard rules reminder.</li>
+    </ul></li>
+  <li><b>r/SocialMixer</b> (<a href="https://www.reddit.com/r/SocialMixer/">reddit.com/r/SocialMixer</a>, banned): restricted, created 2018-08-18 by
+    <a href="https://www.reddit.com/user/shahofblah/">u/shahofblah</a> and moderated by <a href="https://www.reddit.com/user/hvk3/">u/hvk3</a> (both from the archived sidebar).
+    Posters in the archive: <a href="https://www.reddit.com/user/AcrobaticEstate/">u/AcrobaticEstate</a> (117 message posts, the 2 “New redditor on subreddit” posts, and a 2018 test post <a href="https://www.reddit.com/r/SocialMixer/comments/9wpq2k/">“Check edit time”</a>),
+    <a href="https://www.reddit.com/user/EstateAcrobatic/">u/EstateAcrobatic</a> (2 posts, November 2019), and
+    <a href="https://www.reddit.com/user/muso_504/">u/muso_504</a> (a 2018 keyboard-mash <a href="https://www.reddit.com/r/SocialMixer/comments/9jd6ve/">“test”</a> post).
+    u/hvk3's only archived post is a 2018 r/redditdev question about bots, <a href="https://www.reddit.com/r/redditdev/comments/9ivlb8/">“Creating a pinned post using PRAW on own profile”</a>.</li>
+  <li><b>Wayback Machine</b>: CDX index <a href="http://web.archive.org/cdx/search/cdx?url=www.reddit.com/r/SocialMixer*&amp;output=json&amp;limit=5000">web.archive.org/cdx/search/cdx?url=www.reddit.com/r/SocialMixer*</a> (226 captures, 137 post ids). I fetched 165 captures as raw snapshots (<span class="mono">https://web.archive.org/web/&lt;ts&gt;id_/&lt;url&gt;</span>): old-Reddit listings, <span class="mono">.json</span> listings, the <span class="mono">about.json</span> of 2019-12-26, and new-Reddit post pages, whose post text sits in the embedded <span class="mono">window.___r</span> JSON.
+    Examples: <a href="https://web.archive.org/web/20191217213532/https://www.reddit.com/r/SocialMixer/">listing 2019-12-17</a>, <a href="https://web.archive.org/web/20200222102956/https://www.reddit.com/r/SocialMixer/">listing 2020-02-22</a>.
+    The post in the screenshot was never archived. It survives only as the Imgur screenshot.</li>
+  <li><b>Reddit archives</b>: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=fad9cf">Arctic Shift</a> (post, comments, and the users' post/comment histories) and <a href="https://api.pullpush.io/reddit/search/submission/?subreddit=SocialMixer">pullpush</a> (older SocialMixer posts).</li>
+  <li>No one had decoded the posts before. Everything below is new work, and the decoding is reproducible from the scripts in <span class="mono">work/</span>.</li>
+</ul>
+
+<h2 id="subreddit">2. What r/SocialMixer was</h2>
+<p>The archived <span class="mono">about.json</span> (2019-12-26) gives: title “A work in progress. Sorry for the spam.”, public description “Kindly ignore any posts showing up on this subreddit.”, type <i>restricted</i>, 41 subscribers, 43 accounts active.
+Every post in the archive is titled <i>New post</i> or <i>New redditor on subreddit</i> (body: “test1 has joined the subreddit!”). The posts read like the log of a simulated social network: nodes join, then send each other messages, sometimes one sender to several recipients at the same second.
+u/pewpyskewpy's screenshot shows 82 readers and 281 “users here now”. A swarm of bot sessions polling the subreddit for new messages would produce exactly that mismatch between readers and users present.</p>
+<table>
+  <tr><th>Date (UTC)</th><th class="num">Posts</th><th class="num">Messages</th><th>Shape of each message (field 1 | field 2 | …)</th></tr>
+  <tr><td>2019-11-04, 11-08</td><td class="num">2</td><td class="num">6</td><td>5 binary fields of 208 bytes (posted by u/EstateAcrobatic)</td></tr>
+  <tr><td>2019-12-17</td><td class="num">25</td><td class="num">95</td><td>13 × [PGP armour | binary | binary], 82 × [binary | binary | binary]</td></tr>
+  <tr><td>2019-12-26</td><td class="num">37 + 1 join</td><td class="num">102</td><td>46 × [PGP | binary | binary], 56 × [binary × 3]</td></tr>
+  <tr><td>2020-01-16</td><td class="num">3 + 1 join</td><td class="num">3</td><td>[PGP armour <i>without</i> the Version line | 4 × binary]</td></tr>
+  <tr><td>2020-02-03</td><td class="num">25</td><td class="num">25</td><td>[PGP | 4 × binary]</td></tr>
+  <tr><td>2020-02-22</td><td class="num">25</td><td class="num">25</td><td>one binary field, 352–1040 bytes (24 of them test997 → test13 in the same second)</td></tr>
+  <tr><td>2020-02-27</td><td class="num">1 (screenshot)</td><td class="num">1</td><td>one binary field, 608 bytes: <b>the post in this puzzle</b></td></tr>
+</table>
+<p class="small">In total: 119 archived posts plus the screenshot, 257 messages, 787 fields, 41 node names, 4,113 distinct words. Every field decodes to a whole number of bytes. All 700 binary fields are a multiple of 16 bytes long (192–1040). The 87 PGP fields are 1069–1152 bytes of ASCII armour.</p>
+
+<h2 id="transcription">3. Transcription</h2>
+<p>This is the screenshot text, line for line, as in <span class="mono">src/transcription.txt</span>. I read it from the 1209×725 PNG; the font is clear and nothing is ambiguous.</p>
+<pre class="raw" id="transcr"></pre>
+<p class="small">The transcription checks itself. All 406 words are in the codebook, and a misread word would almost certainly not be. The word count is even, as a field must be. The last word, <span class="mono">HALL</span>, is a valid tail word. The decoded length, 608 bytes = 38 × 16, matches five archived messages from 22 February that also have 406 words.</p>
+
+<h2 id="method">4. How the encoding was broken</h2>
+<h3>4.1 Message structure</h3>
+<p>Each post holds one or more messages <span class="mono">sender:recipient:unixtime:field|field|…</span>, separated by spaces. The time in the target header, 1582814633, is 2020-02-27 14:43:53 UTC, a few minutes before the bot posted it (the screenshot says “submitted 7 minutes ago” and the Imgur album was made at 14:56 UTC).</p>
+<h3>4.2 Word statistics → 12 bits per word</h3>
+<p>The words are dictionary-like 3- and 4-letter strings whose first letter is always a–j. Case matters: <span class="mono">hen</span>, <span class="mono">Hen</span> and <span class="mono">HEN</span> are different words. Across the whole archive there are exactly <b>4,113 = 4,096 + 17</b> distinct words. The 17 extra words occur <i>only</i> as the last word of a field, and every field has an even number of words. So each word is a 12-bit symbol (4,096 = 2<sup>12</sup>), and the 17 words are tail or padding markers.</p>
+<h3>4.3 A crib: OpenPGP ASCII armour</h3>
+<p>87 fields begin with the same words, <span class="mono">fais Haye fais hemm Funk ANN Gath dis …</span>, and are 1,083–1,152 bytes long. I first guessed a PEM header (<span class="mono">-----BEGIN CERTIFICATE-----</span> has the right length). A newline at byte 45 followed by a blank line pointed instead to <span class="mono">-----BEGIN PGP MESSAGE-----↵Version: GnuPG v1↵↵</span>. The three fields from 16 January lack the Version line, which is the GnuPG 2.1+ style. Aligning this header and the footer <span class="mono">↵-----END PGP MESSAGE-----↵</span> gave 53 word values.</p>
+<h3>4.4 Constraint propagation</h3>
+<p>The armour layout is rigid: header, Base64 lines of 64 characters + LF, an <span class="mono">=XXXX</span> CRC line, then the footer. That gives each byte position a set of allowed values. Every pair of words is 3 bytes, so the middle byte couples the two words. Propagating these byte sets over 31,959 word pairs, plus an all-different rule, pinned 57 words (<span class="mono">work/csp.py</span>). Base64 alone cannot pin a whole 4,096-word codebook, though: about 430 candidate values per word remained.</p>
+<h3>4.5 The codebook rule</h3>
+<p>The 57 known values are not in alphabetical order. But sort all 4,096 words with the key <span class="mono">(w.lower(), w.swapcase())</span>, which puts <span class="mono">hen &lt; Hen &lt; HEN</span>, and <b>every known value is congruent to its word's sorted position modulo 26</b>. Values = position ± 1664 ± 26 then fit everything. With that as a prior, the propagation fixed 854 words. Plotting the ±26 offsets showed a period-64 pattern. Within each block of 64 positions, the first 26 and the next 26 are swapped and the last 12 stay put. Blocks of 64 × 26 positions are swapped the same way. That is exactly the shape of two Base64 alphabets meeting:</p>
+<pre class="raw">standard Base64:  A–Z a–z 0–9 + /    (value 0–63)
+word index uses:  a–z A–Z 0–9 + /    (Python string.ascii_letters + string.digits + "+/")
+
+word = SORTED[ 64·D(c1) + D(c2) ]   for the Base64 character pair c1 c2,  D(c) = position of c in a–z A–Z 0–9 + /</pre>
+<p>So the encoder Base64-encodes the payload, splits it into pairs of characters, and looks each pair up in a sorted word list indexed in <span class="mono">ascii_letters</span> order. The 12-bit “values” I had been solving for are just the two Base64 characters.</p>
+<h3>4.6 The 17 tail words</h3>
+<p>Standard Base64 pads the end. A payload with 1 leftover byte ends <span class="mono">XY==</span>, and one with 2 leftover bytes ends <span class="mono">XYZ=</span>, where Z can only be one of 16 characters (<span class="mono">A E I M Q U Y c g k o s w 0 4 8</span>). So <span class="mono">June</span> = <span class="mono">==</span>, and the 16 other tail words are the pairs <span class="mono">Z=</span>.
+Every PGP field ends <span class="mono">…-----↵</span>. When it has 2 leftover bytes, the text <span class="mono">-↵</span> encodes as <span class="mono">LQo=</span>, so its tail word must be <span class="mono">o=</span>, and it is always <span class="mono">byte</span> (42 times).
+In the same sorted order, <span class="mono">byte</span> is the 4th tail word, and <span class="mono">o</span> is the 4th of the 16 characters in a–z A–Z 0–9 order (c g k <b>o</b> s w A E …). The other 15 tail words are assigned by that same rule. They cannot be checked, because they only end random binary fields, and they affect only the last 4 bits of a payload.</p>
+<h3>4.7 Verification</h3>
+<ul>
+  <li>All 55 independently derived values agree with the rule (<span class="mono">work/codebook.py</span>). Two of the 57 were the tail words <span class="mono">June</span> and <span class="mono">byte</span>, first mistaken for zero padding.</li>
+  <li>All 787 fields decode as canonical Base64 with tail words only at the end (<span class="mono">work/decode_all.py</span>).</li>
+  <li><b>All 87 PGP fields</b> decode to well-formed ASCII armour whose <b>CRC-24 checksum is correct</b>. A wrong word anywhere would break the checksum with probability 1 − 2<sup>−24</sup>. This page re-checks one block live (see the self-test in the verdict box and the decoder).</li>
+  <li>Their OpenPGP packets parse cleanly: a Public-Key Encrypted Session Key packet (v3, RSA, 4089–4096-bit value, so <b>RSA-4096</b>), then a Symmetrically Encrypted Integrity Protected Data packet (v1, 212–256 bytes).</li>
+</ul>
+
+<h2 id="inside">5. What the messages contain</h2>
+<h3>5.1 PGP fields: session keys encrypted to each node's RSA key</h3>
+<p>Each PGP field is addressed to the message's recipient. Each node used one RSA key. <span class="mono">test1</span> and <span class="mono">test2</span> switched to new keys on 16 January 2020, the day the bot posted “test1 has joined the subreddit!” again.</p>
+<div class="ktwrap" style="max-height:300px"><table class="kt"><tr><th>recipient node</th><th>RSA key ID (8 bytes)</th><th class="num">MPI bits</th><th class="num">messages</th></tr>
+<tr><td class="mono">test1</td><td class="mono">932CD12D35D6D4FA</td><td class="num">4091–4096</td><td class="num">8</td></tr>
+<tr><td class="mono">test1</td><td class="mono">DF8391A15FCAE319</td><td class="num">4091–4095</td><td class="num">2</td></tr>
+<tr><td class="mono">test2</td><td class="mono">2BB233636DBE5BB6</td><td class="num">4089–4096</td><td class="num">11</td></tr>
+<tr><td class="mono">test2</td><td class="mono">DA3533371092A67E</td><td class="num">4094</td><td class="num">1</td></tr>
+<tr><td class="mono">test3</td><td class="mono">8A90267D6EC619C9</td><td class="num">4093–4096</td><td class="num">9</td></tr>
+<tr><td class="mono">test4</td><td class="mono">E35FCE1818277677</td><td class="num">4093–4096</td><td class="num">3</td></tr>
+<tr><td class="mono">test6</td><td class="mono">8955D0C2BF710B7D</td><td class="num">4095</td><td class="num">3</td></tr>
+<tr><td class="mono">test7</td><td class="mono">701656B34820513A</td><td class="num">4093–4096</td><td class="num">11</td></tr>
+<tr><td class="mono">test8</td><td class="mono">FF379C0C3B0F2A8A</td><td class="num">4094–4096</td><td class="num">8</td></tr>
+<tr><td class="mono">test10</td><td class="mono">F7F0C4989F89B4AD</td><td class="num">4094–4096</td><td class="num">6</td></tr>
+<tr><td class="mono">test60</td><td class="mono">E26DE5FA0843C9EA</td><td class="num">4095</td><td class="num">1</td></tr>
+<tr><td class="mono">test64</td><td class="mono">86CFB678186FFA63</td><td class="num">4095</td><td class="num">1</td></tr>
+<tr><td class="mono">test113</td><td class="mono">319414CC983FF176</td><td class="num">4095</td><td class="num">2</td></tr>
+<tr><td class="mono">test117</td><td class="mono">54DEE300914FC5C1</td><td class="num">4094–4096</td><td class="num">2</td></tr>
+<tr><td class="mono">test119</td><td class="mono">8394EEA01831B3E6</td><td class="num">4095</td><td class="num">1</td></tr>
+<tr><td class="mono">test126</td><td class="mono">62B052273D2B8521</td><td class="num">4094–4095</td><td class="num">2</td></tr>
+<tr><td class="mono">test140</td><td class="mono">E6FDF39ED7C2A2B2</td><td class="num">4095</td><td class="num">1</td></tr>
+<tr><td class="mono">test146</td><td class="mono">A6B39D67BF06F5AF</td><td class="num">4095–4096</td><td class="num">2</td></tr>
+<tr><td class="mono">test147</td><td class="mono">CBBF927407C5DE1C</td><td class="num">4094</td><td class="num">1</td></tr>
+<tr><td class="mono">test149</td><td class="mono">32A13960077A6187</td><td class="num">4094–4096</td><td class="num">2</td></tr>
+<tr><td class="mono">test150</td><td class="mono">0A1D66989CBF1AEA</td><td class="num">4096</td><td class="num">1</td></tr>
+<tr><td class="mono">test157</td><td class="mono">1780407323120D63</td><td class="num">4095–4096</td><td class="num">3</td></tr>
+<tr><td class="mono">test163</td><td class="mono">D19DDBF3EE94B80C</td><td class="num">4092</td><td class="num">1</td></tr>
+<tr><td class="mono">test167</td><td class="mono">363E8E8EF0C701A4</td><td class="num">4095–4096</td><td class="num">3</td></tr>
+<tr><td class="mono">test174</td><td class="mono">24F396EB708C6287</td><td class="num">4095</td><td class="num">1</td></tr>
+<tr><td class="mono">test182</td><td class="mono">0550B5818E4FEA78</td><td class="num">4096</td><td class="num">1</td></tr>
+</table></div>
+<h3>5.2 Binary fields: block-cipher ciphertext</h3>
+<ul>
+  <li>700 fields, 192–1040 bytes, <b>all multiples of 16</b>, which is the AES block size.</li>
+  <li>The bytes are uniform: χ² = 230.4 on 255 degrees of freedom over 219,808 bytes. 37.1 % of bytes are printable, exactly the 95/256 that random bytes give.</li>
+  <li><b>No 16-byte block repeats</b> among all 13,738 blocks, and the fields within one message never share a prefix. That points to a random IV per field, with no ECB.</li>
+  <li>No OpenSSL <span class="mono">Salted__</span> header. The Fernet version byte 0x80 and the zlib byte 0x78 appear first in 3 and 1 of the 700 fields, the rate chance predicts.</li>
+</ul>
+<h3>5.3 The target post</h3>
+<p>The target's payload is 608 bytes = 38 AES blocks. It has entropy 7.65 bits/byte, typical for random bytes (simulated random 608-byte strings give 7.66 ± 0.03). It has no repeated block, and no recognisable header. It is the same kind of blob as the five 406-word messages that test997 sent test13 on 22 February. Without the nodes' keys it cannot be decrypted, and nothing in the public record contains those keys. The full hex dump is in the <a href="#visualizer">visualizer</a>.</p>
+
+<h2 id="key">6. Full key table (all 4,113 words)</h2>
+<p>The table below is the complete codebook, generated from the 4,096 sorted words and the 17 tail words. It runs in both directions: Base64 pair → word and word → pair. Filter by word (case-insensitive), by pair (exact, e.g. <span class="mono">LS</span>), or by 12-bit hex value (e.g. <span class="mono">2d2</span>).
+“position” is the word's place in the sorted list: <span class="mono">position = 64·D(c1) + D(c2)</span>.</p>
+<div class="vz-ctrl"><label>Filter <input type="text" id="ktFilter" placeholder="word, pair or hex" size="18"></label>
+  <label>Sort <select id="ktSort"><option value="v">by 12-bit value (Base64 order)</option><option value="r">by word (sorted position)</option></select></label>
+  <span class="small" id="ktCount"></span></div>
+<div class="ktwrap"><table class="kt"><thead><tr><th>12-bit value</th><th>Base64 pair</th><th>word</th><th class="num">position</th><th>payload bits</th></tr></thead><tbody id="ktBody"></tbody></table></div>
+<h3>Tail words (end of a field only)</h3>
+<table class="kt" id="tailTable"><thead><tr><th>word</th><th>Base64 tail</th><th>meaning</th></tr></thead><tbody></tbody></table>
+<h3>The structure that gave it away</h3>
+<p>The plot shows each word's sorted position (x) against its 12-bit value (y). In a purely alphabetical codebook this would be a diagonal. The swapped 26-blocks inside swapped 1664-blocks are the a–z/A–Z alphabet mismatch.</p>
+<canvas id="rankPlot" width="512" height="512" role="img" aria-label="Scatter plot of sorted position against 12-bit value showing a block-swapped diagonal"></canvas>
+
+<h2 id="visualizer">7. Visualizer: words → Base64 → bytes</h2>
+<p>Hover over (or tap) a word to see its Base64 pair, its 12-bit value and the bytes it fills. Hover over a byte in the dump to find the words it came from. Every 2 words make 3 bytes.</p>
+<div class="vz-ctrl"><label>Show <select id="vzSel">
+  <option value="t">Target post: test170 → test163 (406 words, 608 bytes)</option>
+  <option value="s0">Archived 2019-12-17 message test7 → test6, field 1: PGP armour</option>
+  <option value="s1">same message, field 2: binary</option>
+  <option value="s2">same message, field 3: binary</option></select></label>
+  <span class="small" id="vzInfo"></span></div>
+<div class="explain" id="vzExplain">Hover over a word…</div>
+<div class="tiles" id="vzTiles"></div>
+<div class="hex" id="vzHex"></div>
+
+<h2 id="coder">8. Encoder / decoder</h2>
+<div class="card ed">
+  <label for="decIn">Decode: paste words (with or without <span class="mono">sender:recipient:time:</span> headers; fields separated by <span class="mono">|</span>)</label>
+  <textarea id="decIn" rows="6"></textarea>
+  <div class="row"><button id="decBtn">Decode</button><button id="decTarget">Load target</button><button id="decSample">Load archived PGP message</button></div>
+  <div class="out" id="decOut"></div>
+</div>
+<div class="card ed">
+  <label for="encIn">Encode: payload</label>
+  <textarea id="encIn" rows="4">Hello from the r/SocialMixer word code!</textarea>
+  <div class="row">
+    <label class="inl">Input is <select id="encMode"><option value="text">text (UTF-8)</option><option value="hex">hex bytes</option><option value="b64">Base64</option></select></label>
+    <label class="inl"><input type="checkbox" id="encHdr" checked> add header</label>
+    <label class="inl">sender <input type="text" id="encFrom" value="test1" size="8"></label>
+    <label class="inl">recipient <input type="text" id="encTo" value="test2" size="8"></label>
+    <label class="inl">unix time <input type="text" id="encTs" size="11"></label>
+  </div>
+  <div class="row"><button id="encBtn">Encode</button><button id="encRT">Encode → decode round trip</button></div>
+  <label for="encOut">Words</label>
+  <textarea id="encOut" rows="4" readonly></textarea>
+  <div class="msg" id="encMsg"></div>
+</div>
+
+<h2 id="negative">9. Negative results and what was ruled out</h2>
+<ul>
+  <li><b>Not a hand cipher or a symbol code.</b> The OP's “masonic” and u/gmorris6210's “Illuminati” readings don't fit. The words are computer output: 4,096 + 17 distinct words, perfectly regular lengths, and a deterministic codebook.</li>
+  <li><b>Not language under a word substitution.</b> Word frequencies are flat. The target has 388 distinct words among 406 tokens, about what random 12-bit symbols give (simulated: 387 ± 4). Text would repeat far more.</li>
+  <li><b>The first letters a–j are not digits.</b> Mapping initials a–j to 0–9 gives a random-looking decimal string. The a–j range comes from the word list itself: 4,096 short words were enough before reaching k.</li>
+  <li>Hypotheses I discarded along the way: a PEM <span class="mono">CERTIFICATE</span> header (same length, wrong layout); <span class="mono">June</span> and <span class="mono">byte</span> as zero padding (they are Base64 padding words); a purely alphabetical codebook (it is alphabetical, but read through the a–z-first alphabet).</li>
+  <li><b>Decryption is out of reach.</b> The PGP layer is RSA-4096 plus an integrity-protected symmetric packet. The binary fields show no ECB repeats, no IV reuse, no known container header, and uniform bytes. No keys, passphrases or plaintexts were ever posted.</li>
+  <li>The OP's last line is plain ROT13 (“I followed the rules”), not part of the puzzle.</li>
+</ul>
+
+<h2 id="open">10. Open questions</h2>
+<ul>
+  <li><b>Who ran it and why?</b> The subreddit was created by u/shahofblah and moderated by u/hvk3. The posts came from u/AcrobaticEstate and u/EstateAcrobatic. The public record shows a bot project (“A work in progress. Sorry for the spam.”) and an r/redditdev question about PRAW bots. I did not try to identify anyone beyond their public Reddit handles.</li>
+  <li><b>Why words?</b> Probably to make Base64 look like text to Reddit's spam filters, or simply as an experiment. Nothing in the data says which.</li>
+  <li><b>What is in the binary fields?</b> Their sizes (multiples of 16), random-looking IVs and the PGP fields that travel with them suggest AES with session keys delivered by RSA-encrypted PGP messages. That cannot be confirmed without the keys.</li>
+  <li><b>Coverage.</b> The Wayback CDX lists 137 post ids, and the text of 119 posts survives. The screenshotted post itself was never archived. Arctic Shift and pullpush hold almost none of the 2019–2020 SocialMixer posts.</li>
+  <li><b>The 15 unverified tail words</b> (all but <span class="mono">byte</span> and <span class="mono">June</span>) follow the same sorted/alphabet rule, but no archived data can confirm them. They change only the final 4 bits of a field.</li>
+</ul>
+
+<h2 id="files">11. Files</h2>
+<ul class="small">
+  <li><span class="mono">src/</span>: Imgur screenshots, album JSON, the Reddit post and comment JSON, the users' post and comment histories, <span class="mono">transcription.txt</span>, and the Wayback CDX files plus 165 raw snapshots (<span class="mono">src/wayback/raw.tar.gz</span>; unpack with <span class="mono">tar xzf src/wayback/raw.tar.gz -C src/wayback</span> before running <span class="mono">extract_all.py src/wayback/raw results/posts_all.json</span>).</li>
+  <li><span class="mono">work/extract_all.py</span>: pulls every SocialMixer post out of the snapshots → <span class="mono">results/posts_all.json</span>. <span class="mono">work/summary_stats.py</span> → <span class="mono">results/summary.json</span>.</li>
+  <li><span class="mono">work/learn2.py</span>, <span class="mono">work/align.py</span>: header/footer crib alignment. <span class="mono">work/csp.py</span>: constraint propagation, with an optional structural prior (<span class="mono">results/val_csp1.json</span>, <span class="mono">val_csp_struct1/2.json</span>; the large <span class="mono">_domains.npy</span> arrays were deleted and are regenerated by re-running it). <span class="mono">work/mod26.py</span>: the mod-26 observation.</li>
+  <li><span class="mono">work/codebook.py</span>: rebuilds the codebook and checks the anchors → <span class="mono">results/codebook_full.json</span>. <span class="mono">work/decode_all.py</span>: decodes every field, checks CRC-24 and parses the PGP packets → <span class="mono">results/decoded_fields.json</span>, <span class="mono">results/pgp_keyids.json</span>.</li>
+  <li><span class="mono">work/build_report.py</span> + <span class="mono">work/report_template.html</span> → this page. Superseded experiments (<span class="mono">learn1.py</span> with the CERTIFICATE guess, <span class="mono">val_stage1.json</span>, <span class="mono">val_pgp1/2.json</span>) are kept for the record.</li>
+</ul>
+<p class="small">Updated 2026-12-17.</p>
+
+<script>
+"use strict";
+const STD = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const DEV = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/';
+const WORDS = "Adj Adm adn ado Ado adot adv Adv adze aen Aen aer aera aero afar Afar AfDB aff aft Aft Aga Agag Agar age Age AGE aged Aged agen ages Ages agi agin agir Agis agit agli Agne Agni ago Ago agog agr Agra agua Agua ague aha Aha Ahab Ahaz Ahem ahi ahoy Aias aid Aid AIDA aide aids AIDS aie aigu aika ails aim Aim aime aims ain Ain AIN Aina aine Aino aint air Air AIR aire airs Airs airy Airy ais aise aisy ait Aix ajaa ajan ajar Ajax ajoi Akim akin Akin Akka ako Akt aku ala Ala alan Alan ALAN alas Alas Alb alba Alba Alda ale Ale Alec Alex alf Alf algo Algy Ali ALI alia alii Alii alio alit Alix ALL alla Alla alle Alle alli Alli allm allo alls allt Allt ally Ally Alm alma Alma alms aloe Alp Alps als Als also Also ALSO alt Alt alta Alta alte Alte alto Alto alum Alva ALVA Aly ama Aman amas amb ame amen Amen amer Amer ames Ames ami Ami amid Amid amie Amir amis Amis Amme amo AMO Amon amor Amor Amos Amt Amy AMY ana Ana ANA anal Anat anc Anc ance anco and And AND anda ande Andr ands Andy ane Ane anew ang Ang ange Ange ani Ani anie Anie anim Anim ann Ann ANN anna Anna ANNA Anne ANNE anni anno Anno anny ano anon Anon anos ans Ans Answ ant Ant ANT Ante Anth ants Ants Antw Anty Anu anus anxi ANY anzi aole aos aout ape Ape aper apes Apes apex Apia Apis APO app App Appl apr Apr aprs aps apse apt apua apud aqua Aqua aqui Aqui ara Ara Arab Aram arc Arc arca arch Arch arco arcs Arcy ard are Are ARE area Area aren Aren Ares arf arg ARG Argo aria arid ark Ark arm Arm arma arme Arme arms army Army ARMY Arne Arno Aron arr arri Ars art Art ART arte Arte arts Arts ARTS Arzt asa Asa AsDB Aser ash Ash Ashe ashy asi Asi asia Asia Asie ask Ask aske asks asp ass Ass Assn ast Ast Asta ASTA asti Asti ate Ate Atem Aten ater Atli atom atop ats att Att atto aube auch Auch auf Aufl aufs Aug auld Auld Ault auml aun Aun aunt Aunt AUNT aupr Aur aura aus Aus Ausf aut Aut auta auto aux Aux AUX avan ave Ave avea avec Avec aven aver aves aveu avez avid avis Avis Avon avou avow awa away Away AWAY awe Awe awed awfu awl awn awry axe Axe axed Axel AXEL axes axis axle ayah Aye ayer Ayer ayes ayez ayre Ayre Aziz azul azur Baal baas Baas Bab Baba babe Babe Babs Babu baby Baby BABY Bac Bach back Back BACK bad Bad BAD bada bade Bade Badr Baer bag Bag bags bah Bah Bahn Bahr Bai baie bail bain Bain bait baja bajo bake Bake bal Bal bald Bald bale Bale Bali balk ball Ball BALL balm Balm bals ban Ban banc bane bang Bang bank Bank BANK Banu bapt bar Bar BAR bara Bara barb bard Bard bare Bare Bari bark Bark barn Barn Barr bars Bars Bart bas Bas base Base BASE basi bask bass Bass bast bat Bat bate bath Bath BATH bats Bau Baum Bavo bawd bawl Bawn bay Bay BAY bays Bays baza Bbl bdA Bde bead beak BEAL beam bean Bear BEAR beat Beat beau Beau bec beck Beck bed Bed Bede beds Beds bee Bee beef Beef BEEF been Been BEEN beer Beer bees Bees beet Beet befo beg Beg begg begs Behn bei Bei beim Beim bein Bein bek bel Bel Bela bell Bell BELL belt Belt bem ben Ben BEN bend Bend bene Bene Beni BENJ bent Bent ber Ber berg Bern Bert bery bes Bes besa Bess best Best BEST bet Bet beta Beta bete Beth bets Bett Bev bevy bewu Bewu bey Bey beys bias Bias bib Bibl bid Bid bide Bide bids Bids bien Bien bier Bier big Big BIG bij Bij bil Bild bile bill Bill BILL bin Bin bind Bind bins Biol bird Bird BIRD bis Bis BIS bist Bist BIT bite bits Bits bitt blab blad Blas ble bled blef Bles bleu blew Blew bli blij blik blir bloc blod blot Blot blow Blow blue Blue BLUE blur Blut bly BLY blz bnf BnF boa boar Boar boat Boat BOAT Boaz bob Bob BOB Bobs boca Bock bod bode body Body BODY boek boer Boer bog Bog bogs Bohn boil Boil bois Bois Bok bol Bol bold Bold bole bolt Bolt bomb bon Bon bona Bona bond Bond bone Bone boni Bonn bono bons bont bony Boo bood boog book Book BOOK boom Boom boon Boon boor boos boot Boot bor Bora bord Bord bore Bore born Born BORN Bors bort Bos bosh Bosh boss Boss bot Bot bote Bote both Both BOTH boue Boum bout Bout bowl Bowl bows Bows box Box BOX boy Boy BOY Boyd boys Boys BOYS bra Brad brae brag brak Bram bran Bran bras Bras brat braw bray Bray bre bred Bred bref Bref Brer bres Bret BRET brew Bri Brie brig Brig brim brin bris Brit Bro Brod bron Bros Brot brow Bru brug brun Brun Brut Bub Buch buck Buck bud Bud Buda buds buen buff Buff bug Bug bugs Bugs buik bulb bulk bull Bull BULL bum bump bun Bun Bund bung bunk buns bunt buon buoy bur Bur burg Burg burn Burn burr Burr BURR Burt bury Bury bus bush Bush bust Bust busy Busy but But BUT Bute buts butt Butt buy Buy buys Buys buzz Buzz bye Bye Byen byna Byng Byrd byre cabo Cabo cabs cach cad cada Cada Cade cadi Cadi Cady Caen caer cafe Cafe cage Cai Cain cake Cake CAKE cal Cal calf Calf call Call CALL calm Calm cam Cam cama Camb came Came CAME camp Camp CAMP can Can CAN Cana cane Cane cans cant Cant cap Cap CAP capa cape Cape CAPE capo Capo caps Capt CAPT car Car cara Card care Care CARE Carl CARL caro Caro carp Carp carr Carr cars cart Cary cas Cas casa Casa case Case CASE cash Cash casi cask caso cass Cass cast Cast cat Cat CAT cate cath Cath Cato cats Cats Cau caus cave Cave CAVE caw Caw cay caya CCC Cebu ceci Ceci cede cel Cel cela cell Cell Celt cen cena cent Cent ces Ces cess cest Cest cet Cet ceux Ceux cha Chad chal Cham Chan Chao chap Chap CHAP char Char Chas CHAS chat Chat chaw che Che chef Chef chej chel Chem chen Chen cher Cher ches chet Chet chew Chew chez Chez chi Chi Chia chic chid chin Chin chio chip Chip chir chit cho choc Choo chop Chop Chor CHOR Chou Chow CHR chst chte Chu chum Chut cia cial Cic cid Cid cida cide ciel Ciel cien cil cile cils cima cime cind cinq Cinq cio Cir cire cis Cis cit cite Cite cits citt city City CITY cke cken ckt ckte clad Clad clam Clam clan Clan clap Clap clar clat claw clay Clay cle CLE clef Clem Cleo cles clew clin Clio clip clod clog clos clot clou club Club CLUB clue CLY CMU Cnut coal Coal coat Coat coax cob Cob Cobb coca cock Cock coco cod Cod code Code CODE Cody Coe cog cogs coi coif coil coin Coin coke Coke col Col COL cola cold Cold COLD cole Cole COLE coll Coll colt Colt com Com coma comb Comb come Come COME Comm como Comp con Con CON Cond cone cong Cong Conn Conq cons cont coo cook Cook COOK cool Cool coom coon Coon coop coot cop copa cope Cope cops copy Copy coq cor Cor COR Cora cord Cord core Core cork Cork corn Corn CORN Corp CORP cort cos Cos cosa cose cosi Cosi cost Cost cosy cot cote Cote Cotg cots cou Coun coup Cour cout cove Cove cow Cow COW cowl cows Cows Cox Coxe coy coz Coz cozy crab Crab crag Crag cram Cram Cray cre cree Cree cref creo cret crew Crew cri cria crib crie cris crit Crit crop crow Crow cru crue Crum crus crut crux cruz Cruz cry Cry cso cter Ctre cts cub Cub Cuba cube cubs cud cue cues cuff Cui cuir cuit cuj cul cull cult cum Cum cun cung cup Cup CUP cups cur Cur cura Cura curb curd cure Cure CURE curl curs curt cus cuss cut Cut CUT cute cuts Cuts cuya cuyo cwt cxar cxe cxi cxiu Cyc Cyr czar Czar daad daar Daar dab Dab daba dabs daca Daca Dach dad Dad dada Dada Dade dado dae daer daft dag Dag Dage Dago dah dai daie dain dais dait daj dak Dal dale Dale Dall Daly dam Dam dama dame Dame DAME damn Damn damp dams dan Dan DAN dana Dana Dane dang Dang dank Dank dann Dann dans Dans DANS dant dar Dar dare Dare darf Darf dark Dark DARK darn dart Dart Daru das Das dash Dash dass Dass dat Data date Date dato datt dau daub Daun dava Dave Davy Daw dawn Dawn DAWN day Day DAY daye days Days DAYS daze dazu Dazu dea Dea dead Dead DEAD deaf Deaf deal Deal dean Dean DEAN dear Dear DEAR Deb debe debo debt Debt Dec deci deck Deck decl dede dee Dee deed Deed deel Deel deem Deen deep Deep deer Deer def defy deg degr deh dei Dei deid deil dein Dein deir Deir deja Deja dejo dek del Del DEL dela dell Dell dels dem Dem demi Demi Demy den Den DEN Dene denk Denk denn Denn dens dent Dent deny Deny Deo Dept der Der DER dere Dere Derp des Des DES dese desk dess det Det detr dets Deum deur deus Deus Deut DEUX Deva deve dew Dew dews dewy dey Dey Dez deze Deze dhe Dhu dia Dia dial Dial Dian dias Dias Diaz dic dice Dice dich Dich dici dick Dick DICK dico dict Dict did Did DID didn Didn DIDN Dido die Die DIE Dieb died Died DIED diem dien Dien diep dier dies Dies diet Diet dieu Dieu diez diff Diff dig Dig digo digs dije dijo dik Dik dike Dill dim Dim dime Dime dims din Din dina Dina dine Dine ding Ding dint dio Dio DIO Diod Dion dios Dios dip Dip dips dir Dir dira dire Dire dirk Dirk dirs dirt Dirt dis Dis disc Disc dise dish Dish disk dist dit Dit dite dito dits ditt diu Diu Div dive dix Dix dixo doan doat Doby Doc doce doch Doch dock Dock docs Doct Dod Dodd Dodo doe Doe doel doen doer does Does DOES doet doff dog Dog DOG doge Doge dogs Dogs doin dois doit Dol dole Dole doll Doll dolt dom Dom dome Dome domo don Don DON dona Dona DONA donc Donc done Done DONE dong donn dons Dons dont Dont doo dood doon Doon door Door DOOR doos doot dope dopo Dopo dor Dor Dora DORA dore Dore Dorf Dorn dorp dors dort Dort dory Dory dos Dos dose Dose dost Dost dot Dot DOT dote doth Doth dots Doug doun dour doux dove Dove Dow Dowd down Down DOWN doy doze dra drab drag Drag dram dran drap drau draw Draw dray dre Dred dree drew Drew drie drin drip dro drog drop Drop Drs Dru drug Drug druk drum Drum dry Dry dte dual Dual duas dub duc Duc DUC duca duce duck Duck ducs duct duda dude duds due Due duel Duel DUEL dues duet Duff Duft dug duit duke Duke DUKE dull Dull duly dum Dum Duma dumb Dumb dumm dump dun Dun dune dung Dunn dupe dur dura dure duro durs dus Dus dusk Dusk dust Dust dut duty Duty DUTY duur Dux DWT Dyce Dyck dyd dye Dye dyed dyer Dyer dyes dyin dyke Dyke each Each EACH ead eam ear Ear eard eare earl Earl EARL earn ears Ears eart eas ease Ease east East EAST easy Easy EASY eat Eat eate eats eau Eau eaux ebb Ebbo ebbs eben Eben Eber Ebn ebon EBRD Ebro ECA Ecce Eccl ecco Ecco ECE ech echa eche echo Echo echt Eck Ecke ecus ecx Eda edad Edda eddy Eddy edel Eden eder edes Edg edge Edge Edie Edin edit Edit edle Edna EDNA Edom edra edu Edw eel eels een eend eene Eene Eens eer eere ees eet eeuw Effi eft egad Egad egen Eger eget egg Egg EGG eggs Eggs EGGS egli Egli egna ego Ego ehe Ehe eher Ehre Eid Eier eigi eih Eile eilt ein Ein EIN eind eine Eine eins Eins Einw eis Eis eius eiv ejus eke eked Elam elan Elba Elbe eld ele Ele Elec elf Elf Elfy eli Eli Elia Elie Elis ELIS Eliz elk Elk elke ell ella Ella Elle elli Elli ello ells Elly elm Elm Elma Elmo elms elon elp els Els Elsa else Else Ely Emil Emir emit Emma EMMA emme Emmy Emo emot emp Emp Ems emu emus ena ence end End END enda ende Ende ends Ends ene eng Eng enge engl Engl Enid ENID enim enl Enna Enos enow ens ensi ent Ent enth enti entr envy eos epee Eph epi epic Epic era Era eram eran eras erat Erbe Erde ere Ere eres erf erg ergo Ergo Erh eri Eri Eric Erie Erik Erin erit erkl Erkl Erle ero Eros err errs Erse erst Erst eru erz esa Esa esas Esau ese Esel esim esl eso esos esp Esp espa Espa espy esq Esq ESQ ess essa esse essi esso EST esta Esta este Este esti Esto eta etat Etat etc Etc ETC ete eten etes eth Etna Eton etre Etre ets etsi ett Ett Etta ette etwa ety euch Euch eue euen Euen euer Euer Eug eum euml eure Eure eus eut eux Eva Eval Evan eve Eve EVE even Even EVEN ever Ever EVER eves Evie evig evil Evil EVIL Evje ewe ewig exil exit Exit Exo Exod exp expr extr Eyck eye Eye EYE eyed eyen eyes Eyes EYES eyne Eyre Eze Ezek Ezra faa Fabr fac face Face FACE fact Fact fad fade fads fag Fahr fail Fail faim fain Fain fair Fair FAIR fais fait fake Fal Falk FALK fall Fall FALL fam Fam fama fame Fame fan Fan fand fane Fane fang fann fans Fans fant FAO faon far Far FAR fara fare Fare farm Farm FARM faro Faro Farr fart fas fast Fast fat Fat FAT fata fate Fate FATE fats fatt faun Faun faut faux fawn Fawn FAX fay Fay Faye faz fear Fear FEAR feat Feb Febr fece fed Fed fede fee Fee Feeb feed Feed feel Feel fees feet Feet FEET fein fel Feld fell Fell Fels felt Felt fem fen Fen fend Feng Fenn fens fer Fer fera fere Fere ferm fern Fern fers fest Fest fet fete Fett feu feud feux few Few FEW fewe fez Fez fia fiat fib fibs fick fid fide Fido fie Fie fief fiel fier fiew fife Fife Fifi fig Fig FIG figs Figs Fiji fijn fik fil Fil File fill Fill film Film fils Fils fin Fin FIN fina find Find FIND fine Fine FINE fing fini Finn fino fins fint fir Fir fire Fire FIRE firm Firm firs fis fish Fish FISH Fisk fist fit Fit fits Fitz fiue five Five FIVE fix Fix fixa fixe fixt flag Flag FLAG Flam flap flat Flat flaw flax Flax flay fld flea fled Flee flew Flew flie flip Flip Flis flit Flo floe flog flop flor Flor flot flow Flow flue Flur Flut flux fly Fly flye foal foam fob Foch foco fod foe Foe foer foes fog Fog Fogg fogs foh foi Foi foie foil foin fois Foix fol fold Fold folk Folk foll Foma fond Fond font food Food FOOD fool Fool foot Foot FOOT fops for For FOR fora forc ford Ford FORD fore Fore fork Fork form Form FORM foro fort Fort FORT foss Foss fost fou foul Foul four Four FOUR fous fowk fowl Fowl fox Fox FOX foxy Foxy Foy fra Fra frac frae fram Fram fran Fran FRAN Frau FRAU fray Fray Fred FRED free Free FREE frei frem fret Fret Frey FRG fri frid frio Frio frn fro frog Frog froh from From FROM fru Fru FRU frum fry Fry fte fter ftp FTP fue Fue fuel Fuel fuer Fuer fuga fuhr fui fuir fuit ful Ful fule Fulk full Full FULL fum fume fun Fun fund Fund funk Funk fuor fur Fur furl furs fury Fury fus fuse fuss Fuss fust Fust fut fven fver Fyfe gaa gaan gaar gaat gab Gab Gabe gad Gad gade gae gaed Gael gaen gaf gaff gag gage Gage gagn gai gaie Gail gain Gain gait gal Gal gala gale Gale gall Gall gals galt Galt Gama game Game GAME Gamp gan Gan gana gane gang Gang gant ganz Ganz gaol Gaol gap Gap gape gaps gar Gar garb gard Gard gare Gare gars Gas gash gasp Gast gat gate Gate GATE Gath GATT Gaud gaue Gaul gaun gauw gav gave Gave Gawd gay Gay GAY gaz Gaza gaze Gaze GDP gear geb Geb gebe gebt Gebt gee Gee geef geen Geen Geer gef Gef gefa geh Geh gehe gehn geht Geht gel geld Geld gele gem Gem gems Gems gen Gen gene Gene gens Gens gent Gent GEO Geog Geol Geom ger Ger GER germ gern gers gest get Get Geta gets Gets gew gewi Gewi gewu gga Ghek ghi ghy gia Gian gib Gib gibe gibt gick gie gien Gien gif gift Gift GIFT gig Gigi gigs gij Gij gik Gil Gila gild gill Gill gilt gime gin Gin Gina GINA ging Ginn Gino gins gion gird girl Girl GIRL Girt gist git Git gits giu giue Giue giv giva give Give GIVE glac glad Glad glas Glas gle gled glee glen Glen gler gles gli Gli glib Glou glow Glow glue glum glut Glut gnat gnaw gne GNP GNU Goa goad goal Goal goat Goat god God GOD goda gode gods Gods GODS godt goe Goe goed goer goes Goes GOES Gog goin Gold GOLD golf Golf Goll gon Gon gone Gone GONE gong goo good Good GOOD goot Gora gore Gore gory gosh Gosh got Got GOT Goth gott Gott Gotz goud gout Gov Gow gowd gown Goya gozo gra grab Grab grad Grad graf Graf gram Gram gran Gran gras Gras gray Gray GRAY gre Gre grec Grec Greg gres gret grew Grew grey Grey Grim grin grip Grip gris grit grk gro grog gros Gros grot grow Grow GRT grub Grub gte Guam gud Gud gude Gude Guds gues Gui guid Guil guld gulf Gulf guli gull Gull gulp gum Gum gums gun Gun gung Gunn guns Guns guru Guru Gus gush gust gut Gut GUT gute Gute guts guv guy Guy GUY guys Gwen Gwin Gwyn GWYN Gyp haar Haar haat hab Hab habe Habe habr habt Habt hac hace hack Haco had Had HAD hade Hade Hadj hadn Hadn hadt hae Hae haec Haec haen Haen haer haf haft Haft hag Hag haga hago hags hah Hah Hahn hai Hai haie Haig hail Hail hain Hain hair Hair HAIR hais Hal halb hale Hale HALE half Half HALF hall Hall halo hals Hals halt Halt halu ham Ham hame hams han Han hanc hand Hand HAND hang Hang Hank hann hans Hans HANS hap Hap haps har Har HAR Hara hard Hard HARD hare Hare Hari hark Hark harm Harm harp Harp hart Hart HART Harz has Has HAS hash hasn Hasn Hass hast Hast hat Hat hata hate Hate hath Hath hats Hats haue Haue haul Haul Haus haut Haut hav hava have Have HAVE Haw hawk Hawk hay Hay HAY haya Haye Hays haze hazy hde hden head Head HEAD heah heal heap Heap hear Hear heat Heat heav Heav heb Heb Hebe hebt Hebt Heck hed hedd hee Hee heed Heed heel Heel heem heen heer Heer hees heet hef heft Heft heh hei Hei Heil heim hein Hein heir Heir heit Hekt hel Hel hela Hela held Held HELD hele Hele hell Hell HELL helm Helm help Help HELP helt hem Hem hemm hemp hems hen Hen hens hent her Her HER Hera herb Herb herd Herd here Here HERE hero Hero HERO herr Herr hers Hers hert Herz hes hest het Het Heth heti Heti Heu heur hew Hew hewn hey Hey hez hic Hic hice hid Hid hide Hide hie Hie hied hief hier hies hig high High HIGH hij Hij hija hijo Hijo hike hiki hill Hill HILL hilt him Him HIM hin hinc Hinc Hind hine Hine hing hint Hint hip Hip hips hir hire Hire his His HIS hiss hist Hist hit Hit hits HIV hive hizo hlen hlt hlte hne hnyt hoar Hoar hoax hob Hob hobo hoc Hoc hoch Hoch hock Hock hod Hod hoe Hoe hoed hoek hoes hof Hof Hofe Hoff hog Hog Hogg hogs Hogs hohe Hohn hoi hoje hol Hola hold Hold hole Hole Holm holt Holt holy Holy HOLY Holz hom home Home HOME homo Homo hon Hon HON hond Hone Hong honn hoo Hood HOOD hoof hoog hook Hook hoop Hoop hoor hoot hop Hop hope Hope HOPE Hopi hopp hops Hor HOR hora horn Horn HORN hors Hors hos Hos hose Hose hoss host Host HOST hot Hot HOT hote hou Hou houd hour Hour HOUR hout Hout hove how How HOW howe Howe HOWE howl hoy Hoy Hoyt hra hren hrer hrs hrt hrte Hrut hti HTML http htyi hub hubo Huck hue Hue hues huff hug huge Huge Hugh HUGH Hugo HUGO hugs huh Huh hui Hui huic huid huis Huit hulk hull Hull hulp hum Hum Hume humo hump hums hun Hun hunc Hund hung Hung hunk Huns hunt Hunt HUNT Huon hur Hur Hurd hurl hurt Hurt huru Huru hus Hus hush Hush husk Huss hut hvad Hvad hvar hvem Hvem hver hvis hvor Hvor hyar Hycy Hyde HYL hym hymn Hymn HYMN hys hyv Hyv IADB IAEA Iago IAGO iam Ian iba iban IBC ibi ibid Ibid ibis IBM ibn Ibn IBRD ICAO ICC ice Ice ICE iced Icel ices ich Ich ichs ici Ici ICJ ick icke Icke ICRM icy Ida IDA IDB idea Idea IDEA idee Idee iden ideo ides Ides idet idin idle Idle idly ido idol Idol idyl Ier iets IFAD IFC ifrn igen ihan ihm Ihm ihn Ihn iho ihr Ihr ihre Ihre iii III iis ijs ike Ike ikin ikke ile Ile iles Iles ilex ili Ilia ilk ilka ill Ill illa Illa ille Ille illi illo ILLO ills ilma ilmi ilo ILO iloa ilon ils Ils imb IMF imm IMO imod imp Imp impi imps ina Ina inc Inc INC Inca inch Inch ind Ind inde Inde indi ine inen Ines Inez inf Inf infr ing inga Inga Inge ink Ink inks inky inly inn Inn INN inne inns Inns inom ins Ins inst Inst insu int Int inte into Into INTO intr IOC Iohn Iola IOM ion Ion Iona iota Iowa ioy IPH ipsa ipse ipsi ipso iQue ira Ira irai Iran Iraq iras Iras ire iris Iris Irma iron Iron IRON irr irre IRS irti Isa Isab Isak ish isi Isis iski isla Isla isle Isle ISLE ism isn Isn iso ISO isol ISPs iss Iss ist Ist ista isto ists ita Ita ital Ital itch ite item Item iter ith iti Ito its Its ITS itse Itse ITU itzt Iuly Iune iust Ivan Ivar ive iver Ives Ivo Ivor ivre ivy Ivy IVY iyo ize izt jaar jab jack Jack JACK jade Jael jag Jag Jagd Jago Jahr jai Jai jail Jail Jain jak Jake jalo jam Jam jamb jams Jan JAN Jane JANE Jap jar jarl Jarl jars Jars Jas Java jaw jaws jay Jdt Jean JEAN Jed jede Jede jeer jefe Jeff jeg Jeg jego Jehu jej Jem jen Jen Jena jene Jene Jens Jer Jerd jerk jes Jes Jess jest Jest Jesu jet jeta jete jets jeu jeux Jew Jews jib jig jij Jill JILL jilt Jim JIM jine Jinn jis jist Jist Jno Joab Joam Joan JOAN Joas job Job JOB jobs Jock Joe JOE".split(' ');
+const TARGET = "test170:test163:1582814633:Ito debe cock fare Enos Bond Hour inks ecus Jerd Due Amer cell JOB Bona EVER cold cen floe Eve\nFawn Gut from Hand idol Come Ira arms gebt Else DAN inch Brie Hero Dit ANA flit erz ALL Dei Elis Edg Flam gear CAT Engl bole\nElie cow EBRD came HYMN helt heat Cove hail drap bil Dall cage chum Agua draw Door hanc Aqui hoy Bram ears ANY fuse Jer Aur\nBuda era Bbl Irma Avec Ces Bed jams dank ado hark fans Deen ECE dite Gib casa Eyes ele agua Anat dope coif Cid dese gash\nCom bill esq Alec heah dons Chor hard crow bres bran East cite anxi Fame gik alms Cove burr gij Ast beet cuyo brat DOOR fail crow\ngee Burg Fogg hymn Gus fru hez fife film bons GOOD FAR ISO Big bapt Bau coo doon bid cote Auch gres damp HUGH HAR Beck\nDet Dade glac cuss dais Amon fus Bewu BEEF hade allm Hogg Jeff donn coca fern CAKE Arcy Deo Here Hate bli Dec dark bevy\nDona eins fief Bern hals degr Hele hot epi erst Etna Ain fowl err Chou Exit Dix ahi jaws esp ISLE chip FINE Bear HORN huic Airy ban\nCeux fixe dose arms bien GOLD Fram cues haps dree Hab hoax cum azul bals frem cont drie Hill Ich eigi Feb grub dip Gail Buda\nIcke Gin foer Fru Holy eius Erin Agra ARE Bahr bill Gib EASY dock cane Alda CAT end bog dis guv dye cans hyar Ever HUGH ella\nCry ivy Eye galt HON EASY Dawn curl Hoff com Gama bil curs duca Fool arca CARL Flor hees hier Hoch dey him aid debt ejus Aut\nIune due IFAD Gate jete Free Carp drug hold FEET fick Hee fing fac galt Cos fray Hass Elsa bey cuyo cows furs Burg BORN blik\ngeen Geb Egad dors Jean Heil cad hist Cel faux Cup extr BABY Ibn apes goer Dada Chef edad Jagd Halt atto bond gres hasn bids\nHEAD alba hazy cues hus Ill Beds cort Int bury Esto alit Eze Dor IDEA fee Fact Jan fia cute Bos ILLO cane BOTH Enos Anon Hadn\ndura Dart feud Esel case GODS ducs dens Cork Gare fez coy goal arm axis Elis gown Elm Cole bore Geog begg IMO hout cork\nbase eld cura hoed hemm Eddy cits Dios Brer boot Huge ALVA Dey jerk gibe Cow HALL";
+const SAMPLE = "test7:test6:1576618040:fais Haye fais hemm Funk ANN Gath dis Fury dewy geht Goat Gin EACH Fund Haye fais Haye Dod Han Ally Fer algo hren Ems ane Anon Dir ena hadt Doch Cafe gild Boat fran fter giva dirs Gain ira gilt frei FRAN duas fam Else Gina Hara Amir eres fork bal ance Hari Gaud avea aera Anon aera Ani Fork Helm Feng dust Alba Comb fare coal anos cio hais hasn glue ande Dodd erz Amid Hugh Akin hers Akin ISO Feb clef Hast esp Amid balm gel Das ahoy esp ging Erle gee Erst fus fume aero fum Aren coll FAR ish fixa Erh aha Fuel Aino boar Fred EACH Akin Fen Gaud Calf GATT ALVA Apia Anth ale ite and Erle gape HAD fus CAME agir caps gem dyd farm Hurd fece espy hace hert Amir Amis aint Dire Alda hast ganz give gems blef hat Enos aero Hard alf comb Gaul Dans ale eram fran Ant Als cap ans Ears Fury Bad gien coma Gang Eros Foul erz hanc fuga Ani Cold gant ans Geta Dime gill Cady fuer Babu Gaud Fru gem dyer fore BOB has cole Etta Erh alte Huge Anim HERE hash axis anon fat gae ftp Doct hais glac dum gild Camb gals gode Gaud Bain Gebt Harp fama goe fis Bock Ale Dis FRAU anda Gaud boek Fam Iras hanc hden gape Hurt Ale Boat few hata fis fens FROM CAPE gowd Ann gest fiel agi Cal Fred cuyo gowd ani Anie Hare HARD fum HAS dama agir Fett gilt gler anny coax anos Hang anon Feeb ANT GIVE fie Axel Fam Also gers Eros GONE Figs agin ears gant BAD hac Dine Hast hun fama Boaz gran ind goud fou gaz Cai fork furs ague blz gill hart fus COL Gaul glad giva Free Gin babe Funk hde AGE fata aera coi gien figs Anc Amir anos blir hain axed gem Fred allt CAME Gaud fum algo coi Gods Blut ful iski amis earn Dodo fens air hems APO Eat gest hes Gaud Code gill hame Han dyd Glow Blas feat Anc AGE frid Ally Buy gae fund gras IRON GIVE Gin fury Held Hast Hand fuer fuss Gov dips goda Anim Gang buoy gap colt arc Gift ajoi enow Gill Ani Gain Cnut Fru hap fus bind gaed back God GODS ames fue fend emme amis dit arc erst hain Cadi fats glee Gem ANN fend hand Fru FREE Has GOD gem dyer Agua ball Fran Hang Gina camp Als cape Habt coal Gale Dann giv ind Fest Isak Hain hap gong ira farm cure aen esas akin fers FEW emme Frau DAN god Ginn Agua back Gang ans Fifi Earl gae Iron amie Boat hare Gino GODS Fuss Gow Com Goat ensi Dodd Duc gae eran fuit DIO Akka Erbe aid fig hain Iran gebe Fido FRAN dut ajoi hanc Aen bins Apia ants fatt HARD aero and goo bog Has calm Ganz Axel Anon Erie agin Ans Gras erat ague coax gaun Fern Gov Fawn ant esp fork buon anim DIO glac Fido gem hra alta Com fed bod HART Iss Aren Eros fief Fund has Hui alf hunt FATE Isle give cock fam Fett Aix ists Gill dyes Fore dale Fork Fern aera HAD fief Fry are Camp HARD AND Ante blz gae hemm Fore Hem GONE bled Harz fibs gild Daru Hal Foss GOD ergo Hail Buys HAIR FTP give Fulk ally anni fens eam Aen bait gild coke glac fus get dito fuit Cal god Hurt And fest Dodd caps hae cold Gaze Amir fury Erbe fish HERO habt Ann Amid hans Aen Into Ames coin Hain ayre Fie eri fuor Glen Few Cana fece Herz free duur APO Ginn Give Eros fig Bog Aren bags Gian each Feng from alto cuyo FRU Each ans Dine fix Ease Anie figs hard Hue Geht frid gest Cnut Fig anna algo Bade gee Free ant Dust Ant Has Alda Bake Ahab Fur Fie Dar feud Blot Arab bias Fix bog fixa AND gick blij geld Cady five Buys fara GNU Geta funk fork gode alf Dyce Feeb dale gick BLUE goo Amid Anc God GIVE Fie alte Gino HANS Byng ajaa bah goal bung fais Haye fake Goa fuhr dis Fury dewy geht Goat Gin EACH Fund Haye fais Haye Doch June|fue cuss irai Hell Brit emus Aron Busy Harp isto EAST eyne Eck debo gung HYMN Java gues cel Dusk ipse Bees Don Coun gone Doe hoje bewu Hop Drew Iris hied Gros Hark gowd crab dyke cull cen drap FAT gown FEAR cur Bag brew Ayre anon Chou Gail hez Des Alf Bin jalo Feet Fix ate bean Heat Burr igen cida cuff Bri Ginn gaol cave bias Foss Dave dole fund Exit eate ilon agi Gino Fat CAPT auld Bras Els fick alls bast Bros hear cung hrte ism dope bons Haec afar heer Heed but ike fran Draw bapt Iola figs beet Agua ease gong engl Ives cuya Aman Geen eyed Fram bias impi COLE bet born foss bald emme Fisk fry Cork fin exp fuss dore gagn Demy froh Bier dein Hou Dal Fulk Agar June|bloc Ils Inns gret bass HERO dem anno Asie beta days aim Afar hac horn Hone bags buts bawd Gef hadt Dage Arne begs aie Graf ism flie far cock Hoyt jefe etsi GOLD gefa Hou Bid ces gage ISLE HIS howl amas hlte Gard Irma Denk Gang dumb Andr Amer Fool FAT aube Finn huff bran fade Fue bias cast coop iQue Gina asks airy eke fum fid fus ghi ihn diu Arm Einw Ane erg amor Crum EST han grit bail dois cinq bull DOOR dewy cree ham egen hag aut Fest gibe doce Ici Dido cork BOB Demy enl anny Hush crit Gay aloe auch Harm hog Eye duly ame HOT hace Emp hums atop grew hilt Gud Free befo clat goda Eyes Camp Hass dual HANS HAR den FAX ITS bawl Fyfe cant cud haec June";
+const TERMW = ['Amoy','Ayez','bit','byte','clo','Daer','diga','duns','Envy','Fein','Fri','giro','HALL','heid','Hsi','Ione'];
+const TERMC = [...DEV].filter(c => 'AEIMQUYcgkosw048'.includes(c));
+const W2P = new Map(), P2W = new Map(), RANK = new Map();
+WORDS.forEach((w, r) => { const p = DEV[r >> 6] + DEV[r & 63]; W2P.set(w, p); P2W.set(p, w); RANK.set(w, r); });
+TERMW.forEach((w, i) => { const p = TERMC[i] + '='; W2P.set(w, p); P2W.set(p, w); });
+W2P.set('June', '=='); P2W.set('==', 'June');
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hex2 = b => b.toString(16).padStart(2, '0');
+
+function crc24(bytes) { let crc = 0xB704CE; for (const b of bytes) { crc ^= b << 16; for (let i = 0; i < 8; i++) { crc <<= 1; if (crc & 0x1000000) crc ^= 0x1864CFB; } } return crc & 0xFFFFFF; }
+function b64bytes(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function bytesB64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function val12(p) { return STD.indexOf(p[0]) * 64 + STD.indexOf(p[1]); }
+
+function parseMsgs(text) {
+  const re = /([A-Za-z0-9_-]+):([A-Za-z0-9_-]+):(\d{1,12}):/g;
+  const hs = [...text.matchAll(re)], msgs = [];
+  if (!hs.length) msgs.push({sender: null, recipient: null, ts: null, body: text});
+  else {
+    const pre = text.slice(0, hs[0].index).trim();
+    if (pre) msgs.push({sender: null, recipient: null, ts: null, body: pre});
+    hs.forEach((m, k) => { const end = k + 1 < hs.length ? hs[k + 1].index : text.length;
+      msgs.push({sender: m[1], recipient: m[2], ts: +m[3], body: text.slice(m.index + m[0].length, end)}); });
+  }
+  msgs.forEach(m => m.fields = m.body.split('|').map(f => f.trim().split(/\s+/).filter(Boolean)).filter(f => f.length));
+  return msgs;
+}
+function decodeField(words) {
+  const bad = []; let s = '';
+  for (const w of words) { const p = W2P.get(w); if (p === undefined) bad.push(w); else s += p; }
+  if (bad.length) return {err: 'not in the codebook: ' + bad.slice(0, 8).join(', ') + (bad.length > 8 ? ' …' : '')};
+  if (s.length % 4) return {err: 'odd number of words (Base64 length ' + s.length + ' is not a multiple of 4)'};
+  if (/=[^=]/.test(s)) return {err: 'a tail word (June or an X= word) occurs before the end of the field'};
+  try { return {b64: s, bytes: b64bytes(s)}; } catch (e) { return {err: 'invalid Base64'}; }
+}
+function armourInfo(u) {
+  let t = ''; for (const b of u) t += String.fromCharCode(b);
+  if (!t.startsWith('-----BEGIN PGP MESSAGE-----')) return null;
+  const lines = t.split('\n'); let i = 1; while (i < lines.length && lines[i] !== '') i++; i++;
+  const body = []; let crcLine = null;
+  for (; i < lines.length; i++) { if (lines[i].startsWith('=')) { crcLine = lines[i]; break; } body.push(lines[i]); }
+  let raw; try { raw = b64bytes(body.join('')); } catch (e) { return {text: t, crcOk: false, keyid: ''}; }
+  let ok = false;
+  if (crcLine) { try { const c = b64bytes(crcLine.slice(1)); ok = ((c[0] << 16) | (c[1] << 8) | c[2]) === crc24(raw); } catch (e) {} }
+  const keyid = raw[0] === 0x85 ? [...raw.slice(4, 12)].map(hex2).join('').toUpperCase() : '';
+  return {text: t, crcOk: ok, keyid, rawLen: raw.length};
+}
+function encodeBytes(u) { const s = bytesB64(u), out = []; for (let i = 0; i < s.length; i += 2) out.push(P2W.get(s.slice(i, i + 2))); return out; }
+function isoTime(ts) { return new Date(ts * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC'); }
+function entropy(u) { const c = new Array(256).fill(0); u.forEach(b => c[b]++); let h = 0; for (const x of c) if (x) { const p = x / u.length; h -= p * Math.log2(p); } return h; }
+function hexLines(u, per) { const out = []; for (let i = 0; i < u.length; i += per) out.push(i.toString(16).padStart(4, '0') + '  ' + [...u.slice(i, i + per)].map(hex2).join(' ')); return out.join('\n'); }
+
+/* transcription */
+$('transcr').textContent = TARGET;
+
+/* self-test */
+(function () {
+  const parts = [];
+  const tm = parseMsgs(TARGET)[0], td = decodeField(tm.fields[0]);
+  const back = encodeBytes(td.bytes).join(' ') === tm.fields[0].join(' ');
+  parts.push(`target → ${td.bytes.length} bytes (${td.bytes.length / 16} × 16) → re-encoded: ${back ? '<span class="ok">identical 406 words ✓</span>' : '<span class="bad">MISMATCH</span>'}`);
+  const sm = parseMsgs(SAMPLE)[0], sd = decodeField(sm.fields[0]), ai = armourInfo(sd.bytes);
+  parts.push(`archived PGP field (test7 → test6) → ${sd.bytes.length} bytes of armour, CRC-24 ${ai && ai.crcOk ? '<span class="ok">correct ✓</span>' : '<span class="bad">wrong</span>'}, key ID ${ai ? ai.keyid : '?'}`);
+  $('selftest').innerHTML = 'Self-test (in your browser): ' + parts.join(' · ');
+  $('verdictDec').textContent = `sender ${tm.sender} → recipient ${tm.recipient} · ${tm.ts} = ${isoTime(tm.ts)} · ${td.bytes.length} bytes (38 × 16), entropy ${entropy(td.bytes).toFixed(2)} bits/byte · first bytes ${[...td.bytes.slice(0, 12)].map(hex2).join(' ')} …`;
+})();
+
+/* key table */
+const KT = [];
+for (let v = 0; v < 4096; v++) { const p = STD[v >> 6] + STD[v & 63], w = P2W.get(p); KT.push({v, p, w, r: RANK.get(w)}); }
+function renderKT() {
+  const f = $('ktFilter').value.trim(), fl = f.toLowerCase();
+  let rows = KT;
+  if (f) rows = KT.filter(x => x.w.toLowerCase().includes(fl) || x.p === f || x.v.toString(16).padStart(3, '0') === fl);
+  if ($('ktSort').value === 'r') rows = rows.slice().sort((a, b) => a.r - b.r);
+  $('ktBody').innerHTML = rows.map(x => `<tr><td>0x${x.v.toString(16).padStart(3, '0')}</td><td>${esc(x.p)}</td><td>${esc(x.w)}</td><td class="num">${x.r}</td><td>${x.v.toString(2).padStart(12, '0')}</td></tr>`).join('');
+  $('ktCount').textContent = `${rows.length} of 4096 rows`;
+}
+$('ktFilter').addEventListener('input', renderKT); $('ktSort').addEventListener('change', renderKT); renderKT();
+(function () {
+  const rows = TERMW.map((w, i) => `<tr><td>${w}</td><td>${TERMC[i]}=</td><td>final 4 bits = ${(STD.indexOf(TERMC[i]) >> 2).toString(2).padStart(4, '0')} (2 leftover bytes)${w === 'byte' ? ' · <b>verified</b> by PGP footers' : ''}</td></tr>`);
+  rows.push('<tr><td>June</td><td>==</td><td>no data; the word before it holds the last 8 bits (1 leftover byte) · <b>verified</b> by PGP footers</td></tr>');
+  document.querySelector('#tailTable tbody').innerHTML = rows.join('');
+})();
+(function () {
+  const c = $('rankPlot'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  g.fillStyle = dark ? '#1f2022' : '#fff'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = dark ? '#333537' : '#dcdcd4'; g.beginPath(); g.moveTo(0, H); g.lineTo(W, 0); g.stroke();
+  g.fillStyle = dark ? '#8db4f5' : '#2357a8';
+  WORDS.forEach((w, r) => { const v = val12(W2P.get(w)); g.fillRect(r / 4096 * W, H - 1 - v / 4096 * H, 1.3, 1.3); });
+  g.fillStyle = dark ? '#9c9c94' : '#666662'; g.font = '12px system-ui';
+  g.fillText('x → sorted position 0…4095', 8, H - 8); g.fillText('y ↑ 12-bit value 0…4095', 8, 16);
+})();
+
+/* visualizer */
+const VZ = {};
+function vzData(key) {
+  if (key === 't') { const m = parseMsgs(TARGET)[0]; return {m, words: m.fields[0]}; }
+  const m = parseMsgs(SAMPLE)[0]; return {m, words: m.fields[+key.slice(1)]};
+}
+function renderVZ() {
+  const {m, words} = vzData($('vzSel').value), d = decodeField(words), u = d.bytes;
+  VZ.words = words; VZ.u = u;
+  const ai = armourInfo(u);
+  $('vzInfo').textContent = `${m.sender} → ${m.recipient}, ${isoTime(m.ts)} · ${words.length} words → ${u.length} bytes` + (ai ? ` · PGP armour, CRC-24 ${ai.crcOk ? 'OK' : 'wrong'}, key ID ${ai.keyid}` : ` · entropy ${entropy(u).toFixed(2)} bits/byte`);
+  $('vzTiles').innerHTML = words.map((w, i) => {
+    const p = W2P.get(w), tail = p.includes('=');
+    const v = tail ? (p === '==' ? '—' : (STD.indexOf(p[0]) >> 2).toString(16) + ' pad') : val12(p).toString(16).padStart(3, '0');
+    return `<span class="wd${tail ? ' tail' : ''}" data-i="${i}"><b>${esc(w)}</b><i>${esc(p)}</i><small>${v}</small></span>`; }).join('');
+  let h = '';
+  for (let i = 0; i < u.length; i += 16) {
+    const row = [...u.slice(i, i + 16)];
+    h += `<span class="off">${i.toString(16).padStart(4, '0')}</span>  ` + row.map((b, k) => `<span class="b" data-b="${i + k}">${hex2(b)}</span>`).join(' ') + '   '.repeat(16 - row.length) +
+      '  <span class="asc">' + row.map((b, k) => `<span class="b" data-b="${i + k}">${b >= 32 && b < 127 ? esc(String.fromCharCode(b)) : '·'}</span>`).join('') + '</span>\n';
+  }
+  $('vzHex').innerHTML = h;
+  $('vzExplain').textContent = 'Hover over a word or a byte…';
+}
+function wordBytes(i) {
+  const p = W2P.get(VZ.words[i]);
+  if (p === '==') return [];
+  const nb = p.includes('=') ? 4 : 12, s = 12 * i, e = s + nb - 1;
+  const out = []; for (let b = Math.floor(s / 8); b <= Math.floor(e / 8) && b < VZ.u.length; b++) out.push(b); return out;
+}
+function highlight(ws, bs) {
+  document.querySelectorAll('#vzTiles .on, #vzHex .on').forEach(e => e.classList.remove('on'));
+  ws.forEach(i => { const e = document.querySelector(`#vzTiles .wd[data-i="${i}"]`); if (e) e.classList.add('on'); });
+  bs.forEach(b => document.querySelectorAll(`#vzHex [data-b="${b}"]`).forEach(e => e.classList.add('on')));
+}
+function explainWord(i) {
+  const w = VZ.words[i], p = W2P.get(w);
+  if (p.includes('=')) {
+    $('vzExplain').textContent = p === '=='
+      ? `#${i + 1} ${w} = "==": tail marker. The payload had 1 leftover byte, so Base64 ended "XY==". The previous word held those 8 bits plus 4 zero bits.`
+      : `#${i + 1} ${w} = "${p}": tail word. The payload had 2 leftover bytes, so Base64 ended "··${p}". "${p[0]}" = ${STD.indexOf(p[0])} = ${STD.indexOf(p[0]).toString(2).padStart(6, '0')}: its top 4 bits (${(STD.indexOf(p[0]) >> 2).toString(2).padStart(4, '0')}) are the last 4 payload bits.`;
+    highlight([i], wordBytes(i)); return;
+  }
+  const r = RANK.get(w), v = val12(p), bs = wordBytes(i);
+  $('vzExplain').textContent = `#${i + 1} ${w} → sorted position ${r} = 64×${r >> 6} + ${r & 63} → a–z A–Z 0–9 +/ characters "${DEV[r >> 6]}${DEV[r & 63]}"\n` +
+    `Base64 "${p}" = ${STD.indexOf(p[0])}, ${STD.indexOf(p[1])} → 12-bit value 0x${v.toString(16).padStart(3, '0')} = ${v.toString(2).padStart(12, '0')} → payload bits ${12 * i}–${12 * i + 11} (bytes ${bs.join(', ')})`;
+  highlight([i], bs);
+}
+$('vzTiles').addEventListener('mouseover', e => { const t = e.target.closest('.wd'); if (t) explainWord(+t.dataset.i); });
+$('vzTiles').addEventListener('click', e => { const t = e.target.closest('.wd'); if (t) explainWord(+t.dataset.i); });
+function overByte(e) {
+  const t = e.target.closest('[data-b]'); if (!t) return;
+  const b = +t.dataset.b, ws = [];
+  for (let i = Math.floor(8 * b / 12); i <= Math.floor((8 * b + 7) / 12) && i < VZ.words.length; i++) ws.push(i);
+  const ch = VZ.u[b];
+  $('vzExplain').textContent = `byte ${b} = 0x${hex2(ch)} = ${ch.toString(2).padStart(8, '0')}${ch >= 32 && ch < 127 ? ` = "${String.fromCharCode(ch)}"` : ''} ← bits ${8 * b}–${8 * b + 7} ← word${ws.length > 1 ? 's' : ''} ${ws.map(i => '#' + (i + 1) + ' ' + VZ.words[i]).join(' + ')}`;
+  highlight(ws, [b]);
+}
+$('vzHex').addEventListener('mouseover', overByte); $('vzHex').addEventListener('click', overByte);
+$('vzSel').addEventListener('change', renderVZ); renderVZ();
+
+/* decoder */
+function runDecode() {
+  const msgs = parseMsgs($('decIn').value), out = [];
+  msgs.forEach((m, k) => {
+    out.push(`<b>message ${k + 1}</b>: ` + (m.sender ? `${esc(m.sender)} → ${esc(m.recipient)} · ${m.ts} = ${isoTime(m.ts)}` : '(no header)'));
+    m.fields.forEach((f, j) => {
+      const d = decodeField(f);
+      if (d.err) { out.push(`  field ${j + 1}: ${f.length} words · <span class="bad">${esc(d.err)}</span>`); return; }
+      const u = d.bytes, ai = armourInfo(u);
+      out.push(`  field ${j + 1}: ${f.length} words → ${u.length} bytes${u.length % 16 === 0 ? ' (= ' + u.length / 16 + ' × 16)' : ''}`);
+      if (ai) {
+        out.push(`  OpenPGP ASCII armour · CRC-24 ${ai.crcOk ? '<span class="ok">correct</span>' : '<span class="bad">wrong</span>'} · recipient key ID ${ai.keyid || '?'}`);
+        out.push(esc(ai.text));
+      } else {
+        let printable = 0; u.forEach(b => { if ((b >= 32 && b < 127) || b === 10 || b === 13 || b === 9) printable++; });
+        if (u.length && printable / u.length > 0.95) out.push('  text: ' + esc(new TextDecoder().decode(u)));
+        else out.push(`  binary, entropy ${entropy(u).toFixed(2)} bits/byte\n` + hexLines(u, 32));
+      }
+    });
+  });
+  $('decOut').innerHTML = out.join('\n');
+}
+$('decBtn').addEventListener('click', runDecode);
+$('decTarget').addEventListener('click', () => { $('decIn').value = TARGET; runDecode(); });
+$('decSample').addEventListener('click', () => { $('decIn').value = SAMPLE; runDecode(); });
+$('decIn').value = TARGET; runDecode();
+
+/* encoder */
+$('encTs').value = Math.floor(Date.now() / 1000);
+function encInput() {
+  const s = $('encIn').value, mode = $('encMode').value;
+  if (mode === 'text') return new TextEncoder().encode(s);
+  if (mode === 'hex') { const h = s.replace(/[^0-9a-fA-F]/g, ''); if (h.length % 2) throw new Error('odd number of hex digits'); return Uint8Array.from(h.match(/../g) || [], x => parseInt(x, 16)); }
+  return b64bytes(s.replace(/\s+/g, ''));
+}
+function runEncode() {
+  let u; try { u = encInput(); } catch (e) { $('encMsg').textContent = 'input error: ' + e.message; $('encMsg').className = 'msg bad'; return null; }
+  const words = encodeBytes(u).join(' ');
+  const hdr = $('encHdr').checked ? `${$('encFrom').value.trim()}:${$('encTo').value.trim()}:${$('encTs').value.trim()}:` : '';
+  $('encOut').value = hdr + words;
+  $('encMsg').className = 'msg'; $('encMsg').textContent = `${u.length} bytes → ${words ? words.split(' ').length : 0} words`;
+  return u;
+}
+$('encBtn').addEventListener('click', runEncode);
+$('encRT').addEventListener('click', () => {
+  const u = runEncode(); if (!u) return;
+  const m = parseMsgs($('encOut').value).pop(), d = decodeField(m.fields[0] || []);
+  const same = d.bytes && d.bytes.length === u.length && d.bytes.every((b, i) => b === u[i]);
+  $('encMsg').innerHTML = esc($('encMsg').textContent) + ' · round trip: ' + (same ? '<span class="ok">decoded bytes identical ✓</span>' : '<span class="bad">mismatch</span>');
+  $('decIn').value = $('encOut').value; runDecode();
+});
+runEncode();
+</script>
+</main>
+</body>
+</html>

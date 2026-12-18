@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Help me decode this to get some prize”: solved (binary ×3 + key, character in V mod 1365)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --one:#2357a8; --one-bg:#e6eefb; --car:#b4560c; --car-bg:#fbeee2; --tag:#8a8a84;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --one:#8db4f5; --one-bg:#1c2a40; --car:#f2a768; --car-bg:#3a2717; --tag:#77777a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.6rem;font-weight:650;letter-spacing:.06em;line-height:1.45;margin-top:2px;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.92rem;white-space:pre-wrap;word-break:break-all;margin:0;line-height:1.5}
+  pre.out{font-family:var(--mono);font-size:.8rem;white-space:pre;overflow-x:auto;margin:0;line-height:1.4;background:var(--spare);padding:10px 12px;border-radius:6px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  nav.toc{columns:2 260px;column-gap:30px;font-size:.95rem}
+  nav.toc ol{margin:0 0 0 20px}
+  .scroll{overflow-x:auto}
+  .formula{font-family:var(--mono);font-size:.95rem;background:var(--spare);border-radius:6px;padding:8px 12px;margin:8px 0;white-space:pre-wrap}
+
+  /* coloured digits */
+  .dg{font-family:var(--mono);letter-spacing:.02em;white-space:nowrap}
+  .dg i{font-style:normal}
+  .dg i.one{color:var(--one);font-weight:700;background:var(--one-bg);border-radius:2px}
+  .dg i.car{box-shadow:inset 0 -2px 0 var(--car)}
+  .dg i.tag{color:var(--tag)}
+  .bits i.one{color:var(--one);font-weight:700}
+  .bits i.tag{opacity:.45}
+  .legend{font-size:.84rem;color:var(--muted);margin:6px 0}
+  .legend .sw{font-family:var(--mono);padding:0 4px;border-radius:3px}
+
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.86rem;min-height:6.2em;margin:10px 0;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .strip{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 12px}
+  .cell{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-family:var(--mono);line-height:1.2}
+  .cell .ch{font-size:1.2rem;font-weight:700;color:var(--accent);min-height:1.3em}
+  .cell .rn{font-size:.64rem;color:var(--muted)}
+  .cell.sp .ch{color:var(--muted)}
+  .cell.on{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-bg)}
+  .hidept .cell .ch{color:transparent}
+  .hidept .cell.seen .ch{color:var(--accent)}
+  table.vz td{padding:3px 8px;font-size:.84rem}
+  table.vz tr{cursor:pointer}
+  table.vz tr.on td{background:var(--accent-bg)}
+  table.vz td.chr{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:1rem;text-align:center}
+  .hidept table.vz tr:not(.seen) td.chr{color:transparent}
+
+  /* key tables */
+  .cols{columns:4 190px;column-gap:22px}
+  table.kt{font-family:var(--mono);font-size:.82rem}
+  table.kt td,table.kt th{padding:1px 8px;border-bottom:1px solid var(--line)}
+  table.kt tr.used td{color:var(--accent);font-weight:700}
+  table.kt tr{break-inside:avoid}
+
+  /* encoder / decoder */
+  .ed label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 3px}
+  textarea,input[type=text]{width:100%;font-family:var(--mono);font-size:.86rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea{min-height:6.5em;word-break:break-all}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .msg{font-size:.88rem;margin-top:6px;min-height:1.3em;font-family:var(--mono);overflow-wrap:anywhere}
+  .msg.bad{color:var(--warn)} .msg.ok{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Help me decode this to get some prize or something”: solved</h1>
+<p class="sub">Twenty-four 22-digit numbers posted to r/Decoders on 7 November 2024 by <b>u/Holiday-Werewolf3700</b>, with no other text and no context:
+<a href="https://www.reddit.com/r/Decoders/comments/1glvjnf/help_me_decode_this_to_get_some_prize_or_something/">https://www.reddit.com/r/Decoders/comments/1glvjnf/help_me_decode_this_to_get_some_prize_or_something/</a>.
+The only reply asked where the numbers came from and got no answer. Nobody posted a solution. Solved here on 17 December 2026.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext (rows read from the bottom up)</div>
+  <div class="pt">i'm gonna stab a teacher</div>
+  <p class="small" style="margin-top:8px">Each number holds one character. Four layers, outermost first:
+  (1) the number is <b>B + 3 × M</b>, where B = 1904628418159341938826 is fixed and M is a string of 0s and 1s;
+  (2) M is a binary number V;
+  (3) the character code is <b>255 − (V mod 1365)</b>;
+  (4) the rows run from the last character to the first.
+  This rule produces all 24 characters. The forward version of it re-creates every posted number digit for digit
+  (<a href="work/decode.py"><code>work/decode.py</code></a>).</p>
+</div>
+
+<div class="note"><b>What the message is.</b> It is a violent “joke” line, not a prize. The title promises “some prize or something” for decoding it. That looks like bait: whoever cracks it gets this sentence. Nothing in the post or the OP's archived history (this is the account's only post, and it has no comments) gives any context, place or date beyond November 2024. It is not a contest, and there is no wallet or seed phrase.</div>
+
+<h2 id="toc">Contents</h2>
+<nav class="toc"><ol>
+  <li><a href="#source">Source and citations</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#method">How it was solved</a></li>
+  <li><a href="#key">Full key tables</a></li>
+  <li><a href="#visualizer">Visualizer</a></li>
+  <li><a href="#encoder">Encoder / decoder</a></li>
+  <li><a href="#ruledout">What was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ol></nav>
+
+<h2 id="source">1. Source and citations</h2>
+<ul>
+  <li><b>Post:</b> “help me decode this to get some prize or something”, r/Decoders, flair “Numbers”, by
+    <a href="https://www.reddit.com/user/Holiday-Werewolf3700">u/Holiday-Werewolf3700</a>, 2024-11-07 17:12:53 UTC, score 1:
+    <a href="https://www.reddit.com/r/Decoders/comments/1glvjnf/help_me_decode_this_to_get_some_prize_or_something/">https://www.reddit.com/r/Decoders/comments/1glvjnf/help_me_decode_this_to_get_some_prize_or_something/</a>.
+    The body is just the 24 numbers, separated by spaces.</li>
+  <li><b>Only comment:</b> <a href="https://www.reddit.com/user/YaF3li">u/YaF3li</a>, 2024-11-07 21:56 UTC, “Any context? Where exactly is this from?”
+    (<a href="https://www.reddit.com/r/Decoders/comments/1glvjnf/help_me_decode_this_to_get_some_prize_or_something/lvz1m89/">comment lvz1m89</a>). There was no reply.</li>
+  <li><b>OP's history</b> in the archive: this one post and no comments, so there are no hints or follow-ups.</li>
+  <li>Archive copies from the Arctic Shift Reddit API, saved in <a href="src/"><code>src/</code></a>:
+    <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1glvjnf">posts/ids?ids=1glvjnf</a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1glvjnf&amp;limit=100">comments for 1glvjnf</a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Holiday-Werewolf3700&amp;limit=100">posts by the author</a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=Holiday-Werewolf3700&amp;limit=100">comments by the author</a> (none).</li>
+  <li>A web search for the first number (December 2026) found no other copy of the list.</li>
+</ul>
+
+<h2 id="transcription">2. Transcription</h2>
+<p>Copied from the post's raw <code>selftext</code>. There are no markdown characters to hide anything, and every number has exactly 22 digits. Rows are numbered 1–24 in posting order (the code below uses <i>i</i> = row − 1).</p>
+<div class="card"><pre class="ct" id="ctRaw"></pre></div>
+
+<h2 id="method">3. How it was solved</h2>
+
+<h3>Step 1. Every digit column holds just two digits, 3 apart</h3>
+<p>Writing the 24 numbers one under another shows the pattern. Column 3 contains only 0 and 3. Column 4 contains only 4 and 7. Column 5 has 6 and 9, and so on. A few columns show a third or fourth digit one higher, and each time the column to their right has just overflowed, like a carry in addition. That is what you get from <b>N = B + 3 × M</b> when M is made of 0s and 1s. A right-to-left search with carries (<a href="work/find_base.py"><code>work/find_base.py</code></a>, output in <a href="results/base_search.txt"><code>results/base_search.txt</code></a>) finds exactly two constants that work for all 24 rows:</p>
+<div class="formula">B = 1904628418159341938826   → M has 0 in its first two places (used here)
+B = 1604628418159341938826   → the same M with an extra 1 in place 2 (equivalent)</div>
+<p>All 24 numbers are multiples of 3. B is too (B = 3 × 634876139386447312942), so the outer layer can also be read as 3 × (K + M).</p>
+<div class="card scroll">
+  <div class="label">The 24 numbers with each digit coloured by the bit it carries</div>
+  <div class="legend"><span class="sw" style="color:var(--one);background:var(--one-bg);font-weight:700">7</span> = B's digit + 3 (bit 1) &nbsp; <span class="sw" style="box-shadow:inset 0 -2px 0 var(--car)">5</span> = a carry came in from the right &nbsp; plain = B's digit (bit 0)</div>
+  <div id="digitGrid" class="dg" style="line-height:1.55;font-size:.95rem"></div>
+</div>
+
+<h3>Step 2. The binary numbers: a row tag in the low 12 bits</h3>
+<p>Each M read in base 2 gives a number V below 2<sup>20</sup>. Their low 12 bits depend only on the row number:</p>
+<div class="formula">V mod 4096 = (16 + 1365·i + 8·(i mod 2)) mod 4096      for all 24 rows (i = 0…23)</div>
+<p>Since 1365 is binary 010101010101, the middle bits repeat every 3 rows and the lowest bits behave like a counter. This explains what the raw numbers show: the last digit alternates 6, 9; the last two digits repeat every 4 rows (26, 29, 56, 59); the last three every 8 rows; and the last four every 16 rows. It also explains the two irregular rows (6 and 23), where a binary carry crosses from the low 5 bits into the middle 7. So the low 12 bits carry no message (<a href="results/index_tag.txt"><code>results/index_tag.txt</code></a>).</p>
+<p>The obvious next guess is that the top 8 bits are the character. They are not. As text they fail under every Caesar shift, XOR key, affine map and row-linear key tried (best 19–20 letters out of 24, see <a href="#ruledout">§7</a>). Five rows have values about 70 above the rest and never fit.</p>
+
+<h3>Step 3. The character is V mod 1365</h3>
+<p>Since 4096 = 3 × 1365 + 1, the remainder V mod 1365 adds the top part and the bottom part back together, much as casting out nines adds up decimal digits. The remainders are far more repetitive than the top bytes: 15 different values instead of 19, and one of them (223) occurs 4 times. 255 − 223 = 32, which is a space. Taking 255 − (V mod 1365) for every row gives</p>
+<div class="formula">rows 1→24 :  r e h c a e t ␣ a ␣ b a t s ␣ a n n o g ␣ m ' i
+rows 24→1 :  i ' m ␣ g o n n a ␣ s t a b ␣ a ␣ t e a c h e r</div>
+<p>With the character known, what is left of V turns out to be an exact multiple of 1365. That gives the complete forward rule:</p>
+<div class="formula">V = 4096 × (255 − code) − 1365 × rᵢ        rᵢ = 48 − i  (even i),   72 − i  (odd i)
+N = 1904628418159341938826 + 3 × (V written in binary, read as a decimal number)</div>
+<p>The rows hold the message in reverse: row 1 is the last letter. The same rule reads more simply in bitwise-complement form. With W = 2<sup>20</sup> − 1 − V = 4096 × code + 1365 × (rᵢ + 3), W mod 1365 is the ASCII code itself.</p>
+
+<h3>Step 4. Check</h3>
+<p>Encoding <code>i'm gonna stab a teacher</code> with this rule reproduces all 24 posted numbers digit for digit (asserted in <a href="work/decode.py"><code>work/decode.py</code></a>; table in <a href="results/decode.txt"><code>results/decode.txt</code></a>). The decoding itself (step 3) needs only B, the factor 3 and the modulus 1365. It doesn't depend on the row key rᵢ.</p>
+
+<h2 id="key">4. Full key tables</h2>
+<h3>Constants</h3>
+<table>
+  <tr><th>layer</th><th>value</th><th>role</th></tr>
+  <tr><td>additive key</td><td class="mono">B = 1904628418159341938826</td><td>N = B + 3·M</td></tr>
+  <tr><td>multiplier</td><td class="mono">3</td><td>each binary 1 becomes +3 in its decimal place</td></tr>
+  <tr><td>bit layout</td><td class="mono">V = 4096·(255 − code) − 1365·rᵢ</td><td>V &lt; 2<sup>20</sup>; 4096 ≡ 1 (mod 1365)</td></tr>
+  <tr><td>decoder</td><td class="mono">code = 255 − (V mod 1365)</td><td>row key drops out</td></tr>
+  <tr><td>order</td><td>reversed</td><td>row 1 = last character</td></tr>
+</table>
+
+<h3>Row key rᵢ and the row tag (all 24 rows)</h3>
+<div class="scroll"><table id="rowKey"></table></div>
+
+<h3>Character ↔ value, every printable ASCII character</h3>
+<p class="small">value s = V mod 1365 = 255 − code. The table runs both ways: a character has exactly one value, and a value has exactly one character. <b style="color:var(--accent)">Green</b> rows are the 15 characters used in the message (space included), with the rows they sit in.</p>
+<div class="cols" id="charTable"></div>
+
+<h2 id="visualizer">5. Visualizer</h2>
+<p class="small">Each row of the post is listed with its layers. Click a row or a letter, or press Next to step through the message from row 24 up to row 1. In the binary column, the <span style="opacity:.45">faded</span> low 12 bits are the row tag.</p>
+<div class="card">
+  <div class="vz-ctrl">
+    <button id="vzPrev">◀ Prev</button>
+    <button id="vzNext">Next ▶</button>
+    <button id="vzPlay">▶ Play</button>
+    <button id="vzReset">Reset</button>
+    <label><input type="checkbox" id="vzHide"> hide plaintext until stepped</label>
+  </div>
+  <div id="vzWrap">
+    <div class="label">Plaintext in reading order (the small number is the row it comes from)</div>
+    <div class="strip" id="strip"></div>
+    <div class="explain" id="vzExplain">Click a letter or a row, or press Next.</div>
+    <div class="scroll"><table class="vz" id="vzTable"></table></div>
+  </div>
+</div>
+
+<h2 id="encoder">6. Encoder / decoder</h2>
+<div class="card ed">
+  <label for="edNums">Numbers (any whitespace or commas between them)</label>
+  <textarea id="edNums" spellcheck="false"></textarea>
+  <div class="row"><button id="btnDecode">Decode ↓</button><button id="btnLoad">Load the post</button></div>
+  <div class="msg" id="decMsg"></div>
+  <label for="edText">Text (printable ASCII)</label>
+  <input type="text" id="edText" value="i'm gonna stab a teacher" spellcheck="false">
+  <div class="row"><button id="btnEncode">Encode ↑</button><span class="small">Encoding the text shown re-creates the post exactly. For more than 24 characters the row key is extrapolated.</span></div>
+  <div class="msg" id="encMsg"></div>
+</div>
+<p class="small">Command-line equivalents: <a href="work/encode.py"><code>work/encode.py</code></a> (encode + decode) and <a href="work/decode.py"><code>work/decode.py</code></a> (layer table and exact-reproduction check).</p>
+
+<h2 id="ruledout">7. What was ruled out</h2>
+<p>All of these were tried before the mod-1365 reading turned up. They are in <a href="work/negatives.py"><code>work/negatives.py</code></a>, and the summary output is in <a href="results/negatives.txt"><code>results/negatives.txt</code></a>.</p>
+<ul>
+  <li><b>The numbers as plain integers:</b> their only common factor is 3, and they factor into unrelated primes. As 9-byte binary they aren't text. The first ten digits as Unix times land in 2030–31, which means nothing. Splitting into 2- or 3-digit letter codes gives nothing either.</li>
+  <li><b>Other bases:</b> in bases 3, 4, 8, 9, 12, 16, 26 and 36 the columns have no structure. Only base 10 shows the two-digits-per-column pattern, so the numbers were built in decimal.</li>
+  <li><b>The top byte V&gt;&gt;12 as a character</b> (raw, or corrected for the carry out of the row tag): every Caesar shift mod 256, every XOR byte, every affine map a·x + d mod 256, and every key of the form A·i + B·(i mod 2) + D. The best gets 19 or 20 of 24 positions onto letters or spaces, and none reads. EBCDIC and Windows-1252 readings don't work either.</li>
+  <li><b>The 0/1 digits as one long bit stream</b> (19–22 bits per row, in 5-, 6-, 7- or 8-bit groups at every offset) gives no text. Bacon-style 5-bit groups inside a row fail too, because two of the four groups are just the row tag.</li>
+  <li><b>Generators:</b> a linear congruential generator V<sub>i+1</sub> = a·V<sub>i</sub> + b fits only the lowest 5 bits. A single additive key K·i fits only the lowest 4 bits. A multiplicative key K·x mod 2<sup>20</sup> with small x fails.</li>
+  <li><b>Error-correcting codes:</b> no row passes an extended Hamming parity check, read either way.</li>
+  <li><b>Wallet or seed phrase?</b> 24 rows would match a 24-word BIP39 phrase, but each row carries only 8 bits, far short of the 11 a word needs. The decoded text settles it anyway.</li>
+</ul>
+
+<h2 id="open">8. Open questions</h2>
+<ul>
+  <li><b>The author's actual program.</b> The rule above reproduces every digit, but it is reconstructed from the output. The row key rᵢ = 48 − i / 72 − i (two interleaved countdowns) and the factor 1365 = 4095/3 look like side effects of some arithmetic the author did, not choices anyone would make by hand. A program that, for example, divides a (code, counter) pair by 3 before turning it into binary would leave this kind of pattern. We can't tell which program it was, and decoding doesn't depend on it.</li>
+  <li><b>Where it came from.</b> The OP never said, and the account has nothing else. The “prize” is almost certainly the joke itself.</li>
+</ul>
+
+<h2 id="files">9. Files</h2>
+<ul>
+  <li><a href="src/"><code>src/</code></a>: archived post and comment JSON (Arctic Shift), the author's post/comment history, and <a href="src/numbers.txt"><code>numbers.txt</code></a> (the 24 numbers).</li>
+  <li><a href="work/find_base.py"><code>work/find_base.py</code></a> → <a href="results/base_search.txt"><code>results/base_search.txt</code></a>: digit columns and the search for B.</li>
+  <li><a href="work/index_tag.py"><code>work/index_tag.py</code></a> → <a href="results/index_tag.txt"><code>results/index_tag.txt</code></a>: the row tag, payload candidates, and the mod-1365 reading.</li>
+  <li><a href="work/decode.py"><code>work/decode.py</code></a> → <a href="results/decode.txt"><code>results/decode.txt</code></a>, <a href="results/decode.tsv"><code>decode.tsv</code></a>, <a href="results/decode.json"><code>decode.json</code></a>: the full layer table and the exact re-encoding check.</li>
+  <li><a href="work/encode.py"><code>work/encode.py</code></a>: command-line encoder/decoder.</li>
+  <li><a href="work/negatives.py"><code>work/negatives.py</code></a> → <a href="results/negatives.txt"><code>results/negatives.txt</code></a>: what was ruled out.</li>
+</ul>
+
+</main>
+<script>
+"use strict";
+const B = 1904628418159341938826n;
+const BS = B.toString();
+const NUMS = ["1907961721159341968826","1934628448189645242129","1934628751462372271856","1934628721159341969159","1934631751189645239126","1934628451462374938829","1907961721159341942156","1937631421189645241859","1934658418462372271826","1937631448159341969129","1934658418189645238856","1934631421462372272159","1907961751159341942126","1907961418189645241829","1937658451462372269156","1934631451159341968859","1934628748189645238826","1907961748462372272129","1934628748159341941856","1934628748189645239159","1937658721462372269126","1934628421159341968829","1937631751189644972156","1934628721462372271859"];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const rkey = i => 48 + 24*(i%2) - i;
+const showCh = c => c === " " ? "␣" : c;
+
+function analyse(nStr){
+  let d;
+  try { d = BigInt(nStr) - B; } catch(e){ return {err:"not a whole number"}; }
+  if (d < 0n) return {err:"smaller than B"};
+  if (d % 3n !== 0n) return {err:"N − B is not a multiple of 3"};
+  const M = (d/3n).toString();
+  if (/[^01]/.test(M)) return {err:"(N − B)/3 has digits other than 0 and 1"};
+  const V = BigInt("0b" + M);
+  const s = Number(V % 1365n);
+  const code = 255 - s;
+  return {M, V, s, code, ch: String.fromCharCode(code)};
+}
+function encodeRow(ch, i){
+  const code = ch.charCodeAt(0);
+  const V = 4096n*BigInt(255 - code) - 1365n*BigInt(rkey(i));
+  if (V < 0n) throw new Error("character too high for row " + (i+1));
+  return B + 3n*BigInt(V.toString(2));
+}
+function encode(text){ return [...text].reverse().map((c,i)=>encodeRow(c,i).toString()); }
+
+const rows = NUMS.map((n,i)=>Object.assign({n, i}, analyse(n)));
+const message = rows.map(r=>r.ch).join("").split("").reverse().join("");
+
+/* raw transcription */
+$("ctRaw").textContent = NUMS.map((n,i)=>String(i+1).padStart(2," ")+"  "+n).join("\n");
+
+/* coloured digits */
+function colourDigits(nStr, M){
+  const m = M.padStart(BS.length,"0");
+  const L = BS.length; const cls = new Array(L); let carry = 0;
+  for (let p=L-1; p>=0; p--){
+    const bit = +m[p]; const cin = carry;
+    const v = +BS[p] + 3*bit + carry; carry = Math.floor(v/10);
+    cls[p] = (bit ? "one" : "") + (cin ? " car" : "");
+  }
+  return [...nStr].map((d,p)=>`<i class="${cls[p]}">${d}</i>`).join("");
+}
+function colourBits(M){
+  const m = M.padStart(22,"0");
+  return [...m].map((b,p)=>`<i class="${b==="1"?"one":""}${p>=10?" tag":""}">${b}</i>`).join("");
+}
+$("digitGrid").innerHTML =
+  `<div><span style="color:var(--muted)">\u00a0B\u00a0\u00a0</span> ${BS}</div>` +
+  rows.map(r=>`<div><span style="color:var(--muted)">${String(r.i+1).padStart(2," ")}  </span> ${colourDigits(r.n, r.M)}</div>`).join("");
+
+/* row key table */
+(function(){
+  let h = `<tr><th class="num">row</th><th class="num">i</th><th class="num">rᵢ</th><th class="num">tag = V mod 4096</th><th>tag bits</th><th class="num">value s</th><th>char</th><th class="num">message position</th></tr>`;
+  rows.forEach(r=>{
+    const tag = Number(r.V % 4096n);
+    h += `<tr><td class="num">${r.i+1}</td><td class="num">${r.i}</td><td class="num">${rkey(r.i)}</td><td class="num">${tag}</td><td class="mono">${tag.toString(2).padStart(12,"0")}</td><td class="num">${r.s}</td><td class="mono">${esc(showCh(r.ch))}</td><td class="num">${24 - r.i}</td></tr>`;
+  });
+  $("rowKey").innerHTML = h;
+})();
+
+/* character table */
+(function(){
+  const used = {};
+  rows.forEach(r=>{ (used[r.ch] = used[r.ch] || []).push(r.i+1); });
+  let h = `<table class="kt"><tr><th>char</th><th class="num">code</th><th class="num">s</th><th>rows</th></tr>`;
+  for (let c=32; c<=126; c++){
+    const ch = String.fromCharCode(c);
+    const u = used[ch];
+    h += `<tr class="${u?"used":""}"><td>${esc(showCh(ch))}</td><td class="num">${c}</td><td class="num">${255-c}</td><td>${u?u.join(","):""}</td></tr>`;
+  }
+  $("charTable").innerHTML = h + "</table>";
+})();
+
+/* visualizer */
+const order = rows.map(r=>r.i).reverse();   // reading order: row 24 first
+let cur = -1, timer = null; const seen = new Set();
+(function(){
+  $("strip").innerHTML = order.map((ri,k)=>{
+    const r = rows[ri];
+    return `<div class="cell${r.ch===" "?" sp":""}" data-k="${k}"><span class="ch">${esc(showCh(r.ch))}</span><span class="rn">${ri+1}</span></div>`;
+  }).join("");
+  let h = `<tr><th class="num">row</th><th>N (coloured as in step 1)</th><th>binary M (tag faded)</th><th class="num">V</th><th class="num">V mod 1365</th><th class="num">255 − s</th><th>char</th></tr>`;
+  rows.forEach(r=>{
+    h += `<tr data-i="${r.i}"><td class="num">${r.i+1}</td><td class="dg">${colourDigits(r.n,r.M)}</td><td class="dg bits">${colourBits(r.M)}</td><td class="num">${r.V}</td><td class="num">${r.s}</td><td class="num">${r.code}</td><td class="chr">${esc(showCh(r.ch))}</td></tr>`;
+  });
+  $("vzTable").innerHTML = h;
+})();
+function select(k){
+  cur = k;
+  document.querySelectorAll("#strip .cell").forEach(e=>e.classList.toggle("on", +e.dataset.k===k));
+  const ri = k>=0 ? order[k] : -1;
+  document.querySelectorAll("#vzTable tr[data-i]").forEach(e=>e.classList.toggle("on", +e.dataset.i===ri));
+  if (k < 0){ $("vzExplain").textContent = "Click a letter or a row, or press Next."; return; }
+  seen.add(k);
+  document.querySelectorAll("#strip .cell").forEach(e=>e.classList.toggle("seen", seen.has(+e.dataset.k)));
+  document.querySelectorAll("#vzTable tr[data-i]").forEach(e=>e.classList.toggle("seen", seen.has(order.indexOf(+e.dataset.i))));
+  const r = rows[ri];
+  const d = BigInt(r.n) - B;
+  $("vzExplain").textContent =
+`message position ${k+1} = row ${ri+1}
+N − B        = ${r.n} − ${BS} = ${d}
+(N − B) / 3  = ${r.M}   (only 0s and 1s)
+as binary    = V = ${r.V}  (hex ${r.V.toString(16).toUpperCase()}; low 12 bits = row tag ${Number(r.V%4096n)})
+V mod 1365   = ${r.s}  →  255 − ${r.s} = ${r.code} = ${JSON.stringify(r.ch)}
+check: 4096·${r.s} − 1365·${rkey(ri)} = ${4096*r.s - 1365*rkey(ri)} = V`;
+}
+$("strip").addEventListener("click", e=>{ const c = e.target.closest(".cell"); if (c) select(+c.dataset.k); });
+$("vzTable").addEventListener("click", e=>{ const t = e.target.closest("tr[data-i]"); if (t) select(order.indexOf(+t.dataset.i)); });
+$("vzNext").onclick = ()=>select(Math.min(order.length-1, cur+1));
+$("vzPrev").onclick = ()=>select(Math.max(0, cur-1));
+$("vzReset").onclick = ()=>{ stop(); seen.clear(); document.querySelectorAll(".seen").forEach(e=>e.classList.remove("seen")); select(-1); };
+function stop(){ if (timer){ clearInterval(timer); timer=null; $("vzPlay").textContent="▶ Play"; } }
+$("vzPlay").onclick = ()=>{
+  if (timer){ stop(); return; }
+  $("vzPlay").textContent = "❚❚ Pause";
+  timer = setInterval(()=>{ if (cur >= order.length-1){ stop(); return; } select(cur+1); }, 700);
+};
+$("vzHide").onchange = e=>$("vzWrap").classList.toggle("hidept", e.target.checked);
+
+/* encoder / decoder */
+function doDecode(){
+  const toks = $("edNums").value.split(/[\s,;]+/).filter(Boolean);
+  if (!toks.length){ $("decMsg").textContent = ""; return; }
+  const out = []; const bad = [];
+  toks.forEach((t,k)=>{ const a = analyse(t); if (a.err){ bad.push(`#${k+1}: ${a.err}`); out.push("?"); } else out.push(a.ch); });
+  const text = out.reverse().join("");
+  $("edText").value = text;
+  $("decMsg").className = "msg " + (bad.length ? "bad" : "ok");
+  $("decMsg").textContent = bad.length ? `decoded with problems (${bad.join("; ")}): ${text}` : `${toks.length} numbers → ${JSON.stringify(text)}`;
+}
+function doEncode(){
+  const t = $("edText").value;
+  const badc = [...t].filter(c=>c.charCodeAt(0)<32 || c.charCodeAt(0)>126);
+  if (badc.length){ $("encMsg").className="msg bad"; $("encMsg").textContent = "only printable ASCII (32–126) can be encoded: " + JSON.stringify(badc.join("")); return; }
+  let nums;
+  try { nums = encode(t); } catch(e){ $("encMsg").className="msg bad"; $("encMsg").textContent = e.message; return; }
+  $("edNums").value = nums.join(" ");
+  const back = nums.map(n=>analyse(n).ch).reverse().join("");
+  const same = nums.length===NUMS.length && nums.every((n,k)=>n===NUMS[k]);
+  $("encMsg").className = "msg " + (back===t ? "ok" : "bad");
+  $("encMsg").textContent = `${nums.length} numbers; decodes back to ${JSON.stringify(back)} ${back===t?"(round trip ok)":"(MISMATCH)"}` + (same ? " — identical to the post" : "") + (t.length>24 ? " — rows past 24 use the extrapolated key" : "");
+}
+$("btnDecode").onclick = doDecode;
+$("btnEncode").onclick = doEncode;
+$("btnLoad").onclick = ()=>{ $("edNums").value = NUMS.join(" "); doDecode(); };
+$("edNums").value = NUMS.join(" ");
+doDecode();
+doEncode();
+</script>
+</body>
+</html>

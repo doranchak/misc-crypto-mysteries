@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Need help decoding”: a Vigenère cipher with key CRYPTOGRAPHY, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --ct:#2357a8; --ct-bg:#e6eefb; --k:#b4560c; --k-bg:#fbeee2; --fill:#8a8a84;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --ct:#8db4f5; --ct-bg:#1c2a40; --k:#f2a768; --k-bg:#3a2717; --fill:#8a8a84; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.12rem;font-weight:600;line-height:1.6;font-family:var(--mono);white-space:pre-wrap}
+  .answer .pt .fl{color:var(--fill);font-weight:400;font-size:.92rem}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ctbox{font-family:var(--mono);font-size:.98rem;color:var(--ct);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ctbox .fl{color:var(--fill);font-size:.85rem}
+  pre.raw{font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;word-break:break-all;margin:0;background:var(--spare);padding:10px 12px;border-radius:6px;max-height:360px;overflow:auto}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg);font-weight:600}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  .toc{columns:2 300px;column-gap:30px}
+  .toc li{break-inside:avoid}
+  .scrollx{overflow-x:auto}
+  .c{color:var(--ct);font-weight:600} .k{color:var(--k);font-weight:600} .p{color:var(--accent);font-weight:600}
+  button,select,input{font:inherit;font-size:.88rem}
+  button{padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  select,input[type=text]{padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+
+  /* key tables */
+  table.kt{font-family:var(--mono);font-size:.82rem;border-collapse:separate;border-spacing:0}
+  table.kt th,table.kt td{border:none;padding:2px 4px;text-align:center}
+  table.kt th.rh{text-align:right;color:var(--k);white-space:nowrap;padding-right:10px}
+  table.kt thead th{color:var(--muted)}
+  table.kt td.on{background:var(--k-bg);color:var(--k);font-weight:700;border-radius:3px}
+  table.kt tr:hover td{background:var(--spare)}
+  table.kt td.hl{outline:1px solid var(--accent)}
+
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  .explain{font-family:var(--mono);font-size:.9rem;min-height:2.6em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  #vz{font-family:var(--mono);font-size:.9rem;line-height:1.1}
+  #vz .ln{display:flex;flex-wrap:wrap;row-gap:6px;margin:0 0 12px}
+  #vz .w{display:inline-flex}
+  #vz .w.long{flex-wrap:wrap;row-gap:6px}
+  #vz .ch{display:inline-flex;flex-direction:column;align-items:center;min-width:.82em;padding:1px 0;border-radius:3px}
+  #vz .ch .a{color:var(--ct)}
+  #vz .ch .b{color:var(--accent);font-weight:700}
+  #vz .ch .kk{color:var(--k);font-size:.62rem;height:.9em}
+  #vz .ch.L{cursor:pointer}
+  #vz .ch.F .b{color:var(--fill);font-weight:400}
+  #vz .ch.sp{min-width:.6em}
+  #vz .ch:not(.L) .a,#vz .ch:not(.L) .b{color:var(--muted);font-weight:400}
+  #vz .ch.col{background:var(--k-bg)}
+  #vz .ch.on{outline:2px solid var(--accent)}
+  #vz.ctonly .ch .b,#vz.ctonly .ch .kk{display:none}
+  #vz.ptonly .ch .a,#vz.ptonly .ch .kk{display:none}
+  #vz.nokey .ch .kk{display:none}
+  #vz .fold{color:var(--fill);font-size:.8rem;align-self:center;margin-left:6px}
+
+  /* encoder/decoder */
+  .ed label.blk{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed textarea{width:100%;font-family:var(--mono);font-size:.88rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-height:110px;resize:vertical}
+  .ed .row{display:flex;gap:8px 14px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:4px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere}
+  .ed .msg.bad{color:var(--warn)}
+  .ed .msg.good{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Need help decoding”: a Vigenère cipher with key CRYPTOGRAPHY, solved</h1>
+<p class="sub">One puzzle posted twice, two minutes apart, by <b><a href="https://www.reddit.com/user/Fantarics/">u/Fantarics</a></b> on 8 August 2023:
+in r/Cipher (<a href="https://www.reddit.com/r/Cipher/comments/15lv6nf/need_help_decoding/">15lv6nf</a>, the first half only) and in r/Decoders (<a href="https://www.reddit.com/r/Decoders/comments/15lv8ty/need_help_decoding/">15lv8ty</a>, the whole message).
+Neither thread got an answer. The text is a periodic Vigenère cipher on the letters only, with digits and punctuation left in clear.
+The key is the word <b>CRYPTOGRAPHY</b>, counted with A&nbsp;=&nbsp;1 (that is, the ordinary Vigenère key <span class="mono">DSZQUPHSBQIZ</span>).</p>
+
+<div class="card">
+  <div class="label">Ciphertext (r/Decoders version; the long runs of coordinate-like blocks are shortened here)</div>
+  <div class="ctbox" id="ctShort"></div>
+</div>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt" id="ptShort"></div>
+  <p class="small" style="margin-top:10px">Every one of the 83 coordinate-like blocks decrypts to the same filler, <span class="mono">cca94578221b-122.130735</span>, so they are padding between the lines and carry no message of their own. The r/Cipher post is the same text cut off after the third filler line.</p>
+</div>
+
+<div class="card">
+  <div class="label">Verdict</div>
+  <p style="margin-top:0"><b>The posted cipher is solved.</b> All 551 letters decrypt with one 12-letter key, the decryption re-encrypts to both posts character for character, and the filler blocks become identical.</p>
+  <p>The message itself is a taunt. Its “correct answer” <i>givemeseedphrase</i> is a joke (“didn't work out? what a pity”), it says the real answer “is hidden”, and it points to “the past, at a time when there was still a telegram”, or to entering <i>paper hands</i>. “Seed phrase” and “paper hands” are cryptocurrency slang (a wallet's recovery words; an investor who sells in a panic). So this looks like one stage of a crypto-themed quest with an answer box. u/Fantarics never said where it came from, and that next stage cannot be followed from the Reddit posts alone (see <a href="#open">open questions</a>).</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#source">Source and citations</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#method">How it was solved</a></li>
+  <li><a href="#key">Full key tables</a></li>
+  <li><a href="#viz">Visualizer</a></li>
+  <li><a href="#ed">Encoder / decoder</a></li>
+  <li><a href="#neg">What was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ol>
+
+<h2 id="source">Source and citations</h2>
+<ul>
+  <li><b>Post 1:</b> “Need help decoding” by <a href="https://www.reddit.com/user/Fantarics/">u/Fantarics</a> in r/Cipher, id <code>15lv6nf</code>, 2023-08-08 21:34:41 UTC:
+    <a href="https://www.reddit.com/r/Cipher/comments/15lv6nf/need_help_decoding/">https://www.reddit.com/r/Cipher/comments/15lv6nf/need_help_decoding/</a>. Text only, no image. It holds the first three plaintext lines and three filler lines.</li>
+  <li><b>Post 2:</b> the same title by the same author in r/Decoders, id <code>15lv8ty</code>, 2023-08-08 21:36:56 UTC, flair “Letters”:
+    <a href="https://www.reddit.com/r/Decoders/comments/15lv8ty/need_help_decoding/">https://www.reddit.com/r/Decoders/comments/15lv8ty/need_help_decoding/</a>. The complete message: five plaintext lines and four filler lines.</li>
+  <li><b>Comments in r/Decoders:</b>
+    <a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a>: “I'll help you if you tell where is this from.” (<a href="https://www.reddit.com/r/Decoders/comments/15lv8ty/need_help_decoding/jverxjg/">jverxjg</a>, 2023-08-09). The OP did not reply.
+    One more comment (<a href="https://www.reddit.com/r/Decoders/comments/15lv8ty/need_help_decoding/jvdnpmk/">jvdnpmk</a>, 2023-08-09) was removed, and its author deleted; neither archive kept its text.</li>
+  <li><b>Comments in r/Cipher:</b> <a href="https://www.reddit.com/user/Thornton_Salo/">u/Thornton_Salo</a> asked “Is this the complete cipher? Just want to check” (<a href="https://www.reddit.com/r/Cipher/comments/15lv6nf/need_help_decoding/jvr6x35/">jvr6x35</a>), then guessed from the numbers: “elevation 4000 meters, or so it seems. Bring your raincoat. Maybe some references to the space needle in Seattle Washington” (<a href="https://www.reddit.com/r/Cipher/comments/15lv6nf/need_help_decoding/jvr8fo6/">jvr8fo6</a>, both 2023-08-11). Both comments were later deleted on Reddit; Arctic Shift kept the text. Nobody decrypted the letters.</li>
+  <li><b>The OP's other posts</b> say nothing about this cipher. The only nearby puzzle is a Star Wars riddle the OP “got” three months earlier (<a href="https://www.reddit.com/r/StarWars/comments/1392ahq/help_with_the_star_wars_planet/">r/StarWars 1392ahq</a>, answered Ahch-To by u/RickKassidy and u/in_a_dress), which hints that both came from the same kind of quest.</li>
+  <li><b>Retrieved through the Arctic Shift archive API</b> (reddit.com blocks scripts):
+    <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=15lv6nf,15lv8ty"><code>api/posts/ids?ids=15lv6nf,15lv8ty</code></a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=15lv6nf&amp;limit=100"><code>comments/search?link_id=15lv6nf</code></a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=15lv8ty&amp;limit=100"><code>comments/search?link_id=15lv8ty</code></a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Fantarics&amp;limit=100"><code>posts/search?author=Fantarics</code></a>; cross-checked with
+    <a href="https://api.pullpush.io/reddit/search/comment/?link_id=15lv8ty&amp;size=100">PullPush</a> and <a href="https://api.pullpush.io/reddit/search/comment/?author=Fantarics&amp;size=100">PullPush author comments</a>.</li>
+  <li><b>Scoring data:</b> English letter frequencies (standard table) and the top 50,000 words of Peter Norvig's <a href="https://norvig.com/ngrams/count_1w.txt">count_1w.txt</a>.
+    For the negative checks: Chinese telegraph codes from the Unicode <a href="https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip">Unihan database</a>, and one reverse-geocoding lookup at <a href="https://nominatim.openstreetmap.org/">OpenStreetMap Nominatim</a>.</li>
+  <li>Web searches for the ciphertext, the filler and the plaintext phrases (“givemeseedphrase”, “at a time when there was still a telegram”) found no other copy of the puzzle. Neither does this collection's index of 47,495 r/codes posts.</li>
+</ul>
+
+<h2 id="transcription">Transcription</h2>
+<p>Both posts are plain text, so there is nothing to read off an image. The raw Markdown as archived, r/Decoders first (the complete one):</p>
+<pre class="raw" id="raw8ty"></pre>
+<details><summary>r/Cipher version (15lv6nf)</summary><pre class="raw" id="raw6nf"></pre></details>
+<ul>
+  <li>The text has no hidden Markdown (<code>^</code>, <code>*</code>, <code>\</code>). The only non-alphanumeric characters are <code>! : ' ? . , -</code>, spaces and line breaks. Trailing double and quadruple spaces are Reddit line-break artefacts.</li>
+  <li>All letters are lowercase. Word lengths, apostrophes (<span class="mono">lhgf's</span>, <span class="mono">zgm'j</span>, <span class="mono">yn'h</span>) and sentence punctuation are kept in clear, so the plaintext's word shapes are visible.</li>
+  <li><b>The r/Cipher post is a prefix of the r/Decoders post</b> (after normalising whitespace): it stops after the third filler line (20 blocks). The r/Decoders post goes on with one more prose line, a filler line of 43 blocks, and a last short line.</li>
+  <li><b>551 letters</b> in all; 332 of them are inside the 83 filler blocks of the form <span class="mono">&lt;3 letters&gt;94578221&lt;1 letter&gt;-122.130735</span>, and 219 are prose.</li>
+</ul>
+
+<h2 id="method">How it was solved</h2>
+<h3>1. The filler gives away the period</h3>
+<p>The 83 blocks keep the same digits but change their four letters. Only nine letter-quads occur, and they come in fixed triples: <span class="mono">skz…e ubq…v rjs…c</span>, <span class="mono">jub…r kbd…t bsu…q</span> and <span class="mono">fuz…r wrh…t dsi…a</span>. This is what a periodic key does to a repeated plaintext. Each block has 4 letters, and the ciphertext repeats every 3 blocks, so the key period is lcm(4, <i>L</i>) = 12 letters.
+Counting letters only from the start of the message (digits and punctuation do not count), each quad's letters depend only on where the quad starts, modulo 12:</p>
+<div class="scrollx"><table id="quadTable"></table></div>
+<p class="small">The same test fails modulo 4, 6 and 8 and passes modulo 12 and 24. That is also why the three filler lines show three different triples: each line starts at a different place in the key.</p>
+
+<h3>2. Index of coincidence agrees</h3>
+<p>Split the 219 prose letters by their position modulo <i>p</i> and average the index of coincidence of the columns. Period 12 gives 0.063, close to English (0.066). Periods 6 and 18 give 0.056, and 24 gives 0.062, as expected for factors and multiples of 12. With only about 18 letters per column this is weak evidence on its own. Shuffling the prose letters (50 runs) gives 0.029–0.050 at period 12 and at most 0.052 over periods 1–15.</p>
+<div class="scrollx"><table id="icTable"></table></div>
+
+<h3>3. Recovering the twelve shifts</h3>
+<p>For each of the 12 columns, try all 26 shifts and keep the one that makes the prose letters most English-like (unigram log-likelihood). With 17–19 letters per column this gets 9 of 12 right (<span class="mono">ZSZFUPHSBQIZ</span>). A word-level pass fixes the rest: change one shift at a time, score every decrypted prose word by its frequency in Norvig's word list, and keep improvements. After one sweep the key is <span class="mono"><b>DSZQUPHSBQIZ</b></span>, and a second sweep changes nothing. Five restarts from random keys end at that key once and at much worse scores otherwise (−1031 to −1603 against −538).</p>
+<p>A crib works just as well. The first word has 15 letters and an exclamation mark, which suggests <i>congratulations!</i>. Subtracting it from <span class="mono">fgmwlpammqbhrfr</span> gives the shifts <span class="mono">D S Z Q U P H S B Q I Z <u>D S Z</u></span>. The last three repeat the first three, which again gives period 12, and the next six cipher letters <span class="mono">xu wh zb</span> become <i>ha ha ha</i>.</p>
+
+<h3>4. The key is CRYPTOGRAPHY, counted from A = 1</h3>
+<p>Read as letters with the usual Vigenère convention (A = shift 0), the shifts spell <span class="mono">DSZQUPHSBQIZ</span>, which means nothing. Take one away from each and they spell <b>CRYPTOGRAPHY</b>:</p>
+<div class="scrollx"><table id="keyWordTable"></table></div>
+<p>So the author shifted each letter by the alphabet position of the key letter counted from 1 (C = 3, R = 18, Y = 25, …) instead of from 0. Equivalently, it is an ordinary Vigenère cipher with key CRYPTOGRAPHY followed by a Caesar shift of +1 (the two steps commute). Some online tools and hand methods number the alphabet from 1, which would explain the offset.</p>
+
+<h3>5. Checks</h3>
+<ul>
+  <li>Decrypting and re-encrypting reproduces both posts exactly, character for character (<code>round trip: True</code> in <a href="results/solve_output.txt">solve_output.txt</a>).</li>
+  <li>All 83 filler blocks decrypt to the same <span class="mono">cca94578221b-122.130735</span>.</li>
+  <li>56 of the 57 prose words are in the 50,000-word list (the one that is not is <i>givemeseedphrase</i>, written as one word). If spaces, digits and punctuation also advanced the key, only 28 of 57 would be (the lines before the first filler line would still be right, and everything after it would go wrong).</li>
+</ul>
+
+<h2 id="key">Full key tables</h2>
+<p>A Vigenère cipher has one Caesar alphabet per key position. Letter number <i>n</i> of the message (counting letters only, from 0) uses row <i>n</i> mod 12. Use the button to switch between <b>plain → cipher</b> (what each plain letter a–z becomes) and <b>cipher → plain</b> (what each cipher letter a–z stands for). Each row label gives the key letter and its shift (A&nbsp;=&nbsp;1). The highlighted column, plain <i>a</i>, spells the equivalent ordinary Vigenère key DSZQUPHSBQIZ down the rows.</p>
+<p><button id="ktFlip">Show cipher → plain</button> <span class="small" id="ktMode">Showing plain → cipher.</span></p>
+<div class="scrollx"><table class="kt" id="kt"></table></div>
+<h3>Letter use in the message, per key position</h3>
+<p class="small">How often each key row is used for prose letters and for filler letters, and which plain letters it carried.</p>
+<div class="scrollx"><table id="useTable"></table></div>
+
+<h2 id="viz">Visualizer</h2>
+<p class="small">The whole r/Decoders message, <span class="c">cipher letter</span> above <span class="p">plain letter</span>, with the <span class="k">key letter</span> (CRYPTOGRAPHY) in small type. Hover or click a letter to highlight every letter enciphered with the same key letter. Digits and punctuation pass through and do not advance the key.</p>
+<div class="vz-ctrl">
+  <label>Show <select id="vzMode"><option value="both">cipher + plain</option><option value="ct">cipher only</option><option value="pt">plain only</option></select></label>
+  <label><input type="checkbox" id="vzKey" checked> key letters</label>
+  <label><input type="checkbox" id="vzFold" checked> fold long filler lines (first 6 blocks shown)</label>
+  <label>Post <select id="vzPost"><option value="15lv8ty">r/Decoders 15lv8ty (complete)</option><option value="15lv6nf">r/Cipher 15lv6nf (first half)</option></select></label>
+</div>
+<div class="explain" id="vzInfo">Hover over a letter.</div>
+<div class="card"><div id="vz"></div></div>
+
+<h2 id="ed">Encoder / decoder</h2>
+<div class="card ed">
+  <label class="blk" for="edIn">Input</label>
+  <textarea id="edIn" spellcheck="false"></textarea>
+  <div class="row">
+    <span>key <input type="text" id="edKey" value="CRYPTOGRAPHY" size="16"></span>
+    <span>alphabet numbering <select id="edBase"><option value="1">A = 1 (the author's: C shifts by 3)</option><option value="0">A = 0 (standard Vigenère)</option></select></span>
+    <span>count <select id="edCount"><option value="letters">letters only (the author's)</option><option value="all">every character</option></select></span>
+  </div>
+  <div class="row">
+    <button id="edEnc">Encrypt ▼</button>
+    <button id="edDec">Decrypt ▼</button>
+    <button id="edSwap">▲ Move output to input</button>
+    <button id="edLoad8ty">Load r/Decoders ciphertext</button>
+    <button id="edLoad6nf">Load r/Cipher ciphertext</button>
+    <button id="edLoadPt">Load the plaintext</button>
+  </div>
+  <label class="blk" for="edOut">Output</label>
+  <textarea id="edOut" spellcheck="false" readonly></textarea>
+  <div class="msg" id="edMsg"></div>
+  <p class="small">Encrypt adds the key letter's value to each letter, decrypt subtracts it. Case is kept, and anything that is not A–Z passes through. With the defaults, decrypting either post gives the plaintext, and encrypting the plaintext gives back the post exactly. The same output comes from key <span class="mono">DSZQUPHSBQIZ</span> with A&nbsp;=&nbsp;0.</p>
+</div>
+
+<h2 id="neg">What was ruled out</h2>
+<ul>
+  <li><b>Other cipher types for layer 1.</b> Monoalphabetic substitution is impossible: in the 15-letter first word the repeated plain letters (a, t, o, n) get different cipher letters. Beaufort (key = cipher + plain) gives the crib key 7 20 25 2 2 15 19 6 23 16 20 15 5 18 9, which does not repeat after 12. Variant Beaufort is the same cipher as Vigenère with the shifts negated; its key would be <span class="mono">XIBKGLTIZKSB</span>, which is not a word, so the Vigenère reading with CRYPTOGRAPHY is the intended one.</li>
+  <li><b>Counting every character in the key position.</b> This breaks the text after the first digit (28 of 57 words, against 56 of 57).</li>
+  <li><b>The filler as hidden content.</b> <a href="work/filler_checks.py"><code>work/filler_checks.py</code></a> tries the obvious readings of <span class="mono">cca94578221b-122.130735</span>, and none means anything:
+    <ul>
+      <li><i>Coordinates:</i> 94.578221, −122.130735 is not a valid point (latitude over 90). Dropping the 9 gives 45.78221, −122.130735, a forest road in rural Skamania County, Washington. −122.13 is also the longitude of Redmond/Bellevue near Seattle, which may be what u/Thornton_Salo picked up on.</li>
+      <li><i>Numbers:</i> <span class="mono">0xcca94578221b</span> is not ASCII. As Unix times the digit runs give 1972, 1973, 1999 and 2008 dates of no obvious relevance.</li>
+      <li><i>“Telegram” readings:</i> as Chinese telegraph code the four-digit groups give unrelated characters (韅圯姱汕…). As teleprinter (ITA2) figure keys the digits become <span class="mono">ORTUIWWQ QWWQEPUET</span>. The only dash and dot in each block, <span class="mono">-.</span>, would be Morse N, the same 83 times. The block counts per line (10, 10, 20, 43) and the trailing spaces show no Morse pattern.</li>
+    </ul>
+    Most likely the block is just padding, perhaps meant to make the text look like data. Because it repeats, it is also what gives the key period away.</li>
+  <li><b>Other copies of the puzzle online:</b> none found for the ciphertext, the filler or the plaintext phrases.</li>
+</ul>
+
+<h2 id="open">Open questions</h2>
+<ul>
+  <li><b>Where the puzzle comes from, and the “hidden” answer.</b> The plaintext says the answer is hidden, “in the past, at a time when there was still a telegram”. That could mean the telegraph era (Morse code, telegraph codes), older messages in the channel or site where the puzzle was posted, or TON, the blockchain that began as the “Telegram Open Network” with a coin called Gram. Without the original source (u/YefimShifrin asked, and the OP did not answer), there is nothing more in the posts to work on. If the puzzle had formatting such as links, spoilers or bold text, it was lost when it was pasted into Reddit as plain text.</li>
+  <li><b>Is “paper hands” the answer?</b> “or try to enter paper hands” may be a real alternative answer for the quest's input box, or a last jab at quitters (in crypto slang, “paper hands” is someone who sells in a panic). The posts cannot tell.</li>
+  <li><b>What the filler block means</b>, if anything (see above).</li>
+</ul>
+
+<h2 id="files">Files</h2>
+<ul>
+  <li><a href="work/solve.py"><code>work/solve.py</code></a>: filler test for the period, IC profile with shuffled controls, per-column and word-level key recovery with random restarts, decryption of both posts, round-trip and counting-mode checks. Standard library only; run with <code>python3 -I work/solve.py</code>. Output: <a href="results/solve_output.txt"><code>results/solve_output.txt</code></a> and <a href="results/solution.json"><code>results/solution.json</code></a>.</li>
+  <li><a href="results/plaintext_15lv8ty.txt"><code>results/plaintext_15lv8ty.txt</code></a> and <a href="results/plaintext_15lv6nf.txt"><code>results/plaintext_15lv6nf.txt</code></a>: full decryptions, keeping the original layout.</li>
+  <li><a href="work/filler_checks.py"><code>work/filler_checks.py</code></a> → <a href="results/filler_checks_output.txt"><code>results/filler_checks_output.txt</code></a>: the negative readings of the filler. It uses <a href="work/ctc_codes.tsv"><code>work/ctc_codes.tsv</code></a> (Chinese telegraph codes extracted from Unihan).</li>
+  <li><a href="work/count_1w_top50k.txt"><code>work/count_1w_top50k.txt</code></a>: the word list used for scoring.</li>
+  <li><a href="work/build_report.py"><code>work/build_report.py</code></a> + <a href="work/template.html"><code>work/template.html</code></a>: build this page, embedding the two posts' raw text.</li>
+  <li><a href="src/posts.json"><code>src/posts.json</code></a>, <a href="src/comments_15lv6nf.json"><code>src/comments_15lv6nf.json</code></a>, <a href="src/comments_15lv8ty.json"><code>src/comments_15lv8ty.json</code></a>: the posts and comments as archived by Arctic Shift. <a href="src/op_post_1392ahq_starwars_riddle.json"><code>src/op_post_1392ahq_starwars_riddle.json</code></a>: the OP's earlier riddle post.</li>
+</ul>
+
+</main>
+<script>
+"use strict";
+const POSTS = {"15lv6nf": "fgmwlpammqbhrfr! xu wh zb    \nskz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735    \nunhltjl bdavhj: fypttwtumcszqqmt    \n\n\njub94578221r-122.130735kbd94578221t-122.130735bsu94578221q-122.130735jub94578221r-122.130735kbd94578221t-122.130735bsu94578221q-122.130735jub94578221r-122.130735kbd94578221t-122.130735bsu94578221q-122.130735jub94578221r-122.130735    \n\n\nlhgf's migr gvj? egdl z fcif.  kp owt zgm'j ata so qvrzwq zoha djam skss. yn'h oaetmm.    \n\n\nfuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735", "15lv8ty": "fgmwlpammqbhrfr! xu wh zb    \n\n\nskz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735    \n\n\nunhltjl bdavhj: fypttwtumcszqqmt    \n\n\njub94578221r-122.130735kbd94578221t-122.130735bsu94578221q-122.130735jub94578221r-122.130735kbd94578221t-122.130735bsu94578221q-122.130735jub94578221r-122.130735kbd94578221t-122.130735bsu94578221q-122.130735jub94578221r-122.130735    \n\n\nlhgf's migr gvj? egdl z fcif.  kp owt zgm'j ata so qvrzwq zoha djam skss. yn'h oaetmm.    \n\n\nfuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735dsi94578221a-122.130735fuz94578221r-122.130735wrh94578221t-122.130735  \n\n\njv gnx ozdn iv xjdl skw zdmllj, zec vldk xukl lp bwnn amji iow qqas, dl z jcbl oiuv skwqu qpz kuytk d ldbyvysn.    \n\n\nskz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735ubq94578221v-122.130735rjs94578221c-122.130735skz94578221e-122.130735    \n\n\ngq jln ag fdbdu hzfyg osota"};
+const KEYWORD = "CRYPTOGRAPHY";
+const SHIFTS = [...KEYWORD].map(c => c.charCodeAt(0) - 64);   // A = 1
+const FILL_RE = /[a-z]{3}94578221[a-z]-122\.130735/g;
+const AL = "abcdefghijklmnopqrstuvwxyz";
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function crypt(text, shifts, sign, countAll) {
+  let k = 0, out = "";
+  for (const ch of text) {
+    const lo = ch.toLowerCase();
+    const i = AL.indexOf(lo);
+    if (i >= 0 && /[a-z]/i.test(ch)) {
+      const s = shifts[k % shifts.length];
+      const c = AL[((i + sign * s) % 26 + 26) % 26];
+      out += ch === lo ? c : c.toUpperCase();
+      k++;
+    } else {
+      out += ch;
+      if (countAll) k++;
+    }
+  }
+  return out;
+}
+const PT = {};
+for (const id in POSTS) PT[id] = crypt(POSTS[id], SHIFTS, -1, false);
+
+// ---- top cards: shortened ciphertext and plaintext ----
+function shortLines(text) {
+  return text.split("\n").filter(l => l.trim()).map(l => {
+    const m = l.match(FILL_RE);
+    if (m) {
+      const n = m.length;
+      return {fill: true, html: esc(m.slice(0, 3).join("")) + ` <span class="fl">… (${n} blocks)</span>`, n, first: m[0]};
+    }
+    return {fill: false, html: esc(l.trim())};
+  });
+}
+$("ctShort").innerHTML = shortLines(POSTS["15lv8ty"]).map(x => x.html).join("\n");
+$("ptShort").innerHTML = shortLines(PT["15lv8ty"]).map(x => x.fill ? `<span class="fl">${esc(x.first)} × ${x.n}</span>` : x.html).join("\n");
+$("raw8ty").textContent = POSTS["15lv8ty"];
+$("raw6nf").textContent = POSTS["15lv6nf"];
+
+// ---- method tables ----
+(function () {
+  const t = POSTS["15lv8ty"];
+  const seen = {};
+  let m; FILL_RE.lastIndex = 0;
+  while ((m = FILL_RE.exec(t))) {
+    const before = (t.slice(0, m.index).match(/[a-z]/gi) || []).length;
+    const quad = m[0].replace(/[^a-z]/g, "");
+    const key = before % 12;
+    if (!seen[key]) seen[key] = {quad, n: 0, keys: [0, 1, 2, 3].map(j => KEYWORD[(before + j) % 12])};
+    seen[key].n++;
+  }
+  let h = "<tr><th class='num'>start mod 12</th><th>cipher quad</th><th class='num'>blocks</th><th>key letters</th><th>plain quad</th></tr>";
+  Object.keys(seen).map(Number).sort((a, b) => a - b).forEach(k => {
+    const s = seen[k];
+    const pt = [...s.quad].map((c, j) => AL[(AL.indexOf(c) - SHIFTS[(k + j) % 12] + 26) % 26]).join("");
+    h += `<tr><td class="num">${k}</td><td class="mono c">${s.quad.slice(0,3)}…${s.quad[3]}</td><td class="num">${s.n}</td><td class="mono k">${s.keys.join(" ")}</td><td class="mono p">${pt.slice(0,3)}…${pt[3]}</td></tr>`;
+  });
+  $("quadTable").innerHTML = h;
+
+  const IC = {"1": 0.0387, "2": 0.0402, "3": 0.0457, "4": 0.0423, "5": 0.0372, "6": 0.0559, "7": 0.0382, "8": 0.0405, "9": 0.0477, "10": 0.0387, "11": 0.0339, "12": 0.0632, "13": 0.0377, "14": 0.0402, "15": 0.0459, "16": 0.0414, "17": 0.0454, "18": 0.0558, "19": 0.0348, "20": 0.0353, "21": 0.046, "22": 0.0419, "23": 0.0239, "24": 0.0624, "25": 0.0315, "26": 0.0455, "27": 0.0498, "28": 0.038, "29": 0.0438, "30": 0.055};
+  let ich = "";
+  for (const [a, b] of [[1, 12], [13, 24]]) {
+    let r1 = "<tr><th>period</th>", r2 = "<tr><th>mean IC</th>";
+    for (let p = a; p <= b; p++) {
+      const v = IC[String(p)];
+      r1 += `<th class="num">${p}</th>`;
+      r2 += `<td class="num" style="${p === 12 ? "background:var(--accent-bg);font-weight:700" : ""}">${v.toFixed(3).slice(1)}</td>`;
+    }
+    ich += r1 + "</tr>" + r2 + "</tr>";
+  }
+  $("icTable").innerHTML = ich;
+
+  let k1 = "<tr><th>key position</th>", k2 = "<tr><th>Vigenère shift</th>", k3 = "<tr><th>shift − 1</th>", k4 = "<tr><th>as a letter (A=0)</th>";
+  SHIFTS.forEach((s, i) => {
+    k1 += `<th class="num">${i}</th>`;
+    k2 += `<td class="mono c" style="white-space:nowrap">${AL[s % 26].toUpperCase()}=${s}</td>`;
+    k3 += `<td class="num">${s - 1}</td>`;
+    k4 += `<td class="mono k" style="font-size:1.05rem">${KEYWORD[i]}</td>`;
+  });
+  $("keyWordTable").innerHTML = k1 + "</tr>" + k2 + "</tr>" + k3 + "</tr>" + k4 + "</tr>";
+})();
+
+// ---- key tables ----
+let ktInv = false;
+function drawKT() {
+  let h = "<thead><tr><th class='rh'>" + (ktInv ? "cipher →" : "plain →") + "</th>" + [...AL].map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
+  SHIFTS.forEach((s, i) => {
+    h += `<tr><th class="rh">${i} · ${KEYWORD[i]} (+${s})</th>`;
+    for (let j = 0; j < 26; j++) {
+      const out = ktInv ? AL[(j - s + 26) % 26] : AL[(j + s) % 26];
+      const on = ktInv ? (out === "a") : (j === 0);
+      h += `<td class="${on ? "on" : ""}">${ktInv ? out : out.toUpperCase()}</td>`;
+    }
+    h += "</tr>";
+  });
+  $("kt").innerHTML = h + "</tbody>";
+  $("ktMode").textContent = ktInv ? "Showing cipher → plain: row = key position, column = cipher letter, cell = plain letter." : "Showing plain → cipher: row = key position, column = plain letter, cell = CIPHER letter.";
+  $("ktFlip").textContent = ktInv ? "Show plain → cipher" : "Show cipher → plain";
+}
+$("ktFlip").onclick = () => { ktInv = !ktInv; drawKT(); };
+drawKT();
+
+(function () {
+  const t = POSTS["15lv8ty"], p = PT["15lv8ty"];
+  const inFill = new Array(t.length).fill(false);
+  let m; FILL_RE.lastIndex = 0;
+  while ((m = FILL_RE.exec(t))) for (let i = m.index; i < m.index + m[0].length; i++) inFill[i] = true;
+  const rows = SHIFTS.map(() => ({prose: 0, fill: 0, letters: {}}));
+  let k = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (/[a-z]/i.test(t[i])) {
+      const r = rows[k % 12];
+      if (inFill[i]) r.fill++; else { r.prose++; r.letters[p[i]] = (r.letters[p[i]] || 0) + 1; }
+      k++;
+    }
+  }
+  let h = "<tr><th>row</th><th>key</th><th class='num'>prose letters</th><th class='num'>filler letters</th><th>plain letters carried (prose)</th></tr>";
+  rows.forEach((r, i) => {
+    const ls = Object.keys(r.letters).sort().map(c => `${c}${r.letters[c] > 1 ? "<sub>" + r.letters[c] + "</sub>" : ""}`).join(" ");
+    h += `<tr><td class="num">${i}</td><td class="mono k">${KEYWORD[i]}</td><td class="num">${r.prose}</td><td class="num">${r.fill}</td><td class="mono">${ls}</td></tr>`;
+  });
+  $("useTable").innerHTML = h;
+})();
+
+// ---- visualizer ----
+function drawVZ() {
+  const id = $("vzPost").value, t = POSTS[id], p = PT[id], fold = $("vzFold").checked;
+  const vz = $("vz");
+  vz.className = {both: "", ct: "ctonly", pt: "ptonly"}[$("vzMode").value] + ($("vzKey").checked ? "" : " nokey");
+  const inFill = new Array(t.length).fill(false);
+  let m; FILL_RE.lastIndex = 0;
+  while ((m = FILL_RE.exec(t))) for (let i = m.index; i < m.index + m[0].length; i++) inFill[i] = true;
+  let k = 0, html = "", pos = 0;
+  for (const line of t.split("\n")) {
+    const start = pos; pos += line.length + 1;
+    if (!line.trim()) { continue; }
+    const fillN = (line.match(FILL_RE) || []).length;
+    let end = start + line.replace(/\s+$/, "").length;
+    let cut = end;
+    if (fold && fillN > 6) {
+      // keep the first 6 blocks
+      let c = 0, idx = 0;
+      const re = new RegExp(FILL_RE.source, "g");
+      let mm; while ((mm = re.exec(line)) && c < 6) { idx = mm.index + mm[0].length; c++; }
+      cut = start + idx;
+    }
+    html += '<div class="ln">';
+    const words = [];
+    let cur = [];
+    for (let i = start; i < end; i++) {
+      if (t[i] === " ") { if (cur.length) words.push(cur); words.push([i]); cur = []; }
+      else cur.push(i);
+    }
+    if (cur.length) words.push(cur);
+    let kk = k;
+    for (const w of words) {
+      const long = w.length > 30;
+      let wh = `<span class="w${long ? " long" : ""}">`;
+      for (const i of w) {
+        const ch = t[i];
+        const isL = /[a-z]/i.test(ch);
+        const visible = i < cut;
+        if (isL) {
+          if (visible) wh += `<span class="ch L${inFill[i] ? " F" : ""}" data-k="${kk}" data-c="${kk % 12}" data-i="${i}"><span class="a">${ch}</span><span class="b">${p[i]}</span><span class="kk">${KEYWORD[kk % 12].toLowerCase()}</span></span>`;
+          kk++;
+        } else if (visible) {
+          wh += `<span class="ch${ch === " " ? " sp" : ""}"><span class="a">${ch === " " ? "&nbsp;" : esc(ch)}</span><span class="b">${ch === " " ? "&nbsp;" : esc(ch)}</span><span class="kk"></span></span>`;
+        }
+      }
+      html += wh + "</span>";
+    }
+    if (cut < end) html += `<span class="fold">… ${fillN - 6} more identical blocks (${(t.slice(cut, end).match(/[a-z]/gi) || []).length} letters)</span>`;
+    // count letters in the trailing part of the line too (spaces etc. don't matter)
+    for (let i = end; i < start + line.length; i++) if (/[a-z]/i.test(t[i])) kk++;
+    k = kk;
+    html += "</div>";
+  }
+  vz.innerHTML = html;
+}
+function vzHover(e) {
+  const el = e.target.closest(".ch.L");
+  if (!el) return;
+  const col = el.dataset.c, k = +el.dataset.k, i = +el.dataset.i, id = $("vzPost").value;
+  document.querySelectorAll("#vz .ch.col").forEach(x => x.classList.remove("col"));
+  document.querySelectorAll("#vz .ch.on").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll(`#vz .ch.L[data-c="${col}"]`).forEach(x => x.classList.add("col"));
+  el.classList.add("on");
+  const c = POSTS[id][i], p = PT[id][i], s = SHIFTS[col];
+  $("vzInfo").textContent = `letter #${k}  ->  key position ${k} mod 12 = ${col}, key letter ${KEYWORD[col]} (+${s})\n` +
+    `cipher ${c} (${AL.indexOf(c.toLowerCase())}) - ${s} = ${(AL.indexOf(c.toLowerCase()) - s + 26) % 26} -> plain ${p}` +
+    (el.classList.contains("F") ? "   [filler block]" : "") +
+    `   | ${document.querySelectorAll(`#vz .ch.L[data-c="${col}"]`).length} shown letters use this key letter`;
+}
+$("vz").addEventListener("mouseover", vzHover);
+$("vz").addEventListener("click", vzHover);
+["vzMode", "vzKey", "vzFold", "vzPost"].forEach(x => $(x).addEventListener("change", drawVZ));
+drawVZ();
+
+// ---- encoder / decoder ----
+function edShifts() {
+  const key = $("edKey").value.toUpperCase().replace(/[^A-Z]/g, "");
+  const base = +$("edBase").value;
+  return key ? [...key].map(c => c.charCodeAt(0) - 65 + base) : null;
+}
+function edRun(sign) {
+  const sh = edShifts();
+  const msg = $("edMsg");
+  if (!sh) { msg.textContent = "Enter a key (letters A–Z)."; msg.className = "msg bad"; return; }
+  const all = $("edCount").value === "all";
+  const inp = $("edIn").value;
+  const out = crypt(inp, sh, sign, all);
+  $("edOut").value = out;
+  const back = crypt(out, sh, -sign, all) === inp;
+  let note = `${sign > 0 ? "Encrypted" : "Decrypted"} ${(inp.match(/[a-z]/gi) || []).length} letters with shifts ${sh.join(",")}. Reversing the output gives back the input: ${back ? "yes" : "NO"}.`;
+  for (const id in POSTS) {
+    if (out === POSTS[id]) note += ` Output is identical to the ${id === "15lv8ty" ? "r/Decoders" : "r/Cipher"} post.`;
+    if (out === PT[id]) note += ` Output is the plaintext of the ${id === "15lv8ty" ? "r/Decoders" : "r/Cipher"} post.`;
+  }
+  msg.textContent = note;
+  msg.className = "msg" + (back ? " good" : " bad");
+}
+$("edEnc").onclick = () => edRun(+1);
+$("edDec").onclick = () => edRun(-1);
+$("edSwap").onclick = () => { $("edIn").value = $("edOut").value; $("edOut").value = ""; $("edMsg").textContent = ""; };
+$("edLoad8ty").onclick = () => { $("edIn").value = POSTS["15lv8ty"]; };
+$("edLoad6nf").onclick = () => { $("edIn").value = POSTS["15lv6nf"]; };
+$("edLoadPt").onclick = () => { $("edIn").value = PT["15lv8ty"]; };
+$("edIn").value = POSTS["15lv6nf"];
+edRun(-1);
+</script>
+</body>
+</html>

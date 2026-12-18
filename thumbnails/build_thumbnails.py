@@ -24,6 +24,9 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # Reports with no picture of their own: render them at 2x and crop.
 # name -> (report page, window height in CSS px)
 SHOTS = {
+    "prize-bait-number-list": ("prize-bait-number-list/index.html", 3000),
+    "fantarics-congratulations-vigenere": ("fantarics-congratulations-vigenere/index.html", 1400),
+    "zigzag-shift-caesar-challenge": ("zigzag-shift-caesar-challenge/index.html", 5600),
     "sigaba-csp-889-part-3": ("sigaba-csp-889-part-3/index.html", 7400),
     "conundra-rune-letter-count": ("conundra-rune-letter-count/index.html", 1000),
     "random-cipher-challenge-ptr47": ("random-cipher-challenge-ptr47/index.html", 1600),
@@ -98,6 +101,13 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "hagoodluck-audio-puzzle": ("hagoodluck-audio-puzzle/results/picture_x2_bw.png", (0, 445, 720, 685), None),
+    "prize-bait-number-list": ("shot:", (95, 2090, 545, 2390), None),
+    "accounting-arg-swampy-secret-codes": ("accounting-arg-swampy-secret-codes/src/secret-passage-side-by-side.png", (0, 0, 400, 274), None),
+    "fantarics-congratulations-vigenere": ("shot:", (113, 189, 1073, 829), None),
+    "ptyalin-big-number-code": ("ptyalin-big-number-code/results/number_and_bitmap.png", (0, 0, 1101, 661), "auto"),
+    "socialmixer-word-posts": ("socialmixer-word-posts/src/socialmixer-post-Vsx3UCH.png", (115, 80, 985, 455), None),
+    "zigzag-shift-caesar-challenge": ("shot:", (113, 3584, 1073, 4145), None),
     "noita-eye-messages": ("noita-eye-messages/img/thumb_source.png", (25, 25, 735, 445), "auto"),
     "sigaba-csp-889-part-3": ("shot:", (20, 4796, 1180, 5202), None),
     "zweyte-silentium-dei-1798-book-cipher": ("zweyte-silentium-dei-1798-book-cipher/img/p83_key.jpg", (0, 0, 1248, 832), None),
@@ -212,6 +222,7 @@ SPEC = {
     "deng198510-lottery-charts": ("deng198510-lottery-charts/img/chart1-pai-lie-5.png", (0, 0, 480, 320), None),
     "vick-industries-cipher": ("vick-industries-cipher/img/pages/P01.jpg", (20, 30, 500, 350), None),
     "weldon-library-notes": ("weldon-library-notes/img/note3.jpg", (235, 215, 955, 695), None),
+    "sam-blake-340-talk-hidden-cipher": ("sam-blake-340-talk-hidden-cipher/img/page1_revealed.png", (42, 50, 1047, 720), None),
     "sans-rng-wiki-vigenere": ("shot:", (128, 212, 592, 428), None),
     "ethan-crumbley-note": ("ethan-crumbley-note/img/note.png", (190, 45, 880, 505), None),
     "ufo-cipher": ("ufo-cipher/page.jpg", (35, 20, 715, 473), None),

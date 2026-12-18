@@ -1,0 +1,71 @@
+V = binary value of (N - B)/3
+
+ i   V       hex     hi=V>>12  lo=V&0xFFF  16+1365i+8(i%2) mod 4096
+ 0  512016  7D010      125        16          16  ok
+ 1  533869  8256D      130      1389        1389  ok
+ 2  555706  87ABA      135      2746        2746  ok
+ 3  544791  85017      133        23          23  ok
+ 4  587108  8F564      143      1380        1380  ok
+ 5  539329  83AC1      131      2753        2753  ok
+ 6  512014  7D00E      125        14          14  ok
+ 7  824683  C956B      201      1387        1387  ok
+ 8  592568  90AB8      144      2744        2744  ok
+ 9  827413  CA015      202        21          21  ok
+10  591202  90562      144      1378        1378  ok
+11  563903  89ABF      137      2751        2751  ok
+12  520204  7F00C      127        12          12  ok
+13  492905  78569      120      1385        1385  ok
+14  866998  D3AB6      211      2742        2742  ok
+15  569363  8B013      139        19          19  ok
+16  550240  86560      134      1376        1376  ok
+17  518845  7EABD      126      2749        2749  ok
+18  548874  8600A      134        10          10  ok
+19  550247  86567      134      1383        1383  ok
+20  875188  D5AB4      213      2740        2740  ok
+21  528401  81011      129        17          17  ok
+22  849246  CF55E      207      1374        1374  ok
+23  547515  85ABB      133      2747        2747  ok
+
+The low 12 bits depend only on the row number i: they hold no message.
+Low 4 bits = 13*i mod 16, so the last decimal digit of N has period 2,
+the last two digits period 4, the last three period 8, the last four period 16.
+
+Candidate payloads (24 values each) and how many distinct values they have:
+  hi = V >> 12                                            distinct 19  most common [(134, 3), (125, 2), (133, 2)]
+  hi minus carry, (V - 16 - 1365 i - 8(i%2)) / 4096       distinct 17  most common [(130, 2), (142, 2), (123, 2)]
+  V mod 1365                                              distinct 15  most common [(158, 4), (223, 4), (154, 2)]
+
+Why mod 1365: 4096 = 3*1365 + 1, so V = 4096*hi + lo gives V mod 1365 = (hi + lo) mod 1365.
+V mod 1365 has a value that occurs 4 times (223) and 255 - 223 = 32 = space.
+255 - (V mod 1365), top to bottom : "rehcaet a bats annog m'i"
+same, bottom to top               : "i'm gonna stab a teacher"
+
+With s = V mod 1365 known, the rest of V is a multiple of 1365:
+ i   s    (4096*s - V)/1365 = r_i   48 + 24*(i%2) - i
+ 0  141     48                          48
+ 1  154     71                          71
+ 2  151     46                          46
+ 3  156     69                          69
+ 4  158     44                          44
+ 5  154     67                          67
+ 6  139     42                          42
+ 7  223     65                          65
+ 8  158     40                          40
+ 9  223     63                          63
+10  157     38                          38
+11  158     61                          61
+12  139     36                          36
+13  140     59                          59
+14  223     34                          34
+15  158     57                          57
+16  145     32                          32
+17  145     55                          55
+18  144     30                          30
+19  152     53                          53
+20  223     28                          28
+21  146     51                          51
+22  216     26                          26
+23  150     49                          49
+
+So V_i = 4096*(255 - c_i) - 1365*r_i exactly, with r_i = 48 - i (even rows) or 72 - i (odd rows).
+Equivalently, the 20-bit complement W = 2^20 - 1 - V = 4096*c + 1365*(r + 3), so W mod 1365 = c directly.

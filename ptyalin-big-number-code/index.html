@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Here's a code, take a look!”: solved (a Tupper's-formula picture that reads BEAR LIVES)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --ink:#1d1d1b; --off:#f4f4ef; --grid:#e2e2da; --hl:#2357a8; --hl-bg:#e6eefb; --col:#b4560c; --col-bg:#fbeee2;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --ink:#e8e8e3; --off:#222326; --grid:#2e3033; --hl:#8db4f5; --hl-bg:#1c2a40; --col:#f2a768; --col-bg:#3a2717; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.6rem;font-weight:650;letter-spacing:.08em;line-height:1.45;margin-top:2px;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.92rem;white-space:pre-wrap;word-break:break-all;margin:0;line-height:1.5}
+  pre.out{font-family:var(--mono);font-size:.8rem;white-space:pre;overflow-x:auto;margin:0;line-height:1.35;background:var(--spare);padding:10px 12px;border-radius:6px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  nav.toc{columns:2 260px;column-gap:30px;font-size:.95rem}
+  nav.toc ol{margin:0 0 0 20px}
+  canvas{image-rendering:pixelated;display:block;max-width:100%}
+  .answer canvas{margin:10px 0 4px;border-radius:6px}
+
+  /* bitmap grid (visualizer) */
+  .bm{display:grid;gap:1px;background:var(--grid);border:1px solid var(--grid);width:max-content;max-width:100%;user-select:none}
+  .bm div{width:8px;height:8px;background:var(--off)}
+  .bm div.on{background:var(--ink)}
+  .bm div.colhl{background:var(--hl-bg)} .bm div.on.colhl{background:var(--hl)}
+  .bm div.lethl{background:var(--col-bg)} .bm div.on.lethl{background:var(--col)}
+  .bm div.cur{outline:2px solid var(--warn);outline-offset:-1px}
+  .bm div.hidden{background:var(--off)!important}
+  .band{position:relative;height:26px;margin-top:4px;font-family:var(--mono);font-size:.82rem}
+  .band span{position:absolute;top:0;height:22px;border-radius:4px;background:var(--col-bg);color:var(--col);text-align:center;line-height:22px;cursor:pointer;font-weight:700}
+  .band span.on{background:var(--col);color:var(--bg)}
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .explain{font-family:var(--mono);font-size:.88rem;min-height:4.6em;margin:10px 0 0;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .scroll{overflow-x:auto}
+
+  /* key tables */
+  .glyphs{display:flex;flex-wrap:wrap;gap:12px}
+  .glyph{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);font-size:.82rem;min-width:110px}
+  .glyph .big{font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--accent)}
+  .coltab{columns:3 300px;column-gap:24px;font-family:var(--mono);font-size:.74rem;line-height:1.35}
+  .coltab div{break-inside:avoid;white-space:pre}
+  .coltab .z{color:var(--muted);opacity:.6}
+  .coltab b{color:var(--col)}
+
+  /* encoder / decoder */
+  .ed label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 3px}
+  .ed label.inl{display:inline;margin:0 12px 0 3px;font-size:.88rem;color:var(--fg)}
+  textarea,input[type=text]{width:100%;font-family:var(--mono);font-size:.86rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  textarea{min-height:5.5em;word-break:break-all}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .msg{font-size:.88rem;margin-top:6px;min-height:1.3em}
+  .msg.bad{color:var(--warn)} .msg.ok{color:var(--accent)}
+  .bm.edit div{cursor:crosshair}
+  /* comment (A1Z26) section */
+  #cRaw .cl{background:var(--accent-bg);color:var(--accent);font-weight:700;border-radius:2px}
+  #cRaw .gap0{border-bottom:2px solid var(--warn)}
+  #cRaw .chl{background:var(--hl);color:var(--bg);border-radius:2px}
+  .stick{position:sticky;top:0;z-index:2}
+  .al{display:flex;flex-wrap:wrap;gap:3px;font-family:var(--mono);font-size:.76rem;margin-top:6px}
+  .al div{width:34px;border:1px solid var(--line);border-radius:4px;text-align:center;line-height:1.2;padding:2px 0 1px;background:var(--card);cursor:default}
+  .al div b{display:block;font-size:.95rem}
+  .al div i{display:block;font-style:normal;color:var(--muted);font-size:.62rem}
+  .al div.L{background:var(--accent-bg);border-color:var(--accent)} .al div.L b{color:var(--accent)}
+  .al div.gap{background:var(--warn-bg);border-color:var(--warn)} .al div.gap b{color:var(--warn)}
+  .al div.cur{outline:2px solid var(--hl);outline-offset:1px}
+  .al.only div:not(.L):not(.gap){display:none}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Here's a code, take a look!”: solved</h1>
+<p class="sub">A 506-digit number posted twice by <b>u/Ptyalin</b> on 6 March 2017, to
+<a href="https://www.reddit.com/r/codes/comments/5xsdfg/heres_a_code_take_a_look/">r/codes</a> and
+<a href="https://www.reddit.com/r/ciphers/comments/5xscb8/heres_a_ciper_take_a_look/">r/ciphers</a>.
+It is not a cipher of letters. It is the constant <i>k</i> for <b>Tupper's self-referential formula</b>: divide it by 17,
+write the quotient in binary, cut the bits into 17-bit columns and you get a 106 × 17 picture of two words.
+Neither thread had a solution (r/codes: no comments; r/ciphers: one comment, no answer). Solved here on 17 December 2026.
+That one comment, a string of letters and digits by a now-deleted user, is also decoded here (<a href="#comment">§5</a>): it is the same number with A1Z26 applied to its digit pairs, so it hides the same BEAR LIVES picture and no message of its own.</p>
+
+<div class="card answer">
+  <div class="label">The picture inside the number</div>
+  <canvas id="heroCanvas" width="1060" height="170" aria-label="decoded 106 by 17 bitmap reading BEAR LIVES"></canvas>
+  <div class="label" style="margin-top:8px">Plaintext</div>
+  <div class="pt">BEAR LIVES</div>
+  <p class="small" style="margin-top:8px">k = 17 × m, and pixel (x, y) is black when bit 17x + y of m is 1. Drawn with ordinary axes (x to the right, y up), the bits give nine hand-drawn letters, B E A R and L I V E S, with a 6-column space between the two words. Every other gap is 1 or 2 columns. All 358 black pixels belong to the letters, and nothing is left over.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<nav class="toc"><ol>
+  <li><a href="#source">Source and citations</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#method">How it was solved</a></li>
+  <li><a href="#orientation">Which way up?</a></li>
+  <li><a href="#comment">The second code: u/Awesomenessiss's comment (A1Z26 on the same number)</a></li>
+  <li><a href="#key">Key tables (glyph ↔ letter, all 106 columns)</a></li>
+  <li><a href="#visualizer">Visualizer</a></li>
+  <li><a href="#encoder">Encoder / decoder</a></li>
+  <li><a href="#ruledout">What was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ol></nav>
+
+<h2 id="source">1. Source and citations</h2>
+<ul>
+  <li><b>r/codes post</b> “Here's a code, take a look!” by <a href="https://www.reddit.com/user/Ptyalin">u/Ptyalin</a>, 2017-03-06 09:33 UTC:
+    <a href="https://www.reddit.com/r/codes/comments/5xsdfg/heres_a_code_take_a_look/">https://www.reddit.com/r/codes/comments/5xsdfg/heres_a_code_take_a_look/</a>.
+    Score 3, no comments. The text: “Decided to throw something out here, and see how long it'll take for people to crack it :P / This codes for a message:”, followed by the number.</li>
+  <li><b>r/ciphers cross-post</b> “Here's a ciper, take a look!”, also by u/Ptyalin, 11 minutes earlier (09:22 UTC):
+    <a href="https://www.reddit.com/r/ciphers/comments/5xscb8/heres_a_ciper_take_a_look/">https://www.reddit.com/r/ciphers/comments/5xscb8/heres_a_ciper_take_a_look/</a>.
+    Same number, digit for digit. Its only comment is by
+    <a href="https://www.reddit.com/user/Awesomenessiss">u/Awesomenessiss</a> (2017-07-18,
+    <a href="https://www.reddit.com/r/ciphers/comments/5xscb8/heres_a_ciper_take_a_look/dke57kx/">comment dke57kx</a>).
+    It copies the number with every two-digit pair from 01 to 26 replaced by its letter (12 → L, 08 → H, 24 → X, …), an A1Z26 test, and drops one 0. It hides no separate message (<a href="#comment">§5</a>), and nobody replied. The author account is now deleted. A copy is also on <a href="https://undelete.pullpush.io/r/ciphers/comments/5xscb8/?show=all&amp;sort=top">undelete.pullpush.io</a>.</li>
+  <li>u/Ptyalin's archived posts and comments contain no follow-up, hint or answer. Their other posts are about unrelated topics.</li>
+  <li>Archive copies were fetched from the Arctic Shift Reddit API:
+    <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=5xsdfg">posts/ids?ids=5xsdfg</a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=5xscb8">posts/ids?ids=5xscb8</a>,
+    <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=5xsdfg&amp;limit=100">comments for 5xsdfg</a> (none),
+    <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=5xscb8&amp;limit=100">comments for 5xscb8</a>.
+    Also used: <a href="https://api.pullpush.io/reddit/search/comment/?link_id=5xscb8&amp;size=100">PullPush comments for 5xscb8</a> (the same single comment) and
+    <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=Awesomenessiss&amp;subreddit=ciphers&amp;limit=100">u/Awesomenessiss's r/ciphers comments</a>.
+    The copies are saved in <a href="src/"><code>src/</code></a>.</li>
+  <li><b>Tupper's formula:</b> Jeff Tupper, “Reliable Two-Dimensional Graphing Methods for Mathematical Formulae with Two Free Variables”, SIGGRAPH 2001,
+    <a href="http://www.dgp.toronto.edu/~mooncake/papers/SIGGRAPH2001_Tupper.pdf">PDF</a>. Overview and the axis note:
+    <a href="https://en.wikipedia.org/wiki/Tupper%27s_self-referential_formula">Wikipedia, “Tupper's self-referential formula”</a>.</li>
+</ul>
+
+<h2 id="transcription">2. Transcription</h2>
+<div class="card">
+  <div class="label">The number as posted (506 digits; the raw selftext has no markdown characters in it)</div>
+  <pre class="ct" id="kRaw"></pre>
+</div>
+<p class="small">The digit counts are flat: 0 ×56, 1 ×56, 2 ×49, 3 ×51, 4 ×59, 5 ×45, 6 ×51, 7 ×54, 8 ×40, 9 ×45 (χ² = 6.3 on 9 degrees of freedom). That is what any large number looks like in base 10. The structure only shows up in base 2.</p>
+
+<h2 id="method">3. How it was solved</h2>
+<ol>
+  <li><b>Treat it as one integer, not a digit string.</b> As big-endian bytes, k is 210 bytes. 64 of them are 0x00, and short byte patterns repeat (<span class="mono">3b 80 07 70 07 70 0e e0 1d c0 3b 80 77 00</span>). Random data would almost never give that many zero bytes. It looks like a sparse bitmap.</li>
+  <li><b>506 digits and “this codes for a message”</b> suggest Tupper's formula. Its famous constant has 543 digits, and home-made pictures give constants of a similar size. The test is quick: k mod 17 = 0. A random number passes with probability 1/17.</li>
+  <li><b>Decode.</b> m = k / 17 has 1,674 bits, which is less than 106 × 17 = 1,802, so it fits Tupper's standard 106-wide, 17-tall window. Pixel (x, y), 0 ≤ x &lt; 106 and 0 ≤ y &lt; 17, is set when bit 17x + y of m is 1. This is the formula
+    <span class="mono">½ &lt; ⌊mod(⌊y/17⌋·2<sup>−17⌊x⌋−mod(⌊y⌋,17)</sup>, 2)⌋</span> evaluated on k ≤ y &lt; k+17.</li>
+  <li><b>Read.</b> With x running to the right and y running up, the picture reads <b>BEAR LIVES</b> (see the <a href="#visualizer">visualizer</a>). The ink sits in rows 2–15 and columns 8–98, with blank margins all round. The letters are clearly drawn by hand: they have different widths and stroke weights, and the two E's are drawn differently.</li>
+  <li><b>Check.</b> Re-encoding the bitmap (k = 17 · Σ 2<sup>17x+y</sup> over the black pixels) gives back the posted number exactly. The <a href="#encoder">encoder</a> on this page does this round trip live. A scan of bitmap heights 2–40 (<a href="#ruledout">below</a>) shows that only height 17 with k / 17 gives a clean picture.</li>
+</ol>
+
+<h2 id="orientation">4. Which way up?</h2>
+<p>Tupper's own constant and this one use opposite drawing conventions. On ordinary axes (x to the right, y up), Tupper's famous 543-digit k comes out upside-down and mirrored. That is why Wikipedia's plot carries the note “the axes in this plot have been reversed, otherwise the picture would be upside-down and mirrored”. u/Ptyalin's k reads correctly on ordinary axes, so the generator they used puts x = 0 at the left and y = 0 at the bottom. A plain graph of the formula therefore shows the words directly, and a Wikipedia-style reversed plot shows them rotated by 180°:</p>
+<div class="card">
+  <div class="label">Same k on Tupper's/Wikipedia's reversed axes (rotated 180°)</div>
+  <canvas id="revCanvas" width="1060" height="170" aria-label="the same bitmap rotated 180 degrees"></canvas>
+</div>
+
+<h2 id="comment">5. The second code: u/Awesomenessiss's comment</h2>
+<p>The only reply in the r/ciphers thread is a 424-character string of letters and digits, posted on 18 July 2017 by
+<a href="https://www.reddit.com/user/Awesomenessiss">u/Awesomenessiss</a>. Reddit now shows the author as <i>[deleted]</i>. The comment has no other text, and nobody answered it
+(<a href="https://www.reddit.com/r/ciphers/comments/5xscb8/comment/dke57kx/">comment dke57kx</a>;
+<a href="https://undelete.pullpush.io/r/ciphers/comments/5xscb8/?show=all&amp;sort=top">undelete.pullpush.io copy</a>).</p>
+<div class="card">
+  <div class="label">Comment dke57kx as archived (81 letters, highlighted, + 343 digits)</div>
+  <pre class="ct" id="cRaw"></pre>
+</div>
+<div class="card answer">
+  <div class="label">Solution</div>
+  <div class="pt" style="font-size:1.12rem;letter-spacing:.02em;font-family:inherit">Not a new cipher. It is u/Ptyalin's number with A1Z26 applied to its two-digit pairs, so it decodes to the same picture: BEAR LIVES.</div>
+  <p class="small" style="margin-top:8px">Turn each letter back into its number (A = 01 … Z = 26) and put back the one 0 missing from the pair “00” at digits 423–424. The result is u/Ptyalin's 506-digit number exactly, digit for digit, and the Tupper decoder turns it into the BEAR LIVES picture. The 81 letters spell nothing, because every one of them is fixed by the original number.</p>
+</div>
+
+<h3>How the comment was made</h3>
+<ol>
+  <li>Cut u/Ptyalin's 506 digits into 253 pairs from the left: <span class="mono">12 50 72 12 71 08 24 32 96 08 32 04 …</span></li>
+  <li>Replace every pair from 01 to 26 with its letter: <span class="mono">12 → L, 08 → H, 24 → X, 04 → D, 14 → N, 06 → F, 01 → A, 03 → C, 13 → M, 26 → Z, …</span> Pairs 27–99 and the single “00” stay as digits. The match is exact: the number has 81 pairs in the range 01–26, the comment has 81 letters, and each letter replaces one of those pairs.</li>
+  <li>One digit was lost along the way. Pair 212 is “00” (digits 423–424), but the comment shows a single 0: <span class="mono">…35 38 <b>00</b> 30 31 48…</span> appears as <span class="mono">…3538<b>0</b>303148…</span>. The letters after this point still replace pairs on the original boundaries, so the substitution was done on the full number and the 0 was dropped separately, most likely while copying. Apart from the letters, this is the only difference between the comment and the number.</li>
+</ol>
+
+<h3>Why the letters carry no message</h3>
+<ul>
+  <li><b>No free choices.</b> Given u/Ptyalin's number and the rule “pairs 01–26 become letters”, every character of the comment is fixed except the lost 0. The number itself encodes a picture, so the letters it happens to give are effectively random.</li>
+  <li><b>Statistics.</b> The 81 letters, <span class="mono">LLHXHDNFACMZFXJDBQREFUKWLEISHPUINUQBSDMIXRPVEMJUVEOQEJULUJZVCMIYGGBSSHYZEKNYAJNXD</span>, use 25 different letters (no T). Their index of coincidence is 0.035; random letters give 0.0385 and English 0.066. The string contains no dictionary word of 4 or more letters. Across all 25 Caesar shifts, the only word of 5 or more letters is BLAIN (shift 19), which is chance.</li>
+  <li><b>Not a Tupper constant without the lost 0.</b> With the letters turned back into numbers but the 0 still missing, the string is 505 digits long and ≡ 6 (mod 17), so it draws no picture. With the 0 restored it is ≡ 0 (mod 17) and draws BEAR LIVES. The <a href="#cdIn">decoder below</a> shows both cases.</li>
+  <li><b>The commenter.</b> The account's only other r/ciphers comment (<a href="https://www.reddit.com/r/ciphers/comments/6lict7/comment/dju1tqc/">dju1tqc</a>, 2017-07-05, in thread 6lict7) is a letter-by-letter guess at someone else's substitution cipher (“Y = T, F = H, I = E or N …”). About three minutes before dke57kx, the same account posted a joke comment in r/Ooer. Its archived posts are memes, tip-of-my-tongue requests, translation requests and speedruns, and none of them is in r/codes or r/ciphers. So dke57kx was an A1Z26 test posted without comment, not a new challenge.</li>
+</ul>
+
+<h3>Alignment viewer</h3>
+<p class="small">Each cell is one of the 253 pairs of u/Ptyalin's number (bottom, with its pair number) under what the comment shows in that place (top). Green cells became letters and orange marks the “00” that lost a 0. Hover over or tap a cell to read it and to highlight the same characters in the comment above.</p>
+<div class="vz-ctrl">
+  <label><input type="checkbox" id="alOnly"> show only the 81 pairs that became letters</label>
+  <label><input type="checkbox" id="alStick"> keep the comment box in view while hovering</label>
+</div>
+<div class="al" id="alGrid"></div>
+<div class="explain" id="alExplain">Hover over a pair.</div>
+
+<h3>Decoder for the comment</h3>
+<div class="card ed">
+  <label for="cdIn">Comment text (A1Z26 letters mixed with digits); paste another string to test it</label>
+  <textarea id="cdIn" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="cdExpand">Letters → numbers</button>
+    <button id="cdDraw">Draw the result as a Tupper k</button>
+    <button id="cdFix">Compare with u/Ptyalin's number, restore the lost digit and draw</button>
+    <button id="cdReset">Reload the comment</button>
+  </div>
+  <div class="msg" id="cdMsg"></div>
+  <pre class="ct" id="cdOut" style="margin-top:8px"></pre>
+  <div class="scroll"><canvas id="cdCanvas" width="1060" height="170" style="margin-top:10px;border-radius:6px" aria-label="picture drawn from the decoded comment"></canvas></div>
+</div>
+
+<h3>Key table: all 81 substitutions</h3>
+<p class="small">The A1Z26 key, listing only the letters that occur: each letter, the pair it stands for, how many times it occurs and which pairs of the number it replaces (pair n = digits 2n−1 and 2n). Below that, the 81 substitutions in comment order. The same table is in <a href="results/comment_alignment.tsv"><code>results/comment_alignment.tsv</code></a>.</p>
+<div class="scroll"><table>
+  <thead><tr><th>letter</th><th>pair</th><th class="num">times</th><th>pair numbers in k</th></tr></thead>
+  <tbody id="cKey"></tbody>
+</table></div>
+<div class="coltab" id="cList" style="margin-top:14px"></div>
+
+<h2 id="key">6. Key tables</h2>
+<p>There is no secret key: the “key” is the fixed rule bit 17x + y ↔ pixel (x, y), plus the shapes the author drew. The tables below list every glyph, every letter, and every one of the 106 columns, so the picture can be rebuilt from them by hand.</p>
+
+<h3>Glyph → letter (left to right)</h3>
+<div class="glyphs" id="glyphTable"></div>
+
+<h3>Letter → glyph(s)</h3>
+<table>
+  <tr><th>letter</th><th>glyph no.</th><th>columns x</th><th class="num">width</th><th class="num">black pixels</th></tr>
+  <tbody id="letterTable"></tbody>
+</table>
+<p class="small">Letters not in the message (C D F G H J K M N O P Q T U W X Y Z, digits, punctuation) have no fixed form: a Tupper constant holds a free drawing, not an alphabet.</p>
+
+<h3>All 106 columns of m = k / 17</h3>
+<p class="small">Column x holds bits 17x … 17x+16 of m. Each row below shows the column value in decimal, then the 17 bits from y = 16 (top) down to y = 0 (bottom) as <span class="mono">#</span>/<span class="mono">·</span>, then the letter it belongs to. All-blank columns are greyed out. k = 17 · Σ<sub>x</sub> value<sub>x</sub> · 2<sup>17x</sup>.</p>
+<div class="coltab" id="colTable"></div>
+
+<h2 id="visualizer">7. Visualizer</h2>
+<p class="small">Hover over (or tap) any pixel to see its coordinates, its bit number in m = k/17, and the 17-bit column it sits in. Click a letter in the band below the grid to highlight its columns. <b>Play</b> draws the picture one column at a time, in bit order, from the lowest bits of m upward.</p>
+<div class="card">
+  <div class="vz-ctrl">
+    <label><input type="radio" name="vzAxes" value="normal" checked> ordinary axes (x →, y ↑)</label>
+    <label><input type="radio" name="vzAxes" value="tupper"> Tupper/Wikipedia axes (x ←, y ↓)</label>
+    <button id="vzPlay">▶ Play</button>
+    <button id="vzReset">Show all</button>
+  </div>
+  <div class="scroll">
+    <div class="bm" id="vzGrid"></div>
+    <div class="band" id="vzBand"></div>
+  </div>
+  <div class="explain" id="vzExplain">Hover over a pixel.</div>
+</div>
+
+<h2 id="encoder">8. Encoder / decoder</h2>
+<div class="card ed">
+  <label for="edK">Tupper constant k (paste any k here, or use the buttons below to make one)</label>
+  <textarea id="edK" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="edDecode">Decode k ▼</button>
+    <button id="edLoad">Load u/Ptyalin's number</button>
+    <button id="edClear">Clear picture</button>
+    <span>Drawing convention:
+      <input type="radio" name="edAxes" id="edAxN" value="normal" checked><label class="inl" for="edAxN">ordinary axes (as in this post)</label>
+      <input type="radio" name="edAxes" id="edAxT" value="tupper"><label class="inl" for="edAxT">Tupper/Wikipedia axes</label></span>
+  </div>
+  <div class="msg" id="edMsg"></div>
+  <label>Picture (click or drag to toggle pixels; k updates as you draw)</label>
+  <div class="scroll"><div class="bm edit" id="edGrid"></div></div>
+  <label for="edText">Text → picture (5 × 7 pixel font; “\” starts a second line at size 1)</label>
+  <div class="row" style="margin-top:0">
+    <input type="text" id="edText" value="BEAR LIVES" style="flex:1;min-width:220px">
+    <label class="inl"><input type="checkbox" id="edBig"> double size (8 characters max)</label>
+    <button id="edType">Draw text ▲ and encode</button>
+  </div>
+  <p class="small">The decoder accepts any positive multiple of 17, and the grid gets wider if the picture needs more than 106 columns. Under the ordinary convention, screen column c is x = c and screen row r is y = 16 − r. Under Tupper's reversed axes, c is x = W − 1 − c and r is y = r. So the same drawing gives a different k under each convention. Every k shown is decoded again and compared with the grid, and the line above the grid reports whether the round trip matches.</p>
+</div>
+
+<h2 id="ruledout">9. What was ruled out</h2>
+<ul>
+  <li><b>Other bitmap heights.</b> The bits of k (and of k/h whenever h divides k) were laid out column by column at every height h = 2…40. The score is the share of horizontally neighbouring pixels that agree; noise scores about 0.50. Height 17 with k/17 is clearly best at <b>0.801</b>. The next best are k at 17 (0.751, the same picture smeared by the ×17), k/4 at 4 (0.702) and k/34 at 34 (0.692). As a control, 200 digit-shuffles of k divided by 17 score at most 0.533.</li>
+  <li><b>Bytes as text.</b> Only 25% of the bytes of k, and 17% of the bytes of k/17, are printable ASCII.</li>
+  <li><b>A1Z26 on digit pairs</b> (what u/Awesomenessiss's comment does, <a href="#comment">§5</a>): only 81 of the 253 fixed pairs fall in 1–26, so most of the number cannot be letters, and the 81 letters it does give (IC 0.035) read as random.</li>
+  <li><b>k in base 26 or 27 as letters:</b> the share of common English letters (ETAOINSHR) is 0.32 and 0.35, which is what random letters give, against about 0.70 for English.</li>
+  <li><b>Decimal-digit statistics</b> are flat (IC 0.0995, uniform 0.1000), so no cipher works on the base-10 digits.</li>
+</ul>
+<details><summary>Full scan output (<code>work/scan.py</code> → <code>results/scan.txt</code>)</summary><pre class="out" id="scanOut">1. Bitmap heights 2..40, bits read column-major (bit 17x+y style)
+   h  k%h  coh(k)  coh(k/h)   (coh = share of equal horizontal neighbours; random ~0.50)
+   2    0  0.672   0.671
+   3    2  0.651   
+   4    0  0.702   0.702
+   5    4  0.657   
+   6    2  0.634   
+   7    0  0.585   0.573
+   8    0  0.566   0.565
+   9    8  0.570   
+  10    4  0.601   
+  11    2  0.626   
+  12    8  0.624   
+  13   11  0.638   
+  14    0  0.607   0.557
+  15   14  0.641   
+  16    0  0.650   0.650
+  17    0  0.751   0.801  &lt;-- Tupper height
+  18    8  0.621   
+  19   11  0.619   
+  20    4  0.623   
+  21   14  0.635   
+  22    2  0.596   
+  23   21  0.618   
+  24    8  0.591   
+  25    4  0.578   
+  26   24  0.578   
+  27    8  0.587   
+  28    0  0.608   0.561
+  29   12  0.606   
+  30   14  0.609   
+  31   14  0.569   
+  32    0  0.573   0.572
+  33    2  0.580   
+  34    0  0.643   0.692
+  35   14  0.570   
+  36    8  0.568   
+  37   20  0.560   
+  38   30  0.577   
+  39   11  0.577   
+  40   24  0.607   
+   control: 200 digit-shuffles of k, then /17 at h=17: max coh 0.533, mean 0.500
+
+2. k as big-endian bytes
+   210 bytes, printable ASCII share 0.25 (English text would be ~1.00); zero bytes 64
+   k/17: 210 bytes, printable share 0.17
+
+3. Decimal digits
+   digit counts {&#x27;0&#x27;: 56, &#x27;1&#x27;: 56, &#x27;2&#x27;: 49, &#x27;3&#x27;: 51, &#x27;4&#x27;: 59, &#x27;5&#x27;: 45, &#x27;6&#x27;: 51, &#x27;7&#x27;: 54, &#x27;8&#x27;: 40, &#x27;9&#x27;: 45}; chi2 vs uniform = 6.3 (9 df, 5% cut 16.9)
+   A1Z26 on fixed digit pairs: 81/253 pairs in 1..26 (all would be needed)
+   digit IC 0.0995 (uniform 0.1000)
+
+4. Base-26 / base-27 letters of k (score = share of the 9 commonest English letters ETAOINSHR)
+   base 26: 357 symbols, common-letter share 0.32 (English ~0.70, random ~0.35)
+   base 27: 353 symbols, common-letter share 0.35 (English ~0.70, random ~0.33)</pre></details>
+
+<h2 id="open">10. Open questions</h2>
+<ul>
+  <li><b>What “BEAR LIVES” refers to.</b> The posts give no context, u/Ptyalin never followed up, and no meme or catchphrase with that exact wording turned up in a quick search. It may be a private joke.</li>
+  <li><b>Which generator was used.</b> The 106 × 17 window is Tupper's standard size and the axes are the ordinary ones, but the posts don't name a tool. The uneven letters show the picture was drawn by hand, pixel by pixel, rather than typed in a font: the two E's are drawn differently, and B, E and A start one row lower than R L I V E S.</li>
+</ul>
+
+<h2 id="files">11. Files</h2>
+<ul>
+  <li><a href="src/number.txt"><code>src/number.txt</code></a>: the 506-digit number. <a href="src/post_5xsdfg.json"><code>src/post_5xsdfg.json</code></a>, <a href="src/post_ciphers_5xscb8.json"><code>src/post_ciphers_5xscb8.json</code></a>, <a href="src/comments_5xsdfg.json"><code>src/comments_5xsdfg.json</code></a>, <a href="src/comments_ciphers_5xscb8.json"><code>src/comments_ciphers_5xscb8.json</code></a>: the archived posts and comments. <a href="src/comments_ciphers_5xscb8_pullpush.json"><code>src/comments_ciphers_5xscb8_pullpush.json</code></a> and <a href="src/awesomenessiss_ciphers_comments.json"><code>src/awesomenessiss_ciphers_comments.json</code></a>: PullPush copy of the thread and u/Awesomenessiss's r/ciphers comments.</li>
+  <li><a href="work/tupper.py"><code>work/tupper.py</code></a>: a general Tupper-constant decoder (<code>python3 work/tupper.py src/number.txt [mirror]</code>). <a href="work/decode.py"><code>work/decode.py</code></a>: writes the bitmaps, column table and glyph spans. <a href="work/scan.py"><code>work/scan.py</code></a>: the negative controls. <a href="work/render.py"><code>work/render.py</code></a>: the PNGs. <a href="work/comment_align.py"><code>work/comment_align.py</code></a>: aligns u/Awesomenessiss's comment with the number and tests its letters.</li>
+  <li><a href="results/bitmap.txt"><code>results/bitmap.txt</code></a> and <a href="results/bitmap.png"><code>bitmap.png</code></a> (ordinary axes), <a href="results/bitmap_tupper_axes.txt"><code>bitmap_tupper_axes.txt</code></a> and <a href="results/bitmap_tupper_axes.png"><code>bitmap_tupper_axes.png</code></a> (reversed axes), <a href="results/columns.tsv"><code>columns.tsv</code></a>, <a href="results/letters.tsv"><code>letters.tsv</code></a>, <a href="results/decode.json"><code>decode.json</code></a>, <a href="results/scan.txt"><code>scan.txt</code></a>, <a href="results/number_and_bitmap.png"><code>number_and_bitmap.png</code></a>, <a href="results/comment_analysis.txt"><code>comment_analysis.txt</code></a>, <a href="results/comment_alignment.tsv"><code>comment_alignment.tsv</code></a> (the comment's 81 substitutions).</li>
+</ul>
+
+</main>
+<script>
+"use strict";
+const K = "12507212710824329608320479726644147374844306310103132678434564349676064524100473027217468080897318050643211175231283760593093819646476081698210941145279422198170219564048045683751309307554572480425161805085994562847787842946689629311879375037166363646077642287344790299181465541055037133410212205151733053710635645211221756932507110266377224290603403135809344496257444077976886950075002976681847641356291198392569327993538003031486134671908872584542687051114252895989733011049277039793514756669249897365504";
+const H = 17, W0 = 106;
+const READING = ["B","E","A","R","L","I","V","E","S"];
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------- Tupper decode / encode (BigInt) ----------
+// returns {W, px} where px[y][x] in Tupper coordinates (y=0 bottom row, x=0 first column)
+function decodeK(kstr, minW = W0) {
+  const s = kstr.replace(/\s+/g, "");
+  if (!/^\d+$/.test(s)) throw new Error("k must be a whole number (digits only)");
+  const k = BigInt(s);
+  if (k === 0n) throw new Error("k is 0");
+  if (k % 17n !== 0n) throw new Error("k is not a multiple of 17 (k mod 17 = " + (k % 17n) + "), so it is not a Tupper constant");
+  const bits = (k / 17n).toString(2).split("").reverse();
+  const W = Math.max(minW, Math.ceil(bits.length / H));
+  if (W > 1200) throw new Error("picture would be " + W + " columns wide; too big to show");
+  const px = Array.from({length: H}, (_, y) => Array.from({length: W}, (_, x) => bits[17 * x + y] === "1" ? 1 : 0));
+  return {W, px};
+}
+function encodePx(px) {
+  const W = px[0].length;
+  let m = 0n;
+  for (let x = W - 1; x >= 0; x--) for (let y = H - 1; y >= 0; y--) m = (m << 1n) | BigInt(px[y][x]);
+  return (m * 17n).toString();
+}
+// screen (row r, col c) <-> Tupper (x, y)
+const toXY = (r, c, W, axes) => axes === "normal" ? [c, H - 1 - r] : [W - 1 - c, r];
+
+const DEC = decodeK(K);
+const PX = DEC.px, W = DEC.W;
+const COLS = Array.from({length: W}, (_, x) => { let v = 0; for (let y = 0; y < H; y++) v += PX[y][x] << y; return v; });
+const SPANS = [];
+for (let x = 0; x < W;) { if (COLS[x]) { const s = x; while (x < W && COLS[x]) x++; SPANS.push([s, x - 1]); } else x++; }
+const letterOf = x => { const i = SPANS.findIndex(([a, b]) => x >= a && x <= b); return i < 0 ? null : i; };
+const INK = PX.reduce((t, r) => t + r.reduce((a, b) => a + b, 0), 0);
+
+// ---------- canvases ----------
+function drawCanvas(cv, px, axes, cell = 10) {
+  const Wd = px[0].length, ctx = cv.getContext("2d");
+  cv.width = Wd * cell; cv.height = H * cell;
+  ctx.fillStyle = css("--off"); ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = css("--ink");
+  for (let r = 0; r < H; r++) for (let c = 0; c < Wd; c++) {
+    const [x, y] = toXY(r, c, Wd, axes);
+    if (px[y][x]) ctx.fillRect(c * cell, r * cell, cell, cell);
+  }
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  for (let c = 0; c <= Wd; c++) { ctx.beginPath(); ctx.moveTo(c * cell + .5, 0); ctx.lineTo(c * cell + .5, cv.height); ctx.stroke(); }
+  for (let r = 0; r <= H; r++) { ctx.beginPath(); ctx.moveTo(0, r * cell + .5); ctx.lineTo(cv.width, r * cell + .5); ctx.stroke(); }
+}
+drawCanvas($("heroCanvas"), PX, "normal");
+drawCanvas($("revCanvas"), PX, "tupper");
+$("kRaw").textContent = K;
+
+// ---------- key tables ----------
+(function () {
+  const gt = $("glyphTable");
+  SPANS.forEach(([a, b], i) => {
+    const d = document.createElement("div"); d.className = "glyph";
+    const cv = document.createElement("canvas");
+    const sub = PX.map(row => row.slice(a, b + 1));
+    drawCanvas(cv, sub, "normal", 5);
+    let ink = 0; sub.forEach(r => r.forEach(v => ink += v));
+    d.innerHTML = `<div><span class="big">${READING[i]}</span> &nbsp;glyph ${i + 1}</div>`;
+    d.appendChild(cv);
+    const info = document.createElement("div"); info.className = "small";
+    info.innerHTML = `x ${a}–${b} (${b - a + 1} wide)<br>${ink} pixels` + (i < SPANS.length - 1 ? `<br>gap after: ${SPANS[i + 1][0] - b - 1}` : "");
+    d.appendChild(info); gt.appendChild(d);
+  });
+  const by = {};
+  SPANS.forEach(([a, b], i) => { (by[READING[i]] = by[READING[i]] || []).push(i); });
+  const tb = $("letterTable");
+  Object.keys(by).sort().forEach(L => {
+    by[L].forEach((i, j) => {
+      const [a, b] = SPANS[i]; let ink = 0;
+      for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) ink += PX[y][x];
+      tb.insertAdjacentHTML("beforeend", `<tr><td class="mono"><b>${j ? "" : L}</b></td><td class="num">${i + 1}</td><td class="mono">${a}–${b}</td><td class="num">${b - a + 1}</td><td class="num">${ink}</td></tr>`);
+    });
+  });
+  const ct = $("colTable"); let html = "";
+  for (let x = 0; x < W; x++) {
+    let bits = ""; for (let y = H - 1; y >= 0; y--) bits += PX[y][x] ? "#" : "·";
+    const li = letterOf(x);
+    const lab = li === null ? "" : ` <b>${READING[li]}</b>`;
+    html += `<div class="${COLS[x] ? "" : "z"}">x=${String(x).padStart(3)} ${String(COLS[x]).padStart(6)} ${bits}${lab}</div>`;
+  }
+  ct.innerHTML = html;
+})();
+
+// ---------- visualizer ----------
+const vz = { axes: "normal", cells: [], hiddenFrom: W, timer: null, letter: null };
+function buildVz() {
+  const g = $("vzGrid"); g.innerHTML = ""; vz.cells = [];
+  g.style.gridTemplateColumns = `repeat(${W}, 8px)`;
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const d = document.createElement("div");
+    const [x, y] = toXY(r, c, W, vz.axes);
+    d.dataset.x = x; d.dataset.y = y;
+    vz.cells.push(d); g.appendChild(d);
+  }
+  const band = $("vzBand"); band.innerHTML = "";
+  SPANS.forEach(([a, b], i) => {
+    const s = document.createElement("span");
+    const c0 = vz.axes === "normal" ? a : W - 1 - b;
+    s.style.left = (c0 * 9 + 1) + "px"; s.style.width = ((b - a + 1) * 9 - 1) + "px";
+    s.textContent = READING[i]; s.dataset.i = i;
+    s.addEventListener("click", () => { vz.letter = vz.letter === i ? null : i; paintVz(); explainLetter(i); });
+    band.appendChild(s);
+  });
+  paintVz();
+}
+function paintVz(hx = null, hy = null) {
+  for (const d of vz.cells) {
+    const x = +d.dataset.x, y = +d.dataset.y;
+    d.className = "";
+    if (x >= vz.hiddenFrom) { d.classList.add("hidden"); continue; }
+    if (PX[y][x]) d.classList.add("on");
+    if (vz.letter !== null && x >= SPANS[vz.letter][0] && x <= SPANS[vz.letter][1]) d.classList.add("lethl");
+    if (hx !== null && x === hx) d.classList.add("colhl");
+    if (hx === x && hy === y) d.classList.add("cur");
+  }
+  $("vzBand").querySelectorAll("span").forEach(s => s.classList.toggle("on", +s.dataset.i === vz.letter));
+}
+function explainPx(x, y) {
+  const n = 17 * x + y, li = letterOf(x);
+  let bits = ""; for (let yy = H - 1; yy >= 0; yy--) bits += yy === y ? `[${PX[yy][x]}]` : PX[yy][x];
+  $("vzExplain").textContent =
+    `pixel x=${x}, y=${y}  →  bit n = 17·${x} + ${y} = ${n} of m = k/17  →  ${PX[y][x] ? "1 (black)" : "0 (white)"}\n` +
+    `column ${x}: bits ${17 * x}…${17 * x + 16}, read y=16→0: ${bits}  = ${COLS[x]}\n` +
+    (li === null ? "not part of a letter" : `part of glyph ${li + 1}: ${READING[li]} (columns ${SPANS[li][0]}–${SPANS[li][1]})`);
+}
+function explainLetter(i) {
+  const [a, b] = SPANS[i];
+  $("vzExplain").textContent = `glyph ${i + 1} = ${READING[i]}: columns ${a}–${b}, i.e. bits ${17 * a}…${17 * b + 16} of m = k/17\n` +
+    `column values: ${COLS.slice(a, b + 1).join(", ")}`;
+}
+$("vzGrid").addEventListener("mouseover", e => {
+  const d = e.target; if (!d.dataset || d.dataset.x === undefined) return;
+  const x = +d.dataset.x, y = +d.dataset.y; paintVz(x, y); explainPx(x, y);
+});
+$("vzGrid").addEventListener("click", e => {
+  const d = e.target; if (!d.dataset || d.dataset.x === undefined) return;
+  const x = +d.dataset.x, y = +d.dataset.y; paintVz(x, y); explainPx(x, y);
+});
+document.querySelectorAll('input[name=vzAxes]').forEach(r => r.addEventListener("change", () => { vz.axes = r.value; buildVz(); }));
+$("vzPlay").addEventListener("click", () => {
+  clearInterval(vz.timer); vz.hiddenFrom = 0; paintVz();
+  vz.timer = setInterval(() => {
+    vz.hiddenFrom++;
+    const x = vz.hiddenFrom - 1;
+    paintVz(x, null);
+    $("vzExplain").textContent = `column ${x} (bits ${17 * x}…${17 * x + 16} of m) = ${COLS[x]}` + (letterOf(x) === null ? "" : `   [${READING[letterOf(x)]}]`);
+    if (vz.hiddenFrom >= W) { clearInterval(vz.timer); vz.hiddenFrom = W; paintVz(); }
+  }, 60);
+});
+$("vzReset").addEventListener("click", () => { clearInterval(vz.timer); vz.hiddenFrom = W; vz.letter = null; paintVz(); $("vzExplain").textContent = "Hover over a pixel."; });
+buildVz();
+
+// ---------- encoder / decoder ----------
+const FONT = {
+  A:"01110,10001,10001,11111,10001,10001,10001", B:"11110,10001,10001,11110,10001,10001,11110",
+  C:"01110,10001,10000,10000,10000,10001,01110", D:"11100,10010,10001,10001,10001,10010,11100",
+  E:"11111,10000,10000,11110,10000,10000,11111", F:"11111,10000,10000,11110,10000,10000,10000",
+  G:"01110,10001,10000,10111,10001,10001,01111", H:"10001,10001,10001,11111,10001,10001,10001",
+  I:"01110,00100,00100,00100,00100,00100,01110", J:"00111,00010,00010,00010,00010,10010,01100",
+  K:"10001,10010,10100,11000,10100,10010,10001", L:"10000,10000,10000,10000,10000,10000,11111",
+  M:"10001,11011,10101,10101,10001,10001,10001", N:"10001,10001,11001,10101,10011,10001,10001",
+  O:"01110,10001,10001,10001,10001,10001,01110", P:"11110,10001,10001,11110,10000,10000,10000",
+  Q:"01110,10001,10001,10001,10101,10010,01101", R:"11110,10001,10001,11110,10100,10010,10001",
+  S:"01111,10000,10000,01110,00001,00001,11110", T:"11111,00100,00100,00100,00100,00100,00100",
+  U:"10001,10001,10001,10001,10001,10001,01110", V:"10001,10001,10001,10001,10001,01010,00100",
+  W:"10001,10001,10001,10101,10101,10101,01010", X:"10001,10001,01010,00100,01010,10001,10001",
+  Y:"10001,10001,10001,01010,00100,00100,00100", Z:"11111,00001,00010,00100,01000,10000,11111",
+  0:"01110,10001,10011,10101,11001,10001,01110", 1:"00100,01100,00100,00100,00100,00100,01110",
+  2:"01110,10001,00001,00010,00100,01000,11111", 3:"11111,00010,00100,00010,00001,10001,01110",
+  4:"00010,00110,01010,10010,11111,00010,00010", 5:"11111,10000,11110,00001,00001,10001,01110",
+  6:"00110,01000,10000,11110,10001,10001,01110", 7:"11111,00001,00010,00100,01000,01000,01000",
+  8:"01110,10001,10001,01110,10001,10001,01110", 9:"01110,10001,10001,01111,00001,00010,01100",
+  "!":"00100,00100,00100,00100,00100,00000,00100", "?":"01110,10001,00001,00010,00100,00000,00100",
+  ".":"00000,00000,00000,00000,00000,01100,01100", ",":"00000,00000,00000,00000,01100,00100,01000",
+  "-":"00000,00000,00000,11111,00000,00000,00000", "'":"01100,00100,01000,00000,00000,00000,00000",
+  ":":"00000,01100,01100,00000,01100,01100,00000", " ":"00000,00000,00000,00000,00000,00000,00000"
+};
+const ed = { W: W0, screen: null, axes: "normal", painting: null };
+function edAxes() { return document.querySelector('input[name=edAxes]:checked').value; }
+function blankScreen(Wd) { return Array.from({length: H}, () => new Array(Wd).fill(0)); }
+// screen[r][c] -> Tupper px
+function screenToPx(screen, axes) {
+  const Wd = screen[0].length, px = Array.from({length: H}, () => new Array(Wd).fill(0));
+  for (let r = 0; r < H; r++) for (let c = 0; c < Wd; c++) { const [x, y] = toXY(r, c, Wd, axes); px[y][x] = screen[r][c]; }
+  return px;
+}
+function pxToScreen(px, axes) {
+  const Wd = px[0].length, sc = blankScreen(Wd);
+  for (let r = 0; r < H; r++) for (let c = 0; c < Wd; c++) { const [x, y] = toXY(r, c, Wd, axes); sc[r][c] = px[y][x]; }
+  return sc;
+}
+function buildEdGrid() {
+  const g = $("edGrid"); g.innerHTML = "";
+  g.style.gridTemplateColumns = `repeat(${ed.W}, 8px)`;
+  for (let r = 0; r < H; r++) for (let c = 0; c < ed.W; c++) {
+    const d = document.createElement("div"); d.dataset.r = r; d.dataset.c = c;
+    if (ed.screen[r][c]) d.className = "on";
+    g.appendChild(d);
+  }
+}
+function setMsg(t, cls) { const m = $("edMsg"); m.textContent = t; m.className = "msg " + (cls || ""); }
+function encodeScreen() {
+  const kstr = encodePx(screenToPx(ed.screen, edAxes()));
+  $("edK").value = kstr;
+  // round trip
+  let ok = false;
+  try {
+    const back = pxToScreen(decodeK(kstr, ed.W).px, edAxes());
+    ok = back.length === H && back.every((row, r) => row.every((v, c) => v === ed.screen[r][c]));
+  } catch (e) { ok = false; }
+  const ink = ed.screen.reduce((t, r) => t + r.reduce((a, b) => a + b, 0), 0);
+  setMsg(`${ink} black pixels → k has ${kstr.length} digits` + (kstr === K ? " (this is u/Ptyalin's number)" : "") +
+    ` · round trip k → picture: ${ok ? "identical ✓" : "MISMATCH"}`, ok ? "ok" : "bad");
+}
+function decodeInto(kstr) {
+  try {
+    const d = decodeK(kstr);
+    ed.W = d.W; ed.screen = pxToScreen(d.px, edAxes()); buildEdGrid();
+    const back = encodePx(d.px) === kstr.replace(/\s+/g, "");
+    setMsg(`decoded: ${d.W} × ${H} picture` + (kstr.replace(/\s+/g, "") === K ? " (u/Ptyalin's number)" : "") +
+      ` · re-encoding gives the same k: ${back ? "yes ✓" : "no"}`, back ? "ok" : "bad");
+  } catch (e) { setMsg(e.message, "bad"); }
+}
+function drawText() {
+  const big = $("edBig").checked, s = big ? 2 : 1;
+  const lines = $("edText").value.toUpperCase().split("\\").slice(0, big ? 1 : 2);
+  ed.W = W0; ed.screen = blankScreen(W0);
+  const lh = 7 * s, total = lines.length * lh + (lines.length - 1) * 2;
+  let top = Math.floor((H - total) / 2), dropped = 0, cut = false;
+  for (const line of lines) {
+    const chars = [...line].filter(ch => { if (FONT[ch] === undefined) { dropped++; return false; } return true; });
+    const width = chars.length * 6 * s - s;
+    let left = Math.max(1, Math.floor((W0 - width) / 2));
+    for (const ch of chars) {
+      const rows = FONT[ch].split(",");
+      for (let rr = 0; rr < 7; rr++) for (let cc = 0; cc < 5; cc++) if (rows[rr][cc] === "1")
+        for (let a = 0; a < s; a++) for (let b = 0; b < s; b++) {
+          const r = top + rr * s + a, c = left + cc * s + b;
+          if (c < W0) ed.screen[r][c] = 1; else cut = true;
+        }
+      left += 6 * s;
+    }
+    top += lh + 2;
+  }
+  buildEdGrid(); encodeScreen();
+  if (dropped || cut) setMsg($("edMsg").textContent + (dropped ? ` · ${dropped} unsupported character(s) skipped` : "") + (cut ? " · text too long, cut at the right edge" : ""), "bad");
+}
+$("edGrid").addEventListener("mousedown", e => {
+  const d = e.target; if (d.dataset.r === undefined) return;
+  const r = +d.dataset.r, c = +d.dataset.c;
+  ed.painting = ed.screen[r][c] ? 0 : 1; ed.screen[r][c] = ed.painting; d.className = ed.painting ? "on" : ""; e.preventDefault();
+});
+$("edGrid").addEventListener("mouseover", e => {
+  if (ed.painting === null) return;
+  const d = e.target; if (d.dataset.r === undefined) return;
+  ed.screen[+d.dataset.r][+d.dataset.c] = ed.painting; d.className = ed.painting ? "on" : "";
+});
+window.addEventListener("mouseup", () => { if (ed.painting !== null) { ed.painting = null; encodeScreen(); } });
+$("edDecode").addEventListener("click", () => decodeInto($("edK").value));
+$("edLoad").addEventListener("click", () => { $("edK").value = K; decodeInto(K); });
+$("edClear").addEventListener("click", () => { ed.W = W0; ed.screen = blankScreen(W0); buildEdGrid(); encodeScreen(); });
+$("edType").addEventListener("click", drawText);
+document.querySelectorAll('input[name=edAxes]').forEach(r => r.addEventListener("change", () => encodeScreen()));
+$("edK").value = K; decodeInto(K);
+
+
+// self-check for headless testing
+window.SELFTEST = {
+  roundTrip: encodePx(PX) === K, spans: SPANS.length, ink: INK, width: W,
+  reversedRoundTrip: encodePx(screenToPx(pxToScreen(PX, "tupper"), "tupper")) === K
+};
+document.body.dataset.selftest = JSON.stringify(window.SELFTEST);
+document.title = document.title + (window.SELFTEST.roundTrip ? "" : " [SELFTEST FAILED]");
+</script>
+<script>
+"use strict";
+// ---------- u/Awesomenessiss's comment dke57kx: A1Z26 on fixed digit pairs of k ----------
+(function () {
+  const COMMENT = "L5072L71HX3296H32D79726644N73748443F31ACMZ78434564349676F45XJD73B72Q4680808973REF43UK75WL8376E93I38S646476HP98UI41N527942U98QBS564048D568375MI30755457X8042516180508599456284778784294668962931R79375037P636364607764V87344790299181465541E5037M34JUVEOQ33E37J635645ULU7569325071JZ6377V42906034CM58I344496Y7444G7976886950G50B976681847641356291S83925693279935380303148613467SH87Y8454Z87EKNY2895989733AJ492770397935N756669X98973655D";
+  const expand = s => s.replace(/[A-Za-z]/g, c => String(c.toUpperCase().charCodeAt(0) - 64).padStart(2, "0"));
+  // positions in K whose deletion turns K into s (s one digit shorter)
+  const dropsFor = s => { const out = []; if (s.length !== K.length - 1) return out;
+    for (let j = 0; j < K.length; j++) if (K.slice(0, j) + K.slice(j + 1) === s) out.push(j);
+    return out; };
+  const EXP = expand(COMMENT);
+  const DROP = dropsFor(EXP)[0];              // 0-based digit of K missing from the comment (422; 423 is equivalent)
+
+  // walk the comment against K: pair index -> comment char indexes, and the letters
+  const pairChars = Array.from({length: K.length / 2}, () => []);
+  const pairLetter = {};
+  const subs = [];
+  let kp = 0;
+  [...COMMENT].forEach((c, ci) => {
+    if (kp === DROP) kp++;
+    if (/[A-Z]/.test(c)) { const p = kp / 2; pairChars[p].push(ci); pairLetter[p] = c; subs.push([subs.length + 1, p + 1, K.substr(kp, 2), c, ci + 1]); kp += 2; }
+    else { pairChars[Math.floor(kp / 2)].push(ci); kp++; }
+  });
+  const GAPPAIR = Math.floor(DROP / 2);
+
+  // comment text with letters highlighted
+  const raw = $("cRaw");
+  raw.innerHTML = [...COMMENT].map((c, i) => `<span data-i="${i}"${/[A-Z]/.test(c) ? ' class="cl"' : ""}>${c}</span>`).join("");
+  pairChars[GAPPAIR].forEach(i => raw.children[i].classList.add("gap0"));
+
+  // alignment grid
+  const g = $("alGrid");
+  for (let p = 0; p < K.length / 2; p++) {
+    const d = document.createElement("div"); d.dataset.p = p;
+    const pair = K.substr(2 * p, 2);
+    const top = pairLetter[p] || pairChars[p].map(i => COMMENT[i]).join("");
+    d.innerHTML = `<b>${top}</b>${pair}<i>${p + 1}</i>`;
+    if (pairLetter[p]) d.className = "L"; else if (p === GAPPAIR) d.className = "gap";
+    g.appendChild(d);
+  }
+  let cur = null;
+  function show(p) {
+    if (cur !== null) { g.children[cur].classList.remove("cur"); pairChars[cur].forEach(i => raw.children[i].classList.remove("chl")); }
+    cur = p; g.children[p].classList.add("cur"); pairChars[p].forEach(i => raw.children[i].classList.add("chl"));
+    const pair = K.substr(2 * p, 2), n = +pair;
+    const where = `pair ${p + 1} of k = digits ${2 * p + 1}–${2 * p + 2}: “${pair}”`;
+    const cs = pairChars[p].map(i => i + 1);
+    let txt;
+    if (pairLetter[p]) txt = `${where}\n→ comment shows the letter ${pairLetter[p]} (character ${cs[0]}). A1Z26: ${pairLetter[p]} is letter number ${n} of the alphabet.`;
+    else if (p === GAPPAIR) txt = `${where}\n→ comment shows only “${pairChars[p].map(i => COMMENT[i]).join("")}” (character ${cs.join(", ")}). One 0 of this pair was lost: the only digit that differs from k.\n  (00 is not in 01–26, so this pair was meant to stay as digits.)`;
+    else txt = `${where}\n→ comment keeps the digits “${pairChars[p].map(i => COMMENT[i]).join("")}” (characters ${cs.join("–")}). ${n === 0 ? "00 has no letter." : n > 26 ? n + " > 26, so there is no letter for it." : ""}`;
+    $("alExplain").textContent = txt;
+  }
+  g.addEventListener("mouseover", e => { const d = e.target.closest("[data-p]"); if (d) show(+d.dataset.p); });
+  g.addEventListener("click", e => { const d = e.target.closest("[data-p]"); if (d) show(+d.dataset.p); });
+  $("alOnly").addEventListener("change", e => g.classList.toggle("only", e.target.checked));
+  $("alStick").addEventListener("change", e => raw.parentElement.classList.toggle("stick", e.target.checked));
+
+  // key tables
+  const by = {};
+  subs.forEach(([, p, pair, L]) => { (by[L] = by[L] || {pair, ps: []}).ps.push(p); });
+  $("cKey").innerHTML = Object.keys(by).sort().map(L => `<tr><td class="mono"><b>${L}</b></td><td class="mono">${by[L].pair}</td><td class="num">${by[L].ps.length}</td><td class="mono small">${by[L].ps.join(", ")}</td></tr>`).join("");
+  $("cList").innerHTML = subs.map(([n, p, pair, L, ci]) => `<div>#${String(n).padStart(2)}  pair ${String(p).padStart(3)} (digits ${String(2 * p - 1).padStart(3)}–${String(2 * p).padStart(3)})  ${pair} → <b>${L}</b>  char ${String(ci).padStart(3)}</div>`).join("");
+
+  // decoder
+  const msg = (t, ok) => { $("cdMsg").textContent = t; $("cdMsg").className = "msg " + (ok ? "ok" : "bad"); };
+  const blank = () => { const cv = $("cdCanvas"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); };
+  const input = () => $("cdIn").value.replace(/\s+/g, "");
+  function doExpand() {
+    const s = input();
+    if (!/^[0-9A-Za-z]+$/.test(s)) { msg("Only letters and digits are allowed.", false); return null; }
+    const e = expand(s);
+    $("cdOut").textContent = e;
+    return e;
+  }
+  function draw(e, note) {
+    try { const d = decodeK(e); drawCanvas($("cdCanvas"), d.px, "normal"); msg(note + " It is a multiple of 17 and draws the picture below.", true); }
+    catch (err) { blank(); msg(note + " " + err.message + ".", false); }
+  }
+  $("cdExpand").addEventListener("click", () => {
+    const e = doExpand(); if (e === null) return;
+    const m = BigInt(e) % 17n;
+    msg(`${input().replace(/[^A-Za-z]/g, "").length} letters expanded: ${e.length} digits, ≡ ${m} (mod 17). ` + (e === K ? "This is u/Ptyalin's number exactly." : `u/Ptyalin's number has ${K.length} digits.`), e === K);
+  });
+  $("cdDraw").addEventListener("click", () => { const e = doExpand(); if (e !== null) draw(e, `${e.length} digits.`); });
+  $("cdFix").addEventListener("click", () => {
+    const e = doExpand(); if (e === null) return;
+    if (e === K) { draw(e, "Already identical to u/Ptyalin's number."); return; }
+    const ds = dropsFor(e);
+    if (!ds.length) { blank(); msg("This string is not u/Ptyalin's number with one digit missing, so there is nothing to restore.", false); return; }
+    const j = ds[0], r = e.slice(0, j) + K[j] + e.slice(j);
+    $("cdOut").innerHTML = `${r.slice(0, j)}<b style="color:var(--warn)">${K[j]}</b>${r.slice(j + 1)}`;
+    draw(r, `Restored a “${K[j]}” at digit ${ds.map(x => x + 1).join(" or ")} (pair ${Math.floor(j / 2) + 1}); the result equals u/Ptyalin's number: ${r === K}.`);
+  });
+  $("cdReset").addEventListener("click", () => { $("cdIn").value = COMMENT; $("cdOut").textContent = ""; blank(); msg("", true); });
+  $("cdIn").value = COMMENT;
+
+  window.SELFTEST_COMMENT = { letters: subs.length, drop: DROP, gapPair: GAPPAIR + 1,
+    restoredEqualsK: EXP.slice(0, DROP) + K[DROP] + EXP.slice(DROP) === K,
+    allInRange: subs.length === [...Array(K.length / 2).keys()].filter(p => +K.substr(2 * p, 2) >= 1 && +K.substr(2 * p, 2) <= 26).length };
+  document.body.dataset.selftestComment = JSON.stringify(window.SELFTEST_COMMENT);
+})();
+</script>
+</body>
+</html>

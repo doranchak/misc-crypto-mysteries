@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sam Blake's hidden transposition cipher (Z340 talk slides, page 1): solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --blue:#2357a8; --blue-bg:#e6eefb; --red:#b3261e; --red-bg:#fbe4e2;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --blue:#8db4f5; --blue-bg:#1c2a40; --red:#f28b82; --red-bg:#3c1f1d; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--warn-bg);border-color:var(--warn)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:1rem;white-space:pre;overflow-x:auto;margin:0;letter-spacing:.12em}
+  .note{background:var(--blue-bg);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.88rem;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.86rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  .toc ol{columns:2;column-gap:32px}
+  img.shot{max-width:100%;border:1px solid var(--line);border-radius:6px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .grid{display:inline-grid;gap:1px;font-family:var(--mono);font-size:14px;background:var(--line);border:1px solid var(--line);margin:6px 0}
+  .grid span{background:var(--card);width:1.45em;height:1.6em;display:flex;align-items:center;justify-content:center;cursor:default}
+  .grid span.r1{background:var(--red-bg);color:var(--red);font-weight:700}
+  .grid span.r2{background:var(--blue-bg);color:var(--blue);font-weight:700}
+  .grid span.hl{outline:2px solid var(--accent);outline-offset:-2px}
+  textarea,input,select,button{font:inherit;font-size:.9rem}
+  textarea{width:100%;font-family:var(--mono);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+  input,select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+  input.n{width:4.2em}
+  button{background:var(--accent-bg);color:var(--fg);border:1px solid var(--accent);border-radius:6px;padding:4px 10px;cursor:pointer}
+  .steps li{font-family:var(--mono);font-size:.88rem}
+  .meter{font-family:var(--mono);font-size:.9rem}
+  .neg{color:var(--warn);font-weight:600}
+  .solved{background:var(--accent-bg);border-color:var(--accent)}
+  .pt{font-family:var(--mono);font-size:1rem;line-height:1.7;margin:6px 0}
+  .grid span.cr{outline:2px solid var(--fg);outline-offset:-2px;font-weight:700}
+  .stagebtns button.on{background:var(--accent);color:var(--bg)}
+  ol.enc li{margin:6px 0}
+  /* spoilers: details.spoiler for blocks, span.spoiler for inline text (click or Enter to reveal) */
+  details.spoiler{border:1px dashed var(--warn);border-radius:8px;padding:6px 12px;margin:10px 0;background:var(--warn-bg)}
+  details.spoiler>summary{color:var(--warn);font-weight:600;font-size:.92rem}
+  details.spoiler[open]{background:transparent}
+  details.spoiler[open]>summary{margin-bottom:6px}
+  span.spoiler{background:var(--fg);color:transparent;border-radius:3px;cursor:pointer;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  span.spoiler *{color:transparent!important;background:transparent!important}
+  span.spoiler.shown{background:var(--warn-bg);color:inherit;cursor:auto}
+  span.spoiler.shown *{color:inherit!important}
+  span.spoiler:focus-visible{outline:2px solid var(--warn);outline-offset:1px}
+  .spoilnote{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 14px;font-size:.92rem;margin:12px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Sam Blake's hidden transposition cipher: page 1 of “The Quest to Solve the Zodiac 340 Cipher”</h1>
+<p class="sub">286 invisible letters on the title slide of Sam Blake's Z340 talk (2021). Report updated 2026-12-17 (attempt 3: solved with Sam's crib DNATECHNOLOGY).</p>
+<div class="spoilnote"><b>Spoiler warning.</b> If you want to solve the hidden cipher yourself, the plaintext and the encipherment method are hidden on this page: click a dashed box or a black bar to reveal it. The transcription (§3), the statistics (§4) and the negative searches (§6–§9) give nothing away. §C describes the search that found the method, so it hints at the method's shape.</div>
+
+<div class="card solved">
+  <div class="label">Status</div>
+  <p><b>Solved (attempt 3, 2026-12-17), using the crib DNATECHNOLOGY from Sam Blake.</b> The hidden block is a pure transposition of English, with all 286 letters used, and the decryption reads as English from start to finish.</p>
+  <details class="spoiler"><summary>Spoiler: the encipherment method</summary>
+  <p>It chains three of the transposition types from Sam's own talk, all on the 11 × 26 grid:</p>
+  <ol>
+    <li>the plaintext is written along a (1, 3) two-dimensional decimation;</li>
+    <li>the grid is read off along a clockwise inward spiral;</li>
+    <li>the result is read off along the anti-diagonals.</li>
+  </ol>
+  <p>An exact crib test over all 7.9 billion three-step chains of 1,991 geometric transpositions found it. The real block gave a single solution, found 16 times through symmetric variants of the same chain. Three letter-shuffled controls gave none.</p>
+  </details>
+  <details class="spoiler"><summary>Spoiler: the plaintext</summary>
+  <p class="pt">If you are reading this, then you found and solved my presentation cipher. Well done! Hopefully by the time this is discovered and solved, the Zodiac case will have been resolved using advancements in DNA technology. Otherwise, we had lots of fun in trying to catch the Zodiac and solve his cihper [<i>sic</i>]. I hope you also enjoyed finding and solving this cipher.</p>
+  </details>
+  <p class="small">Details: <a href="#solution">§A</a> (plaintext), <a href="#method">§B</a> (the method, with a stage-by-stage viewer), <a href="#found">§C</a> (how it was found). Encoder/decoder: <a href="work3/solve.py">work3/solve.py</a>, or the <a href="#tool">visualizer</a> with “Load the solution”.</p>
+</div>
+
+<details class="card status">
+  <summary><b>Earlier status (attempts 1 and 2, before the solution)</b></summary>
+  <p><b>Unsolved (attempt 1, a colossus pass, and attempt 2 with Sam's hint).</b> The hidden block is an 11 × 26 grid of lowercase letters typeset in white on page 1. Its letter frequencies are English-like (IoC 0.062), so it looks like a pure transposition of English. Every transposition family tried, listed in <a href="#attacks">§6</a>, came out negative. That covers Sam's own families from the talk (2D decimations, routes, sections, and pairs and triples of these), plus keyed columnar, double columnar, Myszkowski, AMSCO, rail fence and Redefence. A known-text search for a 286-letter window with the same letters also found nothing. No other hidden code was found anywhere in the PDF (<a href="#othercodes">§9</a>).</p>
+  <p><b>Colossus pass: done, negative.</b> Sam Blake's own <code>colossus</code> solvers were run on the text and on shuffled-letter nulls at the same settings: 18 transposition types, plus a crib drag with the seven Zodiac victims' surnames (<a href="#colossus">§7</a>). Every result is at null level and nothing reads as English. Double columnar with long keys (12 × 14 and up) is still open, because neither colossus double columnar solver reliably reaches keys that long on 286 letters (<a href="#next">§11</a>).</p>
+  <p><b>Attempt 2 (2026-12-17), using Sam's hint “I think I mention DNA and the GOLDENSTATEKILLER”: negative.</b> The ciphertext has <b>no k</b>, so “killer” cannot be in the plaintext of a pure transposition: either the wording differs or there is a Z340-like substitution layer. Crib searches over all constant-step transpositions and their compositions, a substitution-invariant period test, a Z340-style homophonic scan on four grid widths, and 456 colossus crib-drag runs all came out at null level (<a href="#gsk">§8</a>).</p>
+</details>
+
+<nav class="card toc"><div class="label">Contents</div>
+<ul style="list-style:none;margin-left:0">
+  <li>A. <a href="#solution">Solution: the plaintext (spoiler)</a></li>
+  <li>B. <a href="#method">The transposition method (spoiler)</a></li>
+  <li>C. <a href="#found">How it was found (attempt 3, crib DNATECHNOLOGY)</a></li>
+</ul>
+<ol>
+  <li><a href="#source">Source, people and links</a></li>
+  <li><a href="#where">Where the cipher is hidden</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#stats">Statistics</a></li>
+  <li><a href="#tool">Visualizer / encoder–decoder</a></li>
+  <li><a href="#attacks">Attacks tried in attempts 1–2 (negative)</a></li>
+  <li><a href="#colossus">Colossus results (Sam Blake's solver)</a></li>
+  <li><a href="#gsk">Sam's first hint: DNA and the Golden State Killer (attempt 2)</a></li>
+  <li><a href="#othercodes">Search for other hidden codes in the PDF</a></li>
+  <li><a href="#content">Notes on the content, checked against the solution (spoiler)</a></li>
+  <li><a href="#next">Why the earlier searches missed it (spoiler)</a></li>
+  <li><a href="#files">Files</a></li>
+</ol></nav>
+
+<h2 id="solution">A. Solution: the plaintext (spoiler)</h2>
+<p>All 286 letters are used, with no nulls or padding. Spacing and punctuation are added here; the cipher has neither.</p>
+<details class="spoiler"><summary>Spoiler: show the plaintext and notes on it</summary>
+<div class="card">
+  <p class="pt">If you are reading this, then you found and solved my presentation cipher. Well done! Hopefully by the time this is discovered and solved, the Zodiac case will have been resolved using advancements in DNA technology. Otherwise, we had lots of fun in trying to catch the Zodiac and solve his cihper. I hope you also enjoyed finding and solving this cipher.</p>
+</div>
+<p>As recovered, in rows of 26:</p>
+<div class="card"><pre class="ct" id="ptpre"></pre></div>
+<ul class="small">
+  <li>“cihper” (plaintext letters 237–242) is spelled that way in the plaintext. It is Sam's typo, not a decoding error: the transposition is a fixed permutation, so the same letters in another order would not re-encipher to the block. The round trip is exact (<a href="work3/solve.py">work3/solve.py</a> asserts it).</li>
+  <li>DNATECHNOLOGY sits at plaintext letters 163–175 (“…resolved using advancements in <b>dna technology</b> otherwise…”). The text does not mention the Golden State Killer, so Sam's first recollection (<a href="#gsk">§8</a>) was off. That explains why the GOLDENSTATE and KILLER cribs found nothing.</li>
+</ul>
+</details>
+
+<h2 id="method">B. The transposition method (spoiler)</h2>
+<details class="spoiler"><summary>Spoiler: show the method, how to decrypt, and the stage viewer</summary>
+<p>Encipherment uses the 11-row × 26-column grid the letters are typeset in. Each step writes the text into the grid in one order and reads it out in another. All three orders appear in Sam's talk: decimations, spirals and diagonals are the families in his “Enumerating 2D transpositions” slides, and the talk then chains them (“Compositions of transformations”).</p>
+<ol class="enc">
+  <li><b>Write the plaintext along the (1, 3) decimation path, then read the grid row by row.</b> Plaintext letter <i>i</i> (counting from 0) goes in row <i>i</i> mod 11, column 3<i>i</i> mod 26. The path starts at the top-left and moves one row down and three columns right for each letter, wrapping at both edges. Because gcd(11, 26) = gcd(3, 26) = 1, it visits all 286 cells once. This is how the Zodiac wrote the Z340, which used a (1, 2) step in 9 × 17 sections; a step of 2 is not possible on 26 columns. It is also the inverse of Sam's <code>decimate2D[array, {1, 3}]</code>.</li>
+  <li><b>Write that text in rows, then read the grid along a clockwise inward spiral.</b> The spiral runs along the top row left to right, down the right column, along the bottom row right to left, up the left column, and then repeats one ring further in.</li>
+  <li><b>Write that text in rows, then read the grid along its anti-diagonals.</b> There are 36 anti-diagonals (row + column = 0, 1, …, 35), read in that order from the top-left corner. Each one is read from its lower-left end up to its upper-right end. The result is the hidden block exactly as typeset.</li>
+</ol>
+<p><b>Decryption</b> undoes these in reverse order. Write the ciphertext along the anti-diagonals and read the rows. Write that along the spiral and read the rows. Then read the grid with <code>decimate2D[…, {1, 3}]</code>: cell (<i>i</i> mod 11, 3<i>i</i> mod 26) for <i>i</i> = 0, 1, …, 285. In the <a href="#tool">visualizer</a>, the decryption is “route anti-diagonals ↗ [write], route spiral [write], decimate2D 11 × 26 (1, 3) [read]”.</p>
+<p class="small">Equivalent forms. The triple search found 16 chains that decode the block to the same text. Four give it from its first letter: the form above, the same chain with both routes run backwards, and two versions on the grid turned on its side (26 × 11, spiral transposed, decimation step (3, 1)). The other twelve use a flipped or rotated spiral with the matching decimation step, for example the spiral flipped left–right with step (1, 23). These give the same text cyclically rotated, starting 43, 121 or 208 letters in. The form above is the plain one: the unflipped clockwise spiral, the (1, 3) step from the top-left corner, and the plaintext starting at “ifyouare”.</p>
+
+<h3>Stage viewer</h3>
+<p class="small">The 11 × 26 grid at each stage. Colour shows each letter's position in the plaintext (red at the start, through the spectrum, to purple at the end), and the 13 crib letters are outlined. Hover over a cell to see its plaintext index. In the plaintext the colours run in order. After step 1 they follow the (1, 3) path, and after steps 2 and 3 they are scattered.</p>
+<div class="card">
+  <div class="stagebtns" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+    <button data-st="0">Plaintext (rows)</button>
+    <button data-st="1">After step 1 (decimation write)</button>
+    <button data-st="2">After step 2 (spiral read)</button>
+    <button data-st="3">After step 3 = ciphertext</button>
+    <label class="small"><input type="checkbox" id="stcol" checked> colour by plaintext position</label>
+  </div>
+  <div class="stagebtns" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+    <span class="small">Paths (cell = order in which the step visits it):</span>
+    <button data-path="dec">Step 1: (1, 3) decimation</button>
+    <button data-path="sp">Step 2: spiral</button>
+    <button data-path="ad">Step 3: anti-diagonals ↗</button>
+  </div>
+  <div class="small" id="stcap"></div>
+  <div id="stgrid"></div>
+</div>
+</details>
+
+<h2 id="found">C. How it was found (attempt 3, crib DNATECHNOLOGY)</h2>
+<p class="small"><i>This section describes the search that found the method, so it hints at the method's shape. Its last paragraph refers to the solution without stating it.</i></p>
+<p><b>Sam's correction (2026-12-17).</b> Sam confirmed that the KILLER crib was wrong and that the cipher is a pure transposition with no substitution. He gave a new crib, DNATECHNOLOGY. All 13 of its letters occur in the block. A 13-letter crib is long enough that a chance match is very unlikely in any one candidate (letter-frequency product ≈ 10<sup>−15</sup>), so each family could be tested exactly instead of by an English score.</p>
+<table>
+<tr><th>Test (crib DNATECHNOLOGY, exact)</th><th>Covers</th><th class="num">Real</th><th class="num">Shuffled nulls</th></tr>
+<tr><td>Constant-step crib search (<code>work/gsk_crib_progressions.c</code>, rerun)</td><td>1D and 2D decimations, sectioned, widths 26/22/13/11</td><td class="num">best 8/13</td><td class="num">n/a</td></tr>
+<tr><td>Placements whose ciphertext displacements take ≤ <i>K</i> distinct values (<a href="work3/kstep.c">kstep.c</a>)</td><td>K ≤ 4 covers any 1D or 2D decimation inside any contiguous section, in either direction, and most single routes</td><td class="num">K≤3: 0; K=4: 1</td><td class="num">K=4: 1, 3, 3</td></tr>
+<tr><td>The same after each of 1,991 geometric readings (<a href="work3/kstep_perms.c">kstep_perms.c</a>)</td><td>a route or decimation followed by a sectioned decimation</td><td class="num">K=4: 1,761</td><td class="num">1,720, 1,772, 1,851</td></tr>
+<tr><td>All 3.96 million ordered pairs, then the crib as a progression (<a href="work3/pairs.c">pairs.c</a>)</td><td>two geometric steps plus any 1D or whole-grid decimation</td><td class="num">K1: 0</td><td class="num">0</td></tr>
+<tr><td><b>All 7.9 billion ordered triples</b> of the 1,991-permutation library, crib anywhere (<a href="work3/triples.c">triples.c</a>)</td><td>three steps from Sam's families: routes × symmetries × reversal, 2D decimations, 1D decimations; read and write; all six shapes of 286</td><td class="num"><b>16</b> (one chain)</td><td class="num">0, 0, 0</td></tr>
+</table>
+<p>The permutation library (<a href="work3/genperms.py">work3/genperms.py</a>) holds every route (rows, boustrophedon, three diagonal orders, clockwise inward spiral) under the four flips and rotations, with optional reversal, on the 11 × 26, 26 × 11, 13 × 22, 22 × 13, 2 × 143 and 143 × 2 grids. It also holds every valid 2D decimation on those grids and every 1D decimation, each in read and write form, with duplicates removed (1,991 in all). The triple test indexes the library by the ciphertext positions of the crib's first two letters, so each composed text needs only a few thousand lookups. The whole run took 16 seconds on 16 threads. All 16 hits are the chain in §B or its symmetric variants. Decoding the first one gave the plaintext in §A, so no scoring was needed.</p>
+<p class="small">Logs: <a href="results/attempt3_triples.txt">results/attempt3_triples.txt</a> (the 16 hits), <a href="results/attempt3_crib_tests.txt">results/attempt3_crib_tests.txt</a> (the other tests), <a href="results/solution.txt">results/solution.txt</a>.</p>
+
+<h2 id="source">1. Source, people and links</h2>
+<ul>
+  <li><b>Slides:</b> Sam Blake (The University of Melbourne), <i>The Quest to Solve the Zodiac 340 Cipher</i>, 193-page Beamer PDF, created 2021-03-31 13:16 AEDT (pdfTeX 1.40.20). Hosted by David Oranchak at <a href="https://zodiackillerciphers.com/sam_blake_340_talk.pdf">zodiackillerciphers.com/sam_blake_340_talk.pdf</a>. The local copy was <code>sb_340_talk.pdf</code> (37.9 MB, not committed here).</li>
+  <li><b>Hint that a cipher exists:</b> David Oranchak's Let's Crack Zodiac Episode 8 post links the slides with the note “p.s.: There is a cipher hidden somewhere in the slides” (<a href="https://zodiackillerciphers.com/2021/09/">zodiackillerciphers.com, September 2021 archive</a>). The Macquarie University webinar listing for the talk is <a href="https://www.mq.edu.au/partner/access-business-opportunities/innovation-entrepreneurship-and-it/cyber-security-hub/news/news/webinar-the-quest-to-solve-the-zodiac-340-cipher">here</a>.</li>
+  <li><b>The slide's epigraph:</b> “Success in dealing with unknown ciphers is measured by these 4 things in the order named: perseverance, careful methods of analysis, intuition, luck.” Capt. Parker Hitt, <i>Manual for the Solution of Military Ciphers</i> (1916), <a href="https://www.gutenberg.org/ebooks/48871">Project Gutenberg #48871</a>.</li>
+  <li><b>Sam's transposition code:</b> Sam Blake, <a href="https://blog.wolfram.com/2021/03/24/the-solution-of-the-zodiac-killers-340-character-cipher/">“The Solution of the Zodiac Killer's 340-Character Cipher”</a>, Wolfram blog, 2021-03-24. It defines <code>decimate2D[array, {n, m}]</code>, which reads cell (<i>n·i</i> mod rows, <i>m·i</i> mod cols) for <i>i</i> = 0, 1, … and requires CoprimeQ[rows, cols]. <b>11 and 26 are coprime</b>, which may explain the shape of the hidden block.</li>
+  <li><b>Z340 solvers:</b> David Oranchak, Sam Blake and Jarl Van Eycke, <a href="https://arxiv.org/abs/2403.17350">arXiv:2403.17350</a>.</li>
+  <li><b>Hints from Sam Blake, relayed by David Oranchak (2026-12-17):</b> first “I think I mention DNA and the GOLDENSTATEKILLER if you need cribs” (§8). Then a correction: the KILLER crib was wrong, the cipher is a pure transposition with no substitution, and the crib is DNATECHNOLOGY. That crib led to the solution (§C).</li>
+  <li><b>The talk's LaTeX source</b> (<code>sb_340_talk.tex</code>, in David's local copy of Sam's presentation files) has the 11 lines as literal text inside <code>\textcolor{white}{\texttt{…}}</code>, with no comment, plaintext or generating code beside them. It was checked during attempt 3. It gave no help, so the solution comes from the crib alone.</li>
+</ul>
+
+<h2 id="where">2. Where the cipher is hidden</h2>
+<p>On page 1, between the Hitt quote and its footnote, eleven lines of 4.98 pt <code>CMTT8</code> typewriter text are drawn in white (<code>1 g 1 G</code>) on the white background. They are invisible, but you can select them or extract them with <code>pdftotext</code>.</p>
+<div class="two">
+  <figure class="card" style="margin:0"><img class="shot" src="img/page1.png" alt="page 1 as displayed"><figcaption class="small">Page 1 as displayed</figcaption></figure>
+  <figure class="card" style="margin:0"><img class="shot" src="img/page1_revealed.png" alt="page 1 with the hidden text drawn in red"><figcaption class="small">Same page with the white text redrawn in red</figcaption></figure>
+</div>
+<details><summary>Content-stream excerpt (page 1) and two typesetting artifacts</summary>
+<pre class="ct" style="font-size:.78rem;letter-spacing:0">1 g 1 G
+/F38 4.9813 Tf -183.328 -26.723 Td [(iiaeheedocdi)1(cnieetydnwocpa)]TJ 0 -5.978 Td [(ibsfniaecdsg)1(itleeoonlpaefg)]TJ
+ ... 0 -5.978 Td [(eedotsittlat)1(hetjuosalssplr)]TJ 0 -9.464 Td [(snnuoaloionn)1(ainsaizhtisidd)]TJ</pre>
+<ul class="small">
+  <li>The last row sits lower (9.464 pt instead of 5.978 pt). 9.464 pt is the slide's normal baselineskip, the same value the quote's second line uses. In a centred block each <code>\\</code> ends a paragraph, and the last line's paragraph ends only after the <code>\tiny</code> group has closed, so it gets the normal spacing. This is a LaTeX side effect, not a deliberate split. The 260 + 26 split was still tested separately.</li>
+  <li>Every row carries the same tiny kern (<code>1</code>/1000 em) after its 12th letter. This is pdfTeX position rounding, which falls at the same place in identical monospaced lines, not a marker.</li>
+</ul></details>
+
+<h2 id="transcription">3. Transcription</h2>
+<div class="card"><pre class="ct" id="ctpre"></pre></div>
+<p class="small">11 rows × 26 = 286 letters, all lowercase a–z, no spaces. Machine-extracted, so the text is exact. Plain text: <a href="src/hidden_text_page1.txt">src/hidden_text_page1.txt</a>.</p>
+
+<h2 id="stats">4. Statistics</h2>
+<table>
+<tr><th>Measure</th><th>Value</th><th>Comment</th></tr>
+<tr><td>Letter counts</td><td class="mono">e35 i25 o24 n24 d19 h18 s18 a17 t17 l14 c11 r10 y9 v8 u7 p6 f6 g6 w4 m3 b2 z2 j1</td><td>k, q, x absent; t and r low, d, v, y, z high for English</td></tr>
+<tr><td>Index of coincidence</td><td class="num">0.0620 (×26 = 1.61)</td><td>English ≈ 1.73, random 1.00: plaintext letters, unsubstituted</td></tr>
+<tr><td>Repeats</td><td>no 5-grams; 4-grams <code>eedo</code>, <code>edot</code>; 12 trigrams</td><td>random-shuffle level</td></tr>
+<tr><td>Periodic bigram test (all periods 1–285, cyclic)</td><td>max +2.5σ</td><td>no constant 1D step; no period gives more than 2 “th” pairs</td></tr>
+<tr><td>2D torus offsets (11×26, 26×11, 13×22, 22×13, 2×143, 143×2; also 260-block shapes)</td><td>max +3.4σ</td><td>noise. A real 2D decimation of 286 English letters scores +12σ to +15σ on this test (measured on six synthetic passages from Hitt).</td></tr>
+<tr><td>Vowel-evenness test (Hitt/Friedman columnar test, H = 11, 13, 22, 26)</td><td>−0.6σ … +0.9σ</td><td>no columnar column height stands out</td></tr>
+<tr><td>Rare letters</td><td class="mono">j@249 (r9 c15); b@27, 208; z@226, 278 (same column, 2 rows apart)</td><td>The two z's are not a translation pair of two copies of one word (<code>odiac</code> test failed)</td></tr>
+</table>
+<p class="small">Scores used below are mean log<sub>e</sub> quadgram probabilities built from 140 MB of subtitles and BookCorpusOpen text. English text scores about −9.6 to −10.1. This block as given scores −14.1, and the best results from large searches reach −12 to −13.4 by overfitting.</p>
+
+<h2 id="tool">5. Visualizer / encoder–decoder</h2>
+<p>Build a pipeline of transposition steps and apply it to the text. <b>Decode</b> applies the steps in order. <b>Encode</b> applies their inverses in reverse order, so a pipeline that decodes a cipher also produces that cipher from plaintext. In the grid, the rare letters are coloured (red: j, z; blue: b, k, q, x). Hover a cell to see its index.</p>
+<div class="card">
+  <div class="label">Input</div>
+  <textarea id="inp" rows="6" spellcheck="false"></textarea>
+  <div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+    <select id="op">
+      <option value="dec2d">decimate2D (H × W, n, m)</option>
+      <option value="dec1d">1D decimation (k)</option>
+      <option value="route">route (H × W, path, symmetry)</option>
+      <option value="col">columnar (key)</option>
+      <option value="mysz">Myszkowski (key)</option>
+      <option value="rail">rail fence (rails, offset)</option>
+      <option value="rev">reverse</option>
+    </select>
+    <span id="params"></span>
+    <select id="dir"><option value="read">read (gather)</option><option value="write">write (scatter = inverse)</option></select>
+    <button id="add">Add step</button>
+    <button id="clear">Clear</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+    <button id="decode">Decode (apply steps)</button><button id="encode">Encode (apply inverses)</button>
+    <button id="reset">Reset input to hidden text</button>
+    <button id="loadsol" title="Spoiler: fills in the decryption steps and shows the plaintext">Load the solution (spoiler)</button>
+    <label class="small">grid width <input class="n" id="gw" type="number" value="26" min="1"></label>
+  </div>
+  <div class="label">Output</div>
+  <textarea id="out" rows="4" spellcheck="false" readonly></textarea>
+  <div class="meter" id="meter"></div>
+  <div id="grid"></div>
+</div>
+<details><summary>Step definitions (match the Python scripts)</summary>
+<ul class="small">
+  <li><b>read</b> = output[i] = input[p(i)]; <b>write</b> = output[p(i)] = input[i] (the inverse).</li>
+  <li><b>decimate2D</b>: p(i) = ((n·i) mod H)·W + (m·i) mod W. It is a permutation when gcd(H, W) = gcd(n, H) = gcd(m, W) = 1. This is Sam's <code>decimate2D</code>; the Z340 used {1, 2} on 9 × 17 sections.</li>
+  <li><b>1D decimation</b>: p(i) = k·i mod N.</li>
+  <li><b>route</b>: paths are rows, columns, boustrophedon rows or columns, diagonals, anti-diagonals read upward <span class="spoiler" tabindex="0" role="button" title="Spoiler: click to reveal">(the solution's step 3)</span>, zigzag diagonals, and a clockwise inward spiral, each flipped or rotated by the symmetry, and optionally reversed. “Diagonals” takes the anti-diagonals in order from the top-left, each read down-left from its top end; “anti-diagonals ↗” reads each one from its lower-left end upward.</li>
+  <li><b>Load the solution</b> (spoiler) sets the decryption pipeline <span class="spoiler" tabindex="0" role="button" title="Spoiler: click to reveal">(route anti-diagonals ↗ [write], route spiral [write], decimate2D 11 × 26 (1, 3) [read])</span> and runs it on the hidden text. With that pipeline loaded, paste the plaintext into the input box and press <b>Encode</b> to get the block back.</li>
+  <li><b>columnar</b>: key = word or space-separated numbers. Read gives the plaintext of a cipher made by writing rows and reading columns in key order (incomplete last row allowed).</li>
+  <li><b>Myszkowski</b>: columns that share a key letter are read together, row by row.</li>
+</ul></details>
+
+<h2 id="attacks">6. Attacks tried in attempts 1–2 (negative)</h2>
+<p class="note">This section and §7–§8 record the searches made before the solution. None of them covered the kind of transposition the cipher turned out to be: <span class="spoiler" tabindex="0" role="button" title="Spoiler: click to reveal">three-step chains with two routes</span> (§11).</p>
+<p>Each family was searched in both directions (gather and scatter). Unless noted, it was run on the full 286 letters, on the 260-letter block without the last row, and on the text reversed. The pipelines were checked on synthetic ciphers made from Hitt's manual. Each one recovered its synthetic plaintext exactly (score −10.13): a 2-step 2D-decimation cipher, and double columnar ciphers with keys 7 × 10 and 9 × 11.</p>
+<table>
+<tr><th>#</th><th>Family</th><th>Search</th><th class="num">Best score</th></tr>
+<tr><td>1</td><td>1D decimation (every <i>k</i> coprime to 286; also mod 283–289 for perfect shuffles)</td><td>exhaustive</td><td class="num">−13.8</td></tr>
+<tr><td>2</td><td>Sam's <code>decimate2D</code> on 11×26, 26×11, 13×22, 22×13, 2×143, 143×2; 20×13, 13×20 and others for the 260 block</td><td>exhaustive</td><td class="num">−13.8</td></tr>
+<tr><td>3</td><td>Routes: rows, boustrophedon, three diagonal types, spiral × 8 symmetries × reversal, all full shapes</td><td>exhaustive</td><td class="num">−14.0</td></tr>
+<tr><td>4</td><td>All ordered pairs of 1,405 geometric permutations (routes + 1D/2D decimations, 4 shapes), forward and reversed scoring</td><td>≈ 2.0 M pairs</td><td class="num">−13.4</td></tr>
+<tr><td>5</td><td>Same on the 260 block (1,899 permutations over 8 shapes)</td><td>≈ 3.6 M pairs</td><td class="num">−13.3</td></tr>
+<tr><td>6</td><td>Triples of 11×26 2D decimations (Sam limited his Z340 3-tuple search to decimations)</td><td>13.8 M triples</td><td class="num">−13.3</td></tr>
+<tr><td>7</td><td>Z340-style sections: every row band, column band and sub-rectangle (≥ 50–100 letters) of 11×26 and of 11/13/22/26-wide reshapes, each with all decimations and routes; 9-9-2 split of 20×13 with {1,2}</td><td>exhaustive per section</td><td class="num">−12.4 (noise)</td></tr>
+<tr><td>8</td><td>Single keyed columnar, widths 5–45, rows- and columns-read text, reversed text; exact beam search for complete grids (W = 2, 11, 13, 22, 26, 143)</td><td>SA, 6 × 25k per width</td><td class="num">−12.9 (W ≤ 30); W ≥ 36 overfits to −11.9</td></tr>
+<tr><td>9</td><td>Double columnar, same key twice, widths 5–30</td><td>SA</td><td class="num">−12.5</td></tr>
+<tr><td>10</td><td>Double columnar, two keys, widths 2–20 × 2–20 (light) and 4–12 × 4–12 (strong: 10 × 1 M iterations, solves synthetic 9×11)</td><td>C SA (<code>dblsa.c</code>)</td><td class="num">−12.75</td></tr>
+<tr><td>11</td><td>Double columnar with dictionary keys (1,992 talk words, common words and names; 2,084 distinct permutations, all pairs)</td><td>4.3 M pairs</td><td class="num">−13.3</td></tr>
+<tr><td>12</td><td>Columnar and Myszkowski with every word or phrase from page 1 as key (704 keys, e.g. PERSEVERANCE, INTUITION, PARKERHITT, the whole quote); single and double</td><td>exhaustive</td><td class="num">−13.2</td></tr>
+<tr><td>13</td><td>Rail fence 2–79 rails × all offsets; Redefence 3–12 rails (keyed rail order); AMSCO widths 3–15</td><td>exhaustive / SA</td><td class="num">−13.2</td></tr>
+<tr><td>14</td><td>Known-text search: a 286-letter window with exactly this letter multiset (L1 ≤ 20) in Hitt's manual, the Zodiac letters, the talk text, topical Wikipedia pages, all of English Wikipedia (2023), BookCorpusOpen, 35 English Bibles, AO3, song lyrics, IMSDb scripts, creepypastas, Poetry Foundation</td><td>C sliding-window scan</td><td>no window within L1 ≤ 20 (closest in spot checks: 48)</td></tr>
+</table>
+<p class="small">Raw logs are in <a href="results/">results/</a>. The candidate texts in them are gibberish and are kept only as a record of what each search reached.</p>
+
+<h2 id="colossus">7. Colossus results (Sam Blake's solver)</h2>
+<p>Sam Blake's own solver package, <code>colossus</code>, was run on the hidden text with every transposition type that accepts a length of 286 or 260. Each run was repeated on shuffled-letter nulls at the same settings. <b>Every result is at null level and none reads as English.</b> Positive controls show which key sizes the solvers can actually reach at this length (<a href="#colossus-cal">calibration below</a>).</p>
+
+<div class="card">
+<div class="label">Setup</div>
+<ul>
+  <li><b>Version and build:</b> colossus commit <code>a8de9d2</code> (2026-11-30, “Add pair-merge (two-stream unit) transposition solver”). It was built outside the repository: the single <code>gcc-16 -O3 -funroll-loops -pthread</code> line that <code>make -s -n all</code> prints (128 C sources) was run in a scratch folder, so the repository was not touched. The exact command is in <a href="work/colossus_buildcmd.txt">work/colossus_buildcmd.txt</a>.</li>
+  <li><b>Common flags:</b> <code>-ngramsize 4 -ngramfile ngram_data/english/english_quadgrams.txt -logprob -dictionary OxfordEnglishWords.txt</code>, a fixed <code>-seed</code>, and explicit <code>-nrestarts</code> / <code>-nhillclimbs</code> on every stochastic type. One process per job, about 14 in parallel, run by <a href="work/colossus_driver.py">work/colossus_driver.py</a>, where every suite and its exact arguments are defined.</li>
+  <li><b>Inputs:</b> <code>ct286</code> (the block read row by row), <code>ct286rev</code> (reversed), <code>ct286col</code> (the block read column by column), <code>ct260</code> (the first ten rows) and <code>ct260rev</code>. Nulls: three random shuffles of the 286 letters and three of the 260 letters.</li>
+  <li><b>Score scale:</b> mean log<sub>10</sub> quadgram probability, recomputed from each returned plaintext with <a href="work/qscore.py">work/qscore.py</a> (the same formula as colossus <code>-logprob</code>). This is base 10; the base-e scores in §4 and §6 are 2.30 times larger. English test passages score −3.95 to −4.40. The hidden text as given scores −6.51, and the shuffled nulls −6.17 to −6.45. A result counts only if it clearly beats the nulls run at the same settings <i>and</i> reads as English.</li>
+</ul>
+</div>
+
+<h3>Results</h3>
+<p>“Best real” is the best score over the real inputs of that length (286: <code>ct286</code>, <code>ct286rev</code>, <code>ct286col</code> where run; 260: <code>ct260</code>, <code>ct260rev</code>). “Best null” is the best over the three nulls of that length. Searches that overfit (many free parameters) lift real and null texts alike, which is why the comparison is with nulls and not with the starting score. The verdict column gives best real minus best null for 286 / 260; anything within about ±0.1 is noise.</p>
+<div style="overflow-x:auto">
+<table>
+<tr><th>Solver (<code>-type</code>)</th><th>Settings</th><th class="num">Best real 286</th><th class="num">Best null 286</th><th class="num">Best real 260</th><th class="num">Best null 260</th><th>Verdict</th></tr>
+<tr><td>railfence (± <code>-variant</code>)</td><td>rails 2–143, all offsets</td><td class="num">−5.93</td><td class="num">−5.95</td><td class="num">−6.01</td><td class="num">−5.91</td><td>null level (real − null +0.02 / −0.10)</td></tr>
+<tr><td>route (± <code>-variant</code>)</td><td>all grid shapes up to 143 columns</td><td class="num">−6.03</td><td class="num">−5.95</td><td class="num">−6.00</td><td class="num">−6.01</td><td>null level (real − null −0.08 / +0.02)</td></tr>
+<tr><td>transperoffset</td><td>500 × 3k</td><td class="num">−5.99</td><td class="num">−6.03</td><td class="num">−6.13</td><td class="num">−6.04</td><td>null level (real − null +0.04 / −0.10)</td></tr>
+<tr><td>transmatrix</td><td>1,000 × 3k</td><td class="num">−5.86</td><td class="num">−5.93</td><td class="num">−5.97</td><td class="num">−5.94</td><td>null level (real − null +0.08 / −0.03)</td></tr>
+<tr><td>pcol</td><td><code>-depth 2</code></td><td class="num">−5.88</td><td class="num">−5.87</td><td class="num">−5.89</td><td class="num">−5.82</td><td>null level (real − null −0.01 / −0.07)</td></tr>
+<tr><td>st</td><td>40 × 20k</td><td class="num">−5.73</td><td class="num">−5.72</td><td class="num">−5.75</td><td class="num">−5.68</td><td>null level (real − null −0.02 / −0.07)</td></tr>
+<tr><td>transcol (single columnar)</td><td>one job per width 2–45, <code>-readdir both</code>, 300 × 20k</td><td class="num">−5.12</td><td class="num">−5.12</td><td class="num">−5.12</td><td class="num">−5.06</td><td>null level (real − null 0.00 / −0.07); best scores come from widths 41–45 and overfit; widths 2–20 alone: −5.56 real vs −5.52 null (286), −5.56 vs −5.53 (260)</td></tr>
+<tr><td>transcol-l</td><td>W = 22, 26 (20, 26 for 260), row and column directions both ways, 60 × 20k</td><td class="num">−5.40</td><td class="num">−5.37</td><td class="num">−5.32</td><td class="num">−5.35</td><td>null level (real − null −0.03 / +0.02); overfit; returned texts are gibberish</td></tr>
+<tr><td>routecol</td><td><code>-readrowdir both</code>, 20 × 20k</td><td class="num">−5.24</td><td class="num">−5.30</td><td class="num">−4.77</td><td class="num">−4.76</td><td>null level (real − null +0.05 / −0.01); overfit (4 × 65 layouts on 260); gibberish</td></tr>
+<tr><td>tile</td><td>7 tile shapes 1×2 … 3×2, 2–100 columns, 40 × 20k</td><td class="num">−5.38</td><td class="num">−5.39</td><td class="num">−4.83</td><td class="num">−4.82</td><td>null level (real − null +0.01 / 0.00)</td></tr>
+<tr><td>tile</td><td>same, 10–26 columns only, 60 × 20k</td><td class="num">−5.39</td><td class="num">−5.37</td><td class="num">−5.36</td><td class="num">−5.35</td><td>null level (real − null −0.02 / 0.00)</td></tr>
+<tr><td>amsco</td><td>widths 3–25, 100 × 20k</td><td class="num">−5.47</td><td class="num">−5.42</td><td class="num">−5.49</td><td class="num">−5.36</td><td>null level (real − null −0.05 / −0.13)</td></tr>
+<tr><td>myszkowski</td><td>widths 3–30, 100 × 20k</td><td class="num">−5.41</td><td class="num">−5.39</td><td class="num">−5.37</td><td class="num">−5.35</td><td>null level (real − null −0.02 / −0.02)</td></tr>
+<tr><td>redefence</td><td>rails 3–15, 40 × 5k</td><td class="num">−5.65</td><td class="num">−5.57</td><td class="num">−5.66</td><td class="num">−5.67</td><td>null level (real − null −0.08 / +0.01)</td></tr>
+<tr><td>transposition (general permutation)</td><td>2,000 × 6k</td><td class="num">−5.74</td><td class="num">−5.77</td><td class="num">−5.67</td><td class="num">−5.67</td><td>null level (real − null +0.03 / +0.01)</td></tr>
+<tr><td>swagman</td><td>260 only, 300 × 6k</td><td class="num">—</td><td class="num">—</td><td class="num">−5.89</td><td class="num">−5.79</td><td>null level (real − null −0.11)</td></tr>
+<tr><td>transcol2-dc (double columnar)</td><td>both widths 4–13, 120 × 30k</td><td class="num">−5.64</td><td class="num">−5.68</td><td class="num">−5.68</td><td class="num">−5.73</td><td>null level (real − null +0.04 / +0.04); returns keys near the top of the range (mostly 12 × 9 to 12 × 13) on real and null texts alike; gibberish</td></tr>
+<tr><td>pairmerge</td><td>11 × 26 and 10 × 26 grids from the file layout, units 1–3, 6-gram spaces table; <i>total</i> score</td><td class="num">−2805.8</td><td class="num">−2780.2</td><td class="num">−2560.0</td><td class="num">−2536.0</td><td>below every null (286 nulls −2780 to −2791, 260 nulls −2536 to −2552); recomputed quadgram −5.42 real vs −5.35 null (286)</td></tr>
+</table>
+</div>
+<p class="small">Raw results: one TSV per suite in <a href="results/">results/</a> (<code>colossus_*.tsv</code>: score, recomputed score, keys, time, command and returned text) and the console logs <code>results/colossus_run_*.txt</code>. The returned texts are gibberish and are kept only as a record.</p>
+
+<h3>Crib drag with the victims' surnames</h3>
+<p>This is a speculative content hint (§10): the seven surnames FARADAY, JENSEN, FERRIN, MAGEAU, HARTNELL, SHEPARD and STINE fit the letter multiset and use up both b's and the only j. They were given to <code>-cribdrag</code>, which rewards every decrypt in which the words appear anywhere, on <code>ct286</code>, <code>ct286rev</code>, <code>ct286col</code> and the three 286-letter nulls. If the plaintext were a transposition of a victims list or dedication, a solver with the right family should place several whole names and reach English-level quadgram scores at the same time. None did.</p>
+<div style="overflow-x:auto">
+<table>
+<tr><th>Solver</th><th>Settings</th><th class="num">Blended, real</th><th class="num">Blended, null</th><th class="num">Quadgram, real</th><th class="num">Quadgram, null</th><th class="num">Most names, real</th><th class="num">Most names, null</th><th>Verdict</th></tr>
+<tr><td>transcol</td><td>one job per width 5–30, both read directions, 200 × 20k</td><td class="num">−0.80</td><td class="num">−0.83</td><td class="num">−5.49</td><td class="num">−5.57</td><td class="num">2</td><td class="num">2</td><td>null level</td></tr>
+<tr><td>myszkowski</td><td>widths 3–30, 60 × 20k</td><td class="num">−0.84</td><td class="num">−0.85</td><td class="num">−5.71</td><td class="num">−5.66</td><td class="num">2</td><td class="num">0</td><td>null level</td></tr>
+<tr><td>amsco</td><td>widths 3–25, 60 × 20k</td><td class="num">−0.88</td><td class="num">−0.87</td><td class="num">−5.67</td><td class="num">−5.59</td><td class="num">1</td><td class="num">1</td><td>null level</td></tr>
+<tr><td>transcol2</td><td>both widths 4–20, 4,000 × 30k</td><td class="num">−0.85</td><td class="num">−0.84</td><td class="num">−5.57</td><td class="num">−5.62</td><td class="num">2</td><td class="num">1</td><td>null level</td></tr>
+</table>
+</div>
+<p class="small">“Blended” is the colossus score, (12 × quadgram + 36 × crib match) / 48. “Quadgram” is the best recomputed log<sub>10</sub> quadgram score over all jobs of that row. “Most names” is the largest number of the seven surnames that appear letter-for-letter in any single returned text. The real texts never place more than two names, usually including STINE, the shortest; a shuffled null also reaches two (transcol). All texts stay at −5.5 to −5.8, far from English. Results: <a href="results/colossus_crib.tsv">results/colossus_crib.tsv</a>.</p>
+
+<h3 id="colossus-cal">Calibration on synthetic ciphers</h3>
+<p>Positive controls are 286-letter English passages (opening of the Gettysburg Address, opening of the Declaration of Independence, and a Zodiac-victims dedication text) enciphered with known keys by <a href="work/synth.py">work/synth.py</a>. Their true plaintexts score −4.05, −3.95 and −4.40. “Exact” means the returned text equals the plaintext. “Near-solve” means the right key lengths and readable English (every letter inside a correct 8-letter run) with some segments out of order.</p>
+<table>
+<tr><th>Solver</th><th>Keys</th><th>Budget</th><th>Result</th><th class="num">Time each</th></tr>
+<tr><td>transcol</td><td>13</td><td>300 × 20k, true width</td><td>3/3 exact</td><td class="num">~4 s</td></tr>
+<tr><td>transcol</td><td>22, 26</td><td>same</td><td>6/6 near-solves (−4.21 to −4.63; 69–97 % of letters inside correct 8-letter runs)</td><td class="num">~4 s</td></tr>
+<tr><td>transcol2-dc</td><td>9×11</td><td>120 × 30k, widths 7–13</td><td>3/3 exact</td><td class="num">~480 s</td></tr>
+<tr><td>transcol2-dc</td><td>10×12</td><td>120 × 30k, widths 9–13</td><td>2/3 exact (Declaration, dedication); Gettysburg: right key lengths but only partial (−4.89, true −4.05)</td><td class="num">~440 s</td></tr>
+<tr><td>transcol2-dc</td><td>11×13</td><td>120 × 30k, widths 10–14</td><td>3/3 near-solves: right key lengths, readable, segments out of order (−4.30 to −4.70)</td><td class="num">~835 s</td></tr>
+<tr><td>transcol2-dc</td><td>12×14</td><td>120 × 30k, widths 10–16</td><td>0/3: wrong key lengths (16×16, 16×15), −5.35 to −5.55</td><td class="num">~1,030 s</td></tr>
+<tr><td>transcol2-dc</td><td>12×14, widths pinned</td><td>300 × 50k, widths 12–14 only</td><td>1/3 exact (Declaration); 2/3 failed with wrong key lengths (13×13, 13×12), −5.33 and −5.45</td><td class="num">~2,480 s</td></tr>
+<tr><td>transcol2-dc</td><td>13×17</td><td>120 × 30k, widths 11–19</td><td>0/3 (−5.30 to −5.54)</td><td class="num">~1,180 s</td></tr>
+<tr><td>transcol2-dc</td><td>16×19, 20×23</td><td>120 × 30k, widths K1−2 to K2+2</td><td>killed after 33 minutes without a result; presumed failures</td><td class="num">&gt; 1,950 s</td></tr>
+<tr><td>transcol2 (parallel anneal)</td><td>9×11</td><td>2,000 × 40k, width range set to the true K1..K2</td><td>3/3 exact</td><td class="num">~65 s</td></tr>
+<tr><td>transcol2</td><td>12×14</td><td>same</td><td>0/3 (−5.26 to −5.45)</td><td class="num">~65 s</td></tr>
+<tr><td>transcol2</td><td>13×17</td><td>same</td><td>0/3 (−5.17 to −5.30)</td><td class="num">~66 s</td></tr>
+
+</table>
+<p class="small">At 12×14 the true plaintexts would have scored higher than what the solver returned, so these are search failures, not scoring failures. Calibration results: <a href="results/colossus_cal_dc.tsv">cal_dc</a>, <a href="results/colossus_cal_dc2.tsv">cal_dc2</a>, <a href="results/colossus_cal_t2.tsv">cal_t2</a>, <a href="results/colossus_cal_tc.tsv">cal_tc</a>.</p>
+
+<h3>Types that cannot run at these lengths</h3>
+<ul>
+  <li><code>nihilist</code> (transposition) and <code>grille</code> need a square length; 286 and 260 are not squares.</li>
+  <li><code>cadenus</code> needs a multiple of 25.</li>
+  <li><code>swagman</code> needs a divisor of the length between 3 and 7. 286 = 2 × 11 × 13 has none, so it ran on the 260 block only.</li>
+  <li><code>pcolsp</code> crashes with SIGBUS at this length; <code>pcol -depth 2</code> was run instead.</li>
+</ul>
+
+<h3>Gotchas</h3>
+<ul>
+  <li><code>-type dcol</code> maps to <code>transcol2</code>, the parallel anneal. The divide-and-conquer double columnar solver is <code>-type transcol2-dc</code>.</li>
+  <li>The default budget is 1 restart × 1,000 iterations, so always set <code>-nrestarts</code> and <code>-nhillclimbs</code>.</li>
+  <li><code>-cribdrag</code> reports a blended score, (12 × quadgram + 36 × crib match) / 48, not the quadgram score, and makes each evaluation about 13 times slower. Compare blended scores, recomputed quadgram scores and name hits with nulls.</li>
+  <li><code>pairmerge</code> reads the grid shape from the line layout of the input file and reports a <i>total</i> 6-gram-with-spaces score (plus word penalties), not a mean, so it can only be compared with nulls scored the same way.</li>
+  <li>The last <code>&gt;&gt;&gt;</code> line of the output carries the final score, the key fields and the plaintext; the driver parses that line.</li>
+</ul>
+
+<h2 id="gsk">8. Sam's first hint: DNA and the Golden State Killer (attempt 2)</h2>
+<p class="note">Resolved by the solution: the plaintext mentions DNA technology (the later crib) but not the Golden State Killer, and there is no substitution. Sam later corrected the crib (§C).</p>
+<div class="card">
+<div class="label">The hint</div>
+<p>Sam Blake, relayed by the report's owner on 2026-12-17: <i>“I think I mention DNA and the GOLDENSTATEKILLER if you need cribs.”</i> Sam also thinks the cipher might be unsolvable. He knows how hard it is to solve a Z340-like cipher blind, so he may have built something similar on purpose. A likely theme, given the talk's closing dedication “towards finding justice for these people”: DNA solved the Golden State Killer case through forensic genetic genealogy (the 2018 GEDmatch search, family trees of distant relatives, a discarded DNA sample collected secretly from Joseph DeAngelo), so it might one day solve the Zodiac case too.</p>
+<p><b>Result: still unsolved.</b> Every crib attack below is at the level of shuffled-letter nulls. Each one was checked on positive controls first.</p>
+</div>
+
+<h3>8.1 The missing k</h3>
+<p><b>The ciphertext contains no letter k</b>, so “GOLDENSTATEKILLER” cannot appear letter for letter if the cipher is a pure transposition. This was checked against the raw PDF: the eleven hidden <code>TJ</code> strings contain no byte <code>0x6B</code>, while the visible Hitt quote on the same page (“unknown”, “luck”, “Parker”) does. The transcription is exact.</p>
+<p>On its own a missing k is unremarkable: 16% of 286-letter windows of encyclopedia text about the Zodiac case have no k (5% of film subtitles). It matters only because the hint names a word with a k. Three explanations remain:</p>
+<ul>
+  <li><b>(a) The plaintext does not spell out “killer”</b>: Sam's recollection (“I think…”) may be approximate, or he wrote “the Golden State” without the following word.</li>
+  <li><b>(b) There is a substitution layer as well as the transposition, as in Z340</b> (homophonic substitution plus transposition). The letter profile is mildly unusual for English: t, r, a, m are low and d, v, y, z are high. Under the identity mapping it sits at the 3rd–7th percentile of English samples, which is weak support for this.</li>
+  <li><b>(c) The block is not the whole ciphertext</b>, for example a longer ciphertext cut down to fill 11 × 26.</li>
+</ul>
+<p>The attacks below cover (a) with exact cribs and (b) with substitution-invariant tests and a Z340-style substitution solve.</p>
+
+<h3>8.2 Which cribs fit the letter counts</h3>
+<p>Every story word without a k fits inside the multiset (<a href="results/gsk_crib_fit.txt">results/gsk_crib_fit.txt</a>): DNA, GOLDENSTATE, GENEALOGY, GENETICGENEALOGY, FAMILYTREE(S), DEANGELO, JOSEPHDEANGELO, SACRAMENTO, CITRUSHEIGHTS, GEDMATCH, DATABASE, DISCARDED, EVIDENCE, FORENSIC, INVESTIGATORS, DETECTIVES, IDENTIFIED, COLDCASE(S), JUSTICE, ENVELOPE(S), RELATIVES, DESCENDANTS, VICTIMS, STEPPINGSTONE, EASTAREARAPIST, ZODIAC. Words with a k do not fit: KILLER, GOLDENSTATEKILLER, ORIGINALNIGHTSTALKER, VISALIARANSACKER, PARKERHITT. JOSEPHJAMESDEANGELO needs two j's and there is only one.</p>
+
+<h3>8.3 Attacks using the hint</h3>
+<table>
+<tr><th>Attack</th><th>What it covers</th><th>Positive control</th><th>Result</th></tr>
+<tr><td><b>Constant-step crib search</b><br><a href="work/gsk_crib_progressions.c">gsk_crib_progressions.c</a></td>
+<td>Every transposition in which consecutive plaintext letters sit a constant step apart. That is 1D steps (mod the section length) over every row-aligned section for widths 26, 22, 13 and 11, and 2D torus steps from every start over every row band of the 11 × 26, 13 × 22, 22 × 13 and 26 × 11 grids. It includes 1D and 2D decimations (Sam's <code>decimate2D</code>), knight's-move and Z340-style diagonals, and sectioned versions of all of these. Run on six reading orders of the block (rows, reversed, and column-major for four shapes), with 35 crib words and up to 2 mismatches.</td>
+<td>A chance exact hit for an 11-letter crib is essentially impossible; nulls give the chance level for short cribs.</td>
+<td class="neg">No exact hit in the real text. Best GOLDENSTATE 8/11 (nulls 8/11), ZODIAC 5/6 (nulls 5/6), GENEALOGY 7/9 (nulls 7/9), GENETICGENEALOGY 11/16 (nulls 9/16), DEANGELO 7/8 (nulls 7–8). Near-miss counts match the nulls. <a href="results/gsk_crib_progressions.txt">table</a></td></tr>
+<tr><td><b>Crib fragments in compositions</b><br><a href="work/gsk_crib_compositions.c">gsk_crib_compositions.c</a></td>
+<td>All 3.5 million two-step compositions of 1,883 geometric permutations (routes × symmetries × read/write, 1D and 2D decimations), and all 2.1 × 10<sup>8</sup> three-step compositions of 597 decimations. Each output is checked for any 8- or 9-letter fragment of 30 crib words, or for ZODIAC.</td>
+<td>Shuffled copies give the chance rate.</td>
+<td class="neg">Chance level. Pairs: 5 fragments and 7 single ZODIACs (nulls 7–13 and 1–9). Triples: 7 distinct texts (nulls 3–38). Every fragment is surrounded by gibberish. <a href="results/gsk_crib_compositions.txt">summary</a></td></tr>
+<tr><td><b>Substitution-invariant period test</b> (Z340's period-19 method)<br><a href="work/gsk_bigram_repeats.py">gsk_bigram_repeats.py</a></td>
+<td>Counts repeated symbol pairs at every 1D period and 2D torus offset of five grid shapes. Unaffected by any substitution: identity, mono or homophonic.</td>
+<td>English under a random mono-substitution, transposed by a 1D or 2D decimation: <b>+6.4σ</b> and <b>+6.3σ</b>.</td>
+<td class="neg">Real best +3.41σ; the best for each of 200 shuffles has median +3.53σ and 95th percentile +4.64σ. <a href="results/gsk_bigram_repeats.txt">output</a>. The sectioned version (<a href="results/gsk_bigram_repeats_sections.txt">output</a>) is underpowered (a planted Z340-like control reaches only +3.45σ against a null 95th percentile of +4.30σ), which is why the scan below was needed.</td></tr>
+<tr><td><b>Z340-style scan, 11 × 26</b><br><a href="work/gsk_z340scan.py">gsk_z340scan.py</a> + <a href="work/azsolve.c">azsolve.c</a></td>
+<td>Homophonic (any many-to-one) substitution plus a sectioned constant-step transposition. Each row band of ≥ 2 rows is un-transposed by every single-cycle 1D step or 2D torus step (read and write), with the other rows left in place. The whole text is then solved with an AZdecrypt-style homophonic solver (5-gram table <code>5-grams_english_jarlve_reddit_v1912</code>). 5,232 candidates.</td>
+<td>The GSK paragraph under a 23-symbol homophonic substitution, rows 0–4 written along 2D step (1, 3), rows 5–9 along 1D step 29, row 10 straight. The two true sections rank <b>#1 and #2</b> of 5,232 (13,113 and 13,025; the 99.9th percentile is 12,462).</td>
+<td class="neg">Real best 12,214 (median 11,532), a shuffled copy 12,231. <a href="results/gsk_z340scan_summary.txt">summary</a>.</td></tr>
+<tr><td><b>Z340-style scan, 17, 22 and 13 columns</b> (17 is Z340's width)</td>
+<td>As above on 17-, 22- and 13-column layouts of the 286-letter stream, bands of ≥ 3 full rows (on 17 columns the last 14 letters stay in place). 22,368 (17 columns), 6,270 (22 columns) and 40,080 (13 columns) candidates. Reduced budget (100k iterations, 1 restart).</td>
+<td>A planted copy of Z340's own scheme on 17 columns: the GSK paragraph, homophonic, rows 0–8 and 9–15 each written along the (1, 2) diagonal, last 14 letters straight. Best candidate 14,575 (99th percentile 11,952); the true 9-row section ranks #20.</td>
+<td class="neg">17 columns: real best 12,206, null 12,205. 22 columns: real 12,107, null 12,104. 13 columns: real 12,146, null 12,163. No candidate approaches the controls. <a href="results/gsk_z340scan_summary.txt">summary</a>, <a href="results/gsk_z340scan/">all candidates</a></td></tr>
+<tr><td><b>Colossus with cribs</b> (§8.4)</td><td>Position-free crib drag (<code>-cribdrag</code>) with GOLDENSTATE, GOLDENSTATE|DNA and ZODIAC on 8 solver families.</td><td>See §8.4</td><td class="neg">Null level for every solver and crib: best real − best null between −0.09 and +0.11, and the crib words turn up in null outputs as often as in real ones. Best real −5.43 (English ≈ −4.3).</td></tr>
+</table>
+
+<h3 id="gsk-colossus">8.4 Colossus with cribs</h3>
+<p>The colossus build, flags and score scale are the same as in <a href="#colossus">§7</a>. <code>-cribdrag W1|W2</code> slides each word along the candidate plaintext and adds its best partial match to the score (weight 36 against 12 for the quadgrams; for two words, the mean). This is the only crib mode that fits an unknown crib position.</p>
+<div class="card">
+<div class="label">Calibration: does the crib help double columnar?</div>
+<p>The control plaintext is my own 286-letter paragraph about DNA and the Golden State case (<a href="work/gsk_control_plaintext.txt">work/gsk_control_plaintext.txt</a>, no k, contains GOLDENSTATE once; true score −4.26). It was enciphered with double columnar keys of 12 × 14, 14 × 16 and 16 × 19, two random keys each, and solved with the widths pinned to the true range.</p>
+<table>
+<tr><th>Solver</th><th>Crib</th><th class="num">12 × 14</th><th class="num">14 × 16</th><th class="num">16 × 19</th></tr>
+<tr><td><code>transcol2-dc</code> (divide and conquer), 120 × 30,000</td><td>none</td><td class="num">0/2 (−5.30, −5.32)</td><td></td><td></td></tr>
+<tr><td><code>transcol2-dc</code>, 120 × 30,000</td><td>GOLDENSTATE</td><td class="num">0/2 (−5.46, −5.78)</td><td class="num">0/2 (−5.63, −5.82)</td><td class="num">0/2 (−5.73, −5.73)</td></tr>
+<tr><td><code>transcol2</code> (parallel anneal), 2,000 × 40,000</td><td>GOLDENSTATE</td><td class="num">0/2 (−5.45, −5.51)</td><td class="num">0/2 (−5.37, −5.40)</td><td class="num">0/2 (−5.27, −5.28)</td></tr>
+</table>
+<p>The crib does not extend the double columnar ceiling (§7: about 10 × 12 to 11 × 13 at this length). It makes the quadgram score worse, because the search bends the text to fit the crib. Note also that 8 of the 12 failed crib runs wrote “GOLDENSTATE” into their wrong answers, so <b>finding the crib in a crib-drag output proves nothing</b>; only a margin over the nulls counts.</p>
+</div>
+<h3>Real runs</h3>
+<p>Inputs <code>ct286</code>, <code>ct286rev</code>, <code>ct286col</code> and three shuffled nulls; cribs GOLDENSTATE, GOLDENSTATE|DNA and ZODIAC; 456 jobs. “q” is the recomputed log<sub>10</sub> quadgram score of the returned text, and “crib in text” counts outputs that contain every crib word.</p>
+<div style="overflow-x:auto">
+<table>
+<tr><th>Solver</th><th>Crib</th><th class="num">best real q</th><th class="num">best null q</th><th class="num">real − null</th><th class="num">crib in text, real / null</th></tr>
+<tr><td><code>transcol (single columnar), one job per width 5–30</code></td><td>GOLDENSTATE</td><td class="num">−5.460</td><td class="num">−5.528</td><td class="num">+0.068</td><td class="num">38/78 vs 38/78</td></tr>
+<tr><td><code>transcol (single columnar), one job per width 5–30</code></td><td>ZODIAC</td><td class="num">−5.431</td><td class="num">−5.456</td><td class="num">+0.025</td><td class="num">53/78 vs 52/78</td></tr>
+<tr><td><code>myszkowski, 3–30</code></td><td>GOLDENSTATE</td><td class="num">−5.565</td><td class="num">−5.524</td><td class="num">−0.041</td><td class="num">3/3 vs 3/3</td></tr>
+<tr><td><code>myszkowski, 3–30</code></td><td>GOLDENSTATE|DNA</td><td class="num">−5.601</td><td class="num">−5.552</td><td class="num">−0.049</td><td class="num">2/3 vs 1/3</td></tr>
+<tr><td><code>myszkowski, 3–30</code></td><td>ZODIAC</td><td class="num">−5.533</td><td class="num">−5.492</td><td class="num">−0.041</td><td class="num">3/3 vs 3/3</td></tr>
+<tr><td><code>amsco, 3–25</code></td><td>GOLDENSTATE</td><td class="num">−5.717</td><td class="num">−5.673</td><td class="num">−0.044</td><td class="num">0/3 vs 2/3</td></tr>
+<tr><td><code>amsco, 3–25</code></td><td>GOLDENSTATE|DNA</td><td class="num">−5.699</td><td class="num">−5.635</td><td class="num">−0.064</td><td class="num">0/3 vs 1/3</td></tr>
+<tr><td><code>amsco, 3–25</code></td><td>ZODIAC</td><td class="num">−5.589</td><td class="num">−5.562</td><td class="num">−0.027</td><td class="num">2/3 vs 3/3</td></tr>
+<tr><td><code>redefence, 3–15</code></td><td>GOLDENSTATE</td><td class="num">−5.973</td><td class="num">−6.025</td><td class="num">+0.052</td><td class="num">0/3 vs 3/3</td></tr>
+<tr><td><code>redefence, 3–15</code></td><td>GOLDENSTATE|DNA</td><td class="num">−5.876</td><td class="num">−5.958</td><td class="num">+0.082</td><td class="num">0/3 vs 0/3</td></tr>
+<tr><td><code>redefence, 3–15</code></td><td>ZODIAC</td><td class="num">−5.851</td><td class="num">−5.869</td><td class="num">+0.018</td><td class="num">3/3 vs 3/3</td></tr>
+<tr><td><code>routecol</code></td><td>GOLDENSTATE</td><td class="num">−5.440</td><td class="num">−5.554</td><td class="num">+0.114</td><td class="num">2/3 vs 2/3</td></tr>
+<tr><td><code>routecol</code></td><td>GOLDENSTATE|DNA</td><td class="num">−5.459</td><td class="num">−5.518</td><td class="num">+0.059</td><td class="num">1/3 vs 1/3</td></tr>
+<tr><td><code>routecol</code></td><td>ZODIAC</td><td class="num">−5.472</td><td class="num">−5.438</td><td class="num">−0.034</td><td class="num">2/3 vs 2/3</td></tr>
+<tr><td><code>transcol-l, W 22 and 26</code></td><td>GOLDENSTATE</td><td class="num">−5.632</td><td class="num">−5.622</td><td class="num">−0.010</td><td class="num">3/6 vs 2/6</td></tr>
+<tr><td><code>transcol-l, W 22 and 26</code></td><td>GOLDENSTATE|DNA</td><td class="num">−5.586</td><td class="num">−5.639</td><td class="num">+0.053</td><td class="num">2/6 vs 2/6</td></tr>
+<tr><td><code>transcol-l, W 22 and 26</code></td><td>ZODIAC</td><td class="num">−5.554</td><td class="num">−5.522</td><td class="num">−0.032</td><td class="num">3/6 vs 1/6</td></tr>
+<tr><td><code>transcol2 (double columnar, parallel anneal), widths 4–20, 4,000 × 30,000</code></td><td>GOLDENSTATE</td><td class="num">−5.542</td><td class="num">−5.491</td><td class="num">−0.051</td><td class="num">3/3 vs 3/3</td></tr>
+<tr><td><code>transcol2 (double columnar, parallel anneal), widths 4–20, 4,000 × 30,000</code></td><td>GOLDENSTATE|DNA</td><td class="num">−5.599</td><td class="num">−5.584</td><td class="num">−0.015</td><td class="num">3/3 vs 3/3</td></tr>
+<tr><td><code>transcol2 (double columnar, parallel anneal), widths 4–20, 4,000 × 30,000</code></td><td>ZODIAC</td><td class="num">−5.473</td><td class="num">−5.529</td><td class="num">+0.056</td><td class="num">3/3 vs 3/3</td></tr>
+<tr><td><code>transcol2-dc (double columnar, divide and conquer), widths 4–13, 120 × 30,000</code></td><td>GOLDENSTATE</td><td class="num">−5.966</td><td class="num">−6.076</td><td class="num">+0.110</td><td class="num">0/3 vs 0/3</td></tr>
+<tr><td><code>transcol2-dc (double columnar, divide and conquer), widths 4–13, 120 × 30,000</code></td><td>GOLDENSTATE|DNA</td><td class="num">−6.049</td><td class="num">−5.965</td><td class="num">−0.084</td><td class="num">0/3 vs 0/3</td></tr>
+<tr><td><code>transcol2-dc (double columnar, divide and conquer), widths 4–13, 120 × 30,000</code></td><td>ZODIAC</td><td class="num">−6.034</td><td class="num">−5.940</td><td class="num">−0.094</td><td class="num">2/3 vs 1/3</td></tr>
+</table>
+</div>
+<p class="small">Full rows (commands, keys, returned texts): <a href="results/colossus_gsk.tsv">results/colossus_gsk.tsv</a>; summary from <a href="work/gsksumm.py">work/gsksumm.py</a>: <a href="results/colossus_gsk_summary.txt">results/colossus_gsk_summary.txt</a>; console logs <a href="results/colossus_run_gsk.txt">colossus_run_gsk.txt</a>, <a href="results/colossus_run_gsk_cal.txt">colossus_run_gsk_cal.txt</a>.</p>
+
+<h3>8.5 Conclusion of attempt 2</h3>
+<ul>
+  <li><b>Not solved.</b> No attack that uses the hint beats shuffled-letter nulls. Each family was shown to work on planted controls with the same settings.</li>
+  <li><b>Ruled out with the cribs:</b> every constant-step transposition (1D and 2D decimations, diagonals, sectioned or not, six reading orders) with an unsubstituted plaintext containing any of 35 GSK, DNA or Zodiac words; two-step compositions of 1,883 geometric transpositions and three-step compositions of 597 decimations.</li>
+  <li><b>Ruled out with a substitution layer</b> (the Z340 design, which would also explain the missing k): whole-text constant-step transpositions under any substitution (repeated-bigram test), and Z340-style banded transpositions under any many-to-one substitution on 11 × 26, 17, 22 and 13 columns (homophonic solve per candidate).</li>
+  <li><b>Still open:</b> double columnar with keys of 12 or more. Neither colossus solver reaches it, and the GOLDENSTATE crib does not help (§8.4 calibration). Also open: columnar-type transpositions combined with a substitution; non-constant routes inside Z340-style sections; and a seeded random shuffle (see <a href="#next">§11</a>).</li>
+  <li>If “GOLDENSTATEKILLER” really is in the plaintext, the cipher is not a pure transposition. Asking Sam whether the plaintext spells out “killer”, or whether a substitution step was used, would cut the search space more than any amount of computing.</li>
+</ul>
+
+<h2 id="othercodes">9. Search for other hidden codes in the PDF</h2>
+<p>The known Zodiac ciphers shown in the slides (Z408, Z340, Z13, Z32) were not examined, as requested. Everything else was checked:</p>
+<ul>
+  <li><b>Invisible text:</b> every text span on all 193 pages was rendered and compared with the pixels under it, flagging low contrast or blank regions. Text under images and off-page text were also checked. The only hit is the page-1 block (<a href="results/pdf_hidden_text_scan.txt">scan log</a>). White text in the blue headers and footers is ordinary Beamer styling.</li>
+  <li><b>PDF structure:</b> no embedded files, JavaScript, forms or comments. Metadata is standard pdfTeX/Beamer. External links are zodiackiller.com, zodiackillersite.com and zodiackillerfacts.com (slides 50–56), Wikipedia “Frequency analysis” (slides 8–10), and YouTube <code>3Hk__Hk5c9M</code> (slides 76–79, David's 2018 ACA talk). The other ≈ 4,000 links are Beamer navigation.</li>
+  <li><b>Images:</b> 102 unique images. The JPEGs carry only standard Exif, XMP, Photoshop and ICC segments, with no data after the end marker. The least significant bits of every PNG are strongly structured (neighbour agreement ≥ 0.92), so nothing appears hidden in them.</li>
+  <li><b>Visible teaching examples</b> were checked and match their stated keys, with nothing extra in them:
+    <ul>
+      <li>Simple substitution, slides 8–10: key <code>FUVTXIREHPYLAKMZGDJWSBQOCN</code>, “X MARKS THE SPOT” → “O AFDYJ WEX JZMW”.</li>
+      <li>Homophonic example, slides 14–20: the opening of Simon Singh's <i>The Code Book</i>, with E replaced by the four homophones Δ □ B ⍳ in strict rotation.</li>
+      <li>Columnar example, slides 21–25: 12 columns with key 1 2 3 6 5 4 7 8 9 12 11 10 and nulls “wq”, giving “fknv oide rngr nqei esnl cgee ture uead relo saaq eshw insn”.</li>
+    </ul></li>
+  <li>Every page was also reviewed by eye, and no further code was found.</li>
+</ul>
+
+<h2 id="content">10. Notes on the content, checked against the solution (spoiler)</h2>
+<p>Before the solution, §10 listed guesses about the content drawn from the letter counts. Here they are again, checked against the plaintext:</p>
+<details class="spoiler"><summary>Spoiler: the checks quote words from the plaintext</summary>
+<ul>
+  <li><b>No k:</b> true of the plaintext as well, since the cipher is a pure transposition. “Killer” is not in the text.</li>
+  <li><b>Two z's = “zodiac” twice:</b> right (“the zodiac case”, “catch the zodiac”).</li>
+  <li><b>High v</b> (8, against about 3 expected): “solved”/“solve”/“solving” five times, plus “discovered”, “have” and “resolved”. Words like “evidence” and “investigators” do not appear.</li>
+  <li><b>High d</b> (19): spread over many words, including “and” four times, the “-ed” endings, “reading”, “found”, “done”, “finding” and “dna”. It does not come from repeated “DNA”.</li>
+  <li><b>Seven victims' names fit the letters:</b> a coincidence, as the colossus crib drag suggested. The one j is in “enjoyed”, and the two b's are in “by” and “been”.</li>
+  <li><b>Golden State Killer:</b> not mentioned. DNA appears once, in “advancements in DNA technology”.</li>
+</ul>
+</details>
+
+<h2 id="next">11. Why the earlier searches missed it (spoiler)</h2>
+<details class="spoiler"><summary>Spoiler: this section discusses the structure of the method</summary>
+<ul>
+  <li><b>No search covered this chain.</b> Attempt 1 scored all two-step pairs of the geometric transpositions, but its three-step search used only 2D decimations. Attempt 2 tested three-step chains of 597 decimations, again with no routes. <span class="spoiler" tabindex="0" role="button" title="Spoiler: click to reveal">The cipher needs two routes (spiral and anti-diagonals) and one decimation.</span></li>
+  <li><b>Scoring could not see a partial solution.</b> Undoing one or two of the three steps leaves a text that is still fully scrambled. So a hill-climbing or quadgram score gets no signal until all three steps are right. An exact crib test does not need any such signal.</li>
+  <li><b>The cribs were wrong.</b> GOLDENSTATE, KILLER and the victims' surnames are not in the plaintext. ZODIAC is (twice), but six letters are too short to separate a true hit from chance in billions of candidates. DNATECHNOLOGY, at 13 letters, is long enough.</li>
+  <li>The leads listed as open after attempt 2 (long double columnar keys, a seeded random shuffle, a hidden substitution layer) no longer apply.</li>
+</ul>
+</details>
+
+<h2 id="files">12. Files</h2>
+<ul class="small">
+  <li><a href="src/hidden_text_page1.txt">src/hidden_text_page1.txt</a>: the transcription</li>
+  <li><a href="img/page1.png">img/page1.png</a>, <a href="img/page1_revealed.png">img/page1_revealed.png</a>: page renders</li>
+  <li><b>Solution (attempt 3, §A–§C; the files contain spoilers):</b>
+    <ul>
+      <li><a href="work3/solve.py">work3/solve.py</a>: encoder/decoder for the solution's transposition (spoiler); <code>python3 work3/solve.py src/hidden_text_page1.txt</code> prints the plaintext and checks the round trip. Output in <a href="results/solution.txt">results/solution.txt</a>.</li>
+      <li><a href="work3/genperms.py">work3/genperms.py</a>: builds the 1,991-permutation library (<code>genperms.py perms.bin perms.txt</code>, needs numpy).</li>
+      <li><a href="work3/triples.c">work3/triples.c</a>: exact crib test over all triples (<code>cc -O3 triples.c -lpthread</code>; usage <code>triples perms.bin 1991 TEXT CRIB THREADS</code>) → <a href="results/attempt3_triples.txt">results/attempt3_triples.txt</a>. <a href="work3/decode_triple_hits.py">work3/decode_triple_hits.py</a> decodes a hit.</li>
+      <li><a href="work3/kstep.c">work3/kstep.c</a>, <a href="work3/kstep_perms.c">work3/kstep_perms.c</a>, <a href="work3/pairs.c">work3/pairs.c</a>, <a href="work3/inspect_k2_hits.py">work3/inspect_k2_hits.py</a>: the other crib tests in §C → <a href="results/attempt3_crib_tests.txt">results/attempt3_crib_tests.txt</a>.</li>
+    </ul></li>
+  <li><a href="results/stats.txt">results/stats.txt</a> (from <a href="work/stats.py">work/stats.py</a>); search logs in <a href="results/">results/</a></li>
+  <li><a href="work/">work/</a>: search scripts. The Python scripts expect a quadgram table built with <code>work/build_quadgrams.py</code> from any large English text. Scratch paths inside them point to the working copies. <code>dblsa.c</code> is the double columnar annealer and <code>mscan.c</code> is the letter-multiset window scanner.</li>
+  <li><b>Colossus pass (§7):</b>
+    <ul>
+      <li><a href="results/">results/colossus_*.tsv</a>: one table per suite (fast, grid, tile_sq, mid, transcol, dc, pairmerge, crib, and the calibration suites cal_dc, cal_dc2, cal_t2, cal_tc). Each row holds the job id, type, input, colossus score, recomputed quadgram score, time, key fields, command and returned text.</li>
+      <li><a href="results/">results/colossus_run_*.txt</a>: the driver's console output for each run (scores and keys only).</li>
+      <li><a href="work/colossus_driver.py">work/colossus_driver.py</a>: defines every suite and runs one colossus process per job. It expects the colossus binary, the <code>in/</code> input files and a <code>logs/</code> folder beside <code>work/</code>; these are not committed. <a href="work/colossus_buildcmd.txt">work/colossus_buildcmd.txt</a> is the build command.</li>
+      <li><a href="work/qscore.py">work/qscore.py</a> (recomputes the log<sub>10</sub> quadgram score), <a href="work/summ.py">work/summ.py</a> and <a href="work/report_table.py">work/report_table.py</a> (real vs null per family), <a href="work/cribsumm.py">work/cribsumm.py</a> (crib-drag runs: blended score and surname hits), <a href="work/synth.py">work/synth.py</a> (synthetic double and single columnar controls; run with <code>PYTHONHASHSEED=0</code>).</li>
+    </ul></li>
+  <li><b>Attempt 2, Sam's DNA / Golden State Killer hint (§8):</b>
+    <ul>
+      <li>Crib fit: <a href="work/gsk_cribs.py">work/gsk_cribs.py</a> → <a href="results/gsk_crib_fit.txt">results/gsk_crib_fit.txt</a>.</li>
+      <li>Constant-step crib search: <a href="work/gsk_crib_progressions.c">work/gsk_crib_progressions.c</a> (C; usage <code>prog TEXT SLACK crib…</code>) driven by <a href="work/gsk_crib_progressions_run.py">work/gsk_crib_progressions_run.py</a> → <a href="results/gsk_crib_progressions.txt">results/gsk_crib_progressions.txt</a>.</li>
+      <li>Crib fragments in compositions: <a href="work/gsk_genperms.py">work/gsk_genperms.py</a> (permutation library) and <a href="work/gsk_crib_compositions.c">work/gsk_crib_compositions.c</a> (OpenMP; <code>gcc -O3 -fopenmp</code>) → <a href="results/gsk_crib_compositions.txt">results/gsk_crib_compositions.txt</a>.</li>
+      <li>Substitution-invariant repeated-bigram test: <a href="work/gsk_bigram_repeats.py">work/gsk_bigram_repeats.py</a>, <a href="work/gsk_bigram_repeats_sections.py">work/gsk_bigram_repeats_sections.py</a> → <a href="results/gsk_bigram_repeats.txt">results/gsk_bigram_repeats.txt</a>, <a href="results/gsk_bigram_repeats_sections.txt">results/gsk_bigram_repeats_sections.txt</a>.</li>
+      <li>Z340-style scan: <a href="work/gsk_z340scan.py">work/gsk_z340scan.py</a> with <a href="work/azsolve.c">work/azsolve.c</a> (AZdecrypt-style homophonic solver; needs the 26<sup>5</sup>-byte table gunzipped from AZdecrypt's <code>5-grams_english_jarlve_reddit_v1912.gz</code>), chain script <a href="work/gsk_z340scan_w17.sh">work/gsk_z340scan_w17.sh</a> → <a href="results/gsk_z340scan_summary.txt">results/gsk_z340scan_summary.txt</a> and every candidate's score in <a href="results/gsk_z340scan/">results/gsk_z340scan/</a>.</li>
+      <li>Colossus crib runs: suites <code>gsk_cal</code> and <code>gsk</code> in <a href="work/colossus_driver.py">work/colossus_driver.py</a>; control plaintext <a href="work/gsk_control_plaintext.txt">work/gsk_control_plaintext.txt</a>; results <a href="results/colossus_gsk_cal.tsv">results/colossus_gsk_cal.tsv</a>, <a href="results/colossus_gsk.tsv">results/colossus_gsk.tsv</a>, <a href="results/colossus_gsk_summary.txt">results/colossus_gsk_summary.txt</a> (from <a href="work/gsksumm.py">work/gsksumm.py</a>).</li>
+    </ul></li>
+</ul>
+</main>
+<script>
+const CT=`iiaeheedocdicnieetydnwocpa
+ibsfniaecdsgitleeoonlpaefg
+hoisveiseauoriirheeyayvnrd
+ellgeiaornpomtyeveicdfinhn
+tviihnsumyhidtdyhuhiwaowtf
+unatporehecnhohiclnvsmndtd
+enfhdhyngeeucdhvlpechrosvc
+odsedotnyvdnwfoncrdnlagste
+btrlglseeseoeeoelozraeayho
+eedotsittlathetjuosalssplr
+snnuoaloionnainsaizhtisidd`;
+const BG=[[-3.39,-2.63,-2.44,-2.47,-3.85,-3.0,-2.75,-3.11,-2.54,-3.78,-2.81,-2.14,-2.56,-1.83,-3.85,-2.75,-4.2,-2.11,-2.13,-1.96,-3.0,-2.63,-2.97,-3.88,-2.51,-3.68],[-2.77,-3.67,-4.23,-4.39,-2.32,-4.61,-4.68,-4.4,-3.02,-4.15,-4.91,-2.84,-4.36,-4.56,-2.67,-4.53,-5.25,-3.03,-3.65,-3.94,-2.74,-4.42,-4.46,-5.35,-3.12,-5.25],[-2.4,-4.28,-3.42,-4.22,-2.46,-4.4,-4.5,-2.45,-2.9,-4.93,-2.69,-3.01,-4.09,-4.57,-2.34,-4.17,-4.65,-2.98,-3.6,-2.72,-3.12,-4.43,-4.4,-5.32,-3.7,-4.65],[-2.43,-2.91,-3.18,-3.03,-2.33,-3.11,-3.25,-2.83,-2.29,-3.74,-3.89,-3.07,-2.97,-2.92,-2.31,-3.27,-4.31,-2.9,-2.64,-2.45,-3.07,-3.73,-2.91,-4.97,-2.82,-4.56],[-1.99,-2.66,-2.35,-2.0,-2.34,-2.59,-2.75,-2.59,-2.35,-3.43,-3.19,-2.21,-2.36,-1.99,-2.52,-2.58,-3.46,-1.79,-1.94,-2.02,-3.18,-2.59,-2.38,-2.99,-2.47,-4.02],[-2.76,-3.78,-3.5,-3.82,-2.73,-2.96,-3.91,-3.36,-2.63,-4.35,-4.53,-3.23,-3.45,-4.03,-2.45,-3.74,-4.82,-2.79,-3.48,-2.66,-3.07,-4.4,-3.61,-5.23,-3.32,-5.08],[-2.68,-3.49,-3.63,-3.61,-2.51,-3.44,-3.42,-2.49,-2.71,-4.21,-4.37,-3.18,-3.34,-3.31,-2.49,-3.72,-4.74,-2.91,-3.05,-2.79,-3.07,-4.39,-3.32,-5.19,-3.41,-4.88],[-1.97,-3.64,-3.66,-3.75,-1.63,-3.79,-3.94,-3.37,-2.11,-4.31,-4.42,-3.69,-3.36,-3.55,-2.31,-3.82,-4.77,-3.11,-3.34,-2.55,-3.1,-4.5,-3.45,-5.28,-3.05,-5.15],[-2.8,-3.23,-2.43,-2.43,-2.59,-2.71,-2.57,-3.23,-3.66,-3.83,-2.89,-2.4,-2.43,-1.75,-2.53,-3.17,-4.21,-2.6,-2.08,-2.03,-3.87,-2.72,-3.04,-3.8,-4.14,-3.47],[-3.48,-4.89,-4.99,-4.79,-3.45,-5.16,-5.15,-4.99,-4.2,-4.75,-4.97,-4.99,-4.96,-4.67,-3.3,-5.0,-5.44,-4.96,-4.88,-5.02,-3.01,-5.17,-5.05,-5.45,-5.26,-5.19],[-3.05,-3.91,-4.06,-4.04,-2.49,-3.85,-4.02,-3.59,-2.69,-4.5,-4.43,-3.59,-3.84,-2.9,-3.36,-4.11,-5.0,-4.06,-3.14,-3.24,-3.89,-4.64,-3.59,-5.39,-3.36,-5.01],[-2.42,-3.24,-3.33,-2.55,-2.18,-3.12,-3.55,-3.32,-2.26,-4.16,-3.29,-2.14,-3.21,-3.61,-2.4,-3.29,-4.69,-3.32,-2.86,-2.78,-3.05,-3.67,-3.22,-5.26,-2.48,-4.98],[-2.32,-3.1,-3.72,-3.81,-2.11,-3.73,-3.67,-3.52,-2.56,-4.19,-4.43,-3.7,-3.15,-3.5,-2.56,-2.91,-4.82,-3.42,-3.06,-3.12,-3.0,-4.41,-3.52,-5.25,-2.71,-4.91],[-2.42,-3.2,-2.59,-2.02,-2.22,-3.1,-2.03,-2.96,-2.43,-3.7,-2.9,-3.04,-3.06,-2.96,-2.2,-3.36,-4.31,-3.43,-2.49,-1.96,-3.13,-3.49,-3.01,-4.65,-2.78,-4.19],[-2.93,-2.85,-2.87,-2.64,-3.15,-2.28,-3.0,-2.88,-2.75,-3.93,-2.81,-2.56,-2.29,-1.95,-2.45,-2.75,-4.34,-2.07,-2.52,-2.25,-1.84,-2.84,-2.32,-3.96,-2.99,-4.25],[-2.65,-3.99,-4.05,-4.16,-2.53,-4.01,-4.24,-3.24,-2.93,-4.76,-4.71,-2.71,-3.79,-4.29,-2.73,-2.98,-5.0,-2.7,-3.28,-3.06,-3.18,-4.77,-3.79,-5.3,-3.62,-5.32],[-5.03,-5.33,-4.93,-5.29,-5.26,-5.25,-5.38,-5.31,-5.02,-5.44,-5.42,-5.28,-5.19,-5.38,-5.32,-5.19,-5.34,-5.17,-5.26,-5.24,-3.05,-5.41,-5.22,-5.26,-5.42,-5.44],[-2.31,-3.12,-2.99,-2.73,-1.86,-3.1,-3.06,-3.0,-2.25,-3.9,-3.11,-2.97,-2.82,-2.89,-2.27,-3.16,-4.37,-2.84,-2.43,-2.42,-2.94,-3.41,-3.02,-5.0,-2.6,-4.54],[-2.24,-2.96,-2.77,-3.15,-2.16,-3.0,-3.16,-2.33,-2.25,-3.6,-3.18,-2.94,-2.82,-2.88,-2.3,-2.73,-3.91,-3.24,-2.4,-1.97,-2.72,-3.7,-2.67,-5.04,-3.05,-4.53],[-2.21,-2.96,-2.92,-3.03,-2.11,-3.07,-3.21,-1.57,-2.05,-3.72,-3.44,-2.8,-2.84,-3.17,-1.96,-3.25,-4.3,-2.53,-2.33,-2.26,-2.79,-3.91,-2.57,-5.01,-2.64,-4.34],[-2.95,-3.24,-2.84,-3.02,-3.0,-3.52,-2.82,-3.3,-3.02,-4.16,-3.46,-2.52,-2.94,-2.53,-3.76,-2.83,-4.96,-2.31,-2.37,-2.32,-4.13,-3.77,-3.24,-4.56,-3.54,-4.33],[-3.18,-5.06,-4.79,-4.85,-2.13,-5.05,-5.01,-4.93,-2.85,-5.31,-5.19,-4.78,-5.02,-4.99,-3.37,-5.03,-5.38,-4.48,-4.48,-4.72,-4.64,-4.93,-4.91,-5.41,-4.32,-5.39],[-2.29,-3.94,-3.89,-3.69,-2.38,-4.06,-4.31,-2.36,-2.44,-4.5,-4.51,-3.71,-3.65,-3.05,-2.63,-4.21,-5.04,-3.52,-3.36,-3.33,-4.29,-4.81,-3.42,-5.3,-3.59,-5.12],[-3.77,-4.79,-3.72,-4.84,-4.0,-4.64,-4.99,-4.39,-3.74,-5.18,-5.22,-4.79,-4.57,-4.93,-4.4,-3.5,-5.21,-4.78,-4.47,-3.59,-4.53,-5.2,-4.43,-5.18,-4.42,-5.39],[-2.82,-3.05,-3.17,-3.15,-2.75,-3.2,-3.43,-3.08,-2.81,-3.94,-3.92,-3.24,-3.14,-3.35,-2.07,-3.26,-4.47,-3.35,-2.71,-2.71,-3.77,-4.02,-2.94,-4.86,-3.43,-4.32],[-3.87,-4.9,-4.9,-4.9,-3.4,-5.18,-5.05,-4.63,-3.78,-5.14,-5.06,-4.52,-4.82,-4.96,-4.13,-5.07,-5.36,-5.03,-4.86,-4.88,-4.58,-5.09,-4.92,-5.43,-4.03,-4.25]];
+const $=id=>document.getElementById(id);
+$('ctpre').textContent=CT;
+$('inp').value=CT;
+const clean=s=>s.toLowerCase().replace(/[^a-z]/g,'');
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function bigramScore(s){if(s.length<2)return NaN;let t=0;for(let i=0;i+1<s.length;i++)t+=BG[s.charCodeAt(i)-97][s.charCodeAt(i+1)-97];return t/(s.length-1);}
+// permutation builders: return p with output[i]=input[p[i]] for "read"
+function permDec2d(N,H,W,n,m){if(H*W!==N)throw`H×W must equal ${N}`;const p=[],seen=new Set();for(let i=0;i<N;i++){const c=((n*i)%H)*W+((m*i)%W);if(seen.has(c))throw'not a permutation (need gcd(H,W)=gcd(n,H)=gcd(m,W)=1)';seen.add(c);p.push(c);}return p;}
+function permDec1d(N,k){if(gcd(k,N)!==1)throw`k must be coprime to ${N}`;return Array.from({length:N},(_,i)=>(k*i)%N);}
+function routeCells(H,W,path){const c=[];
+ if(path==='rows')for(let r=0;r<H;r++)for(let x=0;x<W;x++)c.push([r,x]);
+ if(path==='cols')for(let x=0;x<W;x++)for(let r=0;r<H;r++)c.push([r,x]);
+ if(path==='brows')for(let r=0;r<H;r++)for(let x=0;x<W;x++)c.push([r,r%2?W-1-x:x]);
+ if(path==='bcols')for(let x=0;x<W;x++)for(let r=0;r<H;r++)c.push([x%2?H-1-r:r,x]);
+ if(path==='diag'||path==='diagzz')for(let s=0;s<H+W-1;s++){const d=[];for(let r=0;r<H;r++){const x=s-r;if(x>=0&&x<W)d.push([r,x]);}if(path==='diagzz'&&s%2)d.reverse();c.push(...d);}
+ if(path==='diagup')for(let s=0;s<H+W-1;s++){for(let r=H-1;r>=0;r--){const x=s-r;if(x>=0&&x<W)c.push([r,x]);}}
+ if(path==='spiral'){let t=0,b=H-1,l=0,rr=W-1;while(t<=b&&l<=rr){for(let x=l;x<=rr;x++)c.push([t,x]);for(let r=t+1;r<=b;r++)c.push([r,rr]);if(t<b)for(let x=rr-1;x>=l;x--)c.push([b,x]);if(l<rr)for(let r=b-1;r>t;r--)c.push([r,l]);t++;b--;l++;rr--;}}
+ return c;}
+function permRoute(N,H,W,path,sym,rev){if(H*W!==N)throw`H×W must equal ${N}`;let c=routeCells(H,W,path).map(([r,x])=>{if(sym==='fh')x=W-1-x;if(sym==='fv')r=H-1-r;if(sym==='r180'){r=H-1-r;x=W-1-x;}return r*W+x;});if(rev)c.reverse();return c;}
+function keyOrder(key){const k=/\d/.test(key)?key.trim().split(/[\s,]+/).map(Number):clean(key).split('');const idx=k.map((v,i)=>i);idx.sort((a,b)=>k[a]<k[b]?-1:k[a]>k[b]?1:a-b);return {k,ord:idx};}
+function permCol(N,key){const {ord}=keyOrder(key),W=ord.length,H=Math.ceil(N/W),full=N%W||W;const len=c=>c<full?H:H-1;const start={};let pos=0;for(const c of ord){start[c]=pos;pos+=len(c);}const p=[];for(let i=0;i<N;i++){const r=Math.floor(i/W),c=i%W;p.push(start[c]+r);}return p;}
+function permMysz(N,key){const {k}=keyOrder(key),W=k.length,H=Math.ceil(N/W);const groups=[...new Set(k)].sort((a,b)=>a<b?-1:a>b?1:0);const seq=[];for(const g of groups){const cols=k.map((v,i)=>v===g?i:-1).filter(i=>i>=0);for(let r=0;r<H;r++)for(const c of cols){const i=r*W+c;if(i<N)seq.push(i);}}const p=new Array(N);seq.forEach((pi,j)=>p[pi]=j);return p;}
+function permRail(N,k,off){const cyc=2*(k-1);const rail=i=>(k-1)-Math.abs(((i+off)%cyc)-(k-1));const order=[...Array(N).keys()].sort((a,b)=>rail(a)-rail(b)||a-b);const p=new Array(N);order.forEach((pi,j)=>p[pi]=j);return p;}
+const PARAMS={dec2d:[['H',11],['W',26],['n',1],['m',3]],dec1d:[['k',27]],route:[['H',11],['W',26]],col:[['key','ZODIAC']],mysz:[['key','PERSEVERANCE']],rail:[['rails',3],['offset',0]],rev:[]};
+function drawParams(){const op=$('op').value;let h=PARAMS[op].map(([n,v])=>`<label class="small">${n} <input ${typeof v==='number'?'class="n" type="number"':''} data-p="${n}" value="${v}"></label>`).join(' ');
+ if(op==='route')h+=` <select data-p="path"><option value="rows">rows</option><option value="cols">columns</option><option value="brows">boustrophedon rows</option><option value="bcols">boustrophedon cols</option><option value="diag">diagonals</option><option value="diagup">anti-diagonals ↗ (each read upward)</option><option value="diagzz">zigzag diagonals</option><option value="spiral">spiral (cw, inward)</option></select> <select data-p="sym"><option value="id">as is</option><option value="fh">flip horiz</option><option value="fv">flip vert</option><option value="r180">rotate 180</option></select> <label class="small"><input type="checkbox" data-p="rev"> reversed</label>`;
+ $('params').innerHTML=h;}
+$('op').onchange=drawParams;drawParams();
+let steps=[];
+function stepLabel(s){return `${s.op} ${Object.entries(s.p).map(([k,v])=>k+'='+v).join(' ')} [${s.dir}]`;}
+function drawSteps(){$('steps').innerHTML=steps.map((s,i)=>`<li>${stepLabel(s)} <a href="#" data-i="${i}">remove</a></li>`).join('');$('steps').querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();steps.splice(+a.dataset.i,1);drawSteps();});}
+$('add').onclick=()=>{const p={};$('params').querySelectorAll('[data-p]').forEach(el=>p[el.dataset.p]=el.type==='checkbox'?el.checked:el.value);steps.push({op:$('op').value,p,dir:$('dir').value});drawSteps();};
+$('clear').onclick=()=>{steps=[];drawSteps();};
+$('reset').onclick=()=>{$('inp').value=CT;run(false);};
+function perm(s,N){const p=s.p,I=x=>parseInt(x,10);switch(s.op){case 'dec2d':return permDec2d(N,I(p.H),I(p.W),I(p.n),I(p.m));case 'dec1d':return permDec1d(N,I(p.k));case 'route':return permRoute(N,I(p.H),I(p.W),p.path,p.sym,p.rev);case 'col':return permCol(N,p.key);case 'mysz':return permMysz(N,p.key);case 'rail':return permRail(N,I(p.rails),I(p.offset));case 'rev':return [...Array(N).keys()].reverse();}}
+function apply(t,s,inverse){const N=t.length,p=perm(s,N);let read=s.dir==='read';if(inverse)read=!read;const o=new Array(N);if(read){for(let i=0;i<N;i++)o[i]=t[p[i]];}else{for(let i=0;i<N;i++)o[p[i]]=t[i];}return o.join('');}
+function run(enc){let t=clean($('inp').value);try{const seq=enc?[...steps].reverse():steps;for(const s of seq)t=apply(t,s,enc);}catch(e){$('meter').innerHTML=`<span class="neg">${e}</span>`;return;}
+ const W=Math.max(1,parseInt($('gw').value,10)||26);$('out').value=t.match(new RegExp(`.{1,${W}}`,'g'))?.join('\n')||'';
+ const sc=bigramScore(t);$('meter').innerHTML=`${t.length} letters · mean log₁₀ bigram = <b>${sc.toFixed(3)}</b> <span class="small">(English ≈ −2.42, shuffled English ≈ −2.69, hidden text as given −2.80)</span>`;
+ const g=$('grid');g.innerHTML='';const d=document.createElement('div');d.className='grid';d.style.gridTemplateColumns=`repeat(${W},auto)`;
+ [...t].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch;sp.title=`#${i}  row ${Math.floor(i/W)}  col ${i%W}`;if('jz'.includes(ch))sp.className='r1';else if('bkqx'.includes(ch))sp.className='r2';d.appendChild(sp);});g.appendChild(d);}
+$('loadsol').onclick=()=>{steps=[{op:'route',p:{H:'11',W:'26',path:'diagup',sym:'id',rev:false},dir:'write'},{op:'route',p:{H:'11',W:'26',path:'spiral',sym:'id',rev:false},dir:'write'},{op:'dec2d',p:{H:'11',W:'26',n:'1',m:'3'},dir:'read'}];drawSteps();$('inp').value=CT;$('gw').value=26;run(false);};
+// ---- solution: plaintext and stage viewer ----
+const N0=286,AD=permRoute(N0,11,26,'diagup','id',false),SP=permRoute(N0,11,26,'spiral','id',false),DEC=permDec2d(N0,11,26,1,3);
+const ctc=clean(CT);
+const y1=new Array(N0),y2=new Array(N0),PT=new Array(N0);
+AD.forEach((k,i)=>y1[k]=ctc[i]);SP.forEach((k,i)=>y2[k]=y1[i]);for(let i=0;i<N0;i++)PT[i]=y2[DEC[i]];
+const PTs=PT.join('');$('ptpre').textContent=PTs.match(/.{1,26}/g).join('\n');
+const CRIB0=PTs.indexOf('dnatechnology');
+const idx0=[...Array(N0).keys()],idx1=new Array(N0);DEC.forEach((k,i)=>idx1[k]=i);
+const idx2=SP.map(k=>idx1[k]),idx3=AD.map(k=>idx2[k]);
+const STAGES=[[idx0,'Plaintext written in rows of 26.'],[idx1,'Step 1: plaintext letter i placed at row i mod 11, column 3i mod 26 (the grid read row by row is the input to step 2).'],[idx2,'Step 2: the step-1 grid read along the clockwise inward spiral, rewritten in rows.'],[idx3,'Step 3: the step-2 grid read along the anti-diagonals, each upward: this is the hidden block exactly.']];
+const PATHS={dec:[DEC,'Step 1 path: letter i of the plaintext goes to the cell numbered i (one row down, three columns right, wrapping).'],sp:[SP,'Step 2 path: the clockwise inward spiral; the cell numbered k becomes letter k of the step-2 text.'],ad:[AD,'Step 3 path: anti-diagonals from the top-left corner, each read from its lower-left end upward; the cell numbered k becomes ciphertext letter k.']};
+const hue=k=>Math.round(300*k/(N0-1));
+function drawStage(st){document.querySelectorAll('[data-st],[data-path]').forEach(b=>b.classList.toggle('on',b.dataset.st==st));const [ix,cap]=STAGES[st];$('stcap').textContent=cap;const col=$('stcol').checked;
+ const d=document.createElement('div');d.className='grid';d.style.gridTemplateColumns='repeat(26,auto)';
+ ix.forEach((k,cell)=>{const sp=document.createElement('span');sp.textContent=PT[k];sp.title=`plaintext #${k}  (row ${Math.floor(cell/26)}, col ${cell%26})`;if(col)sp.style.background=`hsla(${hue(k)},85%,55%,.35)`;if(k>=CRIB0&&k<CRIB0+13)sp.classList.add('cr');d.appendChild(sp);});
+ $('stgrid').innerHTML='';$('stgrid').appendChild(d);}
+function drawPath(name){document.querySelectorAll('[data-st],[data-path]').forEach(b=>b.classList.toggle('on',b.dataset.path===name));const [p,cap]=PATHS[name];$('stcap').textContent=cap;const ord=new Array(N0);p.forEach((cell,i)=>ord[cell]=i);
+ const d=document.createElement('div');d.className='grid';d.style.gridTemplateColumns='repeat(26,auto)';
+ ord.forEach((i,cell)=>{const sp=document.createElement('span');sp.textContent=i;sp.style.fontSize='9px';sp.style.width='2.7em';sp.style.height='2.4em';sp.title=`order ${i}  (row ${Math.floor(cell/26)}, col ${cell%26})`;sp.style.background=`hsla(${hue(i)},85%,55%,.35)`;d.appendChild(sp);});
+ $('stgrid').innerHTML='';$('stgrid').appendChild(d);}
+let curStage=3;
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{curStage=+b.dataset.st;drawStage(curStage);});
+document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>drawPath(b.dataset.path));
+$('stcol').onchange=()=>drawStage(curStage);
+drawStage(3);
+$('decode').onclick=()=>run(false);$('encode').onclick=()=>run(true);$('gw').onchange=()=>run(false);
+run(false);
+</script>
+<script>
+// inline spoilers: click, Enter or Space reveals; click again hides
+document.querySelectorAll('span.spoiler').forEach(s=>{
+  const t=()=>{s.classList.toggle('shown');s.title=s.classList.contains('shown')?'Spoiler (click to hide)':'Spoiler: click to reveal';};
+  s.addEventListener('click',t);
+  s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+});
+</script>
+</body>
+</html>

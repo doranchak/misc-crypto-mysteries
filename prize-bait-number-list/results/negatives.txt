@@ -1,0 +1,39 @@
+1. The raw numbers
+   gcd of all 24 numbers = 3; gcd of differences = 3
+   As bytes/hex (9 bytes each) they are not ASCII; first-10-digit Unix times fall in 2030-2031: no meaning.
+   Column structure in other bases (columns with 1 value / 2 values):
+     base  2: 71 digits, 5 constant, 66 two-valued
+     base  3: 45 digits, 5 constant, 5 two-valued
+     base  4: 36 digits, 2 constant, 3 two-valued
+     base  8: 24 digits, 1 constant, 2 two-valued
+     base  9: 23 digits, 2 constant, 2 two-valued
+     base 12: 20 digits, 0 constant, 2 two-valued
+     base 16: 18 digits, 1 constant, 0 two-valued
+     base 26: 16 digits, 1 constant, 1 two-valued
+     base 36: 14 digits, 1 constant, 1 two-valued
+     base 10: 22 digits, 2 constant, 14 two-valued (the rest are two values plus carries)
+
+2. Reading the high byte (hi = V>>12) or carry-corrected high byte (c) as text
+   hi: best letters/spaces out of 24 -- Caesar 19, XOR 15, affine 19, key A*i + B*(i%2) + D 19
+   c: best letters/spaces out of 24 -- Caesar 18, XOR 14, affine 20, key A*i + B*(i%2) + D 19
+   The 5 large values (rows 8, 10, 15, 21, 23) never fit with the rest: no reading reaches 24/24.
+
+3. Treating the 0/1 digits as one bit stream (rows concatenated, 19-22 bits per row)
+   best fraction of letters over all 4 x 4 x offsets: 0.88 (English text would give ~1.0)
+   Bacon-style 5-bit groups inside a row: groups 3-4 are fixed by the row number (see index_tag.txt).
+
+4. Linear congruential generator V[i+1] = a*V[i] + b mod 2^k
+   k = 4: 1 solutions
+   k = 5: 1 solutions
+   k = 6: 0 solutions
+   k = 7: 0 solutions
+   k = 8: 0 solutions
+
+5. Extended Hamming code parity on each 22-bit row (as read, and reversed)
+   reversed=False: 0 of 24 rows pass
+   reversed=True: 0 of 24 rows pass
+
+6. Multiplicative key V = K*x mod 2^20 with small x: smallest spread of K^-1*V is 11520 (no small x)
+
+7. The reading that works: 255 - (V mod 1365), rows bottom to top
+   24/24 printable, 23 letters/spaces + 1 apostrophe
