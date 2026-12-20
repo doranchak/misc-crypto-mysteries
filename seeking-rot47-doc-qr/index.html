@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Find the code": ROT47 to a Google Doc to a QR code hidden in the dark</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#2f6b55;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --dark:#1b1d21;--hl:#e8590c;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#7cc4a6;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code{font-family:var(--mono);background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}
+pre{font-family:var(--mono);font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.answer{background:var(--dark);color:#f3f0e8;border-radius:10px;padding:20px 24px;font:600 17px/1.7 var(--mono)}
+.answer .arrow{color:#e8b04f}
+.answer .final{color:#8fe3b6;font-size:21px}
+.answer .lbl{font:400 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a9b0b8;display:block;margin-top:6px}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 18px;margin-top:22px}
+.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px} @media (max-width:700px){.toc ol{columns:1}}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}}
+figure{margin:0}
+.photo img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;image-rendering:auto}
+.photo.px img{image-rendering:pixelated}
+.photo figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:820px){.three{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.m{font-family:var(--mono)}
+td.bad{color:#c2410c;font-family:var(--mono)} td.ok{color:var(--good);font-family:var(--mono)}
+.cwt{font-size:13px} .cwt td{padding:3px 8px}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
+.kp{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;font:600 16px var(--mono)}
+.kp span{color:var(--muted);font-weight:400;font-size:13px}
+.ct{font:20px/2.1 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;word-break:break-all}
+.ct span{display:inline-block;position:relative;padding:0 1px;border-radius:3px;cursor:default}
+.ct span .p{display:block;font-size:12px;line-height:1.1;color:var(--accent);text-align:center}
+.ct span:hover,.ct span.on{background:var(--warn-soft)}
+#rotinfo{min-height:22px;margin-top:6px}
+textarea{width:100%;font:15px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+button{font:14px -apple-system,BlinkMacSystemFont,sans-serif;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+.qrwrap{position:relative;display:inline-block;width:100%}
+.qrwrap img,.qrwrap canvas{width:100%;height:auto;display:block;border-radius:6px}
+.qrwrap canvas.ov{position:absolute;left:0;top:0;pointer-events:none}
+.msg{font:22px var(--mono);margin:8px 0;display:flex;flex-wrap:wrap;gap:2px}
+.msg span{padding:2px 4px;border:1px solid var(--line);border-radius:4px;cursor:pointer;background:var(--panel)}
+.msg span.on{background:var(--hl);color:#fff;border-color:var(--hl)}
+.msg span.hdr{color:var(--muted);font-size:14px;align-self:center}
+ul.notes li{margin:6px 0}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.card h3{margin:0 0 4px;font-size:14px}
+.card p{margin:0;font-size:13.5px}
+footer{max-width:1100px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>“Find the code, it is given to you”: ROT47, a Google Doc and a QR code hidden in the dark</h1>
+<div class="sub">Source: <a href="https://www.reddit.com/r/Decoders/comments/ikgx4g/any_idea_what_this_issays/">“Any idea what this is/says?”</a>,
+r/Decoders, posted 2020-09-01 by <a href="https://www.reddit.com/user/sourcej/">u/sourcej</a> (a puzzle a friend gave them). Report updated 2026-12-19.</div>
+<div class="status">Solved as far as the trail survives. Every layer is decoded, and the last link now points to a deactivated QR account.</div>
+</header>
+<main>
+
+<section id="answer">
+<h2>The answer</h2>
+<div class="answer">9EEADi^^5@4D]8@@8=6]4@&gt;^5@4F&gt;6?E^5^`\_z'$qBseFt~&lt;FB)%F8C&amp;+}w(tg6_7_&amp;+3t+6vA8x\"^65:E
+<span class="lbl">ROT47 (credited to u/PotatoKingTheVII in the thread)</span><span class="arrow">&darr;</span>
+https://docs.google.com/document/d/1-0KVSBqD6uEOkuqXTugrUZNHWE8e0f0UZbEZeGpgI-Q/edit
+<span class="lbl">Google Doc titled “01010011 01000101 01000101 01001011 01001001 01001110 01000111” (binary for SEEKING). The page is black; it holds one dark photo; header: “Why did you check the header? The answer is below.”; footer: “Why would you check the footer, I told you the answer is in the image.”</span><span class="arrow">&darr;</span>
+<span class="lbl">A QR code painted almost black-on-black on the chest of the right-hand figure (pixel values 0–4 out of 255), decoded here by modelling the blur</span><span class="arrow">&darr;</span>
+<span class="final">https://qrco.de/bbh4qI</span>
+<span class="lbl">A “dynamic QR” short link from QR Code Generator PRO (qr-code-generator.com). Today it shows “QR Code unavailable … from an account that is currently deactivated”. No archived copy exists, so the page it led to (the friend's final “code”) cannot be recovered.</span></div>
+<p class="muted small">No phone app or library can read the hidden QR code straight from the image: OpenCV and ZXing fail on every enhancement tried, and a plain module-by-module reading gets 26 of the 44 codewords wrong. The QR had to be decoded by soft-decision decoding against a model of the image (see <a href="#qr">step 3</a>). With only “https” assumed, the decoder works out the remaining 17 characters, including “qrco.de/”, by itself. The result scores 7 standard deviations better than 300 look-alike decoys.</p>
+</section>
+
+<nav class="toc" aria-label="Contents">
+<strong>Contents</strong>
+<ol>
+<li><a href="#sources">Source and citations</a></li>
+<li><a href="#transcription">Transcription of the screenshot</a></li>
+<li><a href="#rot47">Step 1: ROT47 gives a Google Doc link</a></li>
+<li><a href="#doc">Step 2: the Google Doc “SEEKING”</a></li>
+<li><a href="#qr">Step 3: decoding the hidden QR code</a></li>
+<li><a href="#codewords">QR codeword table</a></li>
+<li><a href="#qrviz">QR visualizer (hover a character)</a></li>
+<li><a href="#link">Step 4: the qrco.de link</a></li>
+<li><a href="#key">Full key table (ROT47)</a></li>
+<li><a href="#viz">Ciphertext visualizer</a></li>
+<li><a href="#tool">ROT47 encoder / decoder</a></li>
+<li><a href="#negative">What was ruled out</a></li>
+<li><a href="#open">Open questions</a></li>
+<li><a href="#files">Files</a></li>
+</ol>
+</nav>
+
+<section id="sources">
+<h2>1. Source and citations</h2>
+<ul class="notes">
+<li><b>Post:</b> <a href="https://www.reddit.com/r/Decoders/comments/ikgx4g/any_idea_what_this_issays/">r/Decoders ikgx4g</a>, “Any idea what this is/says?”, <a href="https://www.reddit.com/user/sourcej/">u/sourcej</a>, 2020-09-01: “I know a little but codes and stuff, but I just can’t crack this for the life of me!” with a screenshot link <a href="https://gyazo.com/016258956c9b06673a489d8404fa3213">gyazo.com/016258956c9b06673a489d8404fa3213</a>. Gyazo now answers “this content is temporarily unavailable” (HTTP 503), but Reddit's preview of the same screenshot survives (<a href="src/reddit_preview.jpg">src/reddit_preview.jpg</a>).</li>
+<li><b>Earlier attempts by OP the same morning</b>, removed by AutoModerator for having no text: <a href="https://www.reddit.com/r/Decoders/comments/ikgc7s/">ikgc7s</a> and <a href="https://www.reddit.com/r/Decoders/comments/ikgvem/">ikgvem</a>. Their image <a href="https://i.redd.it/0v646j174ik51.jpg">i.redd.it/0v646j174ik51.jpg</a> (= <a href="https://i.redd.it/y6utn56suhk51.jpg">y6utn56suhk51.jpg</a>, byte-identical) is the full-quality screenshot used here: <a href="src/reddit_image_0v646j174ik51.jpg">src/reddit_image_0v646j174ik51.jpg</a>.</li>
+<li><b>OP's comment</b> <a href="https://www.reddit.com/r/Decoders/comments/ikgx4g/comment/g3kp7ud/">g3kp7ud</a> gives a typed transcript and adds: “Find the code, it is given to you. Follow instructions. Good luck. (The comment system messed it up, so I’d just look at the image)”.</li>
+<li><b><a href="https://www.reddit.com/user/PotatoKingTheVII/">u/PotatoKingTheVII</a></b>, comment <a href="https://www.reddit.com/r/Decoders/comments/ikgx4g/comment/g3lpkqi/">g3lpkqi</a>: “It's rot-47 for a doc link”. That is correct and is step 1 below; nobody in the thread went further.</li>
+<li>The queue note that came with this task (“Link doesn't work, and wayback snapshot shows broken image”) refers to the Gyazo link. The doc itself is still public (fetched 2026-12-19).</li>
+<li>OP's other posts and comments (Arctic Shift <code>author=sourcej</code>) contain no hints. Two later r/codes posts, <a href="https://www.reddit.com/r/codes/comments/mbvifu/">mbvifu</a> “My friend said I decoded this I’d get something.” and <a href="https://www.reddit.com/r/codes/comments/mbvhl7/">mbvhl7</a> “Help decide this?” (2021-03-24), were removed by moderators and have no surviving text.</li>
+<li>Data came from the Arctic Shift API: <code>https://arctic-shift.photon-reddit.com/api/posts/ids?ids=ikgx4g</code>, <code>…/api/comments/search?link_id=ikgx4g</code>, <code>…/api/posts/search?author=sourcej</code> and <code>…/api/comments/search?author=sourcej</code>. Raw JSON is in <a href="src/">src/</a>.</li>
+<li>Google Doc: <a href="https://docs.google.com/document/d/1-0KVSBqD6uEOkuqXTugrUZNHWE8e0f0UZbEZeGpgI-Q/edit">docs.google.com/document/d/1-0KVSBq…gI-Q</a>. Text and image were taken from the public export (<code>/export?format=txt|zip|docx|odt</code>); the image is also available from the doc's <code>docs-images-rt</code> URL at <code>=s0</code>. Every route returns the same 700×700 PNG (<a href="src/gdoc/image1.png">src/gdoc/image1.png</a>).</li>
+<li>The screenshot also shows a link to <a href="https://www.dcode.fr">https://www.dcode.fr</a>, the cipher-tool site, as a hint about where to start.</li>
+</ul>
+</section>
+
+<section id="transcription" class="twocol">
+<div>
+<h2>2. Transcription of the screenshot</h2>
+<p>The screenshot shows a phone note or page titled <b>SEEK</b>, containing:</p>
+<pre>9EEADi^^5@4D]8@@8=6]4@&gt;^5@4F&gt;6?
+E^5^`\_z'$qBseFt~
+&lt;FB)%F8C&amp;+}w(tg6_7_&amp;+3t+6vA8x\"^65:E
+
+https://www.dcode.fr
+
+Find the code, it is given to you. Follow instructions.
+Good luck.</pre>
+<p>The three lines form one string of 82 characters; the line breaks are only word-wrap. The image is the authority here. OP's comment has the same characters in its raw markdown, but on the rendered Reddit page every <code>^</code> becomes superscript markup and disappears, and <code>\_</code> / <code>\"</code> lose their backslashes. That is why the copy in the thread decodes to a broken link without slashes or hyphens (see <a href="#rot47">step 1</a>). Every character was checked at 2× zoom; none is ambiguous in this sans-serif font.</p>
+</div>
+<figure class="photo"><img src="src/reddit_image_0v646j174ik51.jpg" alt="Phone screenshot titled SEEK with the ROT47 string, a dcode.fr link and the instruction 'Find the code, it is given to you. Follow instructions. Good luck.'"><figcaption>OP's screenshot (Reddit image of the removed posts ikgc7s / ikgvem; same picture as the Gyazo link).</figcaption></figure>
+</section>
+
+<section id="rot47">
+<h2>3. Step 1: ROT47 gives a Google Doc link</h2>
+<p>ROT47 rotates each of the 94 printable ASCII characters <code>!</code>…<code>~</code> by 47 places (<code>c → 33 + ((c − 33 + 47) mod 94)</code>). Doing it twice gives back the original. A ciphertext that opens with <code>9EEADi^^</code> is the classic sign of ROT47, because that is exactly <code>https://</code>.</p>
+<pre>9EEADi^^5@4D]8@@8=6]4@&gt;^5@4F&gt;6?E^5^`\_z'$qBseFt~&lt;FB)%F8C&amp;+}w(tg6_7_&amp;+3t+6vA8x\"^65:E
+https://docs.google.com/document/d/1-0KVSBqD6uEOkuqXTugrUZNHWE8e0f0UZbEZeGpgI-Q/edit</pre>
+<p>The thread's rendered copy (<code>^</code> and <code>\</code> eaten) gives <code>https:docs.google.comdocumentd10KVSBqD6uEOkuqXTugrUZNHWE8e0f0UZbEZeGpgIQedit</code>. Every <code>/</code> in the URL comes from a <code>^</code>, and each of the two hyphens in the document ID comes from a <code>\</code>. With the image version the ID has the usual 44 characters and the document opens.</p>
+</section>
+
+<section id="doc" class="twocol">
+<div>
+<h2>4. Step 2: the Google Doc “SEEKING”</h2>
+<ul class="notes">
+<li><b>Title:</b> <code>01010011 01000101 01000101 01001011 01001001 01001110 01000111</code> = ASCII binary for <b>SEEKING</b>.</li>
+<li><b>Page background:</b> black (<code>ds_b bg_c2 #000000</code> in the doc model), so dark text and the dark photo blend in.</li>
+<li><b>Header:</b> “Why did you check the header? The answer is below.”</li>
+<li><b>Body:</b> one inline image, 468×468 pt (700×700 px PNG), with no alt text, crop, brightness or contrast changes.</li>
+<li><b>Footer:</b> “Why would you check the footer, I told you the answer is in the image.”</li>
+</ul>
+<p>The image is a sepia night photo of two silhouettes with glowing eyes. Raising the brightness shows a light square on the chest of the taller figure: a <b>QR code</b> drawn at almost the same darkness as the shirt. It covers pixels x&nbsp;445–511, y&nbsp;178–249 (a 67×72 patch, so it was stretched slightly taller). In that patch the red, green and blue values are all equal and only take the values 0, 1, 2, 3 and 4 out of 255.</p>
+<p class="muted small">Each pixel holds only 5 possible levels, so the code survives as a blurred, posterised ghost. The three finder squares are clear, but the 1-module-wide detail (timing patterns, checkerboards) has been averaged away. See <a href="#qr">step 3</a>.</p>
+</div>
+<div>
+<figure class="photo"><img src="img/doc_image_brightened.jpg" alt="The Google Doc's photo, brightened, showing two silhouettes with glowing eyes and a small QR code on the chest of the right figure"><figcaption>The doc's image with gamma 0.35 so the hidden patch shows. The original (<a href="img/doc_image.jpg">img/doc_image.jpg</a>) looks almost black there.</figcaption></figure>
+</div>
+</section>
+
+<section id="qr">
+<h2>5. Step 3: decoding the hidden QR code</h2>
+<div class="three">
+<figure class="photo px"><img src="img/qr_observed_zoom.png" alt="Zoomed hidden QR code, levels 0-3 stretched to black-white, blurry"><figcaption><b>Observed</b>: pixels 440–517 × 172–255, levels 0..3 stretched to black..white, 8× zoom.</figcaption></figure>
+<figure class="photo px"><img src="img/qr_model_zoom.png" alt="Model prediction of the decoded QR through the fitted blur, closely resembling the observed patch"><figcaption><b>Model</b>: the decoded QR passed through the fitted blur kernel and rounded to whole levels. The diagonal streaks match the observed patch.</figcaption></figure>
+<figure class="photo px"><img src="img/qr_decoded_clean.png" alt="Clean re-rendered QR code (version 2) encoding https://qrco.de/bbh4qI"><figcaption><b>Decoded</b>: the clean 25×25 code (version 2-L, mask 7). ZXing reads it as <code>https://qrco.de/bbh4qI</code>.</figcaption></figure>
+</div>
+
+<h3>Why it cannot simply be scanned</h3>
+<p>OpenCV (contour and ArUco detectors) and ZXing-cpp, with try-harder and three binarizers, were run on more than a thousand contrast stretches, up-scalings and blurs of the patch. None found a code. Sampling the grid and redrawing it cleanly fails as well. The modules are only about 2.2 px wide, and a blur of roughly 1 px σ plus rounding to five levels removes any pattern that alternates every module. In the image, the <i>timing patterns</i> (alternating rows of modules) have dissolved into flat grey bands. A direct reading of the data area (below) gets <b>41 of 352 codeword bits and 26 of the 44 codewords wrong</b>. At error-correction level L, Reed–Solomon can repair only 5 codewords.</p>
+
+<h3>Model-based decoding</h3>
+<ol>
+<li><b>Size and grid.</b> Only a version-2 grid (25×25 modules) fits the three finder patterns: correlation with the expected function patterns is 0.71, against 0.25 for version 1 and 0.41 for version 3 (<a href="results/version_scan.txt">version_scan.txt</a>). The patch is 31 modules across: 25 plus a 3-module white border, stretched to 67×72 px. That gives modules of 2.161×2.323 px starting at (451.5, 185.0). The fit used (451.38, 184.87, 2.17, 2.33).</li>
+<li><b>Forward model.</b> The image is modelled as a light rectangle minus the dark modules, sharp-edged at 4× sub-pixel resolution, convolved with a radially symmetric kernel learned from the data (9 knots out to 4 px; it captures the blur plus the slight unsharp-mask halos, the “4” pixels) and averaged back to pixels. The finder, separator, timing, alignment and dark-module positions are fixed to their known values, and the rest are fitted by bounded least squares (<a href="work/qrfit6.py">qrfit6.py</a>).</li>
+<li><b>Format information.</b> Each of the 32 valid 15-bit format words was tried in turn, refitting the data each time. <b>EC level L, mask 7</b> fits best (rms 0.3720, next best 0.3865, worst 0.4378; <a href="results/format_scan.txt">format_scan.txt</a>). Both copies of the soft-read format bits agree with it except where the reading is uncertain.</li>
+<li><b>Structure from the soft read.</b> After unmasking, codewords 26–31 read <code>EC 11 EC 11 ED 11</code>, the standard QR padding bytes. Codewords 0–2 read <code>71 A4 1E</code>, which matches the header <code>0111</code> (ECI) + <code>00011010</code> (ECI 26 = UTF-8) + <code>0100</code> (byte mode) + an 8-bit length. Padding at codeword 26 means the message is exactly <b>22 bytes</b> (length <code>0x16</code>, against the raw read <code>0x1E</code>, one bit off). Codeword 3 reads <code>68</code> = “h” (<a href="results/read_soft_L7.txt">read_soft_L7.txt</a>).</li>
+<li><b>Soft-decision decoding.</b> Reed–Solomon over GF(256) is also linear over GF(2). Once the header, terminator, padding and the ASCII top bits are fixed, every codeword is a known constant plus a linear function of the unknown message bits. Ordered-statistics decoding (order 2) picks the most reliable positions, solves for the rest, and ranks candidates by the <i>image</i> residual. Then a greedy pass flips single bits (<a href="work/decode_osd.py">decode_osd.py</a>).
+<ul>
+<li>Assuming nothing about the text, or only <code>http</code>: no readable result (too many unknowns for the evidence).</li>
+<li>Assuming <code>https</code> (5 characters): the decoder returns <b><code>https://qrco.de/bbh4qI</code></b>. It found “<code>://qrco.de/</code>”, a real short-link domain, with no prompting.</li>
+<li>Assuming <code>https://</code>, <code>https://qrco.de/</code> or <code>https://qrco.de/b</code> gives the same codeword, and so do the alternative grid <code>(451.48, 184.97, 2.161, 2.323)</code> (<a href="results/decode_osd.txt">decode_osd.txt</a>).</li>
+</ul></li>
+<li><b>Verification</b> (<a href="results/verify_decode.txt">verify_decode.txt</a>, <a href="results/verify_alternatives.txt">verify_alternatives.txt</a>). The full binary model of the decoded code (every module known, only the kernel and offset fitted) leaves rms <b>0.419</b> pixel levels. 300 decoys with the same structure, <code>https://qrco.de/b</code> plus 5 random characters, leave 0.550 ± 0.018 (best 0.499), so the decode is 7.3 σ better. None of the 366 single-character changes to the code part fits better (best 0.479). The same text with masks 0–6 scores 0.61–0.86, without the ECI header 0.75, and unrelated URLs 0.70–0.76. A clean drawing of the decoded matrix is read correctly by ZXing.</li>
+</ol>
+<p class="note">The <code>qrco.de/bXXXXX</code> form, the UTF-8 ECI header and the rounded “eye” finder patterns are typical of <b>QR Code Generator PRO</b> (qr-code-generator.com) “dynamic” codes. The QR stores only a short link, and the site redirects it to a target that can be changed later.</p>
+</section>
+
+<section id="codewords">
+<h2>6. QR codeword table</h2>
+<p class="muted small">Version 2-L: 34 data + 10 error-correction codewords, read in the standard zigzag order. “Raw read” is the first-pass soft reading (format fixed, nothing else assumed). Orange = wrong in the raw read.</p>
+<div id="cwtable"></div>
+</section>
+
+<section id="qrviz">
+<h2>7. QR visualizer</h2>
+<p>Hover over or tap a character to light up its 8 modules in the observed patch (left) and in the decoded code (right). The header, padding and error-correction codewords can be selected too.</p>
+<div class="msg" id="msgchars"></div>
+<div id="cwinfo" class="muted small" style="min-height:20px"></div>
+<div class="twocol" style="margin-top:8px">
+<div class="qrwrap"><img id="obsimg" src="img/qr_observed_zoom.png" alt="Observed hidden QR patch, zoomed"><canvas class="ov" id="obsov" width="624" height="672"></canvas></div>
+<div class="qrwrap"><canvas id="qrcanvas" width="600" height="600" style="background:#fff"></canvas></div>
+</div>
+</section>
+
+<section id="link">
+<h2>8. Step 4: the qrco.de link</h2>
+<p><code>https://qrco.de/bbh4qI</code> now returns HTTP 200 with the page “QRCG | QR Code unavailable. Uh-oh! Someone pulled the plug. This QR Code is unavailable. It may be from an account that is currently deactivated or blocked.” (<a href="src/qrco/page.html">src/qrco/page.html</a>). QR Code Generator PRO turns off dynamic codes when a trial or subscription ends, so the redirect target set by the puzzle maker, which held the final “code”, is gone.</p>
+<ul class="notes">
+<li>Two neighbouring IDs, <code>bbh4qJ</code> and <code>bbh4qi</code>, return a byte-identical “unavailable” page, while a badly formed ID redirects to the help centre. So the site cannot confirm which code existed. The evidence for <code>bbh4qI</code> comes from the image alone.</li>
+<li>The Wayback Machine has no capture of <code>qrco.de/bbh4qI</code> or of the Google Doc, and web searches for the link, the doc ID and the doc's header text find nothing.</li>
+</ul>
+</section>
+
+<section id="key">
+<h2>9. Full key table (ROT47)</h2>
+<p>The only cipher in the chain is ROT47 (the rest is encoding: binary ASCII and a QR code). Each of the 94 printable characters is listed. ROT47 swaps characters in 47 pairs, so the table works in both directions: <i>cipher → plain</i> and <i>plain → cipher</i> are the same pairs.</p>
+<div class="keygrid">
+<div class=kp><b>!</b><span>&harr;</span><b>P</b></div>
+<div class=kp><b>&quot;</b><span>&harr;</span><b>Q</b></div>
+<div class=kp><b>#</b><span>&harr;</span><b>R</b></div>
+<div class=kp><b>$</b><span>&harr;</span><b>S</b></div>
+<div class=kp><b>%</b><span>&harr;</span><b>T</b></div>
+<div class=kp><b>&amp;</b><span>&harr;</span><b>U</b></div>
+<div class=kp><b>&#x27;</b><span>&harr;</span><b>V</b></div>
+<div class=kp><b>(</b><span>&harr;</span><b>W</b></div>
+<div class=kp><b>)</b><span>&harr;</span><b>X</b></div>
+<div class=kp><b>*</b><span>&harr;</span><b>Y</b></div>
+<div class=kp><b>+</b><span>&harr;</span><b>Z</b></div>
+<div class=kp><b>,</b><span>&harr;</span><b>[</b></div>
+<div class=kp><b>-</b><span>&harr;</span><b>\</b></div>
+<div class=kp><b>.</b><span>&harr;</span><b>]</b></div>
+<div class=kp><b>/</b><span>&harr;</span><b>^</b></div>
+<div class=kp><b>0</b><span>&harr;</span><b>_</b></div>
+<div class=kp><b>1</b><span>&harr;</span><b>`</b></div>
+<div class=kp><b>2</b><span>&harr;</span><b>a</b></div>
+<div class=kp><b>3</b><span>&harr;</span><b>b</b></div>
+<div class=kp><b>4</b><span>&harr;</span><b>c</b></div>
+<div class=kp><b>5</b><span>&harr;</span><b>d</b></div>
+<div class=kp><b>6</b><span>&harr;</span><b>e</b></div>
+<div class=kp><b>7</b><span>&harr;</span><b>f</b></div>
+<div class=kp><b>8</b><span>&harr;</span><b>g</b></div>
+<div class=kp><b>9</b><span>&harr;</span><b>h</b></div>
+<div class=kp><b>:</b><span>&harr;</span><b>i</b></div>
+<div class=kp><b>;</b><span>&harr;</span><b>j</b></div>
+<div class=kp><b>&lt;</b><span>&harr;</span><b>k</b></div>
+<div class=kp><b>=</b><span>&harr;</span><b>l</b></div>
+<div class=kp><b>&gt;</b><span>&harr;</span><b>m</b></div>
+<div class=kp><b>?</b><span>&harr;</span><b>n</b></div>
+<div class=kp><b>@</b><span>&harr;</span><b>o</b></div>
+<div class=kp><b>A</b><span>&harr;</span><b>p</b></div>
+<div class=kp><b>B</b><span>&harr;</span><b>q</b></div>
+<div class=kp><b>C</b><span>&harr;</span><b>r</b></div>
+<div class=kp><b>D</b><span>&harr;</span><b>s</b></div>
+<div class=kp><b>E</b><span>&harr;</span><b>t</b></div>
+<div class=kp><b>F</b><span>&harr;</span><b>u</b></div>
+<div class=kp><b>G</b><span>&harr;</span><b>v</b></div>
+<div class=kp><b>H</b><span>&harr;</span><b>w</b></div>
+<div class=kp><b>I</b><span>&harr;</span><b>x</b></div>
+<div class=kp><b>J</b><span>&harr;</span><b>y</b></div>
+<div class=kp><b>K</b><span>&harr;</span><b>z</b></div>
+<div class=kp><b>L</b><span>&harr;</span><b>{</b></div>
+<div class=kp><b>M</b><span>&harr;</span><b>|</b></div>
+<div class=kp><b>N</b><span>&harr;</span><b>}</b></div>
+<div class=kp><b>O</b><span>&harr;</span><b>~</b></div>
+</div>
+<p class="muted small">Characters used in this puzzle, cipher → plain: <code>9→h E→t A→p D→s i→: ^→/ 5→d @→o 4→c ]→. 8→g =→l 6→e &gt;→m F→u ?→n `→1 \→- _→0 z→K '→V $→S q→B B→q s→D e→6 t→E ~→O &lt;→k )→X %→T C→r &amp;→U +→Z }→N w→H (→W g→8 7→f 3→b v→G x→I "→Q :→i</code></p>
+</section>
+
+<section id="viz">
+<h2>10. Ciphertext visualizer</h2>
+<p>Each ciphertext character is shown with its ROT47 plaintext beneath it. Hover over a character to see the arithmetic.</p>
+<div class="ct" id="ctviz"></div>
+<div id="rotinfo" class="muted small"></div>
+</section>
+
+<section id="tool">
+<h2>11. ROT47 encoder / decoder</h2>
+<p>Type or paste text. ROT47 is its own inverse, so the same button encodes and decodes. Characters outside <code>!</code>…<code>~</code> (spaces, line breaks, non-ASCII) pass through unchanged.</p>
+<textarea id="rin" rows="3">9EEADi^^5@4D]8@@8=6]4@&gt;^5@4F&gt;6?E^5^`\_z'$qBseFt~&lt;FB)%F8C&amp;+}w(tg6_7_&amp;+3t+6vA8x\"^65:E</textarea>
+<div style="margin:8px 0"><button id="rgo">ROT47 →</button> <button id="rswap">use output as input</button> <span id="rcheck" class="muted small"></span></div>
+<textarea id="rout" rows="3" readonly></textarea>
+</section>
+
+<section id="negative">
+<h2>12. What was ruled out</h2>
+<div class="cards">
+<div class="card"><h3>Gyazo original</h3><p><code>i.gyazo.com/016258…jpg</code> and its thumbnails return 503 “temporarily unavailable”. The Wayback Machine has only the HTML page (2025). Reddit's own copies of the screenshot are used instead.</p></div>
+<div class="card"><h3>Other hiding places in the doc</h3><p>The text export holds only the header and footer. The HTML, DOCX, ODT and EPUB exports all embed the same 700×700 PNG, the same one served by the full-size <code>docs-images-rt</code> URL. The image has no alt text and no crop or colour changes.</p></div>
+<div class="card"><h3>PNG metadata and bit planes</h3><p>The PNG chunks are IHDR, pHYs, cHRM, IDAT and IEND, with no text chunks. Bit planes 0–2 show nothing except the QR patch. The rest of the photo carries 8×8 JPEG block traces from an earlier save.</p></div>
+<div class="card"><h3>Direct QR scanning</h3><p>OpenCV <code>QRCodeDetector</code>/<code>QRCodeDetectorAruco</code> and ZXing-cpp were run on contrast stretches (0–2…0–4), 1–12× cubic, Lanczos and nearest-neighbour upscales, extra blur and three binarizers, and on grids sampled at hundreds of geometries and redrawn cleanly: no decode in any case (<a href="work/qr_direct.py">qr_direct.py</a>, <a href="work/qr_zxing.py">qr_zxing.py</a>).</p></div>
+<div class="card"><h3>Version 1 or 3</h3><p>The finder sizes and spacing fit only a version-2 grid (correlation 0.71 against 0.25 and 0.41). The 3-module period visible along the timing row comes from data leaking through the blur, not from a different module size.</p></div>
+<div class="card"><h3>Decoding with no assumed prefix</h3><p>With no prefix, or only “http”, the soft decoder returns unreadable bytes. With “https” it settles on the same answer as with longer prefixes. Results built on the prefix guess are therefore checked separately by the decoy test.</p></div>
+</div>
+</section>
+
+<section id="open">
+<h2>13. Open questions</h2>
+<ul class="notes">
+<li><b>Where did <code>qrco.de/bbh4qI</code> point?</b> It was a dynamic QR whose owner account is deactivated, and nothing archived it. Only the puzzle maker (OP's friend) or QR Code Generator PRO could say.</li>
+<li>The screenshot's title “SEEK” and the doc title “SEEKING” suggest a themed chain (“Follow instructions”), so the target page may have held further steps.</li>
+<li>OP's later r/codes posts (2021-03-24) “My friend said I decoded this I’d get something.” and “Help decide this?” may be the next stage of the same game, but moderators removed them before any archive kept the text or images.</li>
+<li>The last 5 characters (<code>bh4qI</code>) rest on the image model. They are a 7.3 σ outlier against decoys and beat all 366 one-character changes, but the site gives no independent check.</li>
+</ul>
+</section>
+
+<section id="files">
+<h2>14. Files</h2>
+<ul class="notes small">
+<li><a href="src/">src/</a>: Reddit JSON (post, comments, OP history, removed posts), the screenshot and its preview, and <a href="src/gdoc/">src/gdoc/</a> (doc text export, header/footer XML, an excerpt of the doc model, image1.png). <a href="src/qrco/">src/qrco/</a> holds the qrco.de responses.</li>
+<li><a href="work/rot47.py">work/rot47.py</a>: ROT47 of the image text and of the damaged thread text.</li>
+<li><a href="work/qrlib.py">work/qrlib.py</a>: QR helpers (function patterns, format BCH, masks, zigzag placement, segment parser), tested against segno codes in <a href="results/test_qrlib.txt">results/test_qrlib.txt</a>.</li>
+<li><a href="work/qr_version_scan.py">qr_version_scan.py</a> → <a href="work/qrfit6.py">qrfit6.py</a> (learned-PSF model) → <a href="work/format_scan.py">format_scan.py</a> → <a href="work/read_soft.py">read_soft.py</a> → <a href="work/decode_osd.py">decode_osd.py</a> → <a href="work/verify_decode.py">verify_decode.py</a>, <a href="work/verify_alternatives.py">verify_alternatives.py</a>. Figures come from <a href="work/make_figures.py">make_figures.py</a>. <a href="work/qrfit5.py">qrfit5.py</a> is the earlier parametric-kernel model; <a href="work/simulate_render.py">simulate_render.py</a> simulates the degradation.</li>
+<li>Run them from this folder with Python 3.11 + numpy/scipy/Pillow (segno, zxing-cpp and reedsolo for the decoding and verification steps).</li>
+</ul>
+</section>
+</main>
+<footer>Report by the misc-crypto-mysteries project. No one was contacted and nothing was posted or submitted; the doc and the short link were only read.</footer>
+
+<script>
+const VIZ = {"m":["1111111000100001001111111","1000001011100110101000001","1011101010000001101011101","1011101001001001101011101","1011101011101110101011101","1000001010101001001000001","1111111010101010101111111","0000000010110000000000000","1101001100011100101110110","0110100111011101101010010","0000111100011000011101100","0101100111111010111110001","0011111100110010101100111","0101000100010000000110111","1011101010110101101011001","0111000111110110001100000","1100001111001100111110001","0000000010101110100010000","1111111010111101101011011","1000001000001010100011111","1011101001101001111110110","1011101010110111110110000","1011101001101101000101101","1000001010100010110001011","1111111011000010100011011"],"pos":[[24,24],[24,23],[23,24],[23,23],[22,24],[22,23],[21,24],[21,23],[20,24],[20,23],[19,24],[19,23],[18,24],[18,23],[17,24],[17,23],[16,24],[16,23],[15,24],[15,23],[14,24],[14,23],[13,24],[13,23],[12,24],[12,23],[11,24],[11,23],[10,24],[10,23],[9,24],[9,23],[9,22],[9,21],[10,22],[10,21],[11,22],[11,21],[12,22],[12,21],[13,22],[13,21],[14,22],[14,21],[15,22],[15,21],[16,22],[16,21],[17,22],[17,21],[18,22],[18,21],[19,22],[19,21],[20,22],[20,21],[21,22],[21,21],[22,22],[22,21],[23,22],[23,21],[24,22],[24,21],[24,20],[24,19],[23,20],[23,19],[22,20],[22,19],[21,20],[21,19],[15,20],[15,19],[14,20],[14,19],[13,20],[13,19],[12,20],[12,19],[11,20],[11,19],[10,20],[10,19],[9,20],[9,19],[9,18],[9,17],[10,18],[10,17],[11,18],[11,17],[12,18],[12,17],[13,18],[13,17],[14,18],[14,17],[15,18],[15,17],[21,18],[21,17],[22,18],[22,17],[23,18],[23,17],[24,18],[24,17],[24,16],[24,15],[23,16],[23,15],[22,16],[22,15],[21,16],[21,15],[20,15],[19,15],[18,15],[17,15],[16,15],[15,16],[15,15],[14,16],[14,15],[13,16],[13,15],[12,16],[12,15],[11,16],[11,15],[10,16],[10,15],[9,16],[9,15],[8,16],[8,15],[7,16],[7,15],[5,16],[5,15],[4,16],[4,15],[3,16],[3,15],[2,16],[2,15],[1,16],[1,15],[0,16],[0,15],[0,14],[0,13],[1,14],[1,13],[2,14],[2,13],[3,14],[3,13],[4,14],[4,13],[5,14],[5,13],[7,14],[7,13],[8,14],[8,13],[9,14],[9,13],[10,14],[10,13],[11,14],[11,13],[12,14],[12,13],[13,14],[13,13],[14,14],[14,13],[15,14],[15,13],[16,14],[16,13],[17,14],[17,13],[18,14],[18,13],[19,14],[19,13],[20,14],[20,13],[21,14],[21,13],[22,14],[22,13],[23,14],[23,13],[24,14],[24,13],[24,12],[24,11],[23,12],[23,11],[22,12],[22,11],[21,12],[21,11],[20,12],[20,11],[19,12],[19,11],[18,12],[18,11],[17,12],[17,11],[16,12],[16,11],[15,12],[15,11],[14,12],[14,11],[13,12],[13,11],[12,12],[12,11],[11,12],[11,11],[10,12],[10,11],[9,12],[9,11],[8,12],[8,11],[7,12],[7,11],[5,12],[5,11],[4,12],[4,11],[3,12],[3,11],[2,12],[2,11],[1,12],[1,11],[0,12],[0,11],[0,10],[0,9],[1,10],[1,9],[2,10],[2,9],[3,10],[3,9],[4,10],[4,9],[5,10],[5,9],[7,10],[7,9],[8,10],[8,9],[9,10],[9,9],[10,10],[10,9],[11,10],[11,9],[12,10],[12,9],[13,10],[13,9],[14,10],[14,9],[15,10],[15,9],[16,10],[16,9],[17,10],[17,9],[18,10],[18,9],[19,10],[19,9],[20,10],[20,9],[21,10],[21,9],[22,10],[22,9],[23,10],[23,9],[24,10],[24,9],[16,8],[16,7],[15,8],[15,7],[14,8],[14,7],[13,8],[13,7],[12,8],[12,7],[11,8],[11,7],[10,8],[10,7],[9,8],[9,7],[9,5],[9,4],[10,5],[10,4],[11,5],[11,4],[12,5],[12,4],[13,5],[13,4],[14,5],[14,4],[15,5],[15,4],[16,5],[16,4],[16,3],[16,2],[15,3],[15,2],[14,3],[14,2],[13,3],[13,2],[12,3],[12,2],[11,3],[11,2],[10,3],[10,2],[9,3],[9,2],[9,1],[9,0],[10,1],[10,0],[11,1],[11,0],[12,1],[12,0],[13,1],[13,0],[14,1],[14,0],[15,1],[15,0],[16,1],[16,0]],"cw":[113,164,22,104,116,116,112,115,58,47,47,113,114,99,111,46,100,101,47,98,98,104,52,113,73,0,236,17,236,17,236,17,236,17,147,155,254,83,149,237,208,185,46,99],"kind":["FFFFFFFFf........FFFFFFFF","FFFFFFFFf........FFFFFFFF","FFFFFFFFf........FFFFFFFF","FFFFFFFFf........FFFFFFFF","FFFFFFFFf........FFFFFFFF","FFFFFFFFf........FFFFFFFF","FFFFFFFFFFFFFFFFFFFFFFFFF","FFFFFFFFf........FFFFFFFF","ffffffFff........ffffffff","......F..................","......F..................","......F..................","......F..................","......F..................","......F..................","......F..................","......F.........FFFFF....","FFFFFFFFF.......FFFFF....","FFFFFFFFf.......FFFFF....","FFFFFFFFf.......FFFFF....","FFFFFFFFf.......FFFFF....","FFFFFFFFf................","FFFFFFFFf................","FFFFFFFFf................","FFFFFFFFf................"]};
+const RAW = "71 A4 1E 68 F4 34 50 73 36 2F 03 71 72 6A 6F 26 B4 67 2D 62 22 7C 34 25 8D 04 EC 11 EC 11 ED 11 CC 91 93 5B 66 53 84 6D 50 BB 2E 62".split(" ").map(h=>parseInt(h,16));
+const rot47 = s => Array.from(s).map(c=>{const o=c.charCodeAt(0);return (o>=33&&o<=126)?String.fromCharCode(33+((o-33+47)%94)):c}).join('');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hex = v => v.toString(16).toUpperCase().padStart(2,'0');
+// ---- ciphertext visualizer ----
+(function(){
+  const CT = "9EEADi^^5@4D]8@@8=6]4@>^5@4F>6?E^5^`\\_z'$qBseFt~<FB)%F8C&+}w(tg6_7_&+3t+6vA8x\\\"^65:E";
+  const box = document.getElementById('ctviz'), info = document.getElementById('rotinfo');
+  box.innerHTML = Array.from(CT).map((c,i)=>`<span data-i="${i}">${esc(c)}<span class="p">${esc(rot47(c))}</span></span>`).join('');
+  box.querySelectorAll(':scope > span').forEach(sp=>sp.addEventListener('mouseenter',()=>{
+    const c = CT[+sp.dataset.i], o=c.charCodeAt(0), p=rot47(c);
+    info.textContent = `#${+sp.dataset.i+1}: '${c}' (${o}) → 33 + ((${o} − 33 + 47) mod 94) = ${p.charCodeAt(0)} = '${p}'`;
+  }));
+})();
+// ---- encoder / decoder ----
+(function(){
+  const i=document.getElementById('rin'), o=document.getElementById('rout'), chk=document.getElementById('rcheck');
+  const go=()=>{o.value=rot47(i.value); chk.textContent = rot47(o.value)===i.value ? 'round trip OK' : 'round trip FAILED';};
+  document.getElementById('rgo').onclick=go;
+  document.getElementById('rswap').onclick=()=>{i.value=o.value;go();};
+  i.addEventListener('input',go); go();
+})();
+// ---- codeword table + QR visualizer ----
+(function(){
+  if(!VIZ) return;
+  const cw = VIZ.cw, pos = VIZ.pos, M = VIZ.m;
+  const role = k => k===0?'ECI 0111 + designator high nibble':k===1?'designator low nibble (26 = UTF-8) + byte mode 0100':k===2?'character count = 22':
+    k<=24?`message byte ${k-2}: '${String.fromCharCode(cw[k])}'`:k===25?'terminator 0000 + zero fill':k<=33?'pad byte':'error correction';
+  let h='<table class="cwt"><tr><th>#</th><th>decoded</th><th>bits</th><th>meaning</th><th>raw read</th></tr>';
+  cw.forEach((v,k)=>{const bad=RAW[k]!==v; h+=`<tr data-k="${k}"><td>${k}</td><td class="m">${hex(v)}</td><td class="m">${v.toString(2).padStart(8,'0')}</td><td>${esc(role(k))}</td><td class="${bad?'bad':'ok'}">${hex(RAW[k])}${bad?' ✗':''}</td></tr>`;});
+  h+='</table>';
+  document.getElementById('cwtable').innerHTML=h;
+  // message chips
+  const chips=document.getElementById('msgchars');
+  const items=[['hdr','hdr',[0,1,2]]];
+  for(let k=3;k<=24;k++) items.push([String.fromCharCode(cw[k]),'ch',[k]]);
+  items.push(['term/pad','hdr',[25,26,27,28,29,30,31,32,33]]);
+  items.push(['EC','hdr',[34,35,36,37,38,39,40,41,42,43]]);
+  chips.innerHTML = items.map((it,n)=>`<span class="${it[1]==='hdr'?'hdr':''}" data-n="${n}">${esc(it[0])}</span>`).join('');
+  const qc=document.getElementById('qrcanvas'), qx=qc.getContext('2d');
+  const ov=document.getElementById('obsov'), ox=ov.getContext('2d');
+  const Q=2, S=600/(25+2*Q);
+  // geometry of the observed zoom image (cols 440.., rows 172.., zoom 8)
+  const G={x0:451.38,y0:184.87,sx:2.17,sy:2.33,X0:440,Y0:172,Z:8};
+  function draw(sel){
+    qx.fillStyle='#fff'; qx.fillRect(0,0,600,600);
+    const hl=new Set(); sel.forEach(k=>{for(let b=0;b<8;b++){const p=pos[8*k+b]; hl.add(p[0]*25+p[1]);}});
+    for(let i=0;i<25;i++) for(let j=0;j<25;j++){
+      const d=M[i][j]==='1', on=hl.has(i*25+j);
+      qx.fillStyle = on ? (d?'#c2410c':'#fdba74') : (d?'#1b1d21':'#ffffff');
+      qx.fillRect((j+Q)*S,(i+Q)*S,Math.ceil(S),Math.ceil(S));
+    }
+    ox.clearRect(0,0,624,672);
+    ox.lineWidth=2.5;
+    hl.forEach(v=>{const i=Math.floor(v/25), j=v%25;
+      const x=(G.x0+j*G.sx-G.X0)*G.Z, y=(G.y0+i*G.sy-G.Y0)*G.Z, w=G.sx*G.Z, hh=G.sy*G.Z;
+      ox.strokeStyle = M[i][j]==='1' ? '#e8590c' : '#2a9df4'; ox.strokeRect(x+1,y+1,w-2,hh-2);});
+  }
+  const info=document.getElementById('cwinfo');
+  function pick(n){
+    chips.querySelectorAll('span').forEach(s=>s.classList.toggle('on',+s.dataset.n===n));
+    const ks=items[n][2]; draw(ks);
+    info.textContent = 'codeword' + (ks.length>1?'s ':' ') + ks.join(', ') + ': ' + ks.map(k=>hex(cw[k])).join(' ') + (ks.length===1&&ks[0]>=3&&ks[0]<=24 ? ` = '${String.fromCharCode(cw[ks[0]])}'` : '') + '  (orange = dark module, blue = light module)';
+  }
+  chips.querySelectorAll('span').forEach(s=>{s.addEventListener('mouseenter',()=>pick(+s.dataset.n)); s.addEventListener('click',()=>pick(+s.dataset.n));});
+  pick(1);
+})();
+</script>
+</body>
+</html>

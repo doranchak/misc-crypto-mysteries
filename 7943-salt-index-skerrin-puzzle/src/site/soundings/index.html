@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Soundings</title><style>*{box-sizing:border-box}body{margin:0;color:#212b2c;background:#fcfbf7;font:18px/1.5 Georgia,'Times New Roman',serif}a{color:inherit;text-underline-offset:.23em}a:hover{color:#b66e42}small,nav,button,label,footer,input,select,.mono{font:15px/1.5 Consolas,'Courier New',monospace}nav,footer{display:flex;align-items:center;justify-content:space-between;gap:1.2em;flex-wrap:wrap}button,input,select,textarea{font-size:16px;border:1px solid #8b948f;padding:.75rem;background:transparent;color:inherit;border-radius:0}button{cursor:pointer;background:#203330;color:white;padding:.78rem 1.5rem;border-color:transparent}button:hover{background:#ac4a2c;color:white}button:disabled{opacity:.55}h1,h2,h3{font-weight:400;line-height:1.12}p{max-width:65ch}a:focus-visible,button:focus-visible{outline:3px solid #d3844b;outline-offset:4px}input{min-width:0}body{overflow-wrap:anywhere}details{margin-top:1rem}summary{cursor:pointer}main{max-width:840px;margin:auto;padding:5vh 5vw}header{border-top:1px solid;border-bottom:1px solid;margin-top:50px;padding:30px 0 20px}h1{font-size:clamp(48px,8.4vw,90px);margin:0;letter-spacing:-.055em}h2{font-size:31px}form{margin:43px 0 13px}form div{display:flex;gap:9px;margin-top:10px}input{flex:1;text-transform:uppercase;letter-spacing:.03em;width:100%}@media(max-width:590px){form div{display:grid}input{font-size:14px}}article p{white-space:pre-line;line-height:1.65}article a{display:inline-block;margin:5px 20px 5px 0;font:16px Consolas,monospace}#status{display:block;margin-top:22px}footer{border-top:1px solid;margin-top:44px;padding:18px 0}body{color:#183c4b;background:#f6f6f0}h1{font-style:italic}button{background:#183c4b}article a,#status{color:#883e29}footer{color:#556c71}</style><body><main><nav><a href="../index.html">7943</a><a href="../wire/index.html">Wire</a></nav><header><h1>Soundings</h1><small>Hydrographic papers and photographic prints</small></header><form><label for="cat">Search by full shelf mark</label><div><input id="cat" name="mark" required maxlength="48" spellcheck="false" autocapitalize="characters" autocomplete="off"><button>Search</button></div></form><small id="status" role="status">Enter the 32 hexadecimal characters of your mark.</small><article></article><footer>Dated correspondence   /   II &nbsp; / &nbsp; Local search</footer></main><script src="vault.js"></script><script>
+
+const bytes=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+async function unseal(s,key){
+ if(!globalThis.crypto?.subtle)throw Error('Use a current desktop browser on HTTPS or open the supplied local HTML file.');
+ const data=bytes(s),mat=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),'PBKDF2',false,['deriveKey']);
+ const derived=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:data.slice(0,16),iterations:135000},mat,{name:'AES-GCM',length:256},false,['decrypt']);
+ try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},derived,data.slice(28))))}catch{return null}
+}
+
+const form=document.querySelector('form'),result=document.querySelector('article'),statusText=document.querySelector('#status');
+let urls=[];
+form.onsubmit=async ev=>{
+ ev.preventDefault();const term=form.elements.mark.value.toUpperCase().replace(/[\s-]/g,'');result.replaceChildren();
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ if(!/^[A-F0-9]{32}$/.test(term)){statusText.textContent='A catalogue mark has 32 hexadecimal characters.';return}
+ form.querySelector('button').disabled=true;
+ try{
+ statusText.textContent='Searching…';
+ let row;
+ for(let item of vault){row=await unseal(item,term);if(row)break}
+ statusText.textContent=row?'Accession   /   '+term:'No entry under that mark.';
+ if(row){
+ const put=(tag,txt)=>{let el=document.createElement(tag);el.textContent=txt;result.append(el);return el};
+ put('h2',row.title);put('p',row.body);
+ for(let [name,b64] of row.files){
+ let a=put('a','Save '+name),type={zip:'application/zip',png:'image/png',pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',wav:'audio/wav',csv:'text/csv'}[name.split('.').pop()]||'application/octet-stream';
+ let u=URL.createObjectURL(new Blob([bytes(b64)],{type}));urls.push(u);a.href=u;a.download=name;
+ }
+ }
+ }catch(err){statusText.textContent=err.message}finally{form.querySelector('button').disabled=false}
+}
+</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6c60c4bac77073c',t:'MTc5NzY3OTU0MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6c60c4bac77073c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>

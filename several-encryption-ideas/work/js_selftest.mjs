@@ -1,0 +1,35 @@
+// Runs the page's <script id="core"> in Node and checks all three round trips on the full ciphertexts.
+// Usage: node work/js_selftest.mjs   (prints booleans/counts only; plaintext stays in private/)
+import fs from 'fs'; import path from 'path'; import vm from 'vm';
+const base = path.dirname(path.dirname(new URL(import.meta.url).pathname));
+const html = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
+const core = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const D = JSON.parse(html.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1]);
+const words = html.match(/<script type="text\/plain" id="words">([\s\S]*?)<\/script>/)[1];
+const ctx = { atob: s => Buffer.from(s, 'base64').toString('latin1'), btoa: s => Buffer.from(s, 'latin1').toString('base64'), Map, Math, Float64Array, Error };
+vm.createContext(ctx); vm.runInContext(core + '\n;globalThis.api={c1Encrypt,c1Decrypt,c2Unfold,c2Fold,c2Encode,c2Bits,c2BuildDict,c2Viterbi,c3Encrypt,c3Decrypt,c3String,hexToLatin1,latin1ToHex};', ctx);
+const A = ctx.api;
+const pt = fs.readFileSync(path.join(base, 'private/plaintext_yefim.txt'), 'utf8');
+const L = s => s.toUpperCase().replace(/[^A-Z]/g, '');
+const r = {};
+const d1 = A.c1Decrypt(D.c1);
+r.c1_decrypt_letters_match = L(d1) === L(pt);
+r.c1_reencrypt_exact = A.c1Encrypt(d1) === D.c1;
+r.c2_refold_exact = A.c2Fold(A.c2Unfold(D.c2)) === D.c2;
+r.c2_encode_plaintext_exact = A.c2Encode(pt) === D.c2;
+A.c2BuildDict(words);
+const seg = A.c2Viterbi(A.c2Unfold(D.c2)).join('').toUpperCase();
+const lcs = (a, b) => { let prev = new Int32Array(b.length + 1); for (let i = 1; i <= a.length; i++) { const cur = new Int32Array(b.length + 1);
+  for (let j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]); prev = cur; } return prev[b.length]; };
+r.c2_blind_decode_letters = seg.length; r.c2_blind_lcs_letters = lcs(seg, L(pt)); r.c2_blind_accuracy = +(r.c2_blind_lcs_letters / L(pt).length).toFixed(3);
+const d3 = A.c3Decrypt(D.c3);
+r.c3_decrypt_words = d3.text.split(' ').length;
+r.c3_decrypt_equals_yefim_except_timeout = d3.text === pt.replace(/[’']/g, '').match(/[A-Za-z]+/g).join(' ').replace('time out', 'timeout');
+r.c3_reencrypt_exact = A.c3Encrypt(d3.text) === D.c3;
+r.c3_hex_roundtrip = A.hexToLatin1(A.latin1ToHex(D.c3)) === D.c3;
+const sample = 'Several encryption ideas, and every one of them is now verified.';
+r.sample_c1 = A.c1Decrypt(A.c1Encrypt(sample)) === sample.toUpperCase();
+r.sample_c2 = A.c2Bits(sample) === A.c2Unfold(A.c2Encode(sample));
+r.sample_c3 = A.c3Decrypt(A.c3Encrypt(sample)).text === sample.match(/[A-Za-z]+/g).join(' ');
+console.log(JSON.stringify(r, null, 1));
+fs.writeFileSync(path.join(base, 'results/js_selftest.json'), JSON.stringify(r, null, 1));

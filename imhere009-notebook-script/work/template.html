@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"A Code I Made Up 20ish Years Ago": u/ImHere009's notebook script, read (r/codes 18q794h)</title>
+<style>
+  :root { --ink:#1d2433; --mute:#5b6475; --line:#d9dee8; --blue:#1f4fc0; --green:#1b7a3a; --bg:#fbfaf7; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 80px; }
+  h1 { font-size: 1.7rem; line-height:1.25; margin: 0.2em 0 0.3em; }
+  h2 { font-size: 1.3rem; margin: 2.2em 0 0.6em; padding-top: 0.4em; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 1.4em 0 0.4em; }
+  a { color: #1a55b5; }
+  .sub { color: var(--mute); margin: 0 0 1em; }
+  .verdict { background: #eef8f0; border: 1px solid #b9dcc3; border-left: 6px solid var(--green); border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+  .verdict b.tag { display:inline-block; background:var(--green); color:#fff; padding:1px 8px; border-radius:4px; font-size:0.85rem; letter-spacing:0.03em; margin-right:6px; }
+  .plain { font-family: Georgia, "Times New Roman", serif; font-size: 1.08rem; background:#fff; border:1px solid var(--line); border-radius:6px; padding: 10px 14px; margin: 10px 0 0; }
+  nav.toc { background: var(--card); border:1px solid var(--line); border-radius:8px; padding: 10px 18px; }
+  nav.toc ol { margin: 6px 0; padding-left: 1.3em; columns: 2; column-gap: 32px; }
+  nav.toc li { margin: 2px 0; break-inside: avoid; }
+  figure { margin: 14px 0; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background:#fff; }
+  figcaption { color: var(--mute); font-size: 0.9rem; margin-top: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; background: var(--card); font-size: 0.95rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: middle; }
+  th { background: #f1f3f7; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  blockquote { margin: 10px 0; padding: 8px 14px; border-left: 4px solid #c9d3e6; background: #f5f7fb; border-radius: 0 6px 6px 0; }
+  blockquote cite { display:block; color: var(--mute); font-style: normal; font-size: 0.88rem; margin-top: 4px; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .tool { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .controls { display:flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; font-size: 0.92rem; }
+  .controls button, .controls select { font: inherit; padding: 4px 9px; border:1px solid #b8c2d6; border-radius: 5px; background:#fff; cursor:pointer; }
+  .controls button.on { background: var(--blue); color:#fff; border-color: var(--blue); }
+  code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+  .small { font-size: 0.88rem; color: var(--mute); }
+  ul.tight li { margin: 3px 0; }
+  /* photo overlay */
+  #ovWrap { position: relative; display:inline-block; max-width:100%; }
+  #ovWrap img { display:block; max-width:100%; border:1px solid var(--line); border-radius:6px; }
+  .wb { position:absolute; border: 2px solid transparent; border-radius: 3px; cursor: pointer; }
+  .wb:hover, .wb.sel { border-color: #e65100; background: rgba(255,193,7,0.18); }
+  .wb .lab { display:none; position:absolute; left:50%; top:100%; transform: translate(-50%, 1px); white-space:nowrap;
+             font: 700 11px/1.1 -apple-system, Helvetica, Arial, sans-serif; color:#fff; background: rgba(27,122,58,0.92); padding: 1px 4px; border-radius: 3px; pointer-events:none; z-index: 3; }
+  #ovWrap.labels .wb .lab, .wb:hover .lab, .wb.sel .lab { display:block; }
+  #ovInfo { min-height: 2.6em; font-size: 0.95rem; margin-top: 8px; }
+  /* glyph chips */
+  .line { display:flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-end; padding: 6px 0 8px; border-bottom: 1px dashed var(--line); }
+  .line .ln { width: 2.2em; color: var(--mute); font-size: 0.85rem; align-self: center; }
+  .chip { display:flex; flex-direction: column; align-items: center; }
+  .chip .en { font: 600 11px/1.2 ui-monospace, Menlo, monospace; color: var(--green); margin-top: 2px; }
+  .chip .tk { font: 10px/1.2 ui-monospace, Menlo, monospace; color: var(--mute); }
+  svg.word { overflow: visible; }
+  svg.word .st { fill:none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  svg.word .dt { fill: var(--ink); }
+  .keygrid { display:grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .kcell { background:#fff; border:1px solid var(--line); border-radius:6px; padding: 6px 4px 4px; text-align:center; }
+  .kcell .kl { font-weight: 700; }
+  .kcell .kd { font-size: 0.75rem; color: var(--mute); line-height: 1.2; }
+  textarea { width:100%; font: 15px/1.4 ui-monospace, Menlo, monospace; padding: 8px; border:1px solid #b8c2d6; border-radius:6px; }
+  #encOut, #decOut { background:#fdfdfb; border:1px solid var(--line); border-radius:6px; padding: 10px; min-height: 60px; overflow-x:auto; }
+  #pad { display:flex; flex-wrap: wrap; gap: 5px; }
+  #pad button { border:1px solid #c5cde0; background:#fff; border-radius:5px; padding: 3px 4px 1px; cursor:pointer; min-width: 44px; }
+  #pad button span { display:block; font: 10px/1.1 ui-monospace, Menlo, monospace; color: var(--mute); }
+  #pad button:hover { background:#fff7e0; }
+  #decText { font: 700 1.2rem/1.4 Georgia, serif; color: var(--green); min-height: 1.6em; margin: 6px 0; }
+  .pill { display:inline-block; font-size: 0.78rem; padding: 0 6px; border-radius: 9px; background:#eef1f7; color: var(--mute); }
+  @media (max-width: 760px) { nav.toc ol { columns: 1; } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<p class="small"><a href="../">← misc-crypto-mysteries</a></p>
+<h1>"This Is a Code I Made Up 20ish Years Ago So People Wouldn't Be Able to Read My Personal Notes"</h1>
+<p class="sub">r/codes <a href="https://www.reddit.com/r/codes/comments/18q794h/this_is_a_code_i_made_up_20ish_years_ago_so/">18q794h</a> by u/ImHere009, posted {{POST_DATE}} (flair: Unsolved). Read with the writer's own key, which they later posted to r/neography. Report written 2026-12-20.</p>
+
+<div class="verdict">
+  <p style="margin-top:0"><b class="tag">SOLVED</b> The page is plain English written in a home-made <b>alphabetic script</b>. Every consonant is an angular glyph hanging from a bar that runs along the top of each word. Vowels are small marks between the consonants, and they are turned sideways at the start and end of a word. Six common letter groups (SH, TH, WH, CH, ST, THE) have glyphs of their own, and a few strokes stand for -ING, -ED, a final S, a double letter, CK and an apostrophe.</p>
+  <p>All 134 written words read as ordinary English. The only gap is one ink blot, where the writer seems to have started a word and moved it to the next line:</p>
+  <div class="plain" id="plainLead"></div>
+  <p class="small" style="margin-bottom:0">Six days after this post, u/ImHere009 shared the same page on r/neography and posted a hand-written key in the comments (<a href="#key">reproduced below</a>). This report reads the r/codes photo with that key, word by word. It adds an overlay on the photo, a line-by-line glyph transcription, an English-to-script encoder and a glyph-keypad decoder.</p>
+</div>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#post">The post</a></li>
+  <li><a href="#reading">The reading</a></li>
+  <li><a href="#overlay">Photo overlay (hover a word)</a></li>
+  <li><a href="#key">The key: full glyph table and rules</a></li>
+  <li><a href="#transcription">Line-by-line glyph transcription</a></li>
+  <li><a href="#encoder">Encoder: English → script</a></li>
+  <li><a href="#decoder">Decoder: glyph keypad</a></li>
+  <li><a href="#notes">Notes on how the writer uses the script</a></li>
+  <li><a href="#how">How it was solved</a></li>
+  <li><a href="#sources">Sources, people and files</a></li>
+</ol>
+</nav>
+
+<h2 id="post">1. The post</h2>
+<div class="two">
+<div>
+<blockquote>I tried to write enough text to be able to give people a nice sample to work from. It's not exactly a 1:1 cipher but it's pretty close. I didn't put much thought into the creation of it, just made it up on the fly one day and it only evolved a little bit over time. If I were to recreate it now, I'm sure there are many things I would change.<br><br>Hope you guys have fun with it.<br><br>V sbyybjrq gur ehyrf
+<cite>u/ImHere009, r/codes, {{POST_DATE}}</cite></blockquote>
+<p class="small">"V sbyybjrq gur ehyrf" is the ROT13 line r/codes asks posters to add: it reads <i>I followed the rules</i>.</p>
+<p>Only two people replied. u/MachiiaIII wrote <i>"Aint no way on this green earth you are able to write like this with any sort of speed."</i> The writer answered that it is slower than normal writing, that the angles turn into curves when written fast, and that <i>"It wasn't made for speed, which is probably one of the things I would change if I were making it today."</i> Nobody posted a reading, and the thread stayed flaired Unsolved.</p>
+</div>
+<figure><a href="src/codes_18q794h_sample.jpeg"><img src="results/web_codes_18q794h_sample.jpg" alt="The r/codes photo: twelve lines of angular glyphs on ruled notebook paper"></a>
+<figcaption>The posted photo (<a href="https://i.redd.it/jwkfrt742c8c1.jpeg">i.redd.it/jwkfrt742c8c1.jpeg</a>, 3021×2591). Click for full size.</figcaption></figure>
+</div>
+
+<h2 id="reading">2. The reading</h2>
+<p>Line breaks follow the photo. Square brackets mark the two abbreviation examples (an -ING stroke and an -ED stroke written instead of the letters) and the ink blot.</p>
+<table id="readTable"><thead><tr><th class="num">Line</th><th>English</th></tr></thead><tbody></tbody></table>
+
+<h2 id="overlay">3. Photo overlay</h2>
+<div class="tool">
+  <div class="controls">
+    <button id="btnLabels">Show all readings</button>
+    <span class="small">Hover or tap a word on the photo. The boxes come from connected-component segmentation (<code>work/segment_words.py</code>) and were checked by eye.</span>
+  </div>
+  <div id="ovWrap"><img id="ovImg" src="results/web_codes_18q794h_sample.jpg" alt="sample photo with word boxes"></div>
+  <div id="ovInfo" class="small">Hover a word.</div>
+</div>
+
+<h2 id="key">4. The key</h2>
+<div class="two">
+<figure><a href="src/neography_key_original.jpeg"><img src="results/web_neography_key_original.jpg" alt="The writer's hand-written key"></a>
+<figcaption>u/ImHere009's key, posted 30 Dec 2023 in r/neography (comment <a href="https://www.reddit.com/r/neography/comments/18unkkk/comment/kfln5p3/">kfln5p3</a>, image <a href="https://i.redd.it/xtolckkxrh9c1.jpeg">i.redd.it/xtolckkxrh9c1.jpeg</a>). Later commenters thought it had been deleted, and u/nayazki2901 re-posted a copy on 18 May 2025. The original image file was still live on i.redd.it when this report was written.</figcaption></figure>
+<div>
+<h3>Rules, as written on the key</h3>
+<ul class="tight">
+  <li><b>Words are joined by a bar</b> along the top of the consonants (example: <i>cat</i>).</li>
+  <li><b>A final S</b>, in words that end in S, becomes a <b>curl</b> at the end of the bar (<i>dogs</i>).</li>
+  <li><b>Vowels at the start of a word are turned counter-clockwise</b>, and <b>vowels at the end are turned clockwise</b> (<i>agenda</i>). So A ^ becomes &lt; at the start and &gt; at the end. E −, I ··, O = and U · become |, :, || and ·.</li>
+  <li><b>Double letters</b> get a line sloping down onto the repeated letter (<i>letter</i>, <i>book</i>).</li>
+  <li><b>C and K are the same character.</b> In <b>CK</b> the line slopes up instead (<i>lock</i>).</li>
+  <li><b>-ING</b> can be replaced by a line sloping down through the bar (<i>taking</i>).</li>
+  <li><b>-ED</b> can be replaced by a short vertical line at the end of the bar (<i>waited</i>).</li>
+  <li><b>Apostrophes</b> are a dip in the bar (<i>can't</i>).</li>
+  <li>Punctuation: <b>.</b> → ^, <b>?</b> → v, <b>,</b> → a short vertical stroke, <b>" "</b> → corner brackets ⌐ ¬, <b>!</b> → x, <b>;</b> → ~v. The marks sit under the end of the word.</li>
+</ul>
+<h3>Two more conventions, seen in the sample and in the writer's comments</h3>
+<ul class="tight">
+  <li>A word that is only a vowel (<i>a</i>, <i>I</i>) has no bar, so the turned vowel gets a short <b>underline</b> instead.</li>
+  <li>The writer said they <i>"usually do all vowels before and after the final consonant as rotated vowels"</i>, so <i>you</i> ends with two turned vowels. They also said they <i>"always write the word 'is' with a standard S"</i>, and in this sample <i>this</i> and <i>has</i> keep a plain S too.</li>
+</ul>
+</div>
+</div>
+<h3>Full glyph table</h3>
+<p class="small">The glyphs below are redrawn from the key and the sample by <code>glyphs</code> in this page's script. They are drawn under a stub of the top bar, and their proportions are approximate. The photo of the key above is the authority. Q is always written with its U, as one QU glyph.</p>
+<div class="keygrid" id="keyGrid"></div>
+<h3>Letter → glyph, in words</h3>
+<table id="keyTable"><thead><tr><th>Letter(s)</th><th>Glyph (drawn)</th><th>Description</th><th>Example in the sample</th></tr></thead><tbody></tbody></table>
+
+<h2 id="transcription">5. Line-by-line glyph transcription</h2>
+<p>Each written word is redrawn from its glyph spelling, with the English underneath. Token notation:</p>
+<ul class="tight small">
+  <li>Uppercase is a consonant glyph or digraph (SH TH WH CH ST THE QU).</li>
+  <li>Lowercase is a vowel mark: <code>a&lt;</code> is turned counter-clockwise (start of word), <code>e&gt;</code> clockwise (end of word), and <code>a&lt;_</code> is a turned vowel with an underline.</li>
+  <li><code>=2</code> is the double-letter slope, <code>CK/</code> the CK slope and <code>~S</code> the final-S curl.</li>
+  <li><code>/ING</code> and <code>|ED</code> are the ending strokes, and <code>'</code> is the apostrophe dip.</li>
+</ul>
+<p>The same spelling is saved in <a href="results/transcription.json">results/transcription.json</a>, and the plain reading in <a href="results/plaintext.txt">results/plaintext.txt</a>.</p>
+<div class="tool" id="transLines"></div>
+
+<h2 id="encoder">6. Encoder: English → script</h2>
+<div class="tool">
+  <div class="controls">
+    <label><input type="checkbox" id="optDig" checked> digraph glyphs (SH TH WH CH ST THE)</label>
+    <label>final-S curl <select id="optCurl"><option value="auto">auto (like the sample)</option><option value="always">always</option><option value="never">never</option></select></label>
+    <label><input type="checkbox" id="optIng"> -ING stroke</label>
+    <label><input type="checkbox" id="optEd"> -ED stroke</label>
+    <button id="encDl">Download SVG</button>
+  </div>
+  <textarea id="encIn" rows="3">The quick brown fox jumps over the lazy dog. "Which" letters are combined? I can't tell!</textarea>
+  <div id="encOut"></div>
+  <p class="small">With "auto", a word-final S becomes a curl unless it follows A, I or U. That matches every final S on the r/codes page: <i>this, is, has</i> keep a plain S, while <i>notes, cases, letters, pairs, words, endings, includes, foxes, dogs</i> get the curl. The writer is not fully consistent, though: in their glossed samples <i>was</i> does take the curl. The writer used the -ING stroke only in their own example, and the -ED stroke in <i>jumped</i>, <i>recommended</i> and <i>enjoyed</i>, so both are optional here.</p>
+</div>
+
+<h2 id="decoder">7. Decoder: glyph keypad</h2>
+<div class="tool">
+  <p class="small" style="margin-top:0">To read another page in this script, such as the writer's longer samples in <a href="#how">§9</a>, click the glyphs of one word in order. The keypad builds the word, draws it and spells it out. <b>Space</b> starts a new word.</p>
+  <div id="pad"></div>
+  <div class="controls" style="margin-top:8px">
+    <button id="padBack">⌫ undo</button><button id="padSpace">space</button><button id="padClear">clear</button>
+  </div>
+  <div id="decOut"></div>
+  <div id="decText"></div>
+</div>
+
+<h2 id="notes">8. Notes on how the writer uses the script</h2>
+<table>
+<thead><tr><th>Feature</th><th class="num">Uses in the sample</th><th>Words</th></tr></thead>
+<tbody id="featTable"></tbody>
+</table>
+<ul class="tight">
+  <li><b>Not a cipher in the strict sense.</b> It is a one-to-one letter script (a "neography") with a few shorthand signs, so English spelling, word lengths and word shapes all come through. As the writer said, "It's not exactly a 1:1 cipher but it's pretty close."</li>
+  <li><b>Homographs.</b> Because C and K share a glyph, <i>face</i> and <i>fake</i> are spelled the same. In the r/neography thread u/JDude13 asked about this, and the writer said context decides.</li>
+  <li><b>Hard to tell apart in handwriting:</b>
+    <ul class="tight">
+      <li>C/K (L-shape) and D (the same with a short tick rising at the end of the foot).</li>
+      <li>F (foot to the left) and S (a short slanted tail).</li>
+      <li>T (an N-shape on the stem) and TH (the same with a small flag).</li>
+      <li>V (a two-legged cap) and W (a deeper cap with a dot inside).</li>
+    </ul>
+    In this sample every case is settled by context, since each candidate reading has to make an English word.</li>
+  <li><b>Vowel order.</b> Vowels in the middle of a word sit inside the box made by the bar and the stems, in spelling order, for example <i>JOINED</i> J·o·i·N·e·D. At the ends of words they are turned. In <i>YOU</i> both final vowels are turned, as the writer described.</li>
+  <li><b>Plain S or curl.</b> On this page <i>this</i>, <i>is</i> and <i>has</i> end in a plain S, and every other final S is a curl. In the glossed samples, <i>was</i> gets the curl, so the choice is a habit rather than a strict rule. The writer said <i>is</i> is always written with a plain S.</li>
+  <li><b>The ink blot</b> at the end of line 3 comes right before <i>SYMBOL.</i>, the first word of line 4. Most likely the writer started the word, ran out of room and blacked it out.</li>
+</ul>
+
+<h2 id="how">9. How it was solved</h2>
+<ol>
+  <li><b>Fetched the thread.</b> The r/codes post and its three comments came from the Arctic Shift archive, since reddit.com refuses scripted requests, and PullPush returned the same three. Nobody had solved it.</li>
+  <li><b>Found the key in the poster's history.</b> On {{NEO_DATE}}, six days later, u/ImHere009 posted the same page to r/neography as <a href="https://www.reddit.com/r/neography/comments/18unkkk/a_script_ive_been_using_for_almost_twenty_years/">"A script I've been using for almost twenty years."</a> (84 comments in the archive). The photo is a second shot of the same page. In reply to u/Eic17H, who asked for a key, they posted a hand-written <a href="https://www.reddit.com/r/neography/comments/18unkkk/comment/kfln5p3/">key</a> on the same day. On {{SAMPLES_DATE}} they added <a href="https://www.reddit.com/r/neography/comments/18unkkk/comment/kg6k13h/">two more sample texts</a>.</li>
+  <li><b>Read every word against the key.</b> Each of the 12 lines was cropped at full resolution and read glyph by glyph. Unclear words (LETTER, SUBREDDIT, HAVING, QUICK, DON'T, CODE) were zoomed further. The reading has no leftovers: every glyph group is an English word, the text is grammatical, and it describes the script's own rules. It also ends with the usual pangram nod: "quick foxes and lazy dogs".</li>
+  <li><b>Built the tools.</b> Word boxes come from ink connected components, assigned to lines and split at the widest gaps. Punctuation marks under the baseline are attached to the word on their left. One shared SVG glyph model drives the key table, the transcription, the encoder and the decoder.</li>
+</ol>
+<div class="two">
+<figure><a href="src/neography_samples_kg6k13h.jpeg"><img src="results/web_neography_samples_kg6k13h.jpg" alt="More samples by the writer"></a>
+<figcaption>The writer's extra samples for learners (r/neography comment kg6k13h, 3 Jan 2024), with their own English written under each line. The four lines are the quick-brown-fox pangram, "There was an old woman who lived in a shoe.", "Sally sells sea shells by the sea shore." and the library-card line from the <i>Arthur</i> theme song. These glossed lines are an independent check on the key. QUICK is written exactly as in the r/codes page (QU, turned I, CK slope), and SELLS/SHELLS use the double-letter slope and the final-S curl.</figcaption></figure>
+<figure><a href="src/neography_died_kfm1yb3.jpeg"><img src="results/web_neography_died_kfm1yb3.jpg" alt="The word died"></a>
+<figcaption>"The word 'died' looks like it's ready to brawl." (u/ImHere009, comment kfm1yb3). The thread enjoyed how the glyphs look like little figures.</figcaption></figure>
+</div>
+
+<h2 id="sources">10. Sources, people and files</h2>
+<h3>Threads and images</h3>
+<ul class="tight">
+  <li>r/codes post: <a href="https://www.reddit.com/r/codes/comments/18q794h/this_is_a_code_i_made_up_20ish_years_ago_so/">reddit.com/r/codes/comments/18q794h</a>, image <a href="https://i.redd.it/jwkfrt742c8c1.jpeg">i.redd.it/jwkfrt742c8c1.jpeg</a></li>
+  <li>r/neography post: <a href="https://www.reddit.com/r/neography/comments/18unkkk/a_script_ive_been_using_for_almost_twenty_years/">reddit.com/r/neography/comments/18unkkk</a>, image <a href="https://i.redd.it/4of45ftvhh9c1.jpeg">i.redd.it/4of45ftvhh9c1.jpeg</a> (the same page)</li>
+  <li>Key: comment <a href="https://www.reddit.com/r/neography/comments/18unkkk/comment/kfln5p3/">kfln5p3</a>, image <a href="https://i.redd.it/xtolckkxrh9c1.jpeg">i.redd.it/xtolckkxrh9c1.jpeg</a>. Re-posted by u/nayazki2901 in comment <a href="https://www.reddit.com/r/neography/comments/18unkkk/comment/mt0wrrr/">mt0wrrr</a> (2025-05-18).</li>
+  <li>Extra samples: comment <a href="https://www.reddit.com/r/neography/comments/18unkkk/comment/kg6k13h/">kg6k13h</a>. "died": comment <a href="https://www.reddit.com/r/neography/comments/18unkkk/comment/kfm1yb3/">kfm1yb3</a>.</li>
+  <li>Archive: <a href="https://arctic-shift.photon-reddit.com/">Arctic Shift</a> (posts and comments); PullPush was used as a cross-check.</li>
+</ul>
+<h3>People</h3>
+<ul class="tight">
+  <li><b>u/ImHere009</b>: invented the script in middle school and has used it for about twenty years. Posted the r/codes challenge, then the key, the rules and the samples on r/neography.</li>
+  <li><b>u/MachiiaIII</b>: the only human comment on the r/codes thread, about writing speed.</li>
+  <li>r/neography thread:
+    <ul class="tight">
+      <li><b>u/Eic17H</b> asked for the key.</li>
+      <li><b>u/JDude13</b> pointed out the C/K homographs.</li>
+      <li><b>u/Senior-Place7697</b>, <b>u/Prophitalyx</b>, <b>u/ratofthedesert</b> and <b>u/awhyeag</b> tried writing in the script. The writer's corrections to their attempts are the source of the turned-vowel and "is" conventions.</li>
+      <li><b>u/nayazki2901</b> re-posted the key.</li>
+      <li><b>u/Glass_Scene_25</b> asked how the script evolved. The writer replied that the turned vowels were <i>"just something I added as a kid to make it harder for someone to figure out"</i>.</li>
+    </ul></li>
+</ul>
+<h3>Files in this folder</h3>
+<ul class="tight small">
+  <li><code>src/</code>: the r/codes photo, the r/neography photo, the key, the extra samples and "died" (all by u/ImHere009), plus the post and comment JSON from Arctic Shift.</li>
+  <li><code>results/plaintext.txt</code>, <code>results/transcription.json</code> (glyph spelling per word), <code>results/word_boxes.json</code> (full-resolution pixel boxes), and <code>results/key.json</code>.</li>
+  <li><code>work/transcription.py</code> (the reading, glyph spelling → JSON), <code>work/segment_words.py</code> (word boxes), <code>work/draw_boxes.py</code> (check image), <code>work/build_report.py</code> + <code>work/template.html</code> (this page).</li>
+</ul>
+</main>
+
+<script>
+const TRANS = {{TRANS_JSON}};
+const BOXES = {{BOXES_JSON}};        // full-resolution pixel boxes per line
+const PHOTO_W = 3021, PHOTO_H = 2591;
+
+/* ---------- glyph model ---------- */
+// Consonant glyphs hang from the bar (y = 0) down to the baseline (y = 1), x in [0,1].
+// Each entry: list of polylines; "dots" optional.
+const glyphs = {
+  B:  {p:[[[.2,0],[.2,.5],[.8,.5],[.8,1],[.2,1]]], d:"stem, box to the lower right (a squared b/5)"},
+  C:  {p:[[[.2,0],[.2,1],[.8,1]]], d:"L: stem and foot to the right (same as K)"},
+  D:  {p:[[[.2,0],[.2,1],[.8,1],[.8,.72]]], d:"L with a short tick rising at the end of the foot"},
+  F:  {p:[[[.8,0],[.8,1],[.2,1]]], d:"stem and foot to the left"},
+  G:  {p:[[[.5,0],[.5,1]],[[.2,.68],[.8,.68]]], d:"stem crossed low (+)"},
+  H:  {p:[[[.6,0],[.6,.68]],[[.85,.68],[.2,.68],[.2,1]]], d:"stem on a crossbar whose left end drops"},
+  J:  {p:[[[.8,0],[.8,1],[.2,1],[.2,.55],[.8,.55]]], d:"stem with a closed box to the lower left (d)"},
+  K:  {p:[[[.2,0],[.2,1],[.8,1]]], d:"same glyph as C"},
+  L:  {p:[[[.2,0],[.2,1]],[[.2,.5],[.8,.5],[.8,1]]], d:"stem with an arch to the right (h)"},
+  M:  {p:[[[.62,0],[.62,1.15]],[[.15,.4],[.15,.75],[.88,.75]]], d:"a squared 4, stem running below the line"},
+  N:  {p:[[[.8,0],[.8,.5],[.2,.5],[.2,1],[.8,1]]], d:"stem to mid-height, then a bracket [ below it"},
+  P:  {p:[[[.5,0],[.5,1]],[[.2,1],[.2,.7],[.8,.7]]], d:"stem crossed low, left end dropping"},
+  QU: {p:[[[.5,0],[.5,1]],[[.15,1],[.15,.65],[.85,.65],[.85,1]]], d:"stem through a two-legged cap (three feet): Q, always with its U"},
+  R:  {p:[[[.8,0],[.8,1],[.2,1],[.2,.6]]], d:"stem with an open cup to the lower left"},
+  S:  {p:[[[.7,0],[.7,1],[.32,.74]]], d:"stem with a short tail slanting up-left"},
+  T:  {p:[[[.8,0],[.8,1],[.25,.55],[.25,1]]], d:"an N-shape whose right leg is the stem"},
+  V:  {p:[[[.5,0],[.5,.66]],[[.2,1],[.2,.66],[.8,.66],[.8,1]]], d:"stem on a small two-legged cap"},
+  W:  {p:[[[.5,0],[.5,.5]],[[.15,1],[.15,.5],[.85,.5],[.85,1]]], dots:[[.5,.78]], d:"stem on a deep cap with a dot inside"},
+  X:  {p:[[[.5,0],[.5,1]],[[.15,1],[.85,1]]], d:"inverted T (⊥)"},
+  Y:  {p:[[[.5,0],[.5,1]],[[.2,.36],[.8,.36]]], d:"stem crossed high (†)"},
+  Z:  {p:[[[.6,0],[.6,.66],[.25,1],[.82,1]]], d:"stem bending down-left into a foot"},
+  SH: {p:[[[.5,0],[.5,1]],[[.22,.72],[.5,1],[.78,.72]]], d:"arrow pointing down"},
+  TH: {p:[[[.8,0],[.8,1],[.25,.55],[.25,1]],[[.25,.55],[.05,.55]]], d:"T with a small flag on its left leg"},
+  WH: {p:[[[.5,0],[.5,.5]],[[.15,1],[.15,.5],[.85,.5],[.85,1]],[[.5,.22],[.78,.22]]], dots:[[.5,.78]], d:"W with a short arm on the stem"},
+  CH: {p:[[[.2,0],[.2,1],[.8,1]],[[.2,.55],[.65,.55]]], d:"E-shape (C with a middle arm)"},
+  ST: {p:[[[.85,0],[.85,1]],[[.12,.6],[.3,1],[.5,.66],[.68,1],[.85,1]]], d:"stem with a w-zigzag"},
+  THE:{p:[[[.8,0],[.8,1],[.25,.55],[.25,1]],[[.8,.3],[1.05,.3]]], d:"T with a flag on the stem: the word THE"},
+};
+const vowels = {
+  a: {n:[[[.1,.62],[.27,.42],[.44,.62]]], ccw:[[[.42,.36],[.12,.52],[.42,.68]]], cw:[[[.12,.36],[.42,.52],[.12,.68]]], d:"^  (start <, end >)"},
+  e: {n:[[[.08,.5],[.46,.5]]], ccw:[[[.27,.32],[.27,.68]]], cw:[[[.27,.32],[.27,.68]]], d:"−  (turned |)"},
+  i: {n:[], nd:[[.14,.5],[.4,.5]], ccw:[], ccwd:[[.27,.38],[.27,.62]], cw:[], cwd:[[.27,.38],[.27,.62]], d:"··  (turned :)"},
+  o: {n:[[[.08,.43],[.46,.43]],[[.08,.57],[.46,.57]]], ccw:[[[.2,.32],[.2,.68]],[[.34,.32],[.34,.68]]], cw:[[[.2,.32],[.2,.68]],[[.34,.32],[.34,.68]]], d:"=  (turned ||)"},
+  u: {n:[], nd:[[.27,.5]], ccw:[], ccwd:[[.27,.5]], cw:[], cwd:[[.27,.5]], d:"·  (turned ·)"},
+};
+const CW = 20, VW = 12, H = 30, PAD = 6;
+
+/* units: {g}, {v, rot}, {apos}, {blot}; word flags: dbl on units, ck, curl, suffix, under, qopen, qclose, punct */
+function wordFromTokens(toks) {
+  const w = {units:[], curl:false, suffix:null, punct:[], qopen:false, qclose:false, under:false};
+  toks.forEach((t, k) => {
+    if (t === '"') { if (w.units.length === 0) w.qopen = true; else w.qclose = true; return; }
+    if ('.,?!;'.includes(t) && t.length === 1) { w.punct.push(t); return; }
+    if (t === '=2') { w.units[w.units.length-1].dbl = true; return; }
+    if (t === 'CK/') { w.units.push({g:'C', ck:true}); return; }
+    if (t === '~S') { w.curl = true; return; }
+    if (t === '/ING') { w.suffix = 'ING'; return; }
+    if (t === '|ED') { w.suffix = 'ED'; return; }
+    if (t === "'") { w.units.push({apos:true}); return; }
+    if (t === 'BLOT') { w.units.push({blot:true}); return; }
+    const m = t.match(/^([aeiou])(<|>)?(_)?$/);
+    if (m) { w.units.push({v:m[1], rot: m[2] === '<' ? 'ccw' : m[2] === '>' ? 'cw' : null}); if (m[3]) w.under = true; return; }
+    w.units.push({g:t});
+  });
+  return w;
+}
+
+function englishWord(s, opts) {
+  // s: uppercase letters + apostrophes. returns word object
+  const w = {units:[], curl:false, suffix:null, punct:[], qopen:false, qclose:false, under:false};
+  if (opts.dig && s === 'THE') { w.units.push({g:'THE'}); return w; }
+  if (opts.ing && /[^AEIOU']ING$/.test(s) && s.length > 4) { s = s.slice(0,-3); w.suffix = 'ING'; }
+  else if (opts.ed && /[^AEIOU']ED$/.test(s) && s.length > 3) { s = s.slice(0,-2); w.suffix = 'ED'; }
+  if (s.length > 2 && s.endsWith('S') && !s.endsWith('SS') && !w.suffix) {
+    const prev = s[s.length-2];
+    if (opts.curl === 'always' || (opts.curl === 'auto' && !'AIU'.includes(prev))) { w.curl = true; s = s.slice(0,-1); }
+  }
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i], two = s.substr(i,2);
+    if (c === "'") { w.units.push({apos:true}); i++; continue; }
+    if (two === 'CK') { w.units.push({g:'C', ck:true}); i += 2; continue; }
+    if (opts.dig && ['SH','TH','WH','CH','ST'].includes(two)) { w.units.push({g:two}); i += 2; continue; }
+    if (c === 'Q') { w.units.push({g:'QU'}); i += (s[i+1] === 'U') ? 2 : 1; continue; }
+    if ('AEIOU'.includes(c)) w.units.push({v:c.toLowerCase(), rot:null});
+    else if (/[A-Z]/.test(c)) w.units.push({g: c === 'K' ? 'K' : c});
+    i++;
+  }
+  // doubles
+  const out = [];
+  for (const u of w.units) {
+    const p = out[out.length-1];
+    if (p && !p.apos && !u.apos && ((u.g && p.g === u.g && !u.ck) || (u.v && p.v === u.v && !p.dbl))) { p.dbl = true; continue; }
+    out.push(u);
+  }
+  w.units = out;
+  // turned vowels at the ends
+  const cons = w.units.map((u,k) => u.g ? k : -1).filter(k => k >= 0);
+  if (cons.length === 0) { w.units.forEach(u => { if (u.v) u.rot = 'ccw'; }); w.under = true; }
+  else {
+    w.units.forEach((u,k) => { if (u.v && k < cons[0]) u.rot = 'ccw'; if (u.v && k > cons[cons.length-1]) u.rot = 'cw'; });
+  }
+  return w;
+}
+
+function poly(pts, x0, y0, sx, sy) { return pts.map(([x,y]) => `${(x0 + x*sx).toFixed(1)},${(y0 + y*sy).toFixed(1)}`).join(' '); }
+
+function drawWord(w) {
+  // returns {svg, width}
+  let x = PAD + (w.qopen ? 8 : 0), parts = [], barStart = null, barEnd = null, dips = [], marks = [];
+  const top = 14;  // bar y
+  w.units.forEach((u, k) => {
+    if (u.apos) { dips.push(x + 2); x += 5; return; }
+    if (u.blot) { parts.push(`<rect x="${x}" y="${top}" width="${CW}" height="${H}" rx="6" fill="#111"/>`); x += CW + 4; return; }
+    if (u.g) {
+      const G = glyphs[u.g] || glyphs.C;
+      if (barStart === null) barStart = x;
+      G.p.forEach(pl => parts.push(`<polyline class="st" points="${poly(pl, x, top, CW, H)}"/>`));
+      (G.dots || []).forEach(([dx,dy]) => parts.push(`<circle class="dt" cx="${x + dx*CW}" cy="${top + dy*H}" r="1.9"/>`));
+      if (u.dbl) marks.push(`<polyline class="st" points="${x + 0.05*CW},${top - 9} ${x + 0.55*CW},${top}"/>`);
+      if (u.ck) marks.push(`<polyline class="st" points="${x + 0.35*CW},${top} ${x + 0.95*CW},${top - 9}"/>`);
+      x += CW; barEnd = x;
+    } else if (u.v) {
+      const V = vowels[u.v], key = u.rot || 'n';
+      (V[key] || []).forEach(pl => parts.push(`<polyline class="st" points="${poly(pl, x, top, VW*1.6, H)}"/>`));
+      (V[key + 'd'] || []).forEach(([dx,dy]) => parts.push(`<circle class="dt" cx="${x + dx*VW*1.6}" cy="${top + dy*H}" r="1.9"/>`));
+      if (u.dbl) marks.push(`<polyline class="st" points="${x},${top - 9} ${x + 0.5*VW},${top}"/>`);
+      x += VW;
+      if (barStart !== null && u.rot !== 'ccw') barEnd = x;
+    }
+  });
+  if (barStart !== null) {
+    let pts = [[barStart, top]];
+    dips.forEach(d => { if (d > barStart) pts.push([d - 3, top], [d, top + 6], [d + 3, top]); });
+    pts.push([barEnd, top]);
+    parts.push(`<polyline class="st" points="${pts.map(p => p.join(',')).join(' ')}"/>`);
+    if (w.curl) parts.push(`<path class="st" d="M${barEnd},${top} q5,0 5,-6 a3.2,3.2 0 1 0 -5.5,1.5"/>`);
+    if (w.suffix === 'ING') parts.push(`<polyline class="st" points="${barEnd - 5},${top - 8} ${barEnd + 4},${top + 9}"/>`);
+    if (w.suffix === 'ED') parts.push(`<polyline class="st" points="${barEnd},${top} ${barEnd},${top + 11}"/>`);
+  } else if (w.under) {
+    parts.push(`<polyline class="st" points="${PAD},${top + H + 3} ${x},${top + H + 3}"/>`);
+  }
+  let xe = Math.max(x, barEnd || 0);
+  if (w.qopen) parts.push(`<polyline class="st" points="${PAD + 1},${top + 12} ${PAD + 1},${top + 2} ${PAD + 5},${top - 1}"/>`);
+  if (w.qclose) { parts.push(`<polyline class="st" points="${xe + 3},${top - 1} ${xe + 7},${top + 2} ${xe + 7},${top + 12}"/>`); xe += 9; }
+  w.punct.forEach(p => {
+    const px = xe + 1, py = top + H + 4;
+    if (p === '.') parts.push(`<polyline class="st" points="${px - 4},${py + 6} ${px},${py} ${px + 4},${py + 6}"/>`);
+    if (p === ',') parts.push(`<polyline class="st" points="${px},${py - 2} ${px},${py + 7}"/>`);
+    if (p === '?') parts.push(`<polyline class="st" points="${px - 4},${py} ${px},${py + 6} ${px + 4},${py}"/>`);
+    if (p === '!') parts.push(`<polyline class="st" points="${px - 4},${py} ${px + 4},${py + 7}"/><polyline class="st" points="${px + 4},${py} ${px - 4},${py + 7}"/>`);
+    if (p === ';') parts.push(`<path class="st" d="M${px - 9},${py + 1} q2,-3 4,0 t4,0 M${px - 2},${py} L${px + 1},${py + 6} L${px + 5},${py}"/>`);
+    xe += 10;
+  });
+  const width = xe + PAD;
+  parts.push(...marks);
+  return {width, inner: parts.join('')};
+}
+function svgWord(w, scale) {
+  const d = drawWord(w), s = scale || 1, h = 58;
+  return `<svg class="word" width="${(d.width*s).toFixed(0)}" height="${(h*s).toFixed(0)}" viewBox="0 0 ${d.width} ${h}">${d.inner}</svg>`;
+}
+function readWord(w) {
+  let s = '';
+  w.units.forEach(u => {
+    if (u.apos) s += "'"; else if (u.blot) s += '[blot]';
+    else if (u.g) { let g = u.ck ? 'CK' : (u.g === 'C' || u.g === 'K') ? 'C/K' : u.g; s += u.dbl ? g + g : g; }
+    else if (u.v) { const c = u.v.toUpperCase(); s += u.dbl ? c + c : c; }
+  });
+  if (w.curl) s += 'S';
+  if (w.suffix) s += w.suffix;
+  if (w.qopen) s = '"' + s; if (w.qclose) s += '"';
+  return s + w.punct.join('');
+}
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- reading ---------- */
+const plainLines = TRANS.map(l => l.words.map(w => w.text).join(' '));
+document.getElementById('plainLead').textContent = plainLines.join(' ').replace(/\s+/g, ' ');
+document.querySelector('#readTable tbody').innerHTML = plainLines.map((t,i) => `<tr><td class="num">${i+1}</td><td>${esc(t)}</td></tr>`).join('');
+
+/* ---------- overlay ---------- */
+(function () {
+  const wrap = document.getElementById('ovWrap'), info = document.getElementById('ovInfo');
+  BOXES.forEach((line, li) => (line || []).forEach((b, wi) => {
+    const w = TRANS[li].words[wi]; if (!w) return;
+    const d = document.createElement('div'); d.className = 'wb';
+    d.style.left = (100*b[0]/PHOTO_W) + '%'; d.style.top = (100*b[1]/PHOTO_H) + '%';
+    d.style.width = (100*(b[2]-b[0])/PHOTO_W) + '%'; d.style.height = (100*(b[3]-b[1])/PHOTO_H) + '%';
+    d.innerHTML = `<span class="lab">${esc(w.text)}</span>`;
+    const show = () => { wrap.querySelectorAll('.wb.sel').forEach(e => e.classList.remove('sel')); d.classList.add('sel');
+      info.innerHTML = `Line ${li+1}, word ${wi+1}: <b>${esc(w.text)}</b> &nbsp; <span class="mono">${esc(w.glyphs.join(' '))}</span> &nbsp; ${svgWord(wordFromTokens(w.glyphs), 0.8)}`; };
+    d.addEventListener('mouseenter', show); d.addEventListener('click', show);
+    wrap.appendChild(d);
+  }));
+  const btn = document.getElementById('btnLabels');
+  btn.onclick = () => { wrap.classList.toggle('labels'); btn.classList.toggle('on'); btn.textContent = wrap.classList.contains('labels') ? 'Hide readings' : 'Show all readings'; };
+})();
+
+/* ---------- key grid + table ---------- */
+(function () {
+  const order = ['B','C','D','F','G','H','J','K','L','M','N','P','QU','R','S','T','V','W','X','Y','Z','SH','TH','WH','CH','ST','THE'];
+  const examples = {};
+  TRANS.forEach(l => l.words.forEach(w => w.glyphs.forEach(t => { const g = t === 'CK/' ? 'C' : t; if (!examples[g]) examples[g] = []; if (examples[g].length < 3 && !examples[g].includes(w.text)) examples[g].push(w.text); })));
+  let html = '', rows = '';
+  order.forEach(g => {
+    const w = {units:[{g}], punct:[]};
+    html += `<div class="kcell">${svgWord(w, 1.3)}<div class="kl">${g === 'C' ? 'C = K' : g === 'K' ? 'K = C' : g}</div><div class="kd">${glyphs[g].d}</div></div>`;
+    rows += `<tr><td><b>${g}</b></td><td>${svgWord(w, 1)}</td><td>${glyphs[g].d}</td><td>${esc((examples[g] || []).join(', ') || '(not in sample)')}</td></tr>`;
+  });
+  ['a','e','i','o','u'].forEach(v => {
+    const cell = rot => svgWord({units:[{v, rot}], punct:[]}, 1.3);
+    html += `<div class="kcell">${cell(null)}${cell('ccw')}${cell('cw')}<div class="kl">${v.toUpperCase()}</div><div class="kd">${vowels[v].d}</div></div>`;
+    rows += `<tr><td><b>${v.toUpperCase()}</b> (vowel)</td><td>${svgWord({units:[{v,rot:null}],punct:[]},1)} ${svgWord({units:[{v,rot:'ccw'}],punct:[]},1)} ${svgWord({units:[{v,rot:'cw'}],punct:[]},1)}</td><td>${vowels[v].d}; middle / start / end</td><td>${esc((examples[v] || []).join(', '))}</td></tr>`;
+  });
+  const extra = [
+    ['double letter', ['L','e','T','=2','e','R'], 'line sloping down onto the repeated letter', 'LETTER, COMMON, SUBREDDIT, SEE, BEEN, ALL'],
+    ['CK', ['C','R','a','CK/'], 'line sloping up from the C/K', 'CRACK, QUICK'],
+    ['final S', ['N','o','T','e','~S'], 'curl at the end of the bar', 'NOTES, CASES, WORDS, DOGS …'],
+    ['-ING', ['H','a','V','/ING'], 'line sloping down through the end of the bar', '"HAV[ING]"'],
+    ['-ED', ['J','u','M','P','|ED'], 'short vertical at the end of the bar', '"JUMP[ED]", RECOMMENDED, ENJOYED'],
+    ["apostrophe", ['D','o','N',"'",'T'], 'dip in the bar', "DON'T (twice)"],
+    ['quotes', ['"','TH','a','T','"',','], 'corner brackets; comma = short stroke below', '"THAT", "WHEN", "START"'],
+    ['period', ['R','e','a','D','.'], '^ under the end of the word', 'READ. SYMBOL. CODE. …'],
+    ['one-vowel word', ['i<_'], 'turned vowel with an underline', 'A, I'],
+  ];
+  extra.forEach(([name, toks, d, ex]) => rows += `<tr><td><b>${name}</b></td><td>${svgWord(wordFromTokens(toks), 1)}</td><td>${d}</td><td>${esc(ex)}</td></tr>`);
+  document.getElementById('keyGrid').innerHTML = html;
+  document.querySelector('#keyTable tbody').innerHTML = rows;
+})();
+
+/* ---------- transcription ---------- */
+(function () {
+  let html = '';
+  TRANS.forEach((l, li) => {
+    html += `<div class="line"><span class="ln">L${li+1}</span>` + l.words.map(w =>
+      `<div class="chip">${svgWord(wordFromTokens(w.glyphs), 0.9)}<div class="en">${esc(w.text)}</div><div class="tk">${esc(w.glyphs.join(' '))}</div></div>`).join('') + `</div>`;
+  });
+  document.getElementById('transLines').innerHTML = html;
+})();
+
+/* ---------- feature table ---------- */
+(function () {
+  const feats = [['digraph TH', t => t === 'TH'], ['digraph WH', t => t === 'WH'], ['digraph CH', t => t === 'CH'], ['digraph ST', t => t === 'ST'], ['digraph SH', t => t === 'SH'],
+    ['word glyph THE', t => t === 'THE'], ['final-S curl', t => t === '~S'], ['double-letter slope', t => t === '=2'], ['CK slope', t => t === 'CK/'],
+    ['-ING stroke', t => t === '/ING'], ['-ED stroke', t => t === '|ED'], ['apostrophe dip', t => t === "'"], ['turned vowel at start', t => /^[aeiou]</.test(t)], ['turned vowel at end', t => /^[aeiou]>/.test(t)], ['QU glyph', t => t === 'QU']];
+  document.getElementById('featTable').innerHTML = feats.map(([n, f]) => {
+    const ws = []; let c = 0;
+    TRANS.forEach(l => l.words.forEach(w => { const k = w.glyphs.filter(f).length; if (k) { c += k; if (!ws.includes(w.text)) ws.push(w.text); } }));
+    return `<tr><td>${n}</td><td class="num">${c}</td><td>${esc(ws.join(', ') || '—')}</td></tr>`;
+  }).join('');
+})();
+
+/* ---------- encoder ---------- */
+(function () {
+  const inp = document.getElementById('encIn'), out = document.getElementById('encOut');
+  const opt = () => ({dig: document.getElementById('optDig').checked, curl: document.getElementById('optCurl').value,
+                      ing: document.getElementById('optIng').checked, ed: document.getElementById('optEd').checked});
+  function encodeText(text) {
+    const o = opt(), words = [];
+    text.split(/\s+/).filter(Boolean).forEach(raw => {
+      let s = raw.toUpperCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      let qo = false, qc = false, punct = [];
+      if (s.startsWith('"')) { qo = true; s = s.slice(1); }
+      while (/[.,?!;:"]$/.test(s)) { const c = s.slice(-1); s = s.slice(0,-1); if (c === '"') qc = true; else punct.unshift(c === ':' ? ';' : c); }
+      s = s.replace(/[^A-Z']/g, '');
+      if (!s) return;
+      const w = englishWord(s, o); w.qopen = qo; w.qclose = qc; w.punct = punct; words.push(w);
+    });
+    return words;
+  }
+  function render() {
+    const ws = encodeText(inp.value);
+    out.innerHTML = ws.map(w => `<span title="${esc(readWord(w))}" style="display:inline-block;margin:0 2px 6px">${svgWord(w, 1.1)}</span>`).join('');
+  }
+  ['input','change'].forEach(ev => document.querySelectorAll('#encIn, #optDig, #optCurl, #optIng, #optEd').forEach(e => e.addEventListener(ev, render)));
+  document.getElementById('encDl').onclick = () => {
+    const ws = encodeText(inp.value); let x = 0, y = 0, inner = '', lineH = 60, maxW = 900, totW = 0;
+    ws.forEach(w => { const d = drawWord(w); if (x + d.width > maxW && x > 0) { x = 0; y += lineH; } inner += `<g transform="translate(${x},${y})">${d.inner}</g>`; x += d.width + 4; totW = Math.max(totW, x); });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totW}" height="${y + lineH}" viewBox="0 0 ${totW} ${y + lineH}"><style>.st{fill:none;stroke:#1d2433;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.dt{fill:#1d2433}</style><rect width="100%" height="100%" fill="#fff"/>${inner}</svg>`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'})); a.download = 'imhere009-script.svg'; a.click();
+  };
+  render();
+})();
+
+/* ---------- decoder keypad ---------- */
+(function () {
+  const pad = document.getElementById('pad'), out = document.getElementById('decOut'), txt = document.getElementById('decText');
+  let words = [[]];
+  const keys = [];
+  ['B','C','D','F','G','H','J','L','M','N','P','QU','R','S','T','V','W','X','Y','Z','SH','TH','WH','CH','ST','THE'].forEach(g => keys.push([g, g === 'C' ? 'C/K' : g]));
+  ['a','e','i','o','u'].forEach(v => { keys.push([v, v.toUpperCase()]); keys.push([v + '<', v.toUpperCase() + ' start']); keys.push([v + '>', v.toUpperCase() + ' end']); });
+  [['=2','double'],['CK/','CK'],['~S','final S'],['/ING','-ING'],['|ED','-ED'],["'","apos"],['a<_','A alone'],['i<_','I alone'],['"','quote'],['.','.'],[',',','],['?','?']].forEach(k => keys.push(k));
+  keys.forEach(([tok, label]) => {
+    const b = document.createElement('button');
+    let demo;
+    if (['=2','~S','/ING','|ED',"'"].includes(tok)) demo = wordFromTokens(tok === "'" ? ['C',"'",'T'] : tok === '=2' ? ['T','=2'] : ['T', tok]);
+    else if (tok === 'CK/') demo = wordFromTokens(['CK/']);
+    else if (tok === '"') demo = wordFromTokens(['"','T','"']);
+    else if ('.,?'.includes(tok)) demo = wordFromTokens(['T', tok]);
+    else demo = wordFromTokens([tok]);
+    b.innerHTML = svgWord(demo, 0.75) + `<span>${esc(label)}</span>`;
+    b.onclick = () => { words[words.length-1].push(tok); render(); };
+    pad.appendChild(b);
+  });
+  document.getElementById('padBack').onclick = () => { const w = words[words.length-1]; if (w.length) w.pop(); else if (words.length > 1) words.pop(); render(); };
+  document.getElementById('padSpace').onclick = () => { if (words[words.length-1].length) words.push([]); render(); };
+  document.getElementById('padClear').onclick = () => { words = [[]]; render(); };
+  function render() {
+    const ws = words.filter(w => w.length).map(wordFromTokens);
+    out.innerHTML = ws.map(w => `<span style="display:inline-block;margin:0 2px">${svgWord(w, 1.1)}</span>`).join('') || '<span class="small">Click glyphs to build a word.</span>';
+    txt.textContent = ws.map(readWord).join(' ');
+  }
+  render();
+})();
+</script>
+</body>
+</html>

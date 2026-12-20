@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocky Top climbing-gym chalkboard cipher: solved (ROCKYTOP octal)</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#2f6b55;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --hl:#fde68a;--board:#24292b;--chalk:#f1d9a0;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#7cc4a6;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018;--hl:#6b5a1e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.mono{font-family:var(--mono)}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.answer{background:var(--board);color:var(--chalk);border-radius:10px;padding:22px 26px;font:600 22px/1.5 "Chalkboard SE","Comic Sans MS",ui-rounded,sans-serif;
+  letter-spacing:.03em;box-shadow:inset 0 0 0 6px #d9d5cc33}
+.answer .sic{opacity:.75;font-weight:400;font-size:14px;letter-spacing:0}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 18px;margin-top:22px}
+.toc ol{margin:6px 0;padding-left:22px;columns:2 260px}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}}
+figure{margin:0}
+.photo img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.photo figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.L{font:700 17px var(--mono);color:var(--accent);width:70px}
+td.tri{font:600 15px var(--mono);letter-spacing:.08em}
+td.tri.amb{color:var(--warn)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;width:70px}
+.keycols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;align-items:start}
+.digits{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.digits div{background:var(--board);color:var(--chalk);border-radius:8px;padding:6px 12px;text-align:center;font:700 22px var(--mono)}
+.digits div span{display:block;font:500 13px var(--mono);opacity:.8}
+.digits div.o{outline:2px solid var(--warn)}
+pre.ct{font:600 15px/1.6 var(--mono);background:var(--board);color:var(--chalk);border-radius:8px;padding:12px 16px;overflow-x:auto;letter-spacing:.04em}
+ul.notes li{margin:6px 0}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+.steps li{margin:6px 0}
+/* visualizer */
+.boardtxt{background:var(--board);color:var(--chalk);border-radius:10px;padding:14px 18px;font:600 17px/1.75 var(--mono);letter-spacing:.05em;overflow-x:auto}
+.boardtxt .bl{white-space:nowrap}
+.boardtxt .bl .ln{color:#ffffff55;font-size:12px;margin-right:12px}
+.boardtxt span.tk{border-radius:3px;cursor:pointer;padding:0 1px}
+.boardtxt span.tk.alt{color:#9fd3c7}
+.boardtxt span.tk.on{background:#fde68a;color:#24292b}
+.stream{display:flex;flex-wrap:wrap;gap:12px 10px;margin-top:14px}
+.word{display:flex;gap:3px}
+.cd{display:flex;flex-direction:column;align-items:center;min-width:50px;padding:3px 4px 4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-family:var(--mono);line-height:1.25}
+.cd .t{font-size:12px;letter-spacing:.06em}
+.cd .d{font-size:11px;color:var(--muted)}
+.cd .d b{color:var(--warn)}
+.cd .p{font-size:18px;font-weight:700;color:var(--accent);border-top:1px dashed var(--line);width:100%;text-align:center;margin-top:2px;min-height:1.3em}
+.cd.punct{background:var(--soft)}
+.cd.on{outline:2px solid var(--warn);outline-offset:1px;background:var(--hl)}
+.hidept .cd .p{color:transparent}
+.explain{font-family:var(--mono);font-size:14px;min-height:3.2em;margin:10px 0;padding:8px 12px;border-radius:6px;background:var(--soft);white-space:pre-wrap}
+.ctrl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;margin:8px 0}
+/* encoder / decoder */
+.ed label{display:block;margin:10px 0 3px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ed label.inl{display:inline;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);margin:0 12px 0 4px}
+.ed textarea{width:100%;font:14px/1.5 var(--mono);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);min-height:84px;resize:vertical}
+.ed .out{font:14px/1.6 var(--mono);padding:8px 10px;border:1px dashed var(--line);border-radius:6px;min-height:2.4em;overflow-wrap:anywhere;white-space:pre-wrap}
+.ed .out .amb{background:var(--warn-soft);color:var(--warn);border-radius:3px}
+.ed .msg{font-size:13px;color:var(--muted);margin-top:4px;min-height:1.2em}
+.ed .msg.bad{color:var(--warn)}
+.selftest{font-family:var(--mono);font-size:13px;margin-top:12px;padding:6px 10px;border-radius:6px;background:var(--good-soft);color:var(--good)}
+.selftest.fail{background:var(--warn-soft);color:var(--warn)}
+footer{max-width:1100px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>Rocky Top climbing-gym chalkboard cipher: solved</h1>
+<div class="sub">Two posts by <a href="https://www.reddit.com/user/jakedramose/">u/jakedramose</a> on 17 June 2025 about a code a staff member wrote on a chalkboard at their climbing gym, “Rocky Top”:
+<a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/in_desperate_need_of_help/">“In desperate need of help”</a> (r/Cipher 1ldgfkk) and
+<a href="https://old.reddit.com/r/codes/comments/1ldhi3q/stumped_and_needing_help/">“Stumped and needing help”</a> (r/codes 1ldhi3q).
+Both posts show the same chalkboard photo.</div>
+<div class="status">Solved by u/Shadow_Spade (r/codes, 18 June 2025). Verified here: re-encoding the plaintext reproduces all 219 characters on the board.</div>
+</header>
+<main>
+
+<section id="answer" style="margin-top:24px">
+<div class="answer">If the climb goes, well andgood. If it refuses to go, we shall pretend it goes.
+<div class="sic">The board has no space between “and” and “good” (one space group, <code>RRR</code>, is missing). Otherwise the text is exactly as decoded. 79 characters, 79 three-letter groups.</div></div>
+<p>The clue words under the drawing decode to <b>Fire</b>, <b>Wizard</b> and <b>Dragon</b>, with capital first letters, as the gym's hint said.</p>
+<p><b>Method in one line:</b> undo the run-length shorthand (<code>3R</code> = <code>RRR</code>), cut the letters into groups of three, and read each group as octal digits using the gym's name as the digit key
+<b>R O C K Y T O P = 0 1 2 3 4 5 6 7</b>. The first digit says letter (4 = <code>Y</code>) or space/punctuation (0 = <code>R</code>). The other two digits make a number from 0 to 63: 0–25 = A–Z and 38–63 = a–z.
+Because ROCKYTOP has two O's, every <code>O</code> can be 1 or 6. That is why the same group stands for both <i>d</i> and <i>i</i> (the clash OP spotted in WIZARD).</p>
+</section>
+
+<nav class="toc" aria-label="contents"><b>Contents</b>
+<ol>
+<li><a href="#source">Sources, people and citations</a></li>
+<li><a href="#board">The chalkboard</a></li>
+<li><a href="#transcription">Transcription</a></li>
+<li><a href="#method">How the cipher works</a></li>
+<li><a href="#key">Full key table</a></li>
+<li><a href="#visualizer">Visualizer</a></li>
+<li><a href="#encoder">Encoder / decoder</a></li>
+<li><a href="#verify">Verification</a></li>
+<li><a href="#negative">Other ideas in the threads, and what was ruled out</a></li>
+<li><a href="#open">Open questions</a></li>
+</ol></nav>
+
+<section id="source">
+<h2>1. Sources, people and citations</h2>
+<table>
+<thead><tr><th>What</th><th>Where</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Post A</td><td><a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/in_desperate_need_of_help/">r/Cipher 1ldgfkk “In desperate need of help”</a><br><span class="small muted">2025-06-17 06:52 UTC, 16 comments archived</span></td>
+<td>Image <a href="https://i.redd.it/q7g2v7h6qf7f1.png">i.redd.it/q7g2v7h6qf7f1.png</a> (1080×471). Hints: O's are letters; a number multiplies the next letter; the clues underneath spell fire, wizard, dragon; the letters come from the gym's name “Rocky top”. “1 person is confirmed to have solved it.”</td></tr>
+<tr><td>Post B</td><td><a href="https://old.reddit.com/r/codes/comments/1ldhi3q/stumped_and_needing_help/">r/codes 1ldhi3q “Stumped and needing help”</a><br><span class="small muted">2025-06-17 08:06 UTC, 21 comments</span></td>
+<td>Image <a href="https://i.redd.it/wc4i6igd3g7f1.png">i.redd.it/wc4i6igd3g7f1.png</a> (1080×479). Same hints plus a typed transcription. Ends with the line “V sbyybjrq gur ehyf” (ROT13 for “I followed the ruls”, sic).</td></tr>
+<tr><td>Removed first try</td><td>r/codes 1ldh07o “Stumped in need of help”<br><span class="small muted">2025-06-17 07:31 UTC</span></td>
+<td>Removed by the moderators for missing a transcription (<a href="https://www.reddit.com/r/codes/comments/1ldh07o/comment/my85ow5/">codes-ModTeam</a>). Same photo (<a href="https://i.redd.it/luy23jn4xf7f1.png">luy23jn4xf7f1.png</a>); its last line is “V sbyybjrq gur ehyrf” = “I followed the rules”. Text read from the Arctic Shift archive.</td></tr>
+</tbody></table>
+
+<h3>People</h3>
+<ul class="notes">
+<li><a href="https://www.reddit.com/user/jakedramose/">u/jakedramose</a> (OP): posted the puzzle, <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/my8bxoj/">a corrected transcript</a>, his own <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/mydmxn6/">notes</a>, and the observation that <code>YTO</code> is both I and D in WIZARD (<a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/comment/my9u1wb/">comment</a>). He <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/myf8ufe/">thanked u/Shadow_Spade</a> for the solve.</li>
+<li><a href="https://www.reddit.com/user/Shadow_Spade/">u/Shadow_Spade</a>: <b>the solution</b>, <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/myeanmq/">comment myeanmq</a> (2025-06-18 04:56 UTC): “a slightly custom octal code, where ROCKYTOP represents the values 01234567”, O = 1 or 6, Y/R first letter = letter/symbol, capitals 0–31 octal, lower case 46–77 octal, space <code>RRR</code>, comma <code>RRK</code>, period <code>RRO</code>, and the plaintext.</li>
+<li><a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a>: caught the transcript errors (zeros for O's; <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/my9s5az/">line 2 ends <code>2YOY</code>, not <code>2YOK</code></a>), hinted that <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/my9n2il/">the spaces are encrypted</a>, and called the r/Cipher AI answer <a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/comment/myepx9a/">“Brainless AI decryption”</a>.</li>
+<li><a href="https://www.reddit.com/user/SCAV_player/">u/SCAV_player</a>: <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/my8p7q8/">each letter is 3 cipher characters</a>, and the two D's may differ by case.</li>
+<li><a href="https://www.reddit.com/user/CipherPhyber/">u/CipherPhyber</a>: <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/mycly7k/">clue lengths are 3× the words</a>; <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/mydtecb/"><code>RRR</code> = space, <code>RRO</code> = period</a>; a <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/myena1n/">JavaScript partial decode</a> from the clue words; and the <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/myeo6lv/">octal idea</a>, dropped because ROCKYTOP has only 7 different letters.</li>
+<li><a href="https://www.reddit.com/user/Pitiful-Recording-22/">u/Pitiful-Recording-22</a>: <a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/comment/my9t1ux/">aligned the clue groups</a> with DRAGON, FIRE, WIZARD.</li>
+<li><a href="https://www.reddit.com/user/ocbeersociety/">u/ocbeersociety</a>: answered <a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/comment/myasj3d/">“I followed the rules”</a> with a <a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/comment/mydz00s/">made-up substitution table</a> (see <a href="#negative">section 9</a>).</li>
+<li><a href="https://www.reddit.com/user/hopeyy2/">u/hopeyy2</a> suggested Russian; <a href="https://www.reddit.com/r/Cipher/comments/1ldgfkk/comment/mzopa6k/">u/YefimShifrin pointed to the r/codes solution</a>.</li>
+</ul>
+<p class="small muted">Archive access: post and comment JSON from the Arctic Shift API (<code>arctic-shift.photon-reddit.com/api/posts/ids</code>, <code>/api/comments/search?link_id=…</code>, <code>/api/posts/search?author=jakedramose</code>, <code>/api/comments/search?author=jakedramose</code>), saved in <a href="src/">src/</a> (the author files are cut down to the three puzzle threads).
+OP has no other posts or comments around that date, so there is no further context (no game, ARG or class); his other activity is in unrelated subreddits, months or years apart. OP said there was no contest or prize: <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/my8duge/">“It was put up by one of the employees, and there was no notice of a contest.”</a></p>
+</section>
+
+<section id="board">
+<h2>2. The chalkboard</h2>
+<div class="twocol">
+<figure class="photo"><a href="src/wc4i6igd3g7f1.png"><img src="img/board_rcodes.jpg" alt="chalkboard with seven lines of capital letters and digits, a wizard at bottom left and a fire-breathing dragon at right, and three short clue strings"></a>
+<figcaption>Photo from the r/codes post (click for the full PNG). The r/Cipher post has <a href="src/q7g2v7h6qf7f1.png">the same photo</a>, cropped a little differently.</figcaption></figure>
+<div>
+<p>Seven lines of chalk letters, all from <b>R O C K Y T P</b>, plus the digits <b>2 3 4</b>.
+A wizard (bottom left) and a dragon (right) breathe streams of fire at each other.
+Three clue strings sit under the art: one under the fire, one next to the wizard and one under the dragon.</p>
+<figure class="photo"><img src="img/clues.jpg" alt="clue strings YRTYTOYOPYTC, YCOYTOY2P2YOYOPYTO, YRKYOP2YOYT2YO2YOK">
+<figcaption>Clues: fire <code>YRTYTOYOPYTC</code>, wizard <code>YCOYTOY2P2YOYOPYTO</code>, dragon <code>YRKYOP2YOYT2YO2YOK</code>.</figcaption></figure>
+<p class="small muted">The blue bar under <code>CYP4RY</code> on line 4 was added to the photo, not drawn on the board. OP: <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/my9ujxq/">“Was edited on the original photo … Not relevant to the puzzle.”</a></p>
+</div></div>
+</section>
+
+<section id="transcription">
+<h2>3. Transcription</h2>
+<p>I read the board again from zoomed crops of both photos. It matches OP's <a href="https://www.reddit.com/r/codes/comments/1ldhi3q/comment/my8bxoj/">corrected transcript</a> plus u/YefimShifrin's fix (line 2 ends <code>2YOY</code>; OP's typed text had <code>2YOK</code>). Every “0”-looking character is the letter O, as the gym's first hint says.</p>
+<pre class="ct">1  YORYTK3RYPOY2TYTC3RYTRY2OYTOYOC2Y
+2  P3RYT2YO2YTCYP3RK3RYP2YTCY2OY2O3R2YOY
+3  OKYTOYT2YO2YO2YTO2RO3RYORYTK3RYTO
+4  YPO3RYOPYTCYTKYPCYPRYTCYP4RYPOYOY3RY
+5  T2YOY2RK3RYP2YTC3RYPRY2T2YOY2OY2O3RYO
+6  TYOPYTCYPOYTCYOKYTO3RYTOYPO3RYT2YO
+7  2YTCYP3RO
+
+fire     YRTYTOYOPYTC
+wizard   YCOYTOY2P2YOYOPYTO
+dragon   YRKYOP2YOYT2YO2YOK</pre>
+<p class="small muted">219 characters on the board; 237 letters after expansion = 79 groups of 3. Lines wrap in the middle of groups and even in the middle of a run (line 2 ends <code>…2YOY</code>, line 3 starts <code>OK…</code>).</p>
+</section>
+
+<section id="method">
+<h2>4. How the cipher works</h2>
+<ol class="steps">
+<li><b>Run-length expansion.</b> A digit multiplies the letter after it: <code>2Y</code> → <code>YY</code>, <code>3R</code> → <code>RRR</code>, <code>4R</code> → <code>RRRR</code>. The shorthand ignores group borders: <code>YTCYP4RYPO</code> → <code>YTC YPR RRR YPO</code> (“e”, “s”, space, “t”).</li>
+<li><b>Groups of three.</b> Cut the expanded string into 3-letter groups. Each group is one plaintext character, spaces and punctuation included.</li>
+<li><b>Digits from the gym's name.</b> Number the letters of ROCKYTOP from 0 to 7:
+<div class="digits"><div>R<span>0</span></div><div class="o">O<span>1</span></div><div>C<span>2</span></div><div>K<span>3</span></div><div>Y<span>4</span></div><div>T<span>5</span></div><div class="o">O<span>6</span></div><div>P<span>7</span></div></div>
+O is both 1 and 6, so a group with an O has two readings.</li>
+<li><b>First digit = type.</b> <code>Y</code> (4) = a letter; <code>R</code> (0) = space or punctuation. No other first letter occurs.</li>
+<li><b>Last two digits = octal number</b> <i>v</i> = 8·d₂ + d₃, from 0 to 63:
+<table style="max-width:640px;margin-top:6px"><thead><tr><th>Type</th><th>Octal</th><th>Decimal</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Y</code> letter</td><td>00–31</td><td>0–25</td><td>A–Z (A = 0)</td></tr>
+<tr><td><code>Y</code> letter</td><td>32–45</td><td>26–37</td><td>unused (no character)</td></tr>
+<tr><td><code>Y</code> letter</td><td>46–77</td><td>38–63</td><td>a–z (a = 38, z = 63)</td></tr>
+<tr><td><code>R</code> symbol</td><td>00 / 03 / 01 or 06</td><td></td><td>space / comma / period</td></tr>
+</tbody></table>
+Capitals count up from the bottom of the 6-bit range and lower case ends at the top (z = 63).</li>
+<li><b>Pick the reading that makes sense.</b> Most O-groups have only one reading that gives a valid character in context. The real clashes are listed in the <a href="#key">key table</a>; the plaintext picks one in each case.</li>
+</ol>
+<h3>Worked example: the fire clue</h3>
+<table style="max-width:820px"><thead><tr><th>Group</th><th>Digits</th><th>Octal value(s)</th><th>Decimal</th><th>Character</th></tr></thead><tbody>
+<tr><td class=tri>YRT</td><td>4 · 0 5</td><td>05</td><td>5</td><td><b>F</b> (capital, A = 0)</td></tr>
+<tr><td class=tri>YTO</td><td>4 · 5 (1 or 6)</td><td>51 or 56</td><td>41 or 46</td><td>d (41 − 38 = 3) or <b>i</b> (46 − 38 = 8)</td></tr>
+<tr><td class=tri>YOP</td><td>4 · (1 or 6) 7</td><td>17 or 67</td><td>15 or 55</td><td>P (capital 15) or <b>r</b> (55 − 38 = 17)</td></tr>
+<tr><td class=tri>YTC</td><td>4 · 5 2</td><td>52</td><td>42</td><td><b>e</b> (42 − 38 = 4)</td></tr>
+</tbody></table>
+<p>Reading: <b>Fire</b>.</p>
+<p>In WIZARD the same group <code>YTO</code> appears as both <b>i</b> (O = 6) and <b>d</b> (O = 1). In DRAGON the D is a capital, <code>YRK</code> = 03. So the “two different D's” that puzzled the threads are a capital D and a lower-case d.</p>
+</section>
+
+<section id="key">
+<h2>5. Full key table</h2>
+<p>Every character the system can write (A–Z, a–z, space, period, comma), with its digits and its 3-letter group. Orange groups have more than one reading, because O is both 1 and 6. “Count” = times the character appears in the decoded board text.</p>
+<div class="keycols">
+<div><table>
+<thead><tr><th>Char</th><th>Digits</th><th class="n">Value</th><th>Group</th><th>Same group as</th><th class="n">Count</th></tr></thead>
+<tbody>
+%%KEY_ROWS%%
+</tbody></table></div>
+<div>
+<h3 style="margin-top:0">Group → character (every group on the board and in the clues)</h3>
+<p class="small muted">All valid readings of each group. The one the text uses is in bold.</p>
+<table>
+<thead><tr><th>Group</th><th>Readings</th><th class="n">Board</th><th class="n">Clues</th></tr></thead>
+<tbody>
+%%TRI_ROWS%%
+</tbody></table>
+<h3>Ciphertext letters → digits</h3>
+<table><tbody>
+<tr><td class=tri>R</td><td>0</td></tr><tr><td class=tri>O</td><td>1 or 6</td></tr><tr><td class=tri>C</td><td>2</td></tr><tr><td class=tri>K</td><td>3</td></tr>
+<tr><td class=tri>Y</td><td>4</td></tr><tr><td class=tri>T</td><td>5</td></tr><tr><td class=tri>P</td><td>7</td></tr>
+<tr><td class=tri>2 3 4</td><td>repeat the next letter that many times</td></tr>
+</tbody></table>
+</div></div>
+<p class="small muted">The period's code is <code>RRO</code>, so it is 01 or 06; the board never says which. The digits 26–37 (octal 32–45) are unused here; the setter may have kept them for digits or other symbols.</p>
+</section>
+
+<section id="visualizer">
+<h2>6. Visualizer</h2>
+<p class="small">Hover or tap a card to see which chalk letters it comes from, or hover a chalk letter to see its group(s). Green letters on the board are run-length tokens such as <code>3R</code>, which can feed two groups.</p>
+<div class="ctrl"><label><input type="checkbox" id="hidept"> hide the plaintext (try it yourself)</label>
+<label>show: <select id="which"><option value="board">main text</option><option value="fire">fire clue</option><option value="wizard">wizard clue</option><option value="dragon">dragon clue</option></select></label></div>
+<div class="boardtxt" id="vzboard"></div>
+<div class="explain" id="vzexplain">Hover a group.</div>
+<div class="stream" id="vzstream"></div>
+</section>
+
+<section id="encoder" class="ed">
+<h2>7. Encoder / decoder</h2>
+<div class="twocol">
+<div>
+<label for="enc-in">Plaintext (A–Z, a–z, space, comma, period)</label>
+<textarea id="enc-in">If the climb goes, well andgood. If it refuses to go, we shall pretend it goes.</textarea>
+<div><input type="checkbox" id="enc-rle" checked><label class="inl" for="enc-rle">run-length shorthand (2Y, 3R …)</label>
+<input type="checkbox" id="enc-wrap"><label class="inl" for="enc-wrap">wrap at 36 like the board</label></div>
+<label>Ciphertext</label>
+<div class="out" id="enc-out"></div>
+<div class="msg" id="enc-msg"></div>
+</div>
+<div>
+<label for="dec-in">Ciphertext (spaces and line breaks are ignored)</label>
+<textarea id="dec-in"></textarea>
+<label>Plaintext</label>
+<div class="out" id="dec-out"></div>
+<div class="msg" id="dec-msg"></div>
+<p class="small muted">The decoder lists every reading of each word and keeps the most common English word (top 20,000 words of Norvig's <code>count_1w</code>), allowing one missing space. Words it cannot settle are shown as <span style="font-family:var(--mono)">[d|i]</span>-style choices.</p>
+</div></div>
+<div class="selftest" id="selftest">self-test not run</div>
+</section>
+
+<section id="verify">
+<h2>8. Verification</h2>
+<ul class="notes">
+<li><b>Exact re-encoding.</b> Encoding the plaintext with the rules above, then writing every run of 2 or more equal letters as <i>count+letter</i>, gives a 219-character string identical to the board (<a href="work/encode_check.py">work/encode_check.py</a>, <a href="results/encode_check.txt">results/encode_check.txt</a>). The page runs the same check in the self-test above.</li>
+<li><b>All 79 groups are valid.</b> Every group starts with Y or R and has at least one reading. Nine group types are ambiguous (<code>YOC YOK YOO YOP YOR YOT YOY YPO YTO</code>). Dictionary lookup word by word (<a href="work/resolve.py">work/resolve.py</a>, <a href="results/resolve_log.txt">log</a>) leaves one reading for 10 of the 16 words. The other 6 have only junk rivals: <i>If</i> (×2) vs “kf”, <i>it</i> (×2) vs “dt/dy/iy”, <i>to</i> vs “yo”, and <i>and·good</i> vs “ani·good”. In each case the common word is the obvious choice.</li>
+<li><b>Clue words</b> decode by the same rules to Fire, Wizard, Dragon (capitalised), so the clues are just the key in action. Their re-encodings match the board exactly too.</li>
+<li><b>Which O is which.</b> In the solution, 17 O's stand for 1 and 22 for 6 (counting the final period's O as 1).</li>
+<li><b>The missing space.</b> The only 7-group word, <code>YYO YOK YTO YTY YOY YOY YTO</code>, reads <i>andgood</i>. With the space the board would need 2 more characters (<code>3R</code>). This is the setter's slip. u/Shadow_Spade's posted answer quietly writes “well and good”.</li>
+</ul>
+</section>
+
+<section id="negative">
+<h2>9. Other ideas in the threads, and what was ruled out</h2>
+<ul class="notes">
+<li><b>“I followed the rules” (u/ocbeersociety, r/Cipher).</b> This is not a decryption. It is ROT13 of OP's own sign-off under the r/codes post, “V sbyybjrq gur ehyf”. The substitution table given later (Y=E, O=A, R=R, T=I, K=N, C=S, P=T) maps 7 letters to 7 letters and cannot produce that sentence from 219 characters. u/YefimShifrin called it AI output.</li>
+<li><b>Simple substitution of 3-letter groups</b> (u/Pitiful-Recording-22, CipherPhyber's JavaScript). It works for most groups, but it fails where <code>YTO</code> must be both i and d. The octal reading with O = 1 or 6 explains the clash.</li>
+<li><b>ASCII in octal</b> (u/CipherPhyber). Close, but not ASCII. ‘A’ is 0, not 101 octal. Space is 000, not 040. The 7-letter alphabet is really 8 digit positions, because O is used twice.</li>
+<li><b>Multiplying the ROCKYTOP numbers</b> (OP's attempt, with positions 1–8). This does not work: the values are digits of a positional number, not factors.</li>
+<li><b>Russian</b> (u/hopeyy2). No: the text is English.</li>
+</ul>
+</section>
+
+<section id="open">
+<h2>10. Open questions</h2>
+<ul class="notes">
+<li><b>Source of the sentence.</b> “If the climb goes, well and good. If it refuses to go, we shall pretend it goes.” In climbing slang a route “goes” if it can be climbed. Web searches for the exact wording (2026-12-19) found no published source, so it may be the setter's own line or a paraphrase.</li>
+<li><b>Unused codes.</b> The board does not show whether a period is 01 or 06, or what 26–37 and the other R-codes stand for (digits? other punctuation?).</li>
+<li><b>Board vs. OP's typed text.</b> OP's typed versions had zeros for O's and <code>2YOK</code> for <code>2YOY</code> at the end of line 2. Both are fixed here from the photo.</li>
+</ul>
+</section>
+
+</main>
+<footer>
+Puzzle: a staff member at a climbing gym, photographed and posted by u/jakedramose (r/Cipher 1ldgfkk, r/codes 1ldhi3q). Solution: u/Shadow_Spade.
+Report written 2026-12-19. Page built by <a href="work/build_report.py">work/build_report.py</a> from <a href="work/template.html">work/template.html</a>; decoder <a href="work/decode.py">work/decode.py</a>.
+</footer>
+<script>
+const LINES = %%LINES%%;
+const CLUES = %%CLUES%%;
+const PT = %%PT%%;
+const WORDS = "%%WORDS%%".split(" ");
+const RANK = new Map(WORDS.map((w, i) => [w, i]));
+const LET = "ROCKYTOP";
+const DIG = {R:[0], O:[1,6], C:[2], K:[3], Y:[4], T:[5], P:[7]};
+const PUNCT = {0:" ", 3:",", 1:".", 6:"."};
+const PCODE = {" ":0, ".":1, ",":3};
+
+function sym(f, v){
+  if (f === 4){ if (v >= 0 && v <= 25) return String.fromCharCode(65+v); if (v >= 38 && v <= 63) return String.fromCharCode(97+v-38); return null; }
+  if (f === 0) return (v in PUNCT) ? PUNCT[v] : null;
+  return null;
+}
+function combos(t){ const out=[]; for (const a of DIG[t[0]]||[]) for (const b of DIG[t[1]]||[]) for (const c of DIG[t[2]]||[]) out.push([a,b,c]); return out; }
+function readings(t){ const out=[]; for (const [a,b,c] of combos(t)){ const s=sym(a,8*b+c); if (s!==null && !out.includes(s)) out.push(s);} return out; }
+function digitsFor(t, ch){ for (const d of combos(t)) if (sym(d[0],8*d[1]+d[2]) === ch) return d; return null; }
+function expand(s){ return s.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/(\d+)([A-Z])/g, (m,n,l) => l.repeat(+n)); }
+function codeOf(ch){
+  if (ch in PCODE) return [0, PCODE[ch]>>3, PCODE[ch]&7];
+  if (ch >= "A" && ch <= "Z"){ const v=ch.charCodeAt(0)-65; return [4, v>>3, v&7]; }
+  if (ch >= "a" && ch <= "z"){ const v=ch.charCodeAt(0)-97+38; return [4, v>>3, v&7]; }
+  return null;
+}
+function encode(pt, rle){
+  let s = "", bad = [];
+  for (const ch of pt){ const c = codeOf(ch); if (!c){ if (ch !== "\n") bad.push(ch); continue; } s += c.map(d => LET[d]).join(""); }
+  if (rle) s = s.replace(/([A-Z])\1+/g, m => m.length + m[0]);
+  return {s, bad};
+}
+function caseOk(w){ return w === w.toLowerCase() || (w[0] === w[0].toUpperCase() && w.slice(1) === w.slice(1).toLowerCase()); }
+function resolveWord(opts){
+  let n = 1; for (const o of opts) n *= o.length;
+  if (n > 20000) return null;
+  let best = null, bestR = Infinity, all = [];
+  const rec = (i, acc) => { if (i === opts.length){ all.push(acc); return; } for (const c of opts[i]) rec(i+1, acc+c); };
+  rec(0, "");
+  for (const w of all){ if (!caseOk(w)) continue; const r = RANK.get(w.toLowerCase()); if (r !== undefined && r < bestR){ bestR = r; best = w; } }
+  if (best) return best;
+  for (const w of all){ for (let k=1; k<w.length; k++){ const a=w.slice(0,k), b=w.slice(k);
+    if (!caseOk(a) || b !== b.toLowerCase()) continue; const ra=RANK.get(a.toLowerCase()), rb=RANK.get(b);
+    if (ra !== undefined && rb !== undefined && Math.max(ra,rb) < bestR){ bestR = Math.max(ra,rb); best = w; } } }
+  return best;
+}
+function decode(ct){
+  const e = expand(ct); const groups = [];
+  for (let i=0; i+3<=e.length; i+=3) groups.push(e.slice(i,i+3));
+  const leftover = e.length % 3;
+  const parts = []; let word = [];
+  const flush = () => { if (!word.length) return; const opts = word.map(readings);
+    if (opts.some(o => !o.length)){ parts.push({amb:true, t: word.map((t,i)=> opts[i].length ? (opts[i].length>1? "["+opts[i].join("|")+"]" : opts[i][0]) : "{"+t+"?}").join("")}); }
+    else { const w = resolveWord(opts); if (w) parts.push({t:w}); else parts.push({amb:true, t: opts.map(o => o.length>1 ? "["+o.join("|")+"]" : o[0]).join("")}); }
+    word = []; };
+  for (const g of groups){
+    if (g[0] === "Y") { word.push(g); continue; }
+    flush(); const r = readings(g); parts.push(r.length ? {t:r[0]} : {amb:true, t:"{"+g+"?}"});
+  }
+  flush();
+  return {parts, text: parts.map(p => p.t).join(""), leftover, ngroups: groups.length};
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- encoder / decoder ---------- */
+const encIn = document.getElementById("enc-in"), encOut = document.getElementById("enc-out"), encMsg = document.getElementById("enc-msg");
+const decIn = document.getElementById("dec-in"), decOut = document.getElementById("dec-out"), decMsg = document.getElementById("dec-msg");
+function runEnc(){
+  const {s, bad} = encode(encIn.value, document.getElementById("enc-rle").checked);
+  let shown = s;
+  if (document.getElementById("enc-wrap").checked) shown = s.match(/.{1,36}/g)?.join("\n") || "";
+  encOut.textContent = shown;
+  encMsg.textContent = bad.length ? "skipped (not in the system): " + [...new Set(bad)].join(" ") : s.length + " characters";
+  encMsg.className = "msg" + (bad.length ? " bad" : "");
+}
+function runDec(){
+  const r = decode(decIn.value);
+  decOut.innerHTML = r.parts.map(p => p.amb ? '<span class="amb">'+esc(p.t)+'</span>' : esc(p.t)).join("");
+  decMsg.textContent = r.ngroups + " groups" + (r.leftover ? "; " + r.leftover + " letter(s) left over: length is not a multiple of 3" : "");
+  decMsg.className = "msg" + (r.leftover ? " bad" : "");
+}
+encIn.addEventListener("input", runEnc); decIn.addEventListener("input", runDec);
+document.getElementById("enc-rle").addEventListener("change", runEnc);
+document.getElementById("enc-wrap").addEventListener("change", runEnc);
+decIn.value = LINES.join("\n");
+runEnc(); runDec();
+
+/* ---------- self-test ---------- */
+(function(){
+  const board = LINES.join("");
+  const t1 = encode(PT, true).s === board;
+  const t2 = decode(board).text === PT;
+  const t3 = Object.entries(CLUES).every(([k,v]) => decode(v).text === k[0].toUpperCase()+k.slice(1) && encode(k[0].toUpperCase()+k.slice(1), true).s === v);
+  const samples = ["Hello, World.", "The quick brown fox jumps over the lazy dog.", "We shall pretend it goes."];
+  const t4 = samples.every(s => decode(encode(s, true).s).text === s);
+  const el = document.getElementById("selftest");
+  el.textContent = "self-test: encode(plaintext) == board: " + t1 + " | decode(board) == plaintext: " + t2 + " | clue words both ways: " + t3 + " | round-trip of 3 sample sentences: " + t4;
+  if (!(t1 && t2 && t3 && t4)) el.classList.add("fail");
+})();
+
+/* ---------- visualizer ---------- */
+const vzBoard = document.getElementById("vzboard"), vzStream = document.getElementById("vzstream"), vzExp = document.getElementById("vzexplain");
+function tokenize(lines){
+  const toks = []; const exp = [];
+  lines.forEach((ln, li) => { const re = /(\d)?([A-Z])/g; let m;
+    while ((m = re.exec(ln))){ const n = m[1] ? +m[1] : 1; const ti = toks.length;
+      toks.push({li, txt: m[0], n, groups: new Set()}); for (let k=0;k<n;k++) exp.push({ch:m[2], ti}); } });
+  return {toks, exp};
+}
+function buildVZ(which){
+  const lines = which === "board" ? LINES : [CLUES[which]];
+  const plain = which === "board" ? PT : which[0].toUpperCase() + which.slice(1);
+  const {toks, exp} = tokenize(lines);
+  const G = [];
+  for (let i=0; i+3<=exp.length; i+=3){
+    const gi = G.length; const t = exp[i].ch + exp[i+1].ch + exp[i+2].ch;
+    const tis = new Set([exp[i].ti, exp[i+1].ti, exp[i+2].ti]); tis.forEach(ti => toks[ti].groups.add(gi));
+    G.push({t, tis:[...tis], ch: plain[gi], d: digitsFor(t, plain[gi]), rd: readings(t)});
+  }
+  vzBoard.innerHTML = "";
+  let cur = -1, lineDiv = null;
+  toks.forEach((tk, ti) => {
+    if (tk.li !== cur){ cur = tk.li; lineDiv = document.createElement("div"); lineDiv.className = "bl";
+      const ln = document.createElement("span"); ln.className = "ln"; ln.textContent = lines.length > 1 ? (cur+1) : which; lineDiv.appendChild(ln); vzBoard.appendChild(lineDiv); }
+    const s = document.createElement("span"); s.className = "tk" + (tk.n > 1 ? " alt" : ""); s.textContent = tk.txt; s.id = "tk" + ti;
+    s.addEventListener("mouseenter", () => hl([...tk.groups], [ti]));
+    lineDiv.appendChild(s);
+  });
+  vzStream.innerHTML = "";
+  let wordDiv = null;
+  G.forEach((g, gi) => {
+    const isP = g.t[0] === "R";
+    if (isP || !wordDiv){ wordDiv = document.createElement("div"); wordDiv.className = "word"; vzStream.appendChild(wordDiv); }
+    const c = document.createElement("div"); c.className = "cd" + (isP ? " punct" : ""); c.id = "cd" + gi;
+    const dd = g.d ? g.t.split("").map((L,k) => L === "O" ? "<b>"+g.d[k]+"</b>" : g.d[k]).join("") : "?";
+    const shownCh = g.ch === " " ? "␣" : g.ch;
+    c.innerHTML = '<span class="t">'+g.t+'</span><span class="d">'+dd+'</span><span class="p">'+esc(shownCh)+'</span>';
+    c.addEventListener("mouseenter", () => hl([gi], g.tis));
+    c.addEventListener("click", () => hl([gi], g.tis));
+    wordDiv.appendChild(c);
+    if (isP) wordDiv = null;
+  });
+  function hl(gis, tis){
+    document.querySelectorAll(".cd.on,.tk.on").forEach(e => e.classList.remove("on"));
+    const allT = new Set(tis); gis.forEach(gi => G[gi].tis.forEach(t => allT.add(t)));
+    allT.forEach(t => document.getElementById("tk"+t).classList.add("on"));
+    gis.forEach(gi => document.getElementById("cd"+gi).classList.add("on"));
+    vzExp.textContent = gis.map(gi => explain(G[gi])).join("\n");
+  }
+}
+function explain(g){
+  if (!g.d) return g.t + " → ?";
+  const [f,a,b] = g.d; const v = 8*a+b; const oct = ""+a+b;
+  let what;
+  if (f === 0) what = "symbol " + oct + " → " + ({" ":"space", ".":"period", ",":"comma"}[g.ch]);
+  else if (v <= 25) what = "octal " + oct + " = " + v + " → capital " + g.ch + " (A = 0)";
+  else what = "octal " + oct + " = " + v + " → " + v + " − 38 = " + (v-38) + " → " + g.ch;
+  const others = g.rd.filter(r => r !== g.ch).map(r => r === " " ? "space" : r);
+  const oNote = g.t.includes("O") ? "  (O = " + g.t.split("").map((L,k)=> L==="O" ? g.d[k] : null).filter(x=>x!==null).join(",") + ")" : "";
+  return g.t + " → digits " + g.d.join(" ") + oNote + " → " + (f === 4 ? "letter, " : "") + what + (others.length ? "\n      other valid reading(s): " + others.join(", ") : "");
+}
+document.getElementById("which").addEventListener("change", e => buildVZ(e.target.value));
+document.getElementById("hidept").addEventListener("change", e => vzStream.classList.toggle("hidept", e.target.checked));
+buildVZ("board");
+</script>
+</body>
+</html>

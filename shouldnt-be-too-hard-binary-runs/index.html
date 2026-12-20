@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Shouldn't be too hard.”: solved (binary run lengths → ASCII digits → ÷8 → A1Z26)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --zc:#2357a8; --z-bg:#e6eefb; --oc:#b4560c; --o-bg:#fbeee2; --pc:#b0262c; --p-bg:#fbe3e3;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --zc:#8db4f5; --z-bg:#1c2a40; --oc:#f2a768; --o-bg:#3a2717; --pc:#ff8a8a; --p-bg:#3d1c1e; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:30px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.9rem;font-weight:700;letter-spacing:.08em;line-height:1.3;font-family:var(--mono);color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ctbig{font-family:var(--mono);font-size:1.02rem;line-height:1.75;letter-spacing:.04em;word-break:break-all}
+  .ctbig span{cursor:pointer;border-radius:2px}
+  .ctbig .z{color:var(--zc)} .ctbig .o{color:var(--oc)} .ctbig .p{color:var(--pc);font-weight:700;background:var(--p-bg)}
+  .ctbig span.on{background:var(--accent);color:var(--bg)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.m{font-family:var(--mono);font-size:.86rem}
+  tr.used td{background:var(--accent-bg)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  nav.toc ol{columns:2 280px;column-gap:30px;margin:4px 0 0 20px}
+  .z{color:var(--zc)} .o{color:var(--oc)} .p{color:var(--pc)}
+  .chain{font-family:var(--mono);font-size:.95rem;line-height:1.9}
+  .chain b{color:var(--accent)}
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .letters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .lc{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-family:var(--mono);line-height:1.25}
+  .lc .n{font-size:.72rem;color:var(--muted)}
+  .lc .L{font-size:1.25rem;font-weight:700;color:var(--accent)}
+  .lc.on{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-bg)}
+  .lc.gapafter{margin-right:18px}
+  .detail{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--spare);font-family:var(--mono);font-size:.92rem;min-height:12em}
+  .detail table{font-size:.88rem;margin:4px 0}
+  .detail td{border:none;padding:1px 10px 1px 0}
+  .bits{letter-spacing:.05em}
+  .bits .b0{color:var(--zc)} .bits .b1{color:var(--oc)} .bits .bp{color:var(--pc);text-decoration:line-through}
+  .bytes span{display:inline-block;padding:1px 6px;margin-right:6px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+  .big{font-size:1.25rem;font-weight:700;color:var(--accent)}
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed label.inl{display:inline;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0 12px 0 4px}
+  .ed textarea{width:100%;font-family:var(--mono);font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-height:84px;resize:vertical}
+  .ed .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .ed .msg{font-size:.84rem;color:var(--muted);margin-top:4px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+  .ed .msg.bad{color:var(--warn)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .cols2{columns:2 420px;column-gap:28px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Shouldn't be too hard.”: solved</h1>
+<p class="sub">A string of 162 digits posted to r/codes on 30 December 2015 by <b>u/noobly_dangers</b>.
+The digits are run lengths of a binary string. The binary is ASCII text made of 3-digit numbers, each number is a multiple of 8, and number ÷ 8 is a letter in A1Z26.
+Some padding digits were added to throw off a straight decode.
+Nobody in the thread solved it. The thread has two comments: a request for a clue and the author's hint.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">ALWAYS WATCHING</div>
+  <div class="label" style="margin-top:10px">from the posted digits</div>
+  <div class="ctbig" id="ctTop" style="font-size:.95rem;line-height:1.55"></div>
+  <p class="chain" style="margin-top:8px">digits → <span class="z">0-runs</span>/<span class="o">1-runs</span> → bits → ASCII “008 096 184 008 200 152 184 008 160 024 064 072 112 056” → ÷ 8 → 1 12 23 1 25 19 23 1 20 3 8 9 14 7 → <b>A L W A Y S W A T C H I N G</b></p>
+  <p class="small">All 14 blocks decode with nothing changed: every block is exactly 24 bits, every byte is an ASCII digit, every number divides by 8 and lands in 1–26. Re-encoding ALWAYS WATCHING gives back the posted digits exactly, once the 14 padding digits are copied over. The author's hint, “Standard binary digits (0 & 1) play a part in one step… some of these things are not like the others”, fits both parts: the binary step and the padding digits.</p>
+</div>
+
+<nav class="toc card">
+  <div class="label">Contents</div>
+  <ol>
+    <li><a href="#source">Source and citations</a></li>
+    <li><a href="#ct">Ciphertext (transcription)</a></li>
+    <li><a href="#method">How it was solved</a></li>
+    <li><a href="#key">Full key table</a></li>
+    <li><a href="#viz">Visualizer</a></li>
+    <li><a href="#ed">Encoder / decoder</a></li>
+    <li><a href="#checks">Checks and null control</a></li>
+    <li><a href="#neg">What was ruled out first</a></li>
+    <li><a href="#open">Open questions</a></li>
+    <li><a href="#files">Files</a></li>
+  </ol>
+</nav>
+
+<h2 id="source">1. Source and citations</h2>
+<ul>
+  <li><b>Post:</b> “Shouldn't be too hard.” by <a href="https://www.reddit.com/user/noobly_dangers">u/noobly_dangers</a>, r/codes, 2015-12-30 21:20 UTC (id <code>3ytxt2</code>): <a href="https://www.reddit.com/r/codes/comments/3ytxt2/shouldnt_be_too_hard/">https://www.reddit.com/r/codes/comments/3ytxt2/shouldnt_be_too_hard/</a>. The post is a text post of three lines of digits, with no image and no other text. It was never edited or deleted.</li>
+  <li><b>Comment 1:</b> <a href="https://www.reddit.com/user/switjive17">u/switjive17</a>, 2016-01-04 06:05 UTC: “Clue?” (<a href="https://www.reddit.com/r/codes/comments/3ytxt2/shouldnt_be_too_hard/cyl9ofh/">cyl9ofh</a>)</li>
+  <li><b>Comment 2 (the author's hint):</b> u/noobly_dangers, 2016-01-04 09:14 UTC: “Standard binary digits (0 &amp; 1) play a part in one step to deciphering. Also, some of these things are not like the others...” (<a href="https://www.reddit.com/r/codes/comments/3ytxt2/shouldnt_be_too_hard/cyld8x9/">cyld8x9</a>)</li>
+  <li><b>Archive APIs used</b> (reddit.com itself blocks scripts): Arctic Shift <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=3ytxt2"><code>posts/ids?ids=3ytxt2</code></a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=3ytxt2&amp;limit=100"><code>comments/search?link_id=3ytxt2</code></a>, and the author's <a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=noobly_dangers&amp;limit=100">posts</a> and <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=noobly_dangers&amp;limit=100&amp;before=2016-06-01&amp;after=2015-06-01">comments for June 2015 – June 2016</a>. The undelete view suggested by the user (<a href="https://undelete.pullpush.io/r/codes/comments/3ytxt2/?show=all&amp;sort=top">undelete.pullpush.io</a>) and the pullpush API (<a href="https://api.pullpush.io/reddit/search/submission/?ids=3ytxt2">submission</a>, <a href="https://api.pullpush.io/reddit/search/comment/?link_id=3ytxt2">comments</a>) refused automated requests (“Rate limit exceeded”). Nothing was lost by that: Arctic Shift has the post and both of its comments, and none of them was removed.</li>
+  <li><b>The author's other activity:</b> this is u/noobly_dangers's only r/codes post. Between June 2015 and June 2016 their only other archived comment is one in r/bayarea from November 2015, unrelated. They posted to r/MrRobot from 2017 on. No solution or later hint from the author was found.</li>
+  <li>A web search for the first line of digits found no other copy or solution.</li>
+</ul>
+
+<h2 id="ct">2. Ciphertext (transcription)</h2>
+<div class="card">
+  <div class="label">As posted (raw selftext; there is no markdown to strip). Colours: <span class="z">count of 0s</span>, <span class="o">count of 1s</span>, <span class="p">padding</span>. Click a digit to open its block in the visualizer.</div>
+  <div class="ctbig" id="ctColored"></div>
+</div>
+<p>3 lines × 54 digits = 162 digits. Digit counts: 0 ×3, 1 ×38, 2 ×74, 3 ×20, 4 ×2, 5 ×2, 6 ×12, 7 ×5, 8 ×2, 9 ×4.
+Within each line, 4, 5 and 6 only ever sit in odd places (1st, 3rd, 5th, … digit) and 7, 8, 9 and 0 only in even places. So the text is made of digit <i>pairs</i>, and the line breaks fall between pairs.</p>
+
+<h2 id="method">3. How it was solved</h2>
+<ol>
+  <li><b>Pairs.</b> Splitting each line into 27 pairs gives 22 different pairs. <code>22</code> alone is 27% of them, too frequent to be a letter. The pairs whose second digit is 7, 8, 9 or 0 (<code>37 10 27 39 47 19 28 30 48 27 29 10 17 19</code>) always come just before a <code>22</code>, and they split the text into 14 blocks. Three blocks are identical apart from that last digit (<code>22 62 63 3<b>7</b></code>, <code>…3<b>9</b></code>, <code>…3<b>0</b></code>), and so are two others (<code>22 31 23 52 11 2<b>7</b></code>, <code>…2<b>8</b></code>).</li>
+  <li><b>Binary (“standard binary digits play a part in one step”).</b> Read each pair as <span class="z">a run of 0s</span> followed by <span class="o">a run of 1s</span>: <code>22</code> → <code>0011</code>, <code>62</code> → <code>00000011</code>, and so on. Run on the whole message, this gives a stream that keeps almost lining up as ASCII (<code>00110000 00110000 00111000 …</code> = “008”) and then slips. Taken block by block, the reason is clear. Every block is <b>exactly 24 bits</b> followed by an extra run of 7, 8 or 9 ones, or none at all.</li>
+  <li><b>“Some of these things are not like the others.”</b> Those trailing 7/8/9 ones are padding. In a stream of ASCII digit characters no run of 1s can be longer than 3, so a run of 7–9 cannot be data. The data in each block ends with a 0 bit, so the honest last pair would be “<i>k</i> zeros, 0 ones” (<code>30</code>, <code>10</code>, <code>20</code>, <code>40</code>). In 11 of the 14 blocks that final 0 was swapped for 7, 8 or 9. The digits 7, 8 and 9 occur nowhere else in the message.</li>
+  <li><b>ASCII.</b> Each 24-bit block is three bytes, all from <code>0x30</code>–<code>0x39</code>: the characters “008”, “096”, “184”, “008”, “200”, “152”, “184”, “008”, “160”, “024”, “064”, “072”, “112”, “056”.</li>
+  <li><b>÷ 8 and A1Z26.</b> All 14 numbers are multiples of 8. Divided by 8 they give 1 12 23 1 25 19 23 1 20 3 8 9 14 7, which is <b>ALWAYSWATCHING</b> with A = 1. This is the same as saying that each number in 8-bit binary is the letter's 5-bit code followed by <code>000</code> (for example 96 = <code>01100</code><code>000</code>, and <code>01100</code> = 12 = L).</li>
+</ol>
+<p>So the encoding chain was: letter → A1Z26 × 8 → three ASCII digits → 24 bits → runs written as (zeros, ones) digit pairs → the closing “0 ones” digit swapped for 7, 8 or 9 in most blocks. The repeated blocks are the repeated letters: <code>22 62 63 3x</code> = A (three times), <code>22 31 23 52 11 2x</code> = W (twice).</p>
+
+<h2 id="key">4. Full key table</h2>
+<p>The cipher has no secret key, only a fixed chain. The table gives, for every letter, the code the chain produces. The last pair of each code ends in <span class="p">0</span>, and the author could replace that 0 with <span class="p">7</span>, <span class="p">8</span> or <span class="p">9</span>. Highlighted rows are the letters in the message, with the endings actually used.</p>
+<div style="overflow-x:auto"><table id="keyTable">
+  <thead><tr><th>letter</th><th class="num">A1Z26</th><th class="num">×8</th><th>ASCII bytes (24 bits)</th><th>digit pairs</th><th>in the message</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<h3>Reverse table: the 14 blocks of the message</h3>
+<div style="overflow-x:auto"><table id="revTable">
+  <thead><tr><th class="num">#</th><th>pairs as posted</th><th>24-bit body</th><th class="num">pad</th><th>ASCII</th><th class="num">÷8</th><th>letter</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<h3>What each digit pair means</h3>
+<div class="cols2" id="pairMeaning"></div>
+
+<h2 id="viz">5. Visualizer</h2>
+<p class="small">Click a letter, or step through. The block's digits light up in the ciphertext above. Below, each pair is expanded into bits, the bits are cut into three bytes, and the bytes are read as a number and divided by 8. Padding ones are struck through.</p>
+<div class="card">
+  <div class="vz-ctrl">
+    <button id="vzPrev">◀ Prev</button>
+    <button id="vzNext">Next ▶</button>
+    <button id="vzPlay">▶ Play</button>
+    <button id="vzReset">Reset</button>
+  </div>
+  <div class="letters" id="letters"></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<h2 id="ed">6. Encoder / decoder</h2>
+<div class="card ed">
+  <label for="edIn">Input (digits to decode, or text to encode)</label>
+  <textarea id="edIn" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="edDec">Decode ▼</button>
+    <button id="edEnc">Encode ▼</button>
+    <button id="edSwap">▲ Move output to input</button>
+    <button id="edLoad">Load the post</button>
+  </div>
+  <div class="row small">Padding when encoding:
+    <input type="radio" name="pad" id="padOrig" value="orig" checked><label class="inl" for="padOrig">the post's pattern (7 0 7 9 7 9 8 0 8 7 9 0 7 9, repeated)</label>
+    <input type="radio" name="pad" id="padRand" value="rand"><label class="inl" for="padRand">random 7–9</label>
+    <input type="radio" name="pad" id="padNone" value="none"><label class="inl" for="padNone">none (honest 0)</label>
+  </div>
+  <label for="edOut">Output</label>
+  <textarea id="edOut" spellcheck="false" readonly></textarea>
+  <div class="msg" id="edMsg"></div>
+  <p class="small">Decoding ignores spaces and line breaks. It reads pairs as (0s, 1s), closes a block at any pair whose 1s digit is 0 or at least 4, drops those padding ones, reads the bits as ASCII, then divides each number by 8. A block that does not give a multiple of 8 between 8 and 208 comes out as “?”, with its ASCII shown in the message line. Encoding keeps A–Z only, so spaces and punctuation are dropped, as in the post. Output lines are 54 digits long, as in the post.</p>
+  <p class="small" id="selfTest">Self-test: running…</p>
+</div>
+
+<h2 id="checks">7. Checks and null control</h2>
+<ul>
+  <li><b>Exact fit:</b> 14 of 14 blocks are 24 bits, 42 of 42 bytes are ASCII digits, 14 of 14 numbers are multiples of 8, and all quotients are 1–26. There is no leftover pair at the end.</li>
+  <li><b>Round trip:</b> encoding ALWAYS WATCHING with padding 7 0 7 9 7 9 8 0 8 7 9 0 7 9 gives back all three posted lines character for character. This is checked in <a href="work/solve.py"><code>work/solve.py</code></a> and by the self-test in the encoder above.</li>
+  <li><b>Null control:</b> <code>solve.py</code> shuffles the 81 posted pairs 20,000 times, which keeps every digit and the pair structure, and runs the same pipeline. Not one shuffle had all its blocks at 24 bits, and not one had all its blocks read as ASCII digits. In the shuffles, the share of bytes that are ASCII digits had a median of 0.22, a 99th percentile of 0.41 and a maximum of 0.53. The real message scores 1.00.</li>
+</ul>
+
+<h2 id="neg">8. What was ruled out first</h2>
+<p class="small">These were tried before the run-length reading was found. They are listed so that nobody repeats them.</p>
+<ul>
+  <li><b>Pairs as a substitution, with <code>22</code> as the space.</b> This gives words such as <code>11 11</code> and <code>62 11 11</code>, and a 2-letter word with a doubled letter rules out English. Phone-keypad readings (key, presses) also fail, because pairs like <code>37</code>, <code>10</code>, <code>11</code> and <code>13</code> are not valid key codes. Element symbols, keyboard (column, row) grids and 6×6 Polybius squares gave nothing.</li>
+  <li><b>Run lengths over the whole message, read as 7- or 8-bit ASCII.</b> This starts “008” and then drifts out of alignment at every padding run. Scored over all offsets, start bits and bit orders, it gave nothing readable.</li>
+  <li><b>Each digit to bits:</b> 4-bit BCD, 3-bit octal (with 8 and 9 dropped), variable-length binary, parity, and all 1022 “digit set → 1” maps at widths 5–8. None of them gave text.</li>
+  <li><b>1s and 2s alone as binary</b> (112 digits = 14 bytes): gibberish.</li>
+  <li><b>Each line, or the whole string, as one big integer</b> converted to bytes: gibberish.</li>
+  <li><b>A periodic digit key added to binary</b> (every column limited to {k, k+1}): no period up to 59 fits.</li>
+</ul>
+
+<h2 id="open">9. Open questions</h2>
+<ul>
+  <li><b>The padding digits</b> are 7 0 7 9 7 9 8 0 8 7 9 0 7 9. Read in pairs as ASCII they give “FOOPWZO”, and the 0s come after L, A and I, so they do not mark word breaks. They look like deliberate noise (“not like the others”) rather than a second message, but that cannot be proved.</li>
+  <li><b>Why ×8?</b> It may simply be an extra step. It is also what you get by writing each letter as a 5-bit binary code and padding it to a byte with <code>000</code> on the right.</li>
+  <li><b>The phrase.</b> “Always watching” is famous from <i>Monsters, Inc.</i> (Roz: “I'm watching you, Wazowski. Always watching. Always.”). It is also the title of the 2015 Slender Man film <i>Always Watching: A Marble Hornets Story</i>, and it would suit the author's later interest in <i>Mr. Robot</i>. The author never confirmed the answer, so which of these they meant, if any, is a guess.</li>
+</ul>
+
+<h2 id="files">10. Files</h2>
+<ul>
+  <li><a href="src/ciphertext.txt"><code>src/ciphertext.txt</code></a>: the three posted lines.</li>
+  <li><a href="src/reddit-post-arctic-shift.json"><code>src/reddit-post-arctic-shift.json</code></a> and <a href="src/reddit-comments-arctic-shift.json"><code>src/reddit-comments-arctic-shift.json</code></a>: the post and both comments, as archived.</li>
+  <li><a href="src/op-posts-arctic-shift.json"><code>src/op-posts-arctic-shift.json</code></a> and <a href="src/op-comments-2015-06-to-2016-06-arctic-shift.json"><code>src/op-comments-2015-06-to-2016-06-arctic-shift.json</code></a>: the author's other activity.</li>
+  <li><a href="work/solve.py"><code>work/solve.py</code></a>: decoding, structural checks, the round-trip encode, the null control and the key table (standard library only; run with <code>python3 -I work/solve.py</code>).</li>
+  <li><a href="results/solve_output.txt"><code>results/solve_output.txt</code></a> and <a href="results/results.json"><code>results/results.json</code></a>: its output.</li>
+</ul>
+
+</main>
+<script>
+"use strict";
+const CT_LINES = [
+  "226263372263212212102231235211272262633922213262472231",
+  "221111222119223123521128226263302231221232482262213211",
+  "272262123211292262132221102231223122211722621111221219"];
+const PADS_ORIG = [7,0,7,9,7,9,8,0,8,7,9,0,7,9];
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bin8 = ch => ch.charCodeAt(0).toString(2).padStart(8, "0");
+
+// ---------- core codec ----------
+function runsOf(bits) {            // bits start with 0 -> list of [zeros, ones]
+  const runs = []; let i = 0;
+  while (i < bits.length) {
+    let z = 0, o = 0;
+    while (i < bits.length && bits[i] === "0") { z++; i++; }
+    while (i < bits.length && bits[i] === "1") { o++; i++; }
+    runs.push([z, o]);
+  }
+  return runs;
+}
+function encodeLetter(L, pad) {
+  const num = 8 * (AZ.indexOf(L) + 1);
+  const asc = String(num).padStart(3, "0");
+  const bits = [...asc].map(bin8).join("");
+  const runs = runsOf(bits);
+  runs[runs.length - 1][1] = pad;
+  return {num, asc, bits, pairs: runs.map(r => "" + r[0] + r[1])};
+}
+function encode(text, padMode) {
+  const letters = [...text.toUpperCase()].filter(c => AZ.includes(c));
+  const dropped = [...text].filter(c => !/\s/.test(c) && !AZ.includes(c.toUpperCase())).length;
+  let digits = "";
+  letters.forEach((L, k) => {
+    const pad = padMode === "orig" ? PADS_ORIG[k % PADS_ORIG.length] : padMode === "rand" ? 7 + Math.floor(Math.random() * 3) : 0;
+    digits += encodeLetter(L, pad).pairs.join("");
+  });
+  const lines = [];
+  for (let i = 0; i < digits.length; i += 54) lines.push(digits.slice(i, i + 54));
+  return {lines, letters: letters.length, dropped};
+}
+function decode(text) {
+  const d = text.replace(/\s+/g, "");
+  const problems = [];
+  if (/[^0-9]/.test(d)) problems.push("non-digit characters ignored");
+  const digits = d.replace(/[^0-9]/g, "");
+  if (digits.length % 2) problems.push("odd number of digits: last digit ignored");
+  const blocks = []; let cur = {pairs: [], bits: "", pad: 0, start: 0};
+  for (let i = 0; i + 1 < digits.length; i += 2) {
+    const z = +digits[i], o = +digits[i + 1];
+    cur.pairs.push(digits[i] + digits[i + 1]);
+    cur.bits += "0".repeat(z);
+    if (o === 0 || o >= 4) {           // end of block; o>=4 is padding
+      cur.pad = o; cur.end = i + 2; blocks.push(cur);
+      cur = {pairs: [], bits: "", pad: 0, start: i + 2};
+    } else cur.bits += "1".repeat(o);
+  }
+  if (cur.pairs.length) { cur.end = digits.length; cur.unterminated = true; blocks.push(cur); }
+  let out = "";
+  blocks.forEach(b => {
+    b.ascii = "";
+    for (let i = 0; i + 8 <= b.bits.length; i += 8) b.ascii += String.fromCharCode(parseInt(b.bits.slice(i, i + 8), 2));
+    b.ok = b.bits.length % 8 === 0 && /^[0-9]+$/.test(b.ascii);
+    b.num = b.ok ? parseInt(b.ascii, 10) : null;
+    b.letter = b.ok && b.num % 8 === 0 && b.num >= 8 && b.num <= 208 ? AZ[b.num / 8 - 1] : null;
+    out += b.letter || "?";
+  });
+  return {blocks, out, problems};
+}
+
+// ---------- the post ----------
+const POST = decode(CT_LINES.join("\n"));
+const BLOCKS = POST.blocks;
+
+// coloured ciphertext, digit -> block
+(function () {
+  const host = document.getElementById("ctColored");
+  let h = "", g = 0;
+  BLOCKS.forEach((b, k) => { b.gStart = b.start; });
+  const blockOf = [];
+  BLOCKS.forEach((b, k) => { for (let i = b.start; i < b.end; i++) blockOf[i] = k; });
+  CT_LINES.forEach((ln, li) => {
+    for (let i = 0; i < ln.length; i++, g++) {
+      const k = blockOf[g], b = BLOCKS[k];
+      const isLastPair = g >= b.end - 2;
+      const cls = i % 2 === 0 ? "z" : (isLastPair && b.pad >= 4 ? "p" : "o");
+      h += `<span class="${cls}" data-g="${g}" data-k="${k}">${ln[i]}</span>`;
+    }
+    if (li < CT_LINES.length - 1) h += "<br>";
+  });
+  host.innerHTML = h;
+  host.addEventListener("click", e => {
+    const s = e.target.closest("[data-k]"); if (!s) return;
+    select(+s.dataset.k); document.getElementById("viz").scrollIntoView({behavior: "smooth"});
+  });
+})();
+
+// small coloured copy at the top (no click handlers)
+document.getElementById("ctTop").innerHTML = document.getElementById("ctColored").innerHTML.replace(/ data-[gk]="\d+"/g, "");
+
+// key table
+(function () {
+  const used = new Map();
+  BLOCKS.forEach(b => { if (!used.has(b.letter)) used.set(b.letter, []); used.get(b.letter).push(b.pad); });
+  let h = "";
+  for (let n = 1; n <= 26; n++) {
+    const L = AZ[n - 1], e = encodeLetter(L, 0);
+    const bytes = [0, 8, 16].map(i => e.bits.slice(i, i + 8)).join(" ");
+    const pairs = e.pairs.slice(0, -1).join(" ") + ` <span class="p">${e.pairs[e.pairs.length - 1][0]}0/7/8/9</span>`;
+    const u = used.get(L);
+    const usedTxt = u ? `${u.length}× (last digit ${u.join(", ")})` : "";
+    h += `<tr class="${u ? "used" : ""}"><td><b>${L}</b></td><td class="num">${n}</td><td class="num">${e.num}</td><td class="m">“${e.asc}” = ${bytes}</td><td class="m">${pairs}</td><td class="small">${usedTxt}</td></tr>`;
+  }
+  document.querySelector("#keyTable tbody").innerHTML = h;
+  document.querySelector("#revTable tbody").innerHTML = BLOCKS.map((b, k) =>
+    `<tr><td class="num">${k + 1}</td><td class="m">${b.pairs.map((p, j) => j === b.pairs.length - 1 && b.pad >= 4 ? p[0] + `<span class="p">${p[1]}</span>` : p).join(" ")}</td><td class="m">${b.bits.match(/.{8}/g).join(" ")}</td><td class="num">${b.pad}</td><td class="m">“${b.ascii}”</td><td class="num">${b.num / 8}</td><td><b>${b.letter}</b></td></tr>`).join("");
+  // pair meanings
+  const cnt = new Map();
+  BLOCKS.forEach(b => b.pairs.forEach((p, j) => {
+    const key = p; const isPad = j === b.pairs.length - 1 && b.pad >= 4;
+    if (!cnt.has(key)) cnt.set(key, {n: 0, pad: isPad}); cnt.get(key).n++;
+  }));
+  const rows = [...cnt.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([p, v]) => {
+    const z = +p[0], o = +p[1];
+    const meaning = v.pad ? `<span class="z">${"0".repeat(z)}</span> then <span class="p">${o} padding 1s (dropped)</span>, end of block`
+      : o === 0 ? `<span class="z">${"0".repeat(z)}</span>, end of block (no padding)`
+      : `<span class="z">${"0".repeat(z)}</span><span class="o">${"1".repeat(o)}</span>`;
+    return `<div class="m" style="break-inside:avoid;margin:2px 0"><b>${p}</b> ×${v.n}: <span class="bits">${meaning}</span></div>`;
+  });
+  document.getElementById("pairMeaning").innerHTML = rows.join("");
+})();
+
+// ---------- visualizer ----------
+const lettersEl = document.getElementById("letters"), detail = document.getElementById("detail");
+lettersEl.innerHTML = BLOCKS.map((b, k) => `<div class="lc${k === 5 ? " gapafter" : ""}" data-k="${k}"><span class="n">#${k + 1}</span><span class="L">${b.letter}</span></div>`).join("");
+let cur = -1, timer = null;
+function select(k) {
+  cur = k;
+  document.querySelectorAll(".lc.on, .ctbig span.on").forEach(e => e.classList.remove("on"));
+  lettersEl.querySelector(`[data-k="${k}"]`).classList.add("on");
+  document.querySelectorAll(`.ctbig span[data-k="${k}"]`).forEach(e => e.classList.add("on"));
+  const b = BLOCKS[k];
+  const pairRows = b.pairs.map((p, j) => {
+    const z = +p[0], o = +p[1], last = j === b.pairs.length - 1;
+    const ones = last ? (o ? `<span class="bp">${"1".repeat(o)}</span>` : "") : `<span class="b1">${"1".repeat(o)}</span>`;
+    return `<tr><td><span class="z">${p[0]}</span><span class="${last && o >= 4 ? "p" : "o"}">${p[1]}</span></td><td class="bits"><span class="b0">${"0".repeat(z)}</span>${ones}</td><td class="small">${last ? (o >= 4 ? `${o} padding ones, not data` : "0 ones: block ends, no padding") : ""}</td></tr>`;
+  }).join("");
+  const bytes = [0, 8, 16].map(i => b.bits.slice(i, i + 8));
+  detail.innerHTML = `<div><b>Block ${k + 1} of 14</b> (digits ${b.start + 1}–${b.end} of the post)</div>
+    <table>${pairRows}</table>
+    <div style="margin-top:6px">24 bits → bytes: <span class="bytes">${bytes.map(x => `<span>${x} = “${String.fromCharCode(parseInt(x, 2))}”</span>`).join("")}</span></div>
+    <div style="margin-top:6px">“${b.ascii}” = ${b.num} &nbsp;→&nbsp; ${b.num} ÷ 8 = ${b.num / 8} &nbsp;→&nbsp; <span class="big">${b.letter}</span></div>
+    <div style="margin-top:6px" class="small">So far: <b>${BLOCKS.slice(0, k + 1).map(x => x.letter).join("")}</b></div>`;
+}
+lettersEl.addEventListener("click", e => { const el = e.target.closest("[data-k]"); if (el) select(+el.dataset.k); });
+const step = d => select(Math.min(Math.max(cur + d, 0), BLOCKS.length - 1));
+document.getElementById("vzNext").onclick = () => step(1);
+document.getElementById("vzPrev").onclick = () => step(-1);
+const playBtn = document.getElementById("vzPlay");
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ Play"; } }
+playBtn.onclick = () => {
+  if (timer) { stopPlay(); return; }
+  if (cur >= BLOCKS.length - 1) cur = -1;
+  playBtn.textContent = "❚❚ Pause";
+  timer = setInterval(() => { if (cur >= BLOCKS.length - 1) { stopPlay(); return; } step(1); }, 900);
+};
+document.getElementById("vzReset").onclick = () => {
+  stopPlay(); cur = -1; detail.textContent = "Click a letter or press Next.";
+  document.querySelectorAll(".lc.on, .ctbig span.on").forEach(e => e.classList.remove("on"));
+};
+
+// ---------- encoder / decoder UI ----------
+const edIn = document.getElementById("edIn"), edOut = document.getElementById("edOut"), edMsg = document.getElementById("edMsg");
+function setMsg(t, bad) { edMsg.textContent = t; edMsg.classList.toggle("bad", !!bad); }
+function runDecode() {
+  const r = decode(edIn.value);
+  edOut.value = r.out;
+  const lines = r.blocks.map((b, k) => `#${k + 1} ${b.pairs.join(" ")} → ${b.bits.length} bits → “${b.ascii.replace(/[^\x20-\x7e]/g, "·")}” → ${b.letter ? b.num + " ÷ 8 = " + b.num / 8 + " = " + b.letter : "?"}${b.pad >= 4 ? " (pad " + b.pad + ")" : ""}${b.unterminated ? " (unterminated)" : ""}`);
+  const bad = r.blocks.some(b => !b.letter) || r.problems.length;
+  setMsg(`${r.blocks.length} blocks.` + (r.problems.length ? " " + r.problems.join("; ") + "." : "") + "\n" + lines.join("\n"), bad);
+}
+function runEncode() {
+  const mode = document.querySelector('input[name="pad"]:checked').value;
+  const r = encode(edIn.value, mode);
+  edOut.value = r.lines.join("\n");
+  setMsg(`${r.letters} letters → ${r.lines.join("").length} digits.` + (r.dropped ? ` Dropped ${r.dropped} character(s) outside A–Z.` : ""), false);
+}
+document.getElementById("edDec").onclick = runDecode;
+document.getElementById("edEnc").onclick = runEncode;
+document.getElementById("edSwap").onclick = () => { edIn.value = edOut.value; edOut.value = ""; setMsg("", false); };
+document.getElementById("edLoad").onclick = () => { edIn.value = CT_LINES.join("\n"); runDecode(); };
+edIn.value = CT_LINES.join("\n"); runDecode();
+{ const m = /[?&]k=(\d+)/.exec(location.search); select(m ? Math.min(+m[1], BLOCKS.length) - 1 : 0); }
+
+// ---------- self-test ----------
+(function () {
+  const dec = decode(CT_LINES.join("\n")).out;
+  const enc = encode("Always watching", "orig").lines;
+  const same = enc.length === 3 && enc.every((l, i) => l === CT_LINES[i]);
+  let rt = true;
+  for (const mode of ["rand", "none"]) {
+    const t = "The quick brown fox jumps over the lazy dog";
+    if (decode(encode(t, mode).lines.join("\n")).out !== t.toUpperCase().replace(/[^A-Z]/g, "")) rt = false;
+  }
+  const ok = dec === "ALWAYSWATCHING" && same && rt;
+  document.getElementById("selfTest").innerHTML = `Self-test: decoding the post gives <b>${dec}</b>. Re-encoding ALWAYS WATCHING with the post's padding ${same ? "reproduces all three lines exactly" : "DOES NOT reproduce the post"}. Pangram round trips with random and no padding ${rt ? "pass" : "FAIL"}. <span class="${ok ? "ok" : "bad"}">${ok ? "OK" : "FAILED"}</span>`;
+})();
+</script>
+</body>
+</html>

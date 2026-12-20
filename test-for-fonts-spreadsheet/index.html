@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Test for fonts" spreadsheet: the gibberish decoded (Windows-1251 Russian read as DOS code page 437)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --raw:#7a3fb0; --raw-bg:#f1e8fa; --hl:#ffe9a8;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --raw:#c9a2f0; --raw-bg:#2c2238; --hl:#5a4a12; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg);font-weight:600}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .raw{color:var(--raw);font-family:var(--mono)}
+  .fix{color:var(--accent);font-weight:600}
+  .toc{columns:2;column-gap:30px;font-size:.95rem} .toc li{break-inside:avoid}
+  @media (max-width:700px){.toc{columns:1}}
+
+  /* before/after banner */
+  .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 16px;align-items:center;margin:10px 0 6px}
+  .ba .box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);font-family:var(--mono);font-size:1.02rem;line-height:1.5}
+  .ba .box.r{color:var(--raw);border-color:var(--raw)}
+  .ba .box.f{color:var(--accent);border-color:var(--accent);font-weight:600}
+  .ba .arrow{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.25}
+  .ba .arrow b{display:block;font-size:1.5rem;color:var(--fg)}
+  @media (max-width:760px){.ba{grid-template-columns:1fr}}
+
+  /* sheet tables */
+  table.sheet{width:100%;font-size:.86rem}
+  table.sheet td.col{font-family:var(--mono);color:var(--muted);white-space:nowrap;font-size:.8rem}
+  table.sheet td.st{font-family:var(--mono);color:var(--raw);word-break:break-word}
+  table.sheet td.dc{word-break:break-word}
+  table.sheet td.en{color:var(--muted);word-break:break-word}
+  table.sheet tr.rowhead td{background:var(--spare);font-weight:600;color:var(--fg)}
+
+  /* mini spreadsheet */
+  .grid-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  table.xl{border-collapse:collapse;font-size:.78rem;font-family:Calibri,Carlito,system-ui,sans-serif}
+  table.xl th{background:var(--spare);color:var(--muted);font-weight:500;text-align:center;border:1px solid var(--line);padding:2px 6px;position:sticky;top:0}
+  table.xl td{border:1px solid var(--line);padding:2px 6px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  table.xl td.empty{cursor:default}
+  table.xl td.numv{text-align:right}
+  table.xl td.sel{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-bg)}
+  table.xl.stored td.txt{color:var(--raw)}
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button,select{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+  /* char ruler */
+  .chars{display:flex;flex-wrap:wrap;gap:3px 2px;margin-top:10px}
+  .ch{display:flex;flex-direction:column;align-items:center;min-width:24px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-family:var(--mono);line-height:1.2;padding:2px 1px}
+  .ch .g{font-size:1.05rem;color:var(--raw)}
+  .ch .h{font-size:.58rem;color:var(--muted)}
+  .ch .l{font-size:1.05rem;color:var(--accent);font-weight:700;border-top:1px dashed var(--line);width:100%;text-align:center}
+  .ch.ascii{opacity:.55;border-style:dashed}
+  .ch.ascii .g,.ch.ascii .l{color:var(--fg)}
+  .ch.sp{min-width:12px}
+  .ch.on{background:var(--hl);opacity:1}
+  .explain{font-family:var(--mono);font-size:.9rem;min-height:1.6em;margin:6px 0;padding:6px 10px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+
+  /* key grid */
+  table.kg{border-collapse:separate;border-spacing:3px;font-family:var(--mono)}
+  table.kg th{border:none;color:var(--muted);font-weight:500;font-size:.72rem;text-align:center;padding:0 2px}
+  table.kg td{border:1px solid var(--line);border-radius:5px;text-align:center;padding:2px 0;width:50px;background:var(--card);cursor:default;line-height:1.15}
+  table.kg td .g{display:block;font-size:1.05rem;color:var(--raw)}
+  table.kg td .l{display:block;font-size:1.05rem;color:var(--accent);font-weight:700}
+  table.kg td .n{display:block;font-size:.58rem;color:var(--muted)}
+  table.kg td.unused{opacity:.45}
+  table.kg td.used{border-color:var(--accent)}
+  table.kg td.on{background:var(--hl);opacity:1}
+  .kgwrap{overflow-x:auto}
+  table.alpha{font-family:var(--mono);font-size:.92rem}
+  table.alpha td,table.alpha th{padding:2px 7px;text-align:center}
+  table.alpha td.g{color:var(--raw)}
+  table.alpha td.l{color:var(--accent);font-weight:700}
+  table.alpha td.u{font-size:.7rem;color:var(--muted)}
+
+  /* encoder */
+  .ed textarea{width:100%;min-height:110px;font-family:var(--mono);font-size:.95rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .ed label{font-size:.85rem;color:var(--muted)}
+  .ed .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .msg{font-size:.85rem;color:var(--warn);min-height:1.2em}
+  .runs td{font-family:var(--mono);font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+
+<h1>"Test for fonts": the gibberish spreadsheet, decoded</h1>
+<div class="sub">r/codes post by <a href="https://www.reddit.com/user/Balabol/">u/Balabol</a>, 3 December 2018:
+<a href="https://www.reddit.com/r/codes/comments/a2k6ww/deciphering_some_gibberish_text_in_a_spreadsheet/">Deciphering some gibberish text in a Spreadsheet</a>
+(flaired Unsolved, no answers) · file <code>Test for fonts.xslx</code> · report 2026-12-18</div>
+
+<div class="card answer">
+  <div class="label">Status: solved (not a cipher: a code-page mix-up)</div>
+  <div class="ba">
+    <div class="box r">1)╩α≡≥εφ ∞σδεΓαφφ√Θ Batabak 515 ∩δε≥φε±≥ⁿ 200π/∞2, Γ δΦ±≥α⌡ …<br>╘╚═╦▀═─╚▀ · ╤α≡√-└πα≈ · ╬╬╬ "P"</div>
+    <div class="arrow"><b>→</b>each glyph's<br>CP437 byte,<br>read as<br>Windows-1251</div>
+    <div class="box f">1)Картон мелованный Batabak 515 плотность 200г/м2, в листах …<br>ФИНЛЯНДИЯ · Сары-Агач · ООО "P"</div>
+  </div>
+  <p>The "gibberish" is ordinary <b>Russian</b>. It was typed in the Windows Cyrillic code page
+  (<b>Windows-1251</b>), but somewhere on its way into Excel the bytes were read with the old US DOS code page
+  (<b>CP437</b>), so every Cyrillic letter turned into the DOS box-drawing or Greek/maths glyph that has the same byte
+  (К = byte CA = <span class="raw">╩</span>, а = E0 = <span class="raw">α</span>, р = F0 = <span class="raw">≡</span> …). Undoing it
+  is one line, <code>text.encode('cp437').decode('cp1251')</code>, and it works for all 19 strings in the file with no errors and
+  nothing left over.</p>
+  <p>The sheet is <b>three rows of a Russian-language import or customs record</b> for three paper shipments, all to a company
+  <b>ООО "P"</b> ("P Ltd") via <b>Сары-Агач</b> (Saryagash, the Kazakh rail border station facing Tashkent):</p>
+  <ol>
+    <li>Coated board "Batabak 515", 200 g/m², sheets 101 × 64 cm, made by Metsä Board Corporation (Espoo, Finland): 8,086 kg on 16 pallets.</li>
+    <li>ENSOCOAT L coated multilayer board, all layers bleached, 270 g/m², sheets 84 × 69 cm, made by Stora Enso Oyj (Imatra Mills, Finland): 24,459 kg.</li>
+    <li>Label paper "Niklapet", 80 g/m², 72 cm wide, in rolls, made by Papirnica Vevče (Ljubljana, Slovenia): 5,844 kg in 8 rolls.</li>
+  </ol>
+  <p>Nothing is hidden: no symbol fonts, hidden rows, hidden sheets, comments or macros. A repaired workbook is here:
+  <a href="results/Test%20for%20fonts%20(fixed).xlsx"><code>results/Test for fonts (fixed).xlsx</code></a>.
+  The thumbnail Excel stored inside the file shows that the text was already garbled when the file's author saved it on 19 November 2018, so the
+  damage happened before the file reached u/Balabol.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#sources">Sources and citations</a></li>
+  <li><a href="#file">What is inside the .xlsx</a></li>
+  <li><a href="#transcription">Transcription: the stored strings</a></li>
+  <li><a href="#decoded">The decoded sheet, with translation</a></li>
+  <li><a href="#method">How it was solved</a></li>
+  <li><a href="#key">Full key table (byte → glyph → letter)</a></li>
+  <li><a href="#viz">Visualizer</a></li>
+  <li><a href="#tool">Encoder / decoder</a></li>
+  <li><a href="#where">Where the damage happened (and the uncle's clues)</a></li>
+  <li><a href="#ruled">What was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ol>
+
+<h2 id="sources">1. Sources and citations</h2>
+<ul>
+  <li><b>The post:</b> <a href="https://www.reddit.com/r/codes/comments/a2k6ww/deciphering_some_gibberish_text_in_a_spreadsheet/">r/codes a2k6ww</a>,
+  "Deciphering some gibberish text in a Spreadsheet", by <a href="https://www.reddit.com/user/Balabol/">u/Balabol</a>, 3 Dec 2018 02:32 UTC.
+  OP writes that his uncle sent him the Excel file, that he tried "all sorts of different encodings, from UTF-8 to Finnish encodings", and gives the
+  clues: <i>"this came from a file that worked with software called Lotus. The File used to be DBA format. Also, it might have something to do with
+  32-bit vs 64-bit systems."</i> The line "( I followed the rules... V sbyybjrq gur ehyrf )" is ROT13 for "I followed the rules".
+  Post text and metadata: <a href="src/post_a2k6ww.json"><code>src/post_a2k6ww.json</code></a>.</li>
+  <li><b>The only comment</b> is the AutoModerator welcome (<a href="https://www.reddit.com/r/codes/comments/a2k6ww/deciphering_some_gibberish_text_in_a_spreadsheet/eaz4d9g/">eaz4d9g</a>);
+  <a href="src/comments_a2k6ww.json"><code>src/comments_a2k6ww.json</code></a>. Nobody answered.</li>
+  <li><b>OP's other attempts that day</b> (all removed by the moderators, no comments):
+  <a href="https://www.reddit.com/r/codes/comments/a2jvou/">r/codes a2jvou</a> (01:55 UTC),
+  <a href="https://www.reddit.com/r/codes/comments/a2jza5/">r/codes a2jza5</a> (02:06 UTC) and
+  <a href="https://www.reddit.com/r/Decoders/comments/a2l76n/">r/Decoders a2l76n</a> (04:36 UTC).
+  None of u/Balabol's comments from mid-November 2018 to January 2019 mention the file again (<a href="src/author_Balabol_posts_2018-11_2019-01.json">posts</a>,
+  <a href="src/author_Balabol_comments_2018-11_2019-01.json">comments</a>), and none of his later activity returns to it.</li>
+  <li><b>The file:</b> the post links <a href="https://www.dropbox.com/s/wl9uhbvtmny1fbo/Test%20for%20fonts.xslx?dl=0">Dropbox: Test for fonts.xslx</a>.
+  The link still worked on 2026-12-18, and the download is byte-identical to the copy the user supplied
+  (21,053 bytes, SHA-256 <code>c41285b6…5843a163</code>). Despite the <code>.xslx</code> typo it is a normal Excel 2007+ <code>.xlsx</code> (a ZIP of XML parts).
+  Copy: <a href="src/Test%20for%20fonts.xlsx"><code>src/Test for fonts.xlsx</code></a>; unzipped parts: <a href="src/xlsx_unzipped/"><code>src/xlsx_unzipped/</code></a>.</li>
+  <li><b>OP's screenshot</b> of the sheet as his Excel showed it: <a href="https://i.redd.it/reijo4na1z121.png">i.redd.it/reijo4na1z121.png</a>
+  (<a href="src/preview_reijo4na1z121.png">local copy</a>), shown below.</li>
+  <li>Reddit data came from the Arctic Shift archive API
+  (<code>arctic-shift.photon-reddit.com/api/posts/ids?ids=a2k6ww</code>, <code>…/comments/search?link_id=a2k6ww</code>,
+  <code>…/posts/search?author=Balabol</code>, <code>…/comments/search?author=Balabol</code>).</li>
+  <li>Code-page tables: Python's built-in <code>cp437</code> and <code>cp1251</code> codecs (identical to Microsoft's published tables).</li>
+</ul>
+<figure class="card" style="margin:12px 0">
+  <img src="src/preview_reijo4na1z121.png" alt="OP's screenshot: Excel showing three rows of box-drawing and Greek characters mixed with Latin product names" style="max-width:100%;height:auto;display:block">
+  <figcaption class="small">OP's preview (column B only). The Latin words (Batabak, ENSOCOAT, Metsa Board Corporation, Papirnica Vevce) survived because ASCII is the same in every code page.</figcaption>
+</figure>
+
+<h2 id="file">2. What is inside the .xlsx</h2>
+<p>The file was opened only as data (unzipped and parsed as XML; no macros, and it has none). Everything in it:</p>
+<table>
+  <tr><th>part</th><th>content</th></tr>
+  <tr><td><code>xl/workbook.xml</code></td><td>Three sheets, named <b>Лист1, Лист2, Лист3</b> (the default "Sheet1–3" of a <b>Russian</b> Excel). None hidden. No defined names.</td></tr>
+  <tr><td><code>xl/worksheets/sheet1.xml</code></td><td>The only data: range <b>A1:R3</b>, 3 rows × 18 columns, 46 text cells pointing to 19 shared strings, plus 3 numbers in column D (format <code>0.000000</code>). No hidden rows or columns, no comments, no formulas, no merged cells.</td></tr>
+  <tr><td><code>sheet2.xml</code>, <code>sheet3.xml</code></td><td>Empty.</td></tr>
+  <tr><td><code>xl/sharedStrings.xml</code></td><td>The 19 garbled strings (UTF-8 XML). Every non-ASCII character in them is one of the 46 glyphs that CP437 puts at bytes B8–FF. See <a href="#transcription">§3</a>.</td></tr>
+  <tr><td><code>xl/styles.xml</code></td><td><b>One font only: Calibri 11.</b> No Wingdings, Symbol, Webdings, barcode or custom fonts. One number format (<code>0.000000</code>). The cell style is called <b>Обычный</b> ("Normal" in Russian Excel). So, despite the file name, fonts play no part.</td></tr>
+  <tr><td><code>docProps/app.xml</code></td><td>Application <b>Microsoft Excel</b>, AppVersion <b>12.0000</b> (Excel 2007). Heading "Листы" (Russian for "Worksheets").</td></tr>
+  <tr><td><code>docProps/core.xml</code></td><td>Creator and last-modified-by <b>"Shukhrat"</b> (a Central Asian given name, common in Uzbekistan). Created 2018-11-19 20:57:21 UTC, modified 2018-11-19 23:59:51 UTC, two weeks before the Reddit post.</td></tr>
+  <tr><td><code>xl/printerSettings/printerSettings1.bin</code></td><td>A Windows DEVMODE for an <b>HP LaserJet Professional M1217</b>.</td></tr>
+  <tr><td><code>docProps/thumbnail.wmf</code></td><td>A preview picture Excel 2007 wrote when it saved the file. Its text records are listed in <a href="#where">§9</a>. They show the creator's own Excel drawing the same gibberish.</td></tr>
+  <tr><td><code>xl/theme/theme1.xml</code>, <code>[Content_Types].xml</code>, <code>_rels</code></td><td>Standard Office boilerplate.</td></tr>
+</table>
+
+<h2 id="transcription">3. Transcription: the stored strings</h2>
+<p>The 19 shared strings exactly as stored (index, number of cells that use it, text). The purple characters are what Excel displays and what
+the XML really contains: Unicode box-drawing characters (U+2550–U+256C), Greek letters and maths signs.
+Note that the "space" in <span class="raw">╘Φφδ φΣΦ</span> is not a space but a <b>no-break space U+00A0</b>, which CP437 puts at byte FF
+(= я). That is why "Финляндия" looked like two words.</p>
+<table class="sheet" id="sstTable"><tr><th>#</th><th class="num">cells</th><th>stored text</th></tr></table>
+
+<h2 id="decoded">4. The decoded sheet, with translation</h2>
+<p>First the columns, then every text cell after the fix with an English translation. The column meanings are my reading of a
+CIS-style goods declaration; the ones marked "?" are not certain.</p>
+<table>
+  <tr><th>col</th><th>content (decoded)</th><th>meaning</th></tr>
+  <tr><td class="mono">A</td><td>ИМ</td><td>"IM" = <b>import</b> (the customs-regime code on CIS declarations, as in "ИМ 40").</td></tr>
+  <tr><td class="mono">B</td><td>goods description</td><td>See the full texts below.</td></tr>
+  <tr><td class="mono">C</td><td>(empty)</td><td></td></tr>
+  <tr><td class="mono">D</td><td>1.313172 / 1.336414 / 1.441061</td><td>A per-kg number with 6 decimals, probably a unit price or customs value per kg (column E is the unit). ?</td></tr>
+  <tr><td class="mono">E</td><td>кг</td><td>kg</td></tr>
+  <tr><td class="mono">F</td><td>ФИНЛЯНДИЯ / СЛОВЕНИЯ</td><td>FINLAND / SLOVENIA: country of origin</td></tr>
+  <tr><td class="mono">G</td><td>246 / 705</td><td>The same countries' ISO 3166 numeric codes (246 = Finland, 705 = Slovenia).</td></tr>
+  <tr><td class="mono">H</td><td>ФИНЛЯНДИЯ / СЛОВЕНИЯ</td><td>The country again, probably the country of dispatch or the trading country. ?</td></tr>
+  <tr><td class="mono">I</td><td>428 (all rows)</td><td>Unclear. 428 is the ISO numeric code for Latvia, but it is the same for the Slovenian row. It may be another kind of code, such as a customs post or a procedure. ?</td></tr>
+  <tr><td class="mono">J</td><td>Сары-Агач</td><td>Sary-Agach (Saryagash), the rail border crossing between Kazakhstan and Uzbekistan near Tashkent. ?</td></tr>
+  <tr><td class="mono" style="white-space:nowrap">K–N</td><td>О О О О</td><td>Four one-letter flags, each a Cyrillic capital О. Meaning unknown. ?</td></tr>
+  <tr><td class="mono">O</td><td>sender</td><td>The manufacturer and its address.</td></tr>
+  <tr><td class="mono">P</td><td>ч/з трансп. комп. …</td><td>"via transport company …", i.e. the forwarder.</td></tr>
+  <tr><td class="mono">Q</td><td>(row 3 only)</td><td>The Polish forwarder's address and the dispatch station.</td></tr>
+  <tr><td class="mono">R</td><td>ООО "P"</td><td>The consignee, "P" LLC. The <b>P is a Latin letter</b> (byte 50 is the same in every code page), so the company name was probably shortened or anonymised before the file was shared.</td></tr>
+</table>
+<h3>All text cells</h3>
+<p class="small">Each of the 19 distinct strings once, with the cells that use it (K1…N3 = the twelve "О" cells).</p>
+<table class="sheet" id="decTable"><tr><th>cells</th><th>decoded (Russian)</th><th>English</th></tr></table>
+<p class="small">The real-world details check out: Metsä Board's head office is at Revontulenpuisto 2, 02100 Espoo; Stora Enso's Imatra Mills are at
+FI-55800 Imatra; Papirnica Vevče is at Papirniška pot 25, 1261 Ljubljana-Dobrunje; Easmar Logistics is in Kouvola; Małaszewicze is the Polish
+rail terminal on the Belarus border; "Беласток" is the Belarusian-style name of Białystok. The B2 text stops at "вес: 24459 к", in the middle of "кг". That string is exactly <b>254</b> characters long (see <a href="#where">§9</a>).</p>
+
+<h2 id="method">5. How it was solved</h2>
+<ol>
+  <li><b>Recognise the glyph family.</b> The stored text mixes double-line box-drawing characters (╩ ╚ ╠ ╤ ╧ ╘ ═ ╦ ▀ ┴ └) with Greek letters and
+  maths signs (α σ π φ Γ Θ Φ Σ Ω ∞ ≡ ≥ ≈ ⌠ ⌡ √ ⁿ ² ■ ÷ °). That exact set is the upper half of the <b>IBM PC code page 437</b>, the US DOS
+  character set. Text that turns into it is a classic sign of 8-bit text decoded with the wrong code page.</li>
+  <li><b>Undo the decoding.</b> Turn each character back into its CP437 byte. Every character in all 19 strings has one (no leftovers), and
+  only 46 distinct high bytes occur, all between B8 and FF. That is exactly where Windows-1251 keeps ё (B8) and А–я (C0–FF).</li>
+  <li><b>Read the bytes as Windows-1251.</b> Worked example for the first word of B1:
+    <table style="margin:6px 0">
+      <tr><th>stored</th><td class="raw">╩</td><td class="raw">α</td><td class="raw">≡</td><td class="raw">≥</td><td class="raw">ε</td><td class="raw">φ</td></tr>
+      <tr><th>CP437 byte</th><td class="mono">CA</td><td class="mono">E0</td><td class="mono">F0</td><td class="mono">F2</td><td class="mono">EE</td><td class="mono">ED</td></tr>
+      <tr><th>Windows-1251</th><td class="fix">К</td><td class="fix">а</td><td class="fix">р</td><td class="fix">т</td><td class="fix">о</td><td class="fix">н</td></tr>
+    </table>
+    "Картон" means "cardboard", and the rest of the sheet reads just as cleanly.</li>
+  <li><b>Check it without assuming the answer</b> (<a href="work/codepage_search.py"><code>work/codepage_search.py</code></a>). Of the 70
+  single-byte codecs in Python, only six can hold every stored character: CP437 and its DOS siblings 860, 861, 862, 863 and 865. They are all the same in
+  the B0–FF range used here. Each of those was paired with all 70 codecs as the "real" code page (324 pairs), and the output was scored
+  for Russian: the share of non-ASCII characters that are Cyrillic, the mean Russian letter log-frequency, and the number of
+  lower→UPPER case flips inside words.</li>
+</ol>
+<table>
+  <tr><th>stored as</th><th>read as</th><th class="num">Cyrillic</th><th class="num">log P / char</th><th class="num">case flips</th><th>verdict</th></tr>
+  <tr class="best"><td>CP437</td><td><b>Windows-1251</b> (= KZ-1048 = PT154 for these bytes)</td><td class="num">100.0%</td><td class="num">−3.17</td><td class="num">3</td><td>fluent Russian</td></tr>
+  <tr><td>CP437</td><td>KOI8-R / KOI8-U</td><td class="num">99.6%</td><td class="num">−3.79</td><td class="num">24</td><td>wrong letters, case inverted</td></tr>
+  <tr><td>CP437</td><td>Mac Cyrillic</td><td class="num">92.3%</td><td class="num">−4.18</td><td class="num">5</td><td>capitals wrong</td></tr>
+  <tr><td>CP437</td><td>ISO 8859-5</td><td class="num">96.5%</td><td class="num">−6.20</td><td class="num">7</td><td>shifted alphabet, gibberish</td></tr>
+  <tr><td>CP437</td><td>CP866 (Russian DOS)</td><td class="num">81.1%</td><td class="num">−6.84</td><td class="num">28</td><td>gibberish</td></tr>
+  <tr><td>CP437</td><td>CP855</td><td class="num">83.3%</td><td class="num">−5.03</td><td class="num">82</td><td>gibberish</td></tr>
+  <tr><td>CP437</td><td>Windows-1252 / 1250 (Western/Central European, incl. Finnish)</td><td class="num">0%</td><td class="num">−11.5</td><td class="num">4</td><td>accented Latin junk</td></tr>
+</table>
+<p class="small">The three "case flips" left in the winner are genuine (Сары-<b>А</b>гач and Ljubljana-<b>D</b>obrunje,<b>С</b>ловения, where a hyphen or comma joins two capitalised words), not errors. Full ranking: <a href="results/codepage_search.txt"><code>results/codepage_search.txt</code></a>.</p>
+
+<h2 id="key">6. Full key table</h2>
+<p>This is the whole "key". ASCII (00–7F) is the same in both code pages and passes through unchanged. For bytes 80–FF, each cell shows
+the <span class="raw">CP437 glyph stored in the file</span>, the <span class="fix">Windows-1251 character it really is</span>, and the byte
+in hex. <b>Highlighted</b> cells are the 46 bytes used in the sheet, with how often each occurs in the 46 text cells. Hover over a cell to light up its uses in the
+visualizer below.</p>
+<div class="kgwrap"><table class="kg" id="keyGrid"></table></div>
+<h3>Letter → stored glyph (the 66 Russian letters)</h3>
+<div class="kgwrap"><table class="alpha" id="alphaTable"></table></div>
+<p class="small">Windows-1251 byte 98 is undefined, and bytes 80–BF hold Ukrainian, Belarusian and Serbian letters and punctuation. None of these
+except ё (B8) occur here.</p>
+
+<h2 id="viz">7. Visualizer</h2>
+<p class="small">A copy of Лист1. Click any text cell to break it into characters: <span class="raw">stored glyph</span>, its byte, and the
+<span class="fix">real letter</span>. Hover a character to highlight every occurrence of that byte in the cell and in the key table.</p>
+<div class="card">
+  <div class="vz-ctrl">
+    <button id="vShowStored">Show stored (garbled)</button>
+    <button id="vShowFixed" class="on">Show decoded</button>
+    <span class="small" id="vCellName"></span>
+  </div>
+  <div class="grid-wrap"><table class="xl" id="xlGrid"></table></div>
+  <div class="explain" id="vExplain">Click a cell.</div>
+  <div class="chars" id="vChars"></div>
+</div>
+
+<h2 id="tool">8. Encoder / decoder</h2>
+<div class="card ed">
+  <label for="edIn">Input</label>
+  <textarea id="edIn" spellcheck="false"></textarea>
+  <div class="row">
+    <label>shown as <select id="edFrom">
+      <option value="cp437" selected>CP437 (US DOS)</option>
+      <option value="cp866">CP866 (Russian DOS)</option>
+      <option value="cp1252">Windows-1252</option>
+      <option value="koi8_r">KOI8-R</option>
+      <option value="iso8859_5">ISO 8859-5</option>
+      <option value="mac_cyrillic">Mac Cyrillic</option>
+      <option value="cp1251">Windows-1251</option>
+    </select></label>
+    <label>really <select id="edTo">
+      <option value="cp1251" selected>Windows-1251</option>
+      <option value="cp866">CP866 (Russian DOS)</option>
+      <option value="koi8_r">KOI8-R</option>
+      <option value="iso8859_5">ISO 8859-5</option>
+      <option value="mac_cyrillic">Mac Cyrillic</option>
+      <option value="cp1252">Windows-1252</option>
+      <option value="cp437">CP437 (US DOS)</option>
+    </select></label>
+  </div>
+  <div class="row">
+    <button id="edFix">Repair ▼ (shown → real)</button>
+    <button id="edBreak">Garble ▼ (real → shown)</button>
+    <button id="edSwap">▲ Move output to input</button>
+    <button id="edLoad">Load the whole sheet</button>
+    <button id="edDemo">Load "Привет, мир"</button>
+  </div>
+  <label for="edOut">Output</label>
+  <textarea id="edOut" spellcheck="false" readonly></textarea>
+  <div class="msg" id="edMsg"></div>
+  <p class="small">Repair: each non-ASCII character is turned back into its byte in the "shown as" code page, and that byte is read in the "really" code page.
+  Garble does the reverse, reproducing the file's damage. ASCII passes through unchanged. Python equivalent: <code>s.encode('cp437').decode('cp1251')</code>.</p>
+</div>
+
+<h2 id="where">9. Where the damage happened (and the uncle's clues)</h2>
+<h3>It was already garbled when the author saved the file</h3>
+<p>Excel 2007 stores a small Windows Metafile preview of the first screen (<code>docProps/thumbnail.wmf</code>). Its text records
+(<a href="work/parse_wmf.py"><code>work/parse_wmf.py</code></a> → <a href="results/thumbnail_wmf_records.txt"><code>results/thumbnail_wmf_records.txt</code></a>)
+show how the author's Excel drew the cells. It drew the Greek-looking runs with <b>Calibri in the Greek character set (161)</b>. The box-drawing and maths
+characters have no place in any 8-bit Windows character set, so in the metafile they became "?" (in Arial or Calibri). A few of the runs:</p>
+<table class="runs">
+  <tr><th>cell</th><th>font / charset</th><th>text drawn in the thumbnail</th></tr>
+  <tr><td>B1</td><td>Calibri / 161 Greek</td><td>α??εφ ?σδεΓαφφ?Θ Batabak 515 ?δε?φε±?? 200π/?2, Γ δΦ±?α? …</td></tr>
+  <tr><td>B1</td><td>Calibri / 161 Greek</td><td>εΦτΓεΣΦ?σδ? " Metsa Board Corporation"</td></tr>
+  <tr><td>B3</td><td>Calibri / 161 Greek</td><td>απα ²?ΦΩσ?ε?φα  Niklapet, ?δε?φε±?? 80π?/?2 …</td></tr>
+  <tr><td>E1–E3</td><td>Calibri / 161 Greek</td><td>Ωπ</td></tr>
+</table>
+<p>So the file's author ("Shukhrat", on a Russian-language Excel 2007) already saw the same gibberish on 19 November 2018. The text was already broken in this workbook when it was saved.
+Neither u/Balabol's Mac nor any font setting caused it. The file name "Test for fonts" suggests the
+author tried changing fonts to fix it, which cannot work (see <a href="#ruled">§10</a>).</p>
+
+<h3>A database field limit</h3>
+<p>Cell B2 is cut off at "вес: 24459 к". That string is exactly <b>254 characters</b> long, the classic maximum length of a character field in a
+dBASE (.dbf) table. The other descriptions are shorter (179 and 155) and are complete. So the rows were most likely exported from a
+dBASE-type database with a C(254) description field.</p>
+
+<h3>The clues: Lotus, "DBA format", 32-bit vs 64-bit</h3>
+<p>These fit that picture, though the exact chain cannot be proven from the .xlsx alone.</p>
+<ul>
+  <li><b>Lotus</b> (Lotus Approach, or Lotus 1-2-3 opening <code>.dbf</code> tables) used dBASE files natively. "<b>DBA</b>" is probably a
+  slip for <b>DBF</b>, or a program's own extension for such a table.</li>
+  <li>A dBASE file stores text as raw bytes and records its code page in a single header byte (the "language driver ID" at offset 29).
+  If that byte says CP437, or is 0 and the reader assumes the US OEM code page, every importer (Excel, ODBC/Jet, Lotus) turns
+  each Windows-1251 byte into the CP437 glyph. That is exactly what is stored in this file.</li>
+  <li><b>32-bit vs 64-bit</b>: the old Jet and Visual FoxPro drivers that many dBASE tools relied on exist only as 32-bit software. On 64-bit
+  Office the table has to be read some other way, perhaps one that assumes a different code page. This is a plausible way the mismatch arose, but the file does not show it.</li>
+</ul>
+
+<h2 id="ruled">10. What was ruled out</h2>
+<ul>
+  <li><b>A font trick.</b> The workbook has a single font (Calibri). More importantly, the cells do not hold "bytes waiting for the right font".
+  They hold real Unicode characters (BOX DRAWINGS DOUBLE UP AND HORIZONTAL, GREEK SMALL LETTER ALPHA …), so no font, Wingdings or Cyrillic,
+  can show them as Russian. Only re-mapping the characters helps.</li>
+  <li><b>UTF-8 or other multi-byte mix-ups</b> (OP's first guess). The CP437 bytes are not valid UTF-8 (the first byte already fails). Reading the stored text's UTF-8 bytes as Windows-1251, CP866, KOI8-R
+  or Latin-1 gives 0–60% Cyrillic and 67–195 case flips, i.e. junk (<a href="results/codepage_search.txt">results</a>).</li>
+  <li><b>"Finnish encodings"</b> (Windows-1252, ISO 8859-1/15, Mac Roman). They give accented Latin junk with 0% Cyrillic. The Finnish
+  names in the text are plain ASCII and were never damaged.</li>
+  <li><b>Other Cyrillic code pages</b>: CP866 (Russian DOS), KOI8-R, ISO 8859-5, Mac Cyrillic and CP855 all give gibberish (table in §5).</li>
+  <li><b>A cipher.</b> There is no key. A fixed, public 1-to-1 table turns all 553 non-ASCII characters into correct Russian that matches
+  real company addresses.</li>
+  <li><b>Hidden content.</b> No hidden sheets, rows, columns, comments, defined names, VBA or external links. Sheets 2 and 3 are empty.</li>
+</ul>
+
+<h2 id="open">11. Open questions</h2>
+<ul>
+  <li>What columns D, H, I (428 for every row) and K–N ("О") mean exactly. They look like fields from a goods-declaration database.</li>
+  <li>The product name "Batabak 515" (row 1) was ASCII in the original and is reproduced as written. It could not be matched to a known Metsä Board grade.</li>
+  <li>The consignee's name is only "P", probably shortened before sharing.</li>
+  <li>The exact software chain (which Lotus product, what "DBA" refers to) and where the code-page byte went wrong.</li>
+  <li>u/Balabol never followed up on Reddit, so there is no confirmation from OP or the uncle.</li>
+</ul>
+
+<h2 id="files">12. Files</h2>
+<ul>
+  <li><a href="src/Test%20for%20fonts.xlsx"><code>src/Test for fonts.xlsx</code></a>: the original file (original name <code>Test for fonts.xslx</code>), and <a href="src/xlsx_unzipped/"><code>src/xlsx_unzipped/</code></a>, its parts.</li>
+  <li><a href="src/preview_reijo4na1z121.png"><code>src/preview_reijo4na1z121.png</code></a>: OP's screenshot. <code>src/*.json</code>: the post and its comments, OP's three removed duplicate posts, and OP's posts and comments from 2018-11-15 to 2019-01-31 (Arctic Shift).</li>
+  <li><a href="results/Test%20for%20fonts%20(fixed).xlsx"><code>results/Test for fonts (fixed).xlsx</code></a>: the repaired workbook (only <code>sharedStrings.xml</code> changed).</li>
+  <li><a href="results/sheet1_raw.tsv"><code>results/sheet1_raw.tsv</code></a>, <a href="results/sheet1_fixed.tsv"><code>results/sheet1_fixed.tsv</code></a>: Лист1 as tab-separated text, before and after.</li>
+  <li><a href="results/shared_strings_decoded.json"><code>results/shared_strings_decoded.json</code></a>: the 19 strings, raw and fixed, with code points.</li>
+  <li><a href="results/codepage_search.txt"><code>results/codepage_search.txt</code></a>: the blind code-page search. <a href="results/thumbnail_wmf_records.txt"><code>results/thumbnail_wmf_records.txt</code></a>: the thumbnail's font and text records.</li>
+  <li>Scripts (Python 3, standard library only, run with <code>python3 -I</code>): <a href="work/decode_strings.py"><code>work/decode_strings.py</code></a>,
+  <a href="work/codepage_search.py"><code>work/codepage_search.py</code></a>, <a href="work/fix_xlsx.py"><code>work/fix_xlsx.py</code></a>,
+  <a href="work/parse_wmf.py"><code>work/parse_wmf.py</code></a>, <a href="work/make_data.py"><code>work/make_data.py</code></a> and
+  <a href="work/build_report.py"><code>work/build_report.py</code></a> (inserts the data into <code>work/template.html</code> to make this page).</li>
+</ul>
+
+<script>
+const DATA = {"sst": ["╚╠", "1)╩α≡≥εφ ∞σδεΓαφφ√Θ Batabak 515 ∩δε≥φε±≥ⁿ 200π/∞2, Γ δΦ±≥α⌡, ∞φεπε±δεΘφ√Θ, ⌠ε≡∞α≥ 101±∞ * 64±∞. ╧≡εΦτΓεΣΦ≥σδⁿ \" Metsa Board Corporation\" ╘Φφδ φΣΦ . -  Γσ±: 8086 Ωπ, ; 2)16 ∩αδδσ≥;", "Ωπ", "246", "╘╚═╦▀═─╚▀", "428", "╤α≡√-└πα≈", "╬", "\"Metsa Board Corporation\" Revontulenpuisto 2, FI 02100 Espoo, ╘Φφδ φΣΦ ,", "≈/τ ≥≡αφ±∩. Ωε∞∩. \"Easmar Logistics Oy\" Tehontie 8 FI 45200 Kouvola, ╘Φφδ φΣΦ ", "1)ENSOCOAT L Coated Multilayer Board, all layers bleached / ╩α≡≥εφ ∞σδεΓαφφ√Θ ßσδ╕φ√Θ, ∞φεπε±δεΘφ√Θ, (±ε Γ±σ∞Φ ßσδ╕φφ√∞Φ ±δε ∞Φ (≈Φ±≥ε÷σδδ■δετφ√Θ)) Γ δΦ±≥α⌡, ∩δε≥φε±≥ⁿ 270π/∞2, ⌠ε≡∞α≥ 84±∞ * 69±∞. ╧≡εΦτΓεΣΦ≥σδⁿ \"Stora Enso Oyj\" ╘Φφδ φΣΦ . -  Γσ±: 24459 Ω", "\"Stora Enso Oyj\" Imatra Mills, FI-55800 Imatra, ╘Φφδ φΣΦ ,", "1)┴≤∞απα ²≥ΦΩσ≥ε≈φα  Niklapet, ∩δε≥φε±≥ⁿ 80π≡/∞2, ⌠ε≡∞α≥ 72 ±∞, Γ ≡≤δεφα⌡. ╧≡εΦτΓεΣΦ≥σδⁿ \"Papirnica Vevce D.O.O.\" ╤δεΓσφΦ . -  Γσ±: 5844 Ωπ, ; 2)8 ≡≤δεφεΓ;", "705", "╤╦╬┬┼═╚▀", "\"Papirnica Vevce D.O.O.\" Papirniska Pot 25, 1261 Ljubljana-Dobrunje,╤δεΓσφΦ ", "≈/τ ≥≡αφ±∩. Ωε∞∩. \"AGCargo Sp.z.o.o\" ╧εδⁿ°α, ≈/τ ≥≡αφ±∩. Ωε∞∩. \"┴ΦδαΩ± ╤∩.τ.ε.ε\"", "15-008 ┴σδα±≥εΩ,≤δ. ╨√±Ωα1, ╧εδⁿ°α, ±ε ±≥. ╠αδα°σΓΦ≈σ, ╧εδⁿ°α", "╬╬╬ \"P\""], "rows": [{"A": {"s": 0, "v": "╚╠"}, "B": {"s": 1, "v": "1)╩α≡≥εφ ∞σδεΓαφφ√Θ Batabak 515 ∩δε≥φε±≥ⁿ 200π/∞2, Γ δΦ±≥α⌡, ∞φεπε±δεΘφ√Θ, ⌠ε≡∞α≥ 101±∞ * 64±∞. ╧≡εΦτΓεΣΦ≥σδⁿ \" Metsa Board Corporation\" ╘Φφδ φΣΦ . -  Γσ±: 8086 Ωπ, ; 2)16 ∩αδδσ≥;"}, "D": {"n": "1.313172"}, "E": {"s": 2, "v": "Ωπ"}, "F": {"s": 4, "v": "╘╚═╦▀═─╚▀"}, "G": {"s": 3, "v": "246"}, "H": {"s": 4, "v": "╘╚═╦▀═─╚▀"}, "I": {"s": 5, "v": "428"}, "J": {"s": 6, "v": "╤α≡√-└πα≈"}, "K": {"s": 7, "v": "╬"}, "L": {"s": 7, "v": "╬"}, "M": {"s": 7, "v": "╬"}, "N": {"s": 7, "v": "╬"}, "O": {"s": 8, "v": "\"Metsa Board Corporation\" Revontulenpuisto 2, FI 02100 Espoo, ╘Φφδ φΣΦ ,"}, "P": {"s": 9, "v": "≈/τ ≥≡αφ±∩. Ωε∞∩. \"Easmar Logistics Oy\" Tehontie 8 FI 45200 Kouvola, ╘Φφδ φΣΦ "}, "R": {"s": 18, "v": "╬╬╬ \"P\""}}, {"A": {"s": 0, "v": "╚╠"}, "B": {"s": 10, "v": "1)ENSOCOAT L Coated Multilayer Board, all layers bleached / ╩α≡≥εφ ∞σδεΓαφφ√Θ ßσδ╕φ√Θ, ∞φεπε±δεΘφ√Θ, (±ε Γ±σ∞Φ ßσδ╕φφ√∞Φ ±δε ∞Φ (≈Φ±≥ε÷σδδ■δετφ√Θ)) Γ δΦ±≥α⌡, ∩δε≥φε±≥ⁿ 270π/∞2, ⌠ε≡∞α≥ 84±∞ * 69±∞. ╧≡εΦτΓεΣΦ≥σδⁿ \"Stora Enso Oyj\" ╘Φφδ φΣΦ . -  Γσ±: 24459 Ω"}, "D": {"n": "1.336414"}, "E": {"s": 2, "v": "Ωπ"}, "F": {"s": 4, "v": "╘╚═╦▀═─╚▀"}, "G": {"s": 3, "v": "246"}, "H": {"s": 4, "v": "╘╚═╦▀═─╚▀"}, "I": {"s": 5, "v": "428"}, "J": {"s": 6, "v": "╤α≡√-└πα≈"}, "K": {"s": 7, "v": "╬"}, "L": {"s": 7, "v": "╬"}, "M": {"s": 7, "v": "╬"}, "N": {"s": 7, "v": "╬"}, "O": {"s": 11, "v": "\"Stora Enso Oyj\" Imatra Mills, FI-55800 Imatra, ╘Φφδ φΣΦ ,"}, "P": {"s": 9, "v": "≈/τ ≥≡αφ±∩. Ωε∞∩. \"Easmar Logistics Oy\" Tehontie 8 FI 45200 Kouvola, ╘Φφδ φΣΦ "}, "R": {"s": 18, "v": "╬╬╬ \"P\""}}, {"A": {"s": 0, "v": "╚╠"}, "B": {"s": 12, "v": "1)┴≤∞απα ²≥ΦΩσ≥ε≈φα  Niklapet, ∩δε≥φε±≥ⁿ 80π≡/∞2, ⌠ε≡∞α≥ 72 ±∞, Γ ≡≤δεφα⌡. ╧≡εΦτΓεΣΦ≥σδⁿ \"Papirnica Vevce D.O.O.\" ╤δεΓσφΦ . -  Γσ±: 5844 Ωπ, ; 2)8 ≡≤δεφεΓ;"}, "D": {"n": "1.4410609999999999"}, "E": {"s": 2, "v": "Ωπ"}, "F": {"s": 14, "v": "╤╦╬┬┼═╚▀"}, "G": {"s": 13, "v": "705"}, "H": {"s": 14, "v": "╤╦╬┬┼═╚▀"}, "I": {"s": 5, "v": "428"}, "J": {"s": 6, "v": "╤α≡√-└πα≈"}, "K": {"s": 7, "v": "╬"}, "L": {"s": 7, "v": "╬"}, "M": {"s": 7, "v": "╬"}, "N": {"s": 7, "v": "╬"}, "O": {"s": 15, "v": "\"Papirnica Vevce D.O.O.\" Papirniska Pot 25, 1261 Ljubljana-Dobrunje,╤δεΓσφΦ "}, "P": {"s": 16, "v": "≈/τ ≥≡αφ±∩. Ωε∞∩. \"AGCargo Sp.z.o.o\" ╧εδⁿ°α, ≈/τ ≥≡αφ±∩. Ωε∞∩. \"┴ΦδαΩ± ╤∩.τ.ε.ε\""}, "Q": {"s": 17, "v": "15-008 ┴σδα±≥εΩ,≤δ. ╨√±Ωα1, ╧εδⁿ°α, ±ε ±≥. ╠αδα°σΓΦ≈σ, ╧εδⁿ°α"}, "R": {"s": 18, "v": "╬╬╬ \"P\""}}], "pages": {"cp437": "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ", "cp1251": "ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—\u0000™љ›њќћџ ЎўЈ¤Ґ¦§Ё©Є«¬­®Ї°±Ііґµ¶·ё№є»јЅѕїАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя", "cp866": "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмноп░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀рстуфхцчшщъыьэюяЁёЄєЇїЎў°∙·√№¤■ ", "koi8_r": "─│┌┐└┘├┤┬┴┼▀▄█▌▐░▒▓⌠■∙√≈≤≥ ⌡°²·÷═║╒ё╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡Ё╢╣╤╥╦╧╨╩╪╫╬©юабцдефгхийклмнопярстужвьызшэщчъЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧЪ", "iso8859_5": " ЁЂЃЄЅІЇЈЉЊЋЌ­ЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя№ёђѓєѕіїјљњћќ§ўџ", "mac_cyrillic": "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ†°Ґ£§•¶І®©™Ђђ≠Ѓѓ∞±≤≥іµґЈЄєЇїЉљЊњјЅ¬√ƒ≈∆«»… ЋћЌќѕ–—“”‘’÷„ЎўЏџ№Ёёяабвгдежзийклмнопрстуфхцчшщъыьэю€", "cp1252": "€\u0000‚ƒ„…†‡ˆ‰Š‹Œ\u0000Ž\u0000\u0000‘’“”•–—˜™š›œ\u0000žŸ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ"}, "usage": {"B8": 2, "C0": 3, "C1": 3, "C2": 2, "C4": 4, "C5": 2, "C8": 13, "CA": 2, "CB": 6, "CC": 4, "CD": 10, "CE": 23, "CF": 6, "D0": 1, "D1": 8, "D4": 10, "DF": 10, "E0": 32, "E1": 2, "E2": 16, "E3": 14, "E4": 9, "E5": 19, "E7": 9, "E8": 29, "E9": 8, "EA": 14, "EB": 37, "EC": 23, "ED": 38, "EE": 46, "EF": 13, "F0": 18, "F1": 28, "F2": 26, "F3": 4, "F4": 3, "F5": 3, "F6": 1, "F7": 10, "F8": 4, "FB": 11, "FC": 9, "FD": 1, "FE": 1, "FF": 16}};
+const EN = {"0": "IM: import (customs regime)", "1": "1) Coated board Batabak 515, basis weight 200 g/m², in sheets, multilayer, size 101 cm × 64 cm. Manufacturer \"Metsa Board Corporation\", Finland. Weight: 8086 kg; 2) 16 pallets;", "2": "kg", "3": "246 (ISO 3166 numeric code of Finland)", "4": "FINLAND", "5": "428 (meaning unclear; ISO numeric 428 = Latvia)", "6": "Sary-Agach (Saryagash)", "7": "O (one Cyrillic capital letter)", "8": "\"Metsa Board Corporation\", Revontulenpuisto 2, FI 02100 Espoo, Finland", "9": "via transport company \"Easmar Logistics Oy\", Tehontie 8, FI 45200 Kouvola, Finland", "10": "1) ENSOCOAT L Coated Multilayer Board, all layers bleached / coated board, bleached, multilayer (with all layers bleached (pure cellulose)), in sheets, basis weight 270 g/m², size 84 cm × 69 cm. Manufacturer \"Stora Enso Oyj\", Finland. Weight: 24459 k… [cut off at 254 characters]", "11": "\"Stora Enso Oyj\", Imatra Mills, FI-55800 Imatra, Finland", "12": "1) Label paper Niklapet, basis weight 80 g/m², width 72 cm, in rolls. Manufacturer \"Papirnica Vevce D.O.O.\", Slovenia. Weight: 5844 kg; 2) 8 rolls;", "13": "705 (ISO 3166 numeric code of Slovenia)", "14": "SLOVENIA", "15": "\"Papirnica Vevce D.O.O.\", Papirniska Pot 25, 1261 Ljubljana-Dobrunje, Slovenia", "16": "via transport company \"AGCargo Sp. z o.o.\", Poland; via transport company \"Bilaks Sp. z o.o.\"", "17": "15-008 Białystok, ul. Ryska 1, Poland; from Małaszewicze station, Poland", "18": "OOO \"P\" = \"P\" Ltd (limited liability company); the P is a Latin letter"};
+const COLS = 'ABCDEFGHIJKLMNOPQR'.split('');
+const PAGES = {};
+for (const [k, t] of Object.entries(DATA.pages)) {
+  const dec = [], enc = new Map();
+  for (let i = 0; i < 128; i++) { const ch = t[i]; dec.push(ch === '\u0000' ? null : ch); if (ch !== '\u0000' && !enc.has(ch)) enc.set(ch, 128 + i); }
+  PAGES[k] = {dec, enc};
+}
+function convert(text, from, to) {
+  const F = PAGES[from], T = PAGES[to]; let out = '', bad = 0, undef = 0;
+  for (const ch of text) {
+    if (ch.codePointAt(0) < 128) { out += ch; continue; }
+    const b = F.enc.get(ch);
+    if (b === undefined) { out += ch; bad++; continue; }
+    const r = T.dec[b - 128];
+    if (r === null) { out += '�'; undef++; } else out += r;
+  }
+  return {out, bad, undef};
+}
+const fix = s => convert(s, 'cp437', 'cp1251').out;
+const hex = b => b.toString(16).toUpperCase().padStart(2, '0');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const showNb = s => esc(s).replace(/ /g, '<span title="U+00A0 no-break space (byte FF = я)" style="background:var(--hl)">&nbsp;</span>');
+
+// --- section 3: shared strings
+(function () {
+  const t = document.getElementById('sstTable');
+  const refs = DATA.sst.map(() => 0);
+  DATA.rows.forEach(r => Object.values(r).forEach(c => { if (c.s !== undefined) refs[c.s]++; }));
+  DATA.sst.forEach((s, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="col">${i}</td><td class="num">${refs[i]}</td><td class="st">${showNb(s)}</td>`;
+    t.appendChild(tr);
+  });
+})();
+
+// --- section 4: decoded cells (each distinct string once, with the cells that use it)
+(function () {
+  const t = document.getElementById('decTable');
+  const where = DATA.sst.map(() => []);
+  const order = [];
+  COLS.forEach(c => DATA.rows.forEach((r, ri) => {
+    const cell = r[c]; if (!cell || cell.s === undefined) return;
+    if (!where[cell.s].length) order.push(cell.s);
+    where[cell.s].push(c + (ri + 1));
+  }));
+  order.forEach(i => {
+    const cells = where[i];
+    const label = cells.length > 4 ? cells[0] + ' … ' + cells[cells.length - 1] + ' (' + cells.length + ')' : cells.join(' ');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="col">${label}</td><td class="dc">${esc(fix(DATA.sst[i]))}</td><td class="en">${esc(EN[i] || '')}</td>`;
+    t.appendChild(tr);
+  });
+})();
+
+// --- section 6: key grid
+const usage = DATA.usage;
+(function () {
+  const t = document.getElementById('keyGrid');
+  let h = '<tr><th></th>' + [...Array(16).keys()].map(i => `<th>_${i.toString(16).toUpperCase()}</th>`).join('') + '</tr>';
+  for (let r = 8; r < 16; r++) {
+    h += `<tr><th>${r.toString(16).toUpperCase()}_</th>`;
+    for (let c = 0; c < 16; c++) {
+      const b = r * 16 + c, g = PAGES.cp437.dec[b - 128], l = PAGES.cp1251.dec[b - 128];
+      const u = usage[hex(b)];
+      const gshow = g === ' ' ? '<small>NBSP</small>' : esc(g);
+      const lshow = l === null ? '<small>—</small>' : (l === ' ' ? '<small>NBSP</small>' : esc(l));
+      h += `<td class="${u ? 'used' : 'unused'}" data-b="${b}" title="byte ${hex(b)}: CP437 ${g === ' ' ? 'U+00A0' : g} → Windows-1251 ${l === null ? 'undefined' : l}${u ? ' (used ' + u + '×)' : ''}"><span class="g">${gshow}</span><span class="l">${lshow}</span><span class="n">${hex(b)}${u ? ' ·' + u : ''}</span></td>`;
+    }
+    h += '</tr>';
+  }
+  t.innerHTML = h;
+  t.addEventListener('mouseover', e => { const td = e.target.closest('td[data-b]'); if (td) highlightByte(+td.dataset.b); });
+  t.addEventListener('mouseleave', () => highlightByte(null));
+  // alphabet table
+  const A = document.getElementById('alphaTable');
+  const up = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', lo = up.toLowerCase();
+  const rowsHtml = [];
+  for (const [name, set] of [['upper case', up], ['lower case', lo]]) {
+    const halves = [set.slice(0, 17), set.slice(17)];
+    for (const part of halves) {
+      let l = `<tr><th>${name}</th>`, g = '<tr><th>stored</th>', u = '<tr><th>byte · uses</th>';
+      for (const ch of part) {
+        const b = PAGES.cp1251.enc.get(ch), gl = PAGES.cp437.dec[b - 128];
+        l += `<td class="l">${ch}</td>`; g += `<td class="g">${gl === ' ' ? 'NBSP' : esc(gl)}</td>`;
+        u += `<td class="u">${hex(b)}${usage[hex(b)] ? '·' + usage[hex(b)] : ''}</td>`;
+      }
+      rowsHtml.push(l + '</tr>', g + '</tr>', u + '</tr>', '<tr><td colspan="18" style="border:none;height:6px"></td></tr>');
+    }
+  }
+  A.innerHTML = rowsHtml.join('');
+})();
+
+// --- section 7: visualizer
+let showFixed = true, selCell = null;
+function renderGrid() {
+  const t = document.getElementById('xlGrid');
+  t.className = 'xl ' + (showFixed ? 'fixed' : 'stored');
+  let h = '<tr><th></th>' + COLS.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  DATA.rows.forEach((r, ri) => {
+    h += `<tr><th>${ri + 1}</th>`;
+    COLS.forEach(c => {
+      const cell = r[c], id = c + (ri + 1);
+      if (!cell) { h += '<td class="empty"></td>'; return; }
+      if (cell.n !== undefined) { h += `<td class="numv${selCell === id ? ' sel' : ''}" data-id="${id}">${(+cell.n).toFixed(6)}</td>`; return; }
+      const v = showFixed ? fix(cell.v) : cell.v;
+      h += `<td class="txt${selCell === id ? ' sel' : ''}" data-id="${id}" title="${esc(v)}">${esc(v)}</td>`;
+    });
+    h += '</tr>';
+  });
+  t.innerHTML = h;
+}
+function cellById(id) { const c = id[0], r = +id.slice(1) - 1; return DATA.rows[r][c]; }
+function selectCell(id) {
+  selCell = id; renderGrid();
+  const cell = cellById(id), box = document.getElementById('vChars');
+  document.getElementById('vCellName').textContent = 'cell ' + id;
+  if (cell.n !== undefined) {
+    box.innerHTML = '';
+    document.getElementById('vExplain').textContent = `${id} is a number (${cell.n}), stored as a number, so it was never garbled.`;
+    return;
+  }
+  const s = cell.v; let h = '', nHigh = 0;
+  for (const ch of s) {
+    const cp = ch.codePointAt(0);
+    if (cp < 128) { h += `<span class="ch ascii${ch === ' ' ? ' sp' : ''}" data-b="${cp}"><span class="g">${ch === ' ' ? '&nbsp;' : esc(ch)}</span><span class="h">${hex(cp)}</span><span class="l">${ch === ' ' ? '&nbsp;' : esc(ch)}</span></span>`; continue; }
+    const b = PAGES.cp437.enc.get(ch), l = PAGES.cp1251.dec[b - 128]; nHigh++;
+    h += `<span class="ch" data-b="${b}" title="U+${cp.toString(16).toUpperCase().padStart(4, '0')} = CP437 byte ${hex(b)} = Windows-1251 ${l}"><span class="g">${ch === ' ' ? '⍽' : esc(ch)}</span><span class="h">${hex(b)}</span><span class="l">${esc(l)}</span></span>`;
+  }
+  box.innerHTML = h;
+  document.getElementById('vExplain').textContent = `${id}: ${[...s].length} characters, ${nHigh} of them non-ASCII. Decoded: ${fix(s)}`;
+}
+function highlightByte(b) {
+  document.querySelectorAll('.ch.on, table.kg td.on').forEach(e => e.classList.remove('on'));
+  if (b === null) return;
+  document.querySelectorAll(`.ch[data-b="${b}"], table.kg td[data-b="${b}"]`).forEach(e => e.classList.add('on'));
+}
+document.getElementById('xlGrid').addEventListener('click', e => { const td = e.target.closest('td[data-id]'); if (td) selectCell(td.dataset.id); });
+document.getElementById('vChars').addEventListener('mouseover', e => { const sp = e.target.closest('.ch'); if (sp) highlightByte(+sp.dataset.b); });
+document.getElementById('vChars').addEventListener('mouseleave', () => highlightByte(null));
+document.getElementById('vShowStored').onclick = () => { showFixed = false; document.getElementById('vShowStored').classList.add('on'); document.getElementById('vShowFixed').classList.remove('on'); renderGrid(); };
+document.getElementById('vShowFixed').onclick = () => { showFixed = true; document.getElementById('vShowFixed').classList.add('on'); document.getElementById('vShowStored').classList.remove('on'); renderGrid(); };
+renderGrid(); selectCell('B1');
+
+// --- section 8: encoder / decoder
+const edIn = document.getElementById('edIn'), edOut = document.getElementById('edOut'), edMsg = document.getElementById('edMsg');
+const fromSel = document.getElementById('edFrom'), toSel = document.getElementById('edTo');
+function sheetText() { return DATA.rows.map(r => COLS.map(c => r[c] ? (r[c].v !== undefined ? r[c].v : r[c].n) : '').join('\t')).join('\n'); }
+function run(dir) {
+  const [a, b] = dir === 'fix' ? [fromSel.value, toSel.value] : [toSel.value, fromSel.value];
+  const r = convert(edIn.value, a, b);
+  edOut.value = r.out;
+  const notes = [];
+  if (r.bad) notes.push(`${r.bad} character(s) do not exist in the source code page and were left as they are.`);
+  if (r.undef) notes.push(`${r.undef} byte(s) are undefined in the target code page (shown as �).`);
+  edMsg.textContent = notes.join(' ');
+}
+document.getElementById('edFix').onclick = () => run('fix');
+document.getElementById('edBreak').onclick = () => run('break');
+document.getElementById('edSwap').onclick = () => { edIn.value = edOut.value; edOut.value = ''; edMsg.textContent = ''; };
+document.getElementById('edLoad').onclick = () => { edIn.value = sheetText(); fromSel.value = 'cp437'; toSel.value = 'cp1251'; run('fix'); };
+document.getElementById('edDemo').onclick = () => { edIn.value = 'Привет, мир! Картон мелованный.'; fromSel.value = 'cp437'; toSel.value = 'cp1251'; run('break'); };
+edIn.value = DATA.sst[1]; run('fix');
+
+// self-test: round trip of every stored string
+(function () {
+  let ok = 0;
+  DATA.sst.forEach(s => { if (convert(convert(s, 'cp437', 'cp1251').out, 'cp1251', 'cp437').out === s) ok++; });
+  console.log('round trip', ok + '/' + DATA.sst.length);
+  document.body.dataset.roundtrip = ok + '/' + DATA.sst.length;
+})();
+</script>
+</main>
+</body>
+</html>

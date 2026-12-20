@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Help please” letters (r/Decoders ugperw): solved, Vigenère over the Navajo Code Talker alphabet</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --k0:#2357a8; --k0-bg:#e6eefb; --k1:#b4560c; --k1-bg:#fbeee2; --k2:#7a3fa8; --k2-bg:#f1e8fa;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --k0:#8db4f5; --k0-bg:#1c2a40; --k1:#f2a768; --k1-bg:#3a2717; --k2:#c9a2f0; --k2-bg:#2d2140; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.45rem;font-weight:650;letter-spacing:.04em;line-height:1.45;margin-top:2px;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:1.05rem;line-height:1.6;white-space:pre-wrap;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:var(--accent-bg);font-weight:600}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  .toc{columns:2 280px;column-gap:30px}
+  .toc li{break-inside:avoid}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .k0{color:var(--k0);font-weight:700} .k1{color:var(--k1);font-weight:700} .k2{color:var(--k2);font-weight:700}
+
+  /* side-by-side ciphertext / navajo */
+  .pair pre.ct span{border-radius:3px;cursor:pointer;padding:0 1px}
+  .pair pre.ct span.on{background:var(--accent-bg);outline:1px solid var(--accent)}
+
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  select,input[type=text]{font:inherit;font-size:.9rem;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .explain{font-family:var(--mono);font-size:.9rem;min-height:4.6em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .stream{display:flex;flex-wrap:wrap;gap:10px 8px;margin:4px 0}
+  .lbreak{flex-basis:100%;height:0}
+  .wd{display:flex;flex-direction:column;align-items:stretch;padding:5px 6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-family:var(--mono);line-height:1.25;min-width:54px}
+  .wd .row{display:flex;justify-content:center;gap:1px}
+  .wd .row span{display:inline-block;min-width:.75em;text-align:center}
+  .wd .c{font-size:.98rem;font-weight:700}
+  .wd .k{font-size:.68rem}
+  .wd .n{font-size:.98rem;color:var(--fg)}
+  .wd .h{color:var(--muted)}
+  .wd .lit{font-size:.66rem;color:var(--muted);text-align:center;font-family:system-ui,sans-serif}
+  .wd .pl{font-size:1.25rem;font-weight:800;color:var(--accent);text-align:center;border-top:1px dashed var(--line);margin-top:3px;padding-top:1px;min-height:1.4em}
+  .wd.on{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-bg)}
+  .hidept .wd .pl,.hidept .wd .n,.hidept .wd .lit{visibility:hidden}
+  .hidept .wd.seen .pl,.hidept .wd.seen .n,.hidept .wd.seen .lit{visibility:visible}
+  .readout{font-family:var(--mono);font-size:1.4rem;font-weight:700;letter-spacing:.12em;margin-top:12px;color:var(--accent);min-height:1.5em}
+  .readout span{padding:0 1px;border-radius:3px;cursor:pointer}
+  .readout span.on{background:var(--accent);color:var(--bg)}
+
+  /* key tables */
+  table.tab{font-family:var(--mono);font-size:.84rem;border-collapse:collapse}
+  table.tab th,table.tab td{border:1px solid var(--line);padding:2px 0;text-align:center;min-width:1.6em}
+  table.tab th{background:var(--spare);color:var(--muted)}
+  table.tab td.lbl,table.tab th.lbl{text-align:left;padding:2px 8px;white-space:nowrap;font-family:system-ui,sans-serif;font-size:.8rem}
+  table.tab td.used{background:var(--accent-bg);color:var(--accent);font-weight:700}
+  .scroll{overflow-x:auto}
+  table.nav td.L{font-family:var(--mono);font-weight:800;font-size:1rem;color:var(--accent);text-align:center}
+  table.nav td.w{font-family:var(--mono)}
+  table.nav span.u{background:var(--accent-bg);color:var(--accent);font-weight:700;border-radius:3px;padding:0 3px}
+  table.nav span.x{color:var(--muted)}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
+  @media (max-width:760px){.cols2{grid-template-columns:1fr}}
+  .cols2 table{width:100%}
+  table.nav tr.on td{background:var(--accent-bg)}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed label.inl{display:inline;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0 6px 0 2px}
+  .ed textarea{width:100%;font-family:var(--mono);font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-height:120px;resize:vertical}
+  .ed .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .ed .msg{font-size:.86rem;color:var(--muted);margin-top:6px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+  .ed .msg.bad{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+<h1>“Help please” letters (r/Decoders): solved</h1>
+<p class="sub">Six lines of hyphenated capital letters, posted on r/Decoders on 2 May 2022 by <b>u/devin11498</b> under the title “Help please” and later deleted by the author (the thread now reads “[deleted by user]”):
+<a href="https://www.reddit.com/r/Decoders/comments/ugperw/deleted_by_user/">reddit.com/r/Decoders/comments/ugperw</a>.
+OP wrote only: “Does this mean anything? Supposed to be hidden message i think.” The thread got one reply, a request for context, and no answer.
+The text is a <b>Vigenère cipher with a 3-letter key</b> laid over the <b>WWII Navajo Code Talker spelling alphabet</b>. Undo the Vigenère and every word turns into a Navajo code word. Each code word stands for one English letter.</p>
+
+<div class="two">
+  <div class="card">
+    <div class="label">Ciphertext (post body, verbatim)</div>
+    <pre class="ct" id="ctTop"></pre>
+  </div>
+  <div class="card">
+    <div class="label">After the Vigenère layer (add H, O, E in turn)</div>
+    <pre class="ct" id="navTop"></pre>
+  </div>
+</div>
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">GREENSERUMCO DOT COM</div>
+  <div class="pt" style="font-size:1.1rem;margin-top:2px">→ greenserumco.com</div>
+  <p class="small" style="margin-top:8px">All 18 code words are entries in the US Navy Navajo Code Talkers' Dictionary (alphabet section, revised 15 June 1945). They read JEHA (gum) = G, GAH (rabbit) = R, AH‑NAH (eye) = E, AH‑JAH (ear) = E, A‑CHIN (nose) = N, KLESH (snake) = S, DZEH (elk) = E, GAH = R, SHI‑DA (uncle) = U, BE‑TAS‑TNI (mirror) = M, TLA‑GIN (coal) = C, A‑KHA (oil) = O, BE (deer) = D, NE‑AHS‑JAH (owl) = O, A‑WOH (tooth) = T, TLA‑GIN = C, A‑KHA = O, NA‑AS‑TSO‑SI (mouse) = M.
+Key: subtract <b>TMW</b> (ordinary Vigenère decryption with key TMW), which is the same as adding <b>HOE</b>. Whoever made it therefore either enciphered with key TMW or ran a Vigenère <i>decrypt</i> with key HOE on the Navajo text.
+Of all 3 × 17,576 period‑3 keys in the three Vigenère‑family modes, only this key turns more than 2 of the 18 words into code words, and it turns all 18.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#source">Source and citations</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#method">How it works</a></li>
+  <li><a href="#viz">Visualizer</a></li>
+  <li><a href="#keys">Full key tables</a> (Vigenère alphabets, Navajo alphabet both ways)</li>
+  <li><a href="#analysis">How it was found</a></li>
+  <li><a href="#encdec">Encoder / decoder</a></li>
+  <li><a href="#negative">Ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ol>
+
+<h2 id="source">1. Source and citations</h2>
+<ul>
+  <li><b>Post:</b> “Help please”, r/Decoders, flair “Letters”, by <a href="https://www.reddit.com/user/devin11498">u/devin11498</a>, 2 May 2022 13:15 UTC, score 2, 1 comment. Original permalink <a href="https://www.reddit.com/r/Decoders/comments/ugperw/help_please/">/r/Decoders/comments/ugperw/help_please/</a>, now shown as <a href="https://www.reddit.com/r/Decoders/comments/ugperw/deleted_by_user/">“deleted by user”</a>. The post was text only (no image).</li>
+  <li><b>Original text recovered from the Arctic Shift archive</b>, which saved the post on 31 May 2022: <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=ugperw"><code>arctic-shift…/api/posts/ids?ids=ugperw</code></a> (saved as <a href="src/post_ugperw.json"><code>src/post_ugperw.json</code></a>). The user also supplied <a href="https://undelete.pullpush.io/r/Decoders/comments/ugperw/?show=all&amp;sort=top">undelete.pullpush.io/r/Decoders/comments/ugperw</a>. PullPush refused automated requests on 18 December 2026, so it was not used.</li>
+  <li><b>Only comment:</b> <a href="https://www.reddit.com/user/YefimShifrin">u/YefimShifrin</a>, 3 May 2022: “Can you give more context? Where was this found and how? Why do you think it's a cipher?” (<a href="https://www.reddit.com/r/Decoders/comments/ugperw/help_please/i752tci/">comment i752tci</a>; <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=ugperw&amp;limit=100">Arctic Shift</a>, saved as <a href="src/comments_ugperw.json"><code>src/comments_ugperw.json</code></a>). OP never replied.</li>
+  <li><b>OP's other activity:</b> Arctic Shift has no other posts and no comments by u/devin11498 between April and June 2022 (<a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=devin11498&amp;after=2022-04-01&amp;before=2022-06-30">posts</a>, <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=devin11498&amp;after=2022-04-01&amp;before=2022-06-30">comments</a>; saved in <code>src/</code>). OP's other 2022 activity is in unrelated hobby subreddits and never repeats or explains the text. So there is no repost and no hint.</li>
+  <li><b>Navajo Code Talkers' Dictionary</b> (US Navy, alphabet section, revised 15 June 1945), as printed in the CIA story <a href="https://www.cia.gov/stories/story/navajo-code-talkers-and-the-unbreakable-code/">“Navajo Code Talkers and the Unbreakable Code”</a>. The 63-entry table is extracted in <a href="src/navajo/alphabet_1945_cia.tsv"><code>src/navajo/alphabet_1945_cia.tsv</code></a> and <a href="src/navajo/cia_story_dictionary_extract.txt"><code>cia_story_dictionary_extract.txt</code></a>. The Naval History and Heritage Command copy (<a href="https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/n/navajo-code-talker-dictionary.html">history.navy.mil</a>) returned HTTP 404 to a script on 18 December 2026.</li>
+  <li><b>Domain checks</b> (18 December 2026): Verisign whois has “No match for domain GREENSERUMCO.COM”, and the name does not resolve in DNS. The Wayback Machine CDX index (<a href="https://web.archive.org/cdx/search/cdx?url=greenserumco.com&amp;matchType=domain&amp;output=json">query</a>) lists one record, a <code>warc/revisit</code> of <code>http://greenserumco.com/</code> dated 14 March 2023, but the replay returns 404. <a href="https://web.archive.org/cdx/search/cdx?url=greenserum.com&amp;output=json">greenserum.com</a> is an unrelated site, archived since 2018.</li>
+  <li>English word frequencies for the brute-force check: Peter Norvig's <a href="https://norvig.com/ngrams/count_1w.txt">count_1w.txt</a> (top 50,000 words).</li>
+</ul>
+
+<h2 id="transcription">2. Transcription</h2>
+<p>The post body is plain text, so no reading from an image was needed. The raw <code>selftext</code> holds no markdown characters, and what is shown here is exactly what was posted. It has 90 letters in 21 letter types, 16 hyphens and 6 lines. The letters I K N R Y never appear.</p>
+<div class="card">
+  <div class="label">Raw selftext</div>
+  <pre class="ct" id="ctRaw"></pre>
+</div>
+<p>Two places have stray spaces next to a hyphen: <code>MD -GMD</code> (line 1) and <code>JX-MDL - VWA</code> (line 4). Both turn out to sit inside a single code word: <code>AH -NAH</code> = AH‑NAH and <code>NE-AHS - JAH</code> = NE‑AHS‑JAH. Spaces and hyphens do not use up key letters. The key runs over the letters only.</p>
+
+<h2 id="method">3. How it works</h2>
+<ol>
+  <li><b>Navajo layer.</b> Each plaintext letter is replaced by one of the WWII Navajo Code Talker words for that letter (G → JEHA “gum”, R → GAH “rabbit”, …). The words keep their hyphens and are separated by spaces. The lines break after G R E E / N S E R / U M C / O D O / T C O / M.</li>
+  <li><b>Vigenère layer.</b> The letters of that Navajo text are shifted with the repeating key <span class="k0">T</span><span class="k1">M</span><span class="k2">W</span> (A = 0, so shifts of 19, 12, 22). Hyphens and spaces pass through and do not use up key letters. To decrypt, subtract T, M, W, or equivalently add <span class="k0">H</span><span class="k1">O</span><span class="k2">E</span> (7, 14, 4).
+  <br>Example, first word: <span class="mono">C+<span class="k0">H</span>=J, Q+<span class="k1">O</span>=E, D+<span class="k2">E</span>=H, T+<span class="k0">H</span>=A</span> → <span class="mono">JEHA</span> = G.</li>
+  <li><b>Read the letters:</b> <span class="mono">GREENSERUMCO</span> + <span class="mono">DOT</span> + <span class="mono">COM</span>, a web address: <b>greenserumco.com</b>. The letters themselves are certain. The only reading choice is to take “DOT” as the full stop of a domain name.</li>
+</ol>
+
+<h2 id="viz">4. Visualizer</h2>
+<p class="small">Each box is one code word: ciphertext letters (top), the key letter used for each (<span class="k0">H</span>/<span class="k1">O</span>/<span class="k2">E</span>, added), the Navajo word, its literal meaning, and the English letter. Hover or click a box, or step through. The letter-by-letter arithmetic appears in the grey panel.</p>
+<div class="card">
+  <div class="vz-ctrl">
+    <button id="vzPrev">◀ Prev</button>
+    <button id="vzNext">Next ▶</button>
+    <button id="vzPlay">▶ Play</button>
+    <button id="vzReset">Reset</button>
+    <label style="margin-left:8px"><input type="checkbox" id="vzHide"> hide the solution until stepped</label>
+  </div>
+  <div class="explain" id="vzExplain">Hover over a word, click it, or press Next.</div>
+  <div class="stream" id="stream"></div>
+  <div class="readout" id="readout"></div>
+</div>
+
+<h2 id="keys">5. Full key tables</h2>
+<h3>5a. Vigenère layer: the three cipher alphabets</h3>
+<p>Letter <i>n</i> of the message (counting letters only, from 1) uses row ((<i>n</i> − 1) mod 3) + 1. Each row gives, for every ciphertext letter, the Navajo-text letter (top table), and for every Navajo-text letter, the ciphertext letter (bottom table). Highlighted cells are pairs that occur in this message.</p>
+<div class="scroll"><table class="tab" id="vigDec"></table></div>
+<div class="scroll" style="margin-top:10px"><table class="tab" id="vigEnc"></table></div>
+<h3>5b. Navajo layer: letter → code words</h3>
+<p>All 63 alphabet entries of the 15 June 1945 dictionary. Highlighted words appear in the message, with their counts. Click a row to highlight its words in the visualizer.</p>
+<div class="cols2"><table class="nav" id="navByLetter"></table><table class="nav" id="navByLetter2"></table></div>
+<h3>5c. Navajo layer: code word → letter</h3>
+<div class="cols2"><table class="nav" id="navByWord"></table><table class="nav" id="navByWord2"></table></div>
+<p class="small">The CIA copy spells the first J word “TKELE-CHO-G”. Other printings have “TKELE-CHO-GI”. The message doesn't use it.</p>
+
+<h2 id="analysis">6. How it was found</h2>
+<ol>
+  <li><b>Not plain English with word breaks.</b> If the spaces and hyphens were word breaks in a simple substitution, <code>TT</code> and <code>EE</code> would be two-letter words made of one repeated letter, and <code>TT-FTT</code> would be a word shaped 1‑1‑2‑1‑1 (or 1‑1‑?‑2‑1‑1 if the hyphen is a letter). No English word fits either pattern.</li>
+  <li><b>Kasiski.</b> With the letters run together, the 10-letter run <code>PEMCBZWDTW</code> repeats 24 letters later, <code>WUQ</code> repeats 18 later and <code>SWA</code> 27 later. All three gaps are multiples of 3 (<a href="results/kasiski_repeats.txt">kasiski_repeats.txt</a>).</li>
+  <li><b>Periodic index of coincidence</b> (normalised, English ≈ 1.73) jumps at every multiple of 3 (<a href="results/periodic_ic.txt">periodic_ic.txt</a>):
+    <table style="margin:6px 0">
+      <tr><th>period</th><td class="num">1</td><td class="num">2</td><td class="num"><b>3</b></td><td class="num">4</td><td class="num">5</td><td class="num"><b>6</b></td><td class="num">7</td><td class="num">8</td><td class="num"><b>9</b></td><td class="num">10</td><td class="num">11</td><td class="num"><b>12</b></td></tr>
+      <tr><th>mean column IC</th><td class="num">1.55</td><td class="num">1.60</td><td class="num"><b>2.83</b></td><td class="num">1.85</td><td class="num">1.36</td><td class="num"><b>2.93</b></td><td class="num">1.19</td><td class="num">1.91</td><td class="num"><b>3.02</b></td><td class="num">1.37</td><td class="num">1.13</td><td class="num"><b>3.77</b></td></tr>
+    </table>
+    The columns are “too good” for English (2.8 against 1.73). That turned out to be a property of the Navajo words, which are heavy in A and H: the decrypted Navajo text has IC 2.79, with A 21 times and H 16 times in 90 letters.</li>
+  <li><b>Brute force of every period-3 key.</b> All 26³ = 17,576 keys were tried in each of three modes (Vigenère, Beaufort, variant Beaufort), and every space- or hyphen-separated piece was scored with English word frequencies (<a href="work/vig3_brute.py"><code>vig3_brute.py</code></a>). The top key was Vigenère <b>TMW</b>, tied with its twin variant <b>HOE</b> (<a href="results/vig3_english_word_brute.txt">output</a>). The decryption was not English, but it was unmistakably the Navajo code alphabet. Lines like <span class="mono">a-chin klesh dzeh gah</span> and <span class="mono">na-as-tso-si</span> are textbook Code Talker words. (A simple per-column letter-frequency fit had given the near miss PMW, which already showed the hyphenated look.)</li>
+  <li><b>Check against a null.</b> <a href="work/solve.py"><code>solve.py</code></a> runs the same 3 × 17,576 keys again and counts how many of the 18 words land exactly on a dictionary code word. The result: 18/18 for TMW (subtract) and HOE (add), at most 2/18 for every other key, and 0 for 52,636 of the 52,728 keys (<a href="results/solve_output.txt">solve_output.txt</a>). The script also re-enciphers the Navajo text with the key and gets back the posted ciphertext exactly.</li>
+</ol>
+
+<h2 id="encdec">7. Encoder / decoder</h2>
+<div class="card ed">
+  <div class="row">
+    <label class="inl" for="edKey">Key</label><input type="text" id="edKey" value="HOE" size="10" spellcheck="false">
+    <label class="inl" for="edDir">decode by</label>
+    <select id="edDir"><option value="1" selected>adding the key (key HOE)</option><option value="-1">subtracting the key (key TMW)</option></select>
+    <span class="small">(encoding does the opposite)</span>
+  </div>
+  <label for="edCt">Ciphertext</label>
+  <textarea id="edCt" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="edDec">Decode ▼</button>
+    <button id="edLoad">Load the posted message</button>
+  </div>
+  <div class="msg" id="edDecOut"></div>
+  <label for="edPt">Plaintext (letters A–Z; a space or line break starts a new line of code words)</label>
+  <textarea id="edPt" spellcheck="false" style="min-height:70px">GREE NSER UMC ODO TCO M</textarea>
+  <div class="row">
+    <label class="inl" for="edPick">code word per letter:</label>
+    <select id="edPick"><option value="msg" selected>as in the message, then first listed</option><option value="first">first listed in the dictionary</option><option value="random">random</option></select>
+    <button id="edEnc">▲ Encode</button>
+  </div>
+  <div class="msg" id="edEncOut"></div>
+  <p class="small">Decoding: the key is applied to letters only, hyphens and spaces pass through, stray spaces around hyphens are closed up, and each word is looked up in the 1945 alphabet. A word that is not a code word comes out as “?”. Encoding writes the Navajo words, applies the key the other way, and puts the result in the ciphertext box. “As in the message” with the default plaintext reproduces the posted text, apart from the two stray spaces.</p>
+</div>
+
+<h2 id="negative">8. Ruled out</h2>
+<ul>
+  <li><b>Keyboard-layout swaps</b> (QWERTY ↔ Dvorak, Colemak, AZERTY, QWERTZ, Workman, both directions). OP is a keyboard hobbyist, but none of these gives text (<a href="results/keyboard_layouts_negative.txt">output</a>, <a href="work/layouts.py"><code>layouts.py</code></a>).</li>
+  <li><b>Simple substitution of English</b>, with or without the hyphen as a letter. The word patterns <code>TT</code>, <code>EE</code> and <code>TT-FTT</code> rule it out (see §6.1).</li>
+  <li><b>Caesar / Atbash</b>: period 1 in the brute force. No English and no Navajo.</li>
+  <li><b>Other period-3 keys</b>: the null in §6.5. No other key makes more than 2 code words.</li>
+</ul>
+
+<h2 id="open">9. Open questions</h2>
+<ul>
+  <li><b>Where the message came from.</b> OP never said, and the one question about context went unanswered. Searches for “greenserumco”, “Green Serum Co” and the ciphertext found nothing. It looks like a stage of some puzzle or ARG (a URL hidden behind two classic layers), but which one is unknown.</li>
+  <li><b>greenserumco.com.</b> The domain is unregistered now. Its only Wayback trace is a revisit record dated 14 March 2023 with no recoverable page, so whatever it pointed to in 2022 cannot be checked.</li>
+  <li><b>Which key the author typed.</b> “Add HOE” and “subtract TMW” are the same operation. The author either enciphered with TMW in the usual direction or pressed “decrypt” with HOE. Nothing in the text tells the two apart.</li>
+</ul>
+
+<h2 id="files">10. Files</h2>
+<ul>
+  <li><a href="results/ciphertext.txt"><code>results/ciphertext.txt</code></a>: the posted text.</li>
+  <li><a href="work/solve.py"><code>work/solve.py</code></a>: both layers, the 52,728-key null check and an exact round trip (standard library, <code>python3 -I work/solve.py</code>). Output in <a href="results/solve_output.txt"><code>results/solve_output.txt</code></a> and <a href="results/solve_output.json"><code>results/solve_output.json</code></a>.</li>
+  <li><a href="work/repeats.py"><code>work/repeats.py</code></a>, <a href="work/periodic.py"><code>work/periodic.py</code></a>, <a href="work/vig3_brute.py"><code>work/vig3_brute.py</code></a>, <a href="work/layouts.py"><code>work/layouts.py</code></a>: the analysis steps of §6 and §8, with outputs in <code>results/</code>.</li>
+  <li><a href="src/navajo/alphabet_1945_cia.tsv"><code>src/navajo/alphabet_1945_cia.tsv</code></a>: the 63-entry Navajo alphabet. <code>src/*.json</code>: the post, its comment and OP's activity as archived by Arctic Shift.</li>
+</ul>
+<p class="small">Solved 18 December 2026. Credit for the question goes to u/devin11498, and u/YefimShifrin asked the right follow-up. The Navajo code alphabet is the work of the Navajo Code Talkers, 1942–45.</p>
+</main>
+<script>
+"use strict";
+const CT = "CQDT SWA MD -GMD TT-FTT\nW-VTEG WHXED WLAA SWA\nEDB-PW UQ-PTE-PGU PEM-CBZ\nW-DTW UQ JX-MDL - VWA\nM-SHT PEM-CBZ W-DTW\nGM-WL-FOH-EE";
+const KEY_ADD = "HOE";
+const NAV = [ // letter, Navajo word, literal translation (US Navy dictionary, revised 15 June 1945, via cia.gov)
+["A","WOL-LA-CHEE","ant"],["A","BE-LA-SANA","apple"],["A","TSE-NILL","axe"],
+["B","NA-HASH-CHID","badger"],["B","SHUSH","bear"],["B","TOISH-JEH","barrel"],
+["C","MOASI","cat"],["C","TLA-GIN","coal"],["C","BA-GOSHI","cow"],
+["D","BE","deer"],["D","CHINDI","devil"],["D","LHA-CHA-EH","dog"],
+["E","AH-JAH","ear"],["E","DZEH","elk"],["E","AH-NAH","eye"],
+["F","CHUO","fir"],["F","TSA-E-DONIN-EE","fly"],["F","MA-E","fox"],
+["G","AH-TAD","girl"],["G","KLIZZIE","goat"],["G","JEHA","gum"],
+["H","TSE-GAH","hair"],["H","CHA","hat"],["H","LIN","horse"],
+["I","TKIN","ice"],["I","YEH-HES","itch"],["I","A-CHI","intestine"],
+["J","TKELE-CHO-G","jackass"],["J","AH-YA-TSINNE","jaw"],["J","YIL-DOI","jerk"],
+["K","JAD-HO-LONI","kettle"],["K","BA-AH-NE-DI-TININ","key"],["K","KLIZZIE-YAZZIE","kid"],
+["L","DIBEH-YAZZIE","lamb"],["L","AH-JAD","leg"],["L","NASH-DOIE-TSO","lion"],
+["M","TSIN-TLITI","match"],["M","BE-TAS-TNI","mirror"],["M","NA-AS-TSO-SI","mouse"],
+["N","TSAH","needle"],["N","A-CHIN","nose"],
+["O","A-KHA","oil"],["O","TLO-CHIN","onion"],["O","NE-AHS-JAH","owl"],
+["P","CLA-GI-AIH","pant"],["P","BI-SO-DIH","pig"],["P","NE-ZHONI","pretty"],
+["Q","CA-YEILTH","quiver"],
+["R","GAH","rabbit"],["R","DAH-NES-TSA","ram"],["R","AH-LOSZ","rice"],
+["S","DIBEH","sheep"],["S","KLESH","snake"],
+["T","D-AH","tea"],["T","A-WOH","tooth"],["T","THAN-ZIE","turkey"],
+["U","SHI-DA","uncle"],["U","NO-DA-IH","ute"],
+["V","A-KEH-DI-GLINI","victor"],["W","GLOE-IH","weasel"],["X","AL-NA-AS-DZOH","cross"],
+["Y","TSAH-AS-ZIH","yucca"],["Z","BESH-DO-TLIZ","zinc"]];
+const W2L = new Map(NAV.map(([L, w, t]) => [w, {L, t}]));
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const esc = s => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const $ = id => document.getElementById(id);
+
+function vig(text, key, sign) {           // only A-Z consume key letters
+  key = key.toUpperCase().replace(/[^A-Z]/g, "");
+  if (!key) return text;
+  let i = 0, out = "";
+  for (const ch of text) {
+    const u = ch.toUpperCase();
+    if (u >= "A" && u <= "Z") {
+      const k = key.charCodeAt(i % key.length) - 65;
+      out += AZ[((u.charCodeAt(0) - 65 + sign * k) % 26 + 26) % 26]; i++;
+    } else out += ch;
+  }
+  return out;
+}
+const closeUp = s => s.replace(/[ \t]*-[ \t]*/g, "-");
+
+// ---- words of the posted message, with letter indices ----
+const NAVTEXT = vig(CT, KEY_ADD, 1);
+const WORDS = [];   // {ct, nav, L, t, line, idx:[letter indices], chars:[{c,k,n}] }
+(function build() {
+  const lines = CT.split("\n");
+  let li = 0;
+  lines.forEach((line, ln) => {
+    closeUp(line).split(/\s+/).filter(Boolean).forEach(tok => {
+      const w = {ct: tok, line: ln, chars: []};
+      for (const ch of tok) {
+        if (ch === "-") { w.chars.push({h: true}); continue; }
+        const k = KEY_ADD[li % 3];
+        const n = AZ[(ch.charCodeAt(0) - 65 + k.charCodeAt(0) - 65) % 26];
+        w.chars.push({c: ch, k, kp: li % 3, n, i: li}); li++;
+      }
+      w.nav = w.chars.map(x => x.h ? "-" : x.n).join("");
+      const hit = W2L.get(w.nav) || {L: "?", t: "?"};
+      w.L = hit.L; w.t = hit.t;
+      WORDS.push(w);
+    });
+  });
+})();
+const COUNT = {}; WORDS.forEach(w => COUNT[w.nav] = (COUNT[w.nav] || 0) + 1);
+
+// ---- top + raw ciphertext with hover-linked spans ----
+function spanText(preId, getText) {
+  const pre = $(preId); let html = "", wi = 0;
+  CT.split("\n").forEach((line, ln) => {
+    const toks = closeUp(line).split(/\s+/).filter(Boolean);
+    // rebuild the original spacing: walk the raw line and map words in order
+    let rest = line, out = "";
+    toks.forEach(tok => {
+      // find the raw span covering tok (allowing stray spaces around hyphens)
+      const pat = new RegExp(tok.split("").map(c => c === "-" ? "\\s*-\\s*" : c).join(""));
+      const m = rest.match(pat);
+      out += esc(rest.slice(0, m.index)) + `<span data-w="${wi}">${esc(getText(WORDS[wi], m[0]))}</span>`;
+      rest = rest.slice(m.index + m[0].length); wi++;
+    });
+    html += out + esc(rest) + (ln < 5 ? "\n" : "");
+  });
+  pre.innerHTML = html;
+}
+function navRaw(w, raw) { // keep the raw spacing, swap letters
+  let j = 0, s = "";
+  const letters = w.chars.filter(x => !x.h);
+  for (const ch of raw) s += (ch >= "A" && ch <= "Z") ? letters[j++].n : ch;
+  return s;
+}
+spanText("ctTop", (w, raw) => raw);
+spanText("navTop", navRaw);
+$("ctRaw").textContent = CT;
+
+// ---- visualizer ----
+const stream = $("stream"), readout = $("readout"), explain = $("vzExplain");
+let cur = -1, timer = null;
+WORDS.forEach((w, i) => {
+  if (i > 0 && w.line !== WORDS[i - 1].line) stream.insertAdjacentHTML("beforeend", '<div class="lbreak"></div>');
+  const row = f => w.chars.map(x => x.h ? `<span class="h">-</span>` : f(x)).join("");
+  stream.insertAdjacentHTML("beforeend",
+    `<div class="wd" data-w="${i}">
+      <div class="row c">${row(x => `<span>${x.c}</span>`)}</div>
+      <div class="row k">${row(x => `<span class="k${x.kp}">${x.k}</span>`)}</div>
+      <div class="row n">${row(x => `<span>${x.n}</span>`)}</div>
+      <div class="lit">${esc(w.t)}</div>
+      <div class="pl">${w.L}</div></div>`);
+});
+readout.innerHTML = WORDS.map((w, i) => `<span data-w="${i}">${w.L}</span>`).join("");
+const seen = new Set();
+function show(i, pin) {
+  document.querySelectorAll("[data-w].on").forEach(e => e.classList.remove("on"));
+  if (i < 0) { explain.textContent = "Hover over a word, click it, or press Next."; return; }
+  if (pin) { cur = i; seen.add(i); document.querySelector(`.wd[data-w="${i}"]`).classList.add("seen"); }
+  document.querySelectorAll(`[data-w="${i}"]`).forEach(e => e.classList.add("on"));
+  const w = WORDS[i];
+  const sums = w.chars.filter(x => !x.h).map(x => `${x.c}+${x.k}=${x.n}`).join("  ");
+  explain.textContent = `word ${i + 1} of ${WORDS.length}, letters ${w.chars.find(x => !x.h).i + 1}–${w.chars.filter(x => !x.h).pop().i + 1}\n` +
+    `${sums}\n${w.ct}  →  ${w.nav}  (“${w.t}”)  =  ${w.L}`;
+}
+document.querySelectorAll("[data-w]").forEach(e => {
+  e.addEventListener("mouseenter", () => show(+e.dataset.w, false));
+  e.addEventListener("mouseleave", () => show(cur, false));
+  e.addEventListener("click", () => show(+e.dataset.w, true));
+});
+$("vzNext").onclick = () => show(Math.min(cur + 1, WORDS.length - 1), true);
+$("vzPrev").onclick = () => show(Math.max(cur - 1, 0), true);
+$("vzReset").onclick = () => { clearInterval(timer); timer = null; $("vzPlay").textContent = "▶ Play"; cur = -1; seen.clear();
+  document.querySelectorAll(".wd.seen").forEach(e => e.classList.remove("seen")); show(-1); };
+$("vzPlay").onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $("vzPlay").textContent = "▶ Play"; return; }
+  if (cur >= WORDS.length - 1) $("vzReset").onclick();
+  $("vzPlay").textContent = "❚❚ Pause";
+  timer = setInterval(() => { if (cur >= WORDS.length - 1) { clearInterval(timer); timer = null; $("vzPlay").textContent = "▶ Play"; return; } show(cur + 1, true); }, 900);
+};
+$("vzHide").onchange = e => { stream.classList.toggle("hidept", e.target.checked); readout.style.visibility = e.target.checked ? "hidden" : ""; };
+
+// ---- key tables ----
+(function vigTables() {
+  const used = new Set(); WORDS.forEach(w => w.chars.forEach(x => { if (!x.h) used.add(x.kp + x.c); }));
+  let h = `<tr><th class="lbl">ciphertext →</th>${[...AZ].map(c => `<th>${c}</th>`).join("")}</tr>`;
+  [0, 1, 2].forEach(p => {
+    const k = KEY_ADD.charCodeAt(p) - 65, tm = "TMW"[p];
+    h += `<tr><td class="lbl">letter 3n+${p + 1}: <span class="k${p}">+${KEY_ADD[p]}</span> (−${tm})</td>` +
+      [...AZ].map((c, j) => `<td class="${used.has(p + c) ? "used" : ""}">${AZ[(j + k) % 26]}</td>`).join("") + "</tr>";
+  });
+  $("vigDec").innerHTML = h;
+  h = `<tr><th class="lbl">Navajo text →</th>${[...AZ].map(c => `<th>${c}</th>`).join("")}</tr>`;
+  [0, 1, 2].forEach(p => {
+    const k = KEY_ADD.charCodeAt(p) - 65;
+    h += `<tr><td class="lbl">letter 3n+${p + 1}: <span class="k${p}">−${KEY_ADD[p]}</span> (+${"TMW"[p]})</td>` +
+      [...AZ].map((c, j) => { const ct = AZ[(j - k + 26) % 26]; return `<td class="${used.has(p + ct) ? "used" : ""}">${ct}</td>`; }).join("") + "</tr>";
+  });
+  $("vigEnc").innerHTML = h;
+})();
+(function navTables() {
+  const wfmt = ([L, w, t]) => COUNT[w] ? `<span class="u">${w}</span> ×${COUNT[w]} <span class="x">(${t})</span>` : `${w} <span class="x">(${t})</span>`;
+  const head1 = "<tr><th>letter</th><th>code words (literal meaning)</th></tr>";
+  const rowL = L => `<tr data-l="${L}"><td class="L">${L}</td><td class="w">${NAV.filter(r => r[0] === L).map(wfmt).join("<br>")}</td></tr>`;
+  $("navByLetter").innerHTML = head1 + [..."ABCDEFGHIJKLM"].map(rowL).join("");
+  $("navByLetter2").innerHTML = head1 + [..."NOPQRSTUVWXYZ"].map(rowL).join("");
+  const head2 = "<tr><th>code word</th><th>meaning</th><th>letter</th></tr>";
+  const sorted = [...NAV].sort((a, b) => a[1].localeCompare(b[1]));
+  const rowW = r => `<tr><td class="w">${COUNT[r[1]] ? `<span class="u">${r[1]}</span>` : r[1]}</td><td>${r[2]}</td><td class="L">${r[0]}</td></tr>`;
+  const half = Math.ceil(sorted.length / 2);
+  $("navByWord").innerHTML = head2 + sorted.slice(0, half).map(rowW).join("");
+  $("navByWord2").innerHTML = head2 + sorted.slice(half).map(rowW).join("");
+  document.querySelectorAll("#navByLetter tr[data-l], #navByLetter2 tr[data-l]").forEach(tr => tr.addEventListener("click", () => {
+    const on = !tr.classList.contains("on");
+    document.querySelectorAll("table.nav tr.on").forEach(e => e.classList.remove("on"));
+    document.querySelectorAll(".wd.on, .readout span.on").forEach(e => e.classList.remove("on"));
+    if (on) { tr.classList.add("on"); WORDS.forEach((w, i) => { if (w.L === tr.dataset.l) document.querySelectorAll(`.wd[data-w="${i}"], .readout span[data-w="${i}"]`).forEach(e => e.classList.add("on")); }); }
+  }));
+})();
+
+// ---- encoder / decoder ----
+function sign() { return +$("edDir").value; }
+function decodeText(ct, key, s) {
+  const nav = vig(ct, key, s);
+  const lines = nav.split("\n").map(l => closeUp(l).split(/\s+/).filter(Boolean));
+  const letters = lines.map(ws => ws.map(w => (W2L.get(w.toUpperCase()) || {L: "?"}).L).join(""));
+  return {nav, letters};
+}
+$("edDec").onclick = () => {
+  const r = decodeText($("edCt").value, $("edKey").value, sign());
+  const flat = r.letters.join("");
+  const bad = (flat.match(/\?/g) || []).length;
+  $("edDecOut").classList.toggle("bad", bad > 0);
+  $("edDecOut").textContent = "Navajo text:\n" + r.nav + "\n\nLetters by line: " + r.letters.join(" / ") + "\nPlaintext: " + flat +
+    (bad ? `\n(${bad} word(s) are not code words)` : "");
+};
+$("edLoad").onclick = () => { $("edKey").value = "HOE"; $("edDir").value = "1"; $("edCt").value = CT; $("edDec").onclick(); };
+$("edEnc").onclick = () => {
+  const mode = $("edPick").value;
+  const queue = {}; WORDS.forEach(w => (queue[w.L] = queue[w.L] || []).push(w.nav));
+  const ptr = {};
+  const pick = L => {
+    const opts = NAV.filter(r => r[0] === L).map(r => r[1]);
+    if (mode === "first") return opts[0];
+    if (mode === "random") return opts[Math.floor(Math.random() * opts.length)];
+    const q = queue[L] || []; const j = ptr[L] || 0; ptr[L] = j + 1;
+    return j < q.length ? q[j] : opts[0];
+  };
+  const pt = $("edPt").value.toUpperCase();
+  let dropped = 0;
+  const lines = pt.split(/\s+/).filter(Boolean).map(chunk => [...chunk].filter(c => { const ok = c >= "A" && c <= "Z"; if (!ok) dropped++; return ok; }).map(pick).join(" ")).filter(Boolean);
+  const nav = lines.join("\n");
+  const ct = vig(nav, $("edKey").value, -sign());
+  $("edCt").value = ct;
+  const back = decodeText(ct, $("edKey").value, sign()).letters.join("");
+  const want = pt.replace(/[^A-Z]/g, "");
+  const exact = ct === closeUp(CT);
+  $("edEncOut").classList.toggle("bad", back !== want);
+  $("edEncOut").textContent = `Navajo text:\n${nav}\n\nCiphertext written to the box above. Round trip: ${back === want ? "OK" : "MISMATCH"} (${back})` +
+    (dropped ? `; ${dropped} non-letter character(s) dropped` : "") + (exact ? "\nIdentical to the posted message (stray spaces closed up)." : "");
+};
+$("edLoad").onclick();
+</script>
+</body>
+</html>

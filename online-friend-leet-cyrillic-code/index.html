@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"An online friend sent me this": solved (leetspeak digits → &amp;#entities → Cyrillic → words backwards)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --l0:#6b4fa3; --l0-bg:#efe9fa; --l1:#2357a8; --l1-bg:#e6eefb; --l2:#b4560c; --l2-bg:#fbeee2; --l3:#0b6e4f; --l3-bg:#e3f3ec; --sp:#8a8a84;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --l0:#b9a2ee; --l0-bg:#2a2340; --l1:#8db4f5; --l1-bg:#1c2a40; --l2:#f2a768; --l2-bg:#3a2717; --l3:#5fd1a2; --l3-bg:#173326; --sp:#8a8a84; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.45rem;font-weight:650;letter-spacing:.02em;line-height:1.45;margin-top:2px;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.95rem;white-space:pre-wrap;word-break:break-word;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.m,th.m{font-family:var(--mono)}
+  tr.assumed td{color:var(--muted)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .toc{columns:2 260px;column-gap:30px;margin:6px 0 0 20px}
+  .c0{color:var(--l0)} .c1{color:var(--l1)} .c2{color:var(--l2)} .c3{color:var(--l3)}
+  .wrapx{overflow-x:auto}
+
+  /* layer diagram */
+  .layers{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+  .layers .ly{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);font-size:.88rem}
+  .layers .ly b{display:block;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+  .layers .ly .ex{font-family:var(--mono);font-size:.95rem;margin-top:4px}
+  .layers .arr{align-self:center;color:var(--muted);font-size:1.2rem}
+
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button{font:inherit;font-size:.86rem;padding:4px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .vz{display:flex;flex-wrap:wrap;gap:14px 8px;align-items:flex-start}
+  .wb{border:1px solid var(--line);border-radius:8px;padding:6px 6px 4px;background:var(--card)}
+  .wb table{border-collapse:separate;border-spacing:2px;font-family:var(--mono)}
+  .wb td{border:none;padding:1px 4px;text-align:center;border-radius:4px;font-size:.86rem;cursor:pointer;min-width:2.6em}
+  .wb td.rl{font-size:.62rem;color:var(--muted);text-align:right;padding-right:2px;cursor:default;min-width:0}
+  .wb tr.r0 td.t{color:var(--l0);background:var(--l0-bg)}
+  .wb tr.r1 td.t{color:var(--l1);background:var(--l1-bg)}
+  .wb tr.r2 td.t{color:var(--l2);background:var(--l2-bg);font-size:1.05rem}
+  .wb tr.r3 td.t{color:var(--l3);background:var(--l3-bg);font-size:1.05rem}
+  .wb tr.off td.t{opacity:.08}
+  .wb td.t.hl{outline:2px solid var(--fg);outline-offset:-1px}
+  .wb .back{font-family:var(--mono);font-size:1.25rem;font-weight:700;text-align:center;color:var(--accent);margin-top:2px;letter-spacing:.12em;min-height:1.5em}
+  .wb .back span{border-radius:3px;padding:0 1px}
+  .wb .back span.hl{background:var(--fg);color:var(--bg)}
+  .wb .back.off{visibility:hidden}
+  .wb .arrow{font-size:.66rem;color:var(--muted);text-align:center}
+  .sep{align-self:center;font-family:var(--mono);font-size:.7rem;color:var(--sp);text-align:center;line-height:1.2}
+  .readout{font-family:var(--mono);font-size:1.05rem;margin-top:12px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap;word-break:break-word}
+  .explain{font-size:.92rem;margin:4px 0 8px;min-height:2.6em}
+
+  /* encoder/decoder */
+  .ed label{display:block;margin:10px 0 3px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ed textarea{width:100%;font-family:var(--mono);font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-height:80px;resize:vertical}
+  .ed .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .ed .msg{font-size:.86rem;color:var(--muted);margin-top:6px;min-height:1.2em;font-family:var(--mono);overflow-wrap:anywhere}
+  .ed .msg.bad{color:var(--warn)} .ed .msg.ok{color:var(--accent)}
+  table.trace td{font-family:var(--mono);font-size:.86rem;word-break:break-word}
+  table.trace td:first-child{font-family:inherit;white-space:nowrap;color:var(--muted)}
+  .cols2{columns:2 380px;column-gap:28px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“An online friend sent me this”: solved</h1>
+<p class="sub">A four-layer home-made code: an English sentence with <b>every word written backwards</b>, spelled in <b>Cyrillic letters</b>, written as <b>HTML numeric character references</b> (<code>&amp;#1083;</code> = л; the “#” clue), with the <code>&amp;#</code> and <code>;</code> dropped and the digits turned into <b>leetspeak letters</b> (1→i, 0→o, 3→e, 4→a, 5→s, 6→g, 7→t).
+Posted to r/codes on 27 June 2020 by <b><a href="https://www.reddit.com/user/Eclipsekiller">u/Eclipsekiller</a></b>:
+<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/">“An online friend sent me this, told me that it said something "embarrassing" when decoded and challenged me to solve it. I need some assistance solving it.”</a>
+The thread (11 comments) never reached the answer, and OP never posted one. Decoded here on 18 December 2026.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">lol the way ur acting is really cute rn</div>
+  <p class="small" style="margin-top:8px">“lol, the way you're acting is really cute right now”: the “embarrassing” message the friend promised. Every one of the 39 tokens decodes, no letter needs fixing, and running the four steps forwards on this sentence gives back the posted ciphertext <b>character for character</b> (<a href="results/decode.txt">results/decode.txt</a>).</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#cipher">The ciphertext and the friend's hints</a></li>
+  <li><a href="#layers">The four layers, at a glance</a></li>
+  <li><a href="#viz">Visualizer (peel the layers one at a time)</a></li>
+  <li><a href="#method">How it was found</a></li>
+  <li><a href="#key">Full key tables</a></li>
+  <li><a href="#ed">Encoder / decoder</a></li>
+  <li><a href="#neg">What the thread tried, and what was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#sources">Sources, people and files</a></li>
+</ol>
+
+<h2 id="cipher">1. The ciphertext and the friend's hints</h2>
+<div class="card">
+  <div class="label">Post body, first line (raw <code>selftext</code> from the Arctic Shift archive; no markdown characters hidden)</div>
+  <pre class="ct" id="ctRaw"></pre>
+</div>
+<p>The rest of the post gives the friend's hints (quoted from OP):</p>
+<ul>
+  <li>“he put it through <b>multiple encodings</b>, that the character <b>"#"</b> was a clue and for the <b>io stuff to think simple</b>.”</li>
+  <li>OP in a <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw62oy7/">comment</a>: “He’d previously sent messages in Braille, binary and <b>leetspeak</b> … also said to “think back to what he’d just been sending”.”</li>
+  <li>OP in a <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw9odlt/">later comment</a>: “The plaintext is in <b>english</b>, idk what <b>language(s)</b> it was encoded in.”</li>
+</ul>
+<p class="small">The post ends with <code>V sbyybjrq gur ehyrf</code>, which is ROT13 for “I followed the rules”: the phrase r/codes asks posters to add to show they read the rules. It is not part of the friend's message.</p>
+
+<h2 id="layers">2. The four layers, at a glance</h2>
+<p>Undoing them in order, using the first word (<code>io8e io8g io8e</code>) and the second (<code>iott io9e io9o</code>) as examples:</p>
+<div class="layers">
+  <div class="ly"><b class="c0">posted</b>“io stuff”<div class="ex c0">io8e io8g io8e</div><div class="ex c0">iott io9e io9o</div></div>
+  <div class="arr">→</div>
+  <div class="ly"><b class="c1">1. undo leetspeak</b>o=0 i=1 e=3 a=4 s=5 g=6 t=7<div class="ex c1">1083 1086 1083</div><div class="ex c1">1077 1093 1090</div></div>
+  <div class="arr">→</div>
+  <div class="ly"><b class="c2">2. read as &amp;#NNNN;</b>decimal Unicode code points<div class="ex c2">л о л</div><div class="ex c2">е х т</div></div>
+  <div class="arr">→</div>
+  <div class="ly"><b class="c3">3. Cyrillic → Latin</b>phonetic transliteration<div class="ex c3">l o l</div><div class="ex c3">e h t</div></div>
+  <div class="arr">→</div>
+  <div class="ly"><b>4. read each word backwards</b>word order is kept<div class="ex" style="color:var(--accent);font-weight:700">lol</div><div class="ex" style="color:var(--accent);font-weight:700">the</div></div>
+</div>
+<p>The separator token <code>e2</code> goes through the same steps: <code>e2</code> → 32 → <code>&amp;#32;</code> = a space. The friend encoded the spaces too.</p>
+
+<h2 id="viz">3. Visualizer</h2>
+<p class="small">Choose how many layers to peel. Hover or tap a column to follow one character through every layer; the matching letter of the backwards-read word lights up underneath.</p>
+<div class="card">
+  <div class="vz-ctrl" id="vzCtrl">
+    <button data-s="0">Posted</button>
+    <button data-s="1">1 · digits</button>
+    <button data-s="2">2 · &amp;#entities;</button>
+    <button data-s="3">3 · Latin</button>
+    <button data-s="4">4 · words backwards</button>
+    <button id="vzPlay">▶ Play</button>
+  </div>
+  <div class="explain" id="vzExplain"></div>
+  <div class="vz" id="vz"></div>
+  <div class="readout" id="vzReadout"></div>
+</div>
+
+<h2 id="method">4. How it was found</h2>
+<ol>
+  <li><b>Tokens.</b> The message is 39 space-separated tokens: 31 of the form <code>io??</code> and 8 copies of <code>e2</code>, which sit exactly where word gaps would be (word lengths 3 3 3 2 6 2 6 4 2). So each <code>io??</code> is one character and <code>e2</code> is a separator.</li>
+  <li><b>“For the io stuff, think simple” + leetspeak.</b> Every <code>io??</code> token starts with <code>io</code>, which is “10” in leetspeak. Across all tokens exactly <b>ten</b> different symbols occur: <code>o i 2 e a s g t 8 9</code>. They fit the ten decimal digits one-to-one with the usual leetspeak values (o=0, i=1, e=3, a=4, s=5, g=6, t=7) while <code>2 8 9</code> stayed digits. (<code>9</code> appears as itself, so <code>g</code> must be 6, not 9.) u/pwandz had the leetspeak idea in the thread and OP corrected t=4 to t=7.</li>
+  <li><b>The “#” clue.</b> The digits give 4-digit numbers from <b>1072 to 1099</b>, plus <b>32</b> for every <code>e2</code>. In HTML, <code>&amp;#32;</code> is a space and <code>&amp;#1072;</code>…<code>&amp;#1099;</code> are the Cyrillic small letters <b>а … ы</b> (U+0430–U+044B), 28 consecutive letters of the Russian lowercase alphabet in Unicode order. Read as decimal code points, the message becomes <span class="mono">лол ехт ыав ру гнитца си ыллаер етуц нр</span>. (Read as hexadecimal instead, as the thread did, <code>e2</code> would be the digit “2” rather than a space; see <a href="#neg">section 7</a>.)</li>
+  <li><b>“The plaintext is in English.”</b> The Cyrillic is not Russian, but transliterated letter by letter it reads <span class="mono">lol eht yaw ru gnitca si yllaer etuc nr</span>: English words spelled backwards. <span class="mono">лол</span> = lol is a palindrome, which is why the first word already looked right.</li>
+  <li><b>Reverse each word</b> (keeping the word order): <b>lol the way ur acting is really cute rn</b>.</li>
+  <li><b>Check.</b> <a href="work/decode.py"><code>work/decode.py</code></a> runs the four steps forwards on the plaintext and gets the posted ciphertext back exactly (39/39 tokens). The encoder below does the same in the browser.</li>
+</ol>
+<p>Why the transliteration is phonetic and not look-alike: the friend wrote r→р, n→н, u→у, c→ц, y→ы, h→х, w→в. A “looks like Latin” substitution would have used other letters (e.g. c→с, y→у, n→п). The letters match a standard Russian phonetic keyboard/transliterator, the kind an “English to Russian letters” website gives.</p>
+
+<h2 id="key">5. Full key tables</h2>
+<h3>Layer 1: leetspeak symbol ↔ digit (complete, all ten digits)</h3>
+<div class="wrapx"><table id="leetTable"></table></div>
+<p class="small">Count = how many times the symbol occurs in the 39 tokens (156 symbols in all, counting the <code>io</code> prefixes).</p>
+
+<h3>Token → character → plaintext letter (every distinct token in the message)</h3>
+<div class="wrapx"><table id="tokTable"></table></div>
+<p class="small">The Latin column is the letter as written in the backwards words; reversing the words does not change which letter a token stands for.</p>
+
+<h3>Plaintext letter → token (all 26 letters and space)</h3>
+<p class="small">Letters in black occur in the message, so their Cyrillic form is attested. Grey letters do not occur; their Cyrillic form is my assumption (the usual phonetic choice) and is what the encoder below uses. Note that <b>v</b> and <b>w</b> would both become <b>в</b>, so the decoder can only show one of them (it shows <b>w</b>, the one attested here).</p>
+<div class="wrapx"><table id="letTable"></table></div>
+
+<h2 id="ed">6. Encoder / decoder</h2>
+<div class="card ed">
+  <label for="pIn">Plaintext (English)</label>
+  <textarea id="pIn">lol the way ur acting is really cute rn</textarea>
+  <div class="row"><button id="bEnc">Encode ↓</button><button id="bDec">↑ Decode</button><button id="bReset">Reset to the posted message</button></div>
+  <label for="cIn">Ciphertext (leet tokens; <code>e2</code> = space)</label>
+  <textarea id="cIn"></textarea>
+  <div class="msg" id="edMsg"></div>
+  <label>Every layer</label>
+  <div class="wrapx"><table class="trace" id="trace"></table></div>
+</div>
+<p class="small">Encoding: lowercase → reverse each word → Latin→Cyrillic (table above) → decimal code point of every character (anything that is not a–z, such as digits or punctuation, keeps its own code point, e.g. “!” = 33 = <code>ee</code>) → digits to leet. Decoding does the reverse. The self-test result is shown under the boxes when the page loads.</p>
+
+<h2 id="neg">7. What the thread tried, and what was ruled out</h2>
+<ul>
+  <li><b>Hexadecimal code points</b> (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw6440g/">u/pwandz</a>): with the same leet digits, read as hex, the 31 letters land in the <b>Myanmar</b> block (U+1072–U+1099: Shan/Kayah vowel signs, tone marks and digits), and <code>e2</code> becomes 0x32 = the digit “2”, not a space. Reading the posted symbols themselves as hex (u/pwandz's first transcription <code>108E 108G …</code>) does not work either: <code>g o i s t</code> are not hex digits. Decimal is the only reading that turns <code>e2</code> into a space and every letter into one alphabet. (<a href="results/negatives.txt">results/negatives.txt</a>)</li>
+  <li><b>UTF-16 → Chinese</b> (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw64xga/">u/pwandz</a>): packing the hex digits into 16-bit units gave CJK characters (“Sorrowful humiliation in Chinese?”). u/pwandz later said this came from a transcription slip (<code>t</code>=4).</li>
+  <li><b>Base64</b> (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw62cnz/">u/Tamramsy</a>): the token string is valid Base64 but decodes to 105 bytes that are not UTF-8 and only 25% printable ASCII.</li>
+  <li><b>Leetspeak in the other direction</b> (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw7ma4h/">u/KristiSoko</a>): turning the remaining digits into letters (8→B, 9→g, 2→R) gave <code>ioBe ioBg …</code>. The digits were the plaintext side of the leet, not the letters.</li>
+  <li><b>Russian.</b> The Cyrillic layer (<span class="mono">лол ехт ыав …</span>) is not Russian: words like ыав and ыллаер start with ы, which practically no Russian word does. That, and OP's “the plaintext is in english”, pointed to transliteration.</li>
+</ul>
+
+<h2 id="open">8. Open questions</h2>
+<ul>
+  <li><b>Which converter?</b> Any phonetic Latin→Cyrillic tool that writes y→ы, w→в, c→ц, h→х would do. I did not identify the exact website. It does not affect the decryption.</li>
+  <li><b>Order of the first two steps.</b> Reversing each word and then transliterating gives the same result as transliterating and then reversing, so the order cannot be told from the ciphertext.</li>
+  <li><b>A removed comment.</b> One reply (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw92a2k/">fw92a2k</a>, 28 June 2020, under OP's “kinda makes sense!” comment) was removed; Arctic Shift only kept “[removed]” and “[deleted]”. OP's only reply to it was “The plaintext is in english, idk what language(s) it was encoded in”, so it was probably a guess about the language. The user-supplied <a href="https://undelete.pullpush.io/r/codes/comments/hgsa8t/?show=all&amp;sort=top">undelete.pullpush.io</a> view could not be loaded today (PullPush refuses automated requests), so its text is unknown.</li>
+  <li><b>No confirmation from OP.</b> OP's later posts and comments (through 2023) never come back to this puzzle. The decode is still certain: it re-encodes exactly and reads as an English sentence that fits “embarrassing”.</li>
+</ul>
+
+<h2 id="sources">9. Sources, people and files</h2>
+<h3>Reddit thread</h3>
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/">r/codes hgsa8t</a> by <a href="https://www.reddit.com/user/Eclipsekiller">u/Eclipsekiller</a>, 27 June 2020 11:56 UTC. The ciphertext was written by OP's unnamed online friend.</li>
+  <li><a href="https://www.reddit.com/user/Tamramsy">u/Tamramsy</a>: asked for more context; tried Base64 (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw619t6/">fw619t6</a>, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw62cnz/">fw62cnz</a>).</li>
+  <li><a href="https://www.reddit.com/user/pwandz">u/pwandz</a>: spotted the leet digits (i=1, o=0, s=5) and read the result as hex/UTF-16 (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw6440g/">fw6440g</a>, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw64xga/">fw64xga</a>, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw658vz/">fw658vz</a>, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw65g8w/">fw65g8w</a>). That was the right first step.</li>
+  <li><a href="https://www.reddit.com/user/Eclipsekiller">u/Eclipsekiller</a> (OP): hints and corrections (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw62oy7/">fw62oy7</a>, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw64ilk/">fw64ilk</a> “t would be 7”, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw65atf/">fw65atf</a>, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw9odlt/">fw9odlt</a> “plaintext is in english”).</li>
+  <li><a href="https://www.reddit.com/user/KristiSoko">u/KristiSoko</a>: letter version of the leet (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw7ma4h/">fw7ma4h</a>).</li>
+  <li><a href="https://www.reddit.com/user/simoneb_">u/simoneb_</a> and <a href="https://www.reddit.com/user/GirixK">u/GirixK</a>: jokes about the Chinese reading (<a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw6cdl2/">fw6cdl2</a>, <a href="https://www.reddit.com/r/codes/comments/hgsa8t/an_online_friend_sent_me_this_told_me_that_it/fw6gqg0/">fw6gqg0</a>). AutoModerator posted the usual rules reminder (fw5qnei). One removed comment, fw92a2k (see above).</li>
+</ul>
+<h3>Archive URLs used</h3>
+<ul>
+  <li><a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=hgsa8t">arctic-shift.photon-reddit.com/api/posts/ids?ids=hgsa8t</a> → <a href="src/post_hgsa8t.json">src/post_hgsa8t.json</a></li>
+  <li><a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=hgsa8t&amp;limit=100">…/api/comments/search?link_id=hgsa8t&amp;limit=100</a> → <a href="src/comments_hgsa8t.json">src/comments_hgsa8t.json</a> (15 comments)</li>
+  <li><a href="https://arctic-shift.photon-reddit.com/api/comments/ids?ids=fw92a2k">…/api/comments/ids?ids=fw92a2k</a> → <a href="src/comment_fw92a2k_removed.json">src/comment_fw92a2k_removed.json</a> (body “[removed]”)</li>
+  <li><a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Eclipsekiller&amp;limit=100">…/api/posts/search?author=Eclipsekiller</a> and <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=Eclipsekiller&amp;limit=100">…/api/comments/search?author=Eclipsekiller</a> → OP's r/codes activity in <a href="src/op_eclipsekiller_r_codes_activity.json">src/op_eclipsekiller_r_codes_activity.json</a> (only this thread)</li>
+  <li><a href="https://undelete.pullpush.io/r/codes/comments/hgsa8t/?show=all&amp;sort=top">undelete.pullpush.io/r/codes/comments/hgsa8t/?show=all&amp;sort=top</a> (given by the user; not reachable for automated requests today)</li>
+</ul>
+<h3>Files</h3>
+<ul>
+  <li><a href="work/decode.py"><code>work/decode.py</code></a>: decodes layer by layer, checks the symbol alphabet, re-encodes and compares; output in <a href="results/decode.txt"><code>results/decode.txt</code></a></li>
+  <li><a href="work/negatives.py"><code>work/negatives.py</code></a>: the hex and Base64 readings; output in <a href="results/negatives.txt"><code>results/negatives.txt</code></a></li>
+  <li><code>src/</code>: archived post and comment JSON</li>
+</ul>
+
+</main>
+<script>
+"use strict";
+const CT = "io8e io8g io8e e2 iott io9e io9o e2 io99 iot2 iota e2 io88 io9i e2 iots io8s io8o io9o io9a iot2 e2 io89 io8o e2 io99 io8e io8e iot2 iott io88 e2 iott io9o io9i io9a e2 io8s io88";
+const PT = "lol the way ur acting is really cute rn";
+
+// layer 1: leet <-> digit
+const LEET = {o:"0", i:"1", "2":"2", e:"3", a:"4", s:"5", g:"6", t:"7", "8":"8", "9":"9"};
+const UNLEET = {}; for (const [k,v] of Object.entries(LEET)) UNLEET[v] = k;
+// layer 3: Latin -> Cyrillic. attested = occurs in the message
+const L2C = {a:"а",b:"б",c:"ц",d:"д",e:"е",f:"ф",g:"г",h:"х",i:"и",j:"й",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"к",r:"р",s:"с",t:"т",u:"у",v:"в",w:"в",x:"кс",y:"ы",z:"з"};
+const C2L = {"а":"a","б":"b","в":"w","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"j","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"shch","ъ":"\"","ы":"y","ь":"'","э":"e","ю":"yu","я":"ya"};
+
+const rev = w => Array.from(w).reverse().join("");
+const revWords = s => s.split(" ").map(rev).join(" ");
+
+function encodeTrace(pt) {
+  const low = pt.toLowerCase().replace(/\s+/g, " ").trim();
+  const backwards = revWords(low);
+  const cyr = Array.from(backwards).map(c => L2C[c] !== undefined ? L2C[c] : c).join("");
+  const nums = Array.from(cyr).map(c => String(c.codePointAt(0)));
+  const leet = nums.map(n => Array.from(n).map(d => UNLEET[d]).join("")).join(" ");
+  return {low, backwards, cyr, ent: nums.map(n => "&#" + n + ";").join(""), nums: nums.join(" "), leet};
+}
+function decodeTrace(ct) {
+  const toks = ct.trim().split(/\s+/).filter(Boolean);
+  const bad = [];
+  const nums = toks.map((t, i) => {
+    let d = "";
+    for (const ch of t.toLowerCase()) { if (LEET[ch] === undefined) { bad.push(t); return null; } d += LEET[ch]; }
+    return d;
+  });
+  if (bad.length) return {error: "Unknown symbol(s) in: " + Array.from(new Set(bad)).join(", ") + " (allowed: o i 2 e a s g t 8 9)"};
+  let cyr = "";
+  for (const n of nums) {
+    const v = parseInt(n, 10);
+    if (!(v >= 0 && v <= 0x10FFFF)) return {error: "Number out of Unicode range: " + n};
+    cyr += String.fromCodePoint(v);
+  }
+  const latin = Array.from(cyr).map(c => { const l = c.toLowerCase(); return C2L[l] !== undefined ? C2L[l] : c; }).join("");
+  const plain = revWords(latin);
+  return {toks, nums: nums.join(" "), ent: nums.map(n => "&#" + n + ";").join(""), cyr, latin, plain};
+}
+
+// ---------- ciphertext ----------
+document.getElementById("ctRaw").textContent = CT;
+
+// ---------- key tables ----------
+(function () {
+  const toks = CT.split(" ");
+  const all = toks.join("");
+  const cnt = {}; for (const c of all) cnt[c] = (cnt[c] || 0) + 1;
+  const tb = document.getElementById("leetTable");
+  let h = "<tr><th>digit</th>";
+  for (let d = 0; d <= 9; d++) h += "<th class='m num'>" + d + "</th>";
+  h += "</tr><tr><th>symbol</th>";
+  for (let d = 0; d <= 9; d++) h += "<td class='m num' style='font-weight:700;color:var(--l0)'>" + UNLEET[String(d)] + "</td>";
+  h += "</tr><tr><th>count</th>";
+  for (let d = 0; d <= 9; d++) h += "<td class='num'>" + (cnt[UNLEET[String(d)]] || 0) + "</td>";
+  tb.innerHTML = h + "</tr>";
+
+  // token table
+  const tc = {}; for (const t of toks) tc[t] = (tc[t] || 0) + 1;
+  const uniq = Object.keys(tc).sort((a, b) => parseInt(Array.from(a).map(c => LEET[c]).join(""), 10) - parseInt(Array.from(b).map(c => LEET[c]).join(""), 10));
+  let r = "<tr><th>token</th><th class='num'>decimal</th><th>&amp;#entity;</th><th>code point</th><th>character</th><th>Latin</th><th class='num'>count</th></tr>";
+  for (const t of uniq) {
+    const n = Array.from(t).map(c => LEET[c]).join("");
+    const ch = String.fromCodePoint(parseInt(n, 10));
+    const lat = ch === " " ? "(space)" : C2L[ch];
+    r += "<tr><td class='m c0'>" + t + "</td><td class='m num c1'>" + n + "</td><td class='m'>&amp;#" + n + ";</td><td class='m'>U+" + parseInt(n, 10).toString(16).toUpperCase().padStart(4, "0") +
+      "</td><td class='m c2' style='font-size:1.1rem'>" + (ch === " " ? "␣" : ch) + "</td><td class='m c3' style='font-weight:700'>" + lat + "</td><td class='num'>" + tc[t] + "</td></tr>";
+  }
+  document.getElementById("tokTable").innerHTML = r;
+
+  // letter table
+  const lc = {}; for (const c of PT) lc[c] = (lc[c] || 0) + 1;
+  let s = "<tr><th>letter</th><th>Cyrillic</th><th>decimal</th><th>token(s)</th><th class='num'>count in message</th><th>status</th></tr>";
+  const letters = "abcdefghijklmnopqrstuvwxyz".split("").concat([" "]);
+  for (const L of letters) {
+    const cy = L === " " ? " " : L2C[L];
+    const ns = Array.from(cy).map(c => String(c.codePointAt(0)));
+    const tk = ns.map(n => Array.from(n).map(d => UNLEET[d]).join(""));
+    const att = L === " " || PT.includes(L);
+    s += "<tr" + (att ? "" : " class='assumed'") + "><td class='m' style='font-weight:700'>" + (L === " " ? "(space)" : L) + "</td><td class='m' style='font-size:1.05rem'>" + (L === " " ? "␣" : cy) +
+      "</td><td class='m'>" + ns.join(" ") + "</td><td class='m'>" + tk.join(" ") + "</td><td class='num'>" + (lc[L] || "") + "</td><td>" + (att ? "attested" : (L === "v" ? "assumed (shares в with w)" : L === "q" ? "assumed (shares к with k)" : L === "x" ? "assumed (two letters кс)" : "assumed")) + "</td></tr>";
+  }
+  document.getElementById("letTable").innerHTML = s;
+})();
+
+// ---------- visualizer ----------
+(function () {
+  const toks = CT.split(" ");
+  const words = []; let cur = [];
+  for (const t of toks) { if (t === "e2") { words.push(cur); cur = []; } else cur.push(t); }
+  words.push(cur);
+  const vz = document.getElementById("vz");
+  let html = "";
+  words.forEach((w, wi) => {
+    const nums = w.map(t => Array.from(t).map(c => LEET[c]).join(""));
+    const chs = nums.map(n => String.fromCodePoint(parseInt(n, 10)));
+    const lats = chs.map(c => C2L[c]);
+    const rowsDef = [["leet", w], ["dec", nums], ["char", chs], ["Latin", lats]];
+    html += "<div class='wb' data-w='" + wi + "'><table>";
+    rowsDef.forEach((rd, ri) => {
+      html += "<tr class='r" + ri + "'><td class='rl'>" + rd[0] + "</td>";
+      rd[1].forEach((v, ci) => html += "<td class='t' data-w='" + wi + "' data-c='" + ci + "'>" + v + "</td>");
+      html += "</tr>";
+    });
+    html += "</table><div class='arrow'>read backwards ↓</div><div class='back'>";
+    const n = w.length;
+    for (let k = 0; k < n; k++) html += "<span data-w='" + wi + "' data-c='" + (n - 1 - k) + "'>" + lats[n - 1 - k] + "</span>";
+    html += "</div></div>";
+    if (wi < words.length - 1) html += "<div class='sep'>e2<br>32<br>␣</div>";
+  });
+  vz.innerHTML = html;
+
+  const dt = decodeTrace(CT);
+  const stages = [
+    ["The ciphertext as posted: 31 “io” tokens and 8 copies of e2 between words.", CT],
+    ["Leetspeak back to digits (o=0 i=1 e=3 a=4 s=5 g=6 t=7; 2, 8, 9 unchanged). Every e2 becomes 32.", dt.nums],
+    ["Each number is an HTML character reference &#NNNN; (the “#” clue): 1072–1099 are Cyrillic а–ы, 32 is a space.", dt.cyr],
+    ["The Cyrillic is not Russian. Transliterated letter by letter it gives English words spelled backwards.", dt.latin],
+    ["Read each word backwards (word order unchanged): the plaintext.", dt.plain]
+  ];
+  let stage = 4, timer = null;
+  function show(s) {
+    stage = s;
+    document.querySelectorAll("#vzCtrl button[data-s]").forEach(b => b.classList.toggle("on", +b.dataset.s === s));
+    for (let r = 1; r <= 3; r++) document.querySelectorAll(".wb tr.r" + r).forEach(tr => tr.classList.toggle("off", r > s));
+    document.querySelectorAll(".wb .back").forEach(b => b.classList.toggle("off", s < 4));
+    document.querySelectorAll(".wb .arrow").forEach(b => b.style.visibility = s < 4 ? "hidden" : "visible");
+    document.getElementById("vzExplain").textContent = stages[s][0];
+    document.getElementById("vzReadout").textContent = stages[s][1];
+  }
+  document.querySelectorAll("#vzCtrl button[data-s]").forEach(b => b.onclick = () => { stop(); show(+b.dataset.s); });
+  function stop() { if (timer) { clearInterval(timer); timer = null; document.getElementById("vzPlay").textContent = "▶ Play"; } }
+  document.getElementById("vzPlay").onclick = () => {
+    if (timer) { stop(); return; }
+    let s = 0; show(0);
+    document.getElementById("vzPlay").textContent = "■ Stop";
+    timer = setInterval(() => { s++; if (s > 4) { stop(); return; } show(s); }, 1600);
+  };
+  function hl(w, c, on) {
+    document.querySelectorAll(".wb [data-w='" + w + "'][data-c='" + c + "']").forEach(e => e.classList.toggle("hl", on));
+  }
+  vz.addEventListener("mouseover", e => { const t = e.target.closest("[data-c]"); if (t) hl(t.dataset.w, t.dataset.c, true); });
+  vz.addEventListener("mouseout", e => { const t = e.target.closest("[data-c]"); if (t) hl(t.dataset.w, t.dataset.c, false); });
+  vz.addEventListener("click", e => {
+    const t = e.target.closest("[data-c]"); if (!t) return;
+    document.querySelectorAll(".wb .hl").forEach(x => x.classList.remove("hl"));
+    hl(t.dataset.w, t.dataset.c, true);
+  });
+  show(4);
+})();
+
+// ---------- encoder / decoder ----------
+(function () {
+  const pIn = document.getElementById("pIn"), cIn = document.getElementById("cIn"), msg = document.getElementById("edMsg"), tr = document.getElementById("trace");
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  function rows(list) { tr.innerHTML = list.map(r => "<tr><td>" + r[0] + "</td><td>" + esc(r[1]) + "</td></tr>").join(""); }
+  function enc() {
+    const t = encodeTrace(pIn.value);
+    cIn.value = t.leet;
+    rows([["plaintext (lowercased)", t.low], ["each word backwards", t.backwards], ["Cyrillic", t.cyr], ["&#entities;", t.ent], ["decimal", t.nums], ["leet tokens", t.leet]]);
+    const back = decodeTrace(t.leet);
+    const ok = back.plain === t.low;
+    msg.className = "msg " + (ok ? "ok" : "bad");
+    msg.textContent = ok ? "Round trip OK: decoding gives the same plaintext back." : "Round trip differs (v/w share в, q/k share к, x is written кс): decodes to “" + back.plain + "”.";
+  }
+  function dec() {
+    const t = decodeTrace(cIn.value);
+    if (t.error) { msg.className = "msg bad"; msg.textContent = t.error; return; }
+    pIn.value = t.plain;
+    rows([["leet tokens", t.toks.join(" ")], ["decimal", t.nums], ["&#entities;", t.ent], ["characters", t.cyr], ["Latin (letter by letter)", t.latin], ["each word backwards", t.plain]]);
+    msg.className = "msg"; msg.textContent = "Decoded " + t.toks.length + " tokens.";
+  }
+  document.getElementById("bEnc").onclick = enc;
+  document.getElementById("bDec").onclick = dec;
+  document.getElementById("bReset").onclick = () => { cIn.value = CT; dec(); selftest(); };
+  function selftest() {
+    const e = encodeTrace(PT).leet, d = decodeTrace(CT).plain;
+    const ok = e === CT && d === PT;
+    msg.className = "msg " + (ok ? "ok" : "bad");
+    msg.textContent = (ok ? "Self-test passed: " : "Self-test FAILED: ") + "encode(plaintext) " + (e === CT ? "=" : "≠") + " posted ciphertext (39 tokens); decode(posted) " + (d === PT ? "=" : "≠") + " plaintext.";
+  }
+  cIn.value = CT; dec(); selftest();
+})();
+</script>
+</body>
+</html>

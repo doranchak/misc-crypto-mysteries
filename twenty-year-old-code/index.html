@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&ldquo;Help me break this 20-year-old code&rdquo;: a Golden Compass page-line-word book code, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --blue:#2f5fb3; --blue-bg:#dde7fb; --vio:#7a3fb0; --vio-bg:#efe4fa; --dim:#b9b9b0;
+    --hl:#ffe08a;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --blue:#8fb4ff; --blue-bg:#1f2c47; --vio:#c9a2f0; --vio-bg:#2f2240; --dim:#55564f; --hl:#6b5a1c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:16px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:.86rem;white-space:pre;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .pt{font-weight:600;font-size:1.05rem;letter-spacing:.01em;margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;line-height:1.5}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);color:var(--fg);background:var(--card);font-size:.95rem}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  td.r,th.r{text-align:right}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
+  .scroll{max-height:30em;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .scroll table th{position:sticky;top:0;background:var(--card)}
+  .toc{columns:2;column-gap:30px;font-size:.95rem}
+  .toc li{break-inside:avoid}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}.toc{columns:1}}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  img.photo{max-width:100%;border:1px solid var(--line);border-radius:6px}
+  /* key grid */
+  .kgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:8px 0;max-width:640px}
+  .kgrid div{background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 0}
+  .kgrid div b{display:block;font-family:Georgia,serif;font-size:1.25rem}
+  .kgrid div i{font-style:normal;font-family:var(--mono);font-size:.9rem;color:var(--accent);font-weight:700}
+  /* overlay visualizer */
+  .ov{position:relative;display:inline-block;max-width:100%;line-height:0}
+  .ov img{max-width:100%;display:block;border-radius:6px}
+  .bx{position:absolute;border:2px solid transparent;border-radius:3px;cursor:pointer;line-height:1}
+  .bx.c0{border-color:rgba(47,95,179,.55)} .bx.c1{border-color:rgba(11,110,79,.55)} .bx.c2{border-color:rgba(164,64,15,.55)}
+  .bx.c3{border-color:rgba(122,63,176,.55)} .bx.c4{border-color:rgba(180,140,0,.65)} .bx.c5{border-color:rgba(200,30,90,.5)}
+  .bx.on{background:rgba(255,224,138,.45);border-color:#d08a00;border-width:3px}
+  .bx .tag{position:absolute;left:0;bottom:-1.35em;font:600 11px/1.2 var(--mono);background:#d08a00;color:#fff;padding:1px 3px;border-radius:3px;white-space:nowrap;display:none}
+  .bx.on .tag{display:block}
+  .info{font-family:var(--mono);font-size:.9rem;min-height:1.6em;margin:6px 0;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .chip{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--card);cursor:pointer;min-width:58px}
+  .chip .l{font-family:Georgia,serif;font-size:.85rem;letter-spacing:.02em;white-space:nowrap}
+  .chip .n{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+  .chip .w{font-weight:700;font-size:.92rem}
+  .chip.on{background:var(--hl);border-color:#d08a00}
+  .chip.rep{border-style:dashed;border-color:var(--vio)}
+  /* tools */
+  label.field{display:block;margin:10px 0 2px;font-size:.85rem;color:var(--muted)}
+  textarea{width:100%;font-family:var(--mono);font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .out{font-family:var(--mono);font-size:.85rem;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap;word-break:break-word;min-height:2.6em}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:120px;max-width:520px;margin:8px 0 2px}
+  .bars div{background:var(--blue);border-radius:3px 3px 0 0;position:relative}
+  .bars div span{position:absolute;top:-1.3em;left:0;right:0;text-align:center;font:600 .72rem var(--mono);color:var(--fg)}
+  .barl{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:520px;font:.75rem var(--mono);text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;Help me break this 20-year-old code&rdquo;: solved</h1>
+<p class="sub">A book code from the mid-2000s. The ten capital letters <code>A C E I M P R S T Y</code> stand for the digits 0&ndash;9 in alphabetical order. The resulting 126 numbers are read in threes as <b>page &ndash; line &ndash; word</b> in Philip Pullman&rsquo;s <i>The Golden Compass</i>. The 42 words make a farewell note from a college friend. u/codewarrior0 found the digit key and the triples. OP, u/JamesTKirk1701, then worked out which book was the key and posted the message. This page reproduces the decoding and checks it.</p>
+<p class="sub" style="margin-top:-8px">Sources: <a href="https://www.reddit.com/r/codes/comments/1c323n0/help_me_break_this_20yearold_code/">r/codes 1c323n0</a> by <b>u/JamesTKirk1701</b>, 2024-04-13, 104 comments, solved by OP on 2024-04-14. Reposted with the same photo as <a href="https://www.reddit.com/r/codes/comments/1gcccgw/help_me_break_this_20yearold_code/">r/codes 1gcccgw</a> by <b>u/boohtruscle</b>, 2024-10-26, 4 comments. Both are flaired &ldquo;Unsolved&rdquo;. Read from the Arctic Shift archive on 2026-12-19.</p>
+
+<div class="card answer">
+  <div class="label">Plaintext, punctuated as on the sheet</div>
+  <p class="pt">Though it has taken me much time and thought, I have realized that I can, and will always be, happy for you. And in that happiness there is, and will always be, love. All my best to you and your new wife.</p>
+  <div class="label" style="margin-top:12px">As OP posted it (<a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzknicv/">comment kzknicv</a>)</div>
+  <p style="margin:2px 0;font-family:Georgia,serif">&ldquo;Though it has taken me much time and thought, I have realized that I can and will always be happy for you. And in that happiness, there is and will always be love. All my best to you and your new wife.&rdquo;</p>
+  <div class="label" style="margin-top:12px">Method</div>
+  <ol style="margin-top:2px">
+    <li><b>Letters to digits:</b> A=0, C=1, E=2, I=3, M=4, P=5, R=6, S=7, T=8, Y=9. Each letter group is one number, so <code>TT EA E</code> &rarr; 88 20 2. (u/codewarrior0)</li>
+    <li><b>Numbers in threes:</b> 126 numbers make 42 triples. Every comma and full stop on the sheet comes after the third number of a triple. (u/codewarrior0 and a since-deleted user)</li>
+    <li><b>Page-line-word in <i>The Golden Compass</i>:</b> 88-20-2 = &ldquo;Though&rdquo;, 188-6-10 = &ldquo;it&rdquo;, 127-23-11 = &ldquo;has&rdquo;, and so on. (OP, with his copy of the book)</li>
+  </ol>
+</div>
+
+<div class="card">
+  <div class="label">Checks</div>
+  <ul>
+    <li>The transcription of the photo (re-read here at full resolution, 3024&times;3635) matches u/codewarrior0&rsquo;s. It has <b>126 groups</b> made from exactly <b>10 letters</b>. <code>A</code> (0) never starts a group, and <code>C</code> (1) starts 42 of the 126. That pattern of leading digits is what natural numbers look like.</li>
+    <li>OP&rsquo;s message has <b>42 words</b>, which is 126 &divide; 3.</li>
+    <li>The only triples used twice are a block of four in a row: <code>27-5-9 137-31-2 373-16-7 270-14-2</code>, at triples 16&ndash;19 and 29&ndash;32. Those are exactly the positions of OP&rsquo;s repeated phrase <b>&ldquo;and will always be&rdquo;</b>. No triple stands for two different words.</li>
+    <li>Every full stop on the sheet falls at the end of one of OP&rsquo;s three sentences (after <i>you</i>, <i>love</i> and <i>wife</i>), and the first comma falls after <i>thought</i>.</li>
+    <li>All 24 three-digit numbers are first numbers of triples, between 5 and 373. Second numbers are at most 33 and third numbers at most 11. Those ranges fit pages, lines and words on a line in a novel of about 400 pages.</li>
+    <li>The decoder and encoder on this page reproduce the sheet from the 42 triples, and OP&rsquo;s 42 words from the sheet. <span id="jsCheck"></span></li>
+  </ul>
+  <p style="font-size:.9rem;margin-top:8px">The page/line/word positions themselves were <b>not</b> re-checked against a copy of the book, because the book is in copyright and the scanned editions on archive.org cannot be searched by page. OP checked them against his physical copy. See <a href="#verify">Verification</a>.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#sources">Sources and citations</a></li>
+  <li><a href="#transcription">The sheet and its transcription</a></li>
+  <li><a href="#method">How it was solved</a></li>
+  <li><a href="#verify">Verification</a></li>
+  <li><a href="#key">Full key tables</a></li>
+  <li><a href="#visualizer">Visualizer</a> (hover the photo)</li>
+  <li><a href="#tools">Decoder / encoder</a></li>
+  <li><a href="#negative">What was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+  <li><a href="#files">Files</a></li>
+</ol>
+
+<h2 id="sources">1. Sources and citations</h2>
+<h3>The original post (1c323n0)</h3>
+<p><a href="https://www.reddit.com/r/codes/comments/1c323n0/help_me_break_this_20yearold_code/">&ldquo;Help me break this 20-year-old code&rdquo;</a>, r/codes, u/JamesTKirk1701, 2024-04-13 13:34 UTC. Image: <a href="https://i.redd.it/lmzqstww19uc1.jpeg">i.redd.it/lmzqstww19uc1.jpeg</a> (3024&times;3635). Post text:</p>
+<blockquote>A friend presented me with this and I&rsquo;ve worked on it on and off over the last 20 years and never been able to break it. I give up, but maybe you all can help me!</blockquote>
+<p>Context OP gave later: the friend made it in the mid-2000s, &ldquo;around the time the da Vinci Code was released and ciphers were big&rdquo; (<a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kze8pq3/">kze8pq3</a>). In his solution comment, OP says she made a kind of scavenger hunt that led to this puzzle, and that at some point she had also given him <i>The Golden Compass</i>, one of her favourite books. &ldquo;That book was the key to solving this cipher.&rdquo;</p>
+
+<h3>Comments used</h3>
+<p>The Arctic Shift archive has 124 comments on the thread, including removed ones. The full threaded dump is in <a href="results/comments_1c323n0.txt">results/comments_1c323n0.txt</a>. These are the comments that matter (all times UTC):</p>
+<div class="scroll"><table>
+<tr><th>When</th><th>Who</th><th>Comment</th><th>What it contributed</th></tr>
+<tr><td>04-13 14:15</td><td>u/codewarrior0</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzdw514/">kzdw514</a></td><td>Typed transcription of the sheet.</td></tr>
+<tr><td>04-13 14:18</td><td>u/codewarrior0</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzdwgo2/">kzdwgo2</a></td><td><b>Ten letters only; A never starts a word; C starts most often &rarr; ACEIMPRSTY = 0123456789.</b> Gave the numbers.</td></tr>
+<tr><td>04-13 15:22</td><td>u/codewarrior0</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kze6i8s/">kze6i8s</a></td><td>Suggested a word code (one number per word, ordered by frequency). This was superseded by the triples.</td></tr>
+<tr><td>04-13 17:30</td><td>u/Individual-Tap3553</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzesgug/">kzesgug</a></td><td>&ldquo;Could be a book code.&rdquo;</td></tr>
+<tr><td>04-13 17:46</td><td>u/JamesTKirk1701 (OP)</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzev9y2/">kzev9y2</a></td><td>Had already tried <i>The Da Vinci Code</i>, reading each number as a word index and as a letter index from chapter 1. Neither worked.</td></tr>
+<tr><td>04-13 18:34</td><td>[deleted]</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzf3tf4/">kzf3tf4</a></td><td>In groups of three, the largest number is almost always the first. Suggested a book code in page, line, word format.</td></tr>
+<tr><td>04-13 18:37</td><td>[deleted]</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzf4e1r/">kzf4e1r</a></td><td>126 &ldquo;words&rdquo; and a 12-number repeat, both divisible by 3. The punctuation fits groups of three. Best guess page/line/word.</td></tr>
+<tr><td>04-13 19:13</td><td>u/codewarrior0</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzfav1l/">kzfav1l</a></td><td>Confirmed that every clause has a length divisible by 3, and listed the 42 triples.</td></tr>
+<tr><td>04-13 21:05</td><td>u/AreARedCarrot</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzfua93/">kzfua93</a></td><td>The letters ACEIMPRSTY might hint at the book title. This started the anagram replies; see <a href="#negative">ruled out</a>.</td></tr>
+<tr><td>04-13 23:28</td><td>u/Badguy737</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzgi5ny/">kzgi5ny</a></td><td>The decorated T is the profile image of an art page on Facebook.</td></tr>
+<tr><td>04-14 05:37</td><td>[deleted]; later u/DeputySherrif</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzhucae/">kzhucae</a>, <a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzxaaco/">kzxaaco</a></td><td>The same T appears in the Therapeutic Jurisprudence logo (David B. Wexler), on the APESA France page.</td></tr>
+<tr><td><b>04-14 19:14</b></td><td><b>u/JamesTKirk1701 (OP)</b></td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzknicv/"><b>kzknicv</b></a></td><td><b>SOLVED:</b> the key book is <i>The Golden Compass</i>. Posted the plaintext and thanked u/codewarrior0.</td></tr>
+<tr><td>04-15 05:24</td><td>u/codewarrior0</td><td><a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kzn18vv/">kzn18vv</a></td><td>&ldquo;Nobody else could have known which book to use.&rdquo; Asked whether the letters ACEIMPRSTY mean anything. OP would also like to know (<a href="https://www.reddit.com/r/codes/comments/1c323n0/comment/kznouua/">kznouua</a>).</td></tr>
+</table></div>
+<p>Other ideas in the thread, which led nowhere: a Gideon or King James Bible (u/Calm_Cicada_8805, u/Stickygreenbomb), a page-word-letter reading (u/YefimShifrin), Vigenère with the crib &ldquo;TO BE A&rdquo; (u/ericarlen), the Discworld books (u/huggiesdsc), and anagrams of the ten letters (several users).</p>
+
+<h3>The repost (1gcccgw)</h3>
+<p>On 2024-10-26, six months after OP had solved it, u/boohtruscle posted the same image (the same <code>i.redd.it/lmzqstww19uc1.jpeg</code> URL) under the same title, with no text, flaired &ldquo;Unsolved&rdquo;. The four human replies asked for context (u/candi_jay, u/Rizzie24). Two called it a karma-farming repost: u/The_Math_Hatter (<a href="https://www.reddit.com/r/codes/comments/1gcccgw/comment/ltsuoft/">ltsuoft</a>) linked the original thread, and u/thehampterboi agreed. Nobody there posted a solution. The answer above covers both posts. Dump: <a href="results/comments_1gcccgw.txt">results/comments_1gcccgw.txt</a>.</p>
+
+<h3>Other URLs used</h3>
+<ul>
+  <li>Arctic Shift API: <code>https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1c323n0,1gcccgw</code>, <code>.../api/comments/search?link_id=1c323n0&amp;limit=100&amp;sort=asc</code> (two pages), the same for <code>1gcccgw</code>, and <code>.../api/comments/search?author=JamesTKirk1701</code> for 2024-04-12 to 06-30. OP has no other r/codes posts or comments, and no later update.</li>
+  <li>Open Library editions of the work: <a href="https://openlibrary.org/works/OL28988W/editions.json">openlibrary.org/works/OL28988W/editions.json</a>. Used for the page counts in <a href="#verify">Verification</a>.</li>
+  <li>archive.org full-text search (<code>archive.org/services/search/beta/page_production/?service_backend=fts</code>) on the lending scan <a href="https://archive.org/details/bwb_Y0-BXO-994">bwb_Y0-BXO-994</a> (&ldquo;The golden compas&rdquo;, a US edition). Used to check that the rarer message words occur in the book.</li>
+  <li>The Therapeutic Jurisprudence logo, from the Wayback copy of <a href="http://web.archive.org/web/20220117083611/https://www.apesa-france.com/en/theoretical-foundations/">apesa-france.com/en/theoretical-foundations/</a> (2022-01-17). The live page now redirects to the site&rsquo;s home page.</li>
+</ul>
+
+<h2 id="transcription">2. The sheet and its transcription</h2>
+<div class="two">
+<figure><a href="src/lmzqstww19uc1.jpeg"><img class="photo" src="src/sheet_text_web.jpg" alt="Photo of a folded printed sheet with eleven lines of capital letter groups; the first letter is a large decorated T drawn inside a square with circles"></a>
+<figcaption>The text area of the photo, cropped and reduced. Click for the full 3024&times;3635 original.</figcaption></figure>
+<div>
+<p>The sheet is printed in an old-style capital typeface. Some letters are set slightly tilted or italic, and the paper has fold creases. The first letter is a large drop-cap <b>T</b> drawn inside a square with construction circles. It is followed by an ordinary <b>T</b>, so the first group reads <code>TT</code>, as u/codewarrior0 had it. Line breaks and punctuation follow the sheet exactly:</p>
+<div class="ct" id="trText"></div>
+<p style="font-size:.9rem">Each line was checked against 2&times; zoomed crops of the photo. Every one of the 126 group boxes found by <a href="work/group_boxes.py">work/group_boxes.py</a> matches its transcribed group (see the <a href="#visualizer">visualizer</a>). No reading is uncertain. The letters are well printed, and the only marks other than letters are 5 commas and 3 full stops.</p>
+</div>
+</div>
+
+<h2 id="method">3. How it was solved</h2>
+<h3>Step 1: the ten letters are digits</h3>
+<p>The sheet uses only <b>A C E I M P R S T Y</b>, ten letters for ten digits. Groups are 1&ndash;3 letters long (55 one-letter, 47 two-letter, 24 three-letter). Ordinary words would be longer and would use more of the alphabet. The giveaway is the first letter of each group:</p>
+<div class="bars" id="leadBars"></div>
+<div class="barl" id="leadLbl"></div>
+<p style="font-size:.88rem;color:var(--muted)">How often each letter starts one of the 126 groups. <code>A</code> never does, which is what you expect of 0 when numbers have no leading zeros. <code>C</code> leads 42 times, then <code>E</code> and <code>I</code>, a falling, Benford-like curve. In alphabetical order the letters give exactly that order of digits, so A=0, C=1, E=2, &hellip; Y=9 (u/codewarrior0).</p>
+
+<h3>Step 2: read the numbers in threes</h3>
+<ul>
+  <li>126 numbers = 42 &times; 3, and the 12-number repeat (<code>27 5 9 137 31 2 373 16 7 270 14 2</code>) starts on a multiple of 3.</li>
+  <li>All 8 punctuation marks (5 commas, 3 full stops) come after the 3rd, 6th, 9th&hellip; number. Read in threes, punctuation always ends a triple.</li>
+  <li>The 24 three-digit numbers occur only in first position. First numbers run from 5 to 373, second numbers from 1 to 33, third numbers from 1 to 11. That is page, line and word on a line.</li>
+</ul>
+
+<h3>Step 3: the key book</h3>
+<p>OP had tried <i>The Da Vinci Code</i> without the triples, and it failed. Once he had the triples, he picked the book the friend had given him, Pullman&rsquo;s <i>The Golden Compass</i> (His Dark Materials, book 1; published in the UK as <i>Northern Lights</i>). It gave the message in one pass. The full lookup is in the <a href="#key">codebook table</a>.</p>
+
+<h2 id="verify">4. Verification</h2>
+<h3>Structure of the code against OP&rsquo;s plaintext</h3>
+<p>Nobody can make a coherent 42-word message by looking up page-line-word triples in the wrong book. OP&rsquo;s reading also fits the structure of the code in ways a made-up or misremembered reading would be unlikely to:</p>
+<ul>
+  <li><b>Word count:</b> 42 triples, 42 words.</li>
+  <li><b>Repeat:</b> the only repeated triples are the block at positions 16&ndash;19 and 29&ndash;32, both &ldquo;and will always be&rdquo;. Elsewhere the encoder used different triples for the same word: &ldquo;and&rdquo; has 4 different triples, and &ldquo;I&rdquo;, &ldquo;that&rdquo; and &ldquo;you&rdquo; have 2 each. So the repeated phrase was most likely copied as a block.</li>
+  <li><b>Function:</b> no triple is given two different words (38 distinct triples, 33 distinct pages).</li>
+  <li><b>Neighbours:</b> 348-1-10 &ldquo;you&rdquo; and 348-1-11 &ldquo;And&rdquo; are adjacent words on the same line of the book. The encoder found &ldquo;you and&rdquo; together and used both words.</li>
+  <li><b>Punctuation:</b> the sheet&rsquo;s full stops end OP&rsquo;s three sentences. The sheet also has commas after <i>can</i>, <i>be</i>, <i>is</i> and <i>be</i>, and none after <i>happiness</i>. That gives the clauses &ldquo;I can, and will always be, happy for you&rdquo; and &ldquo;there is, and will always be, love&rdquo;, a natural way to punctuate them. OP&rsquo;s typed version drops those commas and adds one after &ldquo;happiness&rdquo;. The plaintext at the top follows the sheet.</li>
+</ul>
+
+<h3>The words are in the book</h3>
+<p>Common words (it, has, me, and&hellip;) need no check. The rarer ones were searched in the archive.org lending scan <code>bwb_Y0-BXO-994</code>, a US edition of <i>The Golden Compass</i> whose running heads read &ldquo;THE GOLDEN COMPASS&rdquo;. Every one is there: <i>realized</i> (US spelling; <i>realised</i> gets no hits), <i>happiness</i> (&ldquo;a sleepy thrill of perfect happiness, to be speeding north under the Aurora&rdquo;), <i>wife</i>, <i>happy</i>, <i>love</i>, <i>though</i>, <i>taken</i>, <i>thought</i>, <i>always</i>, <i>best</i>, <i>new</i> and <i>much</i>. Snippets are in <a href="results/fts_word_checks.txt">results/fts_word_checks.txt</a>.</p>
+
+<h3>Which edition?</h3>
+<p>The highest page number is <b>373</b>, so the friend&rsquo;s copy has at least 373 pages and at least 33 lines on a page. Page counts from Open Library:</p>
+<table>
+<tr><th>Edition (US, before 2007)</th><th class="r">Pages</th><th>Fits page 373?</th></tr>
+<tr><td>Knopf hardcover 1996 (ISBN 0-679-87924-2)</td><td class="r">399</td><td class="ok">yes</td></tr>
+<tr><td>Knopf paperback 1998 (0-679-89310-5) / 2002 (978-0-375-82345-9)</td><td class="r">399</td><td class="ok">yes</td></tr>
+<tr><td>Dell Yearling paperback 2001 (0-440-41832-1)</td><td class="r">399</td><td class="ok">yes</td></tr>
+<tr><td>Demco / Tandem library bindings 1999, 2002</td><td class="r">399</td><td class="ok">yes</td></tr>
+<tr><td>Thorndike large print 2002 (0-7862-4123-3)</td><td class="r">574</td><td class="ok">yes</td></tr>
+<tr><td>Del Rey / Ballantine mass-market 1997 (0-345-41335-0)</td><td class="r">xii + 351</td><td class="bad">no</td></tr>
+<tr><td>Dell Laurel-Leaf mass-market 2003 (0-440-23813-8)</td><td class="r">351</td><td class="bad">no</td></tr>
+<tr><td>Sagebrush 1999 / Turtleback 2003, 2004 rebinds</td><td class="r">351&ndash;368</td><td class="bad">no</td></tr>
+</table>
+<p style="font-size:.9rem">The likely key is the 399-page Knopf typesetting, which was the standard US hardcover and trade paperback in the mid-2000s. The 2007 movie tie-ins (384&ndash;432 pages) are also long enough. The UK <i>Northern Lights</i> editions would give the same words at different positions. The archive.org scans of these editions are lending-only or print-disabled-only, and their search-inside service refused requests (HTTP 403), so no page was looked up here. The <a href="#open">open questions</a> keep this as the one unchecked step.</p>
+
+<h2 id="key">5. Full key tables</h2>
+<h3>Letter &rarr; digit (and digit &rarr; letter)</h3>
+<div class="kgrid" id="kgrid"></div>
+<div class="two">
+<table>
+<tr><th>Cipher letter</th><th>Digit</th><th class="r">Uses (of 221 letters)</th></tr>
+<tbody id="l2d"></tbody>
+</table>
+<table>
+<tr><th>Digit</th><th>Cipher letter</th></tr>
+<tbody id="d2l"></tbody>
+</table>
+</div>
+<p style="font-size:.88rem;color:var(--muted)">The other 16 letters (B D F G H J K L N O Q U V W X Z) never appear. The key is one-to-one, so each digit has exactly one letter.</p>
+
+<h3>Codebook: the 42 triples in message order</h3>
+<p style="font-size:.9rem">The words are given as OP read them in his copy of <i>The Golden Compass</i>. &ldquo;Punct.&rdquo; is the mark printed after the triple on the sheet.</p>
+<div class="scroll"><table>
+<thead><tr><th class="r">#</th><th>Sheet letters</th><th class="m">Numbers</th><th class="r">Page</th><th class="r">Line</th><th class="r">Word</th><th>Word in book</th><th>Punct.</th></tr></thead>
+<tbody id="codebook"></tbody>
+</table></div>
+
+<h3>Word &rarr; triples (every word of the message)</h3>
+<div class="scroll" style="max-height:22em"><table>
+<thead><tr><th>Word</th><th>Times</th><th>Triples used (page-line-word)</th></tr></thead>
+<tbody id="wordIndex"></tbody>
+</table></div>
+
+<h2 id="visualizer">6. Visualizer</h2>
+<p>Hover or tap a letter group on the photo, or a chip below it. The three groups of that triple light up, with their numbers, and the chip shows the word. The colours of the outlines cycle through six colours by triple. Dashed chips are the repeated block &ldquo;and will always be&rdquo;.</p>
+<div class="info" id="vinfo">Hover a group&hellip;</div>
+<div class="ov" id="ov"><img src="src/sheet_text_web.jpg" alt="The cipher sheet with clickable outlines around each letter group"></div>
+<div class="chips" id="chips"></div>
+
+<h2 id="tools">7. Decoder / encoder</h2>
+<p>All in plain JavaScript on this page. The book is not included. Word lookup uses only the 42 triples known from this message, and any other triple is shown as <code>[page-line-word]</code>.</p>
+<div class="two">
+<div class="card">
+  <div class="label">Decode: letters &rarr; numbers &rarr; triples &rarr; words</div>
+  <textarea id="decIn" rows="6"></textarea>
+  <div class="row"><button id="decBtn">Decode</button><button id="decSheet">Load the sheet</button></div>
+  <div class="out" id="decNums"></div>
+  <div class="out" id="decOut" style="margin-top:6px"></div>
+</div>
+<div class="card">
+  <div class="label">Encode: triples or known words &rarr; letters</div>
+  <textarea id="encIn" rows="6"></textarea>
+  <div class="row">
+    <label><input type="radio" name="encMode" value="triples" checked> page-line-word triples</label>
+    <label><input type="radio" name="encMode" value="words"> words (from this message&rsquo;s codebook)</label>
+  </div>
+  <div class="row"><button id="encBtn">Encode</button><button id="encSheet">Load the 42 triples</button><button id="encWords">Load a word example</button></div>
+  <div class="out" id="encOut"></div>
+</div>
+</div>
+<div class="card"><div class="label">Round-trip self-test (runs on load)</div><div class="out" id="selfTest"></div></div>
+
+<h2 id="negative">8. What was ruled out</h2>
+<ul>
+  <li><b>Letters as letters.</b> Readings as a substitution (u/vachlan), a Vigenère with &ldquo;TO BE A&rdquo; (u/ericarlen), or a polybius/ADFGVX-style grid (a deleted user) don&rsquo;t fit. Ten symbols, no leading <code>A</code>, the Benford-like first letters and the 3-digit numbers only at the start of triples all point to digits.</li>
+  <li><b>One number per word</b> (u/codewarrior0&rsquo;s first idea, and OP&rsquo;s earlier tries with <i>The Da Vinci Code</i>). The triples explain the punctuation and the repeat. Single numbers don&rsquo;t.</li>
+  <li><b>The decorated T as a key.</b> Commenters linked it to an art page on Facebook (u/Badguy737) and to the Therapeutic Jurisprudence logo of David B. Wexler (a deleted user, u/DeputySherrif). The logo, shown below from the Wayback copy, has the same T drawn in a square with construction circles. Two unrelated sites using the same picture suggests it is stock art of a geometrically &ldquo;constructed&rdquo; Renaissance capital, the kind found in Pacioli&rsquo;s, D&uuml;rer&rsquo;s and Tory&rsquo;s lettering manuals. It plays no part in the decryption, which works without it. The Discworld reading (u/huggiesdsc) is also out.
+    <div class="row" style="align-items:flex-end"><figure><img src="src/dropcap_T.jpg" width="165" alt="Close-up of the drop-cap T on the sheet, drawn in a square with five circles"><figcaption>The sheet&rsquo;s drop cap</figcaption></figure>
+    <figure><img src="src/apesa/tj_logo_x3.png" width="150" alt="Therapeutic Jurisprudence logo: a T and a J drawn with the same construction circles"><figcaption>TJ logo (APESA France, via Wayback)</figcaption></figure></div></li>
+  <li><b>ACEIMPRSTY as a title or name.</b> The key maps the letters to digits in plain alphabetical order, so there is no keyword. <a href="work/anagram_aceimprsty.py">work/anagram_aceimprsty.py</a> finds 21,718 exact anagrams as 1&ndash;3 common English words, such as AT MY PRICES, CARE MY TIPS and CRIME PAY ST. None points to Pullman, the book or a person. Neither do the commenters&rsquo; MY EPIC STAR, CRIME PASTY, MICE PASTRY, STIR MY CAPE or MISERY PACT. The names in <i>His Dark Materials</i> (Lyra, Pantalaimon, Iorek, Asriel, Coulter) all need letters that are missing (L, N, O, K, U&hellip;). The set looks chosen to <i>look</i> like word fragments: it has the vowels A, E, I and Y and six common consonants.</li>
+  <li><b>The repost</b> 1gcccgw adds nothing new. It is the same image file.</li>
+</ul>
+
+<h2 id="open">9. Open questions</h2>
+<ul>
+  <li><b>The exact edition and the page positions.</b> These were not independently re-checked here (see <a href="#verify">Verification</a>). Anyone with the 399-page Knopf or Yearling edition can do it in a minute: page 203, line 26, word 4 should be &ldquo;happiness&rdquo;, and page 348, line 1, words 10&ndash;11 should be &ldquo;you and&rdquo;.</li>
+  <li><b>Why these ten letters?</b> OP and u/codewarrior0 both asked. No anagram or keyword reading was found, and the alphabetical mapping suggests there isn&rsquo;t one.</li>
+  <li><b>Is the drop cap a hint?</b> This is speculation only. The T is built from circles with centre dots, which are compass marks. That would be a sly nod to <i>The Golden Compass</i>, but it is also simply stock Renaissance &ldquo;constructed letter&rdquo; art. Neither is confirmed.</li>
+</ul>
+
+<h2 id="files">10. Files</h2>
+<ul>
+  <li><a href="src/lmzqstww19uc1.jpeg">src/lmzqstww19uc1.jpeg</a>: the original photo. <a href="src/sheet_text_web.jpg">src/sheet_text_web.jpg</a>: reduced text area used here.</li>
+  <li><a href="src/posts.json">src/posts.json</a>, <a href="src/comments_1c323n0_p1.json">src/comments_1c323n0_p1.json</a>, <a href="src/comments_1c323n0_p2.json">_p2</a>, <a href="src/comments_1gcccgw_p1.json">src/comments_1gcccgw_p1.json</a>, <a href="src/op_comments_in_threads.json">src/op_comments_in_threads.json</a>: Arctic Shift data.</li>
+  <li><a href="results/transcription.txt">results/transcription.txt</a>, <a href="results/plaintext_op.txt">results/plaintext_op.txt</a>, <a href="results/triples.json">results/triples.json</a>, <a href="results/decode_output.txt">results/decode_output.txt</a>.</li>
+  <li><a href="work/decode.py">work/decode.py</a>: the letter-to-digit key, the triples, alignment with OP&rsquo;s words and the consistency checks.</li>
+  <li><a href="work/group_boxes.py">work/group_boxes.py</a> + <a href="work/group_boxes2.py">work/group_boxes2.py</a>: find the group boxes for the overlay (<a href="results/group_boxes.json">results/group_boxes.json</a>).</li>
+  <li><a href="work/fts.py">work/fts.py</a>: archive.org full-text search helper. <a href="work/anagram_aceimprsty.py">work/anagram_aceimprsty.py</a>: anagram search (<a href="results/anagram_aceimprsty.txt">results</a>).</li>
+  <li><a href="src/ol/">src/ol/</a>: Open Library edition lists. <a href="src/ia/">src/ia/</a>: archive.org metadata and search responses.</li>
+</ul>
+<p style="font-size:.85rem;color:var(--muted);margin-top:30px">Report written 2026-12-19. Solution credit: u/codewarrior0 (digit key and triples), a deleted r/codes user (page-line-word triplet idea), u/JamesTKirk1701 (key book and plaintext).</p>
+
+<script>
+const DATA = {"lines":["TT EA E CTT R CA CES EI CC","TC T E CI IA M CYP II P EE S M CEY","CR M PS IA CA, CSS C I S M P CTP","CM M TC CM P SC T C CIY ER CC,","ES P Y CIS IC E ISI CR S ESA CM E,","EAY R R S CC Y IMT C CA. IMT C","CC YT Y R CRP IC T EAI ER M CM","CM C RY CM S, ES P Y CIS IC E ISI","CR S ESA CM E, CYP CT E. P S R IT","EP C IPP EI M EPP ER R P CI P IEM","CR C Y CT M ICR CI M ICP C R."],"triples":[{"n":1,"page":88,"line":20,"word":2,"code_punct":"","plain":"Though","plain_punct":""},{"n":2,"page":188,"line":6,"word":10,"code_punct":"","plain":"it","plain_punct":""},{"n":3,"page":127,"line":23,"word":11,"code_punct":"","plain":"has","plain_punct":""},{"n":4,"page":81,"line":8,"word":2,"code_punct":"","plain":"taken","plain_punct":""},{"n":5,"page":13,"line":30,"word":4,"code_punct":"","plain":"me","plain_punct":""},{"n":6,"page":195,"line":33,"word":5,"code_punct":"","plain":"much","plain_punct":""},{"n":7,"page":22,"line":7,"word":4,"code_punct":"","plain":"time","plain_punct":""},{"n":8,"page":129,"line":16,"word":4,"code_punct":"","plain":"and","plain_punct":""},{"n":9,"page":57,"line":30,"word":10,"code_punct":",","plain":"thought","plain_punct":","},{"n":10,"page":177,"line":1,"word":3,"code_punct":"","plain":"I","plain_punct":""},{"n":11,"page":7,"line":4,"word":5,"code_punct":"","plain":"have","plain_punct":""},{"n":12,"page":185,"line":14,"word":4,"code_punct":"","plain":"realized","plain_punct":""},{"n":13,"page":81,"line":14,"word":5,"code_punct":"","plain":"that","plain_punct":""},{"n":14,"page":71,"line":8,"word":1,"code_punct":"","plain":"I","plain_punct":""},{"n":15,"page":139,"line":26,"word":11,"code_punct":",","plain":"can","plain_punct":""},{"n":16,"page":27,"line":5,"word":9,"code_punct":"","plain":"and","plain_punct":""},{"n":17,"page":137,"line":31,"word":2,"code_punct":"","plain":"will","plain_punct":""},{"n":18,"page":373,"line":16,"word":7,"code_punct":"","plain":"always","plain_punct":""},{"n":19,"page":270,"line":14,"word":2,"code_punct":",","plain":"be","plain_punct":""},{"n":20,"page":209,"line":6,"word":6,"code_punct":"","plain":"happy","plain_punct":""},{"n":21,"page":7,"line":11,"word":9,"code_punct":"","plain":"for","plain_punct":""},{"n":22,"page":348,"line":1,"word":10,"code_punct":".","plain":"you","plain_punct":"."},{"n":23,"page":348,"line":1,"word":11,"code_punct":"","plain":"And","plain_punct":""},{"n":24,"page":98,"line":9,"word":6,"code_punct":"","plain":"in","plain_punct":""},{"n":25,"page":165,"line":31,"word":8,"code_punct":"","plain":"that","plain_punct":""},{"n":26,"page":203,"line":26,"word":4,"code_punct":"","plain":"happiness","plain_punct":","},{"n":27,"page":14,"line":14,"word":1,"code_punct":"","plain":"there","plain_punct":""},{"n":28,"page":69,"line":14,"word":7,"code_punct":",","plain":"is","plain_punct":""},{"n":29,"page":27,"line":5,"word":9,"code_punct":"","plain":"and","plain_punct":""},{"n":30,"page":137,"line":31,"word":2,"code_punct":"","plain":"will","plain_punct":""},{"n":31,"page":373,"line":16,"word":7,"code_punct":"","plain":"always","plain_punct":""},{"n":32,"page":270,"line":14,"word":2,"code_punct":",","plain":"be","plain_punct":""},{"n":33,"page":195,"line":18,"word":2,"code_punct":".","plain":"love","plain_punct":"."},{"n":34,"page":5,"line":7,"word":6,"code_punct":"","plain":"All","plain_punct":""},{"n":35,"page":38,"line":25,"word":1,"code_punct":"","plain":"my","plain_punct":""},{"n":36,"page":355,"line":23,"word":4,"code_punct":"","plain":"best","plain_punct":""},{"n":37,"page":255,"line":26,"word":6,"code_punct":"","plain":"to","plain_punct":""},{"n":38,"page":5,"line":13,"word":5,"code_punct":"","plain":"you","plain_punct":""},{"n":39,"page":324,"line":16,"word":1,"code_punct":"","plain":"and","plain_punct":""},{"n":40,"page":9,"line":18,"word":4,"code_punct":"","plain":"your","plain_punct":""},{"n":41,"page":316,"line":13,"word":4,"code_punct":"","plain":"new","plain_punct":""},{"n":42,"page":315,"line":1,"word":6,"code_punct":".","plain":"wife","plain_punct":"."}],"boxes":[[5.6,2.04,14.86,11.08],[22.78,6.34,6.73,4.23],[32.01,6.52,3.24,4.19],[37.82,6.85,11.94,4.7],[51.58,6.49,4.01,4.34],[57.99,4.62,7.71,4.73],[68.1,5.2,9.33,4.77],[79.58,5.95,4.93,4.59],[86.8,6.49,6.97,4.62],[3.63,14.77,7.54,4.3],[12.61,14.77,4.01,4.27],[17.89,14.66,3.1,4.37],[22.39,14.59,5.74,4.41],[29.54,14.66,5.7,4.34],[36.73,14.84,5.18,4.52],[43.45,14.48,10.7,5.2],[55.56,13.44,3.94,4.7],[60.95,13.55,3.24,4.55],[65.49,13.76,6.44,4.7],[73.35,14.23,2.54,4.34],[77.32,14.27,4.82,4.66],[83.49,14.73,10.32,4.77],[2.78,23.12,7.82,4.52],[12.5,23.12,5.04,4.44],[19.75,23.23,5.46,4.34],[27.22,23.19,5.74,4.41],[35.0,23.19,9.4,5.77],[46.9,22.69,8.42,5.27],[57.39,22.33,4.08,4.7],[63.49,22.58,2.01,4.59],[67.5,22.8,2.68,4.41],[72.25,22.8,4.93,4.66],[79.08,23.19,3.03,4.44],[83.91,23.33,9.82,4.8],[1.8,31.47,8.7,4.44],[12.15,31.61,5.18,4.44],[19.37,31.79,7.92,4.48],[29.01,31.83,9.08,4.62],[40.07,32.08,3.35,4.44],[45.04,31.9,6.48,4.62],[53.03,31.4,4.44,4.62],[59.3,31.4,4.08,4.7],[65.07,31.54,10.07,4.77],[76.62,31.86,6.8,4.8],[85.0,32.11,6.65,4.52],[0.25,40.0,5.85,4.41],[8.06,40.18,3.52,4.34],[13.73,40.18,4.68,4.44],[20.0,40.29,8.63,4.52],[30.63,40.65,6.37,4.41],[38.91,40.72,3.42,4.52],[44.47,40.82,6.62,4.62],[53.2,40.54,8.42,4.91],[63.63,40.75,2.61,4.44],[68.13,40.68,8.56,4.55],[78.56,40.65,7.78,4.44],[87.85,40.72,2.85,4.27],[0.46,48.49,11.27,4.62],[13.59,48.89,4.68,4.7],[19.96,49.03,4.61,4.8],[26.48,49.28,2.57,4.52],[31.02,49.35,8.17,4.95],[41.23,49.61,5.0,4.87],[48.2,49.75,11.65,4.95],[61.87,49.57,3.94,4.77],[67.57,49.46,7.32,4.66],[77.78,49.07,9.68,4.73],[89.15,48.92,3.38,4.37],[1.48,56.99,7.43,4.55],[10.35,57.35,8.45,4.73],[20.42,57.81,4.54,4.66],[26.58,58.24,4.51,4.91],[32.71,58.53,11.9,5.23],[46.44,58.96,6.13,4.55],[54.4,59.07,4.47,4.66],[60.53,58.75,8.8,4.91],[70.85,58.42,7.22,4.73],[79.61,57.89,4.58,4.77],[85.63,57.38,7.64,4.8],[1.87,65.45,8.42,4.7],[12.11,66.09,3.77,4.41],[17.61,66.49,8.7,4.8],[28.2,67.17,9.05,5.05],[39.3,67.96,4.51,5.38],[46.09,67.38,5.95,4.62],[54.23,68.1,3.38,4.34],[59.65,67.85,4.79,4.7],[66.3,67.53,8.24,4.77],[76.41,66.92,5.42,4.84],[83.42,66.59,2.96,4.59],[88.03,66.13,5.63,4.7],[2.25,73.84,7.64,4.87],[11.41,74.62,2.46,4.12],[15.39,74.8,9.19,5.05],[26.16,75.81,8.98,5.02],[36.69,76.59,5.21,5.34],[44.05,75.77,11.73,5.05],[57.46,76.7,8.45,4.44],[67.5,76.45,3.2,4.59],[74.15,76.2,3.1,4.44],[78.84,75.88,2.43,4.34],[82.82,75.56,4.05,4.34],[88.31,74.66,5.49,4.84],[2.39,82.04,5.81,4.59],[10.11,82.76,3.66,4.34],[15.6,83.23,7.82,4.87],[25.21,84.19,5.04,4.73],[32.25,84.8,5.21,4.59],[39.37,83.87,9.51,5.38],[50.67,84.44,7.71,4.98],[60.35,85.3,4.61,4.34],[67.15,85.27,3.2,4.23],[72.22,84.77,5.6,4.44],[79.51,84.37,3.42,4.7],[84.51,83.12,8.91,5.23],[2.64,90.32,7.64,4.91],[11.48,91.22,3.66,4.27],[16.23,91.65,4.44,4.48],[21.94,92.33,7.78,4.87],[31.09,93.23,5.21,4.34],[37.75,92.04,9.86,5.38],[48.84,92.19,5.67,4.62],[55.92,93.05,5.21,4.3],[62.5,93.41,9.19,4.05],[72.99,93.15,3.84,4.27],[78.03,92.97,4.33,4.27]],"repeat":[15,16,17,18,28,29,30,31],"op_words":["Though","it","has","taken","me","much","time","and","thought,","I","have","realized","that","I","can","and","will","always","be","happy","for","you.","And","in","that","happiness,","there","is","and","will","always","be","love.","All","my","best","to","you","and","your","new","wife."]};
+const KEY = 'ACEIMPRSTY';
+const L2D = {}; [...KEY].forEach((c, i) => L2D[c] = i);
+const esc = s => s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+
+// ---------- core codec ----------
+function lettersToTokens(text) {
+  // returns [{g:'TT', n:88, p:''}] ; punctuation attaches to previous group; bad letters reported
+  const toks = []; const bad = new Set();
+  const re = /[A-Za-z]+|[,.;:!?]/g; let m;
+  while ((m = re.exec(text))) {
+    const t = m[0];
+    if (/^[,.;:!?]$/.test(t)) { if (toks.length) toks[toks.length - 1].p += t; continue; }
+    const u = t.toUpperCase(); let s = '';
+    for (const c of u) { if (c in L2D) s += L2D[c]; else { bad.add(c); s += '?'; } }
+    toks.push({g: u, n: s.includes('?') ? NaN : parseInt(s, 10), s, p: ''});
+  }
+  return {toks, bad: [...bad]};
+}
+const TRIPLE_WORD = {}; DATA.triples.forEach(t => { TRIPLE_WORD[`${t.page}-${t.line}-${t.word}`] = t.plain; });
+const WORD_TRIPLES = {}; DATA.triples.forEach(t => { const w = t.plain.toLowerCase(); (WORD_TRIPLES[w] = WORD_TRIPLES[w] || []); const k = `${t.page}-${t.line}-${t.word}`; if (!WORD_TRIPLES[w].includes(k)) WORD_TRIPLES[w].push(k); });
+function decode(text) {
+  const {toks, bad} = lettersToTokens(text);
+  const triples = [];
+  for (let i = 0; i < toks.length; i += 3) {
+    const tr = toks.slice(i, i + 3);
+    triples.push({nums: tr.map(t => t.s), p: tr.map(t => t.p).join(''), full: tr.length === 3});
+  }
+  const words = triples.map(t => {
+    if (!t.full) return `[incomplete ${t.nums.join('-')}]` + t.p;
+    const k = t.nums.join('-'); return (TRIPLE_WORD[k] || `[${k}]`) + t.p;
+  });
+  return {toks, bad, triples, words};
+}
+function numToLetters(n) { return String(n).split('').map(d => KEY[+d]).join(''); }
+function encodeTriples(text) {
+  // accepts "88-20-2 188-6-10, ..." or plain whitespace-separated numbers; punctuation kept
+  const out = []; const re = /\d+|[,.;:!?]/g; let m;
+  while ((m = re.exec(text))) {
+    if (/\d/.test(m[0])) out.push(numToLetters(m[0])); else if (out.length) out[out.length - 1] += m[0];
+  }
+  return out.join(' ');
+}
+function encodeWords(text, rotate = true) {
+  const used = {}; const groups = []; const missing = [];
+  const re = /[A-Za-z']+|[,.;:!?]/g; let m;
+  while ((m = re.exec(text))) {
+    const t = m[0];
+    if (/^[,.;:!?]$/.test(t)) { if (groups.length) groups[groups.length - 1] += t; continue; }
+    const opts = WORD_TRIPLES[t.toLowerCase()];
+    if (!opts) { missing.push(t); groups.push(`<${t}?>`); continue; }
+    const i = rotate ? (used[t.toLowerCase()] = ((used[t.toLowerCase()] ?? -1) + 1)) % opts.length : 0;
+    groups.push(opts[i].split('-').map(numToLetters).join(' '));
+  }
+  return {text: groups.join(' '), missing};
+}
+
+// ---------- static tables ----------
+document.getElementById('trText').textContent = DATA.lines.join('\n');
+(function () {
+  const counts = {}; DATA.lines.join(' ').replace(/[^A-Z]/g, '').split('').forEach(c => counts[c] = (counts[c] || 0) + 1);
+  const kg = document.getElementById('kgrid');
+  [...KEY].forEach((c, i) => kg.insertAdjacentHTML('beforeend', `<div><b>${c}</b><i>${i}</i></div>`));
+  const l2d = document.getElementById('l2d'), d2l = document.getElementById('d2l');
+  [...KEY].forEach((c, i) => { l2d.insertAdjacentHTML('beforeend', `<tr><td class="m">${c}</td><td class="m">${i}</td><td class="r">${counts[c]}</td></tr>`);
+                                d2l.insertAdjacentHTML('beforeend', `<tr><td class="m">${i}</td><td class="m">${c}</td></tr>`); });
+  // leading-letter bars
+  const lead = {}; DATA.lines.join(' ').match(/[A-Z]+/g).forEach(g => lead[g[0]] = (lead[g[0]] || 0) + 1);
+  const mx = Math.max(...Object.values(lead));
+  const bars = document.getElementById('leadBars'), lbl = document.getElementById('leadLbl');
+  [...KEY].forEach((c, i) => { const v = lead[c] || 0; bars.insertAdjacentHTML('beforeend', `<div style="height:${Math.max(2, v / mx * 100)}%"><span>${v}</span></div>`);
+                                lbl.insertAdjacentHTML('beforeend', `<div>${c}=${i}</div>`); });
+  // codebook
+  const cb = document.getElementById('codebook');
+  const groups = DATA.lines.join(' ').match(/[A-Z]+/g);
+  DATA.triples.forEach((t, i) => {
+    const g = groups.slice(3 * i, 3 * i + 3).join(' ');
+    cb.insertAdjacentHTML('beforeend', `<tr${DATA.repeat.includes(i) ? ' style="background:var(--vio-bg)"' : ''}><td class="r">${i + 1}</td><td style="font-family:Georgia,serif">${g}</td><td class="m">${t.page} ${t.line} ${t.word}</td><td class="r">${t.page}</td><td class="r">${t.line}</td><td class="r">${t.word}</td><td><b>${t.plain}</b></td><td class="m">${t.code_punct}</td></tr>`);
+  });
+  const wi = document.getElementById('wordIndex');
+  const order = []; DATA.triples.forEach(t => { const w = t.plain.toLowerCase(); if (!order.includes(w)) order.push(w); });
+  order.sort();
+  order.forEach(w => {
+    const all = DATA.triples.filter(t => t.plain.toLowerCase() === w).map(t => `${t.page}-${t.line}-${t.word}`);
+    wi.insertAdjacentHTML('beforeend', `<tr><td><b>${w}</b></td><td class="r">${all.length}</td><td class="m">${all.join(', ')}</td></tr>`);
+  });
+})();
+
+// ---------- visualizer ----------
+(function () {
+  const ov = document.getElementById('ov'), chips = document.getElementById('chips'), info = document.getElementById('vinfo');
+  const groups = DATA.lines.join(' ').match(/[A-Z]+/g);
+  const boxes = [];
+  DATA.boxes.forEach((b, k) => {
+    const t = Math.floor(k / 3);
+    const d = document.createElement('div');
+    d.className = `bx c${t % 6}`;
+    d.style.left = b[0] + '%'; d.style.top = b[1] + '%'; d.style.width = b[2] + '%'; d.style.height = b[3] + '%';
+    d.innerHTML = `<span class="tag">${groups[k]}=${L2D_num(groups[k])}</span>`;
+    d.dataset.t = t;
+    ov.appendChild(d); boxes.push(d);
+  });
+  function L2D_num(g) { return g.split('').map(c => L2D[c]).join(''); }
+  const chipEls = DATA.triples.map((t, i) => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (DATA.repeat.includes(i) ? ' rep' : '');
+    c.innerHTML = `<span class="l">${groups.slice(3 * i, 3 * i + 3).join(' ')}</span><span class="n">${t.page}-${t.line}-${t.word}</span><span class="w">${esc(t.plain)}${esc(t.code_punct)}</span>`;
+    c.dataset.t = i; chips.appendChild(c); return c;
+  });
+  function show(t) {
+    boxes.forEach((b, k) => b.classList.toggle('on', Math.floor(k / 3) === t));
+    chipEls.forEach((c, i) => c.classList.toggle('on', i === t));
+    if (t < 0) { info.textContent = 'Hover a group…'; return; }
+    const x = DATA.triples[t];
+    const g = groups.slice(3 * t, 3 * t + 3);
+    info.innerHTML = `triple ${t + 1}/42: <b>${g.join(' ')}</b> → ${g.map(L2D_num).join(' ')} → page ${x.page}, line ${x.line}, word ${x.word} → <b>${esc(x.plain)}</b>${esc(x.code_punct)}`;
+  }
+  [...boxes, ...chipEls].forEach(el => {
+    el.addEventListener('mouseenter', () => show(+el.dataset.t));
+    el.addEventListener('click', () => show(+el.dataset.t));
+  });
+  ov.addEventListener('mouseleave', () => show(-1));
+})();
+
+// ---------- tools ----------
+const SHEET = DATA.lines.join('\n');
+const TRIPLE_TEXT = DATA.triples.map(t => `${t.page}-${t.line}-${t.word}${t.code_punct}`).join(' ');
+function runDecode() {
+  const r = decode(document.getElementById('decIn').value);
+  document.getElementById('decNums').textContent = (r.bad.length ? `Letters outside the key: ${r.bad.join(' ')}\n` : '') +
+    r.triples.map(t => t.nums.join('-') + t.p).join(' ');
+  document.getElementById('decOut').textContent = r.words.join(' ');
+}
+document.getElementById('decBtn').onclick = runDecode;
+document.getElementById('decSheet').onclick = () => { document.getElementById('decIn').value = SHEET; runDecode(); };
+function runEncode() {
+  const mode = document.querySelector('input[name=encMode]:checked').value;
+  const v = document.getElementById('encIn').value;
+  if (mode === 'triples') document.getElementById('encOut').textContent = encodeTriples(v);
+  else { const r = encodeWords(v); document.getElementById('encOut').textContent = r.text + (r.missing.length ? `\n\nNot in this message's codebook: ${r.missing.join(', ')}` : ''); }
+}
+document.getElementById('encBtn').onclick = runEncode;
+document.getElementById('encSheet').onclick = () => { document.querySelector('input[value=triples]').checked = true; document.getElementById('encIn').value = TRIPLE_TEXT; runEncode(); };
+document.getElementById('encWords').onclick = () => { document.querySelector('input[value=words]').checked = true; document.getElementById('encIn').value = 'I will always be happy for you, and your wife. All my love.'; runEncode(); };
+document.getElementById('decIn').value = SHEET; runDecode();
+document.getElementById('encIn').value = TRIPLE_TEXT; runEncode();
+
+// ---------- self-test ----------
+(function () {
+  const norm = s => s.replace(/\s+/g, ' ').trim();
+  const out = [];
+  const r = decode(SHEET);
+  const words = r.words.map(w => w.replace(/[^A-Za-z]/g, '').toLowerCase());
+  const op = DATA.op_words.map(w => w.replace(/[^A-Za-z]/g, '').toLowerCase());
+  const ok1 = words.length === 42 && words.every((w, i) => w === op[i]);
+  out.push(`decode(sheet) = OP's 42 words: ${ok1 ? 'PASS' : 'FAIL'} (${words.filter((w, i) => w === op[i]).length}/42)`);
+  const enc = encodeTriples(TRIPLE_TEXT);
+  const ok2 = norm(enc) === norm(SHEET);
+  out.push(`encode(42 triples) = sheet, all ${SHEET.replace(/\s/g, '').length} non-space characters: ${ok2 ? 'PASS' : 'FAIL'}`);
+  const ew = encodeWords(DATA.op_words.join(' '), false);
+  const back = decode(ew.text).words.map(w => w.replace(/[^A-Za-z]/g, '').toLowerCase());
+  const ok3 = back.join(' ') === op.join(' ');
+  out.push(`decode(encodeWords(OP text)) = OP text: ${ok3 ? 'PASS' : 'FAIL'}`);
+  document.getElementById('selfTest').textContent = out.join('\n');
+  const all = ok1 && ok2 && ok3;
+  document.getElementById('jsCheck').innerHTML = all ? '<span class="ok">Self-test passed in this browser.</span>' : '<span class="bad">Self-test failed in this browser.</span>';
+})();
+</script>
+</main>
+</body>
+</html>

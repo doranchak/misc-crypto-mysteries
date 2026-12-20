@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“A Memory of Walls”: the 13×23 tile grid from a Roblox game, solved</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#2f6b55;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --sp:#6a2c4a;--hl:#e8590c;--wall:#d9d4c7;--stone:#3b4048;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#7cc4a6;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018;--sp:#9a5a7a;--wall:#2a2f35;--stone:#c9ced6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code{font-family:var(--mono);background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}}
+figure{margin:0}
+.photo img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;background:#fff}
+.photo figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.L{font:700 16px var(--mono);color:var(--accent);text-align:center;width:44px}
+td.T{font:600 15px var(--mono);white-space:nowrap}
+tr.hot td{background:var(--warn-soft)}
+.toc ol{margin:6px 0 0 20px;padding:0} .toc li{margin:3px 0}
+ul.notes li,ol.steps li{margin:6px 0}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+details.spoiler{margin:.7em 0}
+details.spoiler > summary{display:inline-block;cursor:pointer;list-style:none;background:var(--sp);color:#fff;padding:.35em .95em;border-radius:5px;font-size:.9em;user-select:none}
+details.spoiler > summary::-webkit-details-marker{display:none}
+details.spoiler > summary::before{content:"Show spoiler: "}
+details.spoiler[open] > summary::before{content:"Hide spoiler: "}
+details.spoiler[open] > summary{opacity:.8}
+details.spoiler > .sp-body{border-left:4px solid var(--sp);padding:.1em 0 .1em 1em;margin-top:.6em}
+.poem{font:italic 19px/1.6 Georgia,"Times New Roman",serif;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 20px;white-space:pre-line}
+.big{font:700 30px var(--mono);letter-spacing:.25em;color:var(--accent)}
+/* grid */
+.gwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.gwrap{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:26px repeat(13,40px);gap:2px;font-family:var(--mono);user-select:none}
+.grid .hd{font-size:10px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.grid .c{height:40px;border-radius:4px;border:2px solid var(--stone);background:var(--panel);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default}
+.grid .c .tk{font-size:11px;line-height:1;color:var(--muted)}
+.grid .c .pl{font-size:18px;font-weight:700;line-height:1.1;color:var(--accent)}
+.grid .c .ix{position:absolute;top:1px;left:3px;font-size:8px;color:var(--muted)}
+.grid .c.blank{border-color:transparent;background:var(--wall)}
+.grid .c.stop{border-style:dashed;border-color:var(--muted)}
+.grid .c.stop .tk{font-size:20px;color:var(--ink)}
+.grid .c.same{background:#ffe8c2;border-color:var(--hl)}
+@media (prefers-color-scheme:dark){.grid .c.same{background:#4a3315}}
+.grid .c.cur{background:var(--hl)} .grid .c.cur .pl,.grid .c.cur .tk{color:#fff}
+.grid .c.die{box-shadow:0 0 0 3px #d4a017}
+.grid .c.doubt{outline:2px dashed #c0392b;outline-offset:1px}
+#grid-plain .c .tk{font-size:14px;color:var(--ink)}
+.grid .c.rtl::after{content:"←";position:absolute;bottom:0;right:2px;font-size:8px;color:var(--muted)}
+.grid .c.ltr::after{content:"→";position:absolute;bottom:0;right:2px;font-size:8px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:6px 0 10px;font-size:14px}
+#vinfo{font-size:14px;min-height:160px}
+#vinfo .bigl{font:700 24px var(--mono);color:var(--accent)}
+.strip{font:14px/1.7 var(--mono);word-break:break-all;background:var(--soft);border-radius:6px;padding:6px 8px;margin-top:8px}
+.strip b{background:var(--hl);color:#fff;border-radius:2px;padding:0 1px}
+textarea{width:100%;font:13px/1.45 var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+button{font:14px inherit;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+.ok{color:var(--good);font-weight:600} .bad{color:#c0392b;font-weight:600}
+.legend span{display:inline-block;margin-right:14px;font-size:13px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+footer{max-width:1100px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>“A Memory of Walls”: the 13×23 tile grid from a Roblox game</h1>
+<div class="sub">Source: “"A Memory of Walls" – 13x23 Grid Cipher”, posted three times on 2026-06-14 by
+<a href="https://www.reddit.com/user/Free-Description7755/">u/Free-Description7755</a>, to
+<a href="https://www.reddit.com/r/codes/comments/1u5decv/a_memory_of_walls_13x23_grid_cipher/">r/codes</a>,
+<a href="https://www.reddit.com/r/ciphers/comments/1u5dxz2/a_memory_of_walls_13x23_grid_cipher/">r/ciphers</a> and
+<a href="https://www.reddit.com/r/Cipher/comments/1u5dxqt/a_memory_of_walls_13x23_grid_cipher/">r/Cipher</a>. All three posts were later deleted by the poster.
+The puzzle comes from the Roblox game <a href="https://www.roblox.com/games/93014447985177/A-memory-of-walls">A memory of walls</a> by Niioz.</div>
+<div class="status">Solved by the poster with AZdecrypt; reproduced and verified here</div>
+</header>
+<main>
+
+<section id="verdict">
+<h2>Verdict</h2>
+<p>The grid is a <b>simple substitution</b>. Each of 21 distinct tiles stands for one letter, and there are no word gaps. A blank cell is padding and a <code>+</code> tile ends a sentence.
+Most of the grid reads left to right, row by row. One block in the middle (rows 14–17) reads <b>right to left</b>.
+The plaintext is a seven-sentence English prose poem about a river and a stone.
+The seven die-face clues in the game (sentence number – letter number) then pick out a seven-letter answer word.
+Saying that word in the game should earn the badge.</p>
+<p><a href="https://www.reddit.com/user/Free-Description7755/">u/Free-Description7755</a> found the word by running the grid through AZdecrypt and posted it
+(<a href="https://www.reddit.com/r/codes/comments/1u5decv/a_memory_of_walls_13x23_grid_cipher/orkebw8/">comment</a>).
+<a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a> replied that it “is essentially a simple substitution cipher”
+(<a href="https://www.reddit.com/r/codes/comments/1u5decv/a_memory_of_walls_13x23_grid_cipher/orksn0f/">comment</a>).
+This report repeats the solve from the poster's transcription and checks every step.</p>
+<p class="note">The game's badge, “Through the garden of stones”, was still enabled when this report was written (2026-12-18), and only 4 players had earned it.
+So the answer, the plaintext and the key are behind spoiler buttons. Section headings and the ciphertext are not spoilers.</p>
+<details class="spoiler"><summary>the answer word</summary><div class="sp-body">
+<p class="big">SAUDADE</p>
+<p>Portuguese: a deep, melancholy longing for someone or something that is gone. The word fits the poem.</p>
+</div></details>
+<details class="spoiler"><summary>the deciphered poem</summary><div class="sp-body">
+<div class="poem">The river left the way water always does.
+The stone did not chase.
+It only grew smoother in places it remembered being touched.
+Cold season came.
+The bed went dry.
+The stone stayed curved
+in the shape of what had flowed around it.</div>
+<p class="small muted">One line per <code>+</code>-terminated sentence of the grid. Capitals and punctuation are added. Three cells of the transcription disagree with this text: “did” and “the bed went dry” (see <a href="#open">open questions</a>).
+Those three cells are not used by any of the die-face clues.</p>
+</div></details>
+</section>
+
+<nav class="toc" id="toc">
+<h2>Contents</h2>
+<ol>
+<li><a href="#source">Source and citations</a></li>
+<li><a href="#game">What the game and the post give</a></li>
+<li><a href="#transcription">Transcription (the poster's 13×23 grid)</a></li>
+<li><a href="#method">How it was solved</a> <span class="small muted">(spoiler)</span></li>
+<li><a href="#key">Full key table</a> <span class="small muted">(spoiler)</span></li>
+<li><a href="#viz-sec">Visualizer</a> <span class="small muted">(spoiler)</span></li>
+<li><a href="#tool">Encoder / decoder</a> <span class="small muted">(spoiler)</span></li>
+<li><a href="#ruled-out">What was checked and ruled out</a></li>
+<li><a href="#open">Open questions</a></li>
+<li><a href="#files">Files</a></li>
+</ol>
+</nav>
+
+<section id="source">
+<h2>Source and citations</h2>
+<table>
+<thead><tr><th>What</th><th>Where</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Post 1 (r/codes, id 1u5decv)</td><td><a href="https://www.reddit.com/r/codes/comments/1u5decv/a_memory_of_walls_13x23_grid_cipher/">reddit.com/r/codes/comments/1u5decv</a><br>
+<a href="https://undelete.pullpush.io/r/codes/comments/1u5decv/?show=all&amp;sort=top">undelete.pullpush.io copy</a> (link given with the task)</td>
+<td>By u/Free-Description7755, 2026-06-14 06:16 UTC. Image post with the full transcription and game notes in the text. Now “deleted by user”.
+The original text came from the <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1u5decv,1u5dxz2,1u5dxqt">Arctic Shift archive</a> (copy: <code>src/post_selftext_1u5decv.md</code>).</td></tr>
+<tr><td>Post 2 (r/ciphers, id 1u5dxz2)</td><td><a href="https://www.reddit.com/r/ciphers/comments/1u5dxz2/a_memory_of_walls_13x23_grid_cipher/">reddit.com/r/ciphers/comments/1u5dxz2</a></td><td>Same title and image, no text. 2026-06-14 06:47 UTC. Deleted.</td></tr>
+<tr><td>Post 3 (r/Cipher, id 1u5dxqt)</td><td><a href="https://www.reddit.com/r/Cipher/comments/1u5dxqt/a_memory_of_walls_13x23_grid_cipher/">reddit.com/r/Cipher/comments/1u5dxqt</a></td><td>Same title and image, no text, no comments. 2026-06-14 06:46 UTC. Deleted.</td></tr>
+<tr><td>Poster's solution (r/codes)</td><td><a href="https://www.reddit.com/r/codes/comments/1u5decv/a_memory_of_walls_13x23_grid_cipher/orkebw8/">comment orkebw8</a></td><td>u/Free-Description7755, 08:40 UTC: “[Solved] … is the answer. (I bruteforced it with AZDecrypt, I don't know the actual way to solve it)”.</td></tr>
+<tr><td>Reply (r/codes)</td><td><a href="https://www.reddit.com/r/codes/comments/1u5decv/a_memory_of_walls_13x23_grid_cipher/orksn0f/">comment orksn0f</a></td><td>u/YefimShifrin, 10:44 UTC: “It's essentially a simple substitution cipher and can be solved as such.”</td></tr>
+<tr><td>Poster's solution (r/ciphers)</td><td><a href="https://www.reddit.com/r/ciphers/comments/1u5dxz2/a_memory_of_walls_13x23_grid_cipher/orkerkn/">comment orkerkn</a></td><td>u/Free-Description7755: “Solved! (Bruteforced with AZDecrpyt) If anybody wants to offer how to solve this, then please do so.” The other comments in both threads are AutoModerator notices.</td></tr>
+<tr><td>Image of the grid</td><td><code>https://i.redd.it/4pdy3j3kx67h1.png</code> (482×838)</td><td><b>Gone.</b> i.redd.it and every preview.redd.it size now return Reddit's 130×60 “deleted” placeholder. The Wayback Machine has no capture. So the grid below is the poster's typed transcription, and I could not check it against the picture.</td></tr>
+<tr><td>Roblox game</td><td><a href="https://www.roblox.com/games/93014447985177/A-memory-of-walls">A memory of walls</a> (place 93014447985177, universe 8503580335)</td><td>By Roblox user <a href="https://www.roblox.com/users/389195333/profile">Niioz</a>. Created 2025-08-21, last updated 2026-06-14. 118 visits. Description: “You are my river / I, so am the stone”.
+Data from <a href="https://games.roblox.com/v1/games?universeIds=8503580335">games.roblox.com</a> (<code>src/roblox_game.json</code>).</td></tr>
+<tr><td>Badge</td><td><a href="https://badges.roblox.com/v1/universes/8503580335/badges">badges.roblox.com</a></td><td>“Through the garden of stones”, description “Pattern recognition.”. Created 2026-06-10, enabled, awarded 4 times (<code>src/roblox_badges.json</code>).</td></tr>
+<tr><td>Game thumbnail and icon</td><td><a href="https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=8503580335&amp;countPerUniverse=10&amp;size=768x432&amp;format=Png&amp;isCircular=false">thumbnails.roblox.com</a></td><td>One 768×432 thumbnail showing four tiles (below), plus a halftone icon and badge icon with nothing readable in them.</td></tr>
+<tr><td>Poster's other activity</td><td>Arctic Shift <a href="https://arctic-shift.photon-reddit.com/api/posts/search?author=Free-Description7755&amp;limit=100">posts</a> and <a href="https://arctic-shift.photon-reddit.com/api/comments/search?author=Free-Description7755&amp;limit=100">comments</a></td><td>Only the three posts and two “Solved” comments relate to this puzzle. The rest are 2022 r/9b9t posts. No re-upload of the image.</td></tr>
+<tr><td>Language model</td><td>AZdecrypt 5-gram table <code>5-grams_english_jarlve_reddit_v1912</code> (Jarl Van Eycke's AZdecrypt)</td><td>Used through <code>work/azsolve.c</code>, a C port of AZdecrypt's substitution solver that lives elsewhere in this repo.</td></tr>
+</tbody></table>
+</section>
+
+<section id="game">
+<h2>What the game and the post give</h2>
+<div class="twocol">
+<div>
+<p>From the poster's description of the game, apart from the grid itself:</p>
+<ul class="notes">
+<li>The game description, <i>“You are my river / I, so am the stone”</i>. In-game text also shows <i>“Stone the am so I”</i> (the second line written backwards) and <i>“You are my river”</i>.
+Each line has 13 letters, the same as the grid's width.</li>
+<li>A picture sequence: <i>eye → arrow pointing SE → arrow pointing SW → infinity sign</i>. The poster took it to mean boustrophedon (alternate rows reversed).</li>
+<li>Seven dice. Each die face is paired with a “sentence – letter” number pair:
+<table style="max-width:420px;margin-top:6px">
+<thead><tr><th>Die</th><th>Pair</th><th>Die</th><th>Pair</th></tr></thead>
+<tbody><tr><td>1 dot</td><td><code>1-29</code></td><td>5 dots</td><td><code>4-12</code> (sic)</td></tr>
+<tr><td>2 dots</td><td><code>2-17</code></td><td>6 dots</td><td><code>6-20</code></td></tr>
+<tr><td>3 dots</td><td><code>3-46</code></td><td>7 dots</td><td><code>7-24</code></td></tr>
+<tr><td>4 dots</td><td><code>4-4</code></td><td></td><td></td></tr></tbody></table></li>
+<li>The badge, “Through the garden of stones / Pattern recognition.” The poster thought solving the grid would likely earn it.</li>
+</ul>
+</div>
+<figure class="photo"><img src="src/roblox_thumbnail.png" width="768" height="432" alt="game thumbnail: four square tiles with small wall marks above four blocky figures">
+<figcaption>The game's thumbnail (from thumbnails.roblox.com): four tiles from the cipher alphabet above four figures. Zoomed tiles:</figcaption>
+<img src="src/thumbnail_tiles_zoom.png" width="615" alt="the four thumbnail tiles enlarged: notch on bottom wall, horizontal middle wall, notch on right wall, two ticks on left wall" style="margin-top:6px">
+<figcaption>Left to right: a notch on the bottom wall, a horizontal wall across the middle, a notch on the right wall, and two small ticks inside the left wall.</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="transcription">
+<h2>Transcription (the poster's 13×23 grid)</h2>
+<p>This is u/Free-Description7755's transcription from the post, unchanged. The image is gone, so I could not recheck it.
+In the poster's notation, <code>B</code> is a blank cell and <code>+</code> is a distinct plus-shaped tile.
+<code>[Nx]</code> is tile shape N in orientation x: <code>s/e/n</code> for south/east/north, and <code>v/h</code> for vertical/horizontal.
+The 11 single capitals are tiles that occur in only one orientation, named arbitrarily.
+One cell is written <code>[Y]</code> in row 16 and <code>Y</code> everywhere else. I read both as the same tile.</p>
+<div id="grid-plain" class="grid" aria-label="transcribed grid"></div>
+<p class="small muted">The grid has 182 letter tiles, 7 <code>+</code> tiles and 110 blanks. There are 21 distinct letter tiles, plus the blank and <code>+</code>, which makes the poster's “23 unique tiles”.
+Their index of coincidence is 0.0697 (×26 = 1.81), the same as English (about 0.066) and far from random (0.038). That points straight to a one-to-one substitution.</p>
+<table style="max-width:820px">
+<thead><tr><th>Tile</th><th class="n">Count</th><th>Tile</th><th class="n">Count</th><th>Tile</th><th class="n">Count</th></tr></thead>
+<tbody id="freq"></tbody></table>
+</section>
+
+<section id="method">
+<h2>How it was solved</h2>
+<details class="spoiler"><summary>method, reading order and the die-face key</summary><div class="sp-body">
+<ol class="steps">
+<li><b>Tokens.</b> I parsed the poster's grid (<code>work/parse.py</code>) and gave each of the 21 letter tiles a number (<code>results/symbols.json</code>). Blanks were dropped and <code>+</code> was kept as a sentence break.</li>
+<li><b>Solver.</b> I ran an AZdecrypt-style simulated-annealing substitution solver with the 5-gram English table, 16 restarts per run (<code>work/azsolve.c</code>, <code>work/run_solver.sh</code>).
+The solver allows homophones (several tiles for one letter), but it still settled on 21 tiles = 21 <i>different</i> letters. So this is a plain one-to-one substitution.</li>
+<li><b>First reading: every row left to right.</b> All 16 restarts found the same key. Sentences 1–3 and 6–7 read as clean English at once.
+Rows 14–16 came out as junk: <code>macnosaesdloc</code> and <code>eyrdinewdebehi</code>.</li>
+<li><b>The middle block runs right to left.</b> Row 14 read backwards is <code>coldseasoncam</code>. The lone tile at the right end of row 15 adds <code>e</code>, and only then comes the <code>+</code>: “cold season came”.
+Row 16 backwards is <code>ihebedwenidry</code>, which is “the bed went dry” except for two cells (see <a href="#open">open questions</a>). Its <code>+</code> sits at the right-hand end of row 17, where right-to-left text would put it.
+In the left-to-right blocks, every <code>+</code> sits just after the text on the left. So the layout itself marks rows 14–17 as right-to-left.
+This also fits the game's picture clue: <i>eye</i> (start) → <i>SE arrow</i> (first block, rightward and down) → <i>SW arrow</i> (second block, leftward and down) → <i>∞</i> (back around: third block rightward again).
+Reading in this three-block order raises the solver score from 15,619 to 16,286, with the same key (16 of 16 restarts).</li>
+<li><b>Sentences.</b> Splitting at the <code>+</code> tiles gives seven sentences of 33, 19, 50, 14, 13, 20 and 33 letters.
+Every die-face index fits inside its sentence (29 ≤ 33, 17 ≤ 19, 46 ≤ 50, 4 and 12 ≤ 14, 20 ≤ 20, 24 ≤ 33).</li>
+<li><b>Die-face key</b> (<code>work/decode.py</code> → <code>results/dice.txt</code>):
+<table style="max-width:760px;margin-top:6px">
+<thead><tr><th>Die (dots)</th><th>Pair</th><th>Sentence</th><th>Cell (row, col)</th><th>Tile</th><th>Letter</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1-29</td><td>the river left the way water alway<b>s</b> does</td><td>6, 3</td><td class="T">D</td><td class="L">S</td></tr>
+<tr><td>2</td><td>2-17</td><td>the stone did not ch<b>a</b>se</td><td>8, 4</td><td class="T">[Os]</td><td class="L">A</td></tr>
+<tr><td>3</td><td>3-46</td><td>…being to<b>u</b>ched</td><td>12, 7</td><td class="T">[On]</td><td class="L">U</td></tr>
+<tr><td>4</td><td>4-4</td><td>col<b>d</b> season came</td><td>14, 10</td><td class="T">[Me]</td><td class="L">D</td></tr>
+<tr><td>5</td><td>4-12</td><td>cold season c<b>a</b>me</td><td>14, 2</td><td class="T">[Os]</td><td class="L">A</td></tr>
+<tr><td>6</td><td>6-20</td><td>the stone stayed curve<b>d</b></td><td>20, 7</td><td class="T">[Me]</td><td class="L">D</td></tr>
+<tr><td>7</td><td>7-24</td><td>in the shape of what had flow<b>e</b>d around it</td><td>22, 11</td><td class="T">[Je]</td><td class="L">E</td></tr>
+</tbody></table>
+<p>The result is <b>S A U D A D E</b>, the poster's answer. Both pairs that use sentence 4 (dice 4 and 5) need the right-to-left reading.
+Read left to right, sentence 4 is <code>macnosaesdloc</code>, which would give N and O, not D and A. So the die key confirms the reading order independently.</p></li>
+<li><b>Thumbnail check.</b> The poster's orientation letters name the wall that carries the mark: <code>[Ms]</code> has a notch on the south wall and <code>[Me]</code> a notch on the east wall. <code>[Vh]</code> is the horizontal dividing wall and <code>[Vv]</code> the vertical one.
+With the key, the thumbnail's first three tiles read <b>T I D</b>. If the fourth tile (two ticks on the left wall) is <code>[Je]</code> = E, the thumbnail spells <b>TIDE</b>, which fits a river poem.
+This is likely, but I can't confirm it because the cipher image that would show <code>[Je]</code> is gone.</li>
+</ol>
+</div></details>
+</section>
+
+<section id="key">
+<h2>Full key table</h2>
+<details class="spoiler"><summary>tile → letter and letter → tile</summary><div class="sp-body">
+<div class="twocol">
+<div>
+<h3>Tile → letter (21 tiles)</h3>
+<table><thead><tr><th>Tile</th><th>Shape family</th><th>Letter</th><th class="n">Count</th></tr></thead><tbody id="k1"></tbody></table>
+</div>
+<div>
+<h3>Letter → tile (A–Z)</h3>
+<table><thead><tr><th>Letter</th><th>Tile</th><th class="n">Count</th></tr></thead><tbody id="k2"></tbody></table>
+<p class="small muted">J, K, Q, X and Z do not occur in the plaintext, so their tiles are unknown. The tile labels are the poster's names, not the letters they stand for.
+For example, the tile the poster called “K” is R and the one called “A” is Y.</p>
+</div>
+</div>
+<h3>Shape families (rotated tiles)</h3>
+<p>The poster grouped rotations of one tile shape. With the key the groups are:
+<code>M</code>: s = T, e = D. <code>V</code>: v = H, h = I. <code>J</code>: e = E, n = W, s = M. <code>O</code>: s = A, e = C, n = U.
+No letter order or visual rule is visible in these groups without the picture (M and W are 180° apart in the J family, and C and U 90° apart in the O family, but that may be chance).</p>
+</div></details>
+</section>
+
+<section id="viz-sec">
+<h2>Visualizer</h2>
+<details class="spoiler"><summary>grid with plaintext overlay</summary><div class="sp-body">
+<div class="ctl">
+<label><input type="radio" name="ov" value="pl" checked> plaintext letters</label>
+<label><input type="radio" name="ov" value="tk"> tiles only</label>
+<label><input type="radio" name="ov" value="ix"> reading order (sentence.letter)</label>
+<label><input type="checkbox" id="cbdie" checked> mark die-face cells</label>
+<label><input type="checkbox" id="cbdoubt" checked> mark doubtful cells</label>
+</div>
+<p class="legend"><span><span class="sw" style="box-shadow:0 0 0 3px #d4a017;background:var(--panel)"></span>die-face letter</span>
+<span><span class="sw" style="outline:2px dashed #c0392b;background:var(--panel)"></span>transcription disagrees with plaintext</span>
+<span>→ / ← reading direction of the row</span></p>
+<div class="gwrap">
+<div id="grid-viz" class="grid"></div>
+<div id="vinfo" class="card"><span class="muted">Hover over a tile. Every cell with the same tile lights up, and the sentence it belongs to is shown with the letter highlighted.</span></div>
+</div>
+</div></details>
+</section>
+
+<section id="tool">
+<h2>Encoder / decoder</h2>
+<details class="spoiler"><summary>encoder / decoder with the recovered key</summary><div class="sp-body">
+<div class="twocol">
+<div>
+<h3>Decode tiles</h3>
+<p class="small muted">Type tiles in the poster's notation, e.g. <code>[Ms][Vv][Je]</code>, <code>K</code>, <code>+</code> (B = blank, ignored). Brackets around single letters are allowed.</p>
+<textarea id="din" rows="6">[Ms][Vv][Je]K[Vh]S[Je]KH[Je]G[Ms][Ms]</textarea>
+<div class="ctl"><button id="dbtn">Decode</button></div>
+<div id="dout" class="strip"></div>
+</div>
+<div>
+<h3>Encode text</h3>
+<p class="small muted">Letters become tiles, and “.” becomes <code>+</code>. Spaces are dropped, since the grid has no word breaks. J, K, Q, X and Z have no known tile and come out as <code>?</code>.</p>
+<textarea id="ein" rows="6">The tide went out.</textarea>
+<div class="ctl"><button id="ebtn">Encode</button> <button id="rtbtn">Round-trip test on the whole grid</button></div>
+<div id="eout" class="strip"></div>
+<div id="rtout" class="small"></div>
+</div>
+</div>
+</div></details>
+</section>
+
+<section id="ruled-out">
+<h2>What was checked and ruled out</h2>
+<table>
+<thead><tr><th>Reading order fed to the solver</th><th class="n">Best score</th><th>Result</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Three blocks: rows 4–12 →, rows 14–17 ←, rows 19–23 →</td><td class="n">16,286</td><td>Clean English in all seven sentences (apart from 3 doubtful cells). 16/16 restarts agree.</td></tr>
+<tr><td>Every row left to right</td><td class="n">15,619</td><td>Same key; sentences 4–5 garbled.</td></tr>
+<tr><td>Reversed (last cell first)</td><td class="n">13,621</td><td>No language.</td></tr>
+<tr><td>Every row right to left</td><td class="n">13,443</td><td>No language.</td></tr>
+<tr><td>Boustrophedon from row 4 (the poster's reading)</td><td class="n">13,064</td><td>No language. It reverses rows 5, 7, 9, … which breaks the left-to-right rows.</td></tr>
+<tr><td>10 null controls: the same 182 tiles shuffled</td><td class="n">12,105–12,438</td><td>The no-language baseline. The real text is about 3,900 points above it.</td></tr>
+</tbody></table>
+<ul class="notes">
+<li>The poster's guess that rows 14 and 16 are “crib rows” for the 13-letter lines “You are my river” and “I so am the stone” does not hold.
+Those rows decipher to other text, and the game's lines turn out to be thematic (the river and the stone of the poem), not a key.
+“Stone the am so I” (a line written backwards) may be a nudge toward the right-to-left block.</li>
+<li>No transposition, Polybius or coordinate system is needed. One plain substitution with the block reading order explains every cell except the three listed below.</li>
+<li>No page, image or post in this case contained instructions aimed at AI agents.</li>
+</ul>
+</section>
+
+<section id="open">
+<h2>Open questions</h2>
+<ul class="notes">
+<li><b>Three doubtful cells.</b> All three swap the same two tiles, <code>[Ms]</code> and <code>[Vh]</code>:
+<details class="spoiler"><summary>which cells and what the text needs</summary><div class="sp-body">
+<ul>
+<li>Row 7, col 10 is transcribed <code>[Ms]</code> (T), so the line reads “the stone d<b>t</b>d not chase”. “Did” needs <code>[Vh]</code> (I).</li>
+<li>Row 16, col 13 and row 16, col 4 are transcribed <code>[Vh]</code> (I), so the line reads “<b>i</b>he bed wen<b>i</b> dry”. “The bed went dry” needs <code>[Ms]</code> (T) in both.</li>
+</ul></div></details>
+Because the same pair is involved each time, this looks like a slip in transcribing those two tiles, either by the poster or by the game's builder.
+With the image gone, I can't tell which. None of these cells is used by the die-face key, so the answer is not affected.</li>
+<li><b>Tile shapes.</b> Only four tiles are visible (in the game thumbnail). The drawn forms of the other 17 tiles, and whether their shapes follow any rule, can't be checked without the deleted image or the game itself.</li>
+<li><b>Die 5 points at sentence 4, not 5.</b> The poster reported “5 dots: 4-12”. As given, it yields a letter that completes a real word, so it is probably what the builder meant, not a slip. Sentence 5 is the only sentence that no die uses.</li>
+</ul>
+</section>
+
+<section id="files">
+<h2>Files</h2>
+<ul class="notes small">
+<li><code>src/posts.json</code>, <code>src/comments_*.json</code>, <code>src/author_*.json</code>: Arctic Shift data for the three posts, their comments and the poster's history. <code>src/post_selftext_1u5decv.md</code>: the r/codes post text.</li>
+<li><code>src/roblox_*.json</code>, <code>src/roblox_thumbnail.png</code>, <code>src/thumbnail_tiles_zoom.png</code>: Roblox game, badge and thumbnail data. <code>src/deleted_placeholder_130x60.png</code>: what i.redd.it returns now.</li>
+<li><code>work/parse.py</code> → <code>results/grid_op.json</code>: grid from the post text. <code>work/mkcipher.py</code>, <code>work/orders2.py</code>: tile numbering and the reading orders (<code>work/ciphers/</code>).</li>
+<li><code>work/azsolve.c</code>, <code>work/run_solver.sh</code> → <code>results/az_*.txt</code>, <code>results/solver_scores.txt</code>: solver runs and null controls.</li>
+<li><code>work/decode.py</code> → <code>results/plaintext.txt</code>, <code>results/dice.txt</code>, <code>results/anomalies.txt</code>, <code>results/decoded_cells.json</code>.</li>
+</ul>
+</section>
+</main>
+<footer>Report written 2026-12-18. Puzzle by Niioz (Roblox). Transcription and first solution by u/Free-Description7755. Comment by u/YefimShifrin.</footer>
+
+<script>
+const ROWS=["B B B B B B B B B B B B B","B B B B B B B B B B B B B","B B B B B B B B B B B B B",
+"[Ms] [Vv] [Je] K [Vh] S [Je] K H [Je] G [Ms] [Ms]","[Vv] [Je] [Jn] [Os] A [Jn] [Os] [Ms] [Je] K [Os] H [Jn]",
+"[Os] A D [Me] P [Je] D + B B B B B","[Ms] [Vv] [Je] D [Ms] P L [Je] [Me] [Ms] [Me] L P",
+"[Ms] [Oe] [Vv] [Os] D [Je] + B B B B B B","[Vh] [Ms] P L H A T K [Je] [Jn] D [Js] P",
+"P [Ms] [Vv] [Je] K [Vh] L F H [Os] [Oe] [Je] D","[Vh] [Ms] K [Je] [Js] [Je] [Js] Y [Je] K [Je] [Me] Y",
+"[Je] [Vh] L T [Ms] P [On] [Oe] [Vv] [Je] [Me] + B","B B B B B B B B B B B B B",
+"[Js] [Os] [Oe] L P D [Os] [Je] D [Me] H P [Oe]","B B B B B B B B B B B + [Je]",
+"A K [Me] [Vh] L [Je] [Jn] [Me] [Je] [Y] [Je] [Vv] [Vh]","B B B B B B B B B B B B +","B B B B B B B B B B B B B",
+"[Ms] [Vv] [Je] D [Ms] P L [Je] D [Ms] [Os] A [Je]","[Me] [Oe] [On] K S [Je] [Me] + B B B B B",
+"[Vh] L [Ms] [Vv] [Je] D [Vv] [Os] F [Je] P G [Jn]","[Vv] [Os] [Ms] [Vv] [Os] [Me] G H P [Jn] [Je] [Me] [Os]",
+"K P [On] L [Me] [Vh] [Ms] + B B B B B"].map(r=>r.split(' ').map(t=>t==='[Y]'?'Y':t.replace(/[\[\]]/g,'')));
+const KEY={Ms:'T',Vv:'H',Je:'E',K:'R',Vh:'I',S:'V',H:'L',G:'F',Jn:'W',Os:'A',A:'Y',D:'S',Me:'D',P:'O',L:'N',Oe:'C',T:'G',Js:'M',Y:'B',On:'U',F:'P'};
+const INV={};for(const k in KEY)INV[KEY[k]]=k;
+const RTL=r=>r>=14&&r<=17;           // 1-based rows read right to left
+const DIE={'6,3':1,'8,4':2,'12,7':3,'14,10':4,'14,2':5,'20,7':6,'22,11':7};
+const DOUBT={'7,10':'I','16,13':'T','16,4':'T'};
+// reading order
+const order=[];const pos={};let sn=1,li=0;const sents=[[]];
+for(let r=1;r<=23;r++){const cols=[...Array(13).keys()].map(c=>c+1);if(RTL(r))cols.reverse();
+  for(const c of cols){const t=ROWS[r-1][c-1];if(t==='B')continue;
+    if(t==='+'){pos[r+','+c]={plus:true,s:sn};sn++;li=0;sents.push([]);continue;}
+    li++;pos[r+','+c]={s:sn,i:li,t};sents[sn-1].push({r,c,t});}}
+const counts={};ROWS.flat().forEach(t=>{if(t!=='B'&&t!=='+')counts[t]=(counts[t]||0)+1});
+const fam=t=>t.length===2?({M:'M (notch)',V:'V (dividing wall)',J:'J',O:'O'}[t[0]]+', '+({s:'south',e:'east',n:'north',v:'vertical',h:'horizontal'}[t[1]])):'single (one orientation)';
+const lab=t=>t.length===2?'['+t+']':t;
+function buildGrid(el,interactive){
+  el.innerHTML='';el.appendChild(Object.assign(document.createElement('div'),{className:'hd'}));
+  for(let c=1;c<=13;c++)el.appendChild(Object.assign(document.createElement('div'),{className:'hd',textContent:c}));
+  for(let r=1;r<=23;r++){el.appendChild(Object.assign(document.createElement('div'),{className:'hd',textContent:r}));
+    for(let c=1;c<=13;c++){const t=ROWS[r-1][c-1];const d=document.createElement('div');d.className='c';d.dataset.r=r;d.dataset.c=c;d.dataset.t=t;
+      if(t==='B'){d.classList.add('blank');}
+      else if(t==='+'){d.classList.add('stop');d.innerHTML='<span class="tk">+</span>';}
+      else{d.innerHTML='<span class="tk">'+t+'</span><span class="pl"></span><span class="ix"></span>';
+        if(interactive){d.classList.add(RTL(r)?'rtl':'ltr');}}
+      el.appendChild(d);}}
+}
+buildGrid(document.getElementById('grid-plain'),false);
+// frequency table
+(function(){const a=Object.entries(counts).sort((x,y)=>y[1]-x[1]);const tb=document.getElementById('freq');let h='';
+  for(let i=0;i<a.length;i+=3){h+='<tr>';for(let j=0;j<3;j++){const e=a[i+j];h+=e?'<td class="T">'+lab(e[0])+'</td><td class="n">'+e[1]+'</td>':'<td></td><td></td>';}h+='</tr>';}tb.innerHTML=h;})();
+// key tables
+(function(){const a=Object.entries(KEY).sort((x,y)=>counts[y[0]]-counts[x[0]]);
+  document.getElementById('k1').innerHTML=a.map(([t,l])=>'<tr><td class="T">'+lab(t)+'</td><td>'+fam(t)+'</td><td class="L">'+l+'</td><td class="n">'+counts[t]+'</td></tr>').join('');
+  let h='';for(let i=0;i<26;i++){const L=String.fromCharCode(65+i);const t=INV[L];
+    h+='<tr><td class="L">'+L+'</td><td class="T">'+(t?lab(t):'<span class="muted">not in the text</span>')+'</td><td class="n">'+(t?counts[t]:0)+'</td></tr>';}
+  document.getElementById('k2').innerHTML=h;})();
+// visualizer
+const gv=document.getElementById('grid-viz');buildGrid(gv,true);
+function paint(){const mode=document.querySelector('input[name=ov]:checked').value;const sd=document.getElementById('cbdie').checked,sq=document.getElementById('cbdoubt').checked;
+  gv.querySelectorAll('.c').forEach(d=>{const t=d.dataset.t;if(t==='B'||t==='+')return;const k=d.dataset.r+','+d.dataset.c;const p=pos[k];
+    d.querySelector('.pl').textContent=mode==='pl'?KEY[t]:'';
+    d.querySelector('.ix').textContent=mode==='ix'?(p.s+'.'+p.i):'';
+    d.querySelector('.tk').style.fontSize=mode==='tk'?'15px':'';
+    d.classList.toggle('die',sd&&DIE[k]!==undefined);d.classList.toggle('doubt',sq&&DOUBT[k]!==undefined);});}
+document.querySelectorAll('input[name=ov],#cbdie,#cbdoubt').forEach(e=>e.addEventListener('change',paint));paint();
+gv.addEventListener('mouseover',ev=>{const d=ev.target.closest('.c');if(!d)return;const t=d.dataset.t;
+  gv.querySelectorAll('.c').forEach(x=>x.classList.remove('same','cur'));const info=document.getElementById('vinfo');
+  if(t==='B'){info.innerHTML='<span class="muted">Blank cell (row '+d.dataset.r+', col '+d.dataset.c+').</span>';return;}
+  const k=d.dataset.r+','+d.dataset.c;const p=pos[k];
+  if(t==='+'){info.innerHTML='<b>+</b> tile at row '+d.dataset.r+', col '+d.dataset.c+': end of sentence '+p.s+'.';return;}
+  gv.querySelectorAll('.c').forEach(x=>{if(x.dataset.t===t)x.classList.add('same')});d.classList.add('cur');
+  const s=sents[p.s-1];const txt=s.map((e,j)=>j===p.i-1?'<b>'+KEY[e.t]+'</b>':KEY[e.t]).join('');
+  let h='<div class="bigl">'+lab(t)+' → '+KEY[t]+'</div><div>row '+d.dataset.r+', col '+d.dataset.c+' ('+(RTL(+d.dataset.r)?'right-to-left':'left-to-right')+' row) · sentence '+p.s+', letter '+p.i+' of '+s.length+' · tile used '+counts[t]+'×</div>';
+  if(DIE[k])h+='<div class="ok">Die '+DIE[k]+': pair '+p.s+'-'+p.i+' → '+KEY[t]+'</div>';
+  if(DOUBT[k])h+='<div class="bad">Doubtful: the text needs '+DOUBT[k]+' ('+lab(INV[DOUBT[k]])+') here.</div>';
+  info.innerHTML=h+'<div class="strip">'+txt+'</div>';});
+gv.addEventListener('mouseleave',()=>gv.querySelectorAll('.c').forEach(x=>x.classList.remove('same','cur')));
+// encoder / decoder
+function parseTiles(s){const out=[];const re=/\[([A-Za-z]{1,2})\]|([A-Z+])/g;let m;while((m=re.exec(s))){out.push(m[1]||m[2]);}return out;}
+function decode(s){return parseTiles(s).filter(t=>t!=='B').map(t=>t==='+'?' / ':(KEY[t]||'?')).join('');}
+function encode(s){return [...s.toUpperCase()].filter(ch=>/[A-Z.]/.test(ch)).map(ch=>ch==='.'?'+':(INV[ch]?lab(INV[ch]):'?')).join('');}
+document.getElementById('dbtn').onclick=()=>{document.getElementById('dout').textContent=decode(document.getElementById('din').value)};
+document.getElementById('ebtn').onclick=()=>{document.getElementById('eout').textContent=encode(document.getElementById('ein').value)};
+document.getElementById('rtbtn').onclick=()=>{const all=sents.filter(s=>s.length).map(s=>s.map(e=>lab(e.t)).join('')+'+').join('');
+  const pt=decode(all);const back=encode(pt.replace(/ \/ /g,'.'));const ok=back===all;
+  document.getElementById('rtout').innerHTML=(ok?'<span class="ok">OK</span>':'<span class="bad">FAILED</span>')+': '+all.length+'-character tile string → '+pt.replace(/ \/ /g,'').length+' letters → re-encoded '+(ok?'identically':'differently')+'.';
+  window.__rt=ok;};
+document.getElementById('dbtn').click();document.getElementById('ebtn').click();document.getElementById('rtbtn').click();
+</script>
+</body>
+</html>

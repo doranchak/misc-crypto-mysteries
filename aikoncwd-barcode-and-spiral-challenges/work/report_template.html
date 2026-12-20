@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aikoncwd's "small challenges": XNOR barcode grid and golden-spiral hex, solved</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#2f6b55;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --msg:#c8003c;--pad:#2856dc;--spiral:#d67800;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#7cc4a6;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018;
+  --msg:#ff5a85;--pad:#7b9dff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin:12px 8px 0 0}
+.muted{color:var(--muted)} .small{font-size:13px} .mono{font-family:var(--mono)}
+code{font-family:var(--mono);background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.answer{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:16px 20px;margin-top:10px}
+.answer .ch-title{font-weight:700;font-size:15px;margin-bottom:4px}
+.answer .plain{font:600 19px/1.45 var(--mono);color:var(--accent);word-break:break-all}
+.answer .final{font-weight:600}
+.answer+.answer{margin-top:12px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;margin-top:8px}
+.chain span{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:2px 8px}
+.chain i{color:var(--muted);font-style:normal}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 18px;margin-top:22px}
+nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px}
+@media (max-width:720px){nav.toc ol{columns:1}}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}}
+figure{margin:0}
+.photo img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.photo figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+img.pix{image-rendering:pixelated}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+b.ch{font:700 17px var(--mono);color:var(--accent)}
+svg.bars rect{fill:currentColor}
+.k128wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.k128wrap{grid-template-columns:1fr}}
+table.k128{font-size:12.5px} table.k128 td{padding:2px 6px} table.k128 tr.hit td{background:var(--good-soft)}
+tr.pad td{background:color-mix(in srgb,var(--pad) 10%,transparent)}
+.msgc{color:var(--msg);font-weight:600} .padc{color:var(--pad);font-weight:600}
+.bits{font:12.5px/1.6 var(--mono);word-break:break-all;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+ul.notes li{margin:6px 0}
+details{margin-top:10px} summary{cursor:pointer;font-weight:600}
+.scroll{max-height:460px;overflow:auto;border-radius:8px}
+/* grid visualizer */
+.gvwrap{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:4px;width:max-content;max-width:100%}
+.gvtop{grid-column:2;display:flex;font:11px var(--mono)}
+.gvleft{grid-row:2;display:flex;flex-direction:column;font:11px var(--mono)}
+.gvtop div,.gvleft div{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--soft);color:var(--accent);font-weight:700;overflow:hidden}
+.gvtop div.ctl,.gvleft div.ctl{color:var(--muted);font-weight:400;font-size:9.5px}
+#gv{grid-row:2;grid-column:2;border:1px solid var(--line);cursor:crosshair;image-rendering:pixelated;background:#fff}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0;font-size:14px}
+.readout{font:13.5px var(--mono);background:var(--soft);border-radius:6px;padding:6px 10px;min-height:32px;margin-top:6px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+input[type=text],textarea{font:14px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+textarea{min-height:52px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+/* spiral visualizer */
+.spwrap{position:relative;max-width:950px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.spwrap img{display:block;width:100%;height:auto}
+.spwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.spwrap rect.tok{fill:transparent;stroke:none;cursor:pointer}
+.spwrap rect.tok.decoy.dim{fill:rgba(255,255,255,.72)}
+.spwrap rect.tok.msg{stroke:var(--msg);stroke-width:2}
+.spwrap rect.tok.pad{stroke:var(--pad);stroke-width:2}
+.spwrap rect.tok.on{fill:rgba(255,220,0,.45)}
+.spwrap rect.tok:hover{fill:rgba(42,111,151,.25)}
+.spwrap polyline{fill:none;stroke:var(--spiral);stroke-width:2.5;opacity:.9}
+.spwrap text.num{font:700 10px var(--mono);fill:var(--msg)}
+#spout{font:600 18px var(--mono);color:var(--accent);min-height:28px;word-break:break-all}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:14px}
+.tool h3{margin-top:2px}
+#encgrid{border:1px solid var(--line);image-rendering:pixelated;background:#fff;max-width:100%}
+#gsp{border:1px solid var(--line);background:#fff;max-width:100%;height:auto}
+.ok{color:var(--good);font-weight:600} .bad{color:#c0392b;font-weight:600}
+footer{max-width:1100px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>aikoncwd's two "small challenges": an XNOR barcode grid and hex bytes on a golden spiral</h1>
+<div class="sub">r/codes, June 2018, by <a href="https://www.reddit.com/user/aikoncwd/">u/aikoncwd</a>:
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/">“Small challenge for you!”</a> (8qt95t, 2018-06-13) and its follow-up
+<a href="https://www.reddit.com/r/codes/comments/8r2rqc/another_small_challenge_for_you/">“Another small challenge for you :)”</a> (8r2rqc, 2018-06-14). Report updated 2026-12-19.</div>
+<div class="status">Challenge 1: solved by u/ScarfacePalmer in 2018, re-checked here</div>
+<div class="status">Challenge 2: solved here; no one solved it in the thread</div>
+</header>
+<main>
+
+<section id="answer" style="margin-top:22px">
+<h2>The answers</h2>
+<div class="answer">
+<div class="ch-title">Challenge 1: the black-and-white GIF (8qt95t)</div>
+<div class="chain"><span>224×224 GIF = 112×112 modules</span><i>→</i><span>top row = Code 128 <b class="mono">{{TOP_TXT}}</b></span><span>left column = Code 128 <b class="mono">{{LEFT_TXT}}</b></span><i>→</i><span>two imgur images, 17 hex digits each</span><i>→</i><span>interleave the digits, hex → ASCII</span></div>
+<div class="plain" style="margin-top:10px">imgur.com/xa9qIUi</div>
+<div class="final">→ “CONGRATULATIONS!! Post this pic as proof of having complete the challenge”</div>
+<div class="small muted" style="margin-top:6px">First solved by <a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0nf0x9/">u/ScarfacePalmer</a> about 17 hours after the post, and confirmed by OP (“aaaand we have a winner!”). Every step is reproduced below: each pixel of the GIF is the XNOR of the two barcodes, with 0 exceptions in 12,544 modules. Both Code 128 checksums are valid.</div>
+</div>
+<div class="answer">
+<div class="ch-title">Challenge 2: the scattered hex bytes (8r2rqc)</div>
+<div class="chain"><span>image 950×587 ≈ golden ratio (1.618)</span><span>hint: Alma-Tadema's painting of <i>Phidias</i> (Φ)</span><i>→</i><span>{{N_MSG}} of the {{N_COMPLETE}} bytes lie on a golden spiral</span><i>→</i><span>read from the outer end inward, hex → ASCII</span></div>
+<div class="plain" style="margin-top:10px">https://i.imgur.com/vUPuYAs.png</div>
+<div class="final">→ “CONGRATULATIONS / Post this picture as a proof of completing this game”</div>
+<div class="small muted" style="margin-top:6px">A logarithmic spiral fitted to the {{N_MSG}} bytes grows by a factor of <b>{{GROWTH}}</b> per quarter turn (φ = 1.618), so it is a golden spiral. Its centre falls on the image's only one-digit token, “0”. The spiral then continues inward through three <code>00</code> bytes (NUL padding), which lie within 1.2 px of the curve even though they were not used in the fit. The URL still opens the congratulations image.</div>
+</div>
+</section>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+<li><a href="#sources">Sources, people and citations</a></li>
+<li><a href="#gif">Challenge 1: the GIF and how it is built</a></li>
+<li><a href="#viz1">Visualizer: XNOR grid with hover</a></li>
+<li><a href="#transcription">Transcription: both barcodes, bit by bit</a></li>
+<li><a href="#stage2">Stage 2: the two digit images → imgur.com/xa9qIUi</a></li>
+<li><a href="#ch2">Challenge 2: the hex scatter and the golden spiral</a></li>
+<li><a href="#viz2">Visualizer: the spiral over the original image</a></li>
+<li><a href="#keys">Full key tables (Code 128, hex → ASCII, spiral order, all tokens)</a></li>
+<li><a href="#tools">Encoders / decoders (barcode grid, hex split, spiral writer)</a></li>
+<li><a href="#negative">What was ruled out</a></li>
+<li><a href="#open">Open questions and related posts by OP</a></li>
+</ol></nav>
+
+<section id="sources">
+<h2>1. Sources, people and citations</h2>
+<table>
+<tr><th>What</th><th>Link</th><th>Notes</th></tr>
+<tr><td>Challenge 1 post</td><td><a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/">r/codes 8qt95t</a></td><td>u/aikoncwd, 2018-06-13 15:21 UTC, image-only link post, flair SOLVED, 13 comments</td></tr>
+<tr><td>Challenge 1 image</td><td><a href="https://i.imgur.com/7pKJ3Ev.gif">i.imgur.com/7pKJ3Ev.gif</a> → <a href="src/7pKJ3Ev.gif">src/7pKJ3Ev.gif</a></td><td>still online; 4,495 bytes, GIF87a</td></tr>
+<tr><td>Solution comment</td><td><a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0nf0x9/">u/ScarfacePalmer, e0nf0x9</a></td><td>Code 128 of the top row and the first column → two imgur IDs → interleaved hex → imgur.com/xa9qIUi</td></tr>
+<tr><td>OP confirms</td><td><a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0ngeaj/">u/aikoncwd, e0ngeaj</a></td><td>“aaaand we have a winner! … I will make a new one in a few days.”</td></tr>
+<tr><td>Solver's method</td><td><a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0nhyhh/">u/ScarfacePalmer, e0nhyhh</a></td><td>pypng redraw of row 1 / column 1, zxing.com to read Code 128, about 10 minutes</td></tr>
+<tr><td>Solver's redrawn barcodes</td><td><a href="https://i.imgur.com/eG4aofU.png">eG4aofU</a>, <a href="https://i.imgur.com/b2Brh4j.png">b2Brh4j</a> (<a href="src/eG4aofU.png">local</a>, <a href="src/b2Brh4j.png">local</a>)</td><td>top-row and first-column barcodes</td></tr>
+<tr><td>Stage-2 images</td><td><a href="https://i.imgur.com/7YoWpLg.gif">7YoWpLg</a>, <a href="https://i.imgur.com/ncRpPix.gif">ncRpPix</a> (<a href="src/7YoWpLg.png">local</a>, <a href="src/ncRpPix.png">local</a>)</td><td>imgur serves both as PNG, 1200×150</td></tr>
+<tr><td>Final image, challenge 1</td><td><a href="https://imgur.com/xa9qIUi">imgur.com/xa9qIUi</a> (<a href="src/xa9qIUi.png">local</a>)</td><td>800×135 “CONGRATULATIONS!!”</td></tr>
+<tr><td>Other comments used</td><td colspan="2">
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0mlnfz/">u/realmathtician</a> (XOR-diagonal analysis, see <a href="#negative">ruled out</a>) ·
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0mpk0u/">OP: “a bit far from the correct way”</a> ·
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0n520c/">u/skintigh</a> (“QR code xored with lines?”) ·
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0ncnjg/">OP: “sounds a bit better … but there is no QR here”</a> ·
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0ms9mj/">u/jonathonderr</a> ·
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0n02vr/">u/deelias</a> (imgur shows it as video) ·
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e0vj67g/">u/KickAClay</a> and
+<a href="https://www.reddit.com/r/codes/comments/8qt95t/small_challenge_for_you/e1q9f68/">u/ToxicWayz</a> (read the barcodes with the inlite online reader, rotate 90° for the column)</td></tr>
+<tr><td>Challenge 2 post</td><td><a href="https://www.reddit.com/r/codes/comments/8r2rqc/another_small_challenge_for_you/">r/codes 8r2rqc</a></td><td>u/aikoncwd, 2018-06-14 15:32 UTC, flair “No Transcript”, 6 comments, never solved in the thread</td></tr>
+<tr><td>Challenge 2 image</td><td><a href="https://i.imgur.com/q0eLM1T.png">i.imgur.com/q0eLM1T.png</a> → <a href="src/q0eLM1T.png">src/q0eLM1T.png</a></td><td>950×587 palette PNG, about 250 bold monospace hex tokens</td></tr>
+<tr><td>Hint 1</td><td><a href="https://www.reddit.com/r/codes/comments/8r2rqc/another_small_challenge_for_you/e0v3fxh/">OP, e0v3fxh</a></td><td>“The dimension of the image is a clue.” Then <a href="https://www.reddit.com/r/codes/comments/8r2rqc/another_small_challenge_for_you/e11h19h/">u/17593_397146_73519</a>: “dimensions of the image: 950 * 587”, and <a href="https://www.reddit.com/r/codes/comments/8r2rqc/another_small_challenge_for_you/e1bj1ju/">asked for another hint</a>.</td></tr>
+<tr><td>Hint 2</td><td><a href="https://www.reddit.com/r/codes/comments/8r2rqc/another_small_challenge_for_you/e1c25cl/">OP, e1c25cl</a> → <a href="https://imgur.com/a/DjUyxLO">imgur.com/a/DjUyxLO</a> (<a href="src/VCgYLxf.jpeg">local</a>)</td><td>one picture: Lawrence Alma-Tadema, <i>Phidias Showing the Frieze of the Parthenon to his Friends</i> (1868). Phidias is where the letter Φ for the golden ratio comes from.</td></tr>
+<tr><td>Other comment</td><td><a href="https://www.reddit.com/r/codes/comments/8r2rqc/another_small_challenge_for_you/e0phaxk/">u/Mindraker, e0phaxk</a></td><td>“The numbers are clearly hex.”</td></tr>
+<tr><td>Final image, challenge 2</td><td><a href="https://i.imgur.com/vUPuYAs.png">i.imgur.com/vUPuYAs.png</a> (<a href="src/vUPuYAs.png">local</a>)</td><td>772×478 “CONGRATULATIONS / Post this picture as a proof of completing this game”</td></tr>
+<tr><td>Archive API</td><td colspan="2"><code>https://arctic-shift.photon-reddit.com/api/posts/ids?ids=8qt95t,8r2rqc</code>, <code>…/api/comments/search?link_id=…</code>, <code>…/api/posts/search?author=aikoncwd</code>, <code>…/api/comments/search?author=aikoncwd</code>. Saved as <a href="src/">src/*.json</a>.</td></tr>
+</table>
+<p class="small muted">People: u/aikoncwd (puzzle author; by 2019 he was posting about a Godot platformer, “Cursed Gem”), u/ScarfacePalmer (solved challenge 1), u/realmathtician, u/skintigh, u/jonathonderr, u/deelias, u/KickAClay, u/ToxicWayz, u/Mindraker, u/17593_397146_73519. Nothing was posted anywhere as part of this work. No page or image contained instructions aimed at AI agents.</p>
+</section>
+
+<section id="gif">
+<h2>2. Challenge 1: the GIF and how it is built</h2>
+<div class="twocol">
+<figure class="photo"><img class="pix" src="src/7pKJ3Ev.gif" width="448" height="448" alt="224 by 224 black and white GIF of crossing bars, looking like woven plaid"><figcaption>The original <code>7pKJ3Ev.gif</code>, shown at 2×.</figcaption></figure>
+<div>
+<ul class="notes">
+<li><b>File:</b> GIF87a, one frame, no extension blocks, nothing after the trailer, global palette of 2 colours (black, white). There are no frame timings and no hidden frames. Imgur plays GIFs as “gifv” video, which is why u/deelias saw a video. (<a href="results/gif_blocks.txt">gif_blocks.txt</a>)</li>
+<li><b>Grid:</b> every run of pixels is 2, 4, 6 or 8 px long, and every 2×2 block is a single colour, so the image is <b>112 × 112 modules</b> of 2×2 px.</li>
+<li><b>Rule:</b> call the top row <i>T</i> and the left column <i>L</i> (1 = black). Then module (x, y) is black exactly when <i>T</i>[x] = <i>L</i>[y]: an <b>XNOR</b>, or XOR followed by inverting. This holds for all 12,544 modules. (<a href="results/analyze_grid.txt">analyze_grid.txt</a>)</li>
+<li>So every row is either <i>T</i> or its inverse, and every column is <i>L</i> or its inverse. Both barcodes begin and end with a bar, so <i>T</i>[0] = <i>L</i>[0] = 1, and the top row, bottom row, left column and right column each show a clean barcode.</li>
+<li><b>Both 112-module strings are Code 128:</b> 11-module Start B + 7 data symbols + 11-module checksum + 13-module Stop = 112. The top row reads <b class="ch">{{TOP_TXT}}</b> and the left column reads <b class="ch">{{LEFT_TXT}}</b>. Both checksums are valid, and re-encoding the text gives back the same bits (<a href="results/code128_decode.txt">code128_decode.txt</a>).</li>
+<li>Both strings are 7-character <b>imgur IDs</b>. That was the step u/ScarfacePalmer said was hardest to spot.</li>
+</ul>
+</div></div>
+</section>
+
+<section id="viz1">
+<h2>3. Visualizer: XNOR grid with hover</h2>
+<p class="small muted">Hover over the grid to see a module's row and column and the two barcode bits that set its colour. The labels on the top and left mark the Code 128 symbols. Switch modes to show only one barcode, stretched across the grid.</p>
+<div class="ctrls">
+<label><input type="radio" name="gmode" value="xnor" checked> XNOR of both (the GIF)</label>
+<label><input type="radio" name="gmode" value="top"> top barcode only</label>
+<label><input type="radio" name="gmode" value="left"> left barcode only</label>
+<label><input type="radio" name="gmode" value="diff"> differences from the GIF (should be blank)</label>
+</div>
+<div class="gvwrap">
+<div></div><div class="gvtop" id="gvtop"></div>
+<div class="gvleft" id="gvleft"></div><canvas id="gv" width="448" height="448"></canvas>
+</div>
+<div class="readout" id="gvread">hover over the grid</div>
+</section>
+
+<section id="transcription">
+<h2>4. Transcription: both barcodes, bit by bit</h2>
+<p class="small">Read from the GIF, 1 = black module. Groups of 11 are Code 128 symbols, and the last group of 13 is the Stop. u/realmathtician's strings in the thread are the same bits with 1 = white.</p>
+<label class="f">Top row <i>T</i> (left → right)</label><div class="bits">{{TOP_BITS}}</div>
+<label class="f">Left column <i>L</i> (top → bottom)</label><div class="bits">{{LEFT_BITS}}</div>
+<div class="twocol" style="margin-top:14px">
+<div><h3>Top row → <span class="mono">{{TOP_TXT}}</span></h3>{{SYM_TOP}}</div>
+<div><h3>Left column → <span class="mono">{{LEFT_TXT}}</span></h3>{{SYM_LEFT}}</div>
+</div>
+</section>
+
+<section id="stage2">
+<h2>5. Stage 2: the two digit images → imgur.com/xa9qIUi</h2>
+<figure class="photo"><img src="src/7YoWpLg.png" alt="Pixelated magenta-to-green background with 17 white digits: 6 6 6 7 7 2 6 6 6 2 7 6 3 7 4 5 6"><figcaption><a href="https://i.imgur.com/7YoWpLg.gif">i.imgur.com/7YoWpLg</a> (top-row ID): 17 digits, centred at x = 34, 102, 170 … (steps of about 67 px)</figcaption></figure>
+<figure class="photo" style="margin-top:8px"><img src="src/ncRpPix.png" alt="Same background with 17 white hex digits: 9 d 7 5 2 e 3 f d f 8 1 9 1 9 5 9"><figcaption><a href="https://i.imgur.com/ncRpPix.gif">i.imgur.com/ncRpPix</a> (left-column ID): same background, digits centred at x = 67, 134, 202 …, half a step to the right</figcaption></figure>
+<p>Both images use the same background (they differ only where the digits are) and the same 17 positions, but the second set is shifted half a step to the right (<a href="results/digit_positions.txt">digit_positions.txt</a>). That shift gives the reading order: take one digit from the first image, then one from the second, and so on. This turns them into 17 hex bytes:</p>
+<div class="twocol"><div class="scroll"><table><tr><th class="n">#</th><th>image 1</th><th>image 2</th><th>byte</th><th>char</th></tr>{{HEXROWS}}</table></div>
+<figure class="photo"><img src="src/xa9qIUi.png" alt="Banner reading CONGRATULATIONS!! Post this pic as proof of having complete the challenge"><figcaption><a href="https://imgur.com/xa9qIUi">imgur.com/xa9qIUi</a>: the end of challenge 1.</figcaption></figure></div>
+</section>
+
+<section id="ch2">
+<h2>6. Challenge 2: the hex scatter and the golden spiral</h2>
+<div class="twocol">
+<figure class="photo"><img src="src/q0eLM1T.png" alt="White image covered in scattered two-digit hex numbers in bold monospace"><figcaption>The original <code>q0eLM1T.png</code> (950×587). Tokens at all four edges are cut off.</figcaption></figure>
+<figure class="photo"><img src="src/VCgYLxf.jpeg" alt="Painting: Phidias, in a dark robe, shows the Parthenon frieze to visitors standing on wooden scaffolding"><figcaption>OP's second hint (<a href="https://imgur.com/a/DjUyxLO">album DjUyxLO</a>): Alma-Tadema, <i>Phidias Showing the Frieze of the Parthenon to his Friends</i>. Phidias → Φ.</figcaption></figure>
+</div>
+<h3>Hints</h3>
+<p>950 / 587 = 1.6184, which is within 0.02% of φ = 1.6180. The image is a golden rectangle, and the painting points to Phidias, the source of the letter φ. Both hints point to a golden spiral.</p>
+<h3>Transcription</h3>
+<p>The tokens were cut out as connected ink components; the dot inside each zero was merged into its glyph. Each glyph was read by Tesseract (single character, hex whitelist) and then relabelled by shift-tolerant nearest-neighbour voting. Two simple stroke tests separated B from 8 and F from 7, the only confusions left. Glyphs that touched a neighbour were split by hand (one “AA”). Every label was checked by eye on per-class contact sheets and on an overlay. Result: <b>{{N_COMPLETE}} complete tokens</b> plus {{N_PARTIAL}} cut off at the image edges. All of them are two hex digits except one: a lone “0” at (650, 407). (<a href="results/hex_tokens.json">hex_tokens.json</a>; full list in <a href="#alltok">key tables</a>)</p>
+<h3>Finding the message</h3>
+<ol>
+<li>About 80% of the tokens are printable ASCII, but read in rows they are noise. Challenge 1 ended in an imgur link, so the crib <code>imgur.com/</code> = <code>69 6D 67 75 72 2E 63 6F 6D 2F</code> was searched for as a chain of tokens with each step under D px. For every D from 60 to 130 px there is <b>exactly one</b> such chain, and it is a smooth arc across the top of the image (<a href="results/chain_search.txt">chain_search.txt</a>). Searching for <code>http</code> finds a matching arc running up the left edge.</li>
+<li>A curve-follower (extrapolating step length and turn from the last three tokens) extends that arc both ways. It finds <code>68 74 74 70 73 3A 2F 2F 69 2E</code> before it and <code>76 55 50 75 59 41 73 2E 70</code> after it. At the tight inner end two more tokens follow, <code>6E 67</code>: <b>https://i.imgur.com/vUPuYAs.png</b> (<a href="results/curve_tokens.json">curve_tokens.json</a>).</li>
+<li>A free fit of r = a·e<sup>bθ</sup> to the 31 token centres gives a centre at (650.4, 403.0), an RMS radial error of 3.0 px, and a growth of <b>{{GROWTH}} per quarter turn</b>, which is the golden spiral's φ = 1.618. With the growth fixed at exactly φ the fit is still 3.3 px RMS (<a href="results/spiral_fit.txt">spiral_fit.txt</a>). The message covers 340° of the spiral, read from the outer end inward and clockwise on screen. Token spacing is about 54 px.</li>
+<li><b>Independent check:</b> continuing the fitted spiral inward, it passes through three <code>00</code> tokens (0.2, 1.0 and 1.2 px from the curve) and ends on the lone <code>0</code> at its centre (2.4 px). None of these was used in the fit. They look like NUL padding after the URL, with the one-digit “0” used because the spiral is too tight there for two digits. The nearest of the other {{N_DECOY}} tokens is 18 px from the curve.</li>
+<li>Null check: the same curve-follower started from every pair of neighbouring tokens finds no other smooth chain longer than 11 tokens. The message chain is 29 tokens long even with a tight 15 px tolerance (<a href="results/other_curves.txt">other_curves.txt</a>).</li>
+</ol>
+<figure class="photo" style="margin-top:10px"><img src="results/spiral_overlay.png" alt="The hex image with an orange golden spiral; 31 message tokens boxed in red, the 00 padding and central 0 boxed in blue, other tokens faded"><figcaption>Fitted golden spiral (orange), the 31 message bytes (red), and the NUL padding and central “0” (blue). The other tokens are faded.</figcaption></figure>
+<figure class="photo" style="margin-top:10px"><img src="src/vUPuYAs.png" alt="Blue and red mosaic image reading CONGRATULATIONS, Post this picture as a proof of completing this game" style="max-width:520px"><figcaption><a href="https://i.imgur.com/vUPuYAs.png">i.imgur.com/vUPuYAs.png</a>: the end of challenge 2.</figcaption></figure>
+</section>
+
+<section id="viz2">
+<h2>7. Visualizer: the spiral over the original image</h2>
+<div class="ctrls">
+<label><input type="checkbox" id="spdim" checked> fade decoys</label>
+<label><input type="checkbox" id="sppath" checked> show spiral</label>
+<label><input type="checkbox" id="spnum"> number the message bytes</label>
+<button id="spplay">▶ read along the spiral</button>
+</div>
+<div class="spwrap"><img src="src/q0eLM1T.png" alt="hex scatter image"><svg id="spsvg" viewBox="0 0 950 587" preserveAspectRatio="none"></svg></div>
+<div class="readout" id="spread">hover over any token</div>
+<div id="spout" style="margin-top:8px"></div>
+</section>
+
+<section id="keys">
+<h2>8. Full key tables</h2>
+<h3>Code 128: all 107 symbols (green = used in this puzzle)</h3>
+<p class="small muted">Each symbol is 3 bars and 3 spaces, 11 modules in total (Stop: 4 bars, 13 modules). In set B, values 0–94 are ASCII 32–126, so value + 32 = character code. Checksum = (start value + Σ position × value) mod 103.</p>
+<div class="k128wrap">{{C128_TABLES}}</div>
+<h3>Challenge 2: the reading order on the spiral</h3>
+<div class="scroll"><table><tr><th class="n">#</th><th>hex</th><th>char</th><th class="n">x</th><th class="n">y</th><th class="n">px off curve</th><th></th></tr>{{SPROWS}}</table></div>
+<h3 id="alltok">Challenge 2: every token in the image</h3>
+<details><summary>Show all tokens (in rows of about 40 px, left to right)</summary>
+<div class="scroll"><table><tr><th>hex</th><th class="n">x</th><th class="n">y</th><th class="n">dec</th><th>role</th></tr>{{ALLROWS}}</table></div></details>
+</section>
+
+<section id="tools">
+<h2>9. Encoders / decoders</h2>
+<div class="tool">
+<h3>a) XNOR barcode grid (challenge 1)</h3>
+<div class="twocol"><div>
+<label class="f">Row text (top barcode, printable ASCII)</label><input type="text" id="ea" value="7YoWpLg">
+<label class="f">Column text (left barcode)</label><input type="text" id="eb" value="ncRpPix">
+<div class="ctrls"><button id="ego">Encode</button><button id="edec">Decode the grid shown</button><button id="eorig">Load the original GIF's bits</button></div>
+<label class="f">…or paste a module string (1 = bar) to decode</label><textarea id="emods" placeholder="11010010000…"></textarea>
+<div class="ctrls"><button id="emdec">Decode string</button></div>
+<div class="readout" id="eout"></div>
+</div><div><canvas id="encgrid" width="224" height="224"></canvas><div class="small muted">2 px per module, like the original</div></div></div>
+</div>
+<div class="tool">
+<h3>b) Hex split / merge (stage 2)</h3>
+<div class="twocol"><div>
+<label class="f">Text → two digit rows</label><input type="text" id="ha" value="imgur.com/xa9qIUi">
+<div class="readout" id="hsplit"></div></div><div>
+<label class="f">Row 1 (first digit of each byte)</label><input type="text" id="h1" value="6 6 6 7 7 2 6 6 6 2 7 6 3 7 4 5 6">
+<label class="f">Row 2 (second digit, sits half a step to the right)</label><input type="text" id="h2" value="9 d 7 5 2 e 3 f d f 8 1 9 1 9 5 9">
+<div class="readout" id="hmerge"></div></div></div>
+</div>
+<div class="tool">
+<h3>c) Golden-spiral writer / reader (challenge 2)</h3>
+<p class="small muted">Writes the text's bytes as hex along a golden spiral (×φ per quarter turn), from the outer end to the centre, then adds NUL padding and a central “0” as OP did. Random decoy bytes fill the rest of the canvas. The reader keeps only tokens within 6 px of the spiral, sorts them from outer to inner, and converts the hex back to text.</p>
+<label class="f">Text</label><input type="text" id="gt" value="https://i.imgur.com/vUPuYAs.png">
+<div class="ctrls"><label>decoys <input type="number" id="gd" value="200" min="0" max="600" style="width:70px"></label><label>spacing px <input type="number" id="gs" value="54" min="30" max="90" style="width:60px"></label><label><input type="checkbox" id="gshow"> show spiral</label><button id="ggo">Write</button><button id="gread">Read back</button></div>
+<canvas id="gsp" width="950" height="587"></canvas>
+<div class="readout" id="gout"></div>
+</div>
+<div class="readout" id="selftest" style="margin-top:14px">self-test: running…</div>
+</section>
+
+<section id="negative">
+<h2>10. What was ruled out</h2>
+<ul class="notes">
+<li><b>XOR diagonals (u/realmathtician):</b> correctly saw that the grid comes from two strings combined pairwise. Then XORed the top and left strings (the main diagonal) and also read the other diagonal; both gave gibberish as ASCII. That is expected: the message is in each barcode on its own, and XORing two Code 128 symbols together destroys both. His note that runs never exceed 4 modules is a Code 128 property (bar and space widths are 1–4).</li>
+<li><b>“QR code xored with lines?” (u/skintigh):</b> OP said it was closer but that there is no QR code. There are only two 1-D barcodes.</li>
+<li><b>Colours / animation:</b> the GIF has exactly two palette colours and one frame, with no comment or application extension and no trailing data. The colourful backgrounds in stage 2 are identical in both images and hide nothing: no text chunks, no trailing data, and pixel differences only under the digits.</li>
+<li><b>Challenge 2, rectangle-based golden spirals:</b> the four Fibonacci quarter-arc spirals drawn inside the full 950×587 rectangle (one from each starting corner) do not follow the message. They catch about as many tokens as a random curve would (8–10 within 4 px). The message spiral's centre (650, 402) is not the rectangle's spiral pole (688, 418): the golden ratio is in the spiral's growth, not in the frame's subdivision. (<a href="results/golden_spiral_hits.json">golden_spiral_hits.json</a>)</li>
+<li><b>Challenge 2, other φ layouts:</b> a sunflower (Vogel) pattern with steps of 137.5° around the pole, the lone “0” or the image centre, ordering tokens by distance from those centres, and a Fibonacci lattice (x = frac(nφ)) all show no structure (<a href="results/polar_order_test.txt">polar_order_test.txt</a>, <a href="results/lattice_test.txt">lattice_test.txt</a>). The tokens are scattered evenly (nearest-neighbour distance 31–54 px), like a random fill with a minimum spacing.</li>
+<li><b>Challenge 2 decoys:</b> the {{N_DECOY}} tokens off the spiral are mostly printable ASCII but read as noise in every order tried. No second smooth chain exists (the longest is 11 tokens, at the level of chance).</li>
+</ul>
+</section>
+
+<section id="open">
+<h2>11. Open questions and related posts by OP</h2>
+<ul class="notes">
+<li>The decoy bytes in challenge 2 look random, biased toward printable ASCII so they don't stand out. How OP generated them is unknown, and they don't need to be explained to solve the puzzle.</li>
+<li>Whether the three <code>00</code> bytes are meant as C-style string terminators or just fill the spiral to its centre can't be told apart. Either way they confirm the curve.</li>
+<li>OP's other puzzle activity (not analysed here): in March 2017 r/codes users posted pieces of “AikonCWD's puzzle-trail”, and OP commented “I'm the puzzlemaster of this picture” (<a href="https://www.reddit.com/r/codes/comments/5xmjic/any_ideas/">5xmjic</a>, also <a href="https://www.reddit.com/r/codes/comments/5x128u/need_help_deciphering/">5x128u</a>, <a href="https://www.reddit.com/r/codes/comments/5xbhp5/need_help_deciphering_asap/">5xbhp5</a>). In February 2018 he posted a crackme on r/ReverseEngineering (<a href="https://www.reddit.com/r/ReverseEngineering/comments/7wcehk/">7wcehk</a>). Promised in 8qt95t, challenge 2 was his only follow-up on r/codes.</li>
+</ul>
+</section>
+</main>
+<footer>Scripts: <a href="work/">work/</a> (analyze_grid.py, code128.py, gif_blocks.py, digit_positions.py, segment_hex.py, glyph_cluster.py, ocr_chars.py, knn_relabel.py, fix_stems.py, build_tokens.py, chain_search.py, trace_curve.py, fit_spiral.py, spiral_overlay.py, other_curves.py, golden_spiral.py, polar_order_test.py, lattice_test.py, build_report.py). Outputs: <a href="results/">results/</a>. Sources: <a href="src/">src/</a>.</footer>
+
+<script>
+const D = {{DATA}};
+/* ---------- Code 128 ---------- */
+const PAT = D.widths.map(w => { let s = "", bar = true; for (const d of w) { s += (bar ? "1" : "0").repeat(+d); bar = !bar; } return s; });
+const LOOK = {}; PAT.slice(0, 106).forEach((p, i) => LOOK[p] = i);
+function enc128B(text) {
+  const vals = [104];
+  for (const ch of text) { const c = ch.charCodeAt(0); if (c < 32 || c > 126) throw new Error("only printable ASCII (space to ~) is allowed"); vals.push(c - 32); }
+  let s = 104; for (let i = 1; i < vals.length; i++) s += i * vals[i];
+  vals.push(s % 103);
+  return { mods: vals.map(v => PAT[v]).join("") + PAT[106], vals };
+}
+function dec128(m) {
+  m = m.replace(/[^01]/g, "").replace(/^0+|0+$/g, "");
+  if (!m.endsWith(PAT[106])) { m = m.split("").reverse().join(""); if (!m.endsWith(PAT[106])) return { err: "no Stop pattern at either end" }; }
+  const body = m.slice(0, -13);
+  if (body.length % 11) return { err: "length " + body.length + " is not a multiple of 11" };
+  const vals = [];
+  for (let i = 0; i < body.length; i += 11) { const v = LOOK[body.slice(i, i + 11)]; if (v === undefined) return { err: "unknown symbol at module " + i }; vals.push(v); }
+  if (vals[0] !== 104) return { err: "start symbol is " + vals[0] + ", not Start B" };
+  const data = vals.slice(1, -1); let s = 104; data.forEach((v, i) => s += (i + 1) * v);
+  return { text: data.map(v => v < 95 ? String.fromCharCode(v + 32) : "<" + v + ">").join(""), ok: s % 103 === vals[vals.length - 1], vals };
+}
+/* ---------- grid visualizer ---------- */
+const gv = document.getElementById("gv"), gctx = gv.getContext("2d");
+const T = D.top, L = D.left, N = T.length, S = gv.width / N;
+let gmode = "xnor", hov = null;
+function bitAt(x, y, mode) {
+  if (mode === "top") return T[x] === "1";
+  if (mode === "left") return L[y] === "1";
+  if (mode === "diff") return false; // XNOR model vs GIF: computed below
+  return T[x] === L[y];
+}
+// GIF pixels, for the "diff" mode: decode from the <img> once loaded
+let gifBits = null;
+(function loadGif() {
+  const im = new Image(); im.onload = () => {
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+    try { const d = x.getImageData(0, 0, im.width, im.height).data; gifBits = []; for (let y = 0; y < N; y++) { const r = []; for (let xx = 0; xx < N; xx++) r.push(d[((y * 2) * im.width + xx * 2) * 4] < 128); gifBits.push(r); } }
+    catch (e) { gifBits = "blocked"; }
+    drawGrid(); selftest();
+  }; im.src = "src/7pKJ3Ev.gif";
+})();
+function drawGrid() {
+  gctx.fillStyle = "#fff"; gctx.fillRect(0, 0, gv.width, gv.height);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let b;
+    if (gmode === "diff") { if (!Array.isArray(gifBits)) continue; b = gifBits[y][x] !== (T[x] === L[y]); gctx.fillStyle = "#c0392b"; }
+    else { b = bitAt(x, y, gmode); gctx.fillStyle = "#000"; }
+    if (b) gctx.fillRect(x * S, y * S, S, S);
+  }
+  if (gmode === "diff") { gctx.fillStyle = "#2f7d4f"; gctx.font = "16px sans-serif"; gctx.fillText(Array.isArray(gifBits) ? "0 differing modules" : "(open over http(s) to compare pixels)", 12, 24); }
+  if (hov) { gctx.fillStyle = "rgba(255,200,0,.35)"; gctx.fillRect(0, hov[1] * S, gv.width, S); gctx.fillRect(hov[0] * S, 0, S, gv.height); gctx.strokeStyle = "#e00"; gctx.lineWidth = 1.5; gctx.strokeRect(hov[0] * S, hov[1] * S, S, S); }
+}
+function symLabels(el, mods, horiz) {
+  const r = dec128(mods), labs = ["St"].concat(r.text.split("")).concat(["ck", "Stop"]);
+  el.innerHTML = labs.map((l, i) => { const w = (i === labs.length - 1 ? 13 : 11) * S; const ctl = (i === 0 || i >= labs.length - 2);
+    return '<div class="' + (ctl ? "ctl" : "") + '" style="' + (horiz ? "width:" + w + "px;height:18px" : "height:" + w + "px;width:22px") + '">' + l + "</div>"; }).join("");
+}
+symLabels(document.getElementById("gvtop"), T, true); symLabels(document.getElementById("gvleft"), L, false);
+document.querySelectorAll('input[name=gmode]').forEach(r => r.onchange = () => { gmode = r.value; drawGrid(); });
+gv.onmousemove = e => {
+  const b = gv.getBoundingClientRect(); const x = Math.floor((e.clientX - b.left) / b.width * N), y = Math.floor((e.clientY - b.top) / b.height * N);
+  if (x < 0 || y < 0 || x >= N || y >= N) return; hov = [x, y]; drawGrid();
+  const sx = Math.floor(x / 11), sy = Math.floor(y / 11);
+  document.getElementById("gvread").textContent = `module (x=${x}, y=${y})  T[${x}]=${T[x]}  L[${y}]=${L[y]}  →  ${T[x] === L[y] ? "equal → black" : "different → white"}   |  top symbol #${sx}, left symbol #${sy}`;
+};
+gv.onmouseleave = () => { hov = null; drawGrid(); };
+drawGrid();
+/* ---------- spiral visualizer ---------- */
+const V = D.viz, svg = document.getElementById("spsvg"), NS = "http://www.w3.org/2000/svg";
+const pl = document.createElementNS(NS, "polyline"); pl.setAttribute("points", V.path.map(p => p.join(",")).join(" ")); svg.appendChild(pl);
+const rects = [];
+V.tokens.forEach(t => {
+  const r = document.createElementNS(NS, "rect");
+  r.setAttribute("x", t.x0 - 3); r.setAttribute("y", t.y0 - 3); r.setAttribute("width", t.x1 - t.x0 + 6); r.setAttribute("height", t.y1 - t.y0 + 6); r.setAttribute("rx", 2);
+  r.setAttribute("class", "tok " + (t.msg == null ? "decoy dim" : (t.pad ? "pad" : "msg")));
+  r.onmouseenter = () => {
+    let s = `token "${t.text}" at (${Math.round(t.cx)}, ${Math.round(t.cy)})`;
+    if (!t.text.includes("?")) { const v = parseInt(t.text, 16); s += ` = ${v} = ${v > 32 && v < 127 ? "'" + String.fromCharCode(v) + "'" : (v === 0 ? "NUL" : "non-printable")}`; }
+    s += t.msg == null ? (t.text.includes("?") ? "  · cut off at the edge" : `  · decoy, ${t.dist} px from the spiral`) : (t.pad ? `  · padding #${t.msg + 1} on the spiral (${t.dist} px)` : `  · message byte #${t.msg + 1} (${t.dist} px from the curve)`);
+    document.getElementById("spread").textContent = s;
+  };
+  svg.appendChild(r); rects.push([r, t]);
+  if (t.msg != null) { const n = document.createElementNS(NS, "text"); n.setAttribute("x", t.x0 - 4); n.setAttribute("y", t.y0 - 5); n.setAttribute("class", "num"); n.textContent = t.msg + 1; n.style.display = "none"; svg.appendChild(n); t._num = n; }
+});
+document.getElementById("spdim").onchange = e => rects.forEach(([r, t]) => { if (t.msg == null) r.classList.toggle("dim", e.target.checked); });
+document.getElementById("sppath").onchange = e => pl.style.display = e.target.checked ? "" : "none";
+document.getElementById("spnum").onchange = e => V.tokens.forEach(t => { if (t._num) t._num.style.display = e.target.checked ? "" : "none"; });
+const chainTok = V.tokens.filter(t => t.msg != null).sort((a, b) => a.msg - b.msg);
+let playT = null;
+document.getElementById("spplay").onclick = () => {
+  clearInterval(playT); let k = 0; const out = document.getElementById("spout"); out.textContent = "";
+  rects.forEach(([r]) => r.classList.remove("on"));
+  playT = setInterval(() => {
+    if (k >= chainTok.length) { clearInterval(playT); return; }
+    const t = chainTok[k++]; rects.find(([r, u]) => u === t)[0].classList.add("on");
+    const v = parseInt(t.text, 16); out.textContent += v === 0 ? "␀" : String.fromCharCode(v);
+  }, 160);
+};
+/* ---------- tool a: barcode grid ---------- */
+const eg = document.getElementById("encgrid"), ectx = eg.getContext("2d");
+let eT = D.top, eL = D.left;
+function drawEnc() {
+  eg.width = eT.length * 2; eg.height = eL.length * 2;
+  ectx.fillStyle = "#fff"; ectx.fillRect(0, 0, eg.width, eg.height); ectx.fillStyle = "#000";
+  for (let y = 0; y < eL.length; y++) for (let x = 0; x < eT.length; x++) if (eT[x] === eL[y]) ectx.fillRect(x * 2, y * 2, 2, 2);
+  eg.style.width = Math.min(448, eg.width * 2) + "px";
+}
+function readEncGrid() { // read row 0 and column 0 back out of the canvas pixels, undoing the XNOR with the corner bit
+  const d = ectx.getImageData(0, 0, eg.width, eg.height).data, w = eg.width, px = (x, y) => d[((y * 2) * w + x * 2) * 4] < 128 ? 1 : 0;
+  const W = eg.width / 2, H = eg.height / 2, c = px(0, 0); // c = T0 XNOR L0 = 1 for Code 128 (both start with a bar)
+  let top = "", left = "";
+  for (let x = 0; x < W; x++) top += px(x, 0) === 1 ? "1" : "0";      // row 0 = T XNOR L0, L0 = 1 → row 0 = T
+  for (let y = 0; y < H; y++) left += px(0, y) === 1 ? "1" : "0";     // col 0 = T0 XNOR L, T0 = 1 → col 0 = L
+  return { top, left, corner: c };
+}
+function show(r) { return r.err ? `<span class="bad">${r.err}</span>` : `"${r.text.replace(/</g, "&lt;")}" ${r.ok ? '<span class="ok">checksum OK</span>' : '<span class="bad">checksum BAD</span>'}`; }
+document.getElementById("ego").onclick = () => {
+  try { eT = enc128B(document.getElementById("ea").value).mods; eL = enc128B(document.getElementById("eb").value).mods; drawEnc();
+    document.getElementById("eout").innerHTML = `grid ${eT.length}×${eL.length} modules`; }
+  catch (e) { document.getElementById("eout").innerHTML = `<span class="bad">${e.message}</span>`; }
+};
+document.getElementById("edec").onclick = () => { const g = readEncGrid(); document.getElementById("eout").innerHTML = "row 0 → " + show(dec128(g.top)) + "<br>column 0 → " + show(dec128(g.left)); };
+document.getElementById("eorig").onclick = () => { eT = D.top; eL = D.left; drawEnc(); document.getElementById("eout").innerHTML = "loaded the original 112×112 bits"; };
+document.getElementById("emdec").onclick = () => { document.getElementById("eout").innerHTML = show(dec128(document.getElementById("emods").value)); };
+drawEnc();
+/* ---------- tool b: hex split / merge ---------- */
+function hsplit() { const h = [...new TextEncoder().encode(document.getElementById("ha").value)].map(b => b.toString(16).padStart(2, "0"));
+  document.getElementById("hsplit").innerHTML = "row 1: " + h.map(x => x[0]).join(" ") + "<br>row 2: " + h.map(x => x[1]).join(" "); }
+function hmerge() { const a = document.getElementById("h1").value.replace(/[^0-9a-f]/gi, ""), b = document.getElementById("h2").value.replace(/[^0-9a-f]/gi, "");
+  let s = ""; for (let i = 0; i < Math.min(a.length, b.length); i++) s += String.fromCharCode(parseInt(a[i] + b[i], 16));
+  document.getElementById("hmerge").textContent = "→ " + s; return s; }
+["ha"].forEach(id => document.getElementById(id).oninput = hsplit); ["h1", "h2"].forEach(id => document.getElementById(id).oninput = hmerge);
+hsplit(); hmerge();
+/* ---------- tool c: golden-spiral writer / reader ---------- */
+const PHI = (1 + Math.sqrt(5)) / 2, BB = Math.log(PHI) / (Math.PI / 2), KK = Math.sqrt(1 + BB * BB) / BB; // arc length from centre = r*KK
+const gc = document.getElementById("gsp"), gx = gc.getContext("2d");
+let gTokens = [], gCentre = [0, 0], gPath = [];
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+function spiralPt(r, cx, cy) { const th = -Math.log(r) / BB; return [cx + r * Math.cos(th), cy + r * Math.sin(th)]; } // clockwise inward on screen
+function gwrite() {
+  const bytes = [...new TextEncoder().encode(document.getElementById("gt").value)], sp = +document.getElementById("gs").value || 54, nd = +document.getElementById("gd").value || 0;
+  const items = bytes.map(b => b.toString(16).toUpperCase().padStart(2, "0")).concat(["00", "00", "00"]);
+  // place from the centre outward: the lone "0" at the centre, then the last item, ... the first byte outermost
+  const L0 = 0.6 * sp * KK, radii = items.map((_, k) => (L0 + (items.length - 1 - k) * sp) / KK); // innermost 00 at r = 0.6 x spacing, as in the original
+  const rmax = radii[0] + 40, W = Math.ceil(2 * rmax * 1.0), H = Math.ceil(W / PHI);
+  const cx = W * 0.62, cy = H * 0.62; gc.width = W; gc.height = H; gCentre = [cx, cy];
+  gTokens = items.map((h, k) => { const [x, y] = spiralPt(radii[k], cx, cy); return { h, x, y, real: true }; });
+  gTokens.push({ h: "0", x: cx, y: cy, real: true });
+  gPath = []; for (let r = 2; r < rmax + 60; r *= 1.002) gPath.push(spiralPt(r, cx, cy)); // fine steps: about 5 px apart at the outer end
+  const R = rng(12345); let tries = 0;
+  while (gTokens.length < items.length + 1 + nd && tries < 40000) { tries++;
+    const x = 14 + R() * (W - 28), y = 10 + R() * (H - 20);
+    if (gTokens.some(t => Math.hypot(t.x - x, t.y - y) < 0.62 * sp)) continue;
+    if (Math.min(...gPath.map(p => Math.hypot(p[0] - x, p[1] - y))) < 16) continue;
+    gTokens.push({ h: Math.floor(32 + R() * 95).toString(16).toUpperCase().padStart(2, "0"), x, y, real: false });
+  }
+  gdraw(); document.getElementById("gout").textContent = `wrote ${bytes.length} bytes + 3×00 + central 0 on the spiral, ${gTokens.length - items.length - 1} decoys; canvas ${W}×${H} (ratio ${(W / H).toFixed(3)})`;
+}
+function gdraw() {
+  gx.fillStyle = "#fff"; gx.fillRect(0, 0, gc.width, gc.height);
+  if (document.getElementById("gshow").checked) { gx.strokeStyle = "#d67800"; gx.lineWidth = 2; gx.beginPath(); gPath.forEach((p, i) => i ? gx.lineTo(p[0], p[1]) : gx.moveTo(p[0], p[1])); gx.stroke(); }
+  gx.fillStyle = "#111"; gx.font = "bold 18px Menlo, Consolas, monospace"; gx.textAlign = "center"; gx.textBaseline = "middle";
+  gTokens.forEach(t => gx.fillText(t.h, t.x, t.y));
+}
+function gread() {
+  const on = gTokens.filter(t => Math.min(...gPath.map(p => Math.hypot(p[0] - t.x, p[1] - t.y))) < 6)
+    .sort((a, b) => Math.hypot(b.x - gCentre[0], b.y - gCentre[1]) - Math.hypot(a.x - gCentre[0], a.y - gCentre[1]));
+  const bytes = on.filter(t => t.h.length === 2).map(t => parseInt(t.h, 16)); while (bytes.length && bytes[bytes.length - 1] === 0) bytes.pop();
+  const s = new TextDecoder().decode(new Uint8Array(bytes));
+  document.getElementById("gout").textContent = `read ${on.length} tokens on the spiral → "${s}"`; return s;
+}
+document.getElementById("ggo").onclick = gwrite; document.getElementById("gread").onclick = gread; document.getElementById("gshow").onchange = gdraw;
+gwrite();
+/* ---------- self-test ---------- */
+function selftest() {
+  const res = [];
+  const a = dec128(D.top), b = dec128(D.left); res.push(a.text === "7YoWpLg" && a.ok && b.text === "ncRpPix" && b.ok);
+  const e1 = enc128B("7YoWpLg").mods === D.top && enc128B("ncRpPix").mods === D.left; res.push(e1);
+  const saveT = eT, saveL = eL; eT = enc128B("Hello, world!").mods; eL = enc128B("XNOR grid").mods; drawEnc(); const g = readEncGrid();
+  res.push(dec128(g.top).text === "Hello, world!" && dec128(g.left).text === "XNOR grid"); eT = saveT; eL = saveL; drawEnc();
+  res.push(hmerge() === "imgur.com/xa9qIUi");
+  res.push(chainTok.filter(t => !t.pad).map(t => String.fromCharCode(parseInt(t.text, 16))).join("") === "https://i.imgur.com/vUPuYAs.png");
+  res.push(gread() === document.getElementById("gt").value);
+  // hover handlers: synthetic events on the grid and on message token #1, then reset
+  const gb = gv.getBoundingClientRect(); gv.onmousemove({ clientX: gb.left + gb.width * 0.5 + 1, clientY: gb.top + gb.height * 0.25 + 1 });
+  const hv = document.getElementById("gvread").textContent; res.push(/module \(x=56, y=28\)/.test(hv)); hov = null; drawGrid(); document.getElementById("gvread").textContent = "hover over the grid";
+  rects.find(([r, t]) => t.msg === 0)[0].onmouseenter(); res.push(/message byte #1/.test(document.getElementById("spread").textContent)); document.getElementById("spread").textContent = "hover over any token";
+  if (Array.isArray(gifBits)) { let bad = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (gifBits[y][x] !== (T[x] === L[y])) bad++; res.push(bad === 0); }
+  const names = ["original barcodes decode", "encoder reproduces the GIF's bits", "grid encode→read→decode round trip", "hex merge = imgur.com/xa9qIUi", "spiral tokens = URL", "spiral writer→reader round trip", "grid hover readout", "spiral hover readout", "GIF pixels = XNOR model"];
+  document.getElementById("selftest").innerHTML = "self-test: " + res.map((r, i) => `<span class="${r ? "ok" : "bad"}">${r ? "✓" : "✗"} ${names[i]}</span>`).join(" · ");
+}
+setTimeout(() => { if (document.getElementById("selftest").textContent.includes("running")) selftest(); }, 1500);
+</script>
+</body>
+</html>
