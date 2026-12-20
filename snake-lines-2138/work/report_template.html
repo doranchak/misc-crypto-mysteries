@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“2138” serpent PNG: two hidden layers extracted</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf; --spare:#efeee9;
+    --l1:#c25b00; --l1-bg:#fbeee2; --l2:#1f63c6; --l2-bg:#e6eefb; --sp:#5d5d58;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416; --spare:#2a2b2d;
+      --l1:#f2a768; --l1-bg:#3a2717; --l2:#8db4f5; --l2-bg:#1c2a40; --sp:#55554f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .greek{font-family:"Gentium Plus","GFS Didot","Palatino Linotype",Palatino,"Times New Roman",serif;font-size:1.15rem;line-height:1.6}
+  pre.ct{font-family:var(--mono);font-size:.82rem;white-space:pre-wrap;word-break:break-all;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  details.spoiler{margin:.7em 0}
+  details.spoiler > summary{display:inline-block;cursor:pointer;list-style:none;background:var(--sp);color:#fff;padding:.35em .95em;border-radius:5px;font-size:.9em;user-select:none}
+  details.spoiler > summary::-webkit-details-marker{display:none}
+  details.spoiler > summary::before{content:"Show spoiler: "}
+  details.spoiler[open] > summary::before{content:"Hide spoiler: "}
+  details.spoiler[open] > summary{opacity:.8}
+  details.spoiler > .sp-body{border-left:4px solid var(--sp);padding:.1em 0 .1em 1em;margin-top:.6em}
+  img.src{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#000}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media (max-width:820px){.two{grid-template-columns:1fr}}
+  .l1{color:var(--l1)} .l2{color:var(--l2)}
+  /* visualizer */
+  .vz-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-size:.9rem}
+  button,select,input[type=text]{font:inherit;font-size:.88rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  button{cursor:pointer} button:hover{border-color:var(--accent)} button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  canvas{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#000;image-rendering:pixelated}
+  .vzrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .explain{font-family:var(--mono);font-size:.84rem;min-height:4.2em;margin:6px 0 10px;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap}
+  .ptext span{cursor:pointer;border-radius:3px}
+  .ptext span.on{background:var(--accent-bg);outline:1px solid var(--accent)}
+  .ptext.mono{font-family:var(--mono);font-size:.8rem;line-height:1.7;word-break:break-all}
+  textarea{width:100%;font-family:var(--mono);font-size:.85rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  textarea.gk{font-family:"Gentium Plus","Palatino Linotype",Palatino,serif;font-size:1rem}
+  .out{font-family:var(--mono);font-size:.82rem;white-space:pre-wrap;word-break:break-all;background:var(--spare);border-radius:6px;padding:8px 10px;margin:6px 0;min-height:2em}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>“2138”: the serpent PNG and its two hidden layers</h1>
+<div class="sub">Posted 17–18 December 2026 by <a href="https://www.reddit.com/user/Unlucky-Tomato3625/">u/Unlucky-Tomato3625</a> (profile posts and r/Decoders). Report 2026-12-20.</div>
+
+<div class="card answer">
+  <div class="label">Verdict</div>
+  <p><b>Solved: both hidden layers extracted, decoded and translated.</b> The two files (the PNG inside <code>snake_lines_2138.zip</code> and the directly shared <code>snake_lines_2138_layer2.png</code>) carry two different least-significant-bit payloads in the bright pixels of the snake. Both decode to the same short riddle in polytonic Ancient Greek; the riddle points at a Qing-court painting (identified below as far as I could).</p>
+  <p>The post gives a date, <b>December 23</b>, and reads like a recruitment-style puzzle (“We are looking for those who see beyond the surface”). It may still be live, so the method, the hidden text and the riddle reading are behind spoiler buttons. Section headings and the public clue are not spoilers.</p>
+  <details class="spoiler"><summary>the hidden message (Greek) and an English translation</summary><div class="sp-body">
+    <p class="greek">{{L2_TEXT}}</p>
+    <p><i>“Turn to the old man of the Filtered Land, who crowned himself with the six unbroken lines. Beside his throne you will find the one from western Mediolanum, the beast-rearer of shadows, to whom the name of Eternal Peace was given. In the weavings of the worms, behold the king slaying with a spear the offspring of Lycaon.”</i> (my translation)</p>
+  </div></details>
+  <details class="spoiler"><summary>what the riddle points to</summary><div class="sp-body">
+    <p><b>Old man of the Filtered (= clear, 清 Qing) Land crowned with the six unbroken lines (䷀ hexagram 1, 乾 Qián)</b> = the <b>Qianlong Emperor</b> (乾隆), who in old age styled himself “Old Man of the Ten Completions”. <b>Beside his throne, from Milan, named “Eternal/World Peace”</b> = his court painter <b>Giuseppe Castiglione</b>, born in Milan, Chinese name <b>郎世寧 Láng Shìníng</b> (世 “age, world”, 寧 “peace”), famous for horses and dogs painted with European shading. <b>Weavings of the worms</b> = silk. The last clause asks for a painting on silk of <b>the emperor killing an animal with a spear</b>; “offspring of Lycaon” most naturally means a <b>wolf</b> (Lycaon, the Arcadian king turned into a wolf). I could not confirm a Castiglione “emperor spears a wolf” scroll; the nearest catalogued work I found is <i>Hongli Spearing a Tiger</i> (弘曆刺虎圖, Palace Museum, Beijing, 故00006489). See <a href="#riddle">riddle reading</a>.</p>
+  </div></details>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol>
+  <li><a href="#sources">Sources, files and citations</a></li>
+  <li><a href="#clue">The public clue (transcription)</a></li>
+  <li><a href="#transcription">Transcription of the hidden data</a> <span class="small">(spoiler)</span></li>
+  <li><a href="#method">How it was solved</a> <span class="small">(spoiler)</span></li>
+  <li><a href="#key">Full key tables</a> <span class="small">(spoiler)</span></li>
+  <li><a href="#viz">Visualizer: which pixels carry which character</a> <span class="small">(spoiler)</span></li>
+  <li><a href="#tool">Encoder / decoder and live extractor</a> <span class="small">(spoiler)</span></li>
+  <li><a href="#riddle">Reading the riddle</a> <span class="small">(spoiler)</span></li>
+  <li><a href="#diff">Layer 1 versus layer 2</a> <span class="small">(spoiler)</span></li>
+  <li><a href="#negative">Negative results and what was ruled out</a></li>
+  <li><a href="#open">Open questions</a></li>
+</ol>
+
+<h2 id="sources">1. Sources, files and citations</h2>
+<ul>
+  <li>Profile post <a href="https://www.reddit.com/user/Unlucky-Tomato3625/comments/1ymze06/hi/">“hi👋”</a> (r/u_Unlucky-Tomato3625, 1ymze06, 2026-12-17 10:18 UTC) by <a href="https://www.reddit.com/user/Unlucky-Tomato3625/">u/Unlucky-Tomato3625</a>: the clue text and the link to <code>snake_lines_2138.zip</code>. Text taken from the <a href="https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ymze06">Arctic Shift archive</a> (raw JSON in <a href="src/reddit/arcticshift_1ymze06.json"><code>src/reddit/</code></a>); no archived comments.</li>
+  <li>Profile post <a href="https://www.reddit.com/user/Unlucky-Tomato3625/comments/1ynehpf/2138/">“2138”</a> (1ynehpf) and r/Decoders post <a href="https://www.reddit.com/r/Decoders/comments/1yojqwx/2138_for_those_who_didnt_trust_the_zip/">“2138 (for those who didn't trust the zip)”</a> (1yojqwx), same author. Both are newer than the archive (it stops 2026-12-17 18:10 UTC) and reddit.com refuses scripts, so <b>their text and comments were not read</b>. The r/Decoders post links the second file.</li>
+  <li>Google Drive <a href="https://drive.google.com/file/d/1CIRRQg80UyZT9xHmVx6a-s-BJD_WXPKw/view">snake_lines_2138.zip</a> and <a href="https://drive.google.com/file/d/1Jrzo31WSlVyiuB7TKPW4q0eLSiAt6lTP/view">snake_lines_2138_layer2.png</a> (public; downloaded with <code>uc?export=download</code>).</li>
+  <li>Background used for the riddle: <a href="https://en.wikipedia.org/wiki/Giuseppe_Castiglione_(Jesuit_painter)">Giuseppe Castiglione (Wikipedia)</a>, <a href="https://en.wikipedia.org/wiki/Qianlong_Emperor">Qianlong Emperor (Wikipedia)</a>, <a href="https://en.wikipedia.org/wiki/Qian_(hexagram)">Qian hexagram</a>; the tiger-spearing scroll was only found via a <a href="https://worddisk.com/wiki/File:Hongli_Spearing_a_Tiger_-_detail.png">Wikimedia-mirror file page</a> (now 404 to scripts), so it is unverified.</li>
+</ul>
+<table>
+<tr><th>file</th><th class="num">bytes</th><th>SHA-256</th><th>notes</th></tr>
+{{FILES_TABLE}}
+</table>
+<p class="small">The zip is a plain “stored” archive with exactly one member, <code>snake_lines_2138.png</code> (mtime 2026-12-17 09:25); no executables or scripts. That PNG has only IHDR/IDAT/IEND chunks (no metadata, nothing after IEND). The layer-2 PNG has the same size and image, plus a <code>caBX</code> chunk: a C2PA “Content Credentials” manifest signed by Anthropic (“Claude provided this file at the request of a user and may have created or modified the file contents”, ingredient <code>image/png</code>, action <code>c2pa.opened</code>), i.e. the author ran the second file through Claude. Dump: <a href="results/layer2_c2pa_caBX.bin"><code>results/layer2_c2pa_caBX.bin</code></a>, parser <a href="work/c2pa_dump.py"><code>work/c2pa_dump.py</code></a>.</p>
+<div class="two">
+  <figure style="margin:0"><img class="src" src="src/zip_extracted/snake_lines_2138.png" alt="White line drawing of a snake on black, head and forked tongue at right, tail at lower left"><figcaption class="small">PNG from the zip (1536×1024)</figcaption></figure>
+  <figure style="margin:0"><img class="src" src="src/layer2_png/snake_lines_2138_layer2.png" alt="The same snake drawing, the directly shared layer-2 PNG"><figcaption class="small">snake_lines_2138_layer2.png: looks identical</figcaption></figure>
+</div>
+
+<h2 id="clue">2. The public clue (transcription)</h2>
+<div class="card"><pre class="ct" style="font-family:inherit;font-size:.98rem;word-break:normal">**2138.**
+
+Hello.
+We are looking for those who see beyond the surface. Before you lies the Serpent. Do not trust the illusion of the surface — seek the untouched form, for a single distorted breath turns truth into noise.
+The void holds nothing. Only in the bright scales does the voice sleep. Follow the crown to the tail, listen to the lowest whisper, and walk the path of the ox.
+December 23.
+Good luck.
+**2138.**
+
+[Drive link to snake_lines_2138.zip]</pre></div>
+<details class="spoiler"><summary>what each clue phrase turned out to mean</summary><div class="sp-body">
+<table>
+<tr><th>clue</th><th>meaning (verified)</th></tr>
+<tr><td>seek the untouched form; a single distorted breath turns truth into noise</td><td>use the original PNG bytes; any recompression (Reddit/Drive previews) or a single misplaced pixel destroys the payload (UTF-8 and XOR leave no slack)</td></tr>
+<tr><td>the void holds nothing; only in the bright scales does the voice sleep</td><td>only pixels whose R, G and B are <b>all ≥ 202</b> carry data (black background and grey edges carry none)</td></tr>
+<tr><td>follow the crown to the tail</td><td>start at the top of the image (the crown of the upper coil, row 69) and go down</td></tr>
+<tr><td>listen to the lowest whisper</td><td>least significant bit of each channel</td></tr>
+<tr><td>walk the path of the ox</td><td>boustrophedon: in layer 2 the pixel rows alternate direction; in layer 1 the <i>text</i> clauses alternate direction</td></tr>
+<tr><td>not in the clue</td><td>channel order B, G, R (OpenCV order), bytes MSB-first; layer 2 has a 2-byte length and an XOR key; layer 1 writes letters as Greek numerals in hex and Morse</td></tr>
+</table>
+</div></details>
+
+<h2 id="transcription">3. Transcription of the hidden data</h2>
+<details class="spoiler"><summary>layer 2 bytes as extracted (length header + ciphertext, hex)</summary><div class="sp-body">
+<p class="small">589 bytes from the first 1,571 bright pixels, boustrophedon, LSBs B,G,R, MSB-first. First two bytes <code>02 4b</code> = 587 (length). Ciphertext without the header also in <a href="results/layer2_ciphertext.hex"><code>results/layer2_ciphertext.hex</code></a>.</p>
+<pre class="ct">{{L2_CT_HEX}}</pre>
+</div></details>
+<details class="spoiler"><summary>layer 1 text as extracted (1,616 characters of hex and Morse)</summary><div class="sp-body">
+<p class="small">3,712 bytes (UTF-8, NUL-terminated) from the first 9,899 bright pixels in raster order. Also in <a href="results/layer1_text.txt"><code>results/layer1_text.txt</code></a>.</p>
+<pre class="ct">{{L1_TEXT}}</pre>
+</div></details>
+
+<h2 id="method">4. How it was solved</h2>
+<details class="spoiler"><summary>step-by-step method</summary><div class="sp-body">
+<ol>
+<li><b>Compare the two files.</b> The decoded pixels of the zip PNG and the layer-2 PNG differ in only 1,362 pixels (2,313 channel values), all by ±1 in the LSB (even→+1, odd→−1: plain LSB replacement), all in rows 69–110, all bright (every channel ≥ 202), ending mid-row at (x 696, y 110). So the layer-2 file is the zip image with a short new payload written over the top of the snake. <a href="work/diff_order.py"><code>diff_order.py</code></a></li>
+<li><b>The zip image is not clean either.</b> Take the bright pixels (all channels ≥ 202) of rows 69–277 in raster order and cut their LSB stream into 24-bit units (8 pixels). Random bits would give ~1,234 different units; there are only <b>85</b>. The count jumps as soon as the threshold moves (table below), and below row 278 the bright pixels give 5,758 different units out of 5,769, i.e. ordinary noise. So rows 69–278 hold an embedded payload selected by exactly the “≥ 202” rule. <a href="work/threshold_scan2.py"><code>threshold_scan2.py</code></a>, <a href="work/period_vs_gap.py"><code>period_vs_gap.py</code></a>, <a href="work/changepoint.py"><code>changepoint.py</code></a>
+<table style="margin-top:6px"><tr><th class="num">all channels ≥</th><th class="num">198</th><th class="num">200</th><th class="num">201</th><th class="num">202</th><th class="num">203</th><th class="num">204</th><th class="num">206</th></tr>
+<tr><td>distinct / 24-bit units, rows 69–277</td><td class="num">462/1266</td><td class="num">368/1250</td><td class="num">331/1243</td><td class="num"><b>85/1234</b></td><td class="num">317/1224</td><td class="num">351/1219</td><td class="num">417/1201</td></tr></table></li>
+<li><b>Layer 1 (zip).</b> Of those 24-bit units the three commonest, <code>e28091</code>, <code>22458a</code> and <code>363880</code>, make up more than half. Reading each pixel's bits in the order <b>B, G, R</b> instead turns all three into rotations of <code>e2 80 94</code>, the UTF-8 em dash “—”. With B,G,R and MSB-first bytes the stream is clean UTF-8 from the first pixel: 1,616 characters ending in a NUL byte, made of hex numbers (<code>12C</code>, <code>05</code>, <code>46</code>…) alternating with Morse digits in “—” and “·” separated by colons (<code>·————:—————:—————</code> = 100). Every number is of the form d, d0 or d00: Greek alphabetic numerals (isopsephy). Mapping them to letters gives Greek in which every other clause runs backwards (boustrophedon). <a href="work/parse_zip_text.py"><code>parse_zip_text.py</code></a></li>
+<li><b>Layer 2.</b> With the same pixel rule and B,G,R order, raster order gives nothing usable, but in <b>boustrophedon order by absolute row</b> (even rows left→right, odd rows right→left; the first bright row, 69, runs right→left) the first two bytes are <code>02 4b</code> = 587, exactly the number of bytes left in the payload (589 = 4,712 bits = 1,571 pixels, matching the last changed pixel). The byte index of coincidence of the remaining 587 bytes is 4.0× random at period 1 but 22× at periods 10, 20, 30: a repeating 10-byte XOR. In nine of the ten columns the two commonest values differ only in the last bit, as Greek UTF-8 lead bytes CE/CF do; choosing the key byte per column that makes the text valid polytonic Greek gives the key <b><code>WHITE202OX</code></b> (bright pixels, the 202 threshold, the path of the ox). The result decodes with zero UTF-8 errors to the 298-character Greek text. <a href="work/keylen_ic.py"><code>keylen_ic.py</code></a>, <a href="work/xor_greek.py"><code>xor_greek.py</code></a>, <a href="work/xor_greek_refine.py"><code>xor_greek_refine.py</code></a></li>
+<li><b>Check.</b> Layer 1, mapped back from numbers to letters and with alternate clauses reversed, matches 226 of the 248 letters of the layer-2 text; the misses are mostly a dropped Morse zero group (300 → 30, 400 → 40, 800 → 80, 50 → 5) and look like slips made when layer 1 was produced (see <a href="#diff">section 9</a>). End-to-end script: <a href="work/decode_all.py"><code>work/decode_all.py</code></a> (outputs in <a href="results/"><code>results/</code></a>).</li>
+</ol>
+<p><b>Sensitivity</b> (layer 2, B,G,R, boustrophedon, key WHITE202OX): the threshold must be exactly 202.</p>
+<table><tr><th class="num">all channels ≥</th><th class="num">header</th><th class="num">UTF-8 errors</th><th class="num">Greek letters</th></tr>
+{{SENS_TABLE}}
+</table>
+</div></details>
+
+<h2 id="key">5. Full key tables</h2>
+<details class="spoiler"><summary>extraction parameters, XOR key, Greek numeral / hex / Morse tables</summary><div class="sp-body">
+<h3>Extraction</h3>
+<table>
+<tr><th></th><th>layer 1 (PNG in the zip)</th><th>layer 2 (layer2 PNG)</th></tr>
+<tr><td>pixels used</td><td colspan="2">R ≥ 202 and G ≥ 202 and B ≥ 202 (top 7 bits of each channel &gt; 200)</td></tr>
+<tr><td>order</td><td>raster: rows top→bottom, each row left→right</td><td>boustrophedon: rows top→bottom; even y left→right, odd y right→left</td></tr>
+<tr><td>bits per pixel</td><td colspan="2">3: LSB of B, then G, then R</td></tr>
+<tr><td>bytes</td><td colspan="2">8 bits, most significant first</td></tr>
+<tr><td>framing</td><td>UTF-8 text, ends at NUL (3,712 bytes, 9,899 pixels, rows 69–278)</td><td>2-byte big-endian length (587), then 587 bytes (1,571 pixels, rows 69–110)</td></tr>
+<tr><td>encryption</td><td>none (letters written as Greek numerals in hex and Morse)</td><td>XOR with repeating key <code>WHITE202OX</code>, key byte <i>i</i> mod 10 on message byte <i>i</i></td></tr>
+</table>
+<h3>XOR key (layer 2)</h3>
+<table><tr><th>key position (message byte mod 10)</th>{{KEY_HEAD}}</tr><tr><th>character</th>{{KEY_CHARS}}</tr><tr><th>hex</th>{{KEY_HEX}}</tr></table>
+<h3>Greek numerals (layer 1): letter → value → how it is written</h3>
+<p class="small">Layer 1 alternates hex and Morse number by number (hex first; one exception: <code>0509</code> = two hex numbers in a row). Hex numbers are 2 digits below 256 and 3 digits above. Morse numbers are the decimal digits in Morse, joined by “:”. Archaic letters (ϛ, ϙ, ϡ) and χ do not occur but are listed for completeness. Accents and breathings are dropped; final ς counts as σ.</p>
+<table>
+<tr><th>letter</th><th class="num">value</th><th>hex form</th><th>Morse form</th><th class="num">uses in layer 1</th></tr>
+{{ISO_TABLE}}
+</table>
+<h3>Morse digits (value → symbol → value)</h3>
+<table><tr><th>digit</th>{{MORSE_HEAD}}</tr><tr><th>Morse</th>{{MORSE_ROW}}</tr></table>
+</div></details>
+
+<h2 id="viz">6. Visualizer: which pixels carry which character</h2>
+<details class="spoiler" id="vizsp"><summary>pixel paths with the decoded text overlaid</summary><div class="sp-body">
+<div class="vz-ctrl">
+  <button id="bL2" class="on">layer 2 (boustrophedon, layer2 PNG)</button>
+  <button id="bL1">layer 1 (raster, PNG in the zip)</button>
+  <button id="bAnim">animate reading order</button>
+  <span class="small">Hover or tap a character to light up its pixels (magenta); payload pixels are tinted (blue = layer 2, orange = layer 1).</span>
+</div>
+<div class="vzrow">
+  <canvas id="cv" width="900" height="240"></canvas>
+  <canvas id="zoom" width="240" height="160" style="width:240px;height:160px"></canvas>
+</div>
+<div class="explain" id="vzinfo">Hover a character below.</div>
+<div id="ptext" class="ptext greek"></div>
+</div></details>
+
+<h2 id="tool">7. Encoder / decoder and live extractor</h2>
+<details class="spoiler"><summary>layer-2 XOR codec, layer-1 numeral codec, live extractor</summary><div class="sp-body">
+<h3>Layer 2: Greek text ⇄ length-prefixed XOR bytes</h3>
+<p class="small">Encrypt: UTF-8 bytes XOR the repeating key, with a 2-byte big-endian length in front (as embedded). Decrypt: paste hex (with or without the header).</p>
+<textarea id="l2in" class="gk" rows="3"></textarea>
+<div class="vz-ctrl">key <input type="text" id="l2key" value="WHITE202OX" size="14"> <button id="l2enc">encrypt →</button> <button id="l2dec">← decrypt hex below</button> <span id="l2rt"></span></div>
+<textarea id="l2hex" rows="5"></textarea>
+<div class="out" id="l2out"></div>
+<h3>Layer 1: Greek text ⇄ hex/Morse numerals</h3>
+<p class="small">Encode: letters to Greek numeral values, written alternately in hex and Morse (as in layer 1). One clause per line; tick the box to reverse every second line (boustrophedon, as layer 1 does). Decode: paste a hex/Morse string.</p>
+<textarea id="l1in" class="gk" rows="4"></textarea>
+<div class="vz-ctrl"><label><input type="checkbox" id="l1bou" checked> reverse every second line</label> <button id="l1enc">encode →</button> <button id="l1dec">← decode string below</button> <span id="l1rt"></span></div>
+<textarea id="l1str" rows="5"></textarea>
+<div class="out" id="l1out"></div>
+<h3>Live extractor (layer-2 image, rows 69–112)</h3>
+<p class="small">Uses the real LSBs and channel minima of the 1,662 pixels with all channels ≥ 196 in rows 69–112 of the layer-2 PNG (embedded in the page). Change one setting and the text falls apart.</p>
+<div class="vz-ctrl">all channels ≥ <select id="exT">{{T_OPTS}}</select>
+order <select id="exO"><option value="b">boustrophedon</option><option value="r">raster</option></select>
+channels <select id="exC"><option value="bgr">B,G,R</option><option value="rgb">R,G,B</option></select>
+key <input type="text" id="exK" value="WHITE202OX" size="14"> <button id="exGo">extract</button></div>
+<div class="out" id="exOut"></div>
+</div></details>
+
+<h2 id="riddle">8. Reading the riddle</h2>
+<details class="spoiler"><summary>phrase-by-phrase reading</summary><div class="sp-body">
+<table>
+<tr><th>Greek</th><th>literally</th><th>reading</th></tr>
+<tr><td class="greek">Τρέψου πρὸς τὸν τῆς Διυλισμένης Γῆς γέροντα</td><td>turn to the old man of the Filtered Land</td><td>“filtered, strained, clarified” = 清 Qīng “clear, pure”: the Qing empire. Its old man: an elderly Qing emperor.</td></tr>
+<tr><td class="greek">ὃς τὰς ἓξ ἀδιασπάστους γραμμὰς ἐστέψατο</td><td>who crowned himself with the six unbroken lines</td><td>hexagram 1 ䷀, 乾 Qián, is six unbroken lines; the reign name 乾隆 Qiánlóng begins with it. Qianlong reigned 1735–1796 and called himself 十全老人 “Old Man of the Ten Completions”.</td></tr>
+<tr><td class="greek">παρὰ δὲ τῷ θρόνῳ αὐτοῦ εὑρήσεις τὸν ἀπὸ τῆς ἑσπερίας Μεδιολανίτιδος</td><td>beside his throne you will find the one from western Mediolanum</td><td>a court figure from Milan: Giuseppe Castiglione (b. Milan 1688), Jesuit painter to Kangxi, Yongzheng and Qianlong.</td></tr>
+<tr><td class="greek">θηριοτρόφον σκιῶν</td><td>beast-rearer of shadows</td><td>a painter of animals (Castiglione's horses and hounds) using European light and shade.</td></tr>
+<tr><td class="greek">ᾧ τὸ τῆς Αἰωνίας Εἰρήνης ὄνομα ἐδόθη</td><td>to whom the name of Eternal Peace was given</td><td>his Chinese name 郎世寧 Láng Shìníng: 世 “generations, the age”, 寧 “peace”.</td></tr>
+<tr><td class="greek">ἐν τοῖς ὑφάσμασι τῶν σκωλήκων</td><td>in the weavings of the worms</td><td>silk: a painting on silk.</td></tr>
+<tr><td class="greek">ἴδε τὸν βασιλέα δόρατι κτείνοντα τὸν τοῦ Λυκάονος ἔκγονον</td><td>behold the king killing with a spear the offspring of Lycaon</td><td>Lycaon, king of Arcadia, was turned into a wolf (λύκος), so “his offspring” = a wolf. (If a mythographer's reading is meant, Lycaon's daughter Callisto and grandson Arcas became bears.) So: a silk painting by or after Castiglione of Qianlong spearing a wolf.</td></tr>
+</table>
+<p>I could not pin down that exact painting. Searches found several Castiglione-workshop hunting and equestrian pictures of Qianlong and a Palace Museum hanging scroll <i>Hongli Spearing a Tiger</i> (弘曆刺虎圖, 故00006489), which matches “king + spear + silk” but not the wolf. What the puzzle wants solvers to do with the painting (a title, a date, an inscription, a number) is not stated in the material I could read.</p>
+</div></details>
+
+<h2 id="diff">9. Layer 1 versus layer 2</h2>
+<details class="spoiler"><summary>the two layers compared letter by letter</summary><div class="sp-body">
+<p>Layer 1 writes the same text without accents, as Greek numerals, with every second clause reversed:</p>
+<table><tr><th>clause</th><th>direction in layer 1</th></tr>
+{{LINES_TABLE}}
+</table>
+<p>Aligned against those 248 letters, layer 1's 255 numbers match 226; the differences:</p>
+<table><tr><th>expected (layer 2)</th><th>layer 1 has</th><th>tokens</th></tr>
+{{DIFF_TABLE}}
+</table>
+<p class="small">Most misses are Morse numbers missing one trailing <code>:—————</code> (value ÷ 10); a few are swapped or inserted letters. The layer-2 copy is the clean one (XOR plus a length header, zero UTF-8 errors). Script: <a href="work/zip_vs_plain.py"><code>work/zip_vs_plain.py</code></a>, output <a href="results/zip_vs_plain.json"><code>results/zip_vs_plain.json</code></a>.</p>
+</div></details>
+
+<h2 id="negative">10. Negative results and what was ruled out</h2>
+<ul>
+  <li>No appended data, text chunks or second file: the zip holds one PNG; both PNGs end at IEND; the only extra chunk is the C2PA manifest in the layer-2 file (provenance, no message).</li>
+  <li>Plain LSB readers fail on these images: R,G,B channel order, a threshold of 200 instead of 202 (the extra pixels shift the bit stream), raster order for layer 2, or boustrophedon starting left→right on the first bright row all give noise. Searching every bright-pixel LSB stream (3 pixel orders × 2 channel orders × 2 bit orders × 8 bit offsets, both images) for file signatures (PNG, ZIP, gzip, RAR, 7z, PDF, GIF, WAV, Ogg, MP4, “http”, “discord”, “2138”, “flag”…) found only two chance <code>FF D8 FF</code> triples in the noise at rows 441–442, not followed by JPEG markers. <a href="work/magic_search.py"><code>magic_search.py</code></a></li>
+  <li>The bright pixels below row 278 behave like random bits under the same rule (5,758 distinct 24-bit units out of 5,769); there is no third payload after layer 1’s NUL byte.</li>
+  
+  <li>The author's other archived activity (three comments in Russian-language subreddits in 2026-10) is unrelated and not reproduced.</li>
+</ul>
+
+<h2 id="open">11. Open questions</h2>
+<ul>
+  <li>The two newer Reddit posts (1ynehpf, 1yojqwx) and their comments were not readable here; they may contain hints, a submission address, or other solvers' progress.</li>
+  <li>Which painting exactly is meant (wolf? tiger? bear?), and what is to be extracted from it, is open. The next step would be to look up the Palace Museum / National Palace Museum catalogues for a Qianlong-period silk scroll of the emperor spearing a wolf.</li>
+  <li>What “2138” stands for is unknown (it is not the key, a length or an offset in either layer).</li>
+  <li>“December 23” is presumably a deadline or the next release date. Nothing was submitted, joined or contacted.</li>
+</ul>
+<p class="small">Scripts: <a href="work/"><code>work/</code></a> (run with <code>python3.11 -I</code>), results: <a href="results/"><code>results/</code></a>, sources: <a href="src/"><code>src/</code></a>.</p>
+</main>
+
+<script>
+const D = {{VIZDATA}};
+const MORSE = ['—————','·————','··———','···——','····—','·····','—····','——···','———··','————·'];
+const VAL = {'α':1,'β':2,'γ':3,'δ':4,'ε':5,'ϛ':6,'ζ':7,'η':8,'θ':9,'ι':10,'κ':20,'λ':30,'μ':40,'ν':50,'ξ':60,'ο':70,'π':80,'ϙ':90,'ρ':100,'σ':200,'τ':300,'υ':400,'φ':500,'χ':600,'ψ':700,'ω':800,'ϡ':900};
+const INV = {}; for (const k in VAL) INV[VAL[k]] = k;
+const $ = id => document.getElementById(id);
+
+/* ---------- visualizer ---------- */
+const X0 = 130, Y0 = 55, CW = 900, CH = 240;
+const img = new Image(); img.src = 'src/layer2_png/snake_lines_2138_layer2.png';
+let mode = 'l2', hl = null, anim = null;
+function pathXY(k) { const p = D[k].path, out = []; for (let i = 0; i < p.length; i += 2) out.push([p[i + 1], p[i]]); return out; }
+const P = { l1: pathXY('l1'), l2: pathXY('l2') };
+function draw(nAnim) {
+  const c = $('cv').getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, CW, CH);
+  if (img.complete && img.naturalWidth) c.drawImage(img, X0, Y0, CW, CH, 0, 0, CW, CH);
+  const pts = P[mode], col = mode === 'l2' ? 'rgba(70,140,255,0.85)' : 'rgba(255,140,40,0.85)';
+  const n = nAnim == null ? pts.length : nAnim;
+  c.fillStyle = col;
+  for (let i = 0; i < n; i++) c.fillRect(pts[i][0] - X0, pts[i][1] - Y0, 1, 1);
+  if (nAnim != null && n > 0) { const q = pts[n - 1]; c.fillStyle = '#ff2bd6'; c.fillRect(q[0] - X0 - 2, q[1] - Y0 - 2, 5, 5); }
+  if (hl) { c.fillStyle = '#ff2bd6'; for (const q of hl) c.fillRect(q[0] - X0 - 1, q[1] - Y0 - 1, 3, 3); }
+  const z = $('zoom').getContext('2d'); z.imageSmoothingEnabled = false;
+  z.fillStyle = '#000'; z.fillRect(0, 0, 240, 160);
+  if (hl && hl.length) {
+    const cx = Math.round(hl.reduce((s, q) => s + q[0], 0) / hl.length), cy = Math.round(hl.reduce((s, q) => s + q[1], 0) / hl.length);
+    z.drawImage($('cv'), cx - X0 - 20, cy - Y0 - 13, 40, 27, 0, 0, 240, 160);
+  }
+}
+img.onload = () => draw();
+function charPixels(ch) { // ch = [text, byteOffset, byteLen]
+  const b0 = ch[1] * 8, b1 = (ch[1] + ch[2]) * 8 - 1, p0 = Math.floor(b0 / 3), p1 = Math.floor(b1 / 3);
+  return { p0, p1, pts: P[mode].slice(p0, p1 + 1) };
+}
+function buildText() {
+  const box = $('ptext'); box.innerHTML = ''; box.className = 'ptext ' + (mode === 'l2' ? 'greek' : 'mono');
+  const chars = D[mode].chars;
+  chars.forEach((ch, i) => {
+    const s = document.createElement('span'); s.textContent = ch[0]; s.dataset.i = i;
+    s.onmouseenter = s.onclick = () => {
+      box.querySelectorAll('span.on').forEach(e => e.classList.remove('on')); s.classList.add('on');
+      const r = charPixels(ch); hl = r.pts; draw();
+      const bytes = Array.from(new TextEncoder().encode(ch[0])).map(v => v.toString(16).padStart(2, '0')).join(' ');
+      let extra = '';
+      if (mode === 'l2') { const ct = D.l2.ct.substr(ch[1] * 2, ch[2] * 2).match(/../g).join(' ');
+        const ks = []; for (let j = 0; j < ch[2]; j++) ks.push('WHITE202OX'[(ch[1] - 2 + j) % 10]);
+        extra = `  ciphertext ${ct}  XOR key "${ks.join('')}"`; }
+      $('vzinfo').textContent = `char #${i} "${ch[0]}"  UTF-8 ${bytes}${extra}\nbytes ${ch[1]}–${ch[1] + ch[2] - 1} of the payload = bits ${ch[1] * 8}–${(ch[1] + ch[2]) * 8 - 1} = pixels ${r.p0}–${r.p1}\n` +
+        r.pts.map(q => `(${q[0]},${q[1]})`).join(' ');
+    };
+    box.appendChild(s);
+  });
+}
+function setMode(m) { mode = m; hl = null; $('bL2').classList.toggle('on', m === 'l2'); $('bL1').classList.toggle('on', m === 'l1'); buildText(); draw(); $('vzinfo').textContent = 'Hover a character below.'; }
+$('bL2').onclick = () => setMode('l2'); $('bL1').onclick = () => setMode('l1');
+$('bAnim').onclick = () => {
+  if (anim) { clearInterval(anim); anim = null; draw(); return; }
+  hl = null; let n = 0; const N = P[mode].length, step = Math.max(4, Math.round(N / 400));
+  anim = setInterval(() => { n = Math.min(N, n + step); draw(n); if (n >= N) { clearInterval(anim); anim = null; } }, 25);
+};
+setMode('l2');
+
+/* ---------- layer-2 codec ---------- */
+function xorBytes(bytes, key) { const k = new TextEncoder().encode(key); return bytes.map((b, i) => b ^ k[i % k.length]); }
+function hex(a) { return Array.from(a).map(v => v.toString(16).padStart(2, '0')).join(' '); }
+function unhex(s) { const h = s.replace(/[^0-9a-fA-F]/g, ''); const out = []; for (let i = 0; i + 1 < h.length; i += 2) out.push(parseInt(h.substr(i, 2), 16)); return out; }
+const L2PLAIN = D.l2.chars.map(c => c[0]).join('');
+$('l2in').value = L2PLAIN;
+$('l2enc').onclick = () => {
+  const pt = Array.from(new TextEncoder().encode($('l2in').value));
+  const ct = xorBytes(pt, $('l2key').value);
+  const all = [pt.length >> 8, pt.length & 255].concat(ct);
+  $('l2hex').value = hex(all);
+  const bits = all.length * 8;
+  $('l2out').textContent = `${pt.length} message bytes + 2-byte header = ${all.length} bytes = ${bits} bits = ${Math.ceil(bits / 3)} bright pixels (3 LSBs each, B,G,R)`;
+  const same = hex(all) === D.l2.ct.match(/../g).join(' ');
+  $('l2rt').innerHTML = same ? '<span class="ok">identical to the bytes extracted from the PNG</span>' : '';
+};
+$('l2dec').onclick = () => {
+  let b = unhex($('l2hex').value);
+  if (b.length >= 2 && ((b[0] << 8) | b[1]) === b.length - 2) b = b.slice(2);
+  const pt = new TextDecoder('utf-8').decode(new Uint8Array(xorBytes(b, $('l2key').value)));
+  const bad = (pt.match(/�/g) || []).length;
+  $('l2out').textContent = pt; $('l2rt').innerHTML = bad ? `<span class="bad">${bad} UTF-8 errors</span>` : '<span class="ok">valid UTF-8</span>';
+  if (pt === L2PLAIN) $('l2rt').innerHTML += ' <span class="ok">= hidden text</span>';
+};
+
+/* ---------- layer-1 codec ---------- */
+function letters(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ').split('').filter(c => c in VAL); }
+function encNum(v, i) {
+  if (i % 2 === 0) { const h = v.toString(16).toUpperCase(); return h.length % 2 ? (v > 255 ? h : '0' + h) : h; }
+  return String(v).split('').map(d => MORSE[+d]).join(':');
+}
+function encodeL1(text, bou) {
+  const lines = text.split(/\n/).filter(l => l.trim());
+  let seq = [];
+  lines.forEach((l, k) => { const L = letters(l); seq = seq.concat(bou && k % 2 ? L.reverse() : L); });
+  return seq.map((c, i) => encNum(VAL[c], i)).join('');
+}
+function decodeL1(s) {
+  const toks = s.match(/[0-9A-F]+|[·—]+(?::[·—]+)*/g) || [], nums = [];
+  for (const tk of toks) {
+    if (tk[0] === '·' || tk[0] === '—') nums.push(+tk.split(':').map(m => MORSE.indexOf(m)).join(''));
+    else { let r = tk; while (r.length) { const w = r.length % 2 ? 3 : 2; nums.push(parseInt(r.slice(0, w), 16)); r = r.slice(w); } }
+  }
+  return { nums, text: nums.map(v => INV[v] || `[${v}]`).join('') };
+}
+const LINES = {{LINES_JSON}};
+$('l1in').value = LINES.map(l => l.trim()).join('\n');
+$('l1enc').onclick = () => {
+  const s = encodeL1($('l1in').value, $('l1bou').checked); $('l1str').value = s;
+  const back = decodeL1(s).text;
+  const want = []; $('l1in').value.split(/\n/).filter(l => l.trim()).forEach((l, k) => { const L = letters(l); want.push(...($('l1bou').checked && k % 2 ? L.reverse() : L)); });
+  $('l1rt').innerHTML = back === want.join('') ? '<span class="ok">round trip OK</span>' : '<span class="bad">round trip failed</span>';
+  $('l1out').textContent = `${s.length} characters, ${want.length} numbers`;
+};
+$('l1dec').onclick = () => { const r = decodeL1($('l1str').value); $('l1out').textContent = r.text + '\n\n' + r.nums.join(' '); $('l1rt').textContent = ''; };
+$('l1str').value = D.l1.chars.map(c => c[0]).join('');
+
+/* ---------- live extractor ---------- */
+$('exGo').onclick = () => {
+  const T = +$('exT').value, ord = $('exO').value, ch = $('exC').value, ex = D.ex, rows = {};
+  for (let i = 0; i < ex.length; i += 6) { if (ex[i + 2] < T) continue; (rows[ex[i]] = rows[ex[i]] || []).push([ex[i + 1], ex[i + 3], ex[i + 4], ex[i + 5]]); }
+  const bits = [];
+  Object.keys(rows).map(Number).sort((a, b) => a - b).forEach(y => {
+    let r = rows[y].sort((a, b) => a[0] - b[0]); if (ord === 'b' && y % 2 === 1) r = r.reverse();
+    for (const p of r) { if (ch === 'bgr') bits.push(p[3], p[2], p[1]); else bits.push(p[1], p[2], p[3]); }
+  });
+  const by = []; for (let i = 0; i + 7 < bits.length; i += 8) { let v = 0; for (let j = 0; j < 8; j++) v = v * 2 + bits[i + j]; by.push(v); }
+  const n = (by[0] << 8) | by[1], body = by.slice(2, 2 + Math.min(n, by.length - 2));
+  const pt = new TextDecoder('utf-8').decode(new Uint8Array(xorBytes(body, $('exK').value)));
+  const bad = (pt.match(/�/g) || []).length;
+  $('exOut').innerHTML = `header = ${n}; ${bad ? '<span class="bad">' + bad + ' UTF-8 errors</span>' : '<span class="ok">valid UTF-8</span>'}\n` + pt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+};
+$('exT').value = '202'; $('exGo').click();
+</script>
+</body>
+</html>

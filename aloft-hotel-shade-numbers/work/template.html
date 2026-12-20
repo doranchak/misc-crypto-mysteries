@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The numbers on Aloft hotel window shades: explained, a repeated 454-digit keypad string (not π)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --hl:#e0452b; --hl2:#6a4ce2; --same:#ffd84a;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --hl:#f06a50; --hl2:#9887ef; --same:#9a7d10; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.12rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line)}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)} .btn.on{border-color:var(--accent);background:var(--accent-bg)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  input[type=number]{width:6em}
+  input[type=range]{flex:1;min-width:160px}
+  textarea{width:100%;min-height:60px;resize:vertical}
+  nav.toc{font-size:.92rem;columns:2;column-gap:30px} nav.toc a{display:block;margin:2px 0}
+  @media (max-width:700px){nav.toc{columns:1}}
+  .verdict-k{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .ok{color:var(--accent);font-weight:650} .no{color:var(--warn);font-weight:650}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .imgrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .imgrow img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+  /* viewer */
+  .viewwrap{display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
+  @media (max-width:860px){.viewwrap{grid-template-columns:1fr}}
+  .photo{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#ddd}
+  .photo img{display:block;width:100%;height:auto}
+  .photo svg{position:absolute;left:0;top:0;width:100%;height:100%}
+  .photo svg line.hit{stroke:transparent;stroke-width:34;cursor:pointer}
+  .photo svg line.vis{stroke:rgba(224,69,43,.0);stroke-width:30;pointer-events:none}
+  .photo svg line.vis.slip{stroke:rgba(106,76,226,.28)}
+  .photo svg line.vis.cur{stroke:rgba(224,69,43,.42)}
+  .grid{font-family:var(--mono);font-size:10.5px;line-height:1.32;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;overflow:auto;max-height:820px;white-space:pre}
+  .grid .ln{color:var(--muted);display:inline-block;width:5.4em;text-align:right;margin-right:6px;cursor:pointer}
+  .grid .gl{display:block}
+  .grid .gl.cur{outline:2px solid var(--hl);border-radius:2px}
+  .grid .gl.slip .ln{color:var(--hl2);font-weight:700}
+  .grid span.d{cursor:default}
+  .grid span.d.same{background:var(--same);color:#000;border-radius:2px;font-weight:700}
+  .grid span.d.mot{outline:1px solid var(--hl);background:rgba(224,69,43,.18)}
+  #vInfo{min-height:3.2em;font-size:.92rem;margin:6px 0}
+  .cyc{font-family:var(--mono);font-size:.95rem;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow:auto;white-space:nowrap}
+  .cyc .ix{color:var(--muted);display:inline-block;width:3.2em;text-align:right;margin-right:10px;font-size:.8rem}
+  .cyc span.c{cursor:pointer;border-radius:2px}
+  .cyc span.c.same{background:var(--same);color:#000;font-weight:700}
+  .cyc span.c.win{background:rgba(106,76,226,.2)}
+  .cyc .gap{display:inline-block;width:.6em}
+  .kp{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+  @media (max-width:760px){.kp{grid-template-columns:1fr}}
+  #kpSvg{width:280px;height:280px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  #kpSvg rect{fill:var(--bg);stroke:var(--line);stroke-width:2}
+  #kpSvg text{font:700 22px var(--mono);fill:var(--fg);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+  #kpSvg circle.heat{fill:var(--accent);opacity:.18}
+  #kpSvg path.trail{fill:none;stroke:var(--hl);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
+  #kpSvg circle.pos{fill:var(--hl)}
+  .sim{font-family:var(--mono);font-size:10px;line-height:1.25;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;overflow:auto;max-height:560px;white-space:pre}
+  .mat td{font-family:var(--mono);text-align:right;padding:2px 6px;font-size:.85rem}
+  .mat td.adj{background:var(--accent-bg)}
+  .mat td.z{color:var(--line)}
+  .mat th{text-align:right;font-family:var(--mono)}
+  .pill{display:inline-block;font-size:.78rem;border:1px solid var(--line);border-radius:20px;padding:0 8px;margin-left:4px;color:var(--muted)}
+  .res{font-family:var(--mono);font-size:.88rem;white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:2em}
+  .legend i{display:inline-block;width:110px;height:10px;border-radius:2px;vertical-align:middle;background:linear-gradient(90deg,hsl(0,75%,55%),hsl(60,75%,55%),hsl(120,75%,45%),hsl(180,75%,45%),hsl(240,75%,60%),hsl(300,75%,55%),hsl(360,75%,55%))}
+</style>
+</head>
+<body>
+<main>
+<h1>The numbers on the shades in an Aloft hotel room</h1>
+<div class="sub">r/whatisit post <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/these_numbers_on_the_shades_in_my_hotel_room/">1u29u03</a> by u/indianmcflyer, 10 June 2026: “These numbers on the shades in my hotel room. I can't find a pattern??” · Report updated 2026-12-20</div>
+
+<div class="card status" id="status">
+  <div class="label">Result: explained. Not a cipher, not π.</div>
+  <div class="big">The shade is printed with <b>one 454-digit string</b> made only of the digits 1–9, repeated end to end and wrapped into lines. Each line carries on <b>329 digits further along</b> the string. Someone typed the string by sliding their fingers around a <b>numeric keypad</b>. Nothing is hidden in it: it is a decorative “number texture”.</div>
+  <ul>
+    <li><b>Full transcription.</b> I read the OP's photo by OCR in overlapping tiles: 80 lines, 6,867 digits. Every digit belongs to the same 454-digit cycle. Each of the 454 positions was read 36–58 times, and the majority reading is the same in every case. A second photo of the same print, posted in the thread by u/TopOrganization9742, gives the same cycle (84 lines, 7,802 digits, 44–65 reads per position). I also checked many lines by eye.</li>
+    <li><b>Typed on a keypad.</b> The string has no 0 at all. The chance of that for 454 random digits is 1.7 × 10<sup>−21</sup>. The keypad's centre key, 5, is the most common digit (23 %). 92 % of steps go to a neighbouring key on the 3×3 block. Shuffled copies of the same digits manage 64 % on average, and at most 72 % in 20,000 tries. There are only 8 doubled digits, where shuffles give about 67. The commonest pieces are loops and zig-zags across the keys: <span class="mono">8745 · 4587 · 5874</span> go round the 4-5-7-8 square, and <span class="mono">123654</span> is a snake across two rows.</li>
+    <li><b>Why it looks patterned.</b> The string is 454 digits long, and each line moves 329 digits on (the same as going 125 back). So the same digits come back 11 lines lower and 13 columns to the right, 29 lines lower and 7 columns to the left, and 69 lines lower and 1 column to the left. That makes the diagonal “rivers” and the repeating clusters (u/not_modern's “circles”) that people saw. In the OP's photo 76 of the 79 steps from one line to the next are exactly +329. There are three irregular steps (lines 11→12, 12→13 and 23→24). u/TopOrganization9742's shade uses a different step, +251, with no irregular steps, so its lines are a different width.</li>
+    <li><b>Not π, e, √2 or φ.</b> In the first 10 million digits of each constant, the longest run shared with the cycle is 9–10 digits. Shuffled and random control strings get 9 digits too. The “it's π” answers mix it up with a <b>different Aloft shade design</b> that really does print “3.14159265358979…”. u/cw1793 posted that design in this thread, and u/cordalette photographed it in 2022. In cordalette's photo, 64 of the 69 lines I read contain an exact run of π at least 40 digits long, and the longest is 97.</li>
+    <li><b>Background.</b> Aloft's 2017–2019 Gen 4 building product manual calls its number graphic for glass doors “<b>Binary Tweed</b>” film, made by MDC (u/chamblis found this, and u/Nice_Anybody2983 quoted it here). The manual does not cover the window shades, so I could not confirm who made this particular print. The OP never came back with the hotel's answer.</li>
+  </ul>
+</div>
+
+<nav class="toc card" aria-label="Contents">
+  <div class="label">Contents</div>
+  <a href="#source">1. Source and citations</a>
+  <a href="#viewer">2. Photo viewer and full transcription</a>
+  <a href="#cycle">3. The 454-digit cycle (digit table and transition table)</a>
+  <a href="#layout">4. How the print is laid out: rivers, circles, slips</a>
+  <a href="#keypad">5. Evidence of keypad typing, with a keypad tracer</a>
+  <a href="#pi">6. Not π, and the Aloft shade that <i>is</i> π</a>
+  <a href="#claims">7. Ideas from the comments, checked</a>
+  <a href="#tools">8. Tools: pattern finder and layout simulator</a>
+  <a href="#negative">9. Ruled out</a>
+  <a href="#open">10. Open questions</a>
+  <a href="#files">11. Files and method</a>
+</nav>
+
+<h2 id="source">1. Source and citations</h2>
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/these_numbers_on_the_shades_in_my_hotel_room/">r/whatisit 1u29u03</a> by u/indianmcflyer, 2026-06-10 18:01 UTC, flair “New, what is it?”, 930 points and 264 comments when archived. Image <a href="https://i.redd.it/heu5r1kuvh6h1.jpeg">i.redd.it/heu5r1kuvh6h1.jpeg</a> (3000×4000), saved as <a href="src/heu5r1kuvh6h1.jpeg">src/heu5r1kuvh6h1.jpeg</a>. The OP's only comment (<a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqvtqo8/">oqvtqo8</a>) says that the sequence does not start with 3.14: “The beginning of the sequence is just random numbers too”. The hotel is not named, and the OP left no later update.</li>
+  <li>All 297 archived comments came from the <a href="https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1u29u03&amp;limit=100&amp;sort=asc">Arctic Shift API</a>, in three pages, and are saved in <a href="src/comments_1u29u03.json">src/comments_1u29u03.json</a>. Comment images are in <a href="src/comment_images/">src/comment_images/</a>. Meme and film-still replies are not copied.</li>
+  <li>Second photo of the same print: u/TopOrganization9742, “I stayed at the same place” (<a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzbry9/">oqzbry9</a>, image <a href="https://i.redd.it/gbb0kzps9l6h1.jpeg">gbb0kzps9l6h1.jpeg</a>, 4284×5712).</li>
+  <li>Earlier thread about a <i>different</i> Aloft number shade: r/codes <a href="https://www.reddit.com/r/codes/comments/qvnjmb/what_is_this_code_on_window_shades_in_aloft_hotel/">qvnjmb</a> by u/chamblis (Aloft Asheville, NC, 2021), linked here by u/Mirar (<a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqvzpxq/">oqvzpxq</a>). It includes a transcript by u/YefimShifrin, de-duplication by u/Stargate38, and a cross-post to r/Asheville by u/Mindraker (<a href="https://www.reddit.com/r/asheville/comments/r3f5nh/">r3f5nh</a>). u/chamblis found the <a href="https://www.reddit.com/r/codes/comments/qvnjmb/comment/hmbo8y4/">“Binary Tweed” reference</a>. u/cordalette posted photos of a π shade (<a href="https://www.reddit.com/r/codes/comments/qvnjmb/comment/inodiay/">inodiay</a>, <a href="https://imgur.com/a/A2jQHDG">imgur A2jQHDG</a>, copied to <a href="src/related/cordalette_2022/">src/related/cordalette_2022/</a>). Other reports there: u/Reasonable_Ad_6437 (Wilmington, shades “in columns”), u/agent_rigatoni (Oklahoma City, “on the wall”), u/PaintingPitiful4968 (Miami Brickell), u/AlwaysLovinLou (front desk said “longitude and latitude”) and u/PedroContipelli (Aloft El Segundo, “definitely has digits of pi”).</li>
+  <li>Aloft Hotels G4.0 Guestrooms <i>Building Product Manual</i>, sheet GF-001 “Glass Film”, issued 28 Jul 2017, revised 14 Feb 2019: <a href="http://web.archive.org/web/20211127225354/http://www.jvdhotels.com/Aloft%20Memphis/As%20of%202019%200620%20Gen4Final/r2%20Aloft%20Gen%204%20Eclectic%20Building%20Product%20Manual%20-%20Guestrooms.pdf">Wayback copy</a> (the original jvdhotels.com link now redirects). It specifies a “Graphic Adhesive Film … Translucent etched vinyl graphic”, made by MDC, with “MAR709: Guest Laundry entry door - Binary Tweed film”, and the same film is optional on corridor and elevator windows. Its swatch is a grey field of small digits. The PDF is kept only in the report's git-ignored <span class="mono">private/</span> folder.</li>
+  <li>Commenters whose points are tested below (all links go to the comment): <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqvs1ma/">u/tjoloi</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqvuqfv/">u/Big-Hovercraft1331</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqvws8r/">u/NicePepper199</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqw52su/">u/0-Snap</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqw5hu7/">u/WyvernsRest</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqw7adq/">u/Nice_Anybody2983</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqx4qa8/">u/not_modern</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqybbw7/">u/timidredpenguin</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzccbb/">u/Mirar</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqyntaq/">u/SnakeBunBaoBoa</a> (<a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqypxuc/">2</a>), <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqyu846/">u/cw1793</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or2zrpl/">u/Any_Refrigerator1367</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqz82an/">u/cafeclosed</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqyi05y/">u/4coloradonatives</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzlc8x/">u/spacedyemeerkat</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/pak3jb2/">u/Icy_Trainstation_646</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzyke5/">u/Capable_Event720</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or0ml5i/">u/ChaosRealigning</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or0a6kx/">u/Sufficient_Compote22</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or0aqfs/">u/only1rex</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or0ays1/">u/benspartyvan</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or1p8rr/">u/garrettone</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or4oyzm/">u/KIxLsyD</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqys34l/">u/Rated-M</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqyrvn2/">u/Ruinea</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or1nw4i/">u/vidernacht</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or1i926/">u/Lrrrgonomics</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or1cvaj/">u/Aggravating-Mind2156</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzqq7k/">u/Otherwise-Safety-579</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/orn91pe/">u/Old_Possibility_1</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqx2qzi/">u/Gbjeff</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqvtguy/">u/x1289</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/os03n09/">u/MrCoffee_256</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or0za9s/">u/Brilligator</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqz5we3/">u/Kubricksmind</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqz53ki/">u/medic8151</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzmvef/">u/RavenReel</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqy57zz/">u/usinjin</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqz5m8t/">u/Princess_Jay888</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or2ymj4/">u/ThisIsAdamB</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzkcst/">u/R0UNDSD0WNRANGE</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqwac34/">u/Mac-Beatnik</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/or0trq6/">u/never-ever-wrong</a>, <a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqzbry9/">u/TopOrganization9742</a>.</li>
+</ul>
+
+<h2 id="viewer">2. Photo viewer and full transcription</h2>
+<p>Pick a photo. Each line found by OCR is drawn as a band on the photo. Hover over or click a band, or a line number in the grid, to select that line. In the grid every digit is coloured by its position in the 454-digit cycle (<span class="legend"><i></i></span> runs through positions 0 to 453). Bands of the same colour that slant across the lines are the “rivers”. Hover over a digit to mark every copy of the same cycle position, which shows how the pattern repeats. Lines marked in purple come just after an irregular step.</p>
+<div class="row">
+  <button class="btn on" id="tab1">Photo 1: OP (80 lines)</button>
+  <button class="btn" id="tab2">Photo 2: u/TopOrganization9742 (84 lines)</button>
+  <label class="small">colour <select id="colMode"><option value="pos">by cycle position</option><option value="dig">by digit</option><option value="none">plain</option></select></label>
+  <label class="small">mark digits <input type="text" id="motif" value="123654" size="12"></label>
+</div>
+<div id="vInfo" class="small">Hover over a line or a digit.</div>
+<div class="viewwrap">
+  <div class="photo" id="photoBox"><img id="photoImg" src="img/op_photo.jpg" alt="Photo of a window shade printed with rows of small black digits"><svg id="photoSvg" viewBox="0 0 3000 4000" preserveAspectRatio="none"></svg></div>
+  <div class="grid" id="grid"></div>
+</div>
+<p class="small">Line numbers count from the top of each photo. Each line lists the cycle index of its first fully visible digit, then the step to the next line. Digits cut off at the photo edge are left out. The text files are <a href="results/transcription_op_photo.txt">results/transcription_op_photo.txt</a> and <a href="results/transcription_photo2.txt">results/transcription_photo2.txt</a>.</p>
+
+<h2 id="cycle">3. The 454-digit cycle</h2>
+<p>Here is the whole repeating unit, in rows of 50. Index 0 is an arbitrary starting point: the string has no visible start or end, because it is printed end to end. Click a digit to find it in the viewer, or to start the keypad tracer there.</p>
+<div class="cyc" id="cyc"></div>
+<details><summary>Plain text of the cycle</summary><pre class="mono" style="white-space:pre-wrap;word-break:break-all">__CYCLE__</pre></details>
+
+<h3 id="keytable">Digit table <span class="pill">this stands in for a key table: there is no cipher key</span></h3>
+<table id="digTab"><thead><tr><th>digit</th><th class="num">count</th><th class="num">share</th><th>place on a computer numpad (7 8 9 on top)</th><th>place on a phone keypad (1 2 3 on top)</th></tr></thead><tbody></tbody></table>
+<h3>Which digit follows which</h3>
+<p class="small">These are counts of “row digit followed by column digit” around the cycle (454 steps). Shaded cells are steps to a neighbouring key on the 3×3 block, counting diagonals. This neighbour pattern is the same on a numpad and on a phone keypad.</p>
+<table class="mat" id="matTab"></table>
+
+<h2 id="layout">4. How the print is laid out</h2>
+<p>Within a line the digits run straight through the cycle. From one line to the next, the cycle jumps ahead by a fixed amount:</p>
+<ul>
+  <li><b>Photo 1 (OP):</b> the next line starts <b>329</b> positions further on, which is the same as 125 back, since 329 = 454 − 125. That is what you get if the 454-digit string is pasted end to end many times and poured into a text frame 329 digits wide, or 329 + 454k digits wide. Only about 90 digits of each line are in the photo. 76 of the 79 steps are exactly +329. The other three are about <b>+356</b> (line 11→12), <b>+228</b> (12→13) and <b>+23</b> (23→24), each give or take 1. Lines 23 and 24 therefore show almost the same digits, 23 columns apart, which you can see in the photo. Every line on both sides of these steps is still clean cycle text. So the irregularities must sit in the parts of the lines outside the photo, for example a block pasted short or twice.</li>
+  <li><b>Photo 2 (u/TopOrganization9742):</b> the same cycle, but the step is <b>+251</b> (same as 203 back) for all 83 line changes, with no irregularities. The same text poured into a frame of a different width gives a different step. So the print was most likely set separately for each shade size, rather than being one fixed fabric repeat.</li>
+</ul>
+<p>A fixed step makes a lattice of repeats. A digit at line <i>r</i>, column <i>c</i> comes back at line <i>r</i>+Δr, column <i>c</i>+Δc whenever 329·Δr + Δc is a multiple of 454. Short repeat vectors for each step:</p>
+<table>
+<thead><tr><th>step</th><th>same digits again at (lines down, columns right)</th></tr></thead>
+<tbody>
+<tr><td class="num">+329 (photo 1)</td><td class="mono" id="lat1"></td></tr>
+<tr><td class="num">+251 (photo 2)</td><td class="mono" id="lat2"></td></tr>
+</tbody></table>
+<p>The vectors (11, +13) and (18, −20) are what turn the texture into the repeating diagonal clusters, like u/not_modern's “circles” and u/never-ever-wrong's “puppy face”. The vector (69, −1) makes each pattern come back almost straight below itself every 69 lines. They also explain the “coincidences” people spotted:</p>
+<ul>
+  <li><span class="mono">212365</span> appears twice in the cycle, at positions 365 and 411, which are 46 apart. Going 4 lines down moves the cycle by 4·329 = 1316 ≡ −46 (mod 454). So the two copies stack straight above each other 4 lines apart, for example lines 7 and 11, 33 and 37, 62 and 66 of photo 1. This is the vertical repeat u/Capable_Event720 found and put down to a weak random-number generator (they counted one line between the copies). It comes from the layout, not from a generator.</li>
+  <li><span class="mono">123654123654</span> appears once in the cycle and is fully visible on 14 of the 80 lines of photo 1. u/Icy_Trainstation_646 found it three times, and u/4coloradonatives and u/spacedyemeerkat also spotted it.</li>
+  <li>u/Sufficient_Compote22's <span class="mono">1212…</span> also appears once in the cycle (position 69) and is visible on 14 lines.</li>
+</ul>
+
+<h2 id="keypad">5. Evidence of keypad typing</h2>
+<div class="kp">
+  <div>
+    <svg id="kpSvg" viewBox="0 0 300 300"></svg>
+    <div class="row small"><label>layout <select id="kpLay"><option value="numpad">numpad (789 top)</option><option value="phone">phone (123 top)</option></select></label></div>
+  </div>
+  <div>
+    <div class="row"><label class="small">start <input type="number" id="kpStart" value="132" min="0" max="453"></label>
+      <label class="small">length <input type="range" id="kpLen" min="2" max="80" value="24"></label><span id="kpLenV" class="mono small"></span>
+      <button class="btn" id="kpPlay">play</button></div>
+    <div class="res" id="kpTxt"></div>
+    <p class="small">The keypad tracer draws the digits of a window of the cycle as a finger path. The green discs show how often each key is used in the whole cycle. Try start 132 (<span class="mono">74587454…</span>, round the 4-5-7-8 square), start 362 (<span class="mono">2462123654123654258…</span>, two zig-zags across the bottom and middle rows), or start 417 (<span class="mono">26532653265…</span>, a loop round 2-3-5-6).</p>
+  </div>
+</div>
+<table>
+<thead><tr><th>test</th><th class="num">shade cycle</th><th class="num">same digits shuffled (20,000×)</th><th class="num">random digits 1–9</th></tr></thead>
+<tbody id="kpStats"></tbody>
+</table>
+<ul>
+  <li><b>No 0 at all</b> in 454 digits. A random digit string would have about 45. On a numpad and on a phone keypad, the 0 sits outside the 3×3 block of 1–9.</li>
+  <li><b>Key use follows the hand, not chance.</b> The centre key 5 is used 106 times. The four side keys 4, 8, 6 and 2 are used 83, 75, 49 and 39 times, and the corners 7, 1, 9 and 3 only 37, 27, 28 and 10 times. Against an even spread over ten digits, χ² = 221 with 9 degrees of freedom, p ≈ 10<sup>−42</sup>.</li>
+  <li><b>Steps go to neighbouring keys.</b> 418 of the 454 steps (92 %) are king moves on the 3×3 block. Of the other 36, 8 are doubled digits and 12 are <span class="mono">4↔6</span>, a slide straight across the middle row past the 5. None of 20,000 shuffles comes close.</li>
+  <li><b>Few repeats.</b> Only 8 digits are doubled (<span class="mono">55</span> ×5, <span class="mono">44, 66, 88</span>), against about 67 expected. People typing “random” digits avoid pressing the same key twice. u/SnakeBunBaoBoa pointed this out (“almost no double digits, no triples”).</li>
+  <li><b>Motifs are finger shapes.</b> The commonest 4-grams are <span class="mono">8745</span> (8×), <span class="mono">4587</span>, <span class="mono">5874</span>, <span class="mono">5485</span>, <span class="mono">8965</span> and <span class="mono">5478</span>. These are turns of the same small loop. The longest repeat inside the cycle is <span class="mono">74587454</span>, which occurs twice.</li>
+</ul>
+<p>This matches u/SnakeBunBaoBoa's “very human created keyboard smash, copy paste” and u/garrettone's “typed out using the top/right rows of a … number pad”. u/0-Snap noticed that a 1 usually sits next to a 2 (18 of the 27 ones), and that also follows from keypad typing: 1 sits next to 2, 4 and 5.</p>
+
+<h2 id="pi">6. Not π, and the Aloft shade that <i>is</i> π</h2>
+<p>I worked out the first 10,000,000 digits of π, e, √2 and φ with mpmath and searched them for the longest run that any position of the cycle shares with each constant. Two control strings went through the same test: a shuffle of the cycle, and 454 random digits.</p>
+<table>
+<thead><tr><th>string</th><th class="num">π</th><th class="num">e</th><th class="num">√2</th><th class="num">φ</th></tr></thead>
+<tbody>
+<tr><td>shade cycle</td><td class="num">9</td><td class="num">10</td><td class="num">9</td><td class="num">9</td></tr>
+<tr><td>shuffled cycle (control)</td><td class="num">9</td><td class="num">9</td><td class="num">9</td><td class="num">9</td></tr>
+<tr><td>random digits 0–9 (control)</td><td class="num">9</td><td class="num">9</td><td class="num">9</td><td class="num">9</td></tr>
+</tbody></table>
+<p class="small">Any 454-digit string should share about log<sub>10</sub>(454 × 10<sup>7</sup>) ≈ 9.7 digits with 10 million digits of a normal-looking constant. The shade does no better than chance. That fits u/Capable_Event720 (no match in 200 million digits of π), u/SnakeBunBaoBoa (2 billion digits of π, also e and φ), u/ChaosRealigning (8 million), u/timidredpenguin (e) and u/Mirar (√2, φ, ln 2). The jokes that “every string is somewhere in π” are true only if π is normal, and it says nothing about where this one came from. A random part of π would have about 45 zeros in 454 digits, not none. See <a href="results/constants_check_10M.txt">results/constants_check_10M.txt</a> and <a href="results/constants_check_controls_10M.txt">controls</a>.</p>
+
+<h3>The other design really is π</h3>
+<div class="imgrow">
+  <figure><img src="img/pi_design_cw1793.jpg" alt="Close-up of a different shade with digits in column blocks and 31415926535897 highlighted in yellow"><figcaption>u/cw1793's photo in this thread (<a href="https://www.reddit.com/r/whatisit/comments/1u29u03/comment/oqyu846/">oqyu846</a>), cropped. This print has zeros and gaps between columns, and includes <span class="mono">3 14159265358979</span>. u/Any_Refrigerator1367: “all the numbers after those in that line are pi”.</figcaption></figure>
+  <figure><img src="img/pi_design_cordalette.jpg" alt="Close-up of fabric shade digits including 3.1415926535"><figcaption>u/cordalette's 2022 photo (<a href="https://imgur.com/a/A2jQHDG">imgur A2jQHDG</a>), cropped: “489 3.1415926535…”. I read their sharper full-width photo by OCR: 64 of its 69 lines contain an exact run of π of 40 to 97 digits. The lines sit 1,248 digits apart in π, and the block starts again at “3.14159…” after about 99,500 decimals (<a href="results/pi_design_cordalette_ocr.txt">results/pi_design_cordalette_ocr.txt</a>).</figcaption></figure>
+</div>
+<p>So at least three different digit prints hang in Aloft rooms. One is the π design, in column blocks and with zeros, seen in 2022, in El Segundo in 2025 and in this thread. Another is u/chamblis's 2021 Asheville print, with lines of about 45 digits that nearly repeat and contain zeros. The third is this 454-digit keypad cycle with no zeros. Comments such as “Yes, these are some digits from Pi” and “it is absolutely part of Pi” fit the first design, not the OP's.</p>
+
+<h2 id="claims">7. Ideas from the comments, checked</h2>
+<table>
+<thead><tr><th>idea (who)</th><th>verdict</th><th>why</th></tr></thead>
+<tbody>
+<tr><td>“Does it begin with 3.14?” / it's a piece of π (u/tjoloi, u/NicePepper199, u/WyvernsRest, u/benspartyvan, u/medic8151, u/RavenReel)</td><td class="no">no</td><td>There are no zeros, and the longest π match is 9 digits, the same as chance (§6). The π shade is a different Aloft print.</td></tr>
+<tr><td>“Not sure anyone has gotten a definitive answer but it is not PI” (u/Big-Hovercraft1331), “random, made to look like pi” (u/Lrrrgonomics)</td><td class="ok">yes</td><td>Correct. The digits are typed, not random (§5).</td></tr>
+<tr><td>Human keyboard smash, copy-pasted (u/SnakeBunBaoBoa); typed on a number pad (u/garrettone)</td><td class="ok">yes</td><td>One 454-digit numpad string, repeated. It has 92 % neighbouring-key steps, no zeros and few doubles (§5).</td></tr>
+<tr><td>Repeating “circles” with the same numbers inside (u/not_modern)</td><td class="ok">yes</td><td>The lattice of repeats from the fixed line step (§4).</td></tr>
+<tr><td>A 100-digit repeating pattern (u/KIxLsyD)</td><td class="no">no</td><td>The period is 454. Their 100-digit string splices together pieces of several lines. Its middle 49 digits, <span class="mono">7316646461698742548214624621236541236542589526545</span>, are cycle positions 339–387, but its start and end do not continue the cycle. Try the layout simulator with step 100: it looks nothing like the shade.</td></tr>
+<tr><td>“212365” in the same column two lines apart means a weak random-number generator (u/Capable_Event720)</td><td class="no">no</td><td>The two copies are 46 positions apart in the cycle, so they line up 4 lines apart (§4). That comes from the layout, not from a generator.</td></tr>
+<tr><td>“Binary tweed” vinyl film by MDC (u/Nice_Anybody2983, after u/chamblis)</td><td>partly</td><td>The Aloft Gen 4 manual does use that name, for a number-texture film on glass doors and windows. The shades are not covered there, so it is not confirmed that this print is called Binary Tweed. Also, as they said, it is decimal, not binary.</td></tr>
+<tr><td>Most 1s are next to a 2; no zeros (u/0-Snap, u/Mac-Beatnik, u/Brilligator, u/ThisIsAdamB)</td><td class="ok">yes</td><td>18 of the 27 ones sit next to a 2, and there is not one 0 in the cycle.</td></tr>
+<tr><td>Hotel latitude/longitude (front desk, via u/AlwaysLovinLou, 2025, in the old thread)</td><td class="no">no</td><td>Coordinates would be about 15 digits and would include 0 and 3 freely. This is a 454-digit keypad loop, and the same cycle hangs in at least two rooms.</td></tr>
+<tr><td>Wi-Fi password, card or phone numbers, ASCII, Fibonacci, “Knowing”, numbers station, steganography (u/x1289, u/Aggravating-Mind2156, u/Otherwise-Safety-579, u/Gbjeff, u/Old_Possibility_1 and others)</td><td class="no">no</td><td>There is no structure other than finger paths (§9). The 454 digits come only from 1–9, mostly in 4-key loops, and letter or ASCII readings give no words.</td></tr>
+<tr><td>“Gemini solved it” (u/only1rex), AI answers (u/cafeclosed, u/R0UNDSD0WNRANGE)</td><td class="no">no</td><td>u/only1rex's screenshot has been deleted. u/cafeclosed's AI screenshot quotes a “repeating” block, <span class="mono">25931880454933320170022460252…</span>, full of zeros. That block is not on the shade, so the AI made it up, even though its conclusion (not π, repeated blocks) is right.</td></tr>
+<tr><td>Same idea in many Aloft hotels built 2021–2025 (u/Rated-M, u/Ruinea, u/usinjin, u/Princess_Jay888)</td><td>context</td><td>It is consistent with the brand's number-texture decor. A former housekeeper (u/Ruinea) said their boss did not know what it meant either.</td></tr>
+</tbody></table>
+
+<h2 id="tools">8. Tools</h2>
+<h3>Pattern finder</h3>
+<p>Paste digits you see on a shade. The tool looks for them in the cycle, going round the end, and then checks whether they look keypad-typed.</p>
+<div class="row"><input type="text" id="pfIn" value="4587489512125487" size="40"><button class="btn" id="pfGo">find</button></div>
+<div class="res" id="pfOut"></div>
+<h3>Layout simulator</h3>
+<p>This pours the cycle into lines with a chosen step. With step 329, start 311 and the three irregular steps switched on, it rebuilds photo 1 line for line. The photo's left edge is not quite parallel to the print, so it cuts each line a little further along, 0 to 7 columns from top to bottom. The check below allows for that drift. With step 251 it rebuilds photo 2; the top three lines of photo 2 were only read on their right half. Colours are by cycle position, as in the viewer.</p>
+<div class="row">
+  <label class="small">step <input type="number" id="simW" value="329"></label>
+  <label class="small">first index <input type="number" id="simS" value="311"></label>
+  <label class="small">lines <input type="number" id="simR" value="80"></label>
+  <label class="small">columns <input type="number" id="simC" value="93"></label>
+  <label class="small"><input type="checkbox" id="simSlip" checked> photo 1's irregular steps</label>
+</div>
+<div class="row">
+  <button class="btn" data-pre="329,311,80,93,1">photo 1</button>
+  <button class="btn" data-pre="251,434,84,96,0">photo 2</button>
+  <button class="btn" data-pre="454,0,40,96,0">step 454 (vertical columns)</button>
+  <button class="btn" data-pre="100,0,40,96,0">100-digit period claim</button>
+  <span class="small" id="simChk"></span>
+</div>
+<div class="sim" id="sim"></div>
+
+<h2 id="negative">9. Ruled out</h2>
+<ul>
+  <li><b>A cipher with a message.</b> The text is one 454-digit unit repeated. Even that unit is built from a few finger loops repeated over and over (<span class="mono">8745 8745…, 2653 2653…, 5485 4854…</span>). Reading it as A1Z26 (1–9 = A–I), as two-digit A1Z26, as two-digit ASCII codes (both pairings) or as phone-key letters (the 1s have no letters) gives runs like “HGDE HGDE”. None of these readings contains a single common English word of three or more letters (<a href="work/readings_check.py">work/readings_check.py</a>).</li>
+  <li><b>Random or machine-generated digits.</b> The digit counts and the steps are both wildly non-uniform (§5).</li>
+  <li><b>π, e, √2, φ, ln 2.</b> See §6.</li>
+  <li><b>Changes from line to line.</b> Every visible line of both photos matches the cycle exactly. Per-position voting over all OCR reads gives the same 454 digits for both photos, with no second reading anywhere.</li>
+  <li><b>Font tricks.</b> The digits are evenly spaced (the line step is exactly constant), so the lines are not wrapped by the varying widths of the digits.</li>
+</ul>
+
+<h2 id="open">10. Open questions</h2>
+<ul>
+  <li>Which hotel, and who made the shade? The OP never named the hotel or came back with the staff's answer. The Aloft building manual names MDC for the “Binary Tweed” glass film, but not the shade supplier.</li>
+  <li>How wide is one printed line? The step only fixes it as 329 + 454k digits for photo 1 and 251 + 454k for photo 2. A photo of a whole shade, with both edges, would settle it, and would also show what causes the three irregular steps in photo 1.</li>
+  <li>Did all Aloft hotels with this print get the same 454-digit cycle? Two different shades, the two photos here, did. The 2021 Asheville print and the π print are different designs.</li>
+</ul>
+
+<h2 id="files">11. Files and method</h2>
+<ul>
+  <li><a href="work/ocr_tiles.py">work/ocr_tiles.py</a> and <a href="work/ocr_tiles_tsv.py">work/ocr_tiles_tsv.py</a>: tesseract 5, digits only, page mode 6, run on 900×700 tiles that overlap by half. Output: <a href="results/ocr_tiles.json">ocr_tiles.json</a>, <a href="results/ocr_words.json">ocr_words.json</a> and <a href="results/ocr_words_toporg.json">ocr_words_toporg.json</a>.</li>
+  <li><a href="work/assemble.py">work/assemble.py</a>: builds a k-mer graph from 869 OCR fragments (k = 10–16, k-mers seen at least 3 times). The walk closes into a cycle of <b>454</b> for every k. There are only two weak branches (3 votes against 25), both OCR slips. Output: <a href="results/cycle_454.txt">results/cycle_454.txt</a>.</li>
+  <li><a href="work/map_words.py">work/map_words.py</a>, <a href="work/consensus.py">work/consensus.py</a>, <a href="work/line_shifts.py">work/line_shifts.py</a> and <a href="work/build_transcription.py">work/build_transcription.py</a>: place each OCR word in the cycle by k-mer voting, chain the words into physical lines, vote per position, and measure the step between lines.</li>
+  <li><a href="work/analyze.py">work/analyze.py</a> → <a href="results/analysis.json">results/analysis.json</a>: digit counts, keypad-neighbour statistics with 20,000 shuffles, motifs and repeat lattices. <a href="work/constants_check.py">work/constants_check.py</a>: the π/e/√2/φ comparison. <a href="work/pi_design_check.py">work/pi_design_check.py</a>: the OCR check of the π shade.</li>
+  <li><a href="work/build_report.py">work/build_report.py</a> together with <a href="work/template.html">work/template.html</a> build this page. Full comment dump: <a href="work/comments_dump.txt">work/comments_dump.txt</a>.</li>
+</ul>
+</main>
+
+<script>
+const DATA = __DATA__;
+const CY = DATA.cycle, P = CY.length;
+const $ = id => document.getElementById(id);
+const mod = (a, n) => ((a % n) + n) % n;
+const LIGHT = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 62 : 38;
+const hue = i => `hsl(${Math.round(i / P * 360)},70%,${LIGHT}%)`;
+const DIGCOL = {'1':'#c0392b','2':'#d35400','3':'#b7950b','4':'#1e8449','5':'#117a65','6':'#2471a3','7':'#6c3483','8':'#a93226','9':'#5d6d7e'};
+
+/* ---------- viewer ---------- */
+let cur = 1, selLine = -1, sameIdx = -1;
+const PH = {1: {img: 'img/op_photo.jpg', w: 3000, h: 4000, rows: DATA.rows1},
+            2: {img: 'img/photo2.jpg', w: 4284, h: 5712, rows: DATA.rows2}};
+function slipSet(rows) { const s = new Set(); rows.forEach((r, i) => { const w = cur === 1 ? 329 : 251; if (r.sh != null && r.sh !== w) s.add(i + 1); }); return s; }
+function buildViewer() {
+  const ph = PH[cur], rows = ph.rows, slips = slipSet(rows);
+  $('photoImg').src = ph.img;
+  const svg = $('photoSvg'); svg.setAttribute('viewBox', `0 0 ${ph.w} ${ph.h}`);
+  let s = '';
+  rows.forEach((r, i) => {
+    const y0 = r.a + r.b * r.x0, y1 = r.a + r.b * r.x1;
+    s += `<line class="vis${slips.has(i) ? ' slip' : ''}" id="vl${i}" x1="${r.x0}" y1="${y0}" x2="${r.x1}" y2="${y1}"/>`;
+    s += `<line class="hit" data-i="${i}" x1="${r.x0}" y1="${y0}" x2="${r.x1}" y2="${y1}"/>`;
+  });
+  svg.innerHTML = s;
+  svg.querySelectorAll('line.hit').forEach(el => {
+    el.addEventListener('mouseenter', () => selectLine(+el.dataset.i));
+    el.addEventListener('click', () => selectLine(+el.dataset.i, true));
+  });
+  const mode = $('colMode').value;
+  let g = '';
+  rows.forEach((r, i) => {
+    let t = '';
+    for (let k = 0; k < r.n; k++) {
+      const ix = mod(r.s + k, P), d = CY[ix];
+      const st = mode === 'pos' ? ` style="color:${hue(ix)}"` : mode === 'dig' ? ` style="color:${DIGCOL[d]}"` : '';
+      t += `<span class="d" data-x="${ix}"${st}>${d}</span>`;
+    }
+    const lab = `${String(i).padStart(2)} @${String(r.s).padStart(3)}`;
+    g += `<span class="gl${slips.has(i) ? ' slip' : ''}" id="gl${i}"><span class="ln" data-i="${i}" title="line ${i}: starts at cycle index ${r.s}; step to next line ${r.sh ?? '-'}">${lab}</span>${t}</span>`;
+  });
+  $('grid').innerHTML = g;
+  $('grid').querySelectorAll('.ln').forEach(el => el.addEventListener('click', () => selectLine(+el.dataset.i, true)));
+  markMotif(); if (sameIdx >= 0) markSame(sameIdx);
+}
+function selectLine(i, scroll) {
+  const rows = PH[cur].rows;
+  if (selLine >= 0) { const a = $('vl' + selLine), b = $('gl' + selLine); a && a.classList.remove('cur'); b && b.classList.remove('cur'); }
+  selLine = i; $('vl' + i).classList.add('cur'); const gl = $('gl' + i); gl.classList.add('cur');
+  if (scroll) gl.scrollIntoView({block: 'nearest'});
+  const r = rows[i], w = cur === 1 ? 329 : 251;
+  const shTxt = r.sh == null ? 'last line' : (r.sh === w ? `+${r.sh} (regular)` : `<b>+${r.sh}</b> (irregular; regular is +${w})`);
+  $('vInfo').innerHTML = `Photo ${cur}, line <b>${i}</b>: ${r.n} digits, cycle positions ${r.s}–${mod(r.s + r.n - 1, P)}; step to the next line ${shTxt}.`;
+}
+function markSame(ix) {
+  document.querySelectorAll('.d.same, .c.same').forEach(e => e.classList.remove('same'));
+  sameIdx = ix; if (ix < 0) return;
+  document.querySelectorAll(`[data-x="${ix}"]`).forEach(e => e.classList.add('same'));
+}
+$('grid').addEventListener('mouseover', e => {
+  const t = e.target; if (!t.classList.contains('d')) return;
+  const ix = +t.dataset.x; markSame(ix);
+  const n = document.querySelectorAll(`#grid [data-x="${ix}"]`).length;
+  $('vInfo').innerHTML = `Cycle position <b>${ix}</b>, digit <b>${CY[ix]}</b>: seen <b>${n}</b> times in this photo (highlighted). Context: <span class="mono">${CY.slice(Math.max(0, ix - 8), ix)}<b>${CY[ix]}</b>${CY.slice(ix + 1, ix + 9)}</span>`;
+});
+function markMotif() {
+  document.querySelectorAll('#grid .d.mot').forEach(e => e.classList.remove('mot'));
+  const m = ($('motif').value || '').replace(/\D/g, ''); if (m.length < 2) return;
+  document.querySelectorAll('#grid .gl').forEach(gl => {
+    const ds = gl.querySelectorAll('.d'); const s = Array.from(ds).map(d => d.textContent).join('');
+    let p = s.indexOf(m); while (p >= 0) { for (let k = 0; k < m.length; k++) ds[p + k].classList.add('mot'); p = s.indexOf(m, p + 1); }
+  });
+}
+$('motif').addEventListener('input', markMotif);
+$('colMode').addEventListener('change', buildViewer);
+$('tab1').onclick = () => { cur = 1; selLine = -1; $('tab1').classList.add('on'); $('tab2').classList.remove('on'); buildViewer(); };
+$('tab2').onclick = () => { cur = 2; selLine = -1; $('tab2').classList.add('on'); $('tab1').classList.remove('on'); buildViewer(); };
+
+/* ---------- cycle printout ---------- */
+(function () {
+  let h = '';
+  for (let r = 0; r < P; r += 50) {
+    h += `<div><span class="ix">${r}</span>`;
+    for (let k = r; k < Math.min(P, r + 50); k++) { if (k > r && k % 10 === 0) h += '<span class="gap"></span>'; h += `<span class="c" data-x="${k}">${CY[k]}</span>`; }
+    h += '</div>';
+  }
+  $('cyc').innerHTML = h;
+  $('cyc').addEventListener('click', e => { const t = e.target; if (!t.classList.contains('c')) return; const ix = +t.dataset.x; markSame(ix); $('kpStart').value = ix; drawKP(); });
+})();
+
+/* ---------- digit table and transition matrix ---------- */
+const NUMPAD = {'7':[0,0],'8':[0,1],'9':[0,2],'4':[1,0],'5':[1,1],'6':[1,2],'1':[2,0],'2':[2,1],'3':[2,2]};
+const PHONE = {'1':[0,0],'2':[0,1],'3':[0,2],'4':[1,0],'5':[1,1],'6':[1,2],'7':[2,0],'8':[2,1],'9':[2,2]};
+const posName = (lay, d) => { if (!lay[d]) return 'outside the 3×3 block'; const [r, c] = lay[d]; return ['top', 'middle', 'bottom'][r] + ' ' + ['left', 'centre', 'right'][c]; };
+const adj = (a, b) => { if (a === b || !PHONE[a] || !PHONE[b]) return false; const [r1, c1] = PHONE[a], [r2, c2] = PHONE[b]; return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) === 1; };
+(function () {
+  const cnt = {}; for (const d of CY) cnt[d] = (cnt[d] || 0) + 1;
+  let h = '';
+  for (const d of '0123456789') h += `<tr><td class="num">${d}</td><td class="num">${cnt[d] || 0}</td><td class="num">${((cnt[d] || 0) / P * 100).toFixed(1)} %</td><td>${posName(NUMPAD, d)}</td><td>${posName(PHONE, d)}</td></tr>`;
+  document.querySelector('#digTab tbody').innerHTML = h;
+  const M = {}; for (let i = 0; i < P; i++) { const k = CY[i] + CY[(i + 1) % P]; M[k] = (M[k] || 0) + 1; }
+  let t = '<tr><th></th>' + '123456789'.split('').map(d => `<th>→${d}</th>`).join('') + '</tr>';
+  for (const a of '123456789') { t += `<tr><th>${a}</th>`; for (const b of '123456789') { const v = M[a + b] || 0; t += `<td class="${adj(a, b) ? 'adj' : ''}${v ? '' : ' z'}">${v}</td>`; } t += '</tr>'; }
+  $('matTab').innerHTML = t;
+  const A = DATA.ana;
+  const L = (arr) => arr.map(([r, c]) => `(${r}, ${c > 0 ? '+' : ''}${c})`).join('  ');
+  $('lat1').textContent = L(A.lattice_shift_329.filter(v => Math.abs(v[1]) <= 33));
+  $('lat2').textContent = L(A.lattice_shift_251.filter(v => Math.abs(v[1]) <= 33));
+  const pct = x => (x * 100).toFixed(1) + ' %';
+  $('kpStats').innerHTML = `
+   <tr><td>steps to a neighbouring key (3×3, diagonals count)</td><td class="num">${pct(A.keypad_king_adjacent_fraction)}</td><td class="num">mean ${pct(A.shuffle_king_mean)}, max ${pct(A.shuffle_king_max)}</td><td class="num">${pct(A.uniform_1to9_king_adjacent)}</td></tr>
+   <tr><td>steps to an edge-sharing key (no diagonals)</td><td class="num">${pct(A.keypad_orthogonal_fraction)}</td><td class="num">mean ${pct(A.shuffle_orth_mean)}, max ${pct(A.shuffle_orth_max)}</td><td class="num">29.6 %</td></tr>
+   <tr><td>steps of ±1 in value (neighbours on the number row)</td><td class="num">${pct(A.number_row_neighbour_fraction)}</td><td class="num">mean ${pct(A.shuffle_numrow_mean)}, max ${pct(A.shuffle_numrow_max)}</td><td class="num">19.8 %</td></tr>
+   <tr><td>doubled digits</td><td class="num">${A.doubles}</td><td class="num">≈ 67</td><td class="num">≈ 50</td></tr>
+   <tr><td>zeros</td><td class="num">0</td><td class="num">0</td><td class="num">≈ 45 (if 0–9)</td></tr>`;
+})();
+
+/* ---------- keypad tracer ---------- */
+let kpTimer = null;
+function keyXY(lay, d) { const [r, c] = lay[d]; return [50 + c * 100, 50 + r * 100]; }
+function drawKP(upto) {
+  const lay = $('kpLay').value === 'phone' ? PHONE : NUMPAD;
+  const st = mod(+$('kpStart').value || 0, P), len = +$('kpLen').value; $('kpLenV').textContent = len;
+  const win = Array.from({length: len}, (_, k) => CY[mod(st + k, P)]);
+  const n = upto == null ? len : upto;
+  const cnt = {}; for (const d of CY) cnt[d] = (cnt[d] || 0) + 1;
+  let s = '';
+  for (const d of '123456789') { const [x, y] = keyXY(lay, d); s += `<rect x="${x - 44}" y="${y - 44}" width="88" height="88" rx="10"/><circle class="heat" cx="${x}" cy="${y}" r="${6 + 36 * Math.sqrt(cnt[d] / 106)}"/>`; }
+  if (n >= 2) {
+    // small jitter so that repeated loops stay visible
+    const pts = win.slice(0, n).map((d, k) => { const [x, y] = keyXY(lay, d); const j = (k % 7 - 3) * 2.2; return [x + j, y + j]; });
+    s += `<path class="trail" d="M${pts.map(p => p.join(',')).join(' L')}"/>`;
+    const [lx, ly] = pts[pts.length - 1]; s += `<circle class="pos" cx="${lx}" cy="${ly}" r="7"/>`;
+  }
+  for (const d of '123456789') { const [x, y] = keyXY(lay, d); s += `<text x="${x - 26}" y="${y - 26}">${d}</text>`; }
+  $('kpSvg').innerHTML = s;
+  let a = 0; for (let k = 0; k + 1 < len; k++) if (adj(win[k], win[k + 1])) a++;
+  $('kpTxt').innerHTML = `positions ${st}–${mod(st + len - 1, P)}: <b>${win.slice(0, n).join('')}</b>${win.slice(n).join('')}\nneighbouring-key steps in this window: ${a} of ${len - 1}`;
+  document.querySelectorAll('#cyc .c.win').forEach(e => e.classList.remove('win'));
+  for (let k = 0; k < len; k++) { const e = document.querySelector(`#cyc .c[data-x="${mod(st + k, P)}"]`); e && e.classList.add('win'); }
+}
+['kpStart', 'kpLen', 'kpLay'].forEach(id => $(id).addEventListener('input', () => { clearInterval(kpTimer); drawKP(); }));
+$('kpPlay').onclick = () => { clearInterval(kpTimer); let k = 1; const len = +$('kpLen').value; kpTimer = setInterval(() => { k++; drawKP(k); if (k >= len) clearInterval(kpTimer); }, 220); };
+
+/* ---------- pattern finder ---------- */
+function findPat() {
+  const q = ($('pfIn').value || '').replace(/\D/g, '');
+  if (!q) { $('pfOut').textContent = 'Type some digits.'; return; }
+  const CC = CY + CY + CY.slice(0, Math.max(0, q.length));
+  const hits = []; for (let i = 0; i < P; i++) if (CC.substr(i, q.length) === q) hits.push(i);
+  let out = `${q.length} digits; zeros: ${(q.match(/0/g) || []).length}; `;
+  let a = 0; for (let k = 0; k + 1 < q.length; k++) if (adj(q[k], q[k + 1])) a++;
+  out += q.length > 1 ? `neighbouring-key steps: ${a}/${q.length - 1} (${(a / (q.length - 1) * 100).toFixed(0)} %; the shade cycle has 92 %)\n` : '\n';
+  if (hits.length) out += `FOUND in the cycle at position${hits.length > 1 ? 's' : ''} ${hits.join(', ')}.`;
+  else {
+    let best = [1e9, -1];
+    if (q.length <= P) for (let i = 0; i < P; i++) { let m = 0; for (let k = 0; k < q.length; k++) if (CC[i + k] !== q[k]) m++; if (m < best[0]) best = [m, i]; }
+    out += `Not in the cycle exactly. Closest stretch: position ${best[1]} with ${best[0]} mismatch(es): ${CC.substr(best[1], q.length)}`;
+    if (q.includes('0')) out += `\nIt contains a 0, so it cannot come from this shade's cycle. Is it the π design?`;
+  }
+  $('pfOut').textContent = out;
+}
+$('pfGo').onclick = findPat; $('pfIn').addEventListener('keydown', e => { if (e.key === 'Enter') findPat(); });
+
+/* ---------- layout simulator ---------- */
+const SLIPS1 = {12: 356 - 329, 13: 228 - 329, 24: 23 - 329};   // extra offset applied when entering these lines
+function simulate() {
+  const W = +$('simW').value, S = +$('simS').value, R = Math.min(200, +$('simR').value), C = Math.min(200, +$('simC').value);
+  const useSlip = $('simSlip').checked;
+  let s = S, h = '', match = 0, tot = 0, prevD = null;
+  for (let r = 0; r < R; r++) {
+    if (r > 0) { s += W; if (useSlip && SLIPS1[r] != null) s += SLIPS1[r]; }
+    let line = '';
+    for (let c = 0; c < C; c++) { const ix = mod(s + c, P); line += `<span style="color:${hue(ix)}">${CY[ix]}</span>`; }
+    h += line + '\n';
+    const ref = DATA.rows1[r];
+    if (ref && ref.x0 < 100 && useSlip && W === 329 && S === 311) {
+      let d = mod(ref.s - s, P); if (d > P / 2) d -= P;          // where the photo's left edge cuts this line
+      if (prevD !== null) { tot++; if (Math.abs(d - prevD) <= 1) match++; }
+      prevD = d;
+    }
+  }
+  $('sim').innerHTML = h;
+  $('simChk').textContent = tot ? `photo 1 check: ${match}/${tot} line-to-line steps agree with the photo (the photo's slanted left edge drifts 0→7 columns from top to bottom)` : '';
+}
+['simW', 'simS', 'simR', 'simC', 'simSlip'].forEach(id => $(id).addEventListener('input', simulate));
+document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { const [w, s, r, c, sl] = b.dataset.pre.split(',').map(Number); $('simW').value = w; $('simS').value = s; $('simR').value = r; $('simC').value = c; $('simSlip').checked = !!sl; simulate(); });
+
+buildViewer(); drawKP(); findPat(); simulate();
+</script>
+</body>
+</html>

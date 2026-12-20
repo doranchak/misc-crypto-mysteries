@@ -110,6 +110,9 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "snake-lines-2138": ("snake-lines-2138/src/layer2_png/snake_lines_2138_layer2.png", (18, 0, 1518, 1000), None),
+    "aloft-hotel-shade-numbers": ("aloft-hotel-shade-numbers/src/heu5r1kuvh6h1.jpeg", (0, 300, 1500, 1300), None),
+    "banishing-ritual-work-note": ("banishing-ritual-work-note/src/kz2me6debsqh1.jpeg", (540, 750, 2300, 1460), None),
     "pippinpaddleopsicus-semicircle-script": ("pippinpaddleopsicus-semicircle-script/src/original_gv4u4wu3otlc1.jpeg", (160, 60, 1860, 1000), None),
     "david-choe-gooong-gooong-language": ("david-choe-gooong-gooong-language/src/originals/page2_l8dv4p4k0cqa1.jpg", (1250, 2280, 2940, 3407), None),
     "many-alphabets-coded-message": ("many-alphabets-coded-message/src/6b925hnjhl7z.jpg", (200, 780, 2050, 2010), None),
@@ -365,7 +368,6 @@ SPEC = {
     "oculus-sapientiam-cipher": ("oculus-sapientiam-cipher/src/original.png", (0, 0, 2100, 1400), None),
     "chatelard-rune-poster": ("chatelard-rune-poster/poster_scan.jpg", (0, 0, 1932, 1288), None),
     "imhere009-notebook-script": ("imhere009-notebook-script/src/codes_18q794h_sample.jpeg", (210, 280, 1560, 1180), None),
-    "found-notes-help-solve": ("found-notes-help-solve/img/note1-pink-note.jpg", (0, 0, 1110, 740), None),
     "deeper-youtube-arg": ("deeper-youtube-arg/img/spec/5O6_enochian.jpg", (0, 0, 840, 560), None),
     "jkaamaine-six-glyph-cipher": ("jkaamaine-six-glyph-cipher/src/img.jpg", (130, 400, 2330, 1867), None),
 }
