@@ -110,6 +110,8 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "kubricks-encoded-message": ("kubricks-encoded-message/src/reddit-image/gs048sl1onaa1.jpg", (64, 228, 440, 478), None),
+    "tribunal95-challenges": ("tribunal95-challenges/img/ch10_grid.jpg", (0, 33, 834, 867), None),
     "transcending-the-horizon-symbols": ("transcending-the-horizon-symbols/img/post_text.png", (20, 85, 1180, 410), None),
     "snake-lines-2138": ("snake-lines-2138/src/layer2_png/snake_lines_2138_layer2.png", (18, 0, 1518, 1000), None),
     "aloft-hotel-shade-numbers": ("aloft-hotel-shade-numbers/src/heu5r1kuvh6h1.jpeg", (0, 300, 1500, 1300), None),
