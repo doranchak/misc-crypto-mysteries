@@ -1,0 +1,191 @@
+"""Summarise the open-SWET survey: swet_open/results/summary.tsv, summary.json and the
+HTML fragment section12.html that build_report.py inserts into index.html.
+
+Inputs: swet_open/entries.json (catalogue metadata), transcripts/*.txt, results/bank.json,
+results/fresh/*.json, results/notes.json (hand-written gists and statuses, optional),
+results/bank_controls.json and results/fresh/*.ctl*.json (controls).
+"""
+import glob
+import html
+import json
+from pathlib import Path
+
+import swet
+import swet_batch as sb
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+OPEN = ROOT / "swet_open"
+RES = OPEN / "results"
+
+READ, PART = -2.45, -2.85          # bank thresholds (null max over 48 controls: see bank_controls.json)
+FREAD, FPART = -2.45, -2.80        # fresh thresholds (null max over 8 width searches: see fresh/*.ctl*)
+LREAD = -2.85                      # Latin-table trigram score (German readings -2.4..-2.8; next best -2.93, garble)
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def load(p, default):
+    return json.loads(Path(p).read_text(encoding="utf-8")) if Path(p).exists() else default
+
+
+def structural(path):
+    p = sb.parse(path)
+    if p is None:
+        return {}
+    b = p["body"]
+    out = dict(opener=p["opener"], groups=len(b), unknown=sum(f.count("?") for f in b))
+    if len(b) >= 14:
+        ind = swet.indicators(b)
+        out.update(ind={k: ind[k] for k in "acebx" if k in ind},
+                   agree_order=ind["a"] in (ind["b"], ind["e"]), agree_len=ind["c"] in (ind["e"], ind["b"]))
+    return out
+
+
+def verdict(bank, fresh, notes):
+    if notes.get("status"):
+        return notes["status"]
+    bb = (bank or {}).get("best") or []
+    b0 = bb[0] if bb else None
+    lat = (bank or {}).get("latin")
+    if b0 and b0["lm"] >= READ:
+        return "read (bank order)"
+    if lat and lat["score"] >= LREAD:
+        return "read (Latin table, German)" if lat["lang"] == "de" else "read (Latin table, French)"
+    fr = (fresh or {}).get("results") or []
+    f0 = fr[0] if fr else None
+    if f0 and f0["lm"][0] >= FREAD:
+        return "read (new order)"
+    if b0 and b0["lm"] >= PART:
+        return "read in part (bank order)"
+    if f0 and f0["lm"][0] >= FPART:
+        return "read in part (new order)"
+    return "not read"
+
+
+def main():
+    E = load(OPEN / "entries.json", {})
+    ents, excluded = E.get("entries", {}), E.get("excluded", {})
+    bank = load(RES / "bank.json", {})
+    notes = load(RES / "notes.json", {})
+    fresh = {}
+    for f in glob.glob(str(RES / "fresh" / "*.json")):
+        k = Path(f).stem
+        if ".ctl" in k:
+            continue
+        fresh[k] = load(f, {})
+    # joint / single searches in results/joint: one file per search, several messages each
+    for f in sorted(glob.glob(str(RES / "joint" / "*.json"))):
+        k = Path(f).stem
+        if ".ctl" in k:
+            continue
+        d = load(f, {})
+        if not d.get("results"):
+            continue
+        top = d["results"][0]
+        for j, path in enumerate(d["paths"]):
+            mid = Path(path).stem
+            rec = dict(paths=[path], lengths=[d["lengths"][j]], fills=[d["fills"][j]], search=k,
+                       results=[dict(pair_score=top["pair_score"], lm=[top["lm"][j]], width=top["width"],
+                                     order=top["order"], texts=[top["texts"][j]])])
+            old = fresh.get(mid)
+            if old is None or old["results"][0]["lm"][0] < rec["results"][0]["lm"][0]:
+                fresh[mid] = rec
+    rows = []
+    ids = sorted(set(list(ents.keys()) + ["6254", "6341"]), key=lambda x: int(x))
+    for i in ids:
+        e = ents.get(i, {})
+        tr = OPEN / "transcripts" / f"{i}.txt"
+        n = notes.get(i, {})
+        st = structural(tr) if tr.exists() else {}
+        def lmb(r):
+            return r["best"][0]["lm"] if r and r.get("best") else -99
+        def lmf(r):
+            return r["results"][0]["lm"][0] if r and r.get("results") else -99
+        bk = max([bank.get(i), bank.get(i + "b")], key=lmb)
+        fr = max([fresh.get(i), fresh.get(i + "b")], key=lmf)
+        if n.get("gist") is None and lmb(bank.get(i + "b")) > lmb(bank.get(i)):
+            n = dict(n, **notes.get(i + "b", {}))
+        if i == "6254":
+            v = "read (bank order, 090b) - §1-11"
+        elif not tr.exists():
+            v = n.get("status") or "not transcribed"
+        else:
+            v = verdict(bk, fr, n)
+        best = None
+        if bk and bk.get("best"):
+            best = dict(src="bank", lm=bk["best"][0]["lm"], order=bk["best"][0]["order_label"],
+                        width=len(bk["best"][0]["order"]), edit=bk["best"][0]["edit"],
+                        length=bk["best"][0]["length"], text=bk["best"][0]["text"])
+        if fr and fr.get("results"):
+            f0 = fr["results"][0]
+            if best is None or f0["lm"][0] > best["lm"] + 0.05:
+                best = dict(src="fresh", lm=f0["lm"][0],
+                            order=f"new w{f0['width']}" + (f" ({fr['search']})" if fr.get("search") else ""),
+                            width=f0["width"],
+                            edit="", length=fr["lengths"][0], text=f0["texts"][0])
+        lat = (bk or {}).get("latin")
+        if lat and lat["score"] >= LREAD:
+            best = dict(src="latin", lm=lat["score"], order=lat["order_label"] + " · Latin table",
+                        width=len(lat.get("order") or []), edit=lat.get("edit", ""), length=lat.get("length"),
+                        text=lat["text"])
+        rows.append(dict(id=i, title=e.get("title", ""), date=e.get("date", ""), pages=e.get("pages", []),
+                         structural=st, verdict=v, best=best, latin=lat, note=n.get("gist", ""),
+                         reading=n.get("reading", ""), en=n.get("en", "")))
+    (RES / "summary.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    with open(RES / "summary.tsv", "w", encoding="utf-8") as f:
+        f.write("catalogue\tdate\ttitle\tgroups\tindicators\tverdict\tsource\torder\tlm\tliteral_start\n")
+        for r in rows:
+            st, b = r["structural"], r["best"] or {}
+            ind = st.get("ind", {})
+            f.write(f"{r['id']}\t{r['date']}\t{r['title']}\t{st.get('groups', '')}\t"
+                    f"{ind.get('a', '')}/{ind.get('c', '')}|{ind.get('e', '')}/{ind.get('b', '')}\t{r['verdict']}\t"
+                    f"{b.get('src', '')}\t{b.get('order', '')}\t{b.get('lm', '')}\t{b.get('text', '')[:80]}\n")
+    from collections import Counter
+    cnt = Counter(r["verdict"].split(" (")[0] for r in rows)
+    print(cnt)
+    (RES / "section12.html").write_text(render(rows, excluded, cnt), encoding="utf-8")
+
+
+def render(rows, excluded, cnt):
+    bc = load(RES / "bank_controls.json", {})
+    ctl = []
+    for f in sorted(glob.glob(str(RES / "fresh" / "*.ctl*.json"))):
+        d = load(f, {})
+        if d.get("results"):
+            ctl.append(d["results"][0]["lm"][0])
+    o = []
+    o.append('<div class="card"><table class="sw"><thead><tr><th>Catalogue</th><th>Date</th><th>Dispatch</th>'
+             '<th>Groups</th><th>Indicators<br><span class="small">order/length · late</span></th><th>Outcome</th>'
+             '<th>Order</th><th>Score</th><th>Decoded start / gist</th></tr></thead><tbody>')
+    for r in rows:
+        st, b = r["structural"], r["best"] or {}
+        ind = st.get("ind", {})
+        indtxt = (f"{ind.get('a', '')}/{ind.get('c', '')} · {ind.get('e', '')}/{ind.get('b', '')}" if ind else "")
+        agree = "" if not ind else (" ✓" if st.get("agree_order") and st.get("agree_len") else "")
+        cls = ("ok" if r["verdict"].startswith("read (") else "part" if r["verdict"].startswith("read in part")
+               else "no")
+        txt = r["note"] or b.get("text", "")[:90]
+        link = f'<a href="swet_open/transcripts/{r["id"]}.txt">{esc(r["id"])}</a>' if st else esc(r["id"])
+        if r["id"] == "6254":
+            link = '<a href="#transcription">6254</a>'
+        o.append(f'<tr class="{cls}"><td>{link}</td><td class="nw">{esc(r["date"])}</td>'
+                 f'<td>{esc(r["title"])}</td><td>{st.get("groups", "")}</td>'
+                 f'<td class="mono nw">{esc(indtxt)}{agree}</td><td>{esc(r["verdict"])}</td>'
+                 f'<td class="mono">{esc(b.get("order", ""))}</td><td class="mono">{b.get("lm", "")}</td>'
+                 f'<td class="{"" if r["note"] else "mono "}small">{esc(txt)}</td></tr>')
+    o.append("</tbody></table></div>")
+    head = []
+    head.append(f'<p class="small">Bank controls: {bc.get("n", "?")} shuffled-group copies run through the whole bank phase gave at best '
+                f'{bc.get("max", "?")} (median {bc.get("median", "?")}). Fresh-search controls ({len(ctl)} full width searches on shuffled copies) '
+                f'gave at best {max(ctl) if ctl else "?"}. Thresholds used: read ≥ {READ} (bank) / {FREAD} (fresh); '
+                f'read in part ≥ {PART} (bank) / {FPART} (fresh), on the 5-gram score per letter.</p>')
+    ex = "; ".join(f"{k}: {v}" for k, v in excluded.items())
+    head.append(f'<p class="small">Not attempted ({len(excluded)}): {esc(ex)}.</p>')
+    return "\n".join(head + o)
+
+
+if __name__ == "__main__":
+    main()

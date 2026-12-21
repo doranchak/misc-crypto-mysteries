@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcending the Horizon: an Alt-code symbol letter, cracked (chained Vigenère, elimination alphabet, Josephus word shuffle)</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#6b3fa0;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --orange:#b4501a;--orange-soft:#fbe7da;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --glyph:"Segoe UI Symbol","Apple Symbols","Arial Unicode MS","DejaVu Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1120px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em;line-height:1.25}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:13px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px}
+.answer{border:1px solid var(--line);border-radius:10px;background:#fffef9;padding:14px 22px;font:16px/1.65 Georgia,"Times New Roman",serif}
+.answer p{margin:8px 0}
+.answer .hdr b{color:var(--accent);font-size:18px}
+.hint{display:inline-block;background:var(--orange-soft);color:var(--orange);border:1px solid #e9b796;border-radius:5px;padding:0 6px;font:600 13px/1.6 -apple-system,Segoe UI,sans-serif;letter-spacing:.03em}
+.gap{color:var(--muted);font-family:var(--mono);font-size:13px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin-top:22px}
+nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px}
+@media (max-width:700px){nav.toc ol{columns:1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);font-size:14px}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+td.g,span.g{font-family:var(--glyph);font-size:20px}
+td.c{text-align:center;font-family:var(--mono)}
+.wide{overflow-x:auto}
+table.grid26 td,table.grid26 th{text-align:center;padding:3px 4px;font-family:var(--mono);font-size:13px;min-width:26px}
+table.grid26 th{text-transform:none}
+table.grid26 td.g{font-family:var(--glyph);font-size:19px}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps>li{counter-increment:s;position:relative;padding:8px 10px 8px 44px;border-bottom:1px solid var(--line)}
+.steps>li:before{content:counter(s);position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:600 13px/24px sans-serif;text-align:center}
+pre.post{font-family:var(--glyph);font-size:17px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;max-height:420px;overflow:auto}
+pre.check{font:12.5px/1.45 var(--mono);background:var(--soft);padding:10px 12px;border-radius:6px;overflow-x:auto;white-space:pre-wrap}
+img.shot{max-width:100%;border:1px solid var(--line);border-radius:8px}
+/* visualizer */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.vz{display:flex;flex-wrap:wrap;gap:10px 6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:560px;overflow:auto}
+.vz .lnbr{flex-basis:100%;height:0;border-top:1px dashed var(--line);margin:2px 0}
+.w{display:inline-flex;flex-direction:column;align-items:flex-start;border-radius:5px;padding:2px 3px;cursor:pointer;border:1px solid transparent}
+.w:hover,.w.hl{background:#ffd54a55;border-color:#c48a00}
+.w .r{font-family:var(--mono);font-size:13px;letter-spacing:.12em;white-space:pre;line-height:1.35}
+.w .rg{font-family:var(--glyph);font-size:19px;letter-spacing:.05em;white-space:pre;line-height:1.3}
+.w .rk{color:#98a1ad;font-size:11px}
+.w .rp{color:var(--accent);font-weight:700}
+.w.h .rp{color:var(--orange)}
+.legend{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.legend span{margin-right:14px}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:8px;min-height:90px;font-size:14px}
+.detail table{width:auto;font-size:13px}
+#method td.mono,#t-keys td.mono{white-space:nowrap}
+.detail td,.detail th{padding:2px 7px;text-align:center}
+.order{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+@media (max-width:860px){.order{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.chip{font:12.5px/1.4 var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--soft);cursor:pointer}
+.chip sup{color:var(--muted);font-size:9.5px;margin-right:3px}
+.chip.hl{background:#ffd54a;border-color:#c48a00}
+.chip.slip{border-color:#c62828;border-width:2px}
+.chip.empty{color:var(--muted);background:#fff;border-style:dashed}
+.chip.hintc{background:var(--orange-soft);color:var(--orange)}
+/* codec */
+textarea,input[type=text]{width:100%;font:14px var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+textarea.gl{font-family:var(--glyph);font-size:16px}
+input[type=text].short{width:220px}
+input[type=number]{width:60px;font:14px var(--mono)}
+.out{font:14px/1.6 var(--mono);background:var(--soft);border-radius:6px;padding:8px 10px;margin-top:6px;white-space:pre-wrap;word-break:break-word;min-height:2.2em}
+.out.gl{font-family:var(--glyph);font-size:17px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0}
+button{font:inherit;font-size:14px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+ul.notes li{margin:6px 0}
+footer{max-width:1120px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>“Transcending the Horizon: A Journey in Symbols and Digits”: a letter written in Alt-code symbols, cracked</h1>
+<div class="sub">Source: <a href="https://www.reddit.com/r/codes/comments/1eapq8p/transcending_the_horizon_a_journey_in_symbols_and/">r/codes 1eapq8p</a>, posted 2024-07-24 by <a href="https://www.reddit.com/user/TheLeocode/">u/TheLeocode</a> (also in r/puzzles, r/ciphers and r/Cipher). Text-only post: 2,661 letters written as 26 DOS “Alt-code” symbols (☺ ☻ ♥ ♦ … →), with the spaces and punctuation left in.</div>
+<div class="status">Solved: every word decrypts, the key chain and both extra layers are rebuilt, and the result fits all of the OP’s hints</div>
+</header>
+<main>
+
+<section id="answer">
+<h2>What it says</h2>
+<div class="answer">
+%%ANSWER%%
+</div>
+<p class="small muted">Orange boxes are the hint phrases. They are enciphered with one layer fewer than the rest (see <a href="#method">method</a>). The three essay paragraphs are shown in their restored word order. In the ciphertext their word groups are shuffled. <span class="gap">[…]</span> marks a group slot that holds no words in the post (one in paragraph B, two in paragraph C). The last line quotes Galileo: “Mathematics is the language in which God has written the universe”, the usual paraphrase of <i>Il Saggiatore</i> (1623).</p>
+<p><b>Method in one line:</b> symbol = Alt code 1–26 = letter A–Z. Each section is then a Vigenère cipher whose key is the <i>longest ciphertext word of the section before</i> (“THINK BIG”), starting from <code>VIGENERE</code>, the acrostic of line 1. The message text was first turned into numbers with an elimination alphabet (“ONE OFF, TWO OFF”: B D G K P V E O Z Q H Y W X F N I C M J S U R L T A = 1…26). The three essay paragraphs also had their word groups shuffled by a Josephus count (every 2nd group of 4 words, every 3rd group of 3, every 4th group of 2).</p>
+</section>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+<li><a href="#source">Source, the OP’s hints, credits</a></li>
+<li><a href="#original">The original post</a></li>
+<li><a href="#method">How the cipher works (5 layers)</a></li>
+<li><a href="#keys">Full key tables</a></li>
+<li><a href="#viz">Visualizer: cipher ↔ plaintext, word by word</a></li>
+<li><a href="#order">Visualizer: the Josephus word shuffle</a></li>
+<li><a href="#transcription">Transcription</a></li>
+<li><a href="#codec">Encoder / decoder</a></li>
+<li><a href="#found">How it was found (statistics and dead ends)</a></li>
+<li><a href="#open">Open questions</a></li>
+<li><a href="#files">Files</a></li>
+</ol>
+</nav>
+
+<section id="source">
+<h2>Source, the OP’s hints, credits</h2>
+<ul class="notes">
+<li>Post: <a href="https://www.reddit.com/r/codes/comments/1eapq8p/transcending_the_horizon_a_journey_in_symbols_and/">r/codes 1eapq8p</a>, “Transcending the Horizon: A Journey in Symbols and Digits”, by <a href="https://www.reddit.com/user/TheLeocode/">u/TheLeocode</a>, 2024-07-24 02:00:52 UTC, flair “Unsolved”. The text was later removed (<code>removed_by_category: automod_filtered</code>; the archive’s second snapshot shows “[removed]”). The first snapshot kept the full text.</li>
+<li>The same text was cross-posted by the OP as <a href="https://www.reddit.com/r/puzzles/comments/1eapmkb/">r/puzzles 1eapmkb</a> (01:56:04 UTC), <a href="https://www.reddit.com/r/ciphers/comments/1eapnhf/">r/ciphers 1eapnhf</a> (01:57:18) and <a href="https://www.reddit.com/r/Cipher/comments/1eaywob/">r/Cipher 1eaywob</a> (11:17:31). Only whitespace differs between the four copies.</li>
+<li>The OP’s hint comments, all on 2024-07-24 (UTC):
+ <ul>
+ <li>r/ciphers, 10:20 (<a href="https://www.reddit.com/r/ciphers/comments/1eapnhf/_/leopsll/">leopsll</a>): “I assure you that the message has a meaning, but does not have a simple one step solution. Each of the codes can be shifted to an alternative (hint hint)”.</li>
+ <li>r/codes, 10:40 (<a href="https://www.reddit.com/r/codes/comments/1eapq8p/_/leorpj3/">leorpj3</a>): “V sbyybjrq gur ehyrf”, ROT13 for “I followed the rules”.</li>
+ <li>r/codes, 10:41 (<a href="https://www.reddit.com/r/codes/comments/1eapq8p/_/leorwrb/">leorwrb</a>): “Haha! Best of luck on the code. If only there were alternative symbols. A is the loneliest number.”</li>
+ <li>r/Cipher, 15:09 (<a href="https://www.reddit.com/r/Cipher/comments/1eaywob/_/lepvxel/">lepvxel</a>): “Hint: The codes can be viewed alternatively. A is the loneliest number.” (spoiler-tagged)</li>
+ <li>r/codes, 15:33 (<a href="https://www.reddit.com/r/codes/comments/1eapq8p/_/leq0fv9/">leq0fv9</a>): “Hint: There is an alternative number for each character. B can be as bad as A.” (spoiler-tagged)</li>
+ </ul>
+ “Alternative” points to <b>Alt codes</b>: on a Windows keyboard Alt+1 types ☺, Alt+2 ☻ … Alt+26 →. “A is the loneliest number” / “B can be as bad as A” (Three Dog Night: “One is the loneliest number… two can be as bad as one”) says A = 1 and B = 2.</li>
+<li>Archive data: post from <a href="https://api.pullpush.io/reddit/search/submission/?ids=1eapq8p">PullPush submission/?ids=1eapq8p</a>, OP history from <a href="https://api.pullpush.io/reddit/search/comment/?author=TheLeocode&amp;size=100">PullPush comment/?author=TheLeocode</a> and <a href="https://api.pullpush.io/reddit/search/submission/?author=TheLeocode&amp;size=100">submission/?author=TheLeocode</a> (saved in <a href="src/pullpush/">src/pullpush/</a>). Arctic Shift returned Cloudflare error 1033 and PullPush’s <code>link_id</code> comment search timed out all session (2026-12-21). So the <b>other commenters’ messages</b> (the 7 comments on the r/codes thread, the parents <code>leoqfiw</code>, <code>lepwtzd</code> and <code>lencxfb</code> of the OP’s replies) <b>could not be read</b>. As far as the archive shows, the thread stayed “Unsolved”, and the OP never posted the answer.</li>
+<li>Decipherment, key-chain and shuffle reconstruction: this report (2026-12-21). The plaintext was not solved in any thread or comment that could be read.</li>
+</ul>
+</section>
+
+<section id="original">
+<h2>The original post</h2>
+<p class="small muted">The post is plain text. This is the exact <code>selftext</code> from the archive (line breaks kept). A picture of it is in <a href="img/post_text.png">img/post_text.png</a>.</p>
+<pre class="post" id="posttext"></pre>
+</section>
+
+<section id="method">
+<h2>How the cipher works (5 layers)</h2>
+<ol class="steps">
+<li><b>Symbols → numbers → letters (Alt codes).</b> Every symbol is the glyph the IBM PC (code page 437) shows for a control code: Alt+1 = ☺ … Alt+26 = →. Only codes 1–26 occur, and A = 1 … Z = 26. Spaces, commas, full stops, apostrophes, a hyphen and a semicolon are left as they are, so the word lengths show.</li>
+<li><b>Line 1 is plain</b> once you do that: <i>VENTURING INTO GALAXIES, EARTH NEEDS EXTRA RESOURCES, EVENTUALLY.</i> Its initials spell <b>VIGENERE</b>, which is both the cipher and the first key.</li>
+<li><b>Vigenère with a chained key.</b> Standard tableau (key letter A = shift 0), cipher = plain + key (mod 26). The key runs over the letters only and restarts at the start of each section. Line 2 uses <code>VIGENERE</code>. Every later section uses the <b>first longest ciphertext word of the section before</b>. Line 2 ends with the instruction “THINK BIG”, which is how you know which word:
+ <table style="margin-top:6px">
+ <tr><th>section</th><th>key (period)</th><th>taken from</th></tr>
+ <tr><td>Line 2</td><td class="mono" style="white-space:nowrap">VIGENERE (8)</td><td>acrostic of line 1</td></tr>
+ <tr><td>Paragraph A</td><td class="mono">WTXDRUTHVCH (11)</td><td>line 2, word 3 = <i>INHABITANTS</i> (the only 11-letter word)</td></tr>
+ <tr><td>Paragraph B</td><td class="mono">XWAPDUXVZWTII (13)</td><td>paragraph A, word 4 = <i>UNPRECEDENTED</i> (first of four 13-letter words; the others are SUPERVOLCANIC, BREAKTHROUGHS, TECHNOLOGICAL)</td></tr>
+ <tr><td>Paragraph C</td><td class="mono">OXVSGTZAMBUSNSYB (16)</td><td>paragraph B, word 20 = <i>ENTREPRENEURSHIP</i> (first of two 16-letter words; the other is EXTRATERRESTRIAL at word 102)</td></tr>
+ <tr><td>Closing</td><td class="mono">VBFQYEYZHDVBT (13)</td><td>paragraph C, word 2 = <i>UNPRECEDENTED</i> (first of five 13-letter words), running on across all three closing lines</td></tr>
+ </table></li>
+<li><b>Elimination alphabet (message text only).</b> Before the Vigenère step, each letter of the actual message was swapped for its rank in an alphabet built by counting off letters in a circle. Start on A and count 1 → <b>B</b> is out. Count 2 → <b>D</b> is out (C is skipped). Count 3 → <b>G</b>, then count 4 → <b>K</b>, and so on, going round the shrinking circle. Removal order: <code>B D G K P V E O Z Q H Y W X F N I C M J S U R L T A</code> = ranks 1…26. The rank (1 = A, 2 = B, …) is the letter that gets enciphered. “ONE OFF, TWO OFF” in the last line describes this. The <span class="hint">hint</span> phrases (THINK BIG, KEEP GOING, BELIEVE, LIVE and the Galileo line) skip this layer: they are plain Vigenère. All this is the same as a Quagmire I cipher whose plaintext alphabet is that removal order.</li>
+<li><b>Josephus word-group shuffle (essay paragraphs only).</b> Each paragraph’s words were cut into groups and the groups stood in a circle. Counting round, every k-th group was taken out and written down. Paragraph A: groups of 4 words, every 2nd. Paragraph B: groups of 3, every 3rd. Paragraph C: groups of 2, every 4th. The paragraph’s hint word(s) come last. Paragraph B is an exact Josephus permutation. A and C each have one counting slip, and B and C have empty slots (details in <a href="#order">the shuffle visualizer</a>).</li>
+</ol>
+<p class="small">Worked example, the first word of paragraph A: <span class="g">§♦♦</span> = Alt 21, 4, 4 = <code>U D D</code>. Key <code>W T X</code> (shifts 22, 19, 23): U−W = 24, D−T = 10, D−X = 6 (mod 26). Those numbers are 0-based ranks, so ranks 25, 11, 7 in the elimination alphabet = <b>T H E</b>.</p>
+</section>
+
+<section id="keys">
+<h2>Full key tables</h2>
+<h3>Symbol ↔ Alt code ↔ letter (with counts in the post)</h3>
+<div class="wide"><table class="grid26" id="t-glyph"></table></div>
+<h3>Elimination alphabet (layer 4), both directions</h3>
+<p class="small muted">Plain letter → rank (the letter that is fed to the Vigenère step), and rank → plain letter. Rank 26 counts as 0 (mod 26).</p>
+<div class="wide"><table class="grid26" id="t-elim1"></table></div>
+<div class="wide" style="margin-top:8px"><table class="grid26" id="t-elim2"></table></div>
+<h3>Combined: what each symbol means under each key letter</h3>
+<p class="small muted">For message text, symbol <i>s</i> under key letter <i>K</i> decrypts to the letter in row K, column <i>s</i>. Hint text uses the ordinary Vigenère tableau. This is the Quagmire-I table for the elimination alphabet. Only the key letters used in the post are listed.</p>
+<div class="wide"><table class="grid26" id="t-combo"></table></div>
+<h3>Section keys</h3>
+<div class="wide"><table id="t-keys"></table></div>
+<h3>Josephus parameters of the three essay paragraphs</h3>
+<div class="wide"><table id="t-jos"></table></div>
+</section>
+
+<section id="viz">
+<h2>Visualizer: cipher ↔ plaintext, word by word</h2>
+<div class="legend"><span>row 1: symbols</span><span>row 2: Alt-code letters</span><span style="color:#98a1ad">row 3: key letters</span><span style="color:var(--accent)">row 4: plaintext</span><span style="color:var(--orange)">orange = hint text (no elimination layer)</span></div>
+<div class="tabs" id="vz-tabs"></div>
+<div class="vz" id="vz"></div>
+<div class="detail" id="vz-detail"><span class="muted">Hover a word to see the arithmetic letter by letter.</span></div>
+</section>
+
+<section id="order">
+<h2>Visualizer: the Josephus word shuffle</h2>
+<p class="small">Left: the groups in the order they stand in the ciphertext (small number = removal number). Right: the same groups put back in reading order. Hover a group to see it in both. A red border marks the removal where the count slipped (the next group taken is further along than the plain count would give). Dashed chips are slots that hold no words.</p>
+<div class="tabs" id="ord-tabs"></div>
+<div id="ord-info" class="small"></div>
+<div class="order">
+<div><b>As sent (removal order)</b><div class="chips" id="ord-cipher"></div></div>
+<div><b>Restored (reading order)</b><div class="chips" id="ord-plain"></div></div>
+</div>
+</section>
+
+<section id="transcription">
+<h2>Transcription</h2>
+<p>The post is digital text, so there is nothing to misread. The transcription below is the archived <code>selftext</code> with each symbol replaced by its Alt-code letter (☺ = A … → = Z). There are no uncertain readings. Notes on the text itself:</p>
+<ul class="notes small">
+<li>26 distinct symbols, 2,661 letters, 471 words, 8 non-empty lines. Punctuation is kept: 39 commas, 25 full stops, 3 straight apostrophes, 1 curly apostrophe (in HUMAN’S), 2 hyphens and 1 semicolon.</li>
+<li>Symbols for Alt 27–31 (← ∟ ↔ ▲ ▼) never occur. The text uses exactly the 26 letter values.</li>
+<li>The r/ciphers copy runs line 1 into line 2 and the signature into the last line. The other copies keep the line breaks used here.</li>
+</ul>
+<pre class="check" id="translit"></pre>
+</section>
+
+<section id="codec">
+<h2>Encoder / decoder</h2>
+<div class="two">
+<div class="card">
+<h3 style="margin-top:4px">Decode</h3>
+<textarea id="dec-in" class="gl" rows="6"></textarea>
+<div class="row"><button id="dec-auto">Decode the whole post (automatic key chain + unshuffle)</button></div>
+<div class="row">Key <input type="text" id="dec-key" class="short" value="VIGENERE">
+<label><input type="checkbox" id="dec-sigma" checked> elimination layer</label>
+<button id="dec-go">Decode with this key</button></div>
+<div class="out" id="dec-out"></div>
+<p class="small muted">The input may be symbols (☺…→) or letters A–Z. “Decode with this key” starts the key at the first letter and applies the chosen layers to every word.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:4px">Encode</h3>
+<textarea id="enc-in" rows="4">DEAR FELLOW INHABITANTS OF EARTH, </textarea>
+<div class="row">Key <input type="text" id="enc-key" class="short" value="VIGENERE">
+<label><input type="checkbox" id="enc-sigma" checked> elimination layer</label>
+<button id="enc-go">Encode</button></div>
+<div class="out gl" id="enc-out"></div>
+<div class="out" id="enc-out2"></div>
+<p class="small muted">With the default text and key this rebuilds the start of line 2 of the post.</p>
+</div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3 style="margin-top:4px">Josephus group shuffle</h3>
+<textarea id="jos-in" rows="3">AS HUMANS STAND ON THE CUSP OF UNPRECEDENTED TECHNOLOGICAL AND SCIENTIFIC ADVANCEMENTS, THEY FIND THEMSELVES PRESENTED WITH A UNIQUE OPPORTUNITY TO SECURE THE FUTURE</textarea>
+<div class="row">words per group <input type="number" id="jos-s" value="4" min="1"> take every <input type="number" id="jos-k" value="2" min="1">-th group
+<button id="jos-scr">Shuffle</button><button id="jos-uns">Unshuffle</button></div>
+<div class="out" id="jos-out"></div>
+</div>
+</section>
+
+<section id="found">
+<h2>How it was found (statistics and dead ends)</h2>
+<ol class="steps">
+<li><b>Symbols.</b> The 26 symbols are exactly the CP437 glyphs for codes 1–26, so the obvious reading is A = 1 … Z = 26 (the OP confirmed this later with “A is the loneliest number”). That reading makes line 1 plain English straight away, and the initials spell VIGENERE.</li>
+<li><b>Polyalphabetic, period per paragraph.</b> The rest of the text has an index of coincidence of 1.023 (×26), which is flat. Periodic IC over the whole text peaks only weakly (1.11 at 13 and 26), and Kasiski repeats (e.g. LJOEQVNZC 572 apart = 13·44) point to 13. Tested paragraph by paragraph the picture is clean: <b>11</b> for paragraph A (IC 1.72), <b>13</b> for B (1.76), <b>16</b> for C (1.78), against ≈1.0 for other periods.</li>
+<li><b>A hidden extra layer.</b> Solving each column by χ² against English gave text that was <i>almost</i> readable but wrong in a consistent way. For example “VHD” stood for THE everywhere, and “VHNR HNIAETY” for “THIS HISTORY”. Mutual IC between columns stayed high (1.5–1.96) under plain alphabet shifts. So the ciphertext alphabet is straight and the substitution sits on the plaintext side: a Quagmire I, or equivalently a monoalphabetic step before the Vigenère.</li>
+<li><b>Joint hill-climb.</b> I aligned the columns by mutual IC, then hill-climbed one shared substitution (quadgram score) plus re-optimised the per-column shifts over all three paragraphs. That gave clean English with the plaintext alphabet <code>KPVEOZQHYWXFNICMJSURLTABDG</code> (cyclic, J undetermined because the essay has no J).</li>
+<li><b>Line 2 fixes the offset.</b> Plain Vigenère with key VIGENERE gave junk that ended in <b>THINK BIG</b>. Passing the junk part through the recovered alphabet at offset 23 gave <b>DEAR FELLOW INHABITANTS OF EARTH</b>. With the absolute offset known, the alphabet read from A is <code>B D G K P V E O Z Q H Y W X F N I C M J S U R L T A</code>. B, D, G, K, P, V are 1, 2, 3, 4, 5, 6 letters apart, which suggested “count 1 off, count 2 off, …” in a shrinking circle. Simulating that confirms all 26 places, and J lands at rank 20.</li>
+<li><b>The keys are ciphertext words.</b> With the offset fixed, the paragraph keys read <code>WTXDRUTHVCH</code>, <code>XWAPDUXVZWTII</code> and <code>OXVSGTZAMBUSNSYB</code>. Each appears in the ciphertext one section earlier: the encrypted INHABITANTS, UNPRECEDENTED and ENTREPRENEURSHIP, each the first longest word there (“THINK BIG”). The same rule picks <code>VBFQYEYZHDVBT</code> (UNPRECEDENTED in paragraph C) for the closing. That decodes “SINCERELY, A FRIEND” and, without the elimination layer, the Galileo line.</li>
+<li><b>Paragraph endings.</b> The last word(s) of each paragraph were junk under the elimination layer (HPPN EFZXE, DPYZPUP, YZUP) and plain under ordinary Vigenère: <b>KEEP GOING</b>, <b>BELIEVE</b>, <b>LIVE</b>. So the encoder skipped the alphabet step for every hint, as with THINK BIG.</li>
+<li><b>The word order.</b> The decrypted paragraphs had every word right but read as runs of 4 (A), 3 (B) or 2 (C) words in jumbled order, e.g. A starts “THE CUSP OF UNPRECEDENTED THEY FIND THEMSELVES PRESENTED TO SECURE THE FUTURE…”. Putting the runs back in order by reading showed paragraph A taking out groups 1, 3, 5, … then 0, 4, 8, …, and paragraph B groups 2, 5, 8, … then 1, 6, 10, 15, …. That is the Josephus elimination. J(52, 3) reproduces paragraph B exactly. In A and C every removal is a plain k-count except one (removal #33 in A skips 2 extra groups, removal #43 in C skips 1 extra). With that one slip each the restored text reads straight through, and the round trip is checked in <code>work/transpose.py</code>.</li>
+</ol>
+<h3>Dead ends and scores</h3>
+<table>
+<tr><th>tried</th><th>result</th></tr>
+<tr><td>Plain Vigenère per paragraph (χ² per column)</td><td>near-English with consistent wrong letters (VHD = THE). This is what showed the hidden substitution.</td></tr>
+<tr><td>Words restart the key (IC by position inside words)</td><td>IC 1.00–1.07 at every position: no</td></tr>
+<tr><td>Paragraph keys as English words under all 26 alphabet rotations, ± direction, all cyclic shifts</td><td>best mean quadgram −6.3 (English ≈ −4.4): no. The keys turned out to be ciphertext words.</td></tr>
+<tr><td>Dictionary keys (all <code>/usr/share/dict/words</code> words, both directions) on line 2’s first 28 letters</td><td>best −5.4 per quadgram (MICROGRANITE): junk. The elimination layer was missing.</td></tr>
+<tr><td>Line 1 as running key for line 2</td><td>no English at any offset</td></tr>
+<tr><td>Two guessed elimination rules (count includes / excludes the start letter)</td><td>gave ABDGKPVFQC… and ACFJOU…, wrong after V. The right rule starts the count on A without removing it.</td></tr>
+<tr><td>Word shuffle as rail fence (3 rails), columnar, Myszkowski, “deal into piles” without carry</td><td>matched only the first lap of paragraph A, or nothing</td></tr>
+<tr><td>Josephus on single words; hint placed inside the circle at any position; one or two invisible extra slots in paragraph A</td><td>no exact match. The single-slip model is the simplest one that fits A and C.</td></tr>
+</table>
+</section>
+
+<section id="open">
+<h2>Open questions</h2>
+<ul class="notes">
+<li><b>The two counting slips</b> (paragraph A removal #33 skips 2 extra groups, paragraph C removal #43 skips 1 extra) are most likely mistakes, from a hand count or a quirk in the OP’s tool. “ONE OFF, TWO OFF” could also be read as “off by one, off by two”, which would match these slips (C off by one, A off by two). It fits the elimination alphabet better, though.</li>
+<li><b>Empty slots.</b> Paragraph B’s slot 16 and paragraph C’s slots 37–38 hold no words: “Investment in space […] economic growth”, “This is not […] single nation or organization”. Real words (e.g. “will drive”, “a task for any”) seem to have been dropped before or during the shuffle. Because the count still passes those slots, they were in the OP’s circle.</li>
+<li>The essay reads like a generated text on space colonisation. Its source, if any, was not searched for. The plaintext keeps the OP’s own wording (“humanities reliance”, “human’s collective ingenuity”).</li>
+<li>The other users’ comments in the threads could not be fetched. If someone there got part of the way, they are not credited here.</li>
+</ul>
+</section>
+
+<section id="files">
+<h2>Files</h2>
+<ul class="notes small">
+<li><a href="src/pullpush/submission_1eapq8p.json">src/pullpush/submission_1eapq8p.json</a>: archived post (both snapshots). <a href="src/pullpush/author_TheLeocode_submissions.json">author_TheLeocode_submissions.json</a>, <a href="src/pullpush/author_TheLeocode_comments.json">author_TheLeocode_comments.json</a>: the OP’s cross-posts and hint comments.</li>
+<li><a href="results/ciphertext.txt">results/ciphertext.txt</a> (symbols), <a href="results/ciphertext_AZ.txt">results/ciphertext_AZ.txt</a> (Alt-code letters), <a href="results/decryption.json">results/decryption.json</a> (per-section plaintext and keys), <a href="results/essay_groups.json">results/essay_groups.json</a> (restored word groups and removal orders).</li>
+<li><a href="work/decode.py">work/decode.py</a>: full decoder (Alt codes, key chain, elimination alphabet). <a href="work/transpose.py">work/transpose.py</a>: Josephus shuffle and its inverse with the fitted slips. <a href="work/build_report.py">work/build_report.py</a> + <a href="work/report_template.html">report_template.html</a>: this page.</li>
+<li>Analysis scripts: <a href="work/stats.py">stats.py</a>, <a href="work/period.py">period.py</a>, <a href="work/period2.py">period2.py</a> (IC, Kasiski), <a href="work/vig.py">vig.py</a> (χ² Vigenère), <a href="work/align.py">align.py</a>, <a href="work/quag.py">quag.py</a>, <a href="work/joint.py">joint.py</a> (mutual IC + substitution hill-climb), <a href="work/keywords.py">keywords.py</a>, <a href="work/line1_dict.py">line1_dict.py</a>, <a href="work/try_lines.py">try_lines.py</a>, <a href="work/line1_m.py">line1_m.py</a>, <a href="work/junk2.py">junk2.py</a>, <a href="work/closing.py">closing.py</a>, <a href="work/josephus_search.py">josephus_search.py</a>, <a href="work/p4fit.py">p4fit.py</a>, <a href="work/render_post.py">render_post.py</a>.</li>
+<li><a href="img/post_text.png">img/post_text.png</a>: picture of the post text.</li>
+</ul>
+</section>
+</main>
+<footer>Report written 2026-12-21. Reddit text quoted from public archives; the OP’s handle is given as posted.</footer>
+
+<script>
+const DATA = %%DATA%%;
+const CP = DATA.cp, ELIM = DATA.elim, A = 65;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const g2l = ch => { const i = CP.indexOf(ch); return i >= 0 ? String.fromCharCode(A + i) : ch; };
+const toLetters = s => Array.from(s).map(g2l).join('');
+const l2g = ch => (ch >= 'A' && ch <= 'Z') ? CP[ch.charCodeAt(0) - A] : ch;
+const mod = (a, n) => ((a % n) + n) % n;
+
+/* ---------- post + transliteration ---------- */
+$('posttext').textContent = DATA.raw;
+$('translit').textContent = DATA.raw.split('\n').map(l => toLetters(l)).join('\n');
+
+/* ---------- key tables ---------- */
+(function(){
+  let h = '<tr><th>symbol</th>' + CP.split('').map(c => `<td class="g">${c}</td>`).join('') + '</tr>';
+  h += '<tr><th>Alt code</th>' + CP.split('').map((c,i) => `<td>${i+1}</td>`).join('') + '</tr>';
+  h += '<tr><th>letter</th>' + CP.split('').map((c,i) => `<td><b>${String.fromCharCode(A+i)}</b></td>`).join('') + '</tr>';
+  h += '<tr><th>count</th>' + CP.split('').map(c => `<td class="small">${DATA.counts[c]||0}</td>`).join('') + '</tr>';
+  $('t-glyph').innerHTML = h;
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  let e1 = '<tr><th>plain</th>' + letters.map(l => `<td><b>${l}</b></td>`).join('') + '</tr>';
+  e1 += '<tr><th>rank</th>' + letters.map(l => `<td>${ELIM.indexOf(l)+1}</td>`).join('') + '</tr>';
+  e1 += '<tr><th>as letter</th>' + letters.map(l => `<td>${String.fromCharCode(A + ELIM.indexOf(l))}</td>`).join('') + '</tr>';
+  e1 += '<tr><th>as symbol</th>' + letters.map(l => `<td class="g">${CP[ELIM.indexOf(l)]}</td>`).join('') + '</tr>';
+  $('t-elim1').innerHTML = e1;
+  let e2 = '<tr><th>rank</th>' + letters.map((l,i) => `<td>${i+1}</td>`).join('') + '</tr>';
+  e2 += '<tr><th>plain</th>' + ELIM.split('').map(l => `<td><b>${l}</b></td>`).join('') + '</tr>';
+  $('t-elim2').innerHTML = e2;
+  const used = Array.from(new Set(DATA.sections.map(s => s.key).join('').split(''))).sort();
+  let c = '<tr><th>key \\ sym</th>' + CP.split('').map(g => `<td class="g">${g}</td>`).join('') + '</tr>';
+  for (const k of used) {
+    const kk = k.charCodeAt(0) - A;
+    c += `<tr><th>${k}</th>` + CP.split('').map((g,i) => `<td>${ELIM[mod(i-kk,26)]}</td>`).join('') + '</tr>';
+  }
+  $('t-combo').innerHTML = c;
+  const srcs = {line1:'acrostic of line 1 (VIGENERE)', para2:'line 2, word 3: INHABITANTS', para3:'paragraph A, word 4: UNPRECEDENTED', para4:'paragraph B, word 20: ENTREPRENEURSHIP', closing:'paragraph C, word 2: UNPRECEDENTED'};
+  let kt = '<tr><th>section</th><th>key</th><th>period</th><th>as shifts</th><th>source</th><th>layers</th></tr>';
+  for (const s of DATA.sections) {
+    if (!s.key) { kt += `<tr><td>${s.label}</td><td colspan="4" class="muted">no key: plain A=1 … Z=26</td><td>Alt codes only</td></tr>`; continue; }
+    kt += `<tr><td>${s.label}</td><td class="mono">${s.key}</td><td>${s.key.length}</td><td class="mono small">${s.key.split('').map(x=>x.charCodeAt(0)-A).join(' ')}</td><td>${srcs[s.name]}</td><td>${s.name==='closing'?'elimination + Vigenère (lines 1–2), Vigenère only (Galileo line)':'elimination + Vigenère; hint word(s) Vigenère only'}</td></tr>`;
+  }
+  $('t-keys').innerHTML = kt;
+  let jt = '<tr><th>paragraph</th><th>words</th><th>group size</th><th>take every</th><th>slots</th><th>empty slots</th><th>count slip</th><th>hint after</th></tr>';
+  const nm = {para2:'A', para3:'B', para4:'C'};
+  for (const [k,e] of Object.entries(DATA.essay)) {
+    const p = e.params, nw = e.groups.reduce((a,g)=>a+g.length,0);
+    const sl = Object.entries(p.slips).map(([r,x]) => `removal #${r}: +${x} group${x>1?'s':''}`).join(', ') || 'none (exact Josephus)';
+    jt += `<tr><td>${nm[k]}</td><td>${nw}</td><td>${p.s}</td><td>${p.k}</td><td>${p.n}</td><td>${p.empty.length ? p.empty.join(', ') : 'none'}</td><td>${sl}</td><td>${e.hint.join(' ')}</td></tr>`;
+  }
+  $('t-jos').innerHTML = jt;
+})();
+
+/* ---------- word visualizer ---------- */
+let curSec = 1;
+function renderViz(si) {
+  curSec = si;
+  document.querySelectorAll('#vz-tabs button').forEach((b,i) => b.classList.toggle('on', i===si));
+  const s = DATA.sections[si];
+  let h = '';
+  s.lines.forEach((ln, li) => {
+    if (li) h += '<div class="lnbr"></div>';
+    ln.forEach((w, wi) => {
+      if (!w.c) return;
+      h += `<div class="w${w.h?' h':''}" data-l="${li}" data-w="${wi}"><span class="rg">${esc(w.g)}</span><span class="r">${esc(w.c)}</span><span class="r rk">${esc(w.k||' ')}</span><span class="r rp">${esc(w.p)}</span></div>`;
+    });
+  });
+  $('vz').innerHTML = h;
+  $('vz').querySelectorAll('.w').forEach(el => el.addEventListener('mouseenter', () => detail(s, +el.dataset.l, +el.dataset.w, el)));
+}
+function detail(s, li, wi, el) {
+  document.querySelectorAll('.w.hl').forEach(x => x.classList.remove('hl'));
+  el.classList.add('hl');
+  const w = s.lines[li][wi];
+  let rows = {g:'',alt:'',c:'',k:'',d:'',r:'',p:''}; let ki = 0;
+  for (const ch of Array.from(w.c)) {
+    if (ch < 'A' || ch > 'Z') continue;
+    const ci = ch.charCodeAt(0) - A;
+    rows.g += `<td class="g">${CP[ci]}</td>`; rows.alt += `<td>${ci+1}</td>`; rows.c += `<td>${ch}</td>`;
+    if (!s.key) { rows.p += `<td><b>${ch}</b></td>`; continue; }
+    const k = w.k[ki++], kk = k.charCodeAt(0) - A, x = mod(ci - kk, 26);
+    rows.k += `<td>${k} (${kk})</td>`; rows.d += `<td>${x}</td>`;
+    rows.r += `<td>${w.s ? (x+1) : '–'}</td>`;
+    rows.p += `<td><b>${w.s ? ELIM[x] : String.fromCharCode(A+x)}</b></td>`;
+  }
+  let t = `<b>${esc(w.g)}</b> → <b>${esc(w.p)}</b> ${w.h ? '<span class="hint">hint: Vigenère only</span>' : (s.key ? '<span class="muted small">message text: elimination alphabet + Vigenère</span>' : '<span class="muted small">plain Alt codes</span>')}<table style="margin-top:6px"><tr><th>symbol</th>${rows.g}</tr><tr><th>Alt code</th>${rows.alt}</tr><tr><th>letter</th>${rows.c}</tr>`;
+  if (s.key) t += `<tr><th>key</th>${rows.k}</tr><tr><th>letter − key</th>${rows.d}</tr><tr><th>rank</th>${rows.r}</tr>`;
+  t += `<tr><th>plain</th>${rows.p}</tr></table>`;
+  $('vz-detail').innerHTML = t;
+}
+$('vz-tabs').innerHTML = DATA.sections.map((s,i) => `<button>${s.label}${s.key?' · '+s.key:''}</button>`).join('');
+document.querySelectorAll('#vz-tabs button').forEach((b,i) => b.addEventListener('click', () => renderViz(i)));
+renderViz(1);
+
+/* ---------- order visualizer ---------- */
+const ORD = ['para2','para3','para4'], ORDN = {para2:'Paragraph A', para3:'Paragraph B', para4:'Paragraph C'};
+function renderOrd(name) {
+  document.querySelectorAll('#ord-tabs button').forEach(b => b.classList.toggle('on', b.dataset.n===name));
+  const e = DATA.essay[name], p = e.params;
+  const removal = {}; e.order.forEach((u,i) => removal[u] = i+1);
+  const slipU = new Set(Object.keys(p.slips).map(r => e.order[+r-1]));
+  const chip = u => {
+    const g = e.groups[u];
+    const cls = 'chip' + (g.length ? '' : ' empty') + (slipU.has(u) ? ' slip' : '');
+    return `<span class="${cls}" data-u="${u}" title="slot ${u}, removal #${removal[u]}"><sup>${removal[u]}</sup>${g.length ? esc(g.join(' ')) : '[empty]'}</span>`;
+  };
+  $('ord-cipher').innerHTML = e.order.map(chip).join('') + `<span class="chip hintc">${esc(e.hint.join(' '))}</span>`;
+  $('ord-plain').innerHTML = e.groups.map((g,u) => chip(u)).join('') + `<span class="chip hintc">${esc(e.hint.join(' '))}</span>`;
+  const sl = Object.entries(p.slips).map(([r,x]) => `removal #${r} skips ${x} extra group${x>1?'s':''}`).join('; ');
+  $('ord-info').innerHTML = `${p.n} slots of ${p.s} words, every ${p.k}${p.k===2?'nd':p.k===3?'rd':'th'} taken. ${p.empty.length ? 'Empty slots: '+p.empty.join(', ')+'. ' : ''}${sl ? 'Slip: '+sl+'.' : 'No slip: identical to the textbook Josephus permutation.'}`;
+  document.querySelectorAll('#order .chip[data-u]').forEach(c => {
+    c.addEventListener('mouseenter', () => document.querySelectorAll(`#order .chip[data-u="${c.dataset.u}"]`).forEach(x => x.classList.add('hl')));
+    c.addEventListener('mouseleave', () => document.querySelectorAll('#order .chip.hl').forEach(x => x.classList.remove('hl')));
+  });
+}
+$('ord-tabs').innerHTML = ORD.map(n => `<button data-n="${n}">${ORDN[n]}</button>`).join('');
+document.querySelectorAll('#ord-tabs button').forEach(b => b.addEventListener('click', () => renderOrd(b.dataset.n)));
+renderOrd('para2');
+
+/* ---------- codec ---------- */
+function josephus(n, k, slips) {
+  slips = slips || {}; const c = [...Array(n).keys()], out = []; let i = 0;
+  while (c.length) { i = mod(i + k - 1 + (slips[out.length+1] || 0), c.length); out.push(c.splice(i,1)[0]); }
+  return out;
+}
+function decWord(w, key, j, sigma) {
+  let o = '';
+  for (const ch of Array.from(w)) {
+    if (ch >= 'A' && ch <= 'Z') {
+      const x = mod(ch.charCodeAt(0) - key.charCodeAt(j % key.length), 26); j++;
+      o += sigma ? ELIM[x] : String.fromCharCode(A + x);
+    } else o += ch;
+  }
+  return [o, j];
+}
+function longestFirst(sec) {
+  const ws = sec.split(/\s+/).map(w => w.replace(/[^A-Z]/g,'')).filter(Boolean);
+  const m = Math.max(...ws.map(w => w.length)); return ws.find(w => w.length === m);
+}
+const PARAMS = {};
+for (const [k,e] of Object.entries(DATA.essay)) PARAMS[k] = e.params;
+function restore(words, p) {
+  const hint = words.slice(words.length - p.hint), body = words.slice(0, words.length - p.hint);
+  const sizes = []; let left = body.length;
+  for (let u = 0; u < p.n; u++) { if (p.empty.includes(u)) { sizes.push(0); continue; } const z = Math.min(p.s, left); sizes.push(z); left -= z; }
+  const order = josephus(p.n, p.k, p.slips); let pos = 0; const slot = {};
+  for (const u of order) { slot[u] = body.slice(pos, pos + sizes[u]); pos += sizes[u]; }
+  return [...Array(p.n).keys()].map(u => slot[u].length ? slot[u].join(' ') : '[…]').join(' ') + '  [' + hint.join(' ') + ']';
+}
+function autoDecode(raw) {
+  const L = raw.split('\n').map(toLetters);
+  const idx = L.map((l,i) => l.trim() ? i : -1).filter(i => i >= 0);
+  if (idx.length < 6) return 'Expected the post’s 8 text lines.';
+  const [h, s1, p2, p3, p4] = idx, closing = idx.slice(5);
+  const out = ['LINE 1 (plain): ' + L[h]];
+  const secs = [['LINE 2', [s1], 'VIGENERE', 2, null], ['PARAGRAPH A', [p2], null, 2, 'para2'], ['PARAGRAPH B', [p3], null, 1, 'para3'], ['PARAGRAPH C', [p4], null, 1, 'para4'], ['CLOSING', closing, null, 'c', null]];
+  let prev = null;
+  for (const [label, lns, k0, nh, ess] of secs) {
+    const key = k0 || longestFirst(prev); let j = 0; const lines = [];
+    for (const li of lns) {
+      const ws = L[li].split(' '), nw = ws.filter(Boolean).length, dec = [];
+      ws.forEach((w, wi) => { const sig = nh === 'c' ? li !== closing[closing.length-1] : wi < nw - nh; let d; [d, j] = decWord(w, key, j, sig); dec.push(d); });
+      lines.push(dec.join(' '));
+    }
+    out.push(`${label} (key ${key}):\n` + lines.join('\n'));
+    if (ess) out.push(`${label} unshuffled:\n` + restore(lines[0].split(/\s+/).filter(Boolean), PARAMS[ess]));
+    prev = lns.map(li => L[li]).join('\n');
+  }
+  return out.join('\n\n');
+}
+$('dec-in').value = DATA.raw;
+$('dec-auto').addEventListener('click', () => { $('dec-out').textContent = autoDecode($('dec-in').value); });
+$('dec-go').addEventListener('click', () => {
+  const key = $('dec-key').value.toUpperCase().replace(/[^A-Z]/g,'') || 'A', sig = $('dec-sigma').checked;
+  let j = 0;
+  $('dec-out').textContent = toLetters($('dec-in').value.toUpperCase()).split('\n').map(l => l.split(' ').map(w => { let d; [d, j] = decWord(w, key, j, sig); return d; }).join(' ')).join('\n');
+});
+$('enc-go').addEventListener('click', () => {
+  const key = $('enc-key').value.toUpperCase().replace(/[^A-Z]/g,'') || 'A', sig = $('enc-sigma').checked;
+  let j = 0, o = '';
+  for (const ch of Array.from($('enc-in').value.toUpperCase())) {
+    if (ch >= 'A' && ch <= 'Z') {
+      const x = sig ? ELIM.indexOf(ch) : ch.charCodeAt(0) - A;
+      o += String.fromCharCode(A + mod(x + key.charCodeAt(j % key.length) - A, 26)); j++;
+    } else o += ch;
+  }
+  $('enc-out').textContent = Array.from(o).map(l2g).join('');
+  $('enc-out2').textContent = o;
+});
+function josTool(un) {
+  const words = $('jos-in').value.trim().split(/\s+/), s = Math.max(1, +$('jos-s').value), k = Math.max(1, +$('jos-k').value);
+  const n = Math.ceil(words.length / s), sizes = [...Array(n).keys()].map(u => Math.min(s, words.length - u*s));
+  const order = josephus(n, k, {});
+  if (!un) { $('jos-out').textContent = order.map(u => words.slice(u*s, u*s + sizes[u]).join(' ')).join(' | '); return; }
+  let pos = 0; const slot = {};
+  for (const u of order) { slot[u] = words.slice(pos, pos + sizes[u]); pos += sizes[u]; }
+  $('jos-out').textContent = [...Array(n).keys()].map(u => slot[u].join(' ')).join(' ');
+}
+$('jos-scr').addEventListener('click', () => josTool(false));
+$('jos-uns').addEventListener('click', () => josTool(true));
+/* fill the tools once so their outputs are visible (and testable) */
+$('dec-out').textContent = autoDecode(DATA.raw);
+$('enc-go').click();
+$('jos-scr').click();
+</script>
+</body>
+</html>

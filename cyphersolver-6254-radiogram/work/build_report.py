@@ -34,6 +34,8 @@ def main():
     for name in ("controls.txt", "swapsearch.txt", "word_counts.txt", "reading_ru.txt"):
         html = html.replace("{{" + name + "}}", (RES / name).read_text(encoding="utf-8").strip()
                             .replace("&", "&amp;").replace("<", "&lt;"))
+    sec = ROOT / "swet_open" / "results" / "section12.html"
+    html = html.replace("<!--SWET_OPEN-->", sec.read_text(encoding="utf-8") if sec.exists() else "")
     (ROOT / "index.html").write_text(html, encoding="utf-8")
     print("index.html", len(html))
 

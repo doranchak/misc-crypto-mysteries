@@ -110,6 +110,7 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "transcending-the-horizon-symbols": ("transcending-the-horizon-symbols/img/post_text.png", (20, 85, 1180, 410), None),
     "snake-lines-2138": ("snake-lines-2138/src/layer2_png/snake_lines_2138_layer2.png", (18, 0, 1518, 1000), None),
     "aloft-hotel-shade-numbers": ("aloft-hotel-shade-numbers/src/heu5r1kuvh6h1.jpeg", (0, 300, 1500, 1300), None),
     "banishing-ritual-work-note": ("banishing-ritual-work-note/src/kz2me6debsqh1.jpeg", (540, 750, 2300, 1460), None),
