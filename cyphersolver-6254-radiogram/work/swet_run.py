@@ -249,11 +249,29 @@ def run_fresh(ids, shuffle=None):
         print(f"{tag:>10} w={b['width']} pair={b['pair_score']} lm={b['lm']} | {b['texts'][0][:90]}", flush=True)
 
 
+def run_variants():
+    """Phase 1 on the de-duplicated working copies in swet_open/variants (swet_dedup.py)."""
+    paths = sorted((OPEN / "variants").glob("*.txt"))
+    with Pool(int(os.environ.get("PROCS", 16))) as pool:
+        res = pool.map(bank_one, [str(p) for p in paths])
+    out = {}
+    for p, r in zip(paths, res):
+        r["variant"] = "repeats removed (swet_dedup.py)"
+        out[p.stem] = r
+        b = r["best"][0] if r.get("best") else {}
+        lat = r.get("latin") or {}
+        print(f"{p.stem:>7} best lm={b.get('lm')} {b.get('order_label')} edit={b.get('edit')} "
+              f"latin={lat.get('score')} | {b.get('text', '')[:80]}")
+    (RES / "bank_variants.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 if __name__ == "__main__":
     RES.mkdir(parents=True, exist_ok=True)
     mode = sys.argv[1]
     if mode == "bank":
         run_bank(sys.argv[2:])
+    elif mode == "variants":
+        run_variants()
     elif mode == "controls":
         run_controls(int(sys.argv[2]))
     elif mode == "fresh":

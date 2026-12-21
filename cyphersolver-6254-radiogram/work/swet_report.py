@@ -69,6 +69,13 @@ def main():
     E = load(OPEN / "entries.json", {})
     ents, excluded = E.get("entries", {}), E.get("excluded", {})
     bank = load(RES / "bank.json", {})
+    for k, r in load(RES / "bank_variants.json", {}).items():
+        if r.get("best"):
+            for b in r["best"]:
+                b["order_label"] = b["order_label"] + " · repeat removed"
+        if r.get("latin"):
+            r["latin"]["order_label"] = r["latin"]["order_label"] + " · repeat removed"
+        bank[k + "v"] = r
     notes = load(RES / "notes.json", {})
     fresh = {}
     for f in glob.glob(str(RES / "fresh" / "*.json")):
@@ -104,7 +111,9 @@ def main():
             return r["best"][0]["lm"] if r and r.get("best") else -99
         def lmf(r):
             return r["results"][0]["lm"][0] if r and r.get("results") else -99
-        bk = max([bank.get(i), bank.get(i + "b")], key=lmb)
+        bk = max([bank.get(i), bank.get(i + "b"), bank.get(i + "v")], key=lmb)
+        if lmb(bank.get(i + "v")) < lmb(bank.get(i)) + 0.05 and bk is bank.get(i + "v"):
+            bk = bank.get(i)
         fr = max([fresh.get(i), fresh.get(i + "b")], key=lmf)
         if n.get("gist") is None and lmb(bank.get(i + "b")) > lmb(bank.get(i)):
             n = dict(n, **notes.get(i + "b", {}))
@@ -147,17 +156,31 @@ def main():
     cnt = Counter(r["verdict"].split(" (")[0] for r in rows)
     print(cnt)
     (RES / "section12.html").write_text(render(rows, excluded, cnt), encoding="utf-8")
+    others = [r for r in rows if r["id"] != "6254"]
+    c2 = Counter(r["verdict"].split(" (")[0] for r in others)
+    srcs = Counter()
+    for r in others:
+        if r["verdict"].startswith("read") and r["best"]:
+            srcs["latin" if r["best"]["src"] == "latin" else
+                 "new" if (r["best"]["src"] == "fresh" or "new " in r["best"]["order"]) else "bank"] += 1
+    nnew = sum(1 for l in (OPEN / "new_orders.tsv").read_text().splitlines()[1:] if l.strip())
+    (RES / "counts.html").write_text(
+        f"Of the {len(others)} other open entries, <b>{c2.get('read', 0)} now read</b> and <b>{c2.get('read in part', 0)} read in part</b>: "
+        f"{srcs['bank']} with orders already in the edition, {srcs['new']} with {nnew} column orders recovered here, "
+        f"and {srcs['latin']} German-language messages through the edition's Latin table. "
+        f"{c2.get('not read', 0)} are not read, mostly because of transcription damage, and "
+        f"{c2.get('not SWET', 0)} turned out not to be SWET.", encoding="utf-8")
 
 
 def render(rows, excluded, cnt):
     bc = load(RES / "bank_controls.json", {})
     ctl = []
-    for f in sorted(glob.glob(str(RES / "fresh" / "*.ctl*.json"))):
+    for f in sorted(glob.glob(str(RES / "fresh" / "*.ctl*.json")) + glob.glob(str(RES / "joint" / "*.ctl*.json"))):
         d = load(f, {})
         if d.get("results"):
-            ctl.append(d["results"][0]["lm"][0])
+            ctl.append(max(d["results"][0]["lm"]))
     o = []
-    o.append('<div class="card"><table class="sw"><thead><tr><th>Catalogue</th><th>Date</th><th>Dispatch</th>'
+    o.append('<div class="card swwrap"><table class="sw"><thead><tr><th>Catalogue</th><th>Date</th><th>Catalogue title</th>'
              '<th>Groups</th><th>Indicators<br><span class="small">order/length · late</span></th><th>Outcome</th>'
              '<th>Order</th><th>Score</th><th>Decoded start / gist</th></tr></thead><tbody>')
     for r in rows:
@@ -182,6 +205,23 @@ def render(rows, excluded, cnt):
                 f'{bc.get("max", "?")} (median {bc.get("median", "?")}). Fresh-search controls ({len(ctl)} full width searches on shuffled copies) '
                 f'gave at best {max(ctl) if ctl else "?"}. Thresholds used: read ≥ {READ} (bank) / {FREAD} (fresh); '
                 f'read in part ≥ {PART} (bank) / {FPART} (fresh), on the 5-gram score per letter.</p>')
+    tot = sum(cnt.values())
+    srcs = {}
+    for r in rows:
+        if r["verdict"].startswith("read") and r["best"]:
+            k = ("German (Latin table)" if r["best"]["src"] == "latin" else
+                 "new order" if (r["best"]["src"] == "fresh" or "new " in r["best"]["order"]) else "edition order")
+            srcs[k] = srcs.get(k, 0) + 1
+    head.insert(0, f'<p><b>Outcome.</b> Of the {tot} entries in the table (the {tot - 1} open ones and 590 itself), '
+                f'<b>{cnt.get("read", 0)} read</b> and <b>{cnt.get("read in part", 0)} read in part</b>; '
+                f'{cnt.get("not read", 0)} not read; {cnt.get("not SWET", 0)} turned out not to be SWET'
+                + (f'; {cnt.get("not transcribed")} not transcribed' if cnt.get("not transcribed") else "") + '. '
+                f'By key: ' + ", ".join(f"{v} with {k}" for k, v in sorted(srcs.items(), key=lambda x: -x[1])) + '.</p>')
+    nover = sum(1 for k, v in load(RES / "notes.json", {}).items() if v.get("status") and not v["status"].startswith("not SWET"))
+    head.append(f'<p class="small">Verdicts follow these bands except in {nover} cases where I read the decoded text and judged it '
+                f'differently (texts with many names or numbers score low; texts with many unread digits can score high). '
+                f'These cases are marked <code>status</code> in <a href="swet_open/results/notes.json">notes.json</a>. '
+                f'Every row links to its transcript; the full decoded texts are in <a href="swet_open/results/summary.json">summary.json</a>.</p>')
     ex = "; ".join(f"{k}: {v}" for k, v in excluded.items())
     head.append(f'<p class="small">Not attempted ({len(excluded)}): {esc(ex)}.</p>')
     return "\n".join(head + o)

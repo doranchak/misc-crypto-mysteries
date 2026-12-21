@@ -36,6 +36,8 @@ def main():
                             .replace("&", "&amp;").replace("<", "&lt;"))
     sec = ROOT / "swet_open" / "results" / "section12.html"
     html = html.replace("<!--SWET_OPEN-->", sec.read_text(encoding="utf-8") if sec.exists() else "")
+    cnt = ROOT / "swet_open" / "results" / "counts.html"
+    html = html.replace("<!--SWET_COUNTS-->", cnt.read_text(encoding="utf-8").strip() if cnt.exists() else "")
     (ROOT / "index.html").write_text(html, encoding="utf-8")
     print("index.html", len(html))
 
