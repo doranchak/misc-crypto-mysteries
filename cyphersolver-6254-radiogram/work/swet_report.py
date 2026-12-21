@@ -8,6 +8,7 @@ results/bank_controls.json and results/fresh/*.ctl*.json (controls).
 import glob
 import html
 import json
+import re
 from pathlib import Path
 
 import swet
@@ -21,6 +22,70 @@ RES = OPEN / "results"
 READ, PART = -2.45, -2.85          # bank thresholds (null max over 48 controls: see bank_controls.json)
 FREAD, FPART = -2.45, -2.80        # fresh thresholds (null max over 8 width searches: see fresh/*.ctl*)
 LREAD = -2.85                      # Latin-table trigram score (German readings -2.4..-2.8; next best -2.93, garble)
+
+
+# Original scans: CAW-WBH I.301.8.660 parts 1-5, Wayback Machine copies of the archive's PDFs
+# (the URLs the cyphersolver catalogue cites). Each PDF is 140-150 MB.
+SCAN = {
+    "1": "https://web.archive.org/web/20200703132533id_/https://wbh.wp.mil.pl/c/pages/atts/2020/6/I_301_8_660_1.pdf",
+    "2": "https://web.archive.org/web/20200704063402id_/https://wbh.wp.mil.pl/c/pages/atts/2020/6/I_301_8_660_2.pdf",
+    "3": "https://web.archive.org/web/20200703190748id_/https://wbh.wp.mil.pl/c/pages/atts/2020/6/I_301_8_660_3.pdf",
+    "4": "https://web.archive.org/web/20200704084659id_/https://wbh.wp.mil.pl/c/pages/atts/2020/6/I_301_8_660_4.pdf",
+    "5": "https://web.archive.org/web/20200703135346id_/https://wbh.wp.mil.pl/c/pages/atts/2020/6/I_301_8_660_5.pdf",
+}
+
+
+def scan_pages(i, entry):
+    """[(part, page)] for an entry: the pages each transcript says it was read from
+    (meta: source=CAW I.301.8.660/<part> ... PDF p(p). a[-b]), else the catalogue's page list."""
+    out = []
+    for f in (OPEN / "transcripts" / f"{i}.txt", OPEN / "transcripts" / f"{i}b.txt"):
+        if not f.exists():
+            continue
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("meta: source="):
+                continue
+            text = re.sub(r"\([^)]*\)", " ", line.split("=", 1)[1]).split(";")[0]
+            text = re.sub(r"\b(lower|upper|top|bottom|middle)\b", " ", text)
+            for seg in re.split(r"(?=660/[1-5])", text)[1:]:
+                part = seg[4]
+                m = re.search(r"PDF (pp?)\.\s*(\d+(?:\s*(?:-|–|and p\.|and|\+ p\.|\+|,)\s*\d+)*)", seg)
+                if not m:
+                    continue
+                ns = [int(x) for x in re.findall(r"\d+", m.group(2))]
+                for a, b in re.findall(r"(\d+)\s*[-–]\s*(\d+)", m.group(2)):
+                    if 0 < int(b) - int(a) < 6:
+                        ns += range(int(a), int(b) + 1)
+                for n in ns:
+                    if (part, n) not in out:
+                        out.append((part, n))
+            break
+    if not out:
+        for pg in entry.get("pages", []):
+            part, n = pg.split("_")[1], int(pg.split("_")[2])
+            if (part, n) not in out:
+                out.append((part, n))
+    return out
+
+
+def scan_links(pages, catalogue=()):
+    def fmt(pp):
+        parts = {}
+        for part, n in pp:
+            parts.setdefault(part, []).append(n)
+        return "<br>".join(f'{part}: ' + " ".join(f'<a href="{SCAN[part]}#page={n}">{n}</a>' for n in sorted(ns))
+                           for part, ns in parts.items())
+    used = {tuple(x) for x in pages}
+    extra = []
+    for pg in catalogue:
+        part, n = pg.split("_")[1], int(pg.split("_")[2])
+        if (part, n) not in used and (part, n) not in extra:
+            extra.append((part, n))
+    out = fmt(pages)
+    if extra:
+        out += ('<br><span class="muted" title="in the catalogue\'s page list, not named as a source in the transcript">'
+                'cat. ' + fmt(extra) + '</span>')
+    return out
 
 
 def esc(s):
@@ -140,16 +205,19 @@ def main():
             best = dict(src="latin", lm=lat["score"], order=lat["order_label"] + " · Latin table",
                         width=len(lat.get("order") or []), edit=lat.get("edit", ""), length=lat.get("length"),
                         text=lat["text"])
+        if i == "6254":
+            e = dict(e, pages=["660_3_095"])
         rows.append(dict(id=i, title=e.get("title", ""), date=e.get("date", ""), pages=e.get("pages", []),
+                         scan=scan_pages(i, e),
                          structural=st, verdict=v, best=best, latin=lat, note=n.get("gist", ""),
                          reading=n.get("reading", ""), en=n.get("en", "")))
     (RES / "summary.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     with open(RES / "summary.tsv", "w", encoding="utf-8") as f:
-        f.write("catalogue\tdate\ttitle\tgroups\tindicators\tverdict\tsource\torder\tlm\tliteral_start\n")
+        f.write("catalogue\tdate\ttitle\tscan_pages\tgroups\tindicators\tverdict\tsource\torder\tlm\tliteral_start\n")
         for r in rows:
             st, b = r["structural"], r["best"] or {}
             ind = st.get("ind", {})
-            f.write(f"{r['id']}\t{r['date']}\t{r['title']}\t{st.get('groups', '')}\t"
+            f.write(f"{r['id']}\t{r['date']}\t{r['title']}\t{' '.join(f'660/{a} p{n}' for a, n in r['scan'])}\t{st.get('groups', '')}\t"
                     f"{ind.get('a', '')}/{ind.get('c', '')}|{ind.get('e', '')}/{ind.get('b', '')}\t{r['verdict']}\t"
                     f"{b.get('src', '')}\t{b.get('order', '')}\t{b.get('lm', '')}\t{b.get('text', '')[:80]}\n")
     from collections import Counter
@@ -181,7 +249,7 @@ def render(rows, excluded, cnt):
             ctl.append(max(d["results"][0]["lm"]))
     o = []
     o.append('<div class="card swwrap"><table class="sw"><thead><tr><th>Catalogue</th><th>Date</th><th>Catalogue title</th>'
-             '<th>Groups</th><th>Indicators<br><span class="small">order/length · late</span></th><th>Outcome</th>'
+             '<th>Scan<br><span class="small">part: PDF page</span></th><th>Groups</th><th>Indicators<br><span class="small">order/length · late</span></th><th>Outcome</th>'
              '<th>Order</th><th>Score</th><th>Decoded start / gist</th></tr></thead><tbody>')
     for r in rows:
         st, b = r["structural"], r["best"] or {}
@@ -195,7 +263,7 @@ def render(rows, excluded, cnt):
         if r["id"] == "6254":
             link = '<a href="#transcription">6254</a>'
         o.append(f'<tr class="{cls}"><td>{link}</td><td class="nw">{esc(r["date"])}</td>'
-                 f'<td>{esc(r["title"])}</td><td>{st.get("groups", "")}</td>'
+                 f'<td>{esc(r["title"])}</td><td class="nw small">{scan_links(r["scan"], r["pages"])}</td><td>{st.get("groups", "")}</td>'
                  f'<td class="mono nw">{esc(indtxt)}{agree}</td><td>{esc(r["verdict"])}</td>'
                  f'<td class="mono">{esc(b.get("order", ""))}</td><td class="mono">{b.get("lm", "")}</td>'
                  f'<td class="{"" if r["note"] else "mono "}small">{esc(txt)}</td></tr>')
