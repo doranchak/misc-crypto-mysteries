@@ -110,6 +110,13 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "k25-kryptos-homage": ("k25-kryptos-homage/src/imgur/vtii12o.png", (100, 85, 700, 485), None),
+    "target-store-goggles-letter": ("target-store-goggles-letter/src/i.redd.it/evj5ljrgfdn81.jpg", (450, 560, 2700, 2060), None),
+    "xtu83rkd-codebreaking-ciphers": ("xtu83rkd-codebreaking-ciphers/src/images/ct1iwi_tqw4gawvpmh31.jpg", (20, 20, 690, 430), None),
+    "california-attic-cryptogram": ("california-attic-cryptogram/src/schmeh/Gelotti-Cryptogram-3.jpg", (40, 160, 720, 613), None),
+    "big-sleep-geiger-notebook": ("big-sleep-geiger-notebook/src/screenagekicks/framed214thebigsleep3.jpg", (160, 45, 375, 200), None),
+    "potato-parcel-message": ("potato-parcel-message/img/potato.jpg", (100, 230, 1420, 770), None),
+    "neskuchny-garden-cipher": ("neskuchny-garden-cipher/src/hamg653goux31.jpg", (200, 290, 740, 650), None),
     "kubricks-encoded-message": ("kubricks-encoded-message/src/reddit-image/gs048sl1onaa1.jpg", (64, 228, 440, 478), None),
     "tribunal95-challenges": ("tribunal95-challenges/img/ch10_grid.jpg", (0, 33, 834, 867), None),
     "transcending-the-horizon-symbols": ("transcending-the-horizon-symbols/img/post_text.png", (20, 85, 1180, 410), None),

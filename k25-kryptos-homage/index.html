@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K+25 "UNMASKED": a 2015 Kryptos homage, all four ciphers and the Morse solved (K4 = two interleaved autokey chains on the UNMASKED tableau)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --hl:#e0452b; --hl2:#6a4ce2; --same:#ffd84a;
+    --pale:#c68b64; --bright:#c04000; --dark:#654321; --morse:#4446d1;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.22rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1.02rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.12rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line)}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)} .btn.on{border-color:var(--accent);background:var(--accent-bg)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  textarea{width:100%;min-height:64px;resize:vertical}
+  nav.toc{font-size:.92rem;columns:2;column-gap:30px} nav.toc a{display:block;margin:2px 0}
+  @media (max-width:700px){nav.toc{columns:1}}
+  .ok{color:var(--accent);font-weight:650} .no{color:var(--warn);font-weight:650}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .imgrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .imgrow img, figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+  .crops{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .crops figure{margin:0}
+  .crops img{height:90px;width:auto}
+  .pt{font-family:var(--mono);font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap;word-break:break-word}
+  .sw{display:inline-block;width:.9em;height:.9em;border-radius:2px;vertical-align:-1px;margin-right:4px}
+  /* panel visualizer */
+  .panel{display:inline-grid;grid-template-columns:repeat(30,1fr);gap:1px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:var(--mono)}
+  .panel .c{width:27px;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:3px;cursor:default;line-height:1.05}
+  .panel .c .ct{font-size:14px;font-weight:600}
+  .panel .c .pl{font-size:11.5px;color:#222;background:#f3efe6;border-radius:2px;padding:0 2px;margin-top:2px;min-width:12px;text-align:center}
+  .panel.hidept .c .pl{visibility:hidden}
+  .panel .c.P .ct{color:var(--pale)} .panel .c.B .ct{color:var(--bright)} .panel .c.D .ct{color:var(--dark)}
+  .panel .c.cur{outline:2px solid var(--hl);background:rgba(224,69,43,.10)}
+  .panel .c.rel{outline:2px solid var(--hl2);background:rgba(106,76,226,.10)}
+  .panel .c.sec{background:rgba(255,216,74,.25)}
+  .panel .c.mark{box-shadow:inset 0 3px 0 var(--hl2)}
+  .panelwrap{overflow-x:auto}
+  #vInfo{min-height:4.6em;font-size:.92rem;margin:6px 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .inter{font-family:var(--mono);font-size:13px;line-height:1.25;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow-x:auto}
+  .inter .blk{display:inline-block;margin:0 0 10px 0;white-space:nowrap}
+  .inter .u{display:inline-flex;flex-direction:column;align-items:center;margin-right:1px;padding:0 1px;border-radius:2px;cursor:default}
+  .inter .u .a{color:var(--muted)} .inter .u .b{font-weight:700}
+  .inter .u:hover,.inter .u.on{background:var(--same)}
+  .inter .gap{display:inline-block;width:8px}
+  /* tableau */
+  .tab{font-family:var(--mono);font-size:12px;border-collapse:collapse}
+  .tab td,.tab th{border:none;padding:1px 3px;text-align:center}
+  .tab th{color:var(--dark);font-weight:700}
+  .tab td{color:var(--pale)}
+  .tab td.h1{background:#ffe7a8;color:#000} .tab td.h2{background:#d9d2ff;color:#000}
+  .sq{font-family:var(--mono);border-collapse:collapse;font-size:16px}
+  .sq td{border:1px solid var(--line);width:30px;height:30px;text-align:center;padding:0;color:var(--bright);font-weight:700}
+  .keyrow{font-family:var(--mono);font-size:.9rem}
+  .tool{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+  .tool h3{margin-top:4px}
+  .out{font-family:var(--mono);font-size:.9rem;background:#f6f6f2;border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:2em;white-space:pre-wrap;word-break:break-all}
+  .mtab{font-family:var(--mono);font-size:.85rem}
+  .mtab td{padding:2px 8px}
+  .note{background:var(--warn-bg);border-color:var(--warn)}
+  /* K4 step-through visualizer */
+  .kv:focus{outline:2px solid var(--accent)}
+  .kv .seg{display:inline-flex}
+  .kv .seg .btn{border-radius:0} .kv .seg .btn:first-child{border-radius:6px 0 0 6px} .kv .seg .btn:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+  .kv-nav input[type=range]{flex:1;min-width:160px}
+  .kv-strip{display:flex;flex-wrap:wrap;gap:3px 2px;font-family:var(--mono);font-size:13px;background:#f6f6f2;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:8px 0}
+  .kv-u{display:inline-flex;flex-direction:column;align-items:center;padding:1px 2px;border-radius:3px;cursor:pointer;line-height:1.2;border:1px solid transparent}
+  .kv-u:hover{background:var(--same)}
+  .kv-u .kv-c b{font-weight:700} .kv-u .kv-c .d{color:var(--dark)} .kv-u .kv-c .p{color:var(--pale)}
+  .kv-u .kv-p{color:var(--accent);font-weight:700;border-bottom:1px dotted transparent}
+  .kv-u.pri .kv-p{color:var(--muted);font-weight:400}
+  .kv-u.cur{border-color:var(--hl);background:rgba(224,69,43,.12)}
+  .kv-u.prv{border-color:var(--hl2);background:rgba(106,76,226,.08)}
+  .kv.dec .kv-u.fut .kv-p{color:transparent;border-bottom:1px dotted #aaa}
+  .kv.enc .kv-u.fut .kv-c{border-bottom:1px dotted #aaa} .kv.enc .kv-u.fut .kv-c b{color:transparent}
+  .kv-say{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--hl);border-radius:8px;padding:8px 12px;font-size:.93rem;min-height:3.4em;margin:8px 0}
+  .kv-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:8px 0}
+  .kv-card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+  .kv-card.dk{flex:1 1 530px} .kv-card.pl{flex:1 1 360px}
+  .kv-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:.86rem;margin:6px 0}
+  .kv-t{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:5px;padding:1px 6px;min-width:46px;line-height:1.15;background:var(--card)}
+  .kv-t b{font-size:1.1rem} .kv-t i{font-style:normal;font-size:.68rem;color:var(--muted)} .kv-t small{font-size:.68rem;color:var(--muted)}
+  .kv-t.d b{color:var(--dark)} .kv-t.p b{color:var(--pale)} .kv-t.o b{color:var(--accent)} .kv-t.t b{color:var(--hl2)}
+  .kv-t.res{border-color:var(--hl);background:rgba(224,69,43,.08)}
+  .kv-tab{font-size:11.5px}
+  .kv-tab td.kv-path{background:#ffe7a8;color:#000}
+  .kv-tab td.kv-row0{background:#fff3cf;color:#000}
+  .kv-tab td.kv-hit{background:var(--hl);color:#fff;font-weight:700}
+  .kv-tab th.kv-lab{background:var(--dark);color:#fff;border-radius:2px}
+  #kvWheel{display:block;margin:0 auto;max-width:100%;height:auto}
+  #kvOut mark{background:var(--same);color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>K+25 "UNMASKED": a 2015 Kryptos homage, fully solved</h1>
+<p class="sub">r/codes <a href="https://www.reddit.com/r/codes/comments/17c7zm4/k25_a_cryptographic_homage_to_kryptos_unsolved/">17c7zm4</a> (2023 repost, flair "Unsolved") and r/puzzles <a href="https://www.reddit.com/r/puzzles/comments/3a249d/k25_a_cryptographic_homage_to_kryptos/">3a249d</a> (2015 original). Puzzle by u/ctaycr. K1, K2, K3 and the Morse were solved by Reddit users in 2023. K4, the part the author built "by a method of my own devising", is solved for the first time here (as far as any public record shows), 2026-12-22.</p>
+
+<div class="card status">
+  <div class="label">Result</div>
+  <div class="big">SOLVED. Title: <b>UNMASKED</b>, subtitle "Some words that have been disguised". All four ciphertexts and the Morse panel decrypt to quotations about unmasking.</div>
+  <ul>
+    <li><b>K1</b> (pale, 81 letters): Vigenère on the UNMASKED tableau, key <code>QUADRIPARTITE</code> → <i>SOME WORDS THAT HAVE BEEN DISGUESED FOR THE PUZZLEMENT OF FRIENDS AND OTHER SHARP CRYPTANALYSTS</i> (solved by u/codewarrior0, 2023).</li>
+    <li><b>K2</b> (bright red, 162): Playfair, key <code>VOCABULARY</code> → the "V" monologue from the film <i>V for Vendetta</i> (2005), from "vanquish these venal and virulent vermin" to "veers most verbose" (solved by u/YefimShifrin, 2023).</li>
+    <li><b>K3</b> (pale, 243): Vigenère on the UNMASKED tableau, key <code>WELTANSCHAUUNG</code> → Shakespeare, <i>The Rape of Lucrece</i> stanza 135, "Time's glory is to calm contending kings, To unmask falsehood and bring truth to light…" (solved by u/codewarrior0, 2023).</li>
+    <li><b>K4</b> (alternating dark/pale, 324): two interleaved ciphertext-autokey chains through the UNMASKED tableau (method <a href="#k4method">below</a>) → P. G. Wodehouse, <i>A Prefect's Uncle</i> (1903), chapter 6: <i>MOST PEOPLE ON FINDING THEMSELVES IN A STRANGE AND EMPTY ROOM ARE SEIZED WITH A DESIRE TO EXPLORE THE SAME AND OBSERVE FROM INTERNAL EVIDENCE WHAT MANNER OF MAN IS THE OWNER X NOWHERE DOES CHARACTER COME OUT SO CLEARLY AS IN THE DECORATION OF ONES PRIVATE DEN X MANY A MAN AT PRESENT RESPECTED BY HIS ASSOCIATES WOULD STAND FORTH UNMASKED AT HIS TRUE WORTH COULD THE WORLD BUT LOOK INTO HIS ROOM</i> (<b>new here</b>; verified letter-for-letter against Project Gutenberg #6985 and by re-encrypting all 324 letters).</li>
+    <li><b>Morse</b> (blue, 18×18 grid, undelimited): Tolkien, <i>The Fellowship of the Ring</i>, chapter "A Conspiracy Unmasked": "Dear old Frodo, said Pippin. Did you really think you had thrown dust in all our eyes? …" (read by u/codewarrior0 and u/YefimShifrin, 2023).</li>
+  </ul>
+  <p class="small">Status of the extras: the four small marks over letters, the 3×3 copper-square plate and the four blue ovals are described and discussed in <a href="#eggs">Easter eggs</a>; their meaning is not confirmed.</p>
+</div>
+
+<nav class="toc card">
+  <div class="label">Contents</div>
+  <a href="#source">1. The puzzle and where it was posted</a>
+  <a href="#images">2. Original images</a>
+  <a href="#transcription">3. Transcription</a>
+  <a href="#plaintexts">4. Plaintexts</a>
+  <a href="#keys">5. Full key tables</a>
+  <a href="#k4method">6. The K4 method (with a step-through encoder/decoder)</a>
+  <a href="#viz">7. Visualizer</a>
+  <a href="#tools">8. Encoders and decoders</a>
+  <a href="#howk4">9. How K4 was found (statistics, dead ends)</a>
+  <a href="#history">10. How K1–K3 and the Morse were solved (thread history)</a>
+  <a href="#eggs">11. Theme and easter eggs</a>
+  <a href="#open">12. Open questions</a>
+  <a href="#credits">13. Sources and credits</a>
+  <a href="#files">14. Files</a>
+</nav>
+
+<h2 id="source">1. The puzzle and where it was posted</h2>
+<p>K+25 is a cryptographic "virtual sculpture" made for the 25th anniversary of <a href="https://en.wikipedia.org/wiki/Kryptos">Kryptos</a>, Jim Sanborn's encrypted sculpture at CIA headquarters (dedicated 3 November 1990). Its author, Reddit user <a href="https://www.reddit.com/user/ctaycr/">u/ctaycr</a>, signs the cover page "Tracy Cobbs" (the same name the <a href="https://kryptools.com/Kplus25Helper.htm">kryptools.com helper page</a> gives). Like Kryptos it has four ciphertexts (K1–K4) in a copper-coloured panel beside a keyed Vigenère tableau, plus a Morse section. The tableau's inner letters were replaced by "?" so that its keyword, "the actual, intended title and theme of this work", stayed secret.</p>
+<table>
+<tr><th>Date</th><th>Event</th></tr>
+<tr><td class="num">2015-03-04</td><td>Announcement PDF written ("K+25"; "The fourth, encrypted by a method of my own devising, will (I hope) continue to puzzle people for some time to come.") <a href="https://drive.google.com/open?id=0B9W__Fp_wJ9EdXozYklHNnNOYUE">Google Drive</a>; text saved with the e-mail address removed.</td></tr>
+<tr><td class="num">2015-03-18</td><td>Release of the ciphertext PDF (<a href="https://drive.google.com/open?id=0B9W__Fp_wJ9EWUxKeTExa3h4ZjA">Drive link</a>, now sign-in only) and of the Yahoo group Kplus25 (not archived).</td></tr>
+<tr><td class="num">2015-03-26</td><td>r/codes <a href="https://www.reddit.com/r/codes/comments/30do4l/k25_a_cryptographic_challenge_in_honor_of_the/">30do4l</a> by u/ctaycr: "The 'first solves' for parts 1 and 3 have already been confirmed." 0 comments. Who solved them is not recorded.</td></tr>
+<tr><td class="num">2015-06-16</td><td>Imgur album <a href="https://imgur.com/a/SCCvG">SCCvG</a> (cover page + ciphertexts, "Can you solve the ciphers and find all the easter eggs?") and r/puzzles <a href="https://www.reddit.com/r/puzzles/comments/3a249d/k25_a_cryptographic_homage_to_kryptos/">3a249d</a>. 3 comments: u/bluecombats transcribed the Morse and noted the 18×18 grid; u/ctaycr: "Yes, undelimited Morse."</td></tr>
+<tr><td class="num">2023-10-20</td><td>u/codewarrior0 reposts it to r/codes as <a href="https://www.reddit.com/r/codes/comments/17c7zm4/k25_a_cryptographic_homage_to_kryptos_unsolved/">17c7zm4</a> (31 comments). Same day: Morse and K2 solved.</td></tr>
+<tr><td class="num">2023-11-10</td><td>u/codewarrior0 solves K3 (alphabet UNMASKED) and then K1. K4 stays open; the thread ends.</td></tr>
+<tr><td class="num">2026-12-22</td><td>K4 solved (this report).</td></tr>
+</table>
+
+<h2 id="images">2. Original images</h2>
+<div class="imgrow">
+<figure><a href="src/imgur/vtii12o.png"><img src="src/imgur/vtii12o.png" alt="The K+25 ciphertext page: a 27-row by 30-column panel of letters in three wood colours, a 26 by 26 tableau of question marks with A to Z labels, a blue Morse grid below and a 3 by 3 plate of copper squares"></a><figcaption>"Ciphertexts" (<a href="https://i.imgur.com/vtii12o.png">i.imgur.com/vtii12o.png</a>, 1512×1167).</figcaption></figure>
+<figure><a href="src/imgur/b0CeeMI.png"><img src="src/imgur/b0CeeMI.png" alt="Cover page: Happy 25th Anniversary, Kryptos! with two columns of explanatory text and a signature"></a><figcaption>"Cover page" (<a href="https://i.imgur.com/b0CeeMI.png">i.imgur.com/b0CeeMI.png</a>). Key lines: the three letter colours are three woods (elm, cedar, walnut); "The keyword for the tableau alphabets is the actual, intended title and theme of this work – and the first line of the first enciphered section, when deciphered, can be considered the subtitle"; the Morse "section below the ciphertext" was added on the Sunday and Monday before release; "this project uses one idea borrowed directly from a puzzle of Eric's" (Eric Harshbarger).</figcaption></figure>
+</div>
+<h3>Details</h3>
+<div class="crops">
+<figure><img src="img/mark_row3_SWT.png" alt="Small triangles above S and T in row 3"><figcaption>Row 3: triangles over S (pos 78) and T (pos 80)</figcaption></figure>
+<figure><img src="img/mark_row9_O.png" alt="A tiny 2 above the O in row 9"><figcaption>Row 9: a tiny "2" over O (pos 244, first letter of K3)</figcaption></figure>
+<figure><img src="img/mark_row12_D.png" alt="A dot above D in row 12"><figcaption>Row 12: a dot over D (pos 333)</figcaption></figure>
+<figure><img src="img/left_bar_ovals.png" alt="Four blue ovals on the black bar left of the panel" style="height:120px"><figcaption>Left bar: 4 ovals, two blues</figcaption></figure>
+<figure><img src="img/grid_squares.png" alt="The 3 by 3 plate: nine outlined squares with copper inner squares joined by a copper line in a spiral from the centre; T and C in the bottom middle and bottom right" style="height:160px"><figcaption>3×3 plate (2×)</figcaption></figure>
+<figure><img src="img/inner_squares_8x.png" alt="The nine copper inner squares enlarged; shading is lighter toward the centre square, which has a bright dot; letters T and C in the bottom middle and bottom right squares" style="height:160px"><figcaption>3×3 plate, inner squares enlarged</figcaption></figure>
+</div>
+
+<h2 id="transcription">3. Transcription</h2>
+<p>810 letters in 27 rows of 30. Colours: <span class="sw" style="background:var(--pale)"></span>pale (elm?), <span class="sw" style="background:var(--bright)"></span>bright red (cedar?), <span class="sw" style="background:var(--dark)"></span>dark (walnut?). Sections: K1 = positions 1–81, K2 = 82–243, K3 = 244–486, K4 = 487–810 with dark letters at odd positions and pale letters at even positions.</p>
+<pre class="pt" id="ctPre"></pre>
+<p class="small"><b>How it was made.</b> Letters were located in the image by ink profiles (27 row bands × 30 column runs, <code>work/colors.py</code>), and each letter's darkest 40 % of pixels was averaged and clustered into three colours (k-means centres RGB ≈ (200,139,102) pale, (195,66,9) bright, (108,68,43) dark). The resulting section map agrees in all 810 cells with the colour ranges hard-coded in the kryptools.com helper page. The letter text agrees exactly with u/codewarrior0's 2023 transcript and with the string in the kryptools page; the solved plaintexts confirm every letter. No uncertain readings remain. The 676 tableau cells are all identical "?" glyphs (checked by size and colour), so the tableau hides nothing else.</p>
+<h3>Morse panel</h3>
+<p>320 blue marks (dots ~10 px, dashes ~30 px wide) in an 18×18 grid, read row by row. The last row has 11 marks, then three dots in every other cell (columns 13, 15, 17), leaving 4 cells empty.</p>
+<pre class="pt" id="morsePre"></pre>
+<h3>Marks above letters</h3>
+<table>
+<tr><th>Panel pos.</th><th>Row, col</th><th>Letter</th><th>Mark</th><th>Section</th><th>Decrypts to</th></tr>
+<tr><td class="num">78</td><td>3, 18</td><td>S</td><td>small triangle</td><td>K1 #78</td><td>Y (anal<b>Y</b>sts)</td></tr>
+<tr><td class="num">80</td><td>3, 20</td><td>T</td><td>small triangle</td><td>K1 #80</td><td>T (analys<b>T</b>s)</td></tr>
+<tr><td class="num">244</td><td>9, 4</td><td>O</td><td>tiny "2"</td><td>K3 #1</td><td>T (<b>T</b>ime's glory)</td></tr>
+<tr><td class="num">333</td><td>12, 3</td><td>D</td><td>dot</td><td>K3 #90</td><td>E (seal of tim<b>E</b>)</td></tr>
+</table>
+
+<h2 id="plaintexts">4. Plaintexts</h2>
+<h3>K1 (81 letters) — subtitle and introduction</h3>
+<div class="pt">SOME WORDS THAT HAVE BEEN DISGUESED FOR THE PUZZLEMENT OF FRIENDS AND OTHER SHARP CRYPTANALYSTS</div>
+<p class="small">The first panel row (30 letters) gives the subtitle "Some words that have been disguesed". "DISGUESED" is a deliberate misspelling, like Kryptos's IQLUSION: with the correct I the ciphertext would read <code>…PKEK…</code>; with E it reads <code>…PKEY…</code>, putting the word KEY into row 1 (u/codewarrior0's guess, checked here).</p>
+<h3>K2 (162 letters) — <i>V for Vendetta</i></h3>
+<div class="pt">VANUISH THESE VENAL AND VIRULENT VERMIN VANGUARDING VICE AND VOUCHSAFING THE VIOLENTLY VICIOUS AND VORACIOUS VIOLATION OF VOLITION X VERILY THIS VICHYSSOISE OF VERBIAGE VEQERS MOST VERBOSE</div>
+<p class="small">Two excerpts from V's introduction speech in the 2005 film (screenplay by the Wachowskis, after Alan Moore and David Lloyd), joined by X. The Q of VANQUISH is dropped and a Q is used as the Playfair filler between the doubled E of VEERS, so the section keeps exactly 162 letters. Short quotation for identification only.</p>
+<h3>K3 (243 letters) — Shakespeare, <i>The Rape of Lucrece</i>, lines 939–945</h3>
+<div class="pt">TIMES GLORY IS TO CALM CONTENDING KINGS / TO UNMASK FALSEHOOD AND BRING TRUTH TO LIGHT / TO STAMP THE SEAL OF TIME IN AGED THINGS / TO WAKE THE MORN AND SENTINEL THE NIGHT / TO WRONG THE WRONGER TILL HE RENDER RIGHT / TO RUINATE PROUD BUILDINGS WITH THY HOURS / AND SMEAR WITH DUST THEIR SHINING GOLDEN TOWERS</div>
+<p class="small">Shakespeare wrote "glittering" (printed "glitt'ring" in some editions) "golden towers". "SHINING" is 3 letters shorter, which brings the section from 246 to exactly 243 letters.</p>
+<h3>K4 (324 letters = 2 primer letters + 322 plaintext letters) — Wodehouse, <i>A Prefect's Uncle</i> (1903), ch. 6 "—And Stays There"</h3>
+<div class="pt" id="k4pt"></div>
+<blockquote class="small">Original: "Most people, on finding themselves in a strange and empty room, are seized with a desire to explore the same, and observe from internal evidence what manner of man is the owner. Nowhere does character come out so clearly as in the decoration of one's private den. Many a man, at present respected by his associates, would stand forth unmasked at his true worth, could the world but look into his room." (<a href="https://www.gutenberg.org/ebooks/6985">Project Gutenberg #6985</a>, public domain.) The decrypt matches these 320 letters exactly, with X added at the two sentence breaks.</blockquote>
+<h3>Morse — Tolkien, <i>The Fellowship of the Ring</i>, book I chapter 5 "A Conspiracy Unmasked"</h3>
+<div class="pt">DEAR OLD FRODO SAID PIPPIN DID YOU REALLY THINK YOU HAD THROWN DUST IN ALL OUR EYES YOU HAVE NOT BEEN NEARLY CAREFUL OR CLEVER ENOUGH FOR THAT . . .</div>
+<p class="small">The first 317 marks are exactly this sentence in Morse with no letter or word gaps; the three spaced dots at the end read as an ellipsis (the passage continues in the book). Short quotation for identification only.</p>
+
+<h2 id="keys">5. Full key tables</h2>
+<h3>The UNMASKED tableau (the hidden "?" cells filled in)</h3>
+<p>Keyed alphabet <code>UNMASKEDBCFGHIJLOPQRTVWXYZ</code>. As on Kryptos, row <i>r</i> is this alphabet rotated left by <i>r</i>; the row labels (left) and column labels (bottom) are the plain A–Z of the image. Cell(row <i>r</i>, column <i>c</i>) = UNMASKED[(<i>r</i>+<i>c</i>) mod 26] with A=0. Hover to highlight a row and column.</p>
+<div class="panelwrap"><table class="tab" id="tableau"></table></div>
+<h3>K1 and K3: Vigenère on the tableau (Quagmire III)</h3>
+<p>Cipher = U[(u(plain) + u(key)) mod 26] where U = UNMASKED alphabet and u(x) = position of x in it. Plain letter → cipher letter for each key letter:</p>
+<div class="panelwrap"><table class="tab" id="q3k1"></table></div>
+<div class="panelwrap"><table class="tab" id="q3k3"></table></div>
+<h3>K2: Playfair square, key VOCABULARY (I/J combined, filler Q, separator X)</h3>
+<div class="row" style="align-items:flex-start;gap:24px"><table class="sq" id="pfsq"></table>
+<div class="small" style="max-width:640px">Rules (standard Playfair, decryption): same row → letter to the left; same column → letter above; otherwise → the corners of the rectangle in the same row. The ciphertext has a single J: panel position 146, pair 33 "JF", which decrypts to HE exactly like pair 5 "IF". With I and J sharing a cell, the author wrote the cipher letter once as J, which is why the kryptools helper page's hint ("only one J in the second section") points to a 25-letter square and why u/YefimShifrin tried Playfair. Full pair table: every one of the 81 cipher pairs with its plaintext pair is in the visualizer below (hover any bright-red letter).</div></div>
+<h3>K4 tables</h3>
+<p>K4 uses the same tableau. Even plaintext letters come from the tableau cell at (row = previous dark letter, column = current dark letter). Odd plaintext letters use UNMASKED arithmetic on the pale letters. The full 26×26 tableau above is therefore the complete K4 key table for the dark chain; the pale chain uses the UNMASKED positions below.</p>
+<div class="panelwrap"><table class="tab" id="uidxTab"></table></div>
+<h3>Morse code used</h3>
+<table class="mtab" id="morseTab"></table>
+
+<h2 id="k4method">6. The K4 method</h2>
+<p>Split K4 into its dark letters D<sub>0</sub>…D<sub>161</sub> (panel positions 487, 489, …, 809) and pale letters P<sub>0</sub>…P<sub>161</sub> (488, 490, …, 810). D<sub>0</sub> = E and P<sub>0</sub> = L are primers (initial values) and carry no plaintext. Write s(x) for the plain-alphabet position (A=0) and u(x) for the position in UNMASKEDBCFGHIJLOPQRTVWXYZ. For k = 1 … 161:</p>
+<div class="card">
+<p><b>Even plaintext letter</b> e<sub>k</sub> = U[ (s(D<sub>k−1</sub>) + s(D<sub>k</sub>)) mod 26 ] — the tableau cell in the row labelled D<sub>k−1</sub> and the column labelled D<sub>k</sub>.</p>
+<p><b>Odd plaintext letter</b> o<sub>k</sub> = U[ (u(P<sub>k−1</sub>) + u(P<sub>k</sub>) − u(e<sub>k</sub>)) mod 26 ].</p>
+<p><b>Plaintext</b> = o<sub>1</sub> e<sub>1</sub> o<sub>2</sub> e<sub>2</sub> … o<sub>161</sub> e<sub>161</sub> (322 letters).</p>
+</div>
+<p><b>Encryption</b> (what the author must have done): for each plaintext pair (o<sub>k</sub>, e<sub>k</sub>), go to the tableau row labelled by the previous dark letter, find e<sub>k</sub> in that row and write down its column label as the next dark letter (D<sub>k</sub> = A–Z[(u(e<sub>k</sub>) − s(D<sub>k−1</sub>)) mod 26]). Then encipher o<sub>k</sub> K1-style with e<sub>k</sub> as key and "subtract" the previous pale letter: P<sub>k</sub> = U[(u(o<sub>k</sub>) + u(e<sub>k</sub>) − u(P<sub>k−1</sub>)) mod 26]. Both streams are ciphertext autokeys (each output letter feeds the next step), so neither shows a period, and the pale stream is also keyed by the plaintext of the dark stream. The interleaving of the two woods hides both chains. Re-encrypting the 322 plaintext letters with primers E, L reproduces all 324 ciphertext letters (<code>work/k25_solve.py</code>).</p>
+<p class="small">This also explains u/codewarrior0's 2023 observation that the dark letters contain BTNE twice (dark indices 35 and 114, 79 apart). Each time the chain is at B, and the next even plaintext letters are T, E, P in both places: "desire <b>t</b>o <b>e</b>x<b>p</b>lore" and "presen<b>t</b> r<b>e</b>s<b>p</b>ected". A ciphertext autokey repeats its output whenever its state and its input repeat.</p>
+
+<h3 id="k4viz">Step-through encoder and decoder</h3>
+<p>One K4 step at a time. <b>Decode</b> takes ciphertext whose first two letters are the primers and recovers each plaintext pair. <b>Encode</b> takes plaintext and two primers and builds the dark and pale chains letter by letter. Switching mode carries the current result across, so you can decode K4 and then re-encode the plaintext. Step with the buttons, the slider, a click on any pair in the strip, or the arrow keys (← → Home End, space = play) after clicking inside the box.</p>
+<div class="tool kv dec" id="kv" tabindex="0">
+<div class="row"><span class="seg"><button class="btn on" id="kvDec">decode</button><button class="btn" id="kvEnc">encode</button></span>
+alphabet keyword <input type="text" id="kvAlpha" value="UNMASKED" size="12">
+<span id="kvPrimWrap" style="display:none">primers (dark, pale) <input type="text" id="kvPrim" value="EL" size="3"></span>
+<button class="btn" id="kvLoad">load K4</button><span class="small" id="kvInLab"></span></div>
+<textarea id="kvIn" spellcheck="false"></textarea>
+<div class="small" id="kvNote"></div>
+<div class="row kv-nav"><button class="btn" id="kvFirst" title="first step (Home)">⏮ start</button><button class="btn" id="kvPrev" title="previous step (←)">◀ back</button><button class="btn" id="kvPlay" title="play / pause (space)">▶ play</button><button class="btn" id="kvNext" title="next step (→)">next ▶</button><button class="btn" id="kvLast" title="last step (End)">end ⏭</button>
+<input type="range" id="kvSlider" min="0" max="1" value="1" aria-label="step"><span class="mono" id="kvPos"></span>
+<label class="small">speed <select id="kvSpeed"><option value="1500">slow</option><option value="700" selected>medium</option><option value="250">fast</option><option value="60">very fast</option></select></label></div>
+<div class="small">Each column of the strip is one step k: cipher pair D<sub>k</sub> P<sub>k</sub> (<span style="color:var(--dark);font-weight:700">dark</span>, <span style="color:var(--pale);font-weight:700">pale</span>) over plaintext pair o<sub>k</sub> e<sub>k</sub>. Red box = current step, purple box = the previous pair, which holds the two chain states D<sub>k−1</sub>, P<sub>k−1</sub>. Dotted slots are not computed yet.</div>
+<div class="kv-strip" id="kvStrip"></div>
+<div class="kv-say" id="kvSay"></div>
+<div class="kv-grid">
+<div class="kv-card dk"><div class="label">Dark chain: one tableau lookup</div><div id="kvEqD"></div><div class="panelwrap"><table class="tab kv-tab" id="kvTab"></table></div><div class="small">Row labels on the left, column labels along the bottom, cell(r, c) = U[(r + c) mod 26]. Yellow path: along row D<sub>k−1</sub> to the cell, then down to the column label D<sub>k</sub>.</div></div>
+<div class="kv-card pl"><div class="label">Pale chain: arithmetic on the keyed alphabet U</div><div id="kvEqP"></div><svg id="kvWheel" viewBox="0 0 370 370" width="350" height="350" role="img" aria-label="keyed alphabet wheel"></svg><div class="small" id="kvWheelNote"></div></div>
+</div>
+<div class="label" id="kvOutLab">Result so far</div>
+<div class="out" id="kvOut"></div>
+</div>
+
+<h2 id="viz">7. Visualizer</h2>
+<p>The panel as in the image, with the plaintext letter each cell yields under it. Hover a cell: the info box explains the step; related cells are outlined in purple (the key cell, Playfair partner, or the previous dark/pale letters of the K4 chain). In K4 the pair (D<sub>k</sub>, P<sub>k</sub>) yields (e<sub>k</sub>, o<sub>k</sub>), so read the plaintext there as "lower letter of each pale cell, then of the dark cell before it".</p>
+<div class="row"><button class="btn on" id="btnPT">plaintext on</button><button class="btn" id="btnSec">highlight section</button><span class="small">Purple top line = a marked letter (triangle, "2" or dot).</span></div>
+<div class="panelwrap"><div class="panel" id="panel"></div></div>
+<div id="vInfo">Hover a letter.</div>
+<h3>Interlinear view by section</h3>
+<div class="row"><select id="interSel"><option value="1">K1 (Vigenère, QUADRIPARTITE)</option><option value="2">K2 (Playfair pairs, VOCABULARY)</option><option value="3">K3 (Vigenère, WELTANSCHAUUNG)</option><option value="4" selected>K4 (cipher pairs D P → plaintext o e)</option><option value="5">Morse (code → letter)</option></select><span class="small">Top: cipher (and key letter for K1/K3); bottom: plaintext. Hover to highlight.</span></div>
+<div class="inter" id="inter"></div>
+
+<h2 id="tools">8. Encoders and decoders</h2>
+<div class="tool"><h3>Vigenère on a keyed tableau (K1, K3)</h3>
+<div class="row">alphabet keyword <input type="text" id="t1alpha" value="UNMASKED" size="14"> key <input type="text" id="t1key" value="QUADRIPARTITE" size="18">
+<button class="btn" id="t1k1">load K1</button><button class="btn" id="t1k3">load K3</button></div>
+<textarea id="t1in"></textarea>
+<div class="row"><button class="btn" id="t1dec">decrypt</button><button class="btn" id="t1enc">encrypt</button></div>
+<div class="out" id="t1out"></div></div>
+
+<div class="tool"><h3>Playfair (K2)</h3>
+<div class="row">key <input type="text" id="t2key" value="VOCABULARY" size="16"> filler <input type="text" id="t2fill" value="Q" size="2"> <button class="btn" id="t2k2">load K2</button></div>
+<textarea id="t2in"></textarea>
+<div class="row"><button class="btn" id="t2dec">decrypt</button><button class="btn" id="t2enc">encrypt</button></div>
+<div class="out" id="t2out"></div></div>
+
+<div class="tool"><h3>K4 interleaved autokey</h3>
+<p class="small">Whole-text version. To watch it one step at a time, use the <a href="#k4viz">step-through encoder and decoder</a> in section 6.</p>
+<div class="row">alphabet keyword <input type="text" id="t4alpha" value="UNMASKED" size="14"> primers (dark, pale) <input type="text" id="t4prim" value="EL" size="3"> <button class="btn" id="t4k4">load K4</button></div>
+<textarea id="t4in"></textarea>
+<div class="row"><button class="btn" id="t4dec">decrypt (input = ciphertext incl. primers)</button><button class="btn" id="t4enc">encrypt (input = plaintext, even length)</button></div>
+<div class="out" id="t4out"></div></div>
+
+<div class="tool"><h3>Morse (undelimited reader / writer)</h3>
+<textarea id="t5in"></textarea>
+<div class="row"><button class="btn" id="t5load">load panel</button><button class="btn" id="t5enc">text → undelimited Morse</button><button class="btn" id="t5chk">check text against the panel</button></div>
+<div class="out" id="t5out"></div></div>
+
+<h2 id="howk4">9. How K4 was found</h2>
+<p>K4 was the only part left unsolved in 2023. u/codewarrior0 had tried running-key and dictionary attacks and noted that neither the dark nor the pale letters is periodic. The steps that worked:</p>
+<ol>
+<li><b>Statistics.</b> Index of coincidence (×26; English ≈ 1.73, random 1.00): K4 0.98, dark letters 1.02, pale letters 1.00. No period from 1–30 rises above 1.46 for either stream, so it is not a periodic polyalphabetic.</li>
+<li><b>Autokey test.</b> For each stream (dark, pale, whole K4), each lag 1–20, each operation (difference, sum, reverse difference) and three numberings (plain A=0, UNMASKED, KRYPTOS): 606 combinations (<code>work/k4_autokey_ic.py</code>). One stands out: <b>dark letters, lag 1, sum, plain numbering: IC 1.782</b>. The next best is 1.294 (the same effect diluted by the pale letters), and everything else is ≤ 1.20. A search of all 2- and 3-term ± combinations of neighbouring letters (256 combinations, <code>work/k4_linear_combo.py</code>) finds the same sum and nothing for the pale letters.</li>
+<li><b>Output alphabet.</b> Mapping the sums through candidate alphabets and scoring single-letter frequencies: UNMASKED[sum] scores −2.845 per letter, better than a real English sample (−2.918); the best Caesar of the plain alphabet scores −3.253 (<code>work/dark_sum_alpha.py</code>). So e<sub>k</sub> = UNMASKED[D<sub>k−1</sub> + D<sub>k</sub>], i.e. the tableau cell at (row D<sub>k−1</sub>, column D<sub>k</sub>).</li>
+<li><b>It is only half the text.</b> The 161 letters do not solve as a monoalphabetic substitution (best of 64 annealing restarts −5.24 per quadgram vs −4.39 for an English control of the same length, −6.25 for random letters). Their letter-contact signal is weak (bigram IC z = 1.9) like every-other-letter English (z = 2.6, solver score −5.29), not like running English (z = 9.3). So these were every second plaintext letter (<code>work/contact_test.py</code>).</li>
+<li><b>The pale chain.</b> A search of pale-letter relations in mixed numberings, including the newly recovered even letters (840 combinations, <code>work/pale_search.py</code>), finds one strong hit: u(P<sub>k</sub>) + u(P<sub>k−1</sub>) − u(e<sub>k</sub>) with IC 1.684 (next best 1.231). Its UNMASKED mapping again fits English frequencies best (−2.923).</li>
+<li><b>Interleaving.</b> Of the four ways to merge the two 161-letter streams, o<sub>k</sub> before e<sub>k</sub> scores −4.144 per quadgram (English); the others score −6.0 to −6.1. The merged text reads as plain English and was found in Wodehouse with the archive.org full-text search.</li>
+</ol>
+<table>
+<tr><th>Test</th><th class="num">Result</th><th>Verdict</th></tr>
+<tr><td>Morse 18×18 grid as a mask over K4 (dots vs dashes)</td><td class="num">IC 1.02 / 1.00</td><td class="no">no signal</td></tr>
+<tr><td>Dark − pale, dark + pale at offsets −5…+5 (plain and UNMASKED)</td><td class="num">≤ 1.11</td><td class="no">no signal</td></tr>
+<tr><td>Ciphertext-difference (codewarrior0's "delta stream") of dark letters, UNMASKED</td><td class="num">≈ 1.0</td><td class="no">wrong operation (difference, not sum)</td></tr>
+<tr><td>Dark letters, lag-1 <b>sum</b>, plain numbering</td><td class="num">1.782</td><td class="ok">the key step</td></tr>
+<tr><td>Sum stream alone, monoalphabetic solve</td><td class="num">−5.24 /qg</td><td class="no">not running text</td></tr>
+<tr><td>Pale chain u(P<sub>k</sub>)+u(P<sub>k−1</sub>)−u(e<sub>k</sub>)</td><td class="num">1.684</td><td class="ok">second step</td></tr>
+<tr><td>Interleaved o e o e …</td><td class="num">−4.144 /qg</td><td class="ok">English</td></tr>
+</table>
+<p class="small">Raw outputs: <code>results/k4_stats.txt</code>, <code>results/k4_autokey_ic.txt</code>, <code>results/k4_linear_combo.txt</code>, <code>results/dark_sum_alpha.txt</code>, <code>results/pale_search.txt</code>, <code>results/k4_dark_sum_mono_multi.txt</code>, <code>results/plaintexts.json</code>. Quadgram table: colossus <code>english_quadgrams.txt</code> (log10).</p>
+
+<h2 id="history">10. How K1–K3 and the Morse were solved (thread history)</h2>
+<p>29 of the 31 comments of r/codes 17c7zm4 were recovered (27 from a Wayback capture of the new-Reddit page of 2025-02-28, one from an old-Reddit permalink capture of 2023-10-23, one from the local r/codes index; the other two were not found). The 3 comments of r/puzzles 3a249d came from a 2023-06-04 old-Reddit capture.</p>
+<ul>
+<li><b>Morse.</b> u/bluecombats transcribed it in 2015 and noted the 18×18 grid; u/ctaycr confirmed "undelimited Morse". On 2023-10-20 u/codewarrior0 re-transcribed it and read most words (YOU REALLY THINK YOU HAD …, YOU HAVE NOT BEEN NEARLY CAREFUL OR CLEVER ENOUGH FOR THEM); u/YefimShifrin completed it as the Tolkien sentence the same day. Verified here: the 317 marks are exactly that sentence.</li>
+<li><b>K2.</b> u/YefimShifrin found the kryptools.com helper page, whose hint ("entering 'J' shows only one J in the second section") points to Playfair, and solved K2 with key VOCABULARY on 2023-10-20; u/codewarrior0 identified the <i>V for Vendetta</i> speech.</li>
+<li><b>K3.</b> u/YefimShifrin and u/codewarrior0 saw a period-7 signal. On 2023-11-10 u/codewarrior0 explained that it is a period-14 Quagmire III (the repeated U in WELTANSCHAUUNG had faked period 7); a dictionary attack gave a near-hit, then by hand: alphabet UNMASKED, key WELTANSCHAUUNG.</li>
+<li><b>K1.</b> With the alphabet known, u/codewarrior0 solved K1 at once: key QUADRIPARTITE. u/YefimShifrin had suggested period 13 or 26 on 2023-10-25.</li>
+<li><b>K4.</b> u/codewarrior0 split the dark and pale letters, found no period, and noted the BTNE repeat and the matching difference pattern after it. u/YefimShifrin asked about a running key; a quick dictionary attack found nothing. Solved here (section 9).</li>
+<li><b>Marks.</b> u/YefimShifrin listed them (triangles over S and T, a 2 over O, a dot over D) and suggested arrows (S→A, T→E), "O2" = oxygen, a Morse dot = E (the dotted D does decrypt to E), and that "2 and O could've meant 20 or T".</li>
+</ul>
+<p class="small">All three earlier solutions were re-verified here independently: K1 and K3 by re-encryption, K2 by decryption with the stated square (81 pairs), the Morse by encoding the sentence and comparing all 317 marks.</p>
+
+<h2 id="eggs">11. Theme and easter eggs</h2>
+<h3>Confirmed by the decryptions</h3>
+<ul>
+<li><b>Title UNMASKED</b> (the tableau keyword) runs through every text: Shakespeare's "to unmask falsehood", Wodehouse's "would stand forth unmasked", Tolkien's chapter "A Conspiracy Unmasked", and the masked V of <i>V for Vendetta</i>. K1 states the theme: "some words that have been disguised".</li>
+<li><b>Section lengths are 81 × K</b>: K1 = 81, K2 = 162, K3 = 243, K4 = 324 (= 18 × 18), 810 letters in all (27 × 30). The edits fit the texts to these lengths: SHINING for "glittering" (K3), the dropped Q of VANQUISH plus a Q filler (K2), two X separators and two primer letters (K4).</li>
+<li><b>Kryptos-style misspelling</b>: DISGUESED in K1 (makes KEY appear in the ciphertext). Kryptos has IQLUSION, UNDERGRUUND and DESPARATLY.</li>
+<li><b>Keys about four parts and world-views</b>: QUADRIPARTITE (Kryptos has four parts), VOCABULARY (a V-word for the V speech), WELTANSCHAUUNG.</li>
+<li><b>Morse grid</b>: 18 × 18 = 324 cells, the same count as K4. Used as a mask over K4 it gives nothing (section 9), so this looks like design symmetry.</li>
+</ul>
+<h3>Not confirmed</h3>
+<ul>
+<li><b>The four marks.</b> The triangles sit on two letters two positions apart (S _ T), and K4 combines letters two positions apart; the "2" could point the same way. One reading is "Δ (difference) of letters 2 apart" as a K4 hint. Other readings: the marked cipher letters S, T, O, D anagram to DOTS, and with O doubled they give STOOD. None is confirmed.</li>
+<li><b>The 3×3 copper-square plate</b>, which the cover says would be engraved on a steel floor plate. The inner squares are shaded as if lit from the bright dot in the centre square. A line runs from the centre in a spiral (centre → left → bottom-left → bottom (T) → bottom-right (C) → right → top-right → top → top-left). T and C are probably the author's initials, a maker's mark. The top-right outer square has a small gap at its lower right corner; all other breaks in the black lines are where the copper line crosses them.</li>
+<li><b>Four blue ovals</b> on the black bar left of the panel, beside rows L–P, alternating dark blue (RGB 19,87,169) and the Morse blue (66,70,209). No reading found.</li>
+<li><b>K4 primers E and L</b> (the first dark and pale letters). They do not decrypt to anything with K3's last letters as predecessors. "EL" might stand for elm, the first wood named, but that is a guess.</li>
+<li><b>"One idea borrowed directly from a puzzle of Eric's"</b> (Eric Harshbarger): not identified. Candidates are the undelimited Morse in a square grid and the K4 tableau lookup that uses the labels as ciphertext.</li>
+</ul>
+
+<h2 id="open">12. Open questions</h2>
+<ul>
+<li>What the four marks, the ovals and the 3×3 plate mean, if anything. The author's 2015 Yahoo group (Kplus25) and Google+ posts, where answers would have been confirmed, are not archived.</li>
+<li>Whether anyone solved K4 in 2015–2016 on the Yahoo group. No public record was found; the 2023 thread treats it as unsolved.</li>
+<li>Two of the 31 comments of r/codes 17c7zm4 were not recovered (Arctic Shift was down; the Wayback CDX index was offline).</li>
+<li>Confirmation from the author, u/ctaycr, who has not posted about K+25 since 2015.</li>
+</ul>
+
+<h2 id="credits">13. Sources and credits</h2>
+<ul>
+<li><b>Author:</b> <a href="https://www.reddit.com/user/ctaycr/">u/ctaycr</a> (signs as Tracy Cobbs): announcement PDF (2015-03-04), ciphertext PDF (2015-03-18), <a href="https://www.reddit.com/r/codes/comments/30do4l/k25_a_cryptographic_challenge_in_honor_of_the/">r/codes 30do4l</a> (2015-03-26), <a href="https://imgur.com/a/SCCvG">imgur album SCCvG</a> (imgur user ctaycr, 2015-06-16), <a href="https://www.reddit.com/r/puzzles/comments/3a249d/k25_a_cryptographic_homage_to_kryptos/">r/puzzles 3a249d</a> (2015-06-16). The cover page thanks Eric Harshbarger, Trip Payne, Jim Sanborn, Ed Scheidt and the YahooGroups Kryptos list.</li>
+<li><b>Repost:</b> <a href="https://www.reddit.com/user/codewarrior0/">u/codewarrior0</a>, <a href="https://www.reddit.com/r/codes/comments/17c7zm4/k25_a_cryptographic_homage_to_kryptos_unsolved/">r/codes 17c7zm4</a>, 2023-10-20: transcriptions, Morse reading, K3 and K1 solutions (2023-11-10), K4 repeat analysis.</li>
+<li><a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a>: K2 Playfair solution, Morse completion, period and mark observations (2023-10-20 … 2023-11-10).</li>
+<li><a href="https://www.reddit.com/user/bluecombats/">u/bluecombats</a>: first Morse transcription and the 18×18 observation (r/puzzles, 2015-06-17).</li>
+<li><a href="https://kryptools.com/Kplus25Helper.htm">kryptools.com "Kplus25 Helper"</a> (author not named on the page; read via <a href="https://web.archive.org/web/20231020160937/https://kryptools.com/Kplus25Helper.htm">Wayback 2023-10-20</a>): ciphertext string, section colour ranges, Playfair hint.</li>
+<li>K4 solution: this report (2026-12-22). Source text found via the <a href="https://archive.org/">archive.org</a> full-text search, verified against <a href="https://www.gutenberg.org/ebooks/6985">Project Gutenberg #6985</a>.</li>
+<li>Texts quoted: P. G. Wodehouse, <i>A Prefect's Uncle</i> (1903); W. Shakespeare, <i>The Rape of Lucrece</i> (1594); J. R. R. Tolkien, <i>The Fellowship of the Ring</i> (1954); <i>V for Vendetta</i> (film, 2005).</li>
+<li>Archives: Wayback Machine captures of the threads (2023-06-04, 2023-10-22/23, 2025-02-28); the Arctic Shift API answered "Technical difficulties" for both post ids.</li>
+</ul>
+
+<h2 id="files">14. Files</h2>
+<ul class="small">
+<li><code>src/imgur/</code> the two album images and the album pages (gzip). <code>src/gdrive/</code> announcement text (e-mail removed). <code>src/kryptools/</code> helper page (Wayback). <code>src/wayback/</code> thread captures (gzip) and extracted comments. <code>src/reddit/reddit_comments_all.json</code> all recovered comments of both threads. <code>src/reddit-codes-index/</code> the local index records. <code>src/gutenberg/</code> the Wodehouse passage.</li>
+<li><code>work/k25lib.py</code> shared ciphers; <code>work/k25_solve.py</code> decrypts all four sections and re-encrypts K4; <code>work/colors.py</code> letter location and colour classes; <code>work/morse_read.py</code> Morse reader; <code>work/k4_*.py</code>, <code>work/pale_search.py</code>, <code>work/contact_test.py</code>, <code>work/dark_sum_alpha.py</code> the K4 search; <code>work/ngram.py</code> quadgram scorer and substitution solver; <code>work/parse_shreddit.py</code> comment extractor; <code>work/build_report.py</code> builds this page.</li>
+<li><code>results/</code> ciphertext, colour classes, letter boxes, Morse components, statistics and plaintexts.</li>
+</ul>
+</main>
+<script>
+const CT = "WOKILAFFXJZXUSAYINRXSUDPKEYSCJAAFXKUSTKPLCCZJGRASEDHRDDFTTDXKUEYQVRTOHGBXWVOCSWTDOBKREZFXIFVKUKPCYOQRBEYLUFMWUKLNGQOBWNYVYUGQECGBHVQROCRVEXOHGQFWJFBELFGKOFUAGBFBEVCPUBCLBAFBEVBELFOXFBMCEOLFFZFBPWUKDGRDXFEZBEAGUXTVEZFVEOGUDQCHKUIKGUTKVTSOGUVCVKORPUDHRZKNISVNKCSWHPKAQSDIMWNROKDVTCIKASEVZVRULPTOLSDBTYXPCIAVOAMQIGIKOWRJEAVAYCSESUHOCDKDPFLJEDVXCDUYXPUHPCTHDIHZOXSBBLIXINDUOQVVOHOAERWRPHDUNUZTTFXCRTJUGQVICMGLKWIGIKOWBTOMDAQTRONQSEMCFJKTOZITIKBSNFATBHIFSMDJLMMJLBSIEXHEJSUQMVOMLTMQDEMKHMVIDELMAIVYMTKNOONZWIHTMBAFLZPQSQXXTGFOJPBWSHKAACKSEBGPVOFSLOVLPWWRIVRMPSRBITINCEKMUUZSDMAQMNDUNOXSIDNHLJTEVQUDZAKGOHQZVKLMIRMLTQFQXAHCUZSFIHRJASTBKARWRKZWUUXKICBRJSYOMVUHQJSLOFSKTTLWRHBGCOHSEODCQBSMAPJVHGKYKVKAAUTNROJOGNRQBNXQDBSFVBLTENREMFIBIHMFBZCFYLWCUSXMIEZLOTVKMXETTBRZRDFBXFJYWOFQDDEDUNHHNCTYWJUDETWAIHCTZWFUWTWBZLATJXVFX";
+const COL = "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDPDP";
+const MORSE_LINES = ["-....-.-.---.-..-.", "...-..-.----..---.", "...-..-...--....--", "..--...-.-....-..-", ".-----..-.-...-.-.", "..-..-.---......-.", "-.--.-----..-.....", "--..-.....-.---.--", "-.-....-...-..-..-", ".-...-..---..-.-..", "-.--....-.-----..-", ".....-...-.-.-----", ".....-.-...-.-..-.", ".-.---.-..-.-....-", "...-.-..---.-.-.-.", ".-......-..-..-.--", "-..---.......-.---", ".-.-.....--..."];
+const MARKS = {78:'triangle',80:'triangle',244:'"2"',333:'dot'};
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function keyed(kw){let o="";for(const ch of (kw.toUpperCase()+AZ)){if(AZ.includes(ch)&&!o.includes(ch))o+=ch;}return o;}
+function clean(s){return s.toUpperCase().replace(/[^A-Z]/g,"");}
+const md=(a,n)=>((a%n)+n)%n;
+function q3dec(ct,key,A){let o="";for(let i=0;i<ct.length;i++)o+=A[md(A.indexOf(ct[i])-A.indexOf(key[i%key.length]),26)];return o;}
+function q3enc(pt,key,A){let o="";for(let i=0;i<pt.length;i++)o+=A[md(A.indexOf(pt[i])+A.indexOf(key[i%key.length]),26)];return o;}
+function pfSquare(kw){return keyed(kw.replace(/J/g,"I")).replace("J","");}
+function pfPos(sq){const p={};for(let i=0;i<25;i++)p[sq[i]]=[Math.floor(i/5),i%5];return p;}
+function pfPair(a,b,sq,dir){const p=pfPos(sq);a=a==="J"?"I":a;b=b==="J"?"I":b;const[ra,ca]=p[a],[rb,cb]=p[b];
+  if(ra===rb)return sq[ra*5+md(ca+dir,5)]+sq[rb*5+md(cb+dir,5)];
+  if(ca===cb)return sq[md(ra+dir,5)*5+ca]+sq[md(rb+dir,5)*5+cb];
+  return sq[ra*5+cb]+sq[rb*5+ca];}
+function pfDec(ct,kw){const sq=pfSquare(kw);let o="";for(let i=0;i+1<ct.length;i+=2)o+=pfPair(ct[i],ct[i+1],sq,-1);return o;}
+function pfEnc(pt,kw,fill){const sq=pfSquare(kw);pt=pt.replace(/J/g,"I");let d="";let i=0;
+  while(i<pt.length){const a=pt[i];let b=pt[i+1];if(b===undefined){d+=a+fill;break;}if(a===b){d+=a+fill;i+=1;}else{d+=a+b;i+=2;}}
+  let o="";for(let j=0;j<d.length;j+=2)o+=pfPair(d[j],d[j+1],sq,1);return o;}
+function k4dec(ct,A){const D=[],P=[];for(let i=0;i<ct.length;i++)(i%2?P:D).push(ct[i]);let o="";const steps=[];
+  for(let k=1;k<Math.min(D.length,P.length);k++){const e=A[md(AZ.indexOf(D[k-1])+AZ.indexOf(D[k]),26)];
+    const od=A[md(A.indexOf(P[k-1])+A.indexOf(P[k])-A.indexOf(e),26)];o+=od+e;steps.push({k,e,o:od});}
+  return {pt:o,steps};}
+function k4enc(pt,A,prim){const D=[prim[0]],P=[prim[1]];for(let k=0;k+1<pt.length;k+=2){const o=pt[k],e=pt[k+1];
+  D.push(AZ[md(A.indexOf(e)-AZ.indexOf(D[D.length-1]),26)]);P.push(A[md(A.indexOf(o)+A.indexOf(e)-A.indexOf(P[P.length-1]),26)]);}
+  let s="";for(let i=0;i<D.length;i++)s+=D[i]+P[i];return s;}
+const MC={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--.."};
+const U = keyed("UNMASKED");
+const K1=CT.slice(0,81),K2=CT.slice(81,243),K3=CT.slice(243,486),K4=CT.slice(486);
+const P1=q3dec(K1,"QUADRIPARTITE",U), P2=pfDec(K2,"VOCABULARY"), P3=q3dec(K3,"WELTANSCHAUUNG",U);
+const K4R=k4dec(K4,U), P4=K4R.pt;
+const MORSE=MORSE_LINES.join("");
+// ---------- static fills ----------
+document.getElementById("ctPre").textContent=Array.from({length:27},(_,r)=>CT.slice(r*30,r*30+30).split("").join(" ")+"   "+COL.slice(r*30,r*30+30)).join("\n")+"\n\n(right: colour class per letter, P = pale, B = bright red, D = dark)";
+document.getElementById("morsePre").textContent=MORSE_LINES.map((l,i)=>i<17?l:".-.-.....-- . . .").join("\n");
+document.getElementById("k4pt").textContent="MOST PEOPLE ON FINDING THEMSELVES IN A STRANGE AND EMPTY ROOM ARE SEIZED WITH A DESIRE TO EXPLORE THE SAME AND OBSERVE FROM INTERNAL EVIDENCE WHAT MANNER OF MAN IS THE OWNER X NOWHERE DOES CHARACTER COME OUT SO CLEARLY AS IN THE DECORATION OF ONES PRIVATE DEN X MANY A MAN AT PRESENT RESPECTED BY HIS ASSOCIATES WOULD STAND FORTH UNMASKED AT HIS TRUE WORTH COULD THE WORLD BUT LOOK INTO HIS ROOM";
+// tableau
+(function(){const t=document.getElementById("tableau");let h="";
+  for(let r=0;r<26;r++){h+="<tr><th>"+AZ[r]+"</th>";for(let c=0;c<26;c++)h+='<td data-r="'+r+'" data-c="'+c+'">'+U[(r+c)%26]+"</td>";h+="</tr>";}
+  h+="<tr><th></th>"+AZ.split("").map(x=>"<th>"+x+"</th>").join("")+"</tr>";t.innerHTML=h;
+  t.addEventListener("mouseover",ev=>{const d=ev.target.closest("td");if(!d)return;const r=d.dataset.r,c=d.dataset.c;
+    t.querySelectorAll("td").forEach(x=>{x.className=(x.dataset.r===r&&x.dataset.c===c)?"h2":(x.dataset.r===r||x.dataset.c===c)?"h1":"";});});
+})();
+function q3table(id,key,title){const t=document.getElementById(id);const ks=[...new Set(key.split(""))];
+  let h='<tr><th>'+title+'</th><th>plain →</th>'+U.split("").map(x=>"<th>"+x+"</th>").join("")+"</tr>";
+  for(const k of ks){h+="<tr><th></th><th>key "+k+"</th>"+U.split("").map(p=>"<td>"+U[(U.indexOf(p)+U.indexOf(k))%26]+"</td>").join("")+"</tr>";}
+  t.innerHTML=h;}
+q3table("q3k1","QUADRIPARTITE","K1");q3table("q3k3","WELTANSCHAUUNG","K3");
+(function(){const sq=pfSquare("VOCABULARY");let h="";for(let r=0;r<5;r++){h+="<tr>";for(let c=0;c<5;c++)h+="<td>"+sq[r*5+c]+"</td>";h+="</tr>";}document.getElementById("pfsq").innerHTML=h;})();
+document.getElementById("uidxTab").innerHTML="<tr><th>letter</th>"+U.split("").map(x=>"<th>"+x+"</th>").join("")+"</tr><tr><th>u(letter)</th>"+U.split("").map((x,i)=>"<td>"+i+"</td>").join("")+"</tr><tr><th>s(letter), A=0</th>"+U.split("").map(x=>"<td>"+AZ.indexOf(x)+"</td>").join("")+"</tr>";
+(function(){const used=[...new Set("DEAROLDFRODOSAIDPIPPINDIDYOUREALLYTHINKYOUHADTHROWNDUSTINALLOUREYESYOUHAVENOTBEENNEARLYCAREFULORCLEVERENOUGHFORTHAT".split(""))].sort();
+  let h="<tr>"+used.map(x=>"<th>"+x+"</th>").join("")+"</tr><tr>"+used.map(x=>"<td>"+MC[x]+"</td>").join("")+"</tr>";document.getElementById("morseTab").innerHTML=h;})();
+// ---------- panel visualizer ----------
+const cellPT=new Array(810).fill("");const sectionOf=p=>p<=81?1:p<=243?2:p<=486?3:4;
+for(let i=0;i<81;i++)cellPT[i]=P1[i];
+for(let i=0;i<162;i++)cellPT[81+i]=P2[i];
+for(let i=0;i<243;i++)cellPT[243+i]=P3[i];
+cellPT[486]="·";cellPT[487]="·";
+for(const s of K4R.steps){cellPT[486+2*s.k]=s.e;cellPT[486+2*s.k+1]=s.o;}
+const panel=document.getElementById("panel");
+(function(){let h="";for(let i=0;i<810;i++){const p=i+1;h+='<div class="c '+COL[i]+(MARKS[p]?" mark":"")+'" data-p="'+p+'"><span class="ct">'+CT[i]+'</span><span class="pl">'+cellPT[i]+"</span></div>";}panel.innerHTML=h;})();
+const cells=[...panel.children];
+function info(p){const i=p-1,s=sectionOf(p);const rel=[];let t="<b>Panel position "+p+"</b> (row "+(Math.floor(i/30)+1)+", column "+(i%30+1)+"), cipher <b>"+CT[i]+"</b>"+(MARKS[p]?" — marked with a "+MARKS[p]:"")+"<br>";
+  if(s===1||s===3){const j=s===1?i:i-243;const key=s===1?"QUADRIPARTITE":"WELTANSCHAUUNG";const k=key[j%key.length];
+    t+="K"+s+" letter "+(j+1)+": key letter <b>"+k+"</b> ("+key+"); plain = U[u("+CT[i]+") − u("+k+")] = U["+U.indexOf(CT[i])+" − "+U.indexOf(k)+"] = <b>"+cellPT[i]+"</b>";}
+  else if(s===2){const j=i-81;const a=j-(j%2);rel.push(81+a+(j%2?0:1)+1);t+="K2 pair "+(a/2+1)+": cipher <b>"+CT[81+a]+CT[82+a]+"</b> → plain <b>"+P2.slice(a,a+2)+"</b> (Playfair, VOCABULARY)";}
+  else{const j=i-486;const k=Math.floor(j/2);
+    if(k===0){t+="K4 primer ("+(j%2?"pale":"dark")+" chain start); carries no plaintext";}
+    else if(j%2===0){rel.push(p-2);t+="K4 dark D<sub>"+k+"</sub> = "+CT[i]+", previous dark D<sub>"+(k-1)+"</sub> = "+CT[i-2]+": tableau row "+CT[i-2]+", column "+CT[i]+" → U["+AZ.indexOf(CT[i-2])+" + "+AZ.indexOf(CT[i])+"] = <b>"+cellPT[i]+"</b> = plaintext letter "+(2*k)+" (e<sub>"+k+"</sub>)";}
+    else{rel.push(p-2,p-1,p-3);const e=cellPT[i-1];t+="K4 pale P<sub>"+k+"</sub> = "+CT[i]+", previous pale P<sub>"+(k-1)+"</sub> = "+CT[i-2]+", e<sub>"+k+"</sub> = "+e+": U[u("+CT[i-2]+") + u("+CT[i]+") − u("+e+")] = U["+U.indexOf(CT[i-2])+" + "+U.indexOf(CT[i])+" − "+U.indexOf(e)+"] = <b>"+cellPT[i]+"</b> = plaintext letter "+(2*k-1)+" (o<sub>"+k+"</sub>)";}}
+  return {t,rel};}
+panel.addEventListener("mouseover",ev=>{const c=ev.target.closest(".c");if(!c)return;const p=+c.dataset.p;const r=info(p);
+  cells.forEach(x=>x.classList.remove("cur","rel"));c.classList.add("cur");r.rel.forEach(q=>cells[q-1]&&cells[q-1].classList.add("rel"));
+  document.getElementById("vInfo").innerHTML=r.t;
+  if(secOn){const s=sectionOf(p);cells.forEach((x,i)=>x.classList.toggle("sec",sectionOf(i+1)===s));}});
+let secOn=false;
+document.getElementById("btnPT").onclick=e=>{panel.classList.toggle("hidept");e.target.classList.toggle("on");e.target.textContent=panel.classList.contains("hidept")?"plaintext off":"plaintext on";};
+document.getElementById("btnSec").onclick=e=>{secOn=!secOn;e.target.classList.toggle("on");if(!secOn)cells.forEach(x=>x.classList.remove("sec"));};
+// ---------- interlinear ----------
+function unit(a,b,title){return '<span class="u" title="'+title+'"><span class="a">'+a+'</span><span class="b">'+b+"</span></span>";}
+function renderInter(v){let h="";
+  if(v==="1"||v==="3"){const c=v==="1"?K1:K3,p=v==="1"?P1:P3,key=v==="1"?"QUADRIPARTITE":"WELTANSCHAUUNG";const L=key.length;
+    for(let i=0;i<c.length;i+=L){h+='<div class="blk">';for(let j=i;j<Math.min(i+L,c.length);j++)h+=unit(c[j]+"<small>"+key[j%L].toLowerCase()+"</small>",p[j],"cipher "+c[j]+", key "+key[j%L]+" → "+p[j]);h+="</div><br>";}}
+  else if(v==="2"){for(let i=0;i<K2.length;i+=2){h+=unit(K2.slice(i,i+2),P2.slice(i,i+2),"pair "+(i/2+1));h+='<span class="gap"></span>';if((i/2+1)%27===0)h+="<br><br>";}}
+  else if(v==="4"){h+=unit(K4.slice(0,2),"··","primers");h+='<span class="gap"></span>';
+    for(const s of K4R.steps){h+=unit(K4.slice(2*s.k,2*s.k+2),s.o+s.e,"D"+s.k+" P"+s.k+" → o"+s.k+" e"+s.k);h+='<span class="gap"></span>';if(s.k%20===19)h+="<br><br>";}}
+  else{const q="DEAROLDFRODOSAIDPIPPINDIDYOUREALLYTHINKYOUHADTHROWNDUSTINALLOUREYESYOUHAVENOTBEENNEARLYCAREFULORCLEVERENOUGHFORTHAT";let pos=0;
+    for(let i=0;i<q.length;i++){const m=MC[q[i]];h+=unit(m,q[i],"marks "+(pos+1)+"–"+(pos+m.length));pos+=m.length;h+='<span class="gap"></span>';if((i+1)%22===0)h+="<br><br>";}
+    h+=unit(". . .","…","last three spaced dots");}
+  document.getElementById("inter").innerHTML=h;}
+const sel=document.getElementById("interSel");sel.onchange=()=>renderInter(sel.value);renderInter(sel.value);
+// ---------- tools ----------
+const $=id=>document.getElementById(id);
+$("t1k1").onclick=()=>{$("t1key").value="QUADRIPARTITE";$("t1in").value=K1;};
+$("t1k3").onclick=()=>{$("t1key").value="WELTANSCHAUUNG";$("t1in").value=K3;};
+$("t1dec").onclick=()=>{const A=keyed($("t1alpha").value),k=clean($("t1key").value);$("t1out").textContent=k?q3dec(clean($("t1in").value),k,A):"enter a key";};
+$("t1enc").onclick=()=>{const A=keyed($("t1alpha").value),k=clean($("t1key").value);$("t1out").textContent=k?q3enc(clean($("t1in").value),k,A):"enter a key";};
+$("t2k2").onclick=()=>{$("t2key").value="VOCABULARY";$("t2in").value=K2;};
+$("t2dec").onclick=()=>{$("t2out").textContent=pfDec(clean($("t2in").value),clean($("t2key").value));};
+$("t2enc").onclick=()=>{$("t2out").textContent=pfEnc(clean($("t2in").value),clean($("t2key").value),clean($("t2fill").value)[0]||"X");};
+$("t4k4").onclick=()=>{$("t4in").value=K4;$("t4prim").value="EL";};
+$("t4dec").onclick=()=>{$("t4out").textContent=k4dec(clean($("t4in").value),keyed($("t4alpha").value)).pt;};
+$("t4enc").onclick=()=>{let p=clean($("t4in").value);if(p.length%2)p+="X";const pr=clean($("t4prim").value).padEnd(2,"A");$("t4out").textContent=k4enc(p,keyed($("t4alpha").value),pr);};
+$("t5load").onclick=()=>{$("t5in").value=MORSE;};
+$("t5enc").onclick=()=>{$("t5out").textContent=clean($("t5in").value).split("").map(c=>MC[c]).join("");};
+$("t5chk").onclick=()=>{if(!clean($("t5in").value)){$("t5out").textContent="Type letters (a candidate reading) to compare with the panel; undelimited Morse cannot be split into letters without a guess.";return;}const m=clean($("t5in").value).split("").map(c=>MC[c]).join("");let i=0;while(i<m.length&&m[i]===MORSE[i])i++;
+  $("t5out").textContent=(i===m.length?"All "+m.length+" marks match the panel.":"First mismatch at mark "+(i+1)+" of "+m.length+".")+" Panel has "+MORSE.length+" marks.";};
+$("t1in").value=K1;$("t2in").value=K2;$("t4in").value=K4;$("t5in").value="DEAR OLD FRODO SAID PIPPIN DID YOU REALLY THINK YOU HAD THROWN DUST IN ALL OUR EYES YOU HAVE NOT BEEN NEARLY CAREFUL OR CLEVER ENOUGH FOR THAT";
+// ---------- K4 step-through visualizer (section 6) ----------
+const KV={mode:"dec",k:1,N:0,steps:[],A:U,ct:"",pt:"",prim:"",timer:null,isK4:false,units:[],rows:[]};
+const kvSubU=n=>String(n).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+const kvS=x=>"<sub>"+x+"</sub>";
+const kvTile=(ch,lab,num,cls)=>'<span class="kv-t '+cls+'"><b>'+ch+"</b><i>"+lab+"</i><small>"+num+"</small></span>";
+const kvNum=raw=>{const m=md(raw,26);return raw===m?String(raw):raw+" ≡ "+m;};
+const kvPl=n=>n===1?"1 place":n+" places";
+const kvLine=parts=>'<div class="kv-line">'+parts.join(" ")+"</div>";
+function kvCompute(){
+  const A=keyed($("kvAlpha").value);KV.A=A;const raw=clean($("kvIn").value);const steps=[];let note="";
+  if(KV.mode==="dec"){
+    let ct=raw;if(ct.length%2){ct=ct.slice(0,-1);note="Odd length: the last letter has no partner and is ignored. ";}
+    if(ct.length<4)note+="Enter at least 4 letters: the two primers and one cipher pair.";
+    const D=[],P=[];for(let i=0;i<ct.length;i++)(i%2?P:D).push(ct[i]);
+    for(let k=1;k<D.length;k++){const sDp=AZ.indexOf(D[k-1]),sD=AZ.indexOf(D[k]),ue=(sDp+sD)%26,uPp=A.indexOf(P[k-1]),uP=A.indexOf(P[k]),ut=(uPp+uP)%26,uo=md(ut-ue,26);
+      steps.push({k,Dp:D[k-1],D:D[k],Pp:P[k-1],P:P[k],e:A[ue],o:A[uo],t:A[ut],sDp,sD,ue,uPp,uP,ut,uo});}
+    KV.ct=ct;KV.prim=ct.slice(0,2);KV.pt=steps.map(s=>s.o+s.e).join("");
+  }else{
+    let pt=raw;if(pt.length%2){pt+="X";note="Odd length: an X was added to complete the last pair. ";}
+    let pr=clean($("kvPrim").value);if(pr.length<2){pr=(pr+"AA").slice(0,2);note+="Primers need two letters; padded with A. ";}pr=pr.slice(0,2);
+    if(!pt.length)note+="Enter some plaintext.";
+    let Dp=pr[0],Pp=pr[1];
+    for(let k=1;2*k<=pt.length;k++){const o=pt[2*k-2],e=pt[2*k-1],sDp=AZ.indexOf(Dp),ue=A.indexOf(e),sD=md(ue-sDp,26),uo=A.indexOf(o),ut=(uo+ue)%26,uPp=A.indexOf(Pp),uP=md(ut-uPp,26);
+      const s={k,Dp,D:AZ[sD],Pp,P:A[uP],e,o,t:A[ut],sDp,sD,ue,uPp,uP,ut,uo};steps.push(s);Dp=s.D;Pp=s.P;}
+    KV.pt=pt;KV.prim=pr;KV.ct=pr+steps.map(s=>s.D+s.P).join("");
+  }
+  KV.steps=steps;KV.N=steps.length;KV.isK4=KV.ct===K4;
+  $("kvNote").textContent=note;
+  $("kvInLab").textContent=KV.mode==="dec"?"input: ciphertext; its first two letters are the primers D₀ P₀":"input: plaintext, read in pairs o e";
+  kvBuild();
+}
+function kvBuild(){
+  let h='<span class="kv-u pri" data-k="0" title="step 0: primers"><span class="kv-c"><b class="d">'+(KV.prim[0]||"·")+'</b><b class="p">'+(KV.prim[1]||"·")+'</b></span><span class="kv-p">··</span></span>';
+  for(const s of KV.steps)h+='<span class="kv-u" data-k="'+s.k+'" title="step '+s.k+'"><span class="kv-c"><b class="d">'+s.D+'</b><b class="p">'+s.P+'</b></span><span class="kv-p">'+s.o+s.e+"</span></span>";
+  const st=$("kvStrip");st.innerHTML=h;KV.units=[...st.children];
+  const A=KV.A;let t="";
+  for(let r=0;r<26;r++){t+="<tr><th>"+AZ[r]+"</th>";for(let c=0;c<26;c++)t+="<td>"+A[(r+c)%26]+"</td>";t+="</tr>";}
+  t+="<tr><th></th>"+AZ.split("").map(x=>"<th>"+x+"</th>").join("")+"</tr>";
+  const tb=$("kvTab");tb.innerHTML=t;KV.rows=[...tb.rows];
+  $("kvSlider").max=KV.N;
+  kvShow(KV.k);
+}
+function kvWheel(s,k){
+  const A=KV.A,C=185,R=130,Ri=110,RL=159,n=26,f=x=>x.toFixed(1);
+  const ang=i=>(-90+i*360/n)*Math.PI/180,pos=(r,i)=>[C+r*Math.cos(ang(i)),C+r*Math.sin(ang(i))];
+  const PALE="#c68b64",GRN="#0b6e4f",PUR="#6a4ce2";
+  let g='<defs><marker id="kvArP" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+PALE+'"/></marker><marker id="kvArE" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+GRN+'"/></marker></defs>';
+  g+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="none" stroke="#f1efe8" stroke-width="28"/>';
+  const roles={};const add=(ch,lab,fill,stroke,tc)=>{const i=A.indexOf(ch);if(i<0)return;(roles[i]=roles[i]||[]).push({lab,fill,stroke,tc});};
+  const arc=(a,steps,dir,r,col,mk)=>{if(!steps)return "";const[sx,sy]=pos(r,a),[ex,ey]=pos(r,a+dir*steps);const large=steps*360/n>180?1:0;
+    return '<circle cx="'+f(sx)+'" cy="'+f(sy)+'" r="3.5" fill="'+col+'"/><path d="M'+f(sx)+","+f(sy)+" A"+r+","+r+" 0 "+large+" "+(dir>0?1:0)+" "+f(ex)+","+f(ey)+'" fill="none" stroke="'+col+'" stroke-width="3" marker-end="url(#'+mk+')"/>';};
+  let center="";
+  if(!s){if(KV.prim[1])add(KV.prim[1],"P₀","#f6e9df",PALE,"#000");center='<text x="'+C+'" y="'+C+'" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#666">primer P₀</text>';}
+  else{const K=kvSubU(k),Km=kvSubU(k-1),dec=KV.mode==="dec";
+    add(s.Pp,"P"+Km,"#f6e9df",PALE,"#000");add(s.t,"t"+K,"#ebe6ff",PUR,"#000");add(s.e,"e"+K,"#e3f3ec",GRN,"#000");add(s.P,"P"+K,PALE,PALE,"#fff");add(s.o,"o"+K,GRN,GRN,"#fff");
+    if(dec){g+=arc(s.uPp,s.uP,1,92,PALE,"kvArP")+arc(s.ut,s.ue,-1,74,GRN,"kvArE");
+      center='<text x="'+C+'" y="'+(C-9)+'" text-anchor="middle" font-size="12" fill="'+PALE+'" font-weight="700">+'+s.uP+" (P"+K+")</text>"+'<text x="'+C+'" y="'+(C+11)+'" text-anchor="middle" font-size="12" fill="'+GRN+'" font-weight="700">−'+s.ue+" (e"+K+")</text>";}
+    else{g+=arc(s.uo,s.ue,1,92,GRN,"kvArE")+arc(s.ut,s.uPp,-1,74,PALE,"kvArP");
+      center='<text x="'+C+'" y="'+(C-9)+'" text-anchor="middle" font-size="12" fill="'+GRN+'" font-weight="700">+'+s.ue+" (e"+K+")</text>"+'<text x="'+C+'" y="'+(C+11)+'" text-anchor="middle" font-size="12" fill="'+PALE+'" font-weight="700">−'+s.uPp+" (P"+Km+")</text>";}}
+  for(let i=0;i<n;i++){const[x,y]=pos(R,i),[xi,yi]=pos(Ri,i),[xl,yl]=pos(RL,i),ro=roles[i];
+    if(ro){const top=ro[ro.length-1];g+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="12" fill="'+top.fill+'" stroke="'+top.stroke+'" stroke-width="2"/>';
+      ro.forEach((q,j)=>{g+='<text x="'+f(xl)+'" y="'+f(yl+(j-(ro.length-1)/2)*13)+'" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="700" fill="'+(q.stroke===PALE?"#9a5f38":q.stroke)+'">'+q.lab+"</text>";});}
+    g+='<text x="'+f(x)+'" y="'+f(y)+'" text-anchor="middle" dominant-baseline="central" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="'+(ro?ro[ro.length-1].tc:"#1d1d1b")+'">'+A[i]+"</text>";
+    g+='<text x="'+f(xi)+'" y="'+f(yi)+'" text-anchor="middle" dominant-baseline="central" font-size="8" fill="#999">'+i+"</text>";}
+  $("kvWheel").innerHTML=g+center;
+}
+function kvShow(k){
+  k=Math.max(0,Math.min(KV.N,k|0));KV.k=k;const s=KV.steps[k-1],dec=KV.mode==="dec",A=KV.A;
+  KV.units.forEach((u,i)=>{u.classList.toggle("cur",i===k);u.classList.toggle("prv",i===k-1);u.classList.toggle("fut",i>k);});
+  $("kvSlider").value=k;$("kvPos").textContent="step "+k+" / "+KV.N;
+  // tableau path
+  KV.rows.forEach(tr=>{for(const c of tr.cells)c.className="";});
+  const r0=AZ.indexOf(s?s.Dp:(KV.prim[0]||"?"));
+  if(r0>=0){KV.rows[r0].cells[0].className="kv-lab";
+    if(!s){for(let c=1;c<=26;c++)KV.rows[r0].cells[c].className="kv-row0";}
+    else{const c0=s.sD;for(let c=0;c<c0;c++)KV.rows[r0].cells[c+1].className="kv-path";for(let r=r0+1;r<26;r++)KV.rows[r].cells[c0+1].className="kv-path";
+      KV.rows[r0].cells[c0+1].className="kv-hit";KV.rows[26].cells[c0+1].className="kv-lab";}}
+  const pos=s&&KV.isK4?" (panel positions "+(487+2*k)+" and "+(488+2*k)+")":"";
+  const K=kvS(k),Km=kvS(k-1);
+  if(!s){const d=KV.prim[0],p=KV.prim[1],ok=KV.prim.length===2;
+    $("kvSay").innerHTML=ok?"<b>Step 0: primers.</b> The dark chain starts at D"+kvS(0)+" = <b>"+d+"</b> and the pale chain at P"+kvS(0)+" = <b>"+p+"</b>"+(KV.isK4?" (panel positions 487 and 488)":"")+". They carry no plaintext; they are only the first states of the two chains."+(KV.N?" Press next ▶.":""):"Nothing to show yet.";
+    $("kvEqD").innerHTML=ok?kvLine([kvTile(d,"D"+kvS(0)+" primer","s "+AZ.indexOf(d),"d"),"→ the first lookup uses tableau row "+d]):"";
+    $("kvEqP").innerHTML=ok?kvLine([kvTile(p,"P"+kvS(0)+" primer","u "+A.indexOf(p),"p"),"→ the first pale step starts from "+p]):"";
+    $("kvWheelNote").textContent="The wheel is the keyed alphabet U; the small numbers are each letter's position u. Every pale step moves around it twice.";}
+  else if(dec){
+    $("kvSay").innerHTML="<b>Step "+k+"</b>: cipher pair D"+K+" P"+K+" = <b>"+s.D+s.P+"</b>"+pos+". <b>Dark chain:</b> the tableau cell in row D"+Km+" = "+s.Dp+" and column D"+K+" = "+s.D+" is <b>e"+K+" = "+s.e+"</b>, plaintext letter "+(2*k)+". <b>Pale chain:</b> add P"+Km+" = "+s.Pp+" and P"+K+" = "+s.P+" on U to get t"+K+" = "+s.t+", then subtract e"+K+" = "+s.e+" to get <b>o"+K+" = "+s.o+"</b>, plaintext letter "+(2*k-1)+". Recovered pair: <b>"+s.o+s.e+"</b>.";
+    $("kvEqD").innerHTML=kvLine([kvTile(s.Dp,"D"+Km+" row","s "+s.sDp,"d"),"+",kvTile(s.D,"D"+K+" col","s "+s.sD,"d"),"= "+kvNum(s.sDp+s.sD)+" → U["+s.ue+"] =",kvTile(s.e,"e"+K,"u "+s.ue,"o res")]);
+    $("kvEqP").innerHTML=kvLine([kvTile(s.Pp,"P"+Km,"u "+s.uPp,"p"),"+",kvTile(s.P,"P"+K,"u "+s.uP,"p"),"= "+kvNum(s.uPp+s.uP)+" → U["+s.ut+"] =",kvTile(s.t,"t"+K,"u "+s.ut,"t")])
+      +kvLine([kvTile(s.t,"t"+K,"u "+s.ut,"t"),"−",kvTile(s.e,"e"+K,"u "+s.ue,"o"),"= "+kvNum(s.ut-s.ue)+" → U["+s.uo+"] =",kvTile(s.o,"o"+K,"u "+s.uo,"o res")]);
+    $("kvWheelNote").innerHTML="Outer arrow: from P"+Km+" = "+s.Pp+" go "+kvPl(s.uP)+" clockwise (u of P"+K+" = "+s.P+") to t"+K+" = "+s.t+". Inner arrow: from there go "+kvPl(s.ue)+" back (u of e"+K+" = "+s.e+") to o"+K+" = "+s.o+".";}
+  else{
+    $("kvSay").innerHTML="<b>Step "+k+"</b>: plaintext pair o"+K+" e"+K+" = <b>"+s.o+s.e+"</b> (letters "+(2*k-1)+" and "+(2*k)+"). <b>Dark chain:</b> in tableau row "+s.Dp+" (the previous dark letter D"+Km+") find "+s.e+"; it stands in column "+s.D+", so <b>D"+K+" = "+s.D+"</b>. <b>Pale chain:</b> encipher "+s.o+" with key "+s.e+" as in K1 (t"+K+" = "+s.t+"), then subtract the previous pale letter P"+Km+" = "+s.Pp+" to get <b>P"+K+" = "+s.P+"</b>. Output pair: <b>"+s.D+s.P+"</b>"+pos+"; D"+K+" and P"+K+" are the chain states for the next step.";
+    $("kvEqD").innerHTML=kvLine([kvTile(s.e,"e"+K,"u "+s.ue,"o"),"−",kvTile(s.Dp,"D"+Km+" row","s "+s.sDp,"d"),"= "+kvNum(s.ue-s.sDp)+" → A–Z["+s.sD+"] =",kvTile(s.D,"D"+K+" col","s "+s.sD,"d res")]);
+    $("kvEqP").innerHTML=kvLine([kvTile(s.o,"o"+K,"u "+s.uo,"o"),"+",kvTile(s.e,"e"+K,"u "+s.ue,"o"),"= "+kvNum(s.uo+s.ue)+" → U["+s.ut+"] =",kvTile(s.t,"t"+K,"u "+s.ut,"t")])
+      +kvLine([kvTile(s.t,"t"+K,"u "+s.ut,"t"),"−",kvTile(s.Pp,"P"+Km,"u "+s.uPp,"p"),"= "+kvNum(s.ut-s.uPp)+" → U["+s.uP+"] =",kvTile(s.P,"P"+K,"u "+s.uP,"p res")]);
+    $("kvWheelNote").innerHTML="Outer arrow: from o"+K+" = "+s.o+" go "+kvPl(s.ue)+" clockwise (u of e"+K+" = "+s.e+") to t"+K+" = "+s.t+". Inner arrow: from there go "+kvPl(s.uPp)+" back (u of P"+Km+" = "+s.Pp+") to P"+K+" = "+s.P+".";}
+  kvWheel(s,k);
+  if(dec){const done=KV.pt.slice(0,2*k);$("kvOutLab").textContent="Plaintext so far ("+k+" of "+KV.N+" pairs)";
+    $("kvOut").innerHTML=(k?done.slice(0,-2)+"<mark>"+done.slice(-2)+"</mark>":"(none yet)")+(k===KV.N&&KV.pt===P4?"\n✓ All 322 letters: the Wodehouse passage.":"");}
+  else{const done=KV.ct.slice(0,2+2*k);$("kvOutLab").textContent="Ciphertext so far (primers + "+k+" of "+KV.N+" pairs)";
+    $("kvOut").innerHTML=done.slice(0,-2)+"<mark>"+done.slice(-2)+"</mark>"+(k===KV.N&&KV.isK4?"\n✓ All 324 letters are identical to the panel's K4.":"");}
+}
+function kvStop(){if(KV.timer){clearInterval(KV.timer);KV.timer=null;}$("kvPlay").textContent="▶ play";}
+function kvPlay(){if(KV.timer){kvStop();return;}if(KV.k>=KV.N)kvShow(0);$("kvPlay").textContent="❚❚ pause";
+  KV.timer=setInterval(()=>{if(KV.k>=KV.N){kvStop();return;}kvShow(KV.k+1);},+$("kvSpeed").value);}
+function kvMode(m){if(m===KV.mode)return;kvStop();
+  if(m==="enc"){$("kvIn").value=KV.pt;$("kvPrim").value=KV.prim.length===2?KV.prim:"EL";}else $("kvIn").value=KV.ct;
+  KV.mode=m;$("kv").classList.toggle("dec",m==="dec");$("kv").classList.toggle("enc",m==="enc");
+  $("kvDec").classList.toggle("on",m==="dec");$("kvEnc").classList.toggle("on",m==="enc");
+  $("kvPrimWrap").style.display=m==="enc"?"":"none";kvCompute();}
+$("kvDec").onclick=()=>kvMode("dec");$("kvEnc").onclick=()=>kvMode("enc");
+$("kvLoad").onclick=()=>{kvStop();$("kvAlpha").value="UNMASKED";if(KV.mode==="dec")$("kvIn").value=K4;else{$("kvIn").value=P4;$("kvPrim").value="EL";}KV.k=1;kvCompute();};
+["kvIn","kvAlpha","kvPrim"].forEach(id=>$(id).addEventListener("input",()=>{kvStop();kvCompute();}));
+$("kvFirst").onclick=()=>{kvStop();kvShow(0);};$("kvPrev").onclick=()=>{kvStop();kvShow(KV.k-1);};
+$("kvNext").onclick=()=>{kvStop();kvShow(KV.k+1);};$("kvLast").onclick=()=>{kvStop();kvShow(KV.N);};
+$("kvPlay").onclick=kvPlay;$("kvSpeed").onchange=()=>{if(KV.timer){kvStop();kvPlay();}};
+$("kvSlider").addEventListener("input",e=>{kvStop();kvShow(+e.target.value);});
+$("kvStrip").addEventListener("click",ev=>{const u=ev.target.closest(".kv-u");if(u){kvStop();kvShow(+u.dataset.k);}});
+$("kv").addEventListener("keydown",ev=>{const tg=ev.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(tg))return;if(ev.key===" "&&tg==="BUTTON")return;
+  const act={ArrowRight:()=>kvShow(KV.k+1),ArrowLeft:()=>kvShow(KV.k-1),Home:()=>kvShow(0),End:()=>kvShow(KV.N)," ":kvPlay}[ev.key];
+  if(act){ev.preventDefault();if(ev.key!==" ")kvStop();act();}});
+$("kvIn").value=K4;kvCompute();
+// self-test exposed for headless check
+window.K25TEST={P1,P2,P3,P4,rt:k4enc(P4,U,"EL")===K4,pfRT:pfEnc(P2,"VOCABULARY","Q")===K2.replace(/J/g,"I"),q1:q3enc(P1,"QUADRIPARTITE",U)===K1};
+document.body.dataset.selftest=JSON.stringify({rt:window.K25TEST.rt,pf:window.K25TEST.pfRT,q1:window.K25TEST.q1,p4:P4.slice(0,24)});
+</script>
+</body>
+</html>
