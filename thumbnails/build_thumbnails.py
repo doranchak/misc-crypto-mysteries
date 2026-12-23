@@ -110,6 +110,7 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "worc-signed-glyph-page": ("worc-signed-glyph-page/src/images/5afxvzbypd0c1.jpg", (360, 440, 3087, 2258), None),
     "k25-kryptos-homage": ("k25-kryptos-homage/src/imgur/vtii12o.png", (100, 85, 700, 485), None),
     "target-store-goggles-letter": ("target-store-goggles-letter/src/i.redd.it/evj5ljrgfdn81.jpg", (450, 560, 2700, 2060), None),
     "xtu83rkd-codebreaking-ciphers": ("xtu83rkd-codebreaking-ciphers/src/images/ct1iwi_tqw4gawvpmh31.jpg", (20, 20, 690, 430), None),
