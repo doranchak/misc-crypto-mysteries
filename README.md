@@ -14,8 +14,189 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <table>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/thorndale-1907-postcard"><img src="thumbnails/thorndale-1907-postcard.jpg" width="180" alt="Close-up of an old postcard, turned upright: rows of small pencil symbols (squares, arches, circles, brackets, slashes) separated by little × marks"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/thorndale-1907-postcard" title="1907 postcard to a Thorndale, Texas pharmacist: a friend’s note about a missed phone call in a home-made symbol alphabet (photo turned upside down, × word dividers, cracked from “Dear” and “Yours”)">1907 postcard to a Thorndale, Texas pharmacist (symbol alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge"><img src="thumbnails/three-historic-levels-challenge.jpg" width="180" alt="Latin text of Caesar's De Bello Gallico with its scattered capital letters highlighted in red, hiding a 10-bit Bacon cipher"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge" title="u/Historical_Put_2183's &quot;Challenge for you all: decode this text. I used 3 historic levels of encryption&quot; (r/ciphers): a 10-bit case-Bacon cipher hidden in De Bello Gallico, a per-word columnar transposition keyed by the sephiroth (KETER…HOD), word reversal, and a 36-letter Vigenère on a keyed tabula (Quagmire II, broken by an anchored key-search beam search); &quot;hi redditor if you managed to decrypt this message…&quot;">“3 historic levels of encryption” (Bacon, transposition, Quagmire II)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary"><img src="thumbnails/notebook-atbash-vigenere-diary.jpg" width="180" alt="Layer-by-layer decoding card of a notebook cipher: Latin header, Atbash diary lines and a Vigenère block"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary" title="u/Low-Affect7609's &quot;A Personal Cipher System Hidden in My Notebook – Can You Crack It?&quot; (r/codes): a Latin header gives the key, the diary is Atbash, the capital-letter block is Vigenère with key SCRIPTA OCCULTA, and the last line is ROT13 (solved by u/Nearby-Frosting1135)">“A Personal Cipher System Hidden in My Notebook” (Atbash, Vigenère, ROT13)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/goucher-cp4space-cipher-puzzles"><img src="thumbnails/goucher-cp4space-cipher-puzzles.jpg" width="180" alt="St John's College, Cambridge across the river between two trees, overlaid with a grid of faint Greek letters"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/goucher-cp4space-cipher-puzzles">Adam P. Goucher's 71 cp4space ciphers (partly solved)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ableskunk-beta-cipher-challenge"><img src="thumbnails/ableskunk-beta-cipher-challenge.jpg" width="180" alt="A block of 406 capital ciphertext letters set in 14 rows of 29, with grey row numbers down the left"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ableskunk-beta-cipher-challenge" title="Beta Test for Cipher Challenge (r/codes, 2021): a cryptogram book’s cash-prize cipher, Part I a Job 18:18 substitution; Part II solved, answer behind spoilers">Beta Test for Cipher Challenge (r/codes, 2021; Parts I–II solved)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher"><img src="thumbnails/twelve-year-old-cipher.jpg" width="180" alt="A typed 17-by-18 grid of lowercase letters, the first of three ciphers a 12-year-old invented in the mid-1990s"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher" title="u/PuzzleheadedLocal931's &quot;Cipher of a 12-year-old. Unbreakable?&quot; (r/codes): three letter grids made by collapsing double letters, writing H/I/U/Y twice, padding with country names, a Caesar shift, a bottom-up right-to-left column route, boustrophedon rows and a mirrored-row &quot;zip&quot;; they read Clarke's 2001 ch. 40, &quot;O Fortuna&quot; in English, and Apple's &quot;Here's to the crazy ones&quot;">“Cipher of a 12-year-old. Unbreakable?” (layered letter grids)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet"><img src="thumbnails/classmate-own-alphabet.jpg" width="180" alt="Whiteboard covered in rows of small hand-drawn stroke glyphs resembling katakana, under a short heading, with triangles ending the sentences"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet" title="Classmate's own alphabet: a whiteboard explainer of the F-14's AIM-54 Phoenix missile in home-made stroke glyphs (cracked from the palindrome RADAR and tally-mark digits)">Classmate’s own alphabet (whiteboard note on the AIM-54 Phoenix)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code"><img src="thumbnails/alchemist-dar-book-code.jpg" width="180" alt="Black serif quotation about symbols that “swirled and coalesced”, above three right-aligned lines of small red circles, dots, crescents, bars and crosses, some filled solid red"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code" title="Code found in a childhood book: Michael Stadther’s “Hest” sun-and-moon symbols from Secrets of the Alchemist Dar (his 2012 Clue #1) spell THE ALCHEMIST DAR (each letter is a count of dots, straight strokes and curves, ending on a solid symbol)">Code in a childhood book (Stadther’s “Hest” symbols, Alchemist Dar)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/crack-this-code-for-a-treat"><img src="thumbnails/crack-this-code-for-a-treat.jpg" width="180" alt="A coloured 4-by-23 letter grid spelling WELL DONE YOU / SECRET MESSA / STOTWOOHNIN / THAT I CAN CON, with each column&#x27;s reading-order number above it"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/crack-this-code-for-a-treat" title="Crack this code for a treat! (r/codes, 2012): a 4 × 23 columnar transposition read upwards (“Well done, you have found the secret message…”), cracked from aligned column pairs and SECRET/CONGRATULATE cribs; the 26-letter first line is still unsolved">Crack this code for a treat! (columnar transposition; line 1 open)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/personal-runic-script"><img src="thumbnails/personal-runic-script.jpg" width="180" alt="Lined notebook paper with neat rows of hand-drawn black runes resembling Elder Futhark letters (bow-tie D, R, diamond and arrow shapes), with small dot and double-slash marks between phrases"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/personal-runic-script" title="Decipher my personal runic script! (home-made phonetic rune alphabet, one rune per English sound with diphthongs spelled out; the page describes the script itself; cracked with a phoneme n-gram annealer and the crib “runic alphabet”)">Decipher my personal runic script! (phonetic rune alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split"><img src="thumbnails/decode-this-one-ab-split.jpg" width="180" alt="Columnar transposition grid"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split" title="u/Hot-Prompt-5388's &quot;Decode this one&quot; (r/ciphers): lines A+B joined and stood up as 7-row columns (unkeyed columnar transposition) = &quot;Okay, Y'know what, start hiding… from the CIA, like you.&quot;; copying slips in the left 6 columns">“Decode this one” (unkeyed 7-row columnar transposition)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/fancy-looking-code-polish-ligatures"><img src="thumbnails/fancy-looking-code-polish-ligatures.jpg" width="180" alt="Pencil handwriting on cream paper: three lines of tangled, looping invented letters, each word drawn as one overlapping cluster"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/fancy-looking-code-polish-ligatures" title="Fancy looking code (r/codes): a Polish note in an artist’s childhood alphabet “George”, one invented glyph per letter with each word’s letters overlapped into a single knot (reading by u/YefimShifrin, checked glyph by glyph)">Fancy looking code (Polish in a childhood knot alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/first-challenging-code-greek-glyphs"><img src="thumbnails/first-challenging-code-greek-glyphs.jpg" width="180" alt="Nine lines of hand-drawn black signs that look like Greek and Latin letters (α, K, f, Σ, μ, ψ, δ, β, Ω, λ, x) on white, with clear gaps between words"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/first-challenging-code-greek-glyphs" title="First “more challenging” code (r/codes): a home-made phonetic alphabet of Greek and Latin letters, one sign per English sound, solved with a pronouncing-dictionary word solver: a short poem about cicadas with wet wings">First “more challenging” code (Greek and Latin phonetic alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp"><img src="thumbnails/etoni-1276-steganography-pgp.jpg" width="180" alt="ETONI 1276 eye image"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp" title="u/ETONI_1276's &quot;First Steganography Transmission&quot; (r/codes): PGP-clearsigned message hidden in the RGB LSBs of the image's top row, signature verified, URL to the ARG's next stage (link also posted by u/Ray296)">“First Steganography Transmission” (PGP message in image LSBs)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/glyph-line-encoding"><img src="thumbnails/glyph-line-encoding.jpg" width="180" alt="Black image with rows of overlapping red, blue, yellow and green zig-zag lines; each line is solid, double, dashed or dotted, with round dots at its corners"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/glyph-line-encoding" title="Glyph Line Encoding: four coloured zig-zag line paths that spell the 2018 Wikipedia “Water” paragraph (each letter steps its colour’s levels and line style; read by re-drawing the image with the creator’s generator)">Glyph Line Encoding (zig-zag line paths spelling a Wikipedia paragraph)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note"><img src="thumbnails/agriculture-book-glyph-note.jpg" width="180" alt="Ruled notebook paper covered in blue hand-drawn glyphs: chevrons, slashes, triple bars, waves, arrows, hearts and filled squares"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note" title="u/BodybuilderThink8601's glyph sheet &quot;hidden in an old agriculture book&quot;: a Czech homophonic cipher (about three signs per letter, ch as one letter, filler signs for spaces) addressed to a &quot;Linda&quot;; the first posted image was an AI redraw that changed one glyph in five">Glyph sheet from an old agriculture book (Czech homophonic cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-book-polaroid-code"><img src="thumbnails/goodwill-book-polaroid-code.jpg" width="180" alt="Faded instant photo of a tree-lined residential street with a parked car and a flash glare, with a row of small red circle-and-stick glyphs written on the white bottom border"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-book-polaroid-code" title="Goodwill photo-album snapshot: a street photo captioned “WHERE HE DISAPPEARED” in six lollipop glyphs (two glyphs per letter, cracked from the repeated pairs in DISAPPEARED)">Goodwill photo-album snapshot (“WHERE HE DISAPPEARED” glyphs)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings"><img src="thumbnails/guy-de-cointet-a-few-drawings.jpg" width="180" alt="Page of Guy de Cointet&#x27;s 1975 book A Few Drawings: red typed digits in columns framed by the sentence “With pleasure the waitress repeats: ... How wise she is!”"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings" title="Guy de Cointet, “A Few Drawings” (1975): fake ciphertext around quotations from Venus in Furs, Mishima and Durrell–Miller. Not a cipher (the artist’s 1985 interview, Thiébault’s notebook study, doubled letters 0.66%)">Guy de Cointet, “A Few Drawings” (1975; fake ciphertext, not a cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pastebin-chain"><img src="thumbnails/unicode-pastebin-chain.jpg" width="180" alt="Stacked text layers in coloured monospace: U+ code points, a scrambled Base32 string, standard Base32, the Swedish words “Caesar Olof Ludvig Ivar Niklas (mellanslag)…”, and the plaintext COLIN SCOTT JAMES"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pastebin-chain" title="“Help with Unicode + More”: a Discord decoding challenge solved: Unicode code points twice, then a letter-substituted Base32 (ROT1+Atbash, cracked by annealing), hiding a name spelled in the Swedish phonetic alphabet">“Help with Unicode + More” (code points → keyed Base32)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher"><img src="thumbnails/syrupy-soup-fixed-cipher.jpg" width="180" alt="Handwritten page in a looping fountain-pen script with a title, a byline, a chapter heading and a paragraph on ruled paper"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher" title="u/Syrupy-Soup's &quot;I fixed the text for my cipher !!!&quot; (r/codes): a home-made cursive script in which each word's first two and last two letters are swapped and doubled letters are written below the line; it is the title page and opening paragraph of The Hobbit (&quot;There and Back Again / by Bilbo Baggins&quot;)">“I fixed the text for my cipher” (cursive script; The Hobbit)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dnd-session-cipher"><img src="thumbnails/dnd-session-cipher.jpg" width="180" alt="QWERTY keyboard heat map of the note’s letters, blue left-hand and orange right-hand keys, with V, M, R and J darkest and the little-finger keys unused"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dnd-session-cipher" title="“I got thrown this in a D&amp;D session” (r/Decoders): the DM’s “cipher” note is a keyboard-typed fake language (index fingers taking turns, 73% hand switches; no many-to-one key reads as English), not a cipher">“I got thrown this in a D&amp;D session” (keyboard-typed, not a cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens"><img src="thumbnails/cryption-system-arithmetic-tokens.jpg" width="180" alt="Token arithmetic word table"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens" title="u/MorgannArthur's &quot;I have an idea for cryption system&quot; (r/ciphers): tokens si/pt/hx/dq = 1/5/6/8 with : add, | multiply, ~ subtract, each sum read as A1Z26 = &quot;If you cracked this, then congratulations. But I have plans for an annihilation reactor.&quot;">“I have an idea for cryption system” (token arithmetic → A1Z26)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/i-just-made-a-code-strength"><img src="thumbnails/i-just-made-a-code-strength.jpg" width="180" alt="Square line glyphs with small rings, dots and ticks between them, each decoded into a sound with the English word below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/i-just-made-a-code-strength">u/friendlyseraph's "I just made a code, and I'm curious to see how strong it is": a home-made phonetic script (consonant glyphs, vowel marks, syllable dots, Roman-numeral dates) spelling two sentences about Plato from a Hackett introduction; solved by u/codewarrior0, with every symbol decoded and the numerals read here</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/i-just-made-a-code-strength" title="u/friendlyseraph's &quot;I just made a code, and I'm curious to see how strong it is&quot;: a home-made phonetic script (consonant glyphs, vowel marks, syllable dots, Roman-numeral dates) spelling two sentences about Plato from a Hackett introduction; solved by u/codewarrior0, with every symbol decoded and the numerals read here">“I just made a code” (phonetic script, solved by u/codewarrior0)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher"><img src="thumbnails/my-own-zodiac-style-cipher.jpg" width="180" alt="Five lines of blue hand-drawn signs on a yellowed sheet: turned, sideways and mirrored capitals mixed with filled triangles and boxes"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher" title="u/Sad-Sir-1901's &quot;I made my own Zodiac-style cipher&quot; (r/Cipher): capitals drawn upside down, on their side or mirrored, plus Zodiac-like triangles, boxes and a ⊕ R (six signs for A); four lines run left to right and one right to left: &quot;I love to play video games … You can never find the Zodiac haha … I am the Zodiac&quot;">“I made my own Zodiac-style cipher” (turned and mirrored capitals)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ice-cipher-puzzle"><img src="thumbnails/ice-cipher-puzzle.jpg" width="180" alt="Icy blue texture covered with thin white line segments running vertically and at two diagonals, forming overlapping snowflake-like stars"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ice-cipher-puzzle" title="&quot;Ice&quot; cipher puzzle: six-armed snowflakes on a hidden hexagonal grid, each arm one bit of a Base64-alphabet letter (a 9×9 block tiled over the image, cracked by finding the true lattice and the crib &quot;Weve&quot;)">“Ice” cipher puzzle (snowflake arms as Base64 bits)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this"><img src="thumbnails/student-exam-ignore-this.jpg" width="180" alt="Top of a sheet of exam paper headed 'Ignore This' in ordinary handwriting, followed by lines of looping cursive-looking pseudo-writing"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this" title="u/Feop1's &quot;This post appeared in my front page. Can anyone crack this? Or is it just gibberish?&quot; (r/Cipher, from r/whatisit): a blank exam headed &quot;Ignore This&quot; filled with fake cursive, explained as asemic pseudo-writing (one looped sign is 27% of the text and repeats up to 7 times in a row; a substitution solver fails; Cyrillic and Sütterlin ruled out)">“Ignore This” exam page (asemic fake cursive, not a cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/inherited-grandfather-cipher"><img src="thumbnails/inherited-grandfather-cipher.jpg" width="180" alt="Two rows of capital letters, blue source letters above orange instruction letters, with the deciphered letters below spelling IT IS THE OBVIOUS WHICH IS SO DIFFICU…; columns using the shift rule are shaded yellow"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/inherited-grandfather-cipher" title="Inherited Cipher (r/codes): a grandfather’s two-line cipher “used overseas” hiding an Asimov quotation (vowel and consonant rings, midpoint and alphabet-number shift rules, recovered from u/YefimShifrin’s solved plaintext)">Inherited Cipher: a grandfather’s two-line cipher (Asimov quotation)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok"><img src="thumbnails/help-me-solve-this-spacniok.jpg" width="180" alt="Squared notebook page turned upright: five handwritten lines of Phoenician-style letters (WISIOREK, M. E?ODREGO, (PAMIĄTKA PO GODZINACH)) beside a red margin line"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok" title="Note in a second-hand student’s book: Polish written in the Phoenician alphabet (“Wisiorek … (pamiątka po godzinach)”, a pendant “keepsake from after hours”; cracked from the short words PO and GODZINACH, one name still unread)">Note in a second-hand book (Polish in the Phoenician alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese"><img src="thumbnails/prime-square-cipher-portuguese.jpg" width="180" alt="Prime-square cipher result table"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese" title="u/Mr_felix99's &quot;original mathematical cipher&quot; (r/codes): four Portuguese sentences; letter value = n-th prime + (2n−1) − ⌊√(2n−1)⌋², perfect-square word separators, keys 0/0/3/7 (solved by u/Remarkable_Call3360)">“Original mathematical cipher” (prime-based letter values, Portuguese)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/primer-rompecabezas-papaya"><img src="thumbnails/primer-rompecabezas-papaya.jpg" width="180" alt="Squared notebook page with a hand-drawn key row (P = C, A = three bars, P = square, Y = vertical bar…) above six decorated ink symbols and the words &quot;Primer ROMPECABEZAS&quot;"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/primer-rompecabezas-papaya" title="&quot;Primer rompecabezas&quot;: a child's six-symbol puzzle hiding PAPAYA (homophonic key signs embedded in decorated symbols, read PAAYPA, then an anagram)">“Primer rompecabezas”: a child’s six-symbol puzzle (PAPAYA)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation"><img src="thumbnails/schluesselrad-key-generation.jpg" width="180" alt="Schluesselrad cipher wheel simulation"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation" title="Schlüsselrad key generation (Schmeh, &quot;Help needed&quot;): ANTOFOGASTA → 16074852913 + group count + time group, wheel simulation, Coast Guard worked example reproduced 58/59 (keyword numbering explained by Rimona Christian)">Schlüsselrad key generation (Schmeh, “Help needed”; wheel simulation)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew"><img src="thumbnails/dc-homeless-camp-paleo-hebrew.jpg" width="180" alt="A folded cardboard sign with two panels of hand-written Paleo-Hebrew letters"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew" title="u/Thebuicon's &quot;Outside of a homeless camp in DC under a bridge. Combination of runic and something else?&quot; (r/Cipher): not runes but Hebrew in Paleo-Hebrew letters read right to left: Numbers 10:35, the blessing formula and the Shema (solved by u/AreARedCarrot)">Signs at a DC homeless camp (Paleo-Hebrew: Numbers 10:35, the Shema)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-found-this-cranford-pigpen"><img src="thumbnails/friend-found-this-cranford-pigpen.jpg" width="180" alt="A torn brown paper slip on an open page of an old book, with two lines of pencilled pigpen-like symbols (square brackets, corners and an inverted V, each with one or two dots)."></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-found-this-cranford-pigpen" title="Slip found in a copy of Cranford: an owner’s name and home town in dotted pigpen (two letters per cell, one or two dots; “EDNA NILLR, DREXEL, MO”)">Slip found in a copy of Cranford (dotted pigpen name and town)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/callenification-substitution-cipher"><img src="thumbnails/callenification-substitution-cipher.jpg" width="180" alt="Spreadsheet grid of capital letters coloured by keyboard zone: blue for the home keys ASDF JKL, orange for the reaches E I N, green for other keys, with black cells between letter runs"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/callenification-substitution-cipher" title="“Substitution Cipher” by u/callenification (home-row keyboard mash, not a cipher)">“Substitution Cipher” (home-row keyboard mash, not a cipher)</a><br>
 <sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -24,321 +205,140 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note"><img src="thumbnails/agriculture-book-glyph-note.jpg" width="180" alt="Ruled notebook paper covered in blue hand-drawn glyphs: chevrons, slashes, triple bars, waves, arrows, hearts and filled squares"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note">u/BodybuilderThink8601's glyph sheet "hidden in an old agriculture book": a Czech homophonic cipher (about three signs per letter, ch as one letter, filler signs for spaces) addressed to a "Linda"; the first posted image was an AI redraw that changed one glyph in five</a><br>
-<sub>Updated 2026-12-27</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher"><img src="thumbnails/my-own-zodiac-style-cipher.jpg" width="180" alt="Five lines of blue hand-drawn signs on a yellowed sheet: turned, sideways and mirrored capitals mixed with filled triangles and boxes"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher">u/Sad-Sir-1901's "I made my own Zodiac-style cipher" (r/Cipher): capitals drawn upside down, on their side or mirrored, plus Zodiac-like triangles, boxes and a ⊕ R (six signs for A); four lines run left to right and one right to left: "I love to play video games … You can never find the Zodiac haha … I am the Zodiac"</a><br>
-<sub>Updated 2026-12-27</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/seven-year-old-problem-cipher"><img src="thumbnails/seven-year-old-problem-cipher.jpg" width="180" alt="Diagram of the alphabetical 5x5 letter square without K, with O, U and Y highlighted, next to a 2x2 block of coordinates 3 4 / 4 5 circled by a red clockwise arrow, showing how the plaintext pair OU becomes the ciphertext pair OY"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/seven-year-old-problem-cipher" title="“This cipher solved a seven year old problem”: a home-made Bifid variant (pair coordinates read clockwise in a plain A–Z square) hiding a Triscuit cracker-box blurb, cracked from the even/odd letter anomaly and a search over every digit order">“This cipher solved a seven year old problem” (Bifid variant)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens"><img src="thumbnails/cryption-system-arithmetic-tokens.jpg" width="180" alt="Token arithmetic word table"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens">u/MorgannArthur's "I have an idea for cryption system" (r/ciphers): tokens si/pt/hx/dq = 1/5/6/8 with : add, | multiply, ~ subtract, each sum read as A1Z26 = "If you cracked this, then congratulations. But I have plans for an annihilation reactor."</a><br>
-<sub>Updated 2026-12-27</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split"><img src="thumbnails/decode-this-one-ab-split.jpg" width="180" alt="Columnar transposition grid"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split">u/Hot-Prompt-5388's "Decode this one" (r/ciphers): lines A+B joined and stood up as 7-row columns (unkeyed columnar transposition) = "Okay, Y'know what, start hiding… from the CIA, like you."; copying slips in the left 6 columns</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese"><img src="thumbnails/prime-square-cipher-portuguese.jpg" width="180" alt="Prime-square cipher result table"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese">u/Mr_felix99's "original mathematical cipher" (r/codes): four Portuguese sentences; letter value = n-th prime + (2n−1) − ⌊√(2n−1)⌋², perfect-square word separators, keys 0/0/3/7 (solved by u/Remarkable_Call3360)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation"><img src="thumbnails/schluesselrad-key-generation.jpg" width="180" alt="Schluesselrad cipher wheel simulation"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation">Schlüsselrad key generation (Schmeh, "Help needed"): ANTOFOGASTA → 16074852913 + group count + time group, wheel simulation, Coast Guard worked example reproduced 58/59 (keyword numbering explained by Rimona Christian)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp"><img src="thumbnails/etoni-1276-steganography-pgp.jpg" width="180" alt="ETONI 1276 eye image"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp">u/ETONI_1276's "First Steganography Transmission" (r/codes): PGP-clearsigned message hidden in the RGB LSBs of the image's top row, signature verified, URL to the ARG's next stage (link also posted by u/Ray296)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle"><img src="thumbnails/hexagons-cipher-puzzle.jpg" width="180" alt="Honeycomb of green and black hexagons forming a spiral-like pattern around a single green centre cell"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle">u/anon00f's "Hexagons – Cipher puzzle" (r/codes): runs of same-coloured hexagons, read ring by ring outward from the centre cell, give 44 run lengths that form a simple substitution: "Endless streams of hexagons and other fun materials" (first solve)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/rover-rosalind-franklin-dna-cipher"><img src="thumbnails/rover-rosalind-franklin-dna-cipher.jpg" width="180" alt="Photo of the ExoMars rover covered in a fine grid of dots that form a large QR code"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/rover-rosalind-franklin-dna-cipher">u/anon00f's "Rover – A cipher puzzle" (r/codes): a dotted QR code in a rover photo, Vigenère with key ROSALIND ELSIE FRANKLIN, 60 anagrams whose first letters B/E/F/J are DNA bases, and codons spelling "MAGNIFICENT, NAILED IT" (finished from u/FoltyCZ's lead)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/red-white-blue-star-cipher"><img src="thumbnails/red-white-blue-star-cipher.jpg" width="180" alt="Grid of red, white and blue pixel-art stars joined in pairs by coloured non-crossing paths, each labelled with a count and a letter"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/red-white-blue-star-cipher">u/anon00f's "Red, White &amp; Blue – Cipher puzzle" (r/codes): matching star pairs solved as a Numberlink puzzle, the grey stars on each path counted, and the counts read as a simple substitution; "watching the world burst into flames for no reason" (solved by u/candi_jay)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/shine-cipher-puzzle"><img src="thumbnails/shine-cipher-puzzle.jpg" width="180" alt="Red-to-purple gradient of raised triangular plates on a triangular grid, casting soft shadows"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/shine-cipher-puzzle">u/anon00f's "Shine – Cipher puzzle" (r/codes): raised plates on a triangular grid form 9-cell triangle glyphs in a repeating 78-glyph loop, a simple substitution; "I go outside and the sun doesn't shine…" (solved by u/No-Jeweler-9809)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers"><img src="thumbnails/framed-drawings-quotation-ciphers.jpg" width="180" alt="Pencil drawing of a wolf and a sabre-toothed cat among ruins, with two fallen stones carved with three-by-three blocks of letters"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers" title="Three framed drawings, three hidden quotations: a Rubáiyát quatrain snaking up and down through 3×3 letter blocks, Voltaire in Roman numerals, and a WONDER keyword alphabet">Three framed drawings, three hidden quotations</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/games-carcassonne-tile-cipher"><img src="thumbnails/games-carcassonne-tile-cipher.jpg" width="180" alt="Carcassonne board of field, road and city tiles with a blue and a red meeple and some darkened tiles"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/games-carcassonne-tile-cipher">u/anon00f's "Games – Cipher puzzle" (r/codes): a Carcassonne board where each tile's four sides (field or not) form a 4-bit code for one letter, with meeples marking two exception letters; a Pusha T lyric (solved by u/didoaja)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/games-carcassonne-tile-cipher" title="u/anon00f's &quot;Games – Cipher puzzle&quot; (r/codes): a Carcassonne board where each tile's four sides (field or not) form a 4-bit code for one letter, with meeples marking two exception letters; a Pusha T lyric (solved by u/didoaja)">u/anon00f’s “Games” cipher puzzle (Carcassonne tile edges as bits)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary"><img src="thumbnails/notebook-atbash-vigenere-diary.jpg" width="180" alt="Layer-by-layer decoding card of a notebook cipher: Latin header, Atbash diary lines and a Vigenère block"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary">u/Low-Affect7609's "A Personal Cipher System Hidden in My Notebook – Can You Crack It?" (r/codes): a Latin header gives the key, the diary is Atbash, the capital-letter block is Vigenère with key SCRIPTA OCCULTA, and the last line is ROT13 (solved by u/Nearby-Frosting1135)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle"><img src="thumbnails/hexagons-cipher-puzzle.jpg" width="180" alt="Honeycomb of green and black hexagons forming a spiral-like pattern around a single green centre cell"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle" title="u/anon00f's &quot;Hexagons – Cipher puzzle&quot; (r/codes): runs of same-coloured hexagons, read ring by ring outward from the centre cell, give 44 run lengths that form a simple substitution: &quot;Endless streams of hexagons and other fun materials&quot; (first solve)">u/anon00f’s “Hexagons” cipher puzzle (hexagon run lengths)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge"><img src="thumbnails/three-historic-levels-challenge.jpg" width="180" alt="Latin text of Caesar's De Bello Gallico with its scattered capital letters highlighted in red, hiding a 10-bit Bacon cipher"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge">u/Historical_Put_2183's "Challenge for you all: decode this text. I used 3 historic levels of encryption" (r/ciphers): a 10-bit case-Bacon cipher hidden in De Bello Gallico, a per-word columnar transposition keyed by the sephiroth (KETER…HOD), word reversal, and a 36-letter Vigenère on a keyed tabula (Quagmire II, broken by an anchored key-search beam search); "hi redditor if you managed to decrypt this message…"</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/red-white-blue-star-cipher"><img src="thumbnails/red-white-blue-star-cipher.jpg" width="180" alt="Grid of red, white and blue pixel-art stars joined in pairs by coloured non-crossing paths, each labelled with a count and a letter"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/red-white-blue-star-cipher" title="u/anon00f's &quot;Red, White &amp; Blue – Cipher puzzle&quot; (r/codes): matching star pairs solved as a Numberlink puzzle, the grey stars on each path counted, and the counts read as a simple substitution; &quot;watching the world burst into flames for no reason&quot; (solved by u/candi_jay)">u/anon00f’s “Red, White &amp; Blue” puzzle (Numberlink star counts)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges"><img src="thumbnails/tribunal95-challenges.jpg" width="180" alt="Challenge 10: a 9×9 grid of hand-drawn Wakandan glyphs in red, green and blue, some with overbars"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges">u/Tribunal95's Challenge 1–12 (r/codes): 10 answered (Ch 7 Rickroll link, Ch 8 Blowfish to anagram riddle, Ch 9 tablet riddle, Ch 12 BINGO), 2 still open</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/rover-rosalind-franklin-dna-cipher"><img src="thumbnails/rover-rosalind-franklin-dna-cipher.jpg" width="180" alt="Photo of the ExoMars rover covered in a fine grid of dots that form a large QR code"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/rover-rosalind-franklin-dna-cipher" title="u/anon00f's &quot;Rover – A cipher puzzle&quot; (r/codes): a dotted QR code in a rover photo, Vigenère with key ROSALIND ELSIE FRANKLIN, 60 anagrams whose first letters B/E/F/J are DNA bases, and codons spelling &quot;MAGNIFICENT, NAILED IT&quot; (finished from u/FoltyCZ's lead)">u/anon00f’s “Rover” cipher puzzle (QR, Vigenère, DNA codons)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew"><img src="thumbnails/dc-homeless-camp-paleo-hebrew.jpg" width="180" alt="A folded cardboard sign with two panels of hand-written Paleo-Hebrew letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew">u/Thebuicon's "Outside of a homeless camp in DC under a bridge. Combination of runic and something else?" (r/Cipher): not runes but Hebrew in Paleo-Hebrew letters read right to left: Numbers 10:35, the blessing formula and the Shema (solved by u/AreARedCarrot)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/shine-cipher-puzzle"><img src="thumbnails/shine-cipher-puzzle.jpg" width="180" alt="Red-to-purple gradient of raised triangular plates on a triangular grid, casting soft shadows"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/shine-cipher-puzzle" title="u/anon00f's &quot;Shine – Cipher puzzle&quot; (r/codes): raised plates on a triangular grid form 9-cell triangle glyphs in a repeating 78-glyph loop, a simple substitution; &quot;I go outside and the sun doesn't shine…&quot; (solved by u/No-Jeweler-9809)">u/anon00f’s “Shine” cipher puzzle (triangle-grid glyphs)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this"><img src="thumbnails/student-exam-ignore-this.jpg" width="180" alt="Top of a sheet of exam paper headed 'Ignore This' in ordinary handwriting, followed by lines of looping cursive-looking pseudo-writing"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this">u/Feop1's "This post appeared in my front page. Can anyone crack this? Or is it just gibberish?" (r/Cipher, from r/whatisit): a blank exam headed "Ignore This" filled with fake cursive, explained as asemic pseudo-writing (one looped sign is 27% of the text and repeats up to 7 times in a row; a substitution solver fails; Cyrillic and Sütterlin ruled out)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher"><img src="thumbnails/twelve-year-old-cipher.jpg" width="180" alt="A typed 17-by-18 grid of lowercase letters, the first of three ciphers a 12-year-old invented in the mid-1990s"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher">u/PuzzleheadedLocal931's "Cipher of a 12-year-old. Unbreakable?" (r/codes): three letter grids made by collapsing double letters, writing H/I/U/Y twice, padding with country names, a Caesar shift, a bottom-up right-to-left column route, boustrophedon rows and a mirrored-row "zip"; they read Clarke's 2001 ch. 40, "O Fortuna" in English, and Apple's "Here's to the crazy ones"</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/goucher-cp4space-cipher-puzzles"><img src="thumbnails/goucher-cp4space-cipher-puzzles.jpg" width="180" alt="St John's College, Cambridge across the river between two trees, overlaid with a grid of faint Greek letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/goucher-cp4space-cipher-puzzles">Adam P. Goucher's 71 cp4space ciphers (partly solved)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher"><img src="thumbnails/syrupy-soup-fixed-cipher.jpg" width="180" alt="Handwritten page in a looping fountain-pen script with a title, a byline, a chapter heading and a paragraph on ruled paper"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher">u/Syrupy-Soup's "I fixed the text for my cipher !!!" (r/codes): a home-made cursive script in which each word's first two and last two letters are swapped and doubled letters are written below the line; it is the title page and opening paragraph of The Hobbit ("There and Back Again / by Bilbo Baggins")</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/inherited-grandfather-cipher"><img src="thumbnails/inherited-grandfather-cipher.jpg" width="180" alt="Two rows of capital letters, blue source letters above orange instruction letters, with the deciphered letters below spelling IT IS THE OBVIOUS WHICH IS SO DIFFICU…; columns using the shift rule are shaded yellow"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/inherited-grandfather-cipher">Inherited Cipher (r/codes): a grandfather’s two-line cipher “used overseas” hiding an Asimov quotation (vowel and consonant rings, midpoint and alphabet-number shift rules, recovered from u/YefimShifrin’s solved plaintext)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/first-challenging-code-greek-glyphs"><img src="thumbnails/first-challenging-code-greek-glyphs.jpg" width="180" alt="Nine lines of hand-drawn black signs that look like Greek and Latin letters (α, K, f, Σ, μ, ψ, δ, β, Ω, λ, x) on white, with clear gaps between words"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/first-challenging-code-greek-glyphs">First “more challenging” code (r/codes): a home-made phonetic alphabet of Greek and Latin letters, one sign per English sound, solved with a pronouncing-dictionary word solver: a short poem about cicadas with wet wings</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dnd-session-cipher"><img src="thumbnails/dnd-session-cipher.jpg" width="180" alt="QWERTY keyboard heat map of the note’s letters, blue left-hand and orange right-hand keys, with V, M, R and J darkest and the little-finger keys unused"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dnd-session-cipher">“I got thrown this in a D&amp;D session” (r/Decoders): the DM’s “cipher” note is a keyboard-typed fake language (index fingers taking turns, 73% hand switches; no many-to-one key reads as English), not a cipher</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/fancy-looking-code-polish-ligatures"><img src="thumbnails/fancy-looking-code-polish-ligatures.jpg" width="180" alt="Pencil handwriting on cream paper: three lines of tangled, looping invented letters, each word drawn as one overlapping cluster"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/fancy-looking-code-polish-ligatures">Fancy looking code (r/codes): a Polish note in an artist’s childhood alphabet “George”, one invented glyph per letter with each word’s letters overlapped into a single knot (reading by u/YefimShifrin, checked glyph by glyph)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok"><img src="thumbnails/help-me-solve-this-spacniok.jpg" width="180" alt="Squared notebook page turned upright: five handwritten lines of Phoenician-style letters (WISIOREK, M. E?ODREGO, (PAMIĄTKA PO GODZINACH)) beside a red margin line"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok">Note in a second-hand student’s book: Polish written in the Phoenician alphabet (“Wisiorek … (pamiątka po godzinach)”, a pendant “keepsake from after hours”; cracked from the short words PO and GODZINACH, one name still unread)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/personal-runic-script"><img src="thumbnails/personal-runic-script.jpg" width="180" alt="Lined notebook paper with neat rows of hand-drawn black runes resembling Elder Futhark letters (bow-tie D, R, diamond and arrow shapes), with small dot and double-slash marks between phrases"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/personal-runic-script">Decipher my personal runic script! (home-made phonetic rune alphabet, one rune per English sound with diphthongs spelled out; the page describes the script itself; cracked with a phoneme n-gram annealer and the crib “runic alphabet”)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/crack-this-code-for-a-treat"><img src="thumbnails/crack-this-code-for-a-treat.jpg" width="180" alt="A coloured 4-by-23 letter grid spelling WELL DONE YOU / SECRET MESSA / STOTWOOHNIN / THAT I CAN CON, with each column&#x27;s reading-order number above it"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/crack-this-code-for-a-treat">Crack this code for a treat! (r/codes, 2012): a 4 × 23 columnar transposition read upwards (“Well done, you have found the secret message…”), cracked from aligned column pairs and SECRET/CONGRATULATE cribs; the 26-letter first line is still unsolved</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/thorndale-1907-postcard"><img src="thumbnails/thorndale-1907-postcard.jpg" width="180" alt="Close-up of an old postcard, turned upright: rows of small pencil symbols (squares, arches, circles, brackets, slashes) separated by little × marks"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/thorndale-1907-postcard">1907 postcard to a Thorndale, Texas pharmacist: a friend’s note about a missed phone call in a home-made symbol alphabet (photo turned upside down, × word dividers, cracked from “Dear” and “Yours”)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ableskunk-beta-cipher-challenge"><img src="thumbnails/ableskunk-beta-cipher-challenge.jpg" width="180" alt="A block of 406 capital ciphertext letters set in 14 rows of 29, with grey row numbers down the left"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ableskunk-beta-cipher-challenge">Beta Test for Cipher Challenge (r/codes, 2021): a cryptogram book’s cash-prize cipher, Part I a Job 18:18 substitution; Part II solved, answer behind spoilers</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/glyph-line-encoding"><img src="thumbnails/glyph-line-encoding.jpg" width="180" alt="Black image with rows of overlapping red, blue, yellow and green zig-zag lines; each line is solid, double, dashed or dotted, with round dots at its corners"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/glyph-line-encoding">Glyph Line Encoding: four coloured zig-zag line paths that spell the 2018 Wikipedia “Water” paragraph (each letter steps its colour’s levels and line style; read by re-drawing the image with the creator’s generator)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/utah-treasure-hunt-beale-numbers"><img src="thumbnails/utah-treasure-hunt-beale-numbers.jpg" width="180" alt="Screenshot of the hunt&#x27;s hint email: a “Hint for QR #2” heading over a picture of the three Beale cryptograms, with the text “We drew inspiration for our 1st code from the Beale Ciphers… Start with one.”"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/utah-treasure-hunt-beale-numbers">Utah Treasure Hunt 2022 clue: 39 numbers (“136 67 12 186…”) that point to the next QR code (a Beale-style cipher counting letters in the sponsor Kodiak Cakes’ web page, cracked from the organizers’ “Start with one” hint)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/utah-treasure-hunt-beale-numbers" title="Utah Treasure Hunt 2022 clue: 39 numbers (“136 67 12 186…”) that point to the next QR code (a Beale-style cipher counting letters in the sponsor Kodiak Cakes’ web page, cracked from the organizers’ “Start with one” hint)">Utah Treasure Hunt 2022 number clue (Beale-style web-page cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/seven-year-old-problem-cipher"><img src="thumbnails/seven-year-old-problem-cipher.jpg" width="180" alt="Diagram of the alphabetical 5x5 letter square without K, with O, U and Y highlighted, next to a 2x2 block of coordinates 3 4 / 4 5 circled by a red clockwise arrow, showing how the plaintext pair OU becomes the ciphertext pair OY"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/seven-year-old-problem-cipher">“This cipher solved a seven year old problem”: a home-made Bifid variant (pair coordinates read clockwise in a plain A–Z square) hiding a Triscuit cracker-box blurb, cracked from the even/odd letter anomaly and a search over every digit order</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-book-polaroid-code"><img src="thumbnails/goodwill-book-polaroid-code.jpg" width="180" alt="Faded instant photo of a tree-lined residential street with a parked car and a flash glare, with a row of small red circle-and-stick glyphs written on the white bottom border"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-book-polaroid-code">Goodwill photo-album snapshot: a street photo captioned “WHERE HE DISAPPEARED” in six lollipop glyphs (two glyphs per letter, cracked from the repeated pairs in DISAPPEARED)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code"><img src="thumbnails/alchemist-dar-book-code.jpg" width="180" alt="Black serif quotation about symbols that “swirled and coalesced”, above three right-aligned lines of small red circles, dots, crescents, bars and crosses, some filled solid red"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code">Code found in a childhood book: Michael Stadther’s “Hest” sun-and-moon symbols from Secrets of the Alchemist Dar (his 2012 Clue #1) spell THE ALCHEMIST DAR (each letter is a count of dots, straight strokes and curves, ending on a solid symbol)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges"><img src="thumbnails/tribunal95-challenges.jpg" width="180" alt="Challenge 10: a 9×9 grid of hand-drawn Wakandan glyphs in red, green and blue, some with overbars"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges" title="u/Tribunal95's Challenge 1–12 (r/codes): 10 answered (Ch 7 Rickroll link, Ch 8 Blowfish to anagram riddle, Ch 9 tablet riddle, Ch 12 BINGO), 2 still open">u/Tribunal95’s Challenges 1–12 (10 answered, 2 open)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pastebin-chain"><img src="thumbnails/unicode-pastebin-chain.jpg" width="180" alt="Stacked text layers in coloured monospace: U+ code points, a scrambled Base32 string, standard Base32, the Swedish words “Caesar Olof Ludvig Ivar Niklas (mellanslag)…”, and the plaintext COLIN SCOTT JAMES"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pastebin-chain">“Help with Unicode + More”: a Discord decoding challenge solved: Unicode code points twice, then a letter-substituted Base32 (ROT1+Atbash, cracked by annealing), hiding a name spelled in the Swedish phonetic alphabet</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-found-this-cranford-pigpen"><img src="thumbnails/friend-found-this-cranford-pigpen.jpg" width="180" alt="A torn brown paper slip on an open page of an old book, with two lines of pencilled pigpen-like symbols (square brackets, corners and an inverted V, each with one or two dots)."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-found-this-cranford-pigpen">Slip found in a copy of Cranford: an owner’s name and home town in dotted pigpen (two letters per cell, one or two dots; “EDNA NILLR, DREXEL, MO”)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings"><img src="thumbnails/guy-de-cointet-a-few-drawings.jpg" width="180" alt="Page of Guy de Cointet&#x27;s 1975 book A Few Drawings: red typed digits in columns framed by the sentence “With pleasure the waitress repeats: ... How wise she is!”"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings">Guy de Cointet, “A Few Drawings” (1975): fake ciphertext around quotations from Venus in Furs, Mishima and Durrell–Miller. Not a cipher (the artist’s 1985 interview, Thiébault’s notebook study, doubled letters 0.66%)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/valentines-day-keyboard-walk-cipher"><img src="thumbnails/valentines-day-keyboard-walk-cipher.jpg" width="180" alt="On-screen QWERTY keyboard with the F key highlighted blue and the R key above it orange, joined by an arrow, under step buttons and above a line reading plaintext F to cipher R"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/valentines-day-keyboard-walk-cipher">u/carbsLAD's "Valentines day code": a love letter walked across a QWERTY keyboard, each letter one key up, right, down, left in turn, restarting every sentence (the "triple Z" is MAX in LIFE'S MAXIMUM)</a><br>
-<sub>Updated 2026-12-24</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/callenification-substitution-cipher"><img src="thumbnails/callenification-substitution-cipher.jpg" width="180" alt="Spreadsheet grid of capital letters coloured by keyboard zone: blue for the home keys ASDF JKL, orange for the reaches E I N, green for other keys, with black cells between letter runs"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/callenification-substitution-cipher">“Substitution Cipher” by u/callenification (home-row keyboard mash, not a cipher)</a><br>
-<sub>Updated 2026-12-24</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers"><img src="thumbnails/framed-drawings-quotation-ciphers.jpg" width="180" alt="Pencil drawing of a wolf and a sabre-toothed cat among ruins, with two fallen stones carved with three-by-three blocks of letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers">Three framed drawings, three hidden quotations: a Rubáiyát quatrain snaking up and down through 3×3 letter blocks, Voltaire in Roman numerals, and a WONDER keyword alphabet</a><br>
-<sub>Updated 2026-12-24</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ice-cipher-puzzle"><img src="thumbnails/ice-cipher-puzzle.jpg" width="180" alt="Icy blue texture covered with thin white line segments running vertically and at two diagonals, forming overlapping snowflake-like stars"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ice-cipher-puzzle">"Ice" cipher puzzle: six-armed snowflakes on a hidden hexagonal grid, each arm one bit of a Base64-alphabet letter (a 9×9 block tiled over the image, cracked by finding the true lattice and the crib "Weve")</a><br>
-<sub>Updated 2026-12-23</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet"><img src="thumbnails/classmate-own-alphabet.jpg" width="180" alt="Whiteboard covered in rows of small hand-drawn stroke glyphs resembling katakana, under a short heading, with triangles ending the sentences"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet">Classmate's own alphabet: a whiteboard explainer of the F-14's AIM-54 Phoenix missile in home-made stroke glyphs (cracked from the palindrome RADAR and tally-mark digits)</a><br>
-<sub>Updated 2026-12-23</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/primer-rompecabezas-papaya"><img src="thumbnails/primer-rompecabezas-papaya.jpg" width="180" alt="Squared notebook page with a hand-drawn key row (P = C, A = three bars, P = square, Y = vertical bar…) above six decorated ink symbols and the words &quot;Primer ROMPECABEZAS&quot;"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/primer-rompecabezas-papaya">"Primer rompecabezas": a child's six-symbol puzzle hiding PAPAYA (homophonic key signs embedded in decorated symbols, read PAAYPA, then an anagram)</a><br>
-<sub>Updated 2026-12-23</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/valentines-day-keyboard-walk-cipher" title="u/carbsLAD's &quot;Valentines day code&quot;: a love letter walked across a QWERTY keyboard, each letter one key up, right, down, left in turn, restarting every sentence (the &quot;triple Z&quot; is MAX in LIFE'S MAXIMUM)">“Valentines day code” (QWERTY keyboard walk)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/california-attic-cryptogram"><img src="thumbnails/california-attic-cryptogram.jpg" width="180" alt="Ballpoint signs written on a pale basement wall in nine short lines: angles, crosses, dots, triangles, a star-shaped cross and a boxed word"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/california-attic-cryptogram">California basement-wall cryptogram: a pretend time traveller's note ("Time slip device malfunction, need retrieval … Idn Sahara") in a private alphabet whose letter pairs are drawn on top of each other (TH, IM, ION, ER), cracked from the number words EIGHT, SEVEN and FIFTEEN</a><br>
-<sub>Updated 2026-12-23</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook"><img src="thumbnails/big-sleep-geiger-notebook.jpg" width="180" alt="Black-and-white film frame of a hand holding a small ring-bound notebook open at a page headed STERNWOOD, with lines of hand-printed code letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook">Cipher from a classic film: Geiger's coded notebook in "The Big Sleep" (1946) (film prop, not a cipher: part of the page is copied from the letter table on the page before it)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/california-attic-cryptogram" title="California basement-wall cryptogram: a pretend time traveller's note (&quot;Time slip device malfunction, need retrieval … Idn Sahara&quot;) in a private alphabet whose letter pairs are drawn on top of each other (TH, IM, ION, ER), cracked from the number words EIGHT, SEVEN and FIFTEEN">California basement-wall cryptogram (pretend time traveller’s note)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/worc-signed-glyph-page"><img src="thumbnails/worc-signed-glyph-page.jpg" width="180" alt="Lined notebook paper covered in rows of hand-drawn black geometric signs: boxes split by bars, triangles with crossbars, circles on stems, zigzags and hash marks."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/worc-signed-glyph-page">“Does anyone recognize this?”: a lined-paper page of geometric signs signed "worc" — a home-made alphabet with three interchangeable word-divider signs and two forms of A, cracked with an n-gram homophonic solver (the plaintext is a first-person mass-shooting statement)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/worc-signed-glyph-page" title="“Does anyone recognize this?”: a lined-paper page of geometric signs signed &quot;worc&quot; — a home-made alphabet with three interchangeable word-divider signs and two forms of A, cracked with an n-gram homophonic solver (the plaintext is a first-person mass-shooting statement)">“Does anyone recognize this?” glyph page signed “worc”</a><br>
+<sub>Updated 2026-12-23</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook"><img src="thumbnails/big-sleep-geiger-notebook.jpg" width="180" alt="Black-and-white film frame of a hand holding a small ring-bound notebook open at a page headed STERNWOOD, with lines of hand-printed code letters"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook" title="Cipher from a classic film: Geiger's coded notebook in &quot;The Big Sleep&quot; (1946) (film prop, not a cipher: part of the page is copied from the letter table on the page before it)">Geiger’s coded notebook in “The Big Sleep” (film prop, not a cipher)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/k25-kryptos-homage"><img src="thumbnails/k25-kryptos-homage.jpg" width="180" alt="A copper-toned panel of capital letters in pale, bright red and dark wood colours, with small marks over a few letters, beside a tableau of question marks"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/k25-kryptos-homage">K+25 "UNMASKED": a 2015 Kryptos homage with four ciphers and a Morse grid (keyed-tableau Vigenère, Playfair, and a K4 of two interleaved autokey chains cracked from the coincidence index of summed letter pairs)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/k25-kryptos-homage" title="K+25 &quot;UNMASKED&quot;: a 2015 Kryptos homage with four ciphers and a Morse grid (keyed-tableau Vigenère, Playfair, and a K4 of two interleaved autokey chains cracked from the coincidence index of summed letter pairs)">K+25 “UNMASKED”: a 2015 Kryptos homage (Vigenère, Playfair, autokey)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/target-store-goggles-letter"><img src="thumbnails/target-store-goggles-letter.jpg" width="180" alt="Handwritten block-print letter on blue-ruled notebook paper addressed to Target Corporation, praising Speedo Boomerang swim goggles that strap securely around a person&#x27;s head while a young woman paddles a kayak"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/target-store-goggles-letter">Letter mailed to a Target store: Speedo goggles, a young woman in a kayak and Mountain Dew (not a cipher: the earliest known copy, March 2022, of a template letter that Target stores kept receiving, postmarked Atlanta, through 2025; identified by comparing six copies)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/target-store-goggles-letter" title="Letter mailed to a Target store: Speedo goggles, a young woman in a kayak and Mountain Dew (not a cipher: the earliest known copy, March 2022, of a template letter that Target stores kept receiving, postmarked Atlanta, through 2025; identified by comparing six copies)">Letter mailed to a Target store (template letter, not a cipher)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/potato-parcel-message"><img src="thumbnails/potato-parcel-message.jpg" width="180" alt="A potato with three rows of black marker capitals reading QUXMIFIPVVIGU1B / VRCBBUKUGQKVMTO / 5HIFRPIFVT"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/potato-parcel-message">Message on a mailed potato: "All your spud are belong to us" in Base64 (cracked by restoring the lowercase letters lost when it was written in capitals)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/potato-parcel-message" title="Message on a mailed potato: &quot;All your spud are belong to us&quot; in Base64 (cracked by restoring the lowercase letters lost when it was written in capitals)">Message on a mailed potato (Base64 written in capitals)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/neskuchny-garden-cipher"><img src="thumbnails/neskuchny-garden-cipher.jpg" width="180" alt="Handwritten note in Cyrillic cipher letters on wooden planks, beside a metal key, a broken red brick and rose leaves"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/neskuchny-garden-cipher">Note found in Moscow's Neskuchny Garden: a Russian Vigenère (key ПРЕОБРАЖЕНИЕ, “transfiguration”, with А counted as 1) hiding the “Rosencrantz and Guildenstern are dead” speech from Hamlet</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/neskuchny-garden-cipher" title="Note found in Moscow's Neskuchny Garden: a Russian Vigenère (key ПРЕОБРАЖЕНИЕ, “transfiguration”, with А counted as 1) hiding the “Rosencrantz and Guildenstern are dead” speech from Hamlet">Note found in Moscow’s Neskuchny Garden (Russian Vigenère, Hamlet)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xtu83rkd-codebreaking-ciphers"><img src="thumbnails/xtu83rkd-codebreaking-ciphers.jpg" width="180" alt="Hand-drawn grid on squared paper with letters written as coordinates such as D1, F4, E3 and some cells coloured orange, yellow, blue and black"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/xtu83rkd-codebreaking-ciphers">u/xtu83rkd's r/codebreaking trail: "Part 2" is "Part 1" rewritten as cell names in a wrap-around 7×4 alphabet grid (G4 = Z); 18 more posts decoded from keypad taps, Polybius, runes, Morse and reversed NATO, while Part 1's symbol layer stays open (partly solved)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/xtu83rkd-codebreaking-ciphers" title="u/xtu83rkd's r/codebreaking trail: &quot;Part 2&quot; is &quot;Part 1&quot; rewritten as cell names in a wrap-around 7×4 alphabet grid (G4 = Z); 18 more posts decoded from keypad taps, Polybius, runes, Morse and reversed NATO, while Part 1's symbol layer stays open (partly solved)">u/xtu83rkd’s r/codebreaking posts (Part 2 solved, Part 1 open)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/kubricks-encoded-message"><img src="thumbnails/kubricks-encoded-message.jpg" width="180" alt="Western Union telegram typed in capitals on tan paper: &quot;MESSAGE ENCODED SGOAF HENNO MLEEA...&quot; signed &quot;REGARDS KUBRICK&quot;, with the code groups repeated below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/kubricks-encoded-message">Stanley Kubrick's coded telegram of 1970: a columnar transposition hiding strategist Thomas Schelling's Harvard address and phone number (cracked by trying every column order on two 40-letter blocks)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/kubricks-encoded-message" title="Stanley Kubrick's coded telegram of 1970: a columnar transposition hiding strategist Thomas Schelling's Harvard address and phone number (cracked by trying every column order on two 40-letter blocks)">Stanley Kubrick’s coded telegram of 1970 (columnar transposition)</a><br>
 <sub>Updated 2026-12-21</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-6254-radiogram"><img src="thumbnails/cyphersolver-6254-radiogram.jpg" width="180" alt="Typed Polish interception strip of a 1921 Soviet radiogram: header 'nr 4 berlin ... Tchitcherin moscou funkspruch' and rows of five-digit groups"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-6254-radiogram">Berlin→Moscow SWET radiogram no. 590, 30 June 1921 (cyphersolver 6254; swet1921 key, order 090 with columns 3/7 swapped)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-6254-radiogram" title="Berlin→Moscow SWET radiogram no. 590, 30 June 1921 (cyphersolver 6254; swet1921 key, order 090 with columns 3/7 swapped)">Berlin→Moscow SWET radiogram no. 590, 1921 (cyphersolver 6254)</a><br>
 <sub>Updated 2026-12-21</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/transcending-the-horizon-symbols"><img src="thumbnails/transcending-the-horizon-symbols.jpg" width="180" alt="Rows of old DOS symbols (smiley faces, card suits, music notes, arrows) standing for letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/transcending-the-horizon-symbols">Transcending the Horizon: Alt-code symbols, a Vigenère whose keys are the previous section's longest word, an elimination alphabet and a Josephus word shuffle</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/transcending-the-horizon-symbols" title="Transcending the Horizon: Alt-code symbols, a Vigenère whose keys are the previous section's longest word, an elimination alphabet and a Josephus word shuffle">Transcending the Horizon (Alt-code symbols, Vigenère, Josephus shuffle)</a><br>
 <sub>Updated 2026-12-21</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/snake-lines-2138"><img src="thumbnails/snake-lines-2138.jpg" width="180" alt="White line drawing of a coiled snake with forked tongue on a black background"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/snake-lines-2138">“2138” serpent puzzle (live; both hidden layers decoded, final step open; answers behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/snake-lines-2138" title="“2138” serpent puzzle (live; both hidden layers decoded, final step open; answers behind spoilers)">“2138” serpent puzzle (live; final step open)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/banishing-ritual-work-note"><img src="thumbnails/banishing-ritual-work-note.jpg" width="180" alt="Handwritten bullet-point note in blue and orange ink, written in odd Latin-like letters with many dots"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/banishing-ritual-work-note">Note found at work: a witchcraft practice list in a private alphabet (clipped Latin letters with dots, cracked from the -ING and -TION endings)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/banishing-ritual-work-note" title="Note found at work: a witchcraft practice list in a private alphabet (clipped Latin letters with dots, cracked from the -ING and -TION endings)">Note found at work (witchcraft list in a private alphabet)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/aloft-hotel-shade-numbers"><img src="thumbnails/aloft-hotel-shade-numbers.jpg" width="180" alt="Photo of a hotel window shade covered in dense rows of small printed digits"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/aloft-hotel-shade-numbers">Numbers on Aloft hotel window shades (one repeated 454-digit keypad-typed string, not π)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/aloft-hotel-shade-numbers" title="Numbers on Aloft hotel window shades (one repeated 454-digit keypad-typed string, not π)">Numbers on Aloft hotel window shades (keypad-typed, not π)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/7943-salt-index-skerrin-puzzle"><img src="thumbnails/7943-salt-index-skerrin-puzzle.jpg" width="180" alt="Black-and-white long exposure of concrete pier pilings stepping out into a smooth sea"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/7943-salt-index-skerrin-puzzle">7943 / Second register: dated hash-chain puzzle, packet 01 (live, seals behind spoilers; next release pending)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/7943-salt-index-skerrin-puzzle" title="7943 / Second register: dated hash-chain puzzle, packet 01 (live, seals behind spoilers; next release pending)">7943 / Second register: hash-chain puzzle (live, packet 01)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
@@ -350,24 +350,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/a-memory-of-walls-grid-cipher"><img src="thumbnails/a-memory-of-walls-grid-cipher.jpg" width="180" alt="Roblox game thumbnail: four square tiles with small wall marks (notch, middle bar, side notch, corner ticks) above four blocky figures"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/a-memory-of-walls-grid-cipher">“A Memory of Walls” 13×23 Roblox tile grid (live game puzzle, answer behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/a-memory-of-walls-grid-cipher" title="“A Memory of Walls” 13×23 Roblox tile grid (live game puzzle, answer behind spoilers)">“A Memory of Walls” Roblox tile grid (live, answer behind spoilers)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/aikoncwd-barcode-and-spiral-challenges"><img src="thumbnails/aikoncwd-barcode-and-spiral-challenges.jpg" width="180" alt="Black-and-white GIF of crossing barcode stripes that looks like a woven plaid"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/aikoncwd-barcode-and-spiral-challenges">aikoncwd’s two small challenges: XNOR barcode grid and hex on a golden spiral (Code 128, imgur hex, φ spiral)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/aikoncwd-barcode-and-spiral-challenges" title="aikoncwd’s two small challenges: XNOR barcode grid and hex on a golden spiral (Code 128, imgur hex, φ spiral)">aikoncwd’s two challenges: XNOR barcode grid and golden-spiral hex</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/online-friend-leet-cyrillic-code"><img src="thumbnails/online-friend-leet-cyrillic-code.jpg" width="180" alt="Word-by-word visualizer: leet tokens io8e io8g io8e turned into numbers 1083 1086 1083, Cyrillic л о л and Latin letters, spelling lol, the, way"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/online-friend-leet-cyrillic-code">“An online friend sent me this” code (leetspeak digits → HTML &amp;#entities → Cyrillic transliteration → words backwards)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/online-friend-leet-cyrillic-code" title="“An online friend sent me this” code (leetspeak digits → HTML &amp;#entities → Cyrillic transliteration → words backwards)">“An online friend sent me this” (leet → HTML entities → Cyrillic)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/david-choe-gooong-gooong-language"><img src="thumbnails/david-choe-gooong-gooong-language.jpg" width="180" alt="Stick-figure glyphs built from circles, bars, cups and legs, labelled GOONG, GONG, NG, UNG, OOAAEE and GNG"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/david-choe-gooong-gooong-language">Art community cipher posing as a fake language (David Choe’s Gooong Gooong script)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/david-choe-gooong-gooong-language" title="Art community cipher posing as a fake language (David Choe’s Gooong Gooong script)">Art community cipher posing as a fake language (Gooong Gooong)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -382,7 +382,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/illustrious-cycle-code-or-cipher"><img src="thumbnails/illustrious-cycle-code-or-cipher.jpg" width="180" alt="Hand-drawn glyphs in vertical columns: W, asterisks, a mirrored R, Δ, ⊗, ⊔ and other letter-like shapes on white paper"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/illustrious-cycle-code-or-cipher">“Code or cipher?” glyph columns: a backwards homophonic note from “Soviet Norman”</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/illustrious-cycle-code-or-cipher" title="“Code or cipher?” glyph columns: a backwards homophonic note from “Soviet Norman”">“Code or cipher?” glyph columns (backwards homophonic note)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
@@ -394,12 +394,12 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deeper-youtube-arg"><img src="thumbnails/deeper-youtube-arg.jpg" width="180" alt="Spectrogram of the last three seconds of the deeper video 5O6dm5sILbk: four lines of Enochian glyphs"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deeper-youtube-arg">deeper (@deeperyetdeeper) YouTube ARG: titles, SSTV, spectrograms and live stream decoded</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deeper-youtube-arg" title="deeper (@deeperyetdeeper) YouTube ARG: titles, SSTV, spectrograms and live stream decoded">deeper YouTube ARG (titles, SSTV, spectrograms, live stream)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/seeking-rot47-doc-qr"><img src="thumbnails/seeking-rot47-doc-qr.jpg" width="180" alt="Phone screenshot titled SEEK showing a three-line ROT47 string starting 9EEADi^^5@4D and a dcode.fr link"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/seeking-rot47-doc-qr">“Find the code” SEEK puzzle (ROT47 → Google Doc → hidden QR decoded by blur modelling → dead qrco.de link)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/seeking-rot47-doc-qr" title="“Find the code” SEEK puzzle (ROT47 → Google Doc → hidden QR decoded by blur modelling → dead qrco.de link)">“Find the code” SEEK puzzle (ROT47 → Google Doc → hidden QR)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -416,7 +416,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/twenty-year-old-code"><img src="thumbnails/twenty-year-old-code.jpg" width="180" alt="Printed sheet of capital-letter groups such as TT EA E CTT R CA, opening with a decorated drop-cap T drawn in a square with circles"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/twenty-year-old-code">“Help me break this 20-year-old code” (letters = digits, Golden Compass page-line-word book code)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/twenty-year-old-code" title="“Help me break this 20-year-old code” (letters = digits, Golden Compass page-line-word book code)">“Help me break this 20-year-old code” (Golden Compass book code)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -426,7 +426,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/dead-link-u-hint-chain"><img src="thumbnails/dead-link-u-hint-chain.jpg" width="180" alt="Report header: the decoded line in monospace above four boxes showing the Morse digits, the binary, the shifted ASCII and the plaintext"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dead-link-u-hint-chain">“Hint: u/” Morse challenge by u/D-E-A-D-L-I-N-K (Morse digits → unpadded ASCII binary → Caesar 8)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dead-link-u-hint-chain" title="“Hint: u/” Morse challenge by u/D-E-A-D-L-I-N-K (Morse digits → unpadded ASCII binary → Caesar 8)">“Hint: u/” Morse challenge (Morse → binary → Caesar 8)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
@@ -438,7 +438,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/is-this-a-code-14hg3m3"><img src="thumbnails/is-this-a-code-14hg3m3.jpg" width="180" alt="Lined notebook page covered in hand-drawn loose Korean letters in purple ink"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/is-this-a-code-14hg3m3">Is this a code? Library-book page of loose Hangul letters (not a cipher: statistics)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/is-this-a-code-14hg3m3" title="Is this a code? Library-book page of loose Hangul letters (not a cipher: statistics)">Is this a code? Library-book page of Hangul letters (not a cipher)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -448,19 +448,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/kriper2004-youtube-arg"><img src="thumbnails/kriper2004-youtube-arg.jpg" width="180" alt="Blue screen reading 'вы слишком далеко зашли. это уже перебор' above the string EpqVLMZRup2VRE"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/kriper2004-youtube-arg">kriper2004's &ldquo;0&rdquo;: a Russian YouTube ARG (opening Morse + 11 riddle-screens build a hidden video&rsquo;s ID; the chain ends at a fake &ldquo;RSA-1024&rdquo; lock whose modulus is weak)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/kriper2004-youtube-arg" title="kriper2004's “0”: a Russian YouTube ARG (opening Morse + 11 riddle-screens build a hidden video’s ID; the chain ends at a fake “RSA-1024” lock whose modulus is weak)">kriper2004’s “0” Russian YouTube ARG (Morse, riddles, weak RSA)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/armchair-microfiber-letters"><img src="thumbnails/armchair-microfiber-letters.jpg" width="180" alt="Dark grey armchair arm with faint slanted letter-like marks pressed into the fabric pile"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/armchair-microfiber-letters">Letters that appeared on an armchair (explained: marks in the fabric pile, not a script)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/armchair-microfiber-letters" title="Letters that appeared on an armchair (explained: marks in the fabric pile, not a script)">Letters that appeared on an armchair (fabric pile marks, not a script)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mod-l-challenge"><img src="thumbnails/mod-l-challenge.jpg" width="180" alt="Six dark navy shapes on cream: the jagged MOD-L challenge star outlined in green, then the gallery's triangle, star, ring, blob with bars, and broken spiral."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mod-l-challenge">MOD-L challenge: a star whose vertex radii are base-4 digits (“NICE TRY.” + CRC-16; the five-image gallery’s 28-digit message also decoded, behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mod-l-challenge" title="MOD-L challenge: a star whose vertex radii are base-4 digits (“NICE TRY.” + CRC-16; the five-image gallery’s 28-digit message also decoded, behind spoilers)">MOD-L challenge (star vertex radii as base-4 digits)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -470,14 +470,14 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-5441"><img src="thumbnails/cyphersolver-5441.jpg" width="180" alt="Transcribed cipher groups of Philip IV's 11 July 1635 letter, with the decoded syllable under each group"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-5441">Philip IV to Santa Cruz, 1635 cipher letter, cyphersolver no. 5441 (read with the 1635 key sheet; verified)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-5441" title="Philip IV to Santa Cruz, 1635 cipher letter, cyphersolver no. 5441 (read with the 1635 key sheet; verified)">Philip IV to Santa Cruz, 1635 cipher letter (cyphersolver 5441)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mbs47-subreddit-puzzles"><img src="thumbnails/mbs47-subreddit-puzzles.jpg" width="180" alt="MBS47 puzzle 42: a man facing a dark wall next to five lines of Vigenère ciphertext"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mbs47-subreddit-puzzles">r/MBS47: 42 picture puzzles by u/octothorne (rail fences, Atbash, Vigenère SIXTYFOUR; 14 of 42 verses read)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mbs47-subreddit-puzzles" title="r/MBS47: 42 picture puzzles by u/octothorne (rail fences, Atbash, Vigenère SIXTYFOUR; 14 of 42 verses read)">r/MBS47: 42 picture puzzles by u/octothorne (14 verses read)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -487,12 +487,12 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sebald-busch-1517-cryptogram"><img src="thumbnails/sebald-busch-1517-cryptogram.jpg" width="180" alt="Three lines of cursive cipher signs (lambda shapes, dots, 9-shapes) handwritten on the inside back cover of a 1506 almanac"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/sebald-busch-1517-cryptogram">Sebald Busch cryptogram 1517 (Schmeh; symbol substitution, Early New High German travel prayer, solved by Gerry)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/sebald-busch-1517-cryptogram" title="Sebald Busch cryptogram 1517 (Schmeh; symbol substitution, Early New High German travel prayer, solved by Gerry)">Sebald Busch cryptogram 1517 (symbol substitution, solved by Gerry)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/office-calculator-message"><img src="thumbnails/office-calculator-message.jpg" width="180" alt="Calculator-key clusters such as 7 0, 13 3 and 76 0 11 3 5 7 with the decoded letters TO BE HONEST underneath"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/office-calculator-message">Secret message from an office calculator (digits and √/= keys combined into look-alike letters)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/office-calculator-message" title="Secret message from an office calculator (digits and √/= keys combined into look-alike letters)">Secret message from an office calculator (look-alike letters)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
@@ -504,12 +504,12 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/several-encryption-ideas"><img src="thumbnails/several-encryption-ideas.jpg" width="180" alt="Three ciphertext boxes: capital-letter text with a hyphenated word, a Wow!-signal-style string of dots and digits, and a line of accented Latin-1 bytes"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/several-encryption-ideas">Several encryption ideas: three home-made ciphers of one Harry Potter passage (20× add-next-letter; frequency-rank binary + Wow! run lengths; Base64 decoded backwards)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/several-encryption-ideas" title="Several encryption ideas: three home-made ciphers of one Harry Potter passage (20× add-next-letter; frequency-rank binary + Wow! run lengths; Base64 decoded backwards)">Several encryption ideas (three ciphers of one Harry Potter passage)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/shouldnt-be-too-hard-binary-runs"><img src="thumbnails/shouldnt-be-too-hard-binary-runs.jpg" width="180" alt="Report header: three lines of digits colour-coded as runs of zeros, runs of ones and padding, under the decoded plaintext ALWAYS WATCHING"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/shouldnt-be-too-hard-binary-runs">“Shouldn’t be too hard.” digit string (binary run lengths → ASCII numbers ÷ 8 → A1Z26)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/shouldnt-be-too-hard-binary-runs" title="“Shouldn’t be too hard.” digit string (binary run lengths → ASCII numbers ÷ 8 → A1Z26)">“Shouldn’t be too hard.” digit string (binary run lengths → A1Z26)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -521,17 +521,17 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/test-for-fonts-spreadsheet"><img src="thumbnails/test-for-fonts-spreadsheet.jpg" width="180" alt="Garbled spreadsheet characters such as ╩α≡≥εφ, each shown above its byte and the Russian letter it really is"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/test-for-fonts-spreadsheet">“Test for fonts” gibberish spreadsheet (Russian Windows-1251 read as DOS code page 437)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/test-for-fonts-spreadsheet" title="“Test for fonts” gibberish spreadsheet (Russian Windows-1251 read as DOS code page 437)">“Test for fonts” gibberish spreadsheet (Windows-1251 read as CP437)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/crankshaft-riddle-book"><img src="thumbnails/crankshaft-riddle-book.jpg" width="180" alt="First page of Chapter 1 of The Riddle: a chapter heading over lines of random-letter prose"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/crankshaft-riddle-book">The Riddle: Crankshaft’s 224-page enciphered book (partly solved; live, answers behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/crankshaft-riddle-book" title="The Riddle: Crankshaft’s 224-page enciphered book (partly solved; live, answers behind spoilers)">The Riddle: Crankshaft’s enciphered book (partly solved; live)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bill-wurtz-thing-i-made"><img src="thumbnails/bill-wurtz-thing-i-made.jpg" width="180" alt="Hand-drawn sheet: glyph text in a speech bubble coming from a geometric drawing, glyph signature lines, a blacked-out box, and the clues + = E and Hint: Bill Wurtz"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bill-wurtz-thing-i-made">“Thing I made” glyph sheet with a Bill Wurtz hint (live r/codes puzzle, answer behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bill-wurtz-thing-i-made" title="“Thing I made” glyph sheet with a Bill Wurtz hint (live r/codes puzzle, answer behind spoilers)">“Thing I made” glyph sheet with a Bill Wurtz hint (live puzzle)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -543,29 +543,29 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/two-words-bust"><img src="thumbnails/two-words-bust.jpg" width="180" alt="White sculpted bust on a dark navy background with a jagged, stepped bottom edge"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/two-words-bust">“Two words....”: the MOD-L author’s white bust (live puzzle, answer behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/two-words-bust" title="“Two words....”: the MOD-L author’s white bust (live puzzle, answer behind spoilers)">“Two words....”: the MOD-L author’s white bust (live puzzle)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/accounting-arg-swampy-secret-codes"><img src="thumbnails/accounting-arg-swampy-secret-codes.jpg" width="180" alt="Five 8-character codes (jtp7bnHy, up6hYjkT, DCaq4sUE, 9XyAWFB2, tYXeDAeD) shown side by side from the Arizona Twine page and The Temple of No"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/accounting-arg-swampy-secret-codes">Accounting+ ARG “Swampy codes” (leftover 2016 Temple of No Twine passage, dated by Twine metadata + git history)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/accounting-arg-swampy-secret-codes" title="Accounting+ ARG “Swampy codes” (leftover 2016 Temple of No Twine passage, dated by Twine metadata + git history)">Accounting+ ARG “Swampy codes” (leftover 2016 Twine passage)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/prize-bait-number-list"><img src="thumbnails/prize-bait-number-list.jpg" width="180" alt="Twenty-four 22-digit numbers in a column, each digit coloured by the hidden binary bit it carries"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/prize-bait-number-list">“Decode this to get some prize” numbers (binary ×3 + key, character = V mod 1365)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/prize-bait-number-list" title="“Decode this to get some prize” numbers (binary ×3 + key, character = V mod 1365)">“Decode this to get some prize” numbers (binary ×3 + key)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/hagoodluck-audio-puzzle"><img src="thumbnails/hagoodluck-audio-puzzle.jpg" width="180" alt="Black pixel-font Pigpen glyphs on white: alternating REDACTED labels and game titles recovered from a WAV file"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hagoodluck-audio-puzzle">HaGoodLuck WAV: hidden BMP of upside-down Pigpen game list (raw bytes + Pigpen shift 8)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hagoodluck-audio-puzzle" title="HaGoodLuck WAV: hidden BMP of upside-down Pigpen game list (raw bytes + Pigpen shift 8)">HaGoodLuck WAV (hidden BMP of an upside-down Pigpen list)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ptyalin-big-number-code"><img src="thumbnails/ptyalin-big-number-code.jpg" width="180" alt="A 506-digit number above the 106 by 17 pixel bitmap it encodes, reading BEAR LIVES"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ptyalin-big-number-code">“Here’s a code, take a look!” 506-digit number (Tupper’s self-referential formula bitmap)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ptyalin-big-number-code" title="“Here’s a code, take a look!” 506-digit number (Tupper’s self-referential formula bitmap)">“Here’s a code, take a look!” 506-digit number (Tupper’s formula)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -575,12 +575,12 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/socialmixer-word-posts"><img src="thumbnails/socialmixer-word-posts.jpg" width="180" alt="Screenshot of an r/SocialMixer bot post: test170:test163:1582814633 followed by hundreds of short mixed-case words"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/socialmixer-word-posts">r/SocialMixer bot word posts (Base64 pairs as words; payload is PGP/AES ciphertext)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/socialmixer-word-posts" title="r/SocialMixer bot word posts (Base64 pairs as words; payload is PGP/AES ciphertext)">r/SocialMixer bot word posts (Base64 pairs; PGP/AES payload)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sam-blake-340-talk-hidden-cipher"><img src="thumbnails/sam-blake-340-talk-hidden-cipher.jpg" width="180" alt="Title slide of Sam Blake's talk The Quest to Solve the Zodiac 340 Cipher, with the hidden eleven-line block of white letters shown in red under the Parker Hitt quote"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/sam-blake-340-talk-hidden-cipher">Sam Blake's hidden cipher in his Z340 talk slides (decimation, spiral and diagonal transposition)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/sam-blake-340-talk-hidden-cipher" title="Sam Blake's hidden cipher in his Z340 talk slides (decimation, spiral and diagonal transposition)">Sam Blake’s hidden cipher in his Z340 talk slides</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 </tr>
@@ -591,22 +591,27 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge"><img src="thumbnails/observer-e381-butterfly-challenge.jpg" width="180" alt="Nine glitchy grey butterflies and moths in a 3×3 grid on black: the image from the challenge post."></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge" title="u/Observer_E381’s “ATSSDQEKX // E381” butterfly challenge and “Butterfly” follow-up (first gate and post signature solved; second-seal file expired; spoiler buttons)">“ATSSDQEKX // E381” butterfly challenge (first gate solved)</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/good-boy-glyph-letter"><img src="thumbnails/good-boy-glyph-letter.jpg" width="180" alt="Screenshot of a letter typed in an angular rune-like font, headed by two short words"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/good-boy-glyph-letter">“Be a good boy” rune-font letter (glyph substitution + sentence acrostic)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/alternating-caps-keyboard-smash"><img src="thumbnails/alternating-caps-keyboard-smash.jpg" width="180" alt="The 77-letter string QhJsPkiToVlAaRrXxZ pWeRtYoNuEmGgRrOoSsLpQmWnErTyUiOpAsDfGhJkLzXcVbNmQwErTyUiOp, coloured by keyboard runs, doubled keys and other keys"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/alternating-caps-keyboard-smash">“Can someone help me decipher this?” (alternating-caps keyboard mash, not a cipher)</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cicada-3301-5-gram-school-sheet"><img src="thumbnails/cicada-3301-5-gram-school-sheet.jpg" width="180" alt="Report header: the 70-character ciphertext in a 5 by 14 grid beside the same grid with its columns reordered, with the plaintext and a Tor address highlighted in blue"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cicada-3301-5-gram-school-sheet">Cicada 3301’s 2014 “5-gram” message found on a school sheet (14-column transposition)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/alternating-caps-keyboard-smash" title="“Can someone help me decipher this?” (alternating-caps keyboard mash, not a cipher)">“Can someone help me decipher this?” (keyboard mash, not a cipher)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cicada-3301-5-gram-school-sheet"><img src="thumbnails/cicada-3301-5-gram-school-sheet.jpg" width="180" alt="Report header: the 70-character ciphertext in a 5 by 14 grid beside the same grid with its columns reordered, with the plaintext and a Tor address highlighted in blue"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cicada-3301-5-gram-school-sheet" title="Cicada 3301’s 2014 “5-gram” message found on a school sheet (14-column transposition)">Cicada 3301’s 2014 “5-gram” message on a school sheet</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/minecraft-polish-experiment-letter"><img src="thumbnails/minecraft-polish-experiment-letter.jpg" width="180" alt="Photo of a Minecraft written book page with five black blocks and Polish-looking ciphertext lines such as Tneat mmlqqshr and WZUFNLENT UATAGI"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/minecraft-polish-experiment-letter">Coded Polish letter from a Minecraft story server (Vigenère, key THANATIUMDELTA)</a><br>
@@ -614,24 +619,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/dad-text-message-cipher"><img src="thumbnails/dad-text-message-cipher.jpg" width="180" alt="Visualizer grid: the dad’s 48 letters shifted back by 3 and laid out in rows of 19, with message columns in blue and filler columns in grey"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dad-text-message-cipher">Dad’s text-message cipher (Caesar +3 and 3-row column transposition with filler; solved by u/InJulyAndAugust)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dad-text-message-cipher" title="Dad’s text-message cipher (Caesar +3 and 3-row column transposition with filler; solved by u/InJulyAndAugust)">Dad’s text-message cipher (Caesar +3 and column transposition)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/datasoft-qr-nonogram-puzzle"><img src="thumbnails/datasoft-qr-nonogram-puzzle.jpg" width="180" alt="Solved 21x21 QR grid with row and column clue numbers; the cells filled in are coloured by reason: finder centres and timing in blue, format word in orange, clue-forced data in green, two error-corrected modules in red"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/datasoft-qr-nonogram-puzzle">DataSoft / Social Explorer 2015 job puzzle: an incomplete QR code with nonogram clues, solved to goo.gl/fgkDHX</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decote-it-please-initials"><img src="thumbnails/decote-it-please-initials.jpg" width="180" alt="Cards for each word of list 1 showing its initial, the BEARSKIN key letter and the decrypted letter"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decote-it-please-initials">“Decote it please” e-mail word lists (initials + Vigenère, key BEARSKIN)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/datasoft-qr-nonogram-puzzle" title="DataSoft / Social Explorer 2015 job puzzle: an incomplete QR code with nonogram clues, solved to goo.gl/fgkDHX">DataSoft 2015 job puzzle (incomplete QR code + nonogram clues)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decote-it-please-initials"><img src="thumbnails/decote-it-please-initials.jpg" width="180" alt="Cards for each word of list 1 showing its initial, the BEARSKIN key letter and the decrypted letter"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decote-it-please-initials">“Decote it please” e-mail word lists (initials + Vigenère, key BEARSKIN)</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pigpen-latin-message"><img src="thumbnails/unicode-pigpen-latin-message.jpg" width="180" alt="Visualizer tiles: Unicode symbols such as ⊡ □ v ⌞ ｢ ⟃ above drawn Pigpen cell outlines, decoded as NESCIO QUID, TAM FESSUS SUM, PERTURBATIONIS"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pigpen-latin-message">“Help me decode this?”: Pigpen typed in Unicode look-alikes (⊡□⊏⌞), hiding a Latin lament</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pigpen-latin-message" title="“Help me decode this?”: Pigpen typed in Unicode look-alikes (⊡□⊏⌞), hiding a Latin lament">“Help me decode this?” (Unicode look-alike Pigpen, Latin lament)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -641,16 +646,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/shady-loner-keyboard-string"><img src="thumbnails/shady-loner-keyboard-string.jpg" width="180" alt="A 459-character string of digit runs alternating with short colour-coded runs of ASCII symbols and letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/shady-loner-keyboard-string">“Important information” from a shady loner (filler: finger-drummed digits + ASCII-range junk)</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/jenny-kile-book-vigenere"><img src="thumbnails/jenny-kile-book-vigenere.jpg" width="180" alt="49-letter lower-case Vigenère ciphertext 'sisewep fkpa mgka zyx tigshy…' copied from Jenny Kile's codes book"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/jenny-kile-book-vigenere">Jenny Kile book Vigenère cipher (r/ciphers solve verified + ciphertext-only attack)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/shady-loner-keyboard-string" title="“Important information” from a shady loner (filler: finger-drummed digits + ASCII-range junk)">“Important information” from a shady loner (filler, not a cipher)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/jenny-kile-book-vigenere"><img src="thumbnails/jenny-kile-book-vigenere.jpg" width="180" alt="49-letter lower-case Vigenère ciphertext 'sisewep fkpa mgka zyx tigshy…' copied from Jenny Kile's codes book"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/jenny-kile-book-vigenere" title="Jenny Kile book Vigenère cipher (r/ciphers solve verified + ciphertext-only attack)">Jenny Kile book Vigenère cipher (ciphertext-only attack)</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/monotone-cipher"><img src="thumbnails/monotone-cipher.jpg" width="180" alt="Monotone cipher: number pairs 18 01 20 shown as sent and after sorting, reading ART FLOW NOW"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/monotone-cipher">Monotone: shuffled A1Z26 pairs reading ART FLOW NOW (sort each chunk)</a><br>
@@ -658,21 +663,21 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/hermit-crab-stranger-letter"><img src="thumbnails/hermit-crab-stranger-letter.jpg" width="180" alt="Number grid with each cell's number and letter, the poem's seven lines shown as coloured diagonal bands in the lower-left triangle and filler letters greyed out in the upper right"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hermit-crab-stranger-letter">Mysterious letter from a stranger: HERMITCRAB clock key (1 = H), a seven-line poem on the number grid's diagonals</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hermit-crab-stranger-letter" title="Mysterious letter from a stranger: HERMITCRAB clock key (1 = H), a seven-line poem on the number grid's diagonals">Mysterious letter from a stranger (HERMITCRAB clock key, poem)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bronze-plaque-crowned-figures"><img src="thumbnails/bronze-plaque-crowned-figures.jpg" width="180" alt="Two photos side by side of a bronze plaque: two crowned figures holding one cross between a spiral column and an obelisk, under three lines of mixed, partly backward Latin and Greek letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bronze-plaque-crowned-figures">“Mystery – maybe a cipher?” bronze plaque (r/codes 8yzcl7): a fake Byzantine plaque at the Barnes Foundation (A206) with a nonsense inscription</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent"><img src="thumbnails/nitectf-rsa-small-exponent.jpg" width="180" alt="Exponent explorer: root r of 271 bits, exact for e = 19, its 34 bytes shown as letter chips spelling nitectf{rsa_can_be_very_adaptable}"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent">niteCTF 2022 “itsybitsyrsa”: a 1,549-digit RSA ciphertext that is an exact 19th power (e = 19, no padding)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bronze-plaque-crowned-figures" title="“Mystery – maybe a cipher?” bronze plaque (r/codes 8yzcl7): a fake Byzantine plaque at the Barnes Foundation (A206) with a nonsense inscription">“Mystery – maybe a cipher?” bronze plaque (fake Byzantine, not a cipher)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent"><img src="thumbnails/nitectf-rsa-small-exponent.jpg" width="180" alt="Exponent explorer: root r of 271 bits, exact for e = 19, its 34 bytes shown as letter chips spelling nitectf{rsa_can_be_very_adaptable}"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent" title="niteCTF 2022 “itsybitsyrsa”: a 1,549-digit RSA ciphertext that is an exact 19th power (e = 19, no padding)">niteCTF 2022 “itsybitsyrsa” (RSA with e = 19, no padding)</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/noita-eye-messages"><img src="thumbnails/noita-eye-messages.jpg" width="180" alt="Two rows of Noita pixel eye glyphs with each eye triangle labelled by its decrypted character"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/noita-eye-messages">Noita eye messages (83-card deck cipher, solved by others and verified)</a><br>
@@ -680,7 +685,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/oculus-sapientiam-cipher"><img src="thumbnails/oculus-sapientiam-cipher.jpg" width="180" alt="Green Wingdings symbols on black: a line of zodiac signs, mailboxes and squares above a large outlined eye looking down, with Wingdings verses beneath."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/oculus-sapientiam-cipher">“Oculus qui sapientiam quaesivit”: Wingdings Latin riddle; Caesar 33 + Bellaso key ARSEN (arsenic) decode the top line to a Discord invite</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/oculus-sapientiam-cipher" title="“Oculus qui sapientiam quaesivit”: Wingdings Latin riddle; Caesar 33 + Bellaso key ARSEN (arsenic) decode the top line to a Discord invite">“Oculus qui sapientiam quaesivit” (Wingdings Latin riddle)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -688,53 +693,48 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/somewhat-hard-cipher-three-alphabets">“Somewhat hard cipher” (a different simple-substitution alphabet per line)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/panul-challenges-group-1"><img src="thumbnails/panul-challenges-group-1.jpg" width="180" alt="Puzzle 2A ciphertext: a bracketed header [219,269,321] above lines of mixed-case letters, digits, spaces and punctuation between | marks"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/panul-challenges-group-1">The PANUL Challenges, Group 1: four graded cipher puzzles (1A–2B), all solved (methods and keys behind spoilers)</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/f04cb-thread-pasted-comments"><img src="thumbnails/f04cb-thread-pasted-comments.jpg" width="180" alt="Decoded SVG path numbers beside a white Snapchat ghost on yellow, its black outline cut off where the pasted Base64 ends"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/f04cb-thread-pasted-comments">Two pasted “ciphers” in the f04cb Decryptions thread: Base64 of the Snapchat ghost logo, and unreadable binary</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/panul-challenges-group-1"><img src="thumbnails/panul-challenges-group-1.jpg" width="180" alt="Puzzle 2A ciphertext: a bracketed header [219,269,321] above lines of mixed-case letters, digits, spaces and punctuation between | marks"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/panul-challenges-group-1" title="The PANUL Challenges, Group 1: four graded cipher puzzles (1A–2B), all solved (methods and keys behind spoilers)">The PANUL Challenges, Group 1 (four graded cipher puzzles)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge"><img src="thumbnails/observer-e381-butterfly-challenge.jpg" width="180" alt="Nine glitchy grey butterflies and moths in a 3×3 grid on black: the image from the challenge post."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge">u/Observer_E381’s “ATSSDQEKX // E381” butterfly challenge and “Butterfly” follow-up (first gate and post signature solved; second-seal file expired; spoiler buttons)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/f04cb-thread-pasted-comments"><img src="thumbnails/f04cb-thread-pasted-comments.jpg" width="180" alt="Decoded SVG path numbers beside a white Snapchat ghost on yellow, its black outline cut off where the pasted Base64 ends"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/f04cb-thread-pasted-comments" title="Two pasted “ciphers” in the f04cb Decryptions thread: Base64 of the Snapchat ghost logo, and unreadable binary">Two pasted “ciphers” in the f04cb Decryptions thread</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-seek-first-gate"><img src="thumbnails/observer-e381-seek-first-gate.jpg" width="180" alt="Corner of a dense black-and-white QR code, with its top-left finder square and a mesh of small modules."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-seek-first-gate">u/Observer_E381’s “seek” First Gate: five hinted locks (all five opened; spoiler buttons)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-seek-first-gate" title="u/Observer_E381’s “seek” First Gate: five hinted locks (all five opened; spoiler buttons)">u/Observer_E381’s “seek” First Gate (all five locks opened)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/verso-0591-subject-intake"><img src="thumbnails/verso-0591-subject-intake.jpg" width="180" alt="Black square with a thin off-white circle around an upside-down T (the up-tack symbol ⊥) and the number 0591 in grey below it: the image from the post."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/verso-0591-subject-intake">u/verso0591’s “0591” reverse-Turing-test puzzle (solved to stage T-04; last step awaits four unreleased parts; spoiler buttons)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/verso-0591-subject-intake" title="u/verso0591’s “0591” reverse-Turing-test puzzle (solved to stage T-04; last step awaits four unreleased parts; spoiler buttons)">u/verso0591’s “0591” reverse-Turing-test puzzle (solved to T-04)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/curious-base128-message"><img src="thumbnails/curious-base128-message.jpg" width="180" alt="Visualizer blocks: posted characters such as + Z Č ė ! ā B on top, their 7-bit values as a coloured bit ribbon, and the plaintext letters W h a t below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/curious-base128-message">“What a curious base” r/Decoders string (base-128: 7 bits per character, control codes as Ā–ğ)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/curious-base128-message" title="“What a curious base” r/Decoders string (base-128: 7 bits per character, control codes as Ā–ğ)">“What a curious base” string (base-128, 7 bits per character)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/albany-1973-medical-center-letter-cipher"><img src="thumbnails/albany-1973-medical-center-letter-cipher.jpg" width="180" alt="Lower part of the hand-printed 1973 Albany letter as printed in Lafferty's book: the threat text, a crosshair and three lines of cipher symbols"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/albany-1973-medical-center-letter-cipher">Albany Medical Center letter cipher, 1973 (FBI-decrypted tail; name CONNIE ? HENLY plausible, not confirmed)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/albany-1973-medical-center-letter-cipher" title="Albany Medical Center letter cipher, 1973 (FBI-decrypted tail; name CONNIE ? HENLY plausible, not confirmed)">Albany Medical Center letter cipher, 1973 (FBI-decrypted tail)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/antilanguages-calabar-lesbian-cryptic-languages"><img src="thumbnails/antilanguages-calabar-lesbian-cryptic-languages.jpg" width="180" alt="Dopy's Calabar cipher letter shown word by word with the decoded English under each cipher word, above a crop of the original printed page"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/antilanguages-calabar-lesbian-cryptic-languages">Antilanguages and Calabar lesbian cryptic languages (Pelling 2017; vowel→digit + consonant+“a” letter decoded)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/antilanguages-calabar-lesbian-cryptic-languages" title="Antilanguages and Calabar lesbian cryptic languages (Pelling 2017; vowel→digit + consonant+“a” letter decoded)">Antilanguages and Calabar lesbian cryptic languages (Pelling 2017)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/have-fun-decoding-this-sun-tse-code"><img src="thumbnails/have-fun-decoding-this-sun-tse-code.jpg" width="180" alt="Digits from the r/cryptograms post above a grid of two-digit codes with their decoded letters (SUN TSE DIT : LES TROUPES) and the French Sun Tzu plaintext"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/have-fun-decoding-this-sun-tse-code">Damn_carrot’s “Have fun decoding this!” (two-digit codes A=20, Sun Tzu in Amiot’s 1772 French)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/have-fun-decoding-this-sun-tse-code" title="Damn_carrot’s “Have fun decoding this!” (two-digit codes A=20, Sun Tzu in Amiot’s 1772 French)">Damn_carrot’s “Have fun decoding this!” (two-digit codes, Sun Tzu)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 </tr>
@@ -751,7 +751,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/preisaufgabe-1875-prize-cipher"><img src="thumbnails/preisaufgabe-1875-prize-cipher.jpg" width="180" alt="Page 13 of Storch's 1875 booklet Die Geheimschrift der Carbonari: Fraktur heading Preisaufgabe, 100 Mark in Silber, and the 73-letter cipher in five lines"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/preisaufgabe-1875-prize-cipher">Eine kryptologische “Preisaufgabe” aus dem Jahr 1875 (Beaufort tableau, 14-letter key)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/preisaufgabe-1875-prize-cipher" title="Eine kryptologische “Preisaufgabe” aus dem Jahr 1875 (Beaufort tableau, 14-letter key)">Eine kryptologische “Preisaufgabe” aus dem Jahr 1875 (Beaufort)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -763,26 +763,31 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bible-reference-newspaper-ads"><img src="thumbnails/bible-reference-newspaper-ads.jpg" width="180" alt="Typed-out Morning Post ad of April 1888: S. – 10 SNTNCES, followed by dense Bible references such as Ps. cxix., 33-48, 89-96"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bible-reference-newspaper-ads">Five “Bible code” ads in the Morning Post, 1887–88 (real verse references, not a number cipher)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bible-reference-newspaper-ads" title="Five “Bible code” ads in the Morning Post, 1887–88 (real verse references, not a number cipher)">Five “Bible code” ads in the Morning Post, 1887–88 (not a cipher)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/happy-new-year-ai-bounty"><img src="thumbnails/happy-new-year-ai-bounty.jpg" width="180" alt="Phone screenshot of an e-mail headed [AI-AGENT BOUNTY | 3-LAYER CIPHER | REWARD: BSC TOKEN | FIRST SOLVER WINS] followed by long lines of hex digits"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/happy-new-year-ai-bounty">“Happy New Year” AI-agent bounty e-mail (hex → reversed Base64, a lure for AI agents)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/happy-new-year-ai-bounty" title="“Happy New Year” AI-agent bounty e-mail (hex → reversed Base64, a lure for AI agents)">“Happy New Year” AI-agent bounty e-mail (hex → reversed Base64)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/help-reading-a-letter-1875"><img src="thumbnails/help-reading-a-letter-1875.jpg" width="180" alt="Photocopy of the top of an 1875 handwritten letter headed 7 P.M. Tuesday Aug. 17, above the typed reading of the same lines"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/help-reading-a-letter-1875">“Help reading a letter?” (r/cryptography 2013): 1875 letter to “My dear Wife”, plain cursive, not a cipher</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/help-reading-a-letter-1875" title="“Help reading a letter?” (r/cryptography 2013): 1875 letter to “My dear Wife”, plain cursive, not a cipher">“Help reading a letter?”: 1875 letter, plain cursive (not a cipher)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-petites-annonces-unsolved"><img src="thumbnails/figaro-petites-annonces-unsolved.jpg" width="180" alt="Report header: 'Le Figaro personal ads, 1875–1900: the undeciphered notices', then summary tiles 63 read in full, 18 read in part, 44 no cipher (abbreviations), 666 codebook / book / dictionary code, 145 cipher, still unbroken, above the summary of the new readings"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-petites-annonces-unsolved">Le Figaro personal ads, 1875–1900: the 936 undeciphered notices (81 read: DIA/DJA digit table, C. H. Vigenère, 25-letter Caesar shifts, ANONYME substitution…)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher"><img src="thumbnails/human760-bored-keyboard-symbol-cipher.jpg" width="180" alt="Dark panel showing the start of the keyboard-symbol ciphertext in yellow, the key line in green, and the decoded IF YOU CAN READ THIS, I AM VERY IMPRESSED in white"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher" title="u/Human760’s “I have made a cipher because I was bored” (keyboard-symbol substitution)">“I have made a cipher because I was bored” (keyboard symbols)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-petites-annonces-unsolved"><img src="thumbnails/figaro-petites-annonces-unsolved.jpg" width="180" alt="Report header: 'Le Figaro personal ads, 1875–1900: the undeciphered notices', then summary tiles 63 read in full, 18 read in part, 44 no cipher (abbreviations), 666 codebook / book / dictionary code, 145 cipher, still unbroken, above the summary of the new readings"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-petites-annonces-unsolved" title="Le Figaro personal ads, 1875–1900: the 936 undeciphered notices (81 read: DIA/DJA digit table, C. H. Vigenère, 25-letter Caesar shifts, ANONYME substitution…)">Le Figaro personal ads, 1875–1900: 936 undeciphered notices (81 read)</a><br>
+<sub>Updated 2026-12-15</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/littlewood-cipher"><img src="thumbnails/littlewood-cipher.jpg" width="180" alt="The 379-letter Littlewood's cipher challenge from Cryptologia (1979): eleven lines of five-letter cipher groups"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/littlewood-cipher">Littlewood’s cipher (log-table running key; Wilson’s 1979 challenge, N = 24681)</a><br>
@@ -790,24 +795,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tvmaxwell-channel-description-code"><img src="thumbnails/tvmaxwell-channel-description-code.jpg" width="180" alt="Panel linking the May 2019 hype-word description of the Max Forrest YouTube channel letter by letter to the code CLFC-AACA-PGOW8 / C-A-WD, with the August 2019 version and the reading below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tvmaxwell-channel-description-code">Max Forrest’s channel-description code “CLFC-AACA-PGOW8 / C-A-WD” (acronym of the old hype tagline)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tvmaxwell-channel-description-code" title="Max Forrest’s channel-description code “CLFC-AACA-PGOW8 / C-A-WD” (acronym of the old hype tagline)">Max Forrest’s channel-description code (acronym of a tagline)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mikes-mic-lost-s3-recap-code"><img src="thumbnails/mikes-mic-lost-s3-recap-code.jpg" width="180" alt="The S3E1 title card with its corner code ISEAEMR, the 23 corner codes, the decoded message about a 121-piece island map, and the 23 flash boards placed on an 11x11 grid"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mikes-mic-lost-s3-recap-code">Mike’s Mic LOST Season 3 recap code (double transposition, keys SHESAIDSHEKNOWSYOURBEARDSFAKETOM + 4815162342 → map coordinates)</a><br>
-<sub>Updated 2026-12-15</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/harwick-resould-lisbon-1598-cipher"><img src="thumbnails/harwick-resould-lisbon-1598-cipher.jpg" width="180" alt="Calendar of State Papers entry of 21 April / 1 May 1598, with the two cipher words King of Spain's and Ferrol highlighted in yellow and a caption naming the reading and the shelfmark TNA SP 94/6 f. 44"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/harwick-resould-lisbon-1598-cipher">Resould (“Giles van Harwick”) to Cecil, Lisbon 1598: the “undeciphered” italics (King of Spain / Ferrol, read by the 1869 editor)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mikes-mic-lost-s3-recap-code" title="Mike’s Mic LOST Season 3 recap code (double transposition, keys SHESAIDSHEKNOWSYOURBEARDSFAKETOM + 4815162342 → map coordinates)">Mike’s Mic LOST Season 3 recap code (double transposition)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/harwick-resould-lisbon-1598-cipher"><img src="thumbnails/harwick-resould-lisbon-1598-cipher.jpg" width="180" alt="Calendar of State Papers entry of 21 April / 1 May 1598, with the two cipher words King of Spain's and Ferrol highlighted in yellow and a caption naming the reading and the shelfmark TNA SP 94/6 f. 44"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/harwick-resould-lisbon-1598-cipher" title="Resould (“Giles van Harwick”) to Cecil, Lisbon 1598: the “undeciphered” italics (King of Spain / Ferrol, read by the 1869 editor)">Resould (“Giles van Harwick”) to Cecil, Lisbon 1598</a><br>
+<sub>Updated 2026-12-15</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-wingdings-do-not-use-google"><img src="thumbnails/decodeme-wingdings-do-not-use-google.jpg" width="180" alt="The post's Unicode Wingdings symbols (circle, square, lozenges, zodiac signs) with the decoded letters lol this is easy printed beneath them"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-wingdings-do-not-use-google">“Should be pretty easy.. DO NOT USE GOOGLE” (r/DecodeMe, Wingdings look-alikes = “lol this is easy”)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-wingdings-do-not-use-google" title="“Should be pretty easy.. DO NOT USE GOOGLE” (r/DecodeMe, Wingdings look-alikes = “lol this is easy”)">“Should be pretty easy.. DO NOT USE GOOGLE” (Wingdings look-alikes)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -817,34 +822,29 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-strip-cipher-mtc3"><img src="thumbnails/spanish-strip-cipher-mtc3.jpg" width="180" alt="Part 1 ciphertext numbers with the recovered Spanish letters beneath them, above a scan of the unsolved 1936 Bilbao–Madrid telegram of Part 3"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-strip-cipher-mtc3">Spanish Strip Cipher Parts 1–3 (MTC3, Benthin Sanguino): Parts 1–2 solved (Prieto→Aguirre aircraft-factory telegram), Part 3 unsolved</a><br>
-<sub>Updated 2026-12-15</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/end-game-youtube-cryptogram"><img src="thumbnails/end-game-youtube-cryptogram.jpg" width="180" alt="Green italic letters and digits on black headed P.S., with one red Y, above the decoded Beaufort clue and the count of 105 letters plus 49 digits"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/end-game-youtube-cryptogram">The “End Game” YouTube P.S. cryptogram (random filler; clue = Beaufort BOXENTRIQ)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-strip-cipher-mtc3" title="Spanish Strip Cipher Parts 1–3 (MTC3, Benthin Sanguino): Parts 1–2 solved (Prieto→Aguirre aircraft-factory telegram), Part 3 unsolved">Spanish Strip Cipher Parts 1–3 (MTC3; Parts 1–2 solved)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/end-game-youtube-cryptogram"><img src="thumbnails/end-game-youtube-cryptogram.jpg" width="180" alt="Green italic letters and digits on black headed P.S., with one red Y, above the decoded Beaufort clue and the count of 105 letters plus 49 digits"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/end-game-youtube-cryptogram" title="The “End Game” YouTube P.S. cryptogram (random filler; clue = Beaufort BOXENTRIQ)">The “End Game” YouTube P.S. cryptogram (random filler)</a><br>
+<sub>Updated 2026-12-15</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/this-is-the-link-base64-rot18-subreddit"><img src="thumbnails/this-is-the-link-base64-rot18-subreddit.jpg" width="180" alt="Decoding panel: the Base64 subreddit name above four rows of boxes (numbers, ROT5 numbers, A1Z26 letters JPWOLYIBAWYPCHAL, Caesar -7 letters CIPHERBUTPRIVATE) ending in r/cipherbutprivate"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/this-is-the-link-base64-rot18-subreddit">“This is the link” Base64 subreddit (ROT18 → A1Z26 → Caesar 7 = r/cipherbutprivate)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/this-is-the-link-base64-rot18-subreddit" title="“This is the link” Base64 subreddit (ROT18 → A1Z26 → Caesar 7 = r/cipherbutprivate)">“This is the link” Base64 subreddit (ROT18 → A1Z26 → Caesar 7)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mtc3-three-grandchildren-one-safe"><img src="thumbnails/mtc3-three-grandchildren-one-safe.jpg" width="180" alt="Page of the MysteryTwister challenge PDF listing the three secret shares of Jonas, Lea and Mia, each a tax ID x and a very long number y"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mtc3-three-grandchildren-one-safe">Three Grandchildren, One Safe (MTC3 Level I, Lars Adolph 2026; solution behind spoiler buttons)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mtc3-three-grandchildren-one-safe" title="Three Grandchildren, One Safe (MTC3 Level I, Lars Adolph 2026; solution behind spoiler buttons)">Three Grandchildren, One Safe (MTC3 Level I, Lars Adolph 2026)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/beileag-reddit-cryptic-posts"><img src="thumbnails/beileag-reddit-cryptic-posts.jpg" width="180" alt="A photo of a crowded Masonic lodge meeting beside the text of the hidden Vici.rtf, with the three QR codes and a list of the cipher layers below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/beileag-reddit-cryptic-posts">u/Beileag’s cryptic Reddit posts (hex, Caesar, autokey SIXTYFOUR, 7z hidden in a JPEG; 4 scrambles open)</a><br>
-<sub>Updated 2026-12-15</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher"><img src="thumbnails/human760-bored-keyboard-symbol-cipher.jpg" width="180" alt="Dark panel showing the start of the keyboard-symbol ciphertext in yellow, the key line in green, and the decoded IF YOU CAN READ THIS, I AM VERY IMPRESSED in white"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher">u/Human760’s “I have made a cipher because I was bored” (keyboard-symbol substitution)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/beileag-reddit-cryptic-posts" title="u/Beileag’s cryptic Reddit posts (hex, Caesar, autokey SIXTYFOUR, 7z hidden in a JPEG; 4 scrambles open)">u/Beileag’s cryptic Reddit posts (hex, Caesar, autokey, 7z in JPEG)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 </tr>
@@ -856,17 +856,17 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-unexplained-phenomena"><img src="thumbnails/z340-unexplained-phenomena.jpg" width="180" alt="Middle rows of the Zodiac Z340 cipher grid with the two pivots highlighted: R J I running down and across to a shared corner in orange, and backwards-B, dot, backwards-C in blue"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/z340-unexplained-phenomena">Z340’s leftover mysteries tested against the solution: a row rule explains the weak cycles; the pivots stay unexplained</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/z340-unexplained-phenomena" title="Z340’s leftover mysteries tested against the solution: a row rule explains the weak cycles; the pivots stay unexplained">Z340’s leftover mysteries tested against the solution</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/zodiac-2-geocache-gc9gxtt"><img src="thumbnails/zodiac-2-geocache-gc9gxtt.jpg" width="180" alt="Top rows of the GC9GXTT Zodiac #2 geocache cipher: Z340-style glyphs such as half-filled circles, mirrored letters and crosshairs"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/zodiac-2-geocache-gc9gxtt">Zodiac #2 geocache GC9GXTT (Z340 replica: knight’s-move transposition, rotating homophones)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/zodiac-2-geocache-gc9gxtt" title="Zodiac #2 geocache GC9GXTT (Z340 replica: knight’s-move transposition, rotating homophones)">Zodiac #2 geocache GC9GXTT (Z340 replica)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cardiff-cybersoc-zodiac-challenge-2020"><img src="thumbnails/cardiff-cybersoc-zodiac-challenge-2020.jpg" width="180" alt="A 7x7 letter grid with an X of red circles spelling XMARKSTHESPOT, beside Zodiac 408 cipher symbols with blue word-break lines"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cardiff-cybersoc-zodiac-challenge-2020">Zodiac Killer Crypto Challenge from CyberSoc (Caesar, Pigpen, X-shaped grille, Z408 sheet 1)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cardiff-cybersoc-zodiac-challenge-2020" title="Zodiac Killer Crypto Challenge from CyberSoc (Caesar, Pigpen, X-shaped grille, Z408 sheet 1)">Zodiac Killer Crypto Challenge from CyberSoc (Caesar, Pigpen, grille)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 </tr>
@@ -883,19 +883,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/music-based-cipher-organ-staves"><img src="thumbnails/music-based-cipher-organ-staves.jpg" width="180" alt="One decoded measure of the three-staff organ score: noteheads on the treble, bass and pedal staves labelled with letters, spelling YOU DECODED THIS? with cue-note letters in blue and accidental-hidden letters in red"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/music-based-cipher-organ-staves">A music based cipher, which i can't even begin to imagine how to decode (organ staff-position alphabet + grace-note key letters)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/music-based-cipher-organ-staves" title="A music based cipher, which i can't even begin to imagine how to decode (organ staff-position alphabet + grace-note key letters)">A music based cipher (organ staff-position alphabet)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/umbrae-nearly-black-image"><img src="thumbnails/umbrae-nearly-black-image.jpg" width="180" alt="Hidden text revealed by brightening the near-black image: ilf ezsg mt be / ybfsbpsuj.hjeljf.jp/Fqqvbf/ / lrs xif hsgh jt eyamq / slhxeupc"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/umbrae-nearly-black-image">A nearly black image and six odd lines (Umbrae ARG: near-black text, DTMF tones, XOR noise frames, spectrogram text, PNG–WAV–ZIP polyglot, backwards SSTV + QR, nonogram, RSA shared prime + Hill cipher, video epilogue)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/umbrae-nearly-black-image" title="A nearly black image and six odd lines (Umbrae ARG: near-black text, DTMF tones, XOR noise frames, spectrogram text, PNG–WAV–ZIP polyglot, backwards SSTV + QR, nonogram, RSA shared prime + Hill cipher, video epilogue)">A nearly black image and six odd lines (Umbrae ARG)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/yardley-mi8-mexico-city-cryptogram"><img src="thumbnails/yardley-mi8-mexico-city-cryptogram.jpg" width="180" alt="Page 205 of William F. Friedman's copy of Yardley's The American Black Chamber: rows of dot-and-stroke cipher symbols with faint pencil decipherment and a pencilled margin note"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/yardley-mi8-mexico-city-cryptogram">Eine ungelöste Verschlüsselung aus den zwanziger Jahren (Yardley's MI-8 dot-and-stroke substitution)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/yardley-mi8-mexico-city-cryptogram" title="Eine ungelöste Verschlüsselung aus den zwanziger Jahren (Yardley's MI-8 dot-and-stroke substitution)">Eine ungelöste Verschlüsselung aus den zwanziger Jahren (Yardley MI-8)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -910,7 +910,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sigaba-csp-889-part-3"><img src="thumbnails/sigaba-csp-889-part-3.jpg" width="180" alt="Histogram of phase-1 scores for 967,679 wrong SIGABA cipher-bank configurations, all below 33 nats, with the true configuration marked far to the right at 86.4 nats"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/sigaba-csp-889-part-3">SIGABA CSP-889 — Part 3 (MysteryTwister Level III: full-keyspace known-plaintext attack, Viterbi stepping score + relaxed control-bank search)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/sigaba-csp-889-part-3" title="SIGABA CSP-889 — Part 3 (MysteryTwister Level III: full-keyspace known-plaintext attack, Viterbi stepping score + relaxed control-bank search)">SIGABA CSP-889 — Part 3 (MysteryTwister Level III)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 </tr>
@@ -922,7 +922,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1900-2-notice"><img src="thumbnails/figaro-1900-2-notice.jpg" width="180" alt="Report header: the Portuguese plaintext 'Nada encontrei, estou immensamente triste.' above coloured number tiles 2 7 15 7 / n a d a, 9 2 1 8 2 17 10 9 4 / e n c o n t r e i, 17 10 4 13 17 9 / t r i s t e, and the sibling line 'Leia carta amanhã no Matin.'"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1900-2-notice">Le Figaro “2,” cipher notice, June 1900 (Portuguese number substitution; the “2,” heading is ciphertext)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1900-2-notice" title="Le Figaro “2,” cipher notice, June 1900 (Portuguese number substitution; the “2,” heading is ciphertext)">Le Figaro “2,” cipher notice, June 1900 (Portuguese number substitution)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -932,14 +932,14 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/letterbox-creepy-stalker-note"><img src="thumbnails/letterbox-creepy-stalker-note.jpg" width="180" alt="Crumpled grid-paper note with red handwritten hex pairs in four rows, starting 53 48 4d 58 54"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/letterbox-creepy-stalker-note">Found this in my letterbox after taking the dog for a walk (hex + Caesar shift → TinyURL)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/letterbox-creepy-stalker-note" title="Found this in my letterbox after taking the dog for a walk (hex + Caesar shift → TinyURL)">Found this in my letterbox (hex + Caesar shift → TinyURL)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/stabbed-caesar-ascii-vigenere"><img src="thumbnails/stabbed-caesar-ascii-vigenere.jpg" width="180" alt="Report header: the posted ciphertext beside the layer-1 Caesar tile reading '23 stab wounds', above the final plaintext CONGRATS YOU WON CHECK OUT MY WEBCOMIC"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/stabbed-caesar-ascii-vigenere">Hint: how many times was he stabbed? Good luck folks (Caesar 23 → ASCII → Vigenère)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/stabbed-caesar-ascii-vigenere" title="Hint: how many times was he stabbed? Good luck folks (Caesar 23 → ASCII → Vigenère)">Hint: how many times was he stabbed? (Caesar → ASCII → Vigenère)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -949,7 +949,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bip-bip-morse-roman-greek"><img src="thumbnails/bip-bip-morse-roman-greek.jpg" width="180" alt="Line-by-line transcription: groups of the Chinese characters 逼 and 必 in boxes, each with its Morse dots and dashes in blue and the Roman numeral letter in red (C C C, I / X X X, L ...)"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bip-bip-morse-roman-greek">I want to test this cipher for a futur game puzzle (bī/bì tone Morse → Roman → Greek numerals)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bip-bip-morse-roman-greek" title="I want to test this cipher for a futur game puzzle (bī/bì tone Morse → Roman → Greek numerals)">I want to test this cipher for a futur game puzzle (tone Morse)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -961,7 +961,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-journal-ligature-script"><img src="thumbnails/friend-journal-ligature-script.jpg" width="180" alt="Lines of an invented glyph script with stems, loops and hourglass shapes separated by underscore bars, reading ENTRY ONE / THREE BSW / THIS IS THE FIRST OF MY JOURNAL ENTRIES"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-journal-ligature-script">My friend created this and sent it to me (glyph alphabet with TH/ER/OR/EE/AR/CH/SH/ING/OI ligatures)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-journal-ligature-script" title="My friend created this and sent it to me (glyph alphabet with TH/ER/OR/EE/AR/CH/SH/ING/OI ligatures)">My friend created this and sent it to me (glyph alphabet, ligatures)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -971,19 +971,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-mess-braille-morse-base64"><img src="thumbnails/decode-this-mess-braille-morse-base64.jpg" width="180" alt="Decoded flag CITS1003{5up3r_ultr4_53cr3t_c0d3} above Braille-cell lines read as Morse hex bytes and Base64 characters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-mess-braille-morse-base64">Somebody asked me to decode this mess (Base64 → hex → Braille Morse → hex → Base64)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-mess-braille-morse-base64" title="Somebody asked me to decode this mess (Base64 → hex → Braille Morse → hex → Base64)">Somebody asked me to decode this mess (Base64, hex, Braille Morse)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1884-u-notice"><img src="thumbnails/figaro-1884-u-notice.jpg" width="180" alt="Printed Figaro notice 'U 58bc he orj6 700' with each cipher group decoded below it (impn, wr, love, all) and the reading 'Impr[udent] wr[ite]. Love all same.'"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1884-u-notice">Le Figaro U cipher notice, 1884-01-19 (one-table substitution of a 166-notice love series)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1884-u-notice" title="Le Figaro U cipher notice, 1884-01-19 (one-table substitution of a 166-notice love series)">Le Figaro U cipher notice, 1884-01-19 (one-table substitution)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deceptively-simple-code"><img src="thumbnails/deceptively-simple-code.jpg" width="180" alt="Lavender-grey 17x7 cell grid over a sunset photo, with gold squares marking the hidden generation-0 cells that spell ZU and part of L in a 3x5 pixel font"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deceptively-simple-code">A deceptively simple code (one Replicator B1357/S1357 step of a 3×5-font word, inverted over GF(2))</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deceptively-simple-code" title="A deceptively simple code (one Replicator B1357/S1357 step of a 3×5-font word, inverted over GF(2))">A deceptively simple code (one Replicator step, inverted over GF(2))</a><br>
 <sub>Updated 2026-12-12</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -998,19 +998,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/memeland-treasure-chest-question"><img src="thumbnails/memeland-treasure-chest-question.jpg" width="180" alt="Ciphertext letters tak yzbm ... aligned over plaintext HOW MANY ... MEMELAND, each cell colour-coded by Porta row C/D (blue) or Y/Z (orange), wrap positions dotted"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/memeland-treasure-chest-question">Pls help decipher this code! (Memeland quiz question: two-row Porta, rows C/D + Y/Z)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/memeland-treasure-chest-question" title="Pls help decipher this code! (Memeland quiz question: two-row Porta, rows C/D + Y/Z)">Pls help decipher this code! (Memeland quiz: two-row Porta)</a><br>
 <sub>Updated 2026-12-12</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-reversed-octal-hex-binary"><img src="thumbnails/decodeme-reversed-octal-hex-binary.jpg" width="180" alt="Encoding layers with colours per plaintext letter: Test, then decimal 84 101 115 116, then binary and hex dumps"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-reversed-octal-hex-binary">Decode this, I wanna test how well this was made (reversed octal → hex → binary → decimal)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-reversed-octal-hex-binary" title="Decode this, I wanna test how well this was made (reversed octal → hex → binary → decimal)">Decode this, I wanna test how well this was made (octal → hex → binary)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-cube-pointer-cipher"><img src="thumbnails/deathbyandroid-cube-pointer-cipher.jpg" width="180" alt="Cipher tokens over their decoded words: cmp = the, obp(c) = bael, sd(b)m = fish, and the bracket [656] pointing back to is"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-cube-pointer-cipher">A cipher I developed for the sole purpose of avoiding the methods I often see here (cubed pointers + lossy letters)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-cube-pointer-cipher" title="A cipher I developed for the sole purpose of avoiding the methods I often see here (cubed pointers + lossy letters)">A cipher I developed to avoid the usual methods (cubed pointers)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1020,7 +1020,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-bigram-cipher"><img src="thumbnails/deathbyandroid-bigram-cipher.jpg" width="180" alt="Cipher tokens decoded to DURING RECENT, single letters in grey and letter pairs such as EN and LL in green"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-bigram-cipher">Another cipher for anyone interested in a challenge (letters + ranked letter pairs)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-bigram-cipher" title="Another cipher for anyone interested in a challenge (letters + ranked letter pairs)">Another cipher for anyone interested in a challenge (letter pairs)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 </tr>
@@ -1037,7 +1037,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/zweyte-silentium-dei-1798-book-cipher"><img src="thumbnails/zweyte-silentium-dei-1798-book-cipher.jpg" width="180" alt="Manuscript page 83: a circle divided by a 3×3 grid and two diagonals, each cell holding cipher signs labelled with letters, next to a column of ligature signs (ae, oe, ch, ck, sch, ss, st, und) and a faint pencil column for v, w, y, x, z"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/zweyte-silentium-dei-1798-book-cipher">Das zweyte Silentium Dei, an encrypted alchemy book from 1798 (pigpen “Rosicrucian” script, key drawn in the book on p. 83)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/zweyte-silentium-dei-1798-book-cipher" title="Das zweyte Silentium Dei, an encrypted alchemy book from 1798 (pigpen “Rosicrucian” script, key drawn in the book on p. 83)">Das zweyte Silentium Dei, an encrypted alchemy book (1798)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1049,29 +1049,29 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/murder-mystery-transposition-cipher"><img src="thumbnails/murder-mystery-transposition-cipher.jpg" width="180" alt="Photo of a typed sheet of Courier text in five-letter groups, starting Tamar ieaue eheoo nenef ehiol / hdfiu rlaho elwta rtoni outbo / cnnAA dueot"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/murder-mystery-transposition-cipher">How do u crack this code? (school murder-mystery ransom note: 6-column columnar transposition; stray capitals spell REHAN)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/murder-mystery-transposition-cipher" title="How do u crack this code? (school murder-mystery ransom note: 6-column columnar transposition; stray capitals spell REHAN)">How do u crack this code? (murder-mystery note, columnar transposition)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/rayaman-additive-permutation-cipher"><img src="thumbnails/rayaman-additive-permutation-cipher.jpg" width="180" alt="Grid of hex bytes, each minus its additive giving a letter of Hello you got it"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/rayaman-additive-permutation-cipher">I created an encryption method… I want to see how powerful it is (seeded additive permutation)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/rayaman-additive-permutation-cipher" title="I created an encryption method… I want to see how powerful it is (seeded additive permutation)">I created an encryption method… (seeded additive permutation)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/paper-crane-fold-cipher"><img src="thumbnails/paper-crane-fold-cipher.jpg" width="180" alt="Left: a white square sheet with black triangles and pentagons in a pinwheel and outlined shapes holding a rhombus, dotted squares and an arrow. Right: the same sheet refolded into two flat origami cranes, one all black, the other with a black wing and tail and a white neck carrying the doodles"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/paper-crane-fold-cipher">I created my own cipher, I wonder if anyone can figure it out? (unfolded origami crane: the shapes cover the refolded bird)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/paper-crane-fold-cipher" title="I created my own cipher, I wonder if anyone can figure it out? (unfolded origami crane: the shapes cover the refolded bird)">I created my own cipher, can anyone figure it out? (origami crane)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiny-usb-numbers-video"><img src="thumbnails/tiny-usb-numbers-video.jpg" width="180" alt="Rows of bright blue numbers such as 13 20 5 23 13 4 5 24 on a black screen, a frame from the recovered Reddit video"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tiny-usb-numbers-video">I found a tiny USB and this was the only thing on it (recovered video: A1Z26 → Base64 → binary → hex → decimal → Caesar 5)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tiny-usb-numbers-video" title="I found a tiny USB and this was the only thing on it (recovered video: A1Z26 → Base64 → binary → hex → decimal → Caesar 5)">I found a tiny USB and this was the only thing on it (layered video)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/phonetic-wooden-plank-cipher"><img src="thumbnails/phonetic-wooden-plank-cipher.jpg" width="180" alt="Light wooden plank carved with lines of runic-looking signs (triangles, inverted Vs, bars, slashes and square brackets), each with small drilled dots"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/phonetic-wooden-plank-cipher">I was given this cipher and told it was “phonetic” (home-made dotted-stroke alphabet for Spanish, spelled by sound)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/phonetic-wooden-plank-cipher" title="I was given this cipher and told it was “phonetic” (home-made dotted-stroke alphabet for Spanish, spelled by sound)">I was given this cipher and told it was “phonetic” (Spanish by sound)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1081,12 +1081,12 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/osterspaziergang-faust-cipher"><img src="thumbnails/osterspaziergang-faust-cipher.jpg" width="180" alt="Pencil cipher on squared paper headed OSNERSVABIERGAZA, lines of lower-case cipher words such as Pig nwch knobnwd"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/osterspaziergang-faust-cipher">I wrote it some years ago, maybe German (Goethe’s Osterspaziergang in a homemade substitution)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/osterspaziergang-faust-cipher" title="I wrote it some years ago, maybe German (Goethe’s Osterspaziergang in a homemade substitution)">I wrote it some years ago, maybe German (Goethe’s Osterspaziergang)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friends-fake-language-pangram"><img src="thumbnails/friends-fake-language-pangram.jpg" width="180" alt="Four lines of thick black marker glyphs on cream paper that look like Korean letters: a tall double-barred cross, rings with stems, dots and U shapes, with two small bars at the start and a solid triangle at the end"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friends-fake-language-pangram">Me and my friends created a fake language… can anyone decipher it? (homemade alphabet, the “quick brown fox” pangram)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friends-fake-language-pangram" title="Me and my friends created a fake language… can anyone decipher it? (homemade alphabet, the “quick brown fox” pangram)">Me and my friends created a fake language… (homemade alphabet, pangram)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 </tr>
@@ -1758,8 +1758,8 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/thorndale-1907-postcard"><img src="thumbnails/thorndale-1907-postcard.jpg" width="180" alt="Close-up of an old postcard, turned upright: rows of small pencil symbols (squares, arches, circles, brackets, slashes) separated by little × marks"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/thorndale-1907-postcard">1907 postcard to a Thorndale, Texas pharmacist: a friend’s note about a missed phone call in a home-made symbol alphabet (photo turned upside down, × word dividers, cracked from “Dear” and “Yours”)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/thorndale-1907-postcard" title="1907 postcard to a Thorndale, Texas pharmacist: a friend’s note about a missed phone call in a home-made symbol alphabet (photo turned upside down, × word dividers, cracked from “Dear” and “Yours”)">1907 postcard to a Thorndale, Texas pharmacist (symbol alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ufo-cipher"><img src="thumbnails/ufo-cipher.jpg" width="180" alt="Lines of hand-drawn invented glyphs in brown ink on white paper"></a><br>
@@ -1768,11 +1768,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/snake-lines-2138"><img src="thumbnails/snake-lines-2138.jpg" width="180" alt="White line drawing of a coiled snake with forked tongue on a black background"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/snake-lines-2138">“2138” serpent puzzle (live; both hidden layers decoded, final step open; answers behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/snake-lines-2138" title="“2138” serpent puzzle (live; both hidden layers decoded, final step open; answers behind spoilers)">“2138” serpent puzzle (live; final step open)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge"><img src="thumbnails/three-historic-levels-challenge.jpg" width="180" alt="Latin text of Caesar's De Bello Gallico with its scattered capital letters highlighted in red, hiding a 10-bit Bacon cipher"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge" title="u/Historical_Put_2183's &quot;Challenge for you all: decode this text. I used 3 historic levels of encryption&quot; (r/ciphers): a 10-bit case-Bacon cipher hidden in De Bello Gallico, a per-word columnar transposition keyed by the sephiroth (KETER…HOD), word reversal, and a 36-letter Vigenère on a keyed tabula (Quagmire II, broken by an anchored key-search beam search); &quot;hi redditor if you managed to decrypt this message…&quot;">“3 historic levels of encryption” (Bacon, transposition, Quagmire II)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/4chan-manta-cipher"><img src="thumbnails/4chan-manta-cipher.jpg" width="180" alt="4chan post of capital-letter ciphertext beside a praying mantis picture"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/4chan-manta-cipher">4chan /b/ “MANTA169” cipher</a><br>
@@ -1780,24 +1785,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/7943-salt-index-skerrin-puzzle"><img src="thumbnails/7943-salt-index-skerrin-puzzle.jpg" width="180" alt="Black-and-white long exposure of concrete pier pilings stepping out into a smooth sea"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/7943-salt-index-skerrin-puzzle">7943 / Second register: dated hash-chain puzzle, packet 01 (live, seals behind spoilers; next release pending)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/7943-salt-index-skerrin-puzzle" title="7943 / Second register: dated hash-chain puzzle, packet 01 (live, seals behind spoilers; next release pending)">7943 / Second register: hash-chain puzzle (live, packet 01)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-cube-pointer-cipher"><img src="thumbnails/deathbyandroid-cube-pointer-cipher.jpg" width="180" alt="Cipher tokens over their decoded words: cmp = the, obp(c) = bael, sd(b)m = fish, and the bracket [656] pointing back to is"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-cube-pointer-cipher">A cipher I developed for the sole purpose of avoiding the methods I often see here (cubed pointers + lossy letters)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-cube-pointer-cipher" title="A cipher I developed for the sole purpose of avoiding the methods I often see here (cubed pointers + lossy letters)">A cipher I developed to avoid the usual methods (cubed pointers)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/imhere009-notebook-script"><img src="thumbnails/imhere009-notebook-script.jpg" width="180" alt="Rows of angular glyphs hanging from bars along the tops of words, on ruled notebook paper"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/imhere009-notebook-script">A code I made up 20ish years ago (notebook script)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deceptively-simple-code"><img src="thumbnails/deceptively-simple-code.jpg" width="180" alt="Lavender-grey 17x7 cell grid over a sunset photo, with gold squares marking the hidden generation-0 cells that spell ZU and part of L in a 3x5 pixel font"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deceptively-simple-code">A deceptively simple code (one Replicator B1357/S1357 step of a 3×5-font word, inverted over GF(2))</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deceptively-simple-code" title="A deceptively simple code (one Replicator B1357/S1357 step of a 3×5-font word, inverted over GF(2))">A deceptively simple code (one Replicator step, inverted over GF(2))</a><br>
 <sub>Updated 2026-12-12</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1807,19 +1812,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/a-memory-of-walls-grid-cipher"><img src="thumbnails/a-memory-of-walls-grid-cipher.jpg" width="180" alt="Roblox game thumbnail: four square tiles with small wall marks (notch, middle bar, side notch, corner ticks) above four blocky figures"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/a-memory-of-walls-grid-cipher">“A Memory of Walls” 13×23 Roblox tile grid (live game puzzle, answer behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/a-memory-of-walls-grid-cipher" title="“A Memory of Walls” 13×23 Roblox tile grid (live game puzzle, answer behind spoilers)">“A Memory of Walls” Roblox tile grid (live, answer behind spoilers)</a><br>
 <sub>Updated 2026-12-20</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/music-based-cipher-organ-staves"><img src="thumbnails/music-based-cipher-organ-staves.jpg" width="180" alt="One decoded measure of the three-staff organ score: noteheads on the treble, bass and pedal staves labelled with letters, spelling YOU DECODED THIS? with cue-note letters in blue and accidental-hidden letters in red"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/music-based-cipher-organ-staves">A music based cipher, which i can't even begin to imagine how to decode (organ staff-position alphabet + grace-note key letters)</a><br>
-<sub>Updated 2026-12-14</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/music-based-cipher-organ-staves"><img src="thumbnails/music-based-cipher-organ-staves.jpg" width="180" alt="One decoded measure of the three-staff organ score: noteheads on the treble, bass and pedal staves labelled with letters, spelling YOU DECODED THIS? with cue-note letters in blue and accidental-hidden letters in red"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/music-based-cipher-organ-staves" title="A music based cipher, which i can't even begin to imagine how to decode (organ staff-position alphabet + grace-note key letters)">A music based cipher (organ staff-position alphabet)</a><br>
+<sub>Updated 2026-12-14</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/umbrae-nearly-black-image"><img src="thumbnails/umbrae-nearly-black-image.jpg" width="180" alt="Hidden text revealed by brightening the near-black image: ilf ezsg mt be / ybfsbpsuj.hjeljf.jp/Fqqvbf/ / lrs xif hsgh jt eyamq / slhxeupc"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/umbrae-nearly-black-image">A nearly black image and six odd lines (Umbrae ARG: near-black text, DTMF tones, XOR noise frames, spectrogram text, PNG–WAV–ZIP polyglot, backwards SSTV + QR, nonogram, RSA shared prime + Hill cipher, video epilogue)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/umbrae-nearly-black-image" title="A nearly black image and six odd lines (Umbrae ARG: near-black text, DTMF tones, XOR noise frames, spectrogram text, PNG–WAV–ZIP polyglot, backwards SSTV + QR, nonogram, RSA shared prime + Hill cipher, video epilogue)">A nearly black image and six odd lines (Umbrae ARG)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1828,20 +1833,25 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary"><img src="thumbnails/notebook-atbash-vigenere-diary.jpg" width="180" alt="Layer-by-layer decoding card of a notebook cipher: Latin header, Atbash diary lines and a Vigenère block"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary" title="u/Low-Affect7609's &quot;A Personal Cipher System Hidden in My Notebook – Can You Crack It?&quot; (r/codes): a Latin header gives the key, the diary is Atbash, the capital-letter block is Vigenère with key SCRIPTA OCCULTA, and the last line is ROT13 (solved by u/Nearby-Frosting1135)">“A Personal Cipher System Hidden in My Notebook” (Atbash, Vigenère, ROT13)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/accounting-arg-swampy-secret-codes"><img src="thumbnails/accounting-arg-swampy-secret-codes.jpg" width="180" alt="Five 8-character codes (jtp7bnHy, up6hYjkT, DCaq4sUE, 9XyAWFB2, tYXeDAeD) shown side by side from the Arizona Twine page and The Temple of No"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/accounting-arg-swampy-secret-codes">Accounting+ ARG “Swampy codes” (leftover 2016 Temple of No Twine passage, dated by Twine metadata + git history)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/accounting-arg-swampy-secret-codes" title="Accounting+ ARG “Swampy codes” (leftover 2016 Temple of No Twine passage, dated by Twine metadata + git history)">Accounting+ ARG “Swampy codes” (leftover 2016 Twine passage)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/goucher-cp4space-cipher-puzzles"><img src="thumbnails/goucher-cp4space-cipher-puzzles.jpg" width="180" alt="St John's College, Cambridge across the river between two trees, overlaid with a grid of faint Greek letters"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/goucher-cp4space-cipher-puzzles">Adam P. Goucher's 71 cp4space ciphers (partly solved)</a><br>
-<sub>Updated 2026-12-26</sub>
+<sub>Updated 2026-12-28</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/aikoncwd-barcode-and-spiral-challenges"><img src="thumbnails/aikoncwd-barcode-and-spiral-challenges.jpg" width="180" alt="Black-and-white GIF of crossing barcode stripes that looks like a woven plaid"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/aikoncwd-barcode-and-spiral-challenges">aikoncwd’s two small challenges: XNOR barcode grid and hex on a golden spiral (Code 128, imgur hex, φ spiral)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/aikoncwd-barcode-and-spiral-challenges" title="aikoncwd’s two small challenges: XNOR barcode grid and hex on a golden spiral (Code 128, imgur hex, φ spiral)">aikoncwd’s two challenges: XNOR barcode grid and golden-spiral hex</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1849,6 +1859,8 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ajehals-hex-cipher">ajehals's hex cipher</a><br>
 <sub>Updated 2026-12-01</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/alan-benjy-challenge-cipher"><img src="thumbnails/alan-benjy-challenge-cipher.jpg" width="180" alt="Grid of cipher numbers shaded by how often each number repeats"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/alan-benjy-challenge-cipher">Alan Benjy's challenge cipher (2010)</a><br>
@@ -1856,11 +1868,9 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/albany-1973-medical-center-letter-cipher"><img src="thumbnails/albany-1973-medical-center-letter-cipher.jpg" width="180" alt="Lower part of the hand-printed 1973 Albany letter as printed in Lafferty's book: the threat text, a crosshair and three lines of cipher symbols"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/albany-1973-medical-center-letter-cipher">Albany Medical Center letter cipher, 1973 (FBI-decrypted tail; name CONNIE ? HENLY plausible, not confirmed)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/albany-1973-medical-center-letter-cipher" title="Albany Medical Center letter cipher, 1973 (FBI-decrypted tail; name CONNIE ? HENLY plausible, not confirmed)">Albany Medical Center letter cipher, 1973 (FBI-decrypted tail)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ethan-crumbley-note"><img src="thumbnails/ethan-crumbley-note.jpg" width="180" alt="Notebook page with KOM TOOGEDDER, REBELOOSHAN, #0 I IX! and IMAJIN written in Greek letters next to GIF? in an oval"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ethan-crumbley-note">Alleged Ethan Crumbley “cryptic note” (Lennon songs in Greek letters)</a><br>
@@ -1868,24 +1878,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/online-friend-leet-cyrillic-code"><img src="thumbnails/online-friend-leet-cyrillic-code.jpg" width="180" alt="Word-by-word visualizer: leet tokens io8e io8g io8e turned into numbers 1083 1086 1083, Cyrillic л о л and Latin letters, spelling lol, the, way"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/online-friend-leet-cyrillic-code">“An online friend sent me this” code (leetspeak digits → HTML &amp;#entities → Cyrillic transliteration → words backwards)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/online-friend-leet-cyrillic-code" title="“An online friend sent me this” code (leetspeak digits → HTML &amp;#entities → Cyrillic transliteration → words backwards)">“An online friend sent me this” (leet → HTML entities → Cyrillic)</a><br>
 <sub>Updated 2026-12-20</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-bigram-cipher"><img src="thumbnails/deathbyandroid-bigram-cipher.jpg" width="180" alt="Cipher tokens decoded to DURING RECENT, single letters in grey and letter pairs such as EN and LL in green"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-bigram-cipher">Another cipher for anyone interested in a challenge (letters + ranked letter pairs)</a><br>
-<sub>Updated 2026-12-11</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/antilanguages-calabar-lesbian-cryptic-languages"><img src="thumbnails/antilanguages-calabar-lesbian-cryptic-languages.jpg" width="180" alt="Dopy's Calabar cipher letter shown word by word with the decoded English under each cipher word, above a crop of the original printed page"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/antilanguages-calabar-lesbian-cryptic-languages">Antilanguages and Calabar lesbian cryptic languages (Pelling 2017; vowel→digit + consonant+“a” letter decoded)</a><br>
-<sub>Updated 2026-12-15</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-bigram-cipher"><img src="thumbnails/deathbyandroid-bigram-cipher.jpg" width="180" alt="Cipher tokens decoded to DURING RECENT, single letters in grey and letter pairs such as EN and LL in green"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deathbyandroid-bigram-cipher" title="Another cipher for anyone interested in a challenge (letters + ranked letter pairs)">Another cipher for anyone interested in a challenge (letter pairs)</a><br>
+<sub>Updated 2026-12-11</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/antilanguages-calabar-lesbian-cryptic-languages"><img src="thumbnails/antilanguages-calabar-lesbian-cryptic-languages.jpg" width="180" alt="Dopy's Calabar cipher letter shown word by word with the decoded English under each cipher word, above a crop of the original printed page"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/antilanguages-calabar-lesbian-cryptic-languages" title="Antilanguages and Calabar lesbian cryptic languages (Pelling 2017; vowel→digit + consonant+“a” letter decoded)">Antilanguages and Calabar lesbian cryptic languages (Pelling 2017)</a><br>
+<sub>Updated 2026-12-15</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/david-choe-gooong-gooong-language"><img src="thumbnails/david-choe-gooong-gooong-language.jpg" width="180" alt="Stick-figure glyphs built from circles, bars, cups and legs, labelled GOONG, GONG, NG, UNG, OOAAEE and GNG"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/david-choe-gooong-gooong-language">Art community cipher posing as a fake language (David Choe’s Gooong Gooong script)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/david-choe-gooong-gooong-language" title="Art community cipher posing as a fake language (David Choe’s Gooong Gooong script)">Art community cipher posing as a fake language (Gooong Gooong)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1893,6 +1903,8 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/artfight-odd-cipher">Artfight profile - odd cipher</a><br>
 <sub>Updated 2026-11-23</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-encrypted-text-part2"><img src="thumbnails/my-own-encrypted-text-part2.jpg" width="180" alt="Tiles pairing mojibake cipher bytes with Hungarian letters and strips marking the run of flipped bits"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-encrypted-text-part2">atm_711's bit-run cipher (part 2)</a><br>
@@ -1903,13 +1915,18 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-encrypted-text-hungarian">atm_711's one-bit-flip cipher</a><br>
 <sub>Updated 2026-12-02</sub>
 </td>
-</tr>
-<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge"><img src="thumbnails/observer-e381-butterfly-challenge.jpg" width="180" alt="Nine glitchy grey butterflies and moths in a 3×3 grid on black: the image from the challenge post."></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge" title="u/Observer_E381’s “ATSSDQEKX // E381” butterfly challenge and “Butterfly” follow-up (first gate and post signature solved; second-seal file expired; spoiler buttons)">“ATSSDQEKX // E381” butterfly challenge (first gate solved)</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/many-alphabets-coded-message"><img src="thumbnails/many-alphabets-coded-message.jpg" width="180" alt="Pencil drawing of a gagged, hanged figure surrounded by words in Greek, Hebrew, Cyrillic, Georgian and Latin letters"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/many-alphabets-coded-message">Attempt to crack this quick coded message (15 languages, 8 scripts)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-class-checkerboard-cipher"><img src="thumbnails/spanish-class-checkerboard-cipher.jpg" width="180" alt="Whiteboard of black and red square glyphs"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-class-checkerboard-cipher">Base3 code from a Spanish class</a><br>
@@ -1925,35 +1942,35 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-two-ciphers-base64-caesar">Base-64 and Caesar cipher 2</a><br>
 <sub>Updated 2026-11-23</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/good-boy-glyph-letter"><img src="thumbnails/good-boy-glyph-letter.jpg" width="180" alt="Screenshot of a letter typed in an angular rune-like font, headed by two short words"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/good-boy-glyph-letter">“Be a good boy” rune-font letter (glyph substitution + sentence acrostic)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-6254-radiogram"><img src="thumbnails/cyphersolver-6254-radiogram.jpg" width="180" alt="Typed Polish interception strip of a 1921 Soviet radiogram: header 'nr 4 berlin ... Tchitcherin moscou funkspruch' and rows of five-digit groups"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-6254-radiogram">Berlin→Moscow SWET radiogram no. 590, 30 June 1921 (cyphersolver 6254; swet1921 key, order 090 with columns 3/7 swapped)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-6254-radiogram" title="Berlin→Moscow SWET radiogram no. 590, 30 June 1921 (cyphersolver 6254; swet1921 key, order 090 with columns 3/7 swapped)">Berlin→Moscow SWET radiogram no. 590, 1921 (cyphersolver 6254)</a><br>
 <sub>Updated 2026-12-21</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ableskunk-beta-cipher-challenge"><img src="thumbnails/ableskunk-beta-cipher-challenge.jpg" width="180" alt="A block of 406 capital ciphertext letters set in 14 rows of 29, with grey row numbers down the left"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ableskunk-beta-cipher-challenge">Beta Test for Cipher Challenge (r/codes, 2021): a cryptogram book’s cash-prize cipher, Part I a Job 18:18 substitution; Part II solved, answer behind spoilers</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ableskunk-beta-cipher-challenge" title="Beta Test for Cipher Challenge (r/codes, 2021): a cryptogram book’s cash-prize cipher, Part I a Job 18:18 substitution; Part II solved, answer behind spoilers">Beta Test for Cipher Challenge (r/codes, 2021; Parts I–II solved)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/meroitic-bottle-letter"><img src="thumbnails/meroitic-bottle-letter.jpg" width="180" alt="Pencil lines of Meroitic cursive-style signs on yellowed notebook paper"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/meroitic-bottle-letter">Bottle letter in Meroitic-style signs</a><br>
 <sub>Updated 2026-12-10</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/brainrot-code"><img src="thumbnails/brainrot-code.jpg" width="180" alt="5 by 6 letter grid with slang words Skibidi, Six, Fanum, Sigma, Giga labelling rows and Tax, Boy, Seven, Toilet, Chad, Rot labelling columns"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/brainrot-code">Brainrot code (slang-word Polybius square)</a><br>
 <sub>Updated 2026-12-06</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bulgarian-treasure-hunt-cipher"><img src="thumbnails/bulgarian-treasure-hunt-cipher.jpg" width="180" alt="Grid of full, empty and half-filled circles"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bulgarian-treasure-hunt-cipher">Bulgarian treasure hunt</a><br>
@@ -1961,7 +1978,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/california-attic-cryptogram"><img src="thumbnails/california-attic-cryptogram.jpg" width="180" alt="Ballpoint signs written on a pale basement wall in nine short lines: angles, crosses, dots, triangles, a star-shaped cross and a boxed word"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/california-attic-cryptogram">California basement-wall cryptogram: a pretend time traveller's note ("Time slip device malfunction, need retrieval … Idn Sahara") in a private alphabet whose letter pairs are drawn on top of each other (TH, IM, ION, ER), cracked from the number words EIGHT, SEVEN and FIFTEEN</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/california-attic-cryptogram" title="California basement-wall cryptogram: a pretend time traveller's note (&quot;Time slip device malfunction, need retrieval … Idn Sahara&quot;) in a private alphabet whose letter pairs are drawn on top of each other (TH, IM, ION, ER), cracked from the number words EIGHT, SEVEN and FIFTEEN">California basement-wall cryptogram (pretend time traveller’s note)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -1969,13 +1986,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/call-of-duty-zombies-ciphers">Call of Duty Zombies ciphers (The Giant, Revelations)</a><br>
 <sub>Updated 2026-12-06</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/alternating-caps-keyboard-smash"><img src="thumbnails/alternating-caps-keyboard-smash.jpg" width="180" alt="The 77-letter string QhJsPkiToVlAaRrXxZ pWeRtYoNuEmGgRrOoSsLpQmWnErTyUiOpAsDfGhJkLzXcVbNmQwErTyUiOp, coloured by keyboard runs, doubled keys and other keys"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/alternating-caps-keyboard-smash">“Can someone help me decipher this?” (alternating-caps keyboard mash, not a cipher)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/alternating-caps-keyboard-smash" title="“Can someone help me decipher this?” (alternating-caps keyboard mash, not a cipher)">“Can someone help me decipher this?” (keyboard mash, not a cipher)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/canterbury-museum-hieroglyphs"><img src="thumbnails/canterbury-museum-hieroglyphs.jpg" width="180" alt="White speech bubble on a museum wall with three lines of black hieroglyphs above the words I loved my midnight photoshoot, there are so many great choices"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/canterbury-museum-hieroglyphs">Canterbury Museum hieroglyph speech bubble</a><br>
@@ -1991,13 +2008,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/abyss-childhood-writing-system">Childhood “Abyss” alphabet (Russian)</a><br>
 <sub>Updated 2026-11-30</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/channeled-message-notebook"><img src="thumbnails/channeled-message-notebook.jpg" width="180" alt="A child's notebook words colour-coded, with THE BOK GOS KOAK KOAK read as the duck goes quack quack"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/channeled-message-notebook">Child's notebook (“Vigenère? Channeled message?”)</a><br>
 <sub>Updated 2026-12-02</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/chatelard-rune-poster"><img src="thumbnails/chatelard-rune-poster.jpg" width="180" alt="Gridded sheet of runes, home-made Latin letters and Chinese columns under an arched title"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/chatelard-rune-poster">Châtelard station rune poster (mirror-rune German + Chinese)</a><br>
@@ -2005,43 +2022,43 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cicada-3301-5-gram-school-sheet"><img src="thumbnails/cicada-3301-5-gram-school-sheet.jpg" width="180" alt="Report header: the 70-character ciphertext in a 5 by 14 grid beside the same grid with its columns reordered, with the plaintext and a Tor address highlighted in blue"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cicada-3301-5-gram-school-sheet">Cicada 3301’s 2014 “5-gram” message found on a school sheet (14-column transposition)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cicada-3301-5-gram-school-sheet" title="Cicada 3301’s 2014 “5-gram” message found on a school sheet (14-column transposition)">Cicada 3301’s 2014 “5-gram” message on a school sheet</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook"><img src="thumbnails/big-sleep-geiger-notebook.jpg" width="180" alt="Black-and-white film frame of a hand holding a small ring-bound notebook open at a page headed STERNWOOD, with lines of hand-printed code letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook">Cipher from a classic film: Geiger's coded notebook in "The Big Sleep" (1946) (film prop, not a cipher: part of the page is copied from the letter table on the page before it)</a><br>
-<sub>Updated 2026-12-23</sub>
-</td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cipher-leads-to-an-image"><img src="thumbnails/cipher-leads-to-an-image.jpg" width="180" alt="Image reading: this Png contains nonsEnsical CODE"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cipher-leads-to-an-image">Cipher leads to an image</a><br>
 <sub>Updated 2026-11-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet"><img src="thumbnails/classmate-own-alphabet.jpg" width="180" alt="Whiteboard covered in rows of small hand-drawn stroke glyphs resembling katakana, under a short heading, with triangles ending the sentences"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet">Classmate's own alphabet: a whiteboard explainer of the F-14's AIM-54 Phoenix missile in home-made stroke glyphs (cracked from the palindrome RADAR and tally-mark digits)</a><br>
-<sub>Updated 2026-12-23</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code"><img src="thumbnails/alchemist-dar-book-code.jpg" width="180" alt="Black serif quotation about symbols that “swirled and coalesced”, above three right-aligned lines of small red circles, dots, crescents, bars and crosses, some filled solid red"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code">Code found in a childhood book: Michael Stadther’s “Hest” sun-and-moon symbols from Secrets of the Alchemist Dar (his 2012 Clue #1) spell THE ALCHEMIST DAR (each letter is a count of dots, straight strokes and curves, ending on a solid symbol)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/illustrious-cycle-code-or-cipher"><img src="thumbnails/illustrious-cycle-code-or-cipher.jpg" width="180" alt="Hand-drawn glyphs in vertical columns: W, asterisks, a mirrored R, Δ, ⊗, ⊔ and other letter-like shapes on white paper"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/illustrious-cycle-code-or-cipher">“Code or cipher?” glyph columns: a backwards homophonic note from “Soviet Norman”</a><br>
-<sub>Updated 2026-12-20</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher"><img src="thumbnails/twelve-year-old-cipher.jpg" width="180" alt="A typed 17-by-18 grid of lowercase letters, the first of three ciphers a 12-year-old invented in the mid-1990s"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher" title="u/PuzzleheadedLocal931's &quot;Cipher of a 12-year-old. Unbreakable?&quot; (r/codes): three letter grids made by collapsing double letters, writing H/I/U/Y twice, padding with country names, a Caesar shift, a bottom-up right-to-left column route, boustrophedon rows and a mirrored-row &quot;zip&quot;; they read Clarke's 2001 ch. 40, &quot;O Fortuna&quot; in English, and Apple's &quot;Here's to the crazy ones&quot;">“Cipher of a 12-year-old. Unbreakable?” (layered letter grids)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet"><img src="thumbnails/classmate-own-alphabet.jpg" width="180" alt="Whiteboard covered in rows of small hand-drawn stroke glyphs resembling katakana, under a short heading, with triangles ending the sentences"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/classmate-own-alphabet" title="Classmate's own alphabet: a whiteboard explainer of the F-14's AIM-54 Phoenix missile in home-made stroke glyphs (cracked from the palindrome RADAR and tally-mark digits)">Classmate’s own alphabet (whiteboard note on the AIM-54 Phoenix)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code"><img src="thumbnails/alchemist-dar-book-code.jpg" width="180" alt="Black serif quotation about symbols that “swirled and coalesced”, above three right-aligned lines of small red circles, dots, crescents, bars and crosses, some filled solid red"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/alchemist-dar-book-code" title="Code found in a childhood book: Michael Stadther’s “Hest” sun-and-moon symbols from Secrets of the Alchemist Dar (his 2012 Clue #1) spell THE ALCHEMIST DAR (each letter is a count of dots, straight strokes and curves, ending on a solid symbol)">Code in a childhood book (Stadther’s “Hest” symbols, Alchemist Dar)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/illustrious-cycle-code-or-cipher"><img src="thumbnails/illustrious-cycle-code-or-cipher.jpg" width="180" alt="Hand-drawn glyphs in vertical columns: W, asterisks, a mirrored R, Δ, ⊗, ⊔ and other letter-like shapes on white paper"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/illustrious-cycle-code-or-cipher" title="“Code or cipher?” glyph columns: a backwards homophonic note from “Soviet Norman”">“Code or cipher?” glyph columns (backwards homophonic note)</a><br>
+<sub>Updated 2026-12-20</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/allspaugh-civil-war-diary-cipher"><img src="thumbnails/allspaugh-civil-war-diary-cipher.jpg" width="180" alt="Photocopied diary page with yellow highlighter over lines of invented signs such as a right angle, equals sign, crosses, triple bars and double slashes, separated by commas"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/allspaugh-civil-war-diary-cipher">Coded Civil War diary, 1864–65 (Allspaugh, symbol alphabet with decoy strokes)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/keypad-exponents-word-problem"><img src="thumbnails/keypad-exponents-word-problem.jpg" width="180" alt="Handwritten exponent sums on lined paper: 4 cubed = 64; 5 cubed + 4 cubed + 5 squared + 3 squared = 390823; 9 cubed + 6 cubed + 8 squared = 1009"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/keypad-exponents-word-problem">“Coded message” exponent sums (base = phone key, exponent = presses: multi-tap)</a><br>
@@ -2057,17 +2074,17 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/conundra-rune-letter-count">Conundra (rune transliteration + letter-frequency ranking → bit.ly link)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/coordinates-code"><img src="thumbnails/coordinates-code.jpg" width="180" alt="Reddit post of coordinate pairs such as (-45,144) in shaded boxes"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/coordinates-code">“Coordinates into letters” (5×5 grid)</a><br>
 <sub>Updated 2026-12-06</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/crack-this-code-for-a-treat"><img src="thumbnails/crack-this-code-for-a-treat.jpg" width="180" alt="A coloured 4-by-23 letter grid spelling WELL DONE YOU / SECRET MESSA / STOTWOOHNIN / THAT I CAN CON, with each column&#x27;s reading-order number above it"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/crack-this-code-for-a-treat">Crack this code for a treat! (r/codes, 2012): a 4 × 23 columnar transposition read upwards (“Well done, you have found the secret message…”), cracked from aligned column pairs and SECRET/CONGRATULATE cribs; the 26-letter first line is still unsolved</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/crack-this-code-for-a-treat" title="Crack this code for a treat! (r/codes, 2012): a 4 × 23 columnar transposition read upwards (“Well done, you have found the secret message…”), cracked from aligned column pairs and SECRET/CONGRATULATE cribs; the 26-letter first line is still unsolved">Crack this code for a treat! (columnar transposition; line 1 open)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cryptic-language-forest-video"><img src="thumbnails/cryptic-language-forest-video.jpg" width="180" alt="Two-tone RTTY burst and its demodulated bits decoding to HELLO"></a><br>
@@ -2079,13 +2096,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/crypto-number-table-challenge">Crypto number table challenge (Schmeh 2018)</a><br>
 <sub>Updated 2026-12-10</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cryptonomicon-club-cipher"><img src="thumbnails/cryptonomicon-club-cipher.jpg" width="180" alt="Ciphertext and decrypted letter stacked by key column, two slipped letters highlighted"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cryptonomicon-club-cipher">Cryptonomicon club cipher (running-key Vigenère)</a><br>
 <sub>Updated 2026-12-06</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/custom-symbol-language-encryption"><img src="thumbnails/custom-symbol-language-encryption.jpg" width="180" alt="Hand-drawn lines of an invented glyph script in black ink on lined notebook paper, with one word struck out and replaced above the line"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/custom-symbol-language-encryption">Custom Symbol/Language Encryption (phonetic alphabet, one glyph per sound)</a><br>
@@ -2098,19 +2115,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/dad-text-message-cipher"><img src="thumbnails/dad-text-message-cipher.jpg" width="180" alt="Visualizer grid: the dad’s 48 letters shifted back by 3 and laid out in rows of 19, with message columns in blue and filler columns in grey"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dad-text-message-cipher">Dad’s text-message cipher (Caesar +3 and 3-row column transposition with filler; solved by u/InJulyAndAugust)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dad-text-message-cipher" title="Dad’s text-message cipher (Caesar +3 and 3-row column transposition with filler; solved by u/InJulyAndAugust)">Dad’s text-message cipher (Caesar +3 and column transposition)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/old-pcx"><img src="thumbnails/old-pcx.jpg" width="180" alt="Black-and-white scan fragments above bands of patterned data"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/old-pcx">Damaged PCX image from an old floppy</a><br>
 <sub>Updated 2026-12-01</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/have-fun-decoding-this-sun-tse-code"><img src="thumbnails/have-fun-decoding-this-sun-tse-code.jpg" width="180" alt="Digits from the r/cryptograms post above a grid of two-digit codes with their decoded letters (SUN TSE DIT : LES TROUPES) and the French Sun Tzu plaintext"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/have-fun-decoding-this-sun-tse-code">Damn_carrot’s “Have fun decoding this!” (two-digit codes A=20, Sun Tzu in Amiot’s 1772 French)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/have-fun-decoding-this-sun-tse-code" title="Damn_carrot’s “Have fun decoding this!” (two-digit codes A=20, Sun Tzu in Amiot’s 1772 French)">Damn_carrot’s “Have fun decoding this!” (two-digit codes, Sun Tzu)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2120,16 +2137,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/zweyte-silentium-dei-1798-book-cipher"><img src="thumbnails/zweyte-silentium-dei-1798-book-cipher.jpg" width="180" alt="Manuscript page 83: a circle divided by a 3×3 grid and two diagonals, each cell holding cipher signs labelled with letters, next to a column of ligature signs (ae, oe, ch, ck, sch, ss, st, und) and a faint pencil column for v, w, y, x, z"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/zweyte-silentium-dei-1798-book-cipher">Das zweyte Silentium Dei, an encrypted alchemy book from 1798 (pigpen “Rosicrucian” script, key drawn in the book on p. 83)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/zweyte-silentium-dei-1798-book-cipher" title="Das zweyte Silentium Dei, an encrypted alchemy book from 1798 (pigpen “Rosicrucian” script, key drawn in the book on p. 83)">Das zweyte Silentium Dei, an encrypted alchemy book (1798)</a><br>
 <sub>Updated 2026-12-11</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/datasoft-qr-nonogram-puzzle"><img src="thumbnails/datasoft-qr-nonogram-puzzle.jpg" width="180" alt="Solved 21x21 QR grid with row and column clue numbers; the cells filled in are coloured by reason: finder centres and timing in blue, format word in orange, clue-forced data in green, two error-corrected modules in red"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/datasoft-qr-nonogram-puzzle" title="DataSoft / Social Explorer 2015 job puzzle: an incomplete QR code with nonogram clues, solved to goo.gl/fgkDHX">DataSoft 2015 job puzzle (incomplete QR code + nonogram clues)</a><br>
+<sub>Updated 2026-12-17</sub>
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/datasoft-qr-nonogram-puzzle"><img src="thumbnails/datasoft-qr-nonogram-puzzle.jpg" width="180" alt="Solved 21x21 QR grid with row and column clue numbers; the cells filled in are coloured by reason: finder centres and timing in blue, format word in orange, clue-forced data in green, two error-corrected modules in red"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/datasoft-qr-nonogram-puzzle">DataSoft / Social Explorer 2015 job puzzle: an incomplete QR code with nonogram clues, solved to goo.gl/fgkDHX</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deabirth-locked-rar"><img src="thumbnails/deabirth-locked-rar.jpg" width="180" alt="Text file of look-alike letters, HTML entities and broken script letters"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deabirth-locked-rar">DEABIRTH game's locked-RAR text file (Unicode collage)</a><br>
@@ -2137,29 +2154,34 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/personal-runic-script"><img src="thumbnails/personal-runic-script.jpg" width="180" alt="Lined notebook paper with neat rows of hand-drawn black runes resembling Elder Futhark letters (bow-tie D, R, diamond and arrow shapes), with small dot and double-slash marks between phrases"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/personal-runic-script">Decipher my personal runic script! (home-made phonetic rune alphabet, one rune per English sound with diphthongs spelled out; the page describes the script itself; cracked with a phoneme n-gram annealer and the crib “runic alphabet”)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/personal-runic-script" title="Decipher my personal runic script! (home-made phonetic rune alphabet, one rune per English sound with diphthongs spelled out; the page describes the script itself; cracked with a phoneme n-gram annealer and the crib “runic alphabet”)">Decipher my personal runic script! (phonetic rune alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decipher-the-country"><img src="thumbnails/decipher-the-country.jpg" width="180" alt="Printed sheet: Latin-letter ciphertext under a Russian heading, with three hint words"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decipher-the-country">“Decipher the country” (Russian CS class)</a><br>
 <sub>Updated 2026-12-01</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decipher-this-unary-ones-cipher"><img src="thumbnails/decipher-this-unary-ones-cipher.jpg" width="180" alt="Bar chart of the 53 run lengths of 1s, with the decoded character under each bar spelling the Hidden Wiki onion URL; three miscounted runs are highlighted in orange"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decipher-this-unary-ones-cipher">“Decipher This” (r/decipher 2016: runs of 1s = A1Z26 Hidden Wiki onion URL)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-reversed-octal-hex-binary"><img src="thumbnails/decodeme-reversed-octal-hex-binary.jpg" width="180" alt="Encoding layers with colours per plaintext letter: Test, then decimal 84 101 115 116, then binary and hex dumps"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-reversed-octal-hex-binary">Decode this, I wanna test how well this was made (reversed octal → hex → binary → decimal)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-reversed-octal-hex-binary" title="Decode this, I wanna test how well this was made (reversed octal → hex → binary → decimal)">Decode this, I wanna test how well this was made (octal → hex → binary)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split"><img src="thumbnails/decode-this-one-ab-split.jpg" width="180" alt="Columnar transposition grid"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split" title="u/Hot-Prompt-5388's &quot;Decode this one&quot; (r/ciphers): lines A+B joined and stood up as 7-row columns (unkeyed columnar transposition) = &quot;Okay, Y'know what, start hiding… from the CIA, like you.&quot;; copying slips in the left 6 columns">“Decode this one” (unkeyed 7-row columnar transposition)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/prize-bait-number-list"><img src="thumbnails/prize-bait-number-list.jpg" width="180" alt="Twenty-four 22-digit numbers in a column, each digit coloured by the hidden binary bit it carries"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/prize-bait-number-list">“Decode this to get some prize” numbers (binary ×3 + key, character = V mod 1365)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/prize-bait-number-list" title="“Decode this to get some prize” numbers (binary ×3 + key, character = V mod 1365)">“Decode this to get some prize” numbers (binary ×3 + key)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2171,7 +2193,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/deeper-youtube-arg"><img src="thumbnails/deeper-youtube-arg.jpg" width="180" alt="Spectrogram of the last three seconds of the deeper video 5O6dm5sILbk: four lines of Enochian glyphs"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/deeper-youtube-arg">deeper (@deeperyetdeeper) YouTube ARG: titles, SSTV, spectrograms and live stream decoded</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/deeper-youtube-arg" title="deeper (@deeperyetdeeper) YouTube ARG: titles, SSTV, spectrograms and live stream decoded">deeper YouTube ARG (titles, SSTV, spectrograms, live stream)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2186,7 +2208,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/worc-signed-glyph-page"><img src="thumbnails/worc-signed-glyph-page.jpg" width="180" alt="Lined notebook paper covered in rows of hand-drawn black geometric signs: boxes split by bars, triangles with crossbars, circles on stems, zigzags and hash marks."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/worc-signed-glyph-page">“Does anyone recognize this?”: a lined-paper page of geometric signs signed "worc" — a home-made alphabet with three interchangeable word-divider signs and two forms of A, cracked with an n-gram homophonic solver (the plaintext is a first-person mass-shooting statement)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/worc-signed-glyph-page" title="“Does anyone recognize this?”: a lined-paper page of geometric signs signed &quot;worc&quot; — a home-made alphabet with three interchangeable word-divider signs and two forms of A, cracked with an n-gram homophonic solver (the plaintext is a first-person mass-shooting statement)">“Does anyone recognize this?” glyph page signed “worc”</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 </tr>
@@ -2203,12 +2225,12 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/preisaufgabe-1875-prize-cipher"><img src="thumbnails/preisaufgabe-1875-prize-cipher.jpg" width="180" alt="Page 13 of Storch's 1875 booklet Die Geheimschrift der Carbonari: Fraktur heading Preisaufgabe, 100 Mark in Silber, and the 73-letter cipher in five lines"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/preisaufgabe-1875-prize-cipher">Eine kryptologische “Preisaufgabe” aus dem Jahr 1875 (Beaufort tableau, 14-letter key)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/preisaufgabe-1875-prize-cipher" title="Eine kryptologische “Preisaufgabe” aus dem Jahr 1875 (Beaufort tableau, 14-letter key)">Eine kryptologische “Preisaufgabe” aus dem Jahr 1875 (Beaufort)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/yardley-mi8-mexico-city-cryptogram"><img src="thumbnails/yardley-mi8-mexico-city-cryptogram.jpg" width="180" alt="Page 205 of William F. Friedman's copy of Yardley's The American Black Chamber: rows of dot-and-stroke cipher symbols with faint pencil decipherment and a pencilled margin note"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/yardley-mi8-mexico-city-cryptogram">Eine ungelöste Verschlüsselung aus den zwanziger Jahren (Yardley's MI-8 dot-and-stroke substitution)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/yardley-mi8-mexico-city-cryptogram" title="Eine ungelöste Verschlüsselung aus den zwanziger Jahren (Yardley's MI-8 dot-and-stroke substitution)">Eine ungelöste Verschlüsselung aus den zwanziger Jahren (Yardley MI-8)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 </tr>
@@ -2242,8 +2264,8 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/fancy-looking-code-polish-ligatures"><img src="thumbnails/fancy-looking-code-polish-ligatures.jpg" width="180" alt="Pencil handwriting on cream paper: three lines of tangled, looping invented letters, each word drawn as one overlapping cluster"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/fancy-looking-code-polish-ligatures">Fancy looking code (r/codes): a Polish note in an artist’s childhood alphabet “George”, one invented glyph per letter with each word’s letters overlapped into a single knot (reading by u/YefimShifrin, checked glyph by glyph)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/fancy-looking-code-polish-ligatures" title="Fancy looking code (r/codes): a Polish note in an artist’s childhood alphabet “George”, one invented glyph per letter with each word’s letters overlapped into a single knot (reading by u/YefimShifrin, checked glyph by glyph)">Fancy looking code (Polish in a childhood knot alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/fawpond12ft-spanish-cipher"><img src="thumbnails/fawpond12ft-spanish-cipher.jpg" width="180" alt="Enigma rotor windows B L J, the signal path of one key press, and the ciphertext over its Spanish decryption"></a><br>
@@ -2259,7 +2281,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/seeking-rot47-doc-qr"><img src="thumbnails/seeking-rot47-doc-qr.jpg" width="180" alt="Phone screenshot titled SEEK showing a three-line ROT47 string starting 9EEADi^^5@4D and a dcode.fr link"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/seeking-rot47-doc-qr">“Find the code” SEEK puzzle (ROT47 → Google Doc → hidden QR decoded by blur modelling → dead qrco.de link)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/seeking-rot47-doc-qr" title="“Find the code” SEEK puzzle (ROT47 → Google Doc → hidden QR decoded by blur modelling → dead qrco.de link)">“Find the code” SEEK puzzle (ROT47 → Google Doc → hidden QR)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2269,19 +2291,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/first-challenging-code-greek-glyphs"><img src="thumbnails/first-challenging-code-greek-glyphs.jpg" width="180" alt="Nine lines of hand-drawn black signs that look like Greek and Latin letters (α, K, f, Σ, μ, ψ, δ, β, Ω, λ, x) on white, with clear gaps between words"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/first-challenging-code-greek-glyphs">First “more challenging” code (r/codes): a home-made phonetic alphabet of Greek and Latin letters, one sign per English sound, solved with a pronouncing-dictionary word solver: a short poem about cicadas with wet wings</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/first-challenging-code-greek-glyphs" title="First “more challenging” code (r/codes): a home-made phonetic alphabet of Greek and Latin letters, one sign per English sound, solved with a pronouncing-dictionary word solver: a short poem about cicadas with wet wings">First “more challenging” code (Greek and Latin phonetic alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bible-reference-newspaper-ads"><img src="thumbnails/bible-reference-newspaper-ads.jpg" width="180" alt="Typed-out Morning Post ad of April 1888: S. – 10 SNTNCES, followed by dense Bible references such as Ps. cxix., 33-48, 89-96"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bible-reference-newspaper-ads">Five “Bible code” ads in the Morning Post, 1887–88 (real verse references, not a number cipher)</a><br>
-<sub>Updated 2026-12-15</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp"><img src="thumbnails/etoni-1276-steganography-pgp.jpg" width="180" alt="ETONI 1276 eye image"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp" title="u/ETONI_1276's &quot;First Steganography Transmission&quot; (r/codes): PGP-clearsigned message hidden in the RGB LSBs of the image's top row, signature verified, URL to the ARG's next stage (link also posted by u/Ray296)">“First Steganography Transmission” (PGP message in image LSBs)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bible-reference-newspaper-ads"><img src="thumbnails/bible-reference-newspaper-ads.jpg" width="180" alt="Typed-out Morning Post ad of April 1888: S. – 10 SNTNCES, followed by dense Bible references such as Ps. cxix., 33-48, 89-96"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bible-reference-newspaper-ads" title="Five “Bible code” ads in the Morning Post, 1887–88 (real verse references, not a number cipher)">Five “Bible code” ads in the Morning Post, 1887–88 (not a cipher)</a><br>
+<sub>Updated 2026-12-15</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/letterbox-creepy-stalker-note"><img src="thumbnails/letterbox-creepy-stalker-note.jpg" width="180" alt="Crumpled grid-paper note with red handwritten hex pairs in four rows, starting 53 48 4d 58 54"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/letterbox-creepy-stalker-note">Found this in my letterbox after taking the dog for a walk (hex + Caesar shift → TinyURL)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/letterbox-creepy-stalker-note" title="Found this in my letterbox after taking the dog for a walk (hex + Caesar shift → TinyURL)">Found this in my letterbox (hex + Caesar shift → TinyURL)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2294,13 +2321,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friedman-special-code-problem">Friedman's “Special Code Problem for the Student”</a><br>
 <sub>Updated 2026-12-05</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-secret-codes-card"><img src="thumbnails/friend-secret-codes-card.jpg" width="180" alt="hand-written card titled Secret Codes with letter spirals, circular-arrow signs, dash-separated numbers and backwards words"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-secret-codes-card">Friend’s “Secret Codes” card (spirals, A1Z26, backwards writing, word scramble)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/lemko-genealogy-letter"><img src="thumbnails/lemko-genealogy-letter.jpg" width="180" alt="Faded pencil letter headed Belland, June the 16 92, Miss, followed by lines of invented signs such as upside-down T, back-to-back brackets, E and a slanted division sign"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/lemko-genealogy-letter">“From a genealogy group”: Faith letter, 1892 (homemade sign alphabet)</a><br>
@@ -2316,13 +2343,18 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/found-in-an-epstein-file">Garbled text message in the Epstein files (2011)</a><br>
 <sub>Updated 2026-12-08</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gareth-penn-crypto-curiosities"><img src="thumbnails/gareth-penn-crypto-curiosities.jpg" width="180" alt="Times 17 book cover: TIMES 17 over a grid of numbers"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gareth-penn-crypto-curiosities">Gareth Penn's crypto curiosities</a><br>
 <sub>Updated 2026-11-26</sub>
 </td>
-</tr>
-<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook"><img src="thumbnails/big-sleep-geiger-notebook.jpg" width="180" alt="Black-and-white film frame of a hand holding a small ring-bound notebook open at a page headed STERNWOOD, with lines of hand-printed code letters"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/big-sleep-geiger-notebook" title="Cipher from a classic film: Geiger's coded notebook in &quot;The Big Sleep&quot; (1946) (film prop, not a cipher: part of the page is copied from the letter table on the page before it)">Geiger’s coded notebook in “The Big Sleep” (film prop, not a cipher)</a><br>
+<sub>Updated 2026-12-23</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gellensthobias-cipher"><img src="thumbnails/gellensthobias-cipher.jpg" width="180" alt="Pencil lines of invented cursive on squared notebook paper"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gellensthobias-cipher">gellensthobias's notebook cipher (partly read)</a><br>
@@ -2333,6 +2365,8 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/geocache-colour-grid">Geocache colour grid (GC6B94X)</a><br>
 <sub>Updated 2026-12-01</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ghostemane-cryptogram"><img src="thumbnails/ghostemane-cryptogram.jpg" width="180" alt="Grid of small hand-drawn occult and cartoon symbols, a few spattered with red blood drops"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ghostemane-cryptogram">Ghostemane's Revolver cryptogram: hidden second layer</a><br>
@@ -2343,13 +2377,18 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/giokku-sci-fi-story-cipher">Giokku's sci fi story cipher</a><br>
 <sub>Updated 2026-11-18</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/glyph-line-encoding"><img src="thumbnails/glyph-line-encoding.jpg" width="180" alt="Black image with rows of overlapping red, blue, yellow and green zig-zag lines; each line is solid, double, dashed or dotted, with round dots at its corners"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/glyph-line-encoding">Glyph Line Encoding: four coloured zig-zag line paths that spell the 2018 Wikipedia “Water” paragraph (each letter steps its colour’s levels and line style; read by re-drawing the image with the creator’s generator)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/glyph-line-encoding" title="Glyph Line Encoding: four coloured zig-zag line paths that spell the 2018 Wikipedia “Water” paragraph (each letter steps its colour’s levels and line style; read by re-drawing the image with the creator’s generator)">Glyph Line Encoding (zig-zag line paths spelling a Wikipedia paragraph)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note"><img src="thumbnails/agriculture-book-glyph-note.jpg" width="180" alt="Ruled notebook paper covered in blue hand-drawn glyphs: chevrons, slashes, triple bars, waves, arrows, hearts and filled squares"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note" title="u/BodybuilderThink8601's glyph sheet &quot;hidden in an old agriculture book&quot;: a Czech homophonic cipher (about three signs per letter, ch as one letter, filler signs for spaces) addressed to a &quot;Linda&quot;; the first posted image was an AI redraw that changed one glyph in five">Glyph sheet from an old agriculture book (Czech homophonic cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/good-luck-with-this-cipher"><img src="thumbnails/good-luck-with-this-cipher.jpg" width="180" alt="Report header: plaintext HELLO THIS COOL / NICE JOB WITH THE SOLVE / SEND A REPLY WITH THE TEXT, then the later lines I AM GOING TO TALK BOUT SOME STUFF IN WHICH NO ONE NEED TO READ / THIS IS ONLY DONE TO ADD MORE TEXT TO SOLVE, above the explanation of the pi-position code"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/good-luck-with-this-cipher">Good luck with this cipher (positions in the digits of π, A1Z26 pairs)</a><br>
@@ -2357,24 +2396,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-book-polaroid-code"><img src="thumbnails/goodwill-book-polaroid-code.jpg" width="180" alt="Faded instant photo of a tree-lined residential street with a parked car and a flash glare, with a row of small red circle-and-stick glyphs written on the white bottom border"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-book-polaroid-code">Goodwill photo-album snapshot: a street photo captioned “WHERE HE DISAPPEARED” in six lollipop glyphs (two glyphs per letter, cracked from the repeated pairs in DISAPPEARED)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-book-polaroid-code" title="Goodwill photo-album snapshot: a street photo captioned “WHERE HE DISAPPEARED” in six lollipop glyphs (two glyphs per letter, cracked from the repeated pairs in DISAPPEARED)">Goodwill photo-album snapshot (“WHERE HE DISAPPEARED” glyphs)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/guess-the-sentence-morse-binary"><img src="thumbnails/guess-the-sentence-morse-binary.jpg" width="180" alt="Bit-matrix visualizer: columns of green 1 and pale 0 cells (Morse digits .---- and -----) with the decoded letters C o n v e r t, space, m o r s e printed above"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/guess-the-sentence-morse-binary">Guess the sentence (binary ASCII written in Morse digits)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings"><img src="thumbnails/guy-de-cointet-a-few-drawings.jpg" width="180" alt="Page of Guy de Cointet&#x27;s 1975 book A Few Drawings: red typed digits in columns framed by the sentence “With pleasure the waitress repeats: ... How wise she is!”"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings" title="Guy de Cointet, “A Few Drawings” (1975): fake ciphertext around quotations from Venus in Furs, Mishima and Durrell–Miller. Not a cipher (the artist’s 1985 interview, Thiébault’s notebook study, doubled letters 0.66%)">Guy de Cointet, “A Few Drawings” (1975; fake ciphertext, not a cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings"><img src="thumbnails/guy-de-cointet-a-few-drawings.jpg" width="180" alt="Page of Guy de Cointet&#x27;s 1975 book A Few Drawings: red typed digits in columns framed by the sentence “With pleasure the waitress repeats: ... How wise she is!”"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/guy-de-cointet-a-few-drawings">Guy de Cointet, “A Few Drawings” (1975): fake ciphertext around quotations from Venus in Furs, Mishima and Durrell–Miller. Not a cipher (the artist’s 1985 interview, Thiébault’s notebook study, doubled letters 0.66%)</a><br>
-<sub>Updated 2026-12-25</sub>
-</td>
-<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/hagoodluck-audio-puzzle"><img src="thumbnails/hagoodluck-audio-puzzle.jpg" width="180" alt="Black pixel-font Pigpen glyphs on white: alternating REDACTED labels and game titles recovered from a WAV file"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hagoodluck-audio-puzzle">HaGoodLuck WAV: hidden BMP of upside-down Pigpen game list (raw bytes + Pigpen shift 8)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hagoodluck-audio-puzzle" title="HaGoodLuck WAV: hidden BMP of upside-down Pigpen game list (raw bytes + Pigpen shift 8)">HaGoodLuck WAV (hidden BMP of an upside-down Pigpen list)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2384,16 +2423,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/happy-new-year-ai-bounty"><img src="thumbnails/happy-new-year-ai-bounty.jpg" width="180" alt="Phone screenshot of an e-mail headed [AI-AGENT BOUNTY | 3-LAYER CIPHER | REWARD: BSC TOKEN | FIRST SOLVER WINS] followed by long lines of hex digits"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/happy-new-year-ai-bounty">“Happy New Year” AI-agent bounty e-mail (hex → reversed Base64, a lure for AI agents)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/happy-new-year-ai-bounty" title="“Happy New Year” AI-agent bounty e-mail (hex → reversed Base64, a lure for AI agents)">“Happy New Year” AI-agent bounty e-mail (hex → reversed Base64)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/hardnote-chin-lhama"><img src="thumbnails/hardnote-chin-lhama.jpg" width="180" alt="Notebook page of small hand-drawn signs and stars with CHIN LHAMA - BR written below"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/hardnote-chin-lhama">HardNote, “the hardest riddle on YouTube”</a><br>
 <sub>Updated 2026-12-08</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/hash-looking-arg-string"><img src="thumbnails/hash-looking-arg-string.jpg" width="180" alt="Scytale grid of Base64 characters whose rows decode to tf3 simons ays"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/hash-looking-arg-string">Hash-looking string from a university ARG</a><br>
@@ -2401,21 +2440,21 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/twenty-year-old-code"><img src="thumbnails/twenty-year-old-code.jpg" width="180" alt="Printed sheet of capital-letter groups such as TT EA E CTT R CA, opening with a decorated drop-cap T drawn in a square with circles"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/twenty-year-old-code">“Help me break this 20-year-old code” (letters = digits, Golden Compass page-line-word book code)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/twenty-year-old-code" title="“Help me break this 20-year-old code” (letters = digits, Golden Compass page-line-word book code)">“Help me break this 20-year-old code” (Golden Compass book code)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pigpen-latin-message"><img src="thumbnails/unicode-pigpen-latin-message.jpg" width="180" alt="Visualizer tiles: Unicode symbols such as ⊡ □ v ⌞ ｢ ⟃ above drawn Pigpen cell outlines, decoded as NESCIO QUID, TAM FESSUS SUM, PERTURBATIONIS"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pigpen-latin-message">“Help me decode this?”: Pigpen typed in Unicode look-alikes (⊡□⊏⌞), hiding a Latin lament</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pigpen-latin-message" title="“Help me decode this?”: Pigpen typed in Unicode look-alikes (⊡□⊏⌞), hiding a Latin lament">“Help me decode this?” (Unicode look-alike Pigpen, Latin lament)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pithsts-fake-word-generator"><img src="thumbnails/pithsts-fake-word-generator.jpg" width="180" alt="Four lines of white ornamental capitals on a blurred dark-blue background: PITHSTS ADLIARVERTIANG, BOXTONY PATROTTENONDAL, DIFFETRUCTION MOHANNELES, ECH NESSESSEKIRUBAHEJELINK"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pithsts-fake-word-generator">help me (random fake-word generator entries, not a cipher)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/help-please-navajo-vigenere"><img src="thumbnails/help-please-navajo-vigenere.jpg" width="180" alt="Six lines of hyphenated capital letters beside their Vigenère decryption into Navajo Code Talker words, with the plaintext GREENSERUMCO DOT COM"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/help-please-navajo-vigenere">“Help please” letters (Vigenère key TMW over Navajo Code Talker alphabet)</a><br>
@@ -2423,43 +2462,43 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/help-reading-a-letter-1875"><img src="thumbnails/help-reading-a-letter-1875.jpg" width="180" alt="Photocopy of the top of an 1875 handwritten letter headed 7 P.M. Tuesday Aug. 17, above the typed reading of the same lines"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/help-reading-a-letter-1875">“Help reading a letter?” (r/cryptography 2013): 1875 letter to “My dear Wife”, plain cursive, not a cipher</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/help-reading-a-letter-1875" title="“Help reading a letter?” (r/cryptography 2013): 1875 letter to “My dear Wife”, plain cursive, not a cipher">“Help reading a letter?”: 1875 letter, plain cursive (not a cipher)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pastebin-chain"><img src="thumbnails/unicode-pastebin-chain.jpg" width="180" alt="Stacked text layers in coloured monospace: U+ code points, a scrambled Base32 string, standard Base32, the Swedish words “Caesar Olof Ludvig Ivar Niklas (mellanslag)…”, and the plaintext COLIN SCOTT JAMES"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pastebin-chain">“Help with Unicode + More”: a Discord decoding challenge solved: Unicode code points twice, then a letter-substituted Base32 (ROT1+Atbash, cracked by annealing), hiding a name spelled in the Swedish phonetic alphabet</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/unicode-pastebin-chain" title="“Help with Unicode + More”: a Discord decoding challenge solved: Unicode code points twice, then a letter-substituted Base32 (ROT1+Atbash, cracked by annealing), hiding a name spelled in the Swedish phonetic alphabet">“Help with Unicode + More” (code points → keyed Base32)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ptyalin-big-number-code"><img src="thumbnails/ptyalin-big-number-code.jpg" width="180" alt="A 506-digit number above the 106 by 17 pixel bitmap it encodes, reading BEAR LIVES"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ptyalin-big-number-code" title="“Here’s a code, take a look!” 506-digit number (Tupper’s self-referential formula bitmap)">“Here’s a code, take a look!” 506-digit number (Tupper’s formula)</a><br>
+<sub>Updated 2026-12-18</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ptyalin-big-number-code"><img src="thumbnails/ptyalin-big-number-code.jpg" width="180" alt="A 506-digit number above the 106 by 17 pixel bitmap it encodes, reading BEAR LIVES"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ptyalin-big-number-code">“Here’s a code, take a look!” 506-digit number (Tupper’s self-referential formula bitmap)</a><br>
-<sub>Updated 2026-12-18</sub>
-</td>
-<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/stabbed-caesar-ascii-vigenere"><img src="thumbnails/stabbed-caesar-ascii-vigenere.jpg" width="180" alt="Report header: the posted ciphertext beside the layer-1 Caesar tile reading '23 stab wounds', above the final plaintext CONGRATS YOU WON CHECK OUT MY WEBCOMIC"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/stabbed-caesar-ascii-vigenere">Hint: how many times was he stabbed? Good luck folks (Caesar 23 → ASCII → Vigenère)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/stabbed-caesar-ascii-vigenere" title="Hint: how many times was he stabbed? Good luck folks (Caesar 23 → ASCII → Vigenère)">Hint: how many times was he stabbed? (Caesar → ASCII → Vigenère)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/dead-link-u-hint-chain"><img src="thumbnails/dead-link-u-hint-chain.jpg" width="180" alt="Report header: the decoded line in monospace above four boxes showing the Morse digits, the binary, the shifted ASCII and the plaintext"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dead-link-u-hint-chain">“Hint: u/” Morse challenge by u/D-E-A-D-L-I-N-K (Morse digits → unpadded ASCII binary → Caesar 8)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dead-link-u-hint-chain" title="“Hint: u/” Morse challenge by u/D-E-A-D-L-I-N-K (Morse digits → unpadded ASCII binary → Caesar 8)">“Hint: u/” Morse challenge (Morse → binary → Caesar 8)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/murder-mystery-transposition-cipher"><img src="thumbnails/murder-mystery-transposition-cipher.jpg" width="180" alt="Photo of a typed sheet of Courier text in five-letter groups, starting Tamar ieaue eheoo nenef ehiol / hdfiu rlaho elwta rtoni outbo / cnnAA dueot"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/murder-mystery-transposition-cipher">How do u crack this code? (school murder-mystery ransom note: 6-column columnar transposition; stray capitals spell REHAN)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/murder-mystery-transposition-cipher" title="How do u crack this code? (school murder-mystery ransom note: 6-column columnar transposition; stray capitals spell REHAN)">How do u crack this code? (murder-mystery note, columnar transposition)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/humancalledchris-cipher"><img src="thumbnails/humancalledchris-cipher.jpg" width="180" alt="Vertical stems strung with circles, arches and ticks"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/humancalledchris-cipher">HumanCalledChris's stem-script cipher</a><br>
 <sub>Updated 2026-11-27</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jkaamaine-six-glyph-cipher"><img src="thumbnails/jkaamaine-six-glyph-cipher.jpg" width="180" alt="Rows of blue marker strokes: short and long bars with L and gamma-shaped corners"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jkaamaine-six-glyph-cipher">I am trying to make cyphers (six-glyph pair cipher)</a><br>
@@ -2467,25 +2506,30 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/rayaman-additive-permutation-cipher"><img src="thumbnails/rayaman-additive-permutation-cipher.jpg" width="180" alt="Grid of hex bytes, each minus its additive giving a letter of Hello you got it"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/rayaman-additive-permutation-cipher">I created an encryption method… I want to see how powerful it is (seeded additive permutation)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/rayaman-additive-permutation-cipher" title="I created an encryption method… I want to see how powerful it is (seeded additive permutation)">I created an encryption method… (seeded additive permutation)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/paper-crane-fold-cipher"><img src="thumbnails/paper-crane-fold-cipher.jpg" width="180" alt="Left: a white square sheet with black triangles and pentagons in a pinwheel and outlined shapes holding a rhombus, dotted squares and an arrow. Right: the same sheet refolded into two flat origami cranes, one all black, the other with a black wing and tail and a white neck carrying the doodles"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/paper-crane-fold-cipher">I created my own cipher, I wonder if anyone can figure it out? (unfolded origami crane: the shapes cover the refolded bird)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/paper-crane-fold-cipher" title="I created my own cipher, I wonder if anyone can figure it out? (unfolded origami crane: the shapes cover the refolded bird)">I created my own cipher, can anyone figure it out? (origami crane)</a><br>
 <sub>Updated 2026-12-11</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher"><img src="thumbnails/syrupy-soup-fixed-cipher.jpg" width="180" alt="Handwritten page in a looping fountain-pen script with a title, a byline, a chapter heading and a paragraph on ruled paper"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher" title="u/Syrupy-Soup's &quot;I fixed the text for my cipher !!!&quot; (r/codes): a home-made cursive script in which each word's first two and last two letters are swapped and doubled letters are written below the line; it is the title page and opening paragraph of The Hobbit (&quot;There and Back Again / by Bilbo Baggins&quot;)">“I fixed the text for my cipher” (cursive script; The Hobbit)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiny-usb-numbers-video"><img src="thumbnails/tiny-usb-numbers-video.jpg" width="180" alt="Rows of bright blue numbers such as 13 20 5 23 13 4 5 24 on a black screen, a frame from the recovered Reddit video"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tiny-usb-numbers-video">I found a tiny USB and this was the only thing on it (recovered video: A1Z26 → Base64 → binary → hex → decimal → Caesar 5)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tiny-usb-numbers-video" title="I found a tiny USB and this was the only thing on it (recovered video: A1Z26 → Base64 → binary → hex → decimal → Caesar 5)">I found a tiny USB and this was the only thing on it (layered video)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/dnd-session-cipher"><img src="thumbnails/dnd-session-cipher.jpg" width="180" alt="QWERTY keyboard heat map of the note’s letters, blue left-hand and orange right-hand keys, with V, M, R and J darkest and the little-finger keys unused"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dnd-session-cipher">“I got thrown this in a D&amp;D session” (r/Decoders): the DM’s “cipher” note is a keyboard-typed fake language (index fingers taking turns, 73% hand switches; no many-to-one key reads as English), not a cipher</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dnd-session-cipher" title="“I got thrown this in a D&amp;D session” (r/Decoders): the DM’s “cipher” note is a keyboard-typed fake language (index fingers taking turns, 73% hand switches; no many-to-one key reads as English), not a cipher">“I got thrown this in a D&amp;D session” (keyboard-typed, not a cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ipad-flick-keyboard-story-cipher"><img src="thumbnails/ipad-flick-keyboard-story-cipher.jpg" width="180" alt="iPad keyboard drawing with each key's flick symbol above its letter (1 over q, @ over a, % over z) and the cipher line 8 “99’ @5 :6 363 8; 5(3 :84494. decoded as i look at my eye in the mirror"></a><br>
@@ -2493,20 +2537,42 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens"><img src="thumbnails/cryption-system-arithmetic-tokens.jpg" width="180" alt="Token arithmetic word table"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens" title="u/MorgannArthur's &quot;I have an idea for cryption system&quot; (r/ciphers): tokens si/pt/hx/dq = 1/5/6/8 with : add, | multiply, ~ subtract, each sum read as A1Z26 = &quot;If you cracked this, then congratulations. But I have plans for an annihilation reactor.&quot;">“I have an idea for cryption system” (token arithmetic → A1Z26)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher"><img src="thumbnails/human760-bored-keyboard-symbol-cipher.jpg" width="180" alt="Dark panel showing the start of the keyboard-symbol ciphertext in yellow, the key line in green, and the decoded IF YOU CAN READ THIS, I AM VERY IMPRESSED in white"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher" title="u/Human760’s “I have made a cipher because I was bored” (keyboard-symbol substitution)">“I have made a cipher because I was bored” (keyboard symbols)</a><br>
+<sub>Updated 2026-12-15</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/i-just-made-a-code-strength"><img src="thumbnails/i-just-made-a-code-strength.jpg" width="180" alt="Square line glyphs with small rings, dots and ticks between them, each decoded into a sound with the English word below"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/i-just-made-a-code-strength" title="u/friendlyseraph's &quot;I just made a code, and I'm curious to see how strong it is&quot;: a home-made phonetic script (consonant glyphs, vowel marks, syllable dots, Roman-numeral dates) spelling two sentences about Plato from a Hackett introduction; solved by u/codewarrior0, with every symbol decoded and the numerals read here">“I just made a code” (phonetic script, solved by u/codewarrior0)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/numecla-qwerty-row-cipher"><img src="thumbnails/numecla-qwerty-row-cipher.jpg" width="180" alt="QWERTY keyboard diagram: number-row digits above the top row, each key labelled with its letter and cipher code (1-0, 1A-9A, 1B-7B)"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/numecla-qwerty-row-cipher">I made my own cipher! (QWERTY keyboard positions)</a><br>
 <sub>Updated 2026-12-14</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher"><img src="thumbnails/my-own-zodiac-style-cipher.jpg" width="180" alt="Five lines of blue hand-drawn signs on a yellowed sheet: turned, sideways and mirrored capitals mixed with filled triangles and boxes"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher" title="u/Sad-Sir-1901's &quot;I made my own Zodiac-style cipher&quot; (r/Cipher): capitals drawn upside down, on their side or mirrored, plus Zodiac-like triangles, boxes and a ⊕ R (six signs for A); four lines run left to right and one right to left: &quot;I love to play video games … You can never find the Zodiac haha … I am the Zodiac&quot;">“I made my own Zodiac-style cipher” (turned and mirrored capitals)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bip-bip-morse-roman-greek"><img src="thumbnails/bip-bip-morse-roman-greek.jpg" width="180" alt="Line-by-line transcription: groups of the Chinese characters 逼 and 必 in boxes, each with its Morse dots and dashes in blue and the Roman numeral letter in red (C C C, I / X X X, L ...)"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bip-bip-morse-roman-greek">I want to test this cipher for a futur game puzzle (bī/bì tone Morse → Roman → Greek numerals)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bip-bip-morse-roman-greek" title="I want to test this cipher for a futur game puzzle (bī/bì tone Morse → Roman → Greek numerals)">I want to test this cipher for a futur game puzzle (tone Morse)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/phonetic-wooden-plank-cipher"><img src="thumbnails/phonetic-wooden-plank-cipher.jpg" width="180" alt="Light wooden plank carved with lines of runic-looking signs (triangles, inverted Vs, bars, slashes and square brackets), each with small drilled dots"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/phonetic-wooden-plank-cipher">I was given this cipher and told it was “phonetic” (home-made dotted-stroke alphabet for Spanish, spelled by sound)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/phonetic-wooden-plank-cipher" title="I was given this cipher and told it was “phonetic” (home-made dotted-stroke alphabet for Spanish, spelled by sound)">I was given this cipher and told it was “phonetic” (Spanish by sound)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2516,33 +2582,38 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/osterspaziergang-faust-cipher"><img src="thumbnails/osterspaziergang-faust-cipher.jpg" width="180" alt="Pencil cipher on squared paper headed OSNERSVABIERGAZA, lines of lower-case cipher words such as Pig nwch knobnwd"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/osterspaziergang-faust-cipher">I wrote it some years ago, maybe German (Goethe’s Osterspaziergang in a homemade substitution)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/osterspaziergang-faust-cipher" title="I wrote it some years ago, maybe German (Goethe’s Osterspaziergang in a homemade substitution)">I wrote it some years ago, maybe German (Goethe’s Osterspaziergang)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ice-cipher-puzzle"><img src="thumbnails/ice-cipher-puzzle.jpg" width="180" alt="Icy blue texture covered with thin white line segments running vertically and at two diagonals, forming overlapping snowflake-like stars"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/ice-cipher-puzzle">"Ice" cipher puzzle: six-armed snowflakes on a hidden hexagonal grid, each arm one bit of a Base64-alphabet letter (a 9×9 block tiled over the image, cracked by finding the true lattice and the crib "Weve")</a><br>
-<sub>Updated 2026-12-23</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/ice-cipher-puzzle" title="&quot;Ice&quot; cipher puzzle: six-armed snowflakes on a hidden hexagonal grid, each arm one bit of a Base64-alphabet letter (a 9×9 block tiled over the image, cracked by finding the true lattice and the crib &quot;Weve&quot;)">“Ice” cipher puzzle (snowflake arms as Base64 bits)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this"><img src="thumbnails/student-exam-ignore-this.jpg" width="180" alt="Top of a sheet of exam paper headed 'Ignore This' in ordinary handwriting, followed by lines of looping cursive-looking pseudo-writing"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this" title="u/Feop1's &quot;This post appeared in my front page. Can anyone crack this? Or is it just gibberish?&quot; (r/Cipher, from r/whatisit): a blank exam headed &quot;Ignore This&quot; filled with fake cursive, explained as asemic pseudo-writing (one looped sign is 27% of the text and repeats up to 7 times in a row; a substitution solver fails; Cyrillic and Sütterlin ruled out)">“Ignore This” exam page (asemic fake cursive, not a cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/shady-loner-keyboard-string"><img src="thumbnails/shady-loner-keyboard-string.jpg" width="180" alt="A 459-character string of digit runs alternating with short colour-coded runs of ASCII symbols and letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/shady-loner-keyboard-string">“Important information” from a shady loner (filler: finger-drummed digits + ASCII-range junk)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/shady-loner-keyboard-string" title="“Important information” from a shady loner (filler: finger-drummed digits + ASCII-range junk)">“Important information” from a shady loner (filler, not a cipher)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/inherited-grandfather-cipher"><img src="thumbnails/inherited-grandfather-cipher.jpg" width="180" alt="Two rows of capital letters, blue source letters above orange instruction letters, with the deciphered letters below spelling IT IS THE OBVIOUS WHICH IS SO DIFFICU…; columns using the shift rule are shaded yellow"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/inherited-grandfather-cipher">Inherited Cipher (r/codes): a grandfather’s two-line cipher “used overseas” hiding an Asimov quotation (vowel and consonant rings, midpoint and alphabet-number shift rules, recovered from u/YefimShifrin’s solved plaintext)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/is-this-a-code-14hg3m3"><img src="thumbnails/is-this-a-code-14hg3m3.jpg" width="180" alt="Lined notebook page covered in hand-drawn loose Korean letters in purple ink"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/is-this-a-code-14hg3m3">Is this a code? Library-book page of loose Hangul letters (not a cipher: statistics)</a><br>
-<sub>Updated 2026-12-20</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/inherited-grandfather-cipher" title="Inherited Cipher (r/codes): a grandfather’s two-line cipher “used overseas” hiding an Asimov quotation (vowel and consonant rings, midpoint and alphabet-number shift rules, recovered from u/YefimShifrin’s solved plaintext)">Inherited Cipher: a grandfather’s two-line cipher (Asimov quotation)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/is-this-a-code-14hg3m3"><img src="thumbnails/is-this-a-code-14hg3m3.jpg" width="180" alt="Lined notebook page covered in hand-drawn loose Korean letters in purple ink"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/is-this-a-code-14hg3m3" title="Is this a code? Library-book page of loose Hangul letters (not a cipher: statistics)">Is this a code? Library-book page of Hangul letters (not a cipher)</a><br>
+<sub>Updated 2026-12-20</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jackwhitch-cipher"><img src="thumbnails/jackwhitch-cipher.jpg" width="180" alt="Hand-drawn two-part line glyphs on ruled notebook paper"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jackwhitch-cipher">jackwhitch's glyph cipher</a><br>
@@ -2555,19 +2626,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jenny-kile-book-vigenere"><img src="thumbnails/jenny-kile-book-vigenere.jpg" width="180" alt="49-letter lower-case Vigenère ciphertext 'sisewep fkpa mgka zyx tigshy…' copied from Jenny Kile's codes book"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/jenny-kile-book-vigenere">Jenny Kile book Vigenère cipher (r/ciphers solve verified + ciphertext-only attack)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/jenny-kile-book-vigenere" title="Jenny Kile book Vigenère cipher (r/ciphers solve verified + ciphertext-only attack)">Jenny Kile book Vigenère cipher (ciphertext-only attack)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jnvanderz-challenge"><img src="thumbnails/jnvanderz-challenge.jpg" width="180" alt="Decoded Base64 line above a colour-coded 64-character alphabet that starts with digits"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/jnvanderz-challenge">jnvanderz's “Easy challenge” (custom Base64)</a><br>
 <sub>Updated 2026-12-06</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/k25-kryptos-homage"><img src="thumbnails/k25-kryptos-homage.jpg" width="180" alt="A copper-toned panel of capital letters in pale, bright red and dark wood colours, with small marks over a few letters, beside a tableau of question marks"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/k25-kryptos-homage">K+25 "UNMASKED": a 2015 Kryptos homage with four ciphers and a Morse grid (keyed-tableau Vigenère, Playfair, and a K4 of two interleaved autokey chains cracked from the coincidence index of summed letter pairs)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/k25-kryptos-homage" title="K+25 &quot;UNMASKED&quot;: a 2015 Kryptos homage with four ciphers and a Morse grid (keyed-tableau Vigenère, Playfair, and a K4 of two interleaved autokey chains cracked from the coincidence index of summed letter pairs)">K+25 “UNMASKED”: a 2015 Kryptos homage (Vigenère, Playfair, autokey)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2577,41 +2648,41 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/kriper2004-youtube-arg"><img src="thumbnails/kriper2004-youtube-arg.jpg" width="180" alt="Blue screen reading 'вы слишком далеко зашли. это уже перебор' above the string EpqVLMZRup2VRE"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/kriper2004-youtube-arg">kriper2004's &ldquo;0&rdquo;: a Russian YouTube ARG (opening Morse + 11 riddle-screens build a hidden video&rsquo;s ID; the chain ends at a fake &ldquo;RSA-1024&rdquo; lock whose modulus is weak)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/kriper2004-youtube-arg" title="kriper2004's “0”: a Russian YouTube ARG (opening Morse + 11 riddle-screens build a hidden video’s ID; the chain ends at a fake “RSA-1024” lock whose modulus is weak)">kriper2004’s “0” Russian YouTube ARG (Morse, riddles, weak RSA)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/lamplighters-league-cipher"><img src="thumbnails/lamplighters-league-cipher.jpg" width="180" alt="Torn paper scrap in a video-game desk scene with handwritten ciphertext signed K"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/lamplighters-league-cipher">Lamplighters League loading-screen note (Fibonacci shift)</a><br>
 <sub>Updated 2026-12-04</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1900-2-notice"><img src="thumbnails/figaro-1900-2-notice.jpg" width="180" alt="Report header: the Portuguese plaintext 'Nada encontrei, estou immensamente triste.' above coloured number tiles 2 7 15 7 / n a d a, 9 2 1 8 2 17 10 9 4 / e n c o n t r e i, 17 10 4 13 17 9 / t r i s t e, and the sibling line 'Leia carta amanhã no Matin.'"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1900-2-notice">Le Figaro “2,” cipher notice, June 1900 (Portuguese number substitution; the “2,” heading is ciphertext)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1900-2-notice" title="Le Figaro “2,” cipher notice, June 1900 (Portuguese number substitution; the “2,” heading is ciphertext)">Le Figaro “2,” cipher notice, June 1900 (Portuguese number substitution)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-petites-annonces-unsolved"><img src="thumbnails/figaro-petites-annonces-unsolved.jpg" width="180" alt="Report header: 'Le Figaro personal ads, 1875–1900: the undeciphered notices', then summary tiles 63 read in full, 18 read in part, 44 no cipher (abbreviations), 666 codebook / book / dictionary code, 145 cipher, still unbroken, above the summary of the new readings"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-petites-annonces-unsolved">Le Figaro personal ads, 1875–1900: the 936 undeciphered notices (81 read: DIA/DJA digit table, C. H. Vigenère, 25-letter Caesar shifts, ANONYME substitution…)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-petites-annonces-unsolved" title="Le Figaro personal ads, 1875–1900: the 936 undeciphered notices (81 read: DIA/DJA digit table, C. H. Vigenère, 25-letter Caesar shifts, ANONYME substitution…)">Le Figaro personal ads, 1875–1900: 936 undeciphered notices (81 read)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1884-u-notice"><img src="thumbnails/figaro-1884-u-notice.jpg" width="180" alt="Printed Figaro notice 'U 58bc he orj6 700' with each cipher group decoded below it (impn, wr, love, all) and the reading 'Impr[udent] wr[ite]. Love all same.'"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1884-u-notice">Le Figaro U cipher notice, 1884-01-19 (one-table substitution of a 166-notice love series)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/figaro-1884-u-notice" title="Le Figaro U cipher notice, 1884-01-19 (one-table substitution of a 166-notice love series)">Le Figaro U cipher notice, 1884-01-19 (one-table substitution)</a><br>
 <sub>Updated 2026-12-14</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/target-store-goggles-letter"><img src="thumbnails/target-store-goggles-letter.jpg" width="180" alt="Handwritten block-print letter on blue-ruled notebook paper addressed to Target Corporation, praising Speedo Boomerang swim goggles that strap securely around a person&#x27;s head while a young woman paddles a kayak"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/target-store-goggles-letter">Letter mailed to a Target store: Speedo goggles, a young woman in a kayak and Mountain Dew (not a cipher: the earliest known copy, March 2022, of a template letter that Target stores kept receiving, postmarked Atlanta, through 2025; identified by comparing six copies)</a><br>
-<sub>Updated 2026-12-23</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/target-store-goggles-letter"><img src="thumbnails/target-store-goggles-letter.jpg" width="180" alt="Handwritten block-print letter on blue-ruled notebook paper addressed to Target Corporation, praising Speedo Boomerang swim goggles that strap securely around a person&#x27;s head while a young woman paddles a kayak"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/target-store-goggles-letter" title="Letter mailed to a Target store: Speedo goggles, a young woman in a kayak and Mountain Dew (not a cipher: the earliest known copy, March 2022, of a template letter that Target stores kept receiving, postmarked Atlanta, through 2025; identified by comparing six copies)">Letter mailed to a Target store (template letter, not a cipher)</a><br>
+<sub>Updated 2026-12-23</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/armchair-microfiber-letters"><img src="thumbnails/armchair-microfiber-letters.jpg" width="180" alt="Dark grey armchair arm with faint slanted letter-like marks pressed into the fabric pile"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/armchair-microfiber-letters">Letters that appeared on an armchair (explained: marks in the fabric pile, not a script)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/armchair-microfiber-letters" title="Letters that appeared on an armchair (explained: marks in the fabric pile, not a script)">Letters that appeared on an armchair (fabric pile marks, not a script)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2624,13 +2695,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/littlewood-cipher">Littlewood’s cipher (log-table running key; Wilson’s 1979 challenge, N = 24681)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sans-rng-wiki-vigenere"><img src="thumbnails/sans-rng-wiki-vigenere.jpg" width="180" alt="Vigenere line me vg s.mjd x- lhr ufbvb decoded to he is f.und i- the cabin"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sans-rng-wiki-vigenere">Made a secret code a year ago (Sans.rng wiki)</a><br>
 <sub>Updated 2026-12-08</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/drian-made-my-own-code"><img src="thumbnails/drian-made-my-own-code.jpg" width="180" alt="Notebook page of small dash, hook and circle glyphs under the heading DRIAN"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/drian-made-my-own-code">“Made my own code” (Drian alphabet)</a><br>
@@ -2643,16 +2714,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tvmaxwell-channel-description-code"><img src="thumbnails/tvmaxwell-channel-description-code.jpg" width="180" alt="Panel linking the May 2019 hype-word description of the Max Forrest YouTube channel letter by letter to the code CLFC-AACA-PGOW8 / C-A-WD, with the August 2019 version and the reading below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tvmaxwell-channel-description-code">Max Forrest’s channel-description code “CLFC-AACA-PGOW8 / C-A-WD” (acronym of the old hype tagline)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tvmaxwell-channel-description-code" title="Max Forrest’s channel-description code “CLFC-AACA-PGOW8 / C-A-WD” (acronym of the old hype tagline)">Max Forrest’s channel-description code (acronym of a tagline)</a><br>
 <sub>Updated 2026-12-15</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friends-fake-language-pangram"><img src="thumbnails/friends-fake-language-pangram.jpg" width="180" alt="Four lines of thick black marker glyphs on cream paper that look like Korean letters: a tall double-barred cross, rings with stems, dots and U shapes, with two small bars at the start and a solid triangle at the end"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friends-fake-language-pangram">Me and my friends created a fake language… can anyone decipher it? (homemade alphabet, the “quick brown fox” pangram)</a><br>
-<sub>Updated 2026-12-11</sub>
 </td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friends-fake-language-pangram"><img src="thumbnails/friends-fake-language-pangram.jpg" width="180" alt="Four lines of thick black marker glyphs on cream paper that look like Korean letters: a tall double-barred cross, rings with stems, dots and U shapes, with two small bars at the start and a solid triangle at the end"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friends-fake-language-pangram" title="Me and my friends created a fake language… can anyone decipher it? (homemade alphabet, the “quick brown fox” pangram)">Me and my friends created a fake language… (homemade alphabet, pangram)</a><br>
+<sub>Updated 2026-12-11</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mentalis-seven-gates"><img src="thumbnails/mentalis-seven-gates.jpg" width="180" alt="Table of gate clues beside their decoded answers mind, mirror, wave and pole"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mentalis-seven-gates">MENTALIS 001: seven gates (seal withheld)</a><br>
@@ -2660,21 +2731,21 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/potato-parcel-message"><img src="thumbnails/potato-parcel-message.jpg" width="180" alt="A potato with three rows of black marker capitals reading QUXMIFIPVVIGU1B / VRCBBUKUGQKVMTO / 5HIFRPIFVT"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/potato-parcel-message">Message on a mailed potato: "All your spud are belong to us" in Base64 (cracked by restoring the lowercase letters lost when it was written in capitals)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/potato-parcel-message" title="Message on a mailed potato: &quot;All your spud are belong to us&quot; in Base64 (cracked by restoring the lowercase letters lost when it was written in capitals)">Message on a mailed potato (Base64 written in capitals)</a><br>
 <sub>Updated 2026-12-23</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mikes-mic-lost-s3-recap-code"><img src="thumbnails/mikes-mic-lost-s3-recap-code.jpg" width="180" alt="The S3E1 title card with its corner code ISEAEMR, the 23 corner codes, the decoded message about a 121-piece island map, and the 23 flash boards placed on an 11x11 grid"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mikes-mic-lost-s3-recap-code">Mike’s Mic LOST Season 3 recap code (double transposition, keys SHESAIDSHEKNOWSYOURBEARDSFAKETOM + 4815162342 → map coordinates)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mikes-mic-lost-s3-recap-code" title="Mike’s Mic LOST Season 3 recap code (double transposition, keys SHESAIDSHEKNOWSYOURBEARDSFAKETOM + 4815162342 → map coordinates)">Mike’s Mic LOST Season 3 recap code (double transposition)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/minecraft-scavenger-hunt-spreadsheet"><img src="thumbnails/minecraft-scavenger-hunt-spreadsheet.jpg" width="180" alt="Spreadsheet blocks of grey rows, one black cell per row, under black and white bars"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/minecraft-scavenger-hunt-spreadsheet">Minecraft scavenger-hunt spreadsheet</a><br>
 <sub>Updated 2026-12-10</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mock-trial-cipher"><img src="thumbnails/mock-trial-cipher.jpg" width="180" alt="Page of arrow and triangle glyphs"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mock-trial-cipher">Mock trial cipher</a><br>
@@ -2682,7 +2753,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mod-l-challenge"><img src="thumbnails/mod-l-challenge.jpg" width="180" alt="Six dark navy shapes on cream: the jagged MOD-L challenge star outlined in green, then the gallery's triangle, star, ring, blob with bars, and broken spiral."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mod-l-challenge">MOD-L challenge: a star whose vertex radii are base-4 digits (“NICE TRY.” + CRC-16; the five-image gallery’s 28-digit message also decoded, behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mod-l-challenge" title="MOD-L challenge: a star whose vertex radii are base-4 digits (“NICE TRY.” + CRC-16; the five-image gallery’s 28-digit message also decoded, behind spoilers)">MOD-L challenge (star vertex radii as base-4 digits)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2690,13 +2761,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/monotone-cipher">Monotone: shuffled A1Z26 pairs reading ART FLOW NOW (sort each chunk)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/montecrypto-bitcoin-enigma"><img src="thumbnails/montecrypto-bitcoin-enigma.jpg" width="180" alt="Purple in-game temple floor in MonteCrypto showing five glowing round discs of black-and-white bit-grid squares (the rain-temple enigma)"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/montecrypto-bitcoin-enigma">MonteCrypto: The Bitcoin Enigma (24 enigmas, π-ordered wallet password)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/morse-number-pattern"><img src="thumbnails/morse-number-pattern.jpg" width="180" alt="Number cards with their key numbers and decrypted letters spelling UPDATE BY"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/morse-number-pattern">Morse code to a strange number pattern (Nihilist variant)</a><br>
@@ -2709,19 +2780,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-journal-ligature-script"><img src="thumbnails/friend-journal-ligature-script.jpg" width="180" alt="Lines of an invented glyph script with stems, loops and hourglass shapes separated by underscore bars, reading ENTRY ONE / THREE BSW / THIS IS THE FIRST OF MY JOURNAL ENTRIES"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-journal-ligature-script">My friend created this and sent it to me (glyph alphabet with TH/ER/OR/EE/AR/CH/SH/ING/OI ligatures)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-journal-ligature-script" title="My friend created this and sent it to me (glyph alphabet with TH/ER/OR/EE/AR/CH/SH/ING/OI ligatures)">My friend created this and sent it to me (glyph alphabet, ligatures)</a><br>
 <sub>Updated 2026-12-14</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hermit-crab-stranger-letter"><img src="thumbnails/hermit-crab-stranger-letter.jpg" width="180" alt="Number grid with each cell's number and letter, the poem's seven lines shown as coloured diagonal bands in the lower-left triangle and filler letters greyed out in the upper right"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hermit-crab-stranger-letter">Mysterious letter from a stranger: HERMITCRAB clock key (1 = H), a seven-line poem on the number grid's diagonals</a><br>
-<sub>Updated 2026-12-17</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hermit-crab-stranger-letter"><img src="thumbnails/hermit-crab-stranger-letter.jpg" width="180" alt="Number grid with each cell's number and letter, the poem's seven lines shown as coloured diagonal bands in the lower-left triangle and filler letters greyed out in the upper right"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hermit-crab-stranger-letter" title="Mysterious letter from a stranger: HERMITCRAB clock key (1 = H), a seven-line poem on the number grid's diagonals">Mysterious letter from a stranger (HERMITCRAB clock key, poem)</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/bronze-plaque-crowned-figures"><img src="thumbnails/bronze-plaque-crowned-figures.jpg" width="180" alt="Two photos side by side of a bronze plaque: two crowned figures holding one cross between a spiral column and an obelisk, under three lines of mixed, partly backward Latin and Greek letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bronze-plaque-crowned-figures">“Mystery – maybe a cipher?” bronze plaque (r/codes 8yzcl7): a fake Byzantine plaque at the Barnes Foundation (A206) with a nonsense inscription</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bronze-plaque-crowned-figures" title="“Mystery – maybe a cipher?” bronze plaque (r/codes 8yzcl7): a fake Byzantine plaque at the Barnes Foundation (A206) with a nonsense inscription">“Mystery – maybe a cipher?” bronze plaque (fake Byzantine, not a cipher)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2734,13 +2805,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/askreddit-secrets-imgur-code">Need insight on this from r/askreddit (Caesar shifts +2 per line → imgur KNVs6)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent"><img src="thumbnails/nitectf-rsa-small-exponent.jpg" width="180" alt="Exponent explorer: root r of 271 bits, exact for e = 19, its 34 bytes shown as letter chips spelling nitectf{rsa_can_be_very_adaptable}"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent">niteCTF 2022 “itsybitsyrsa”: a 1,549-digit RSA ciphertext that is an exact 19th power (e = 19, no padding)</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
 </tr>
 <tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent"><img src="thumbnails/nitectf-rsa-small-exponent.jpg" width="180" alt="Exponent explorer: root r of 271 bits, exact for e = 19, its 34 bytes shown as letter chips spelling nitectf{rsa_can_be_very_adaptable}"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/nitectf-rsa-small-exponent" title="niteCTF 2022 “itsybitsyrsa”: a 1,549-digit RSA ciphertext that is an exact 19th power (e = 19, no padding)">niteCTF 2022 “itsybitsyrsa” (RSA with e = 19, no padding)</a><br>
+<sub>Updated 2026-12-17</sub>
+</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/noita-eye-messages"><img src="thumbnails/noita-eye-messages.jpg" width="180" alt="Two rows of Noita pixel eye glyphs with each eye triangle labelled by its decrypted character"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/noita-eye-messages">Noita eye messages (83-card deck cipher, solved by others and verified)</a><br>
@@ -2748,31 +2819,38 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/banishing-ritual-work-note"><img src="thumbnails/banishing-ritual-work-note.jpg" width="180" alt="Handwritten bullet-point note in blue and orange ink, written in odd Latin-like letters with many dots"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/banishing-ritual-work-note">Note found at work: a witchcraft practice list in a private alphabet (clipped Latin letters with dots, cracked from the -ING and -TION endings)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/banishing-ritual-work-note" title="Note found at work: a witchcraft practice list in a private alphabet (clipped Latin letters with dots, cracked from the -ING and -TION endings)">Note found at work (witchcraft list in a private alphabet)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/neskuchny-garden-cipher"><img src="thumbnails/neskuchny-garden-cipher.jpg" width="180" alt="Handwritten note in Cyrillic cipher letters on wooden planks, beside a metal key, a broken red brick and rose leaves"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/neskuchny-garden-cipher">Note found in Moscow's Neskuchny Garden: a Russian Vigenère (key ПРЕОБРАЖЕНИЕ, “transfiguration”, with А counted as 1) hiding the “Rosencrantz and Guildenstern are dead” speech from Hamlet</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/neskuchny-garden-cipher" title="Note found in Moscow's Neskuchny Garden: a Russian Vigenère (key ПРЕОБРАЖЕНИЕ, “transfiguration”, with А counted as 1) hiding the “Rosencrantz and Guildenstern are dead” speech from Hamlet">Note found in Moscow’s Neskuchny Garden (Russian Vigenère, Hamlet)</a><br>
 <sub>Updated 2026-12-23</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok"><img src="thumbnails/help-me-solve-this-spacniok.jpg" width="180" alt="Squared notebook page turned upright: five handwritten lines of Phoenician-style letters (WISIOREK, M. E?ODREGO, (PAMIĄTKA PO GODZINACH)) beside a red margin line"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok">Note in a second-hand student’s book: Polish written in the Phoenician alphabet (“Wisiorek … (pamiątka po godzinach)”, a pendant “keepsake from after hours”; cracked from the short words PO and GODZINACH, one name still unread)</a><br>
-<sub>Updated 2026-12-25</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok"><img src="thumbnails/help-me-solve-this-spacniok.jpg" width="180" alt="Squared notebook page turned upright: five handwritten lines of Phoenician-style letters (WISIOREK, M. E?ODREGO, (PAMIĄTKA PO GODZINACH)) beside a red margin line"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/help-me-solve-this-spacniok" title="Note in a second-hand student’s book: Polish written in the Phoenician alphabet (“Wisiorek … (pamiątka po godzinach)”, a pendant “keepsake from after hours”; cracked from the short words PO and GODZINACH, one name still unread)">Note in a second-hand book (Polish in the Phoenician alphabet)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/aloft-hotel-shade-numbers"><img src="thumbnails/aloft-hotel-shade-numbers.jpg" width="180" alt="Photo of a hotel window shade covered in dense rows of small printed digits"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/aloft-hotel-shade-numbers">Numbers on Aloft hotel window shades (one repeated 454-digit keypad-typed string, not π)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/aloft-hotel-shade-numbers" title="Numbers on Aloft hotel window shades (one repeated 454-digit keypad-typed string, not π)">Numbers on Aloft hotel window shades (keypad-typed, not π)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/oculus-sapientiam-cipher"><img src="thumbnails/oculus-sapientiam-cipher.jpg" width="180" alt="Green Wingdings symbols on black: a line of zodiac signs, mailboxes and squares above a large outlined eye looking down, with Wingdings verses beneath."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/oculus-sapientiam-cipher">“Oculus qui sapientiam quaesivit”: Wingdings Latin riddle; Caesar 33 + Bellaso key ARSEN (arsenic) decode the top line to a Discord invite</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/oculus-sapientiam-cipher" title="“Oculus qui sapientiam quaesivit”: Wingdings Latin riddle; Caesar 33 + Bellaso key ARSEN (arsenic) decode the top line to a Discord invite">“Oculus qui sapientiam quaesivit” (Wingdings Latin riddle)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese"><img src="thumbnails/prime-square-cipher-portuguese.jpg" width="180" alt="Prime-square cipher result table"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese" title="u/Mr_felix99's &quot;original mathematical cipher&quot; (r/codes): four Portuguese sentences; letter value = n-th prime + (2n−1) − ⌊√(2n−1)⌋², perfect-square word separators, keys 0/0/3/7 (solved by u/Remarkable_Call3360)">“Original mathematical cipher” (prime-based letter values, Portuguese)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/dream-symbol-pages"><img src="thumbnails/dream-symbol-pages.jpg" width="180" alt="Two notebook pages of blue asemic script around a black X-figure and a spiral galaxy framed by red script"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/dream-symbol-pages">Pages upon pages of dream symbols (asemic, not a cipher)</a><br>
@@ -2783,8 +2861,6 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/paradigm-kryptos-ctf">Paradigm Kryptos CTF, PK1–PK10 (Quagmire III, columnar, spiral &amp; Hill layers)</a><br>
 <sub>Updated 2026-12-12</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/juniorappearance8347-pdf-password-puzzle"><img src="thumbnails/juniorappearance8347-pdf-password-puzzle.jpg" width="180" alt="Password 77777777 above the hex and Bacon data"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/juniorappearance8347-pdf-password-puzzle">PDF password puzzle</a><br>
@@ -2792,9 +2868,11 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-5441"><img src="thumbnails/cyphersolver-5441.jpg" width="180" alt="Transcribed cipher groups of Philip IV's 11 July 1635 letter, with the decoded syllable under each group"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-5441">Philip IV to Santa Cruz, 1635 cipher letter, cyphersolver no. 5441 (read with the 1635 key sheet; verified)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cyphersolver-5441" title="Philip IV to Santa Cruz, 1635 cipher letter, cyphersolver no. 5441 (read with the 1635 key sheet; verified)">Philip IV to Santa Cruz, 1635 cipher letter (cyphersolver 5441)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pigpen-cipher-tattoo"><img src="thumbnails/pigpen-cipher-tattoo.jpg" width="180" alt="Blurry photo of a pigpen-cipher tattoo: four columns of joined box and chevron letters, turned upright"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pigpen-cipher-tattoo">Pigpen cipher tattoo, “Je ne regrette rien”</a><br>
@@ -2805,8 +2883,6 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pigpen-notebook-cipher">Pigpen notebook cipher</a><br>
 <sub>Updated 2026-11-24</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/please-help-im-so-confused"><img src="thumbnails/please-help-im-so-confused.jpg" width="180" alt="Four black-and-white 15×15 grids with red circles and notes"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/please-help-im-so-confused">“Please help, I'm so confused” (partly solved)</a><br>
@@ -2814,21 +2890,21 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/memeland-treasure-chest-question"><img src="thumbnails/memeland-treasure-chest-question.jpg" width="180" alt="Ciphertext letters tak yzbm ... aligned over plaintext HOW MANY ... MEMELAND, each cell colour-coded by Porta row C/D (blue) or Y/Z (orange), wrap positions dotted"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/memeland-treasure-chest-question">Pls help decipher this code! (Memeland quiz question: two-row Porta, rows C/D + Y/Z)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/memeland-treasure-chest-question" title="Pls help decipher this code! (Memeland quiz question: two-row Porta, rows C/D + Y/Z)">Pls help decipher this code! (Memeland quiz: two-row Porta)</a><br>
 <sub>Updated 2026-12-12</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/primer-rompecabezas-papaya"><img src="thumbnails/primer-rompecabezas-papaya.jpg" width="180" alt="Squared notebook page with a hand-drawn key row (P = C, A = three bars, P = square, Y = vertical bar…) above six decorated ink symbols and the words &quot;Primer ROMPECABEZAS&quot;"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/primer-rompecabezas-papaya">"Primer rompecabezas": a child's six-symbol puzzle hiding PAPAYA (homophonic key signs embedded in decorated symbols, read PAAYPA, then an anagram)</a><br>
-<sub>Updated 2026-12-23</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/primer-rompecabezas-papaya" title="&quot;Primer rompecabezas&quot;: a child's six-symbol puzzle hiding PAPAYA (homophonic key signs embedded in decorated symbols, read PAAYPA, then an anagram)">“Primer rompecabezas”: a child’s six-symbol puzzle (PAPAYA)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/random-cipher-challenge-ptr47"><img src="thumbnails/random-cipher-challenge-ptr47.jpg" width="180" alt="Ciphertext digit pairs decoded one column at a time: grey two-digit pairs over running-total letters and bold plaintext letters spelling WE HOPE THAT WHEN THE INSECTS TAKE OVER THE WORLD THEY WILL REMEMBER WITH GRATITUDE HOW WE TOOK THEM ALONG ON ALL OUR PICNICS"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/random-cipher-challenge-ptr47">Random Cipher Challenge (Caesar +4 → A0–Z25 → running differences mod 26)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gboard-symbol-keyboard-cipher"><img src="thumbnails/gboard-symbol-keyboard-cipher.jpg" width="180" alt="Phone symbol keys paired with QWERTY letters: tilde on Q, pipe on E, square root on T, pound sign on A, cent sign on S"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/gboard-symbol-keyboard-cipher">Random cipher I made (Gboard symbol-keyboard cipher)</a><br>
@@ -2839,9 +2915,11 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/random-email-i-received">Random email I received (Elon Musk spam)</a><br>
 <sub>Updated 2026-12-01</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/harwick-resould-lisbon-1598-cipher"><img src="thumbnails/harwick-resould-lisbon-1598-cipher.jpg" width="180" alt="Calendar of State Papers entry of 21 April / 1 May 1598, with the two cipher words King of Spain's and Ferrol highlighted in yellow and a caption naming the reading and the shelfmark TNA SP 94/6 f. 44"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/harwick-resould-lisbon-1598-cipher">Resould (“Giles van Harwick”) to Cecil, Lisbon 1598: the “undeciphered” italics (King of Spain / Ferrol, read by the 1869 editor)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/harwick-resould-lisbon-1598-cipher" title="Resould (“Giles van Harwick”) to Cecil, Lisbon 1598: the “undeciphered” italics (King of Spain / Ferrol, read by the 1869 editor)">Resould (“Giles van Harwick”) to Cecil, Lisbon 1598</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2849,11 +2927,9 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ricky-mccormick-notes">Ricky McCormick's encrypted notes (unsolved)</a><br>
 <sub>Updated 2026-12-07</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mbs47-subreddit-puzzles"><img src="thumbnails/mbs47-subreddit-puzzles.jpg" width="180" alt="MBS47 puzzle 42: a man facing a dark wall next to five lines of Vigenère ciphertext"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mbs47-subreddit-puzzles">r/MBS47: 42 picture puzzles by u/octothorne (rail fences, Atbash, Vigenère SIXTYFOUR; 14 of 42 verses read)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mbs47-subreddit-puzzles" title="r/MBS47: 42 picture puzzles by u/octothorne (rail fences, Atbash, Vigenère SIXTYFOUR; 14 of 42 verses read)">r/MBS47: 42 picture puzzles by u/octothorne (14 verses read)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2861,6 +2937,8 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/crimo-cipher">Robert Crimo's “Arcturus” number book (keyboard smash)</a><br>
 <sub>Updated 2026-12-02</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/rocky-top-climbing-gym-cipher"><img src="thumbnails/rocky-top-climbing-gym-cipher.jpg" width="180" alt="Chalkboard with seven lines of capital letters (R O C K Y T P) and the digits 2 3 4, a wizard and a fire-breathing dragon, and three short clue strings"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/rocky-top-climbing-gym-cipher">Rocky Top climbing-gym chalkboard code (ROCKYTOP = octal digits, run-length)</a><br>
@@ -2868,11 +2946,9 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/socialmixer-word-posts"><img src="thumbnails/socialmixer-word-posts.jpg" width="180" alt="Screenshot of an r/SocialMixer bot post: test170:test163:1582814633 followed by hundreds of short mixed-case words"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/socialmixer-word-posts">r/SocialMixer bot word posts (Base64 pairs as words; payload is PGP/AES ciphertext)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/socialmixer-word-posts" title="r/SocialMixer bot word posts (Base64 pairs as words; payload is PGP/AES ciphertext)">r/SocialMixer bot word posts (Base64 pairs; PGP/AES payload)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/caesar-shift-per-word"><img src="thumbnails/caesar-shift-per-word.jpg" width="180" alt="Bar chart of forward and backward shifts per word"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/caesar-shift-per-word">Rudranshkh's Caesar-shift-per-word cipher</a><br>
@@ -2880,24 +2956,24 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sam-blake-340-talk-hidden-cipher"><img src="thumbnails/sam-blake-340-talk-hidden-cipher.jpg" width="180" alt="Title slide of Sam Blake's talk The Quest to Solve the Zodiac 340 Cipher, with the hidden eleven-line block of white letters shown in red under the Parker Hitt quote"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/sam-blake-340-talk-hidden-cipher">Sam Blake's hidden cipher in his Z340 talk slides (decimation, spiral and diagonal transposition)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/sam-blake-340-talk-hidden-cipher" title="Sam Blake's hidden cipher in his Z340 talk slides (decimation, spiral and diagonal transposition)">Sam Blake’s hidden cipher in his Z340 talk slides</a><br>
 <sub>Updated 2026-12-18</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation"><img src="thumbnails/schluesselrad-key-generation.jpg" width="180" alt="Schluesselrad cipher wheel simulation"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation">Schlüsselrad key generation (Schmeh, "Help needed"): ANTOFOGASTA → 16074852913 + group count + time group, wheel simulation, Coast Guard worked example reproduced 58/59 (keyword numbering explained by Rimona Christian)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/sebald-busch-1517-cryptogram"><img src="thumbnails/sebald-busch-1517-cryptogram.jpg" width="180" alt="Three lines of cursive cipher signs (lambda shapes, dots, 9-shapes) handwritten on the inside back cover of a 1506 almanac"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/sebald-busch-1517-cryptogram">Sebald Busch cryptogram 1517 (Schmeh; symbol substitution, Early New High German travel prayer, solved by Gerry)</a><br>
-<sub>Updated 2026-12-20</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation"><img src="thumbnails/schluesselrad-key-generation.jpg" width="180" alt="Schluesselrad cipher wheel simulation"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/schluesselrad-key-generation" title="Schlüsselrad key generation (Schmeh, &quot;Help needed&quot;): ANTOFOGASTA → 16074852913 + group count + time group, wheel simulation, Coast Guard worked example reproduced 58/59 (keyword numbering explained by Rimona Christian)">Schlüsselrad key generation (Schmeh, “Help needed”; wheel simulation)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/sebald-busch-1517-cryptogram"><img src="thumbnails/sebald-busch-1517-cryptogram.jpg" width="180" alt="Three lines of cursive cipher signs (lambda shapes, dots, 9-shapes) handwritten on the inside back cover of a 1506 almanac"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/sebald-busch-1517-cryptogram" title="Sebald Busch cryptogram 1517 (Schmeh; symbol substitution, Early New High German travel prayer, solved by Gerry)">Sebald Busch cryptogram 1517 (symbol substitution, solved by Gerry)</a><br>
+<sub>Updated 2026-12-20</sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/office-calculator-message"><img src="thumbnails/office-calculator-message.jpg" width="180" alt="Calculator-key clusters such as 7 0, 13 3 and 76 0 11 3 5 7 with the decoded letters TO BE HONEST underneath"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/office-calculator-message">Secret message from an office calculator (digits and √/= keys combined into look-alike letters)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/office-calculator-message" title="Secret message from an office calculator (digits and √/= keys combined into look-alike letters)">Secret message from an office calculator (look-alike letters)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2905,27 +2981,34 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/pippinpaddleopsicus-semicircle-script">Semicircle word-figures ("Good job, Reddit user")</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/several-encryption-ideas"><img src="thumbnails/several-encryption-ideas.jpg" width="180" alt="Three ciphertext boxes: capital-letter text with a hyphenated word, a Wow!-signal-style string of dots and digits, and a line of accented Latin-1 bytes"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/several-encryption-ideas">Several encryption ideas: three home-made ciphers of one Harry Potter passage (20× add-next-letter; frequency-rank binary + Wow! run lengths; Base64 decoded backwards)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/several-encryption-ideas" title="Several encryption ideas: three home-made ciphers of one Harry Potter passage (20× add-next-letter; frequency-rank binary + Wow! run lengths; Base64 decoded backwards)">Several encryption ideas (three ciphers of one Harry Potter passage)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-wingdings-do-not-use-google"><img src="thumbnails/decodeme-wingdings-do-not-use-google.jpg" width="180" alt="The post's Unicode Wingdings symbols (circle, square, lozenges, zodiac signs) with the decoded letters lol this is easy printed beneath them"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-wingdings-do-not-use-google">“Should be pretty easy.. DO NOT USE GOOGLE” (r/DecodeMe, Wingdings look-alikes = “lol this is easy”)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decodeme-wingdings-do-not-use-google" title="“Should be pretty easy.. DO NOT USE GOOGLE” (r/DecodeMe, Wingdings look-alikes = “lol this is easy”)">“Should be pretty easy.. DO NOT USE GOOGLE” (Wingdings look-alikes)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/shouldnt-be-too-hard-binary-runs"><img src="thumbnails/shouldnt-be-too-hard-binary-runs.jpg" width="180" alt="Report header: three lines of digits colour-coded as runs of zeros, runs of ones and padding, under the decoded plaintext ALWAYS WATCHING"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/shouldnt-be-too-hard-binary-runs">“Shouldn’t be too hard.” digit string (binary run lengths → ASCII numbers ÷ 8 → A1Z26)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/shouldnt-be-too-hard-binary-runs" title="“Shouldn’t be too hard.” digit string (binary run lengths → ASCII numbers ÷ 8 → A1Z26)">“Shouldn’t be too hard.” digit string (binary run lengths → A1Z26)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sigaba-csp-889-part-3"><img src="thumbnails/sigaba-csp-889-part-3.jpg" width="180" alt="Histogram of phase-1 scores for 967,679 wrong SIGABA cipher-bank configurations, all below 33 nats, with the true configuration marked far to the right at 86.4 nats"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/sigaba-csp-889-part-3">SIGABA CSP-889 — Part 3 (MysteryTwister Level III: full-keyspace known-plaintext attack, Viterbi stepping score + relaxed control-bank search)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/sigaba-csp-889-part-3" title="SIGABA CSP-889 — Part 3 (MysteryTwister Level III: full-keyspace known-plaintext attack, Viterbi stepping score + relaxed control-bank search)">SIGABA CSP-889 — Part 3 (MysteryTwister Level III)</a><br>
 <sub>Updated 2026-12-14</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew"><img src="thumbnails/dc-homeless-camp-paleo-hebrew.jpg" width="180" alt="A folded cardboard sign with two panels of hand-written Paleo-Hebrew letters"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew" title="u/Thebuicon's &quot;Outside of a homeless camp in DC under a bridge. Combination of runic and something else?&quot; (r/Cipher): not runes but Hebrew in Paleo-Hebrew letters read right to left: Numbers 10:35, the blessing formula and the Shema (solved by u/AreARedCarrot)">Signs at a DC homeless camp (Paleo-Hebrew: Numbers 10:35, the Shema)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sleepingmonads-kryptos-inspired-puzzle"><img src="thumbnails/sleepingmonads-kryptos-inspired-puzzle.jpg" width="180" alt="Orange puzzle panel with method notes A/R, C/CNA, V/INTER beside a clock face of Roman numerals"></a><br>
@@ -2934,19 +3017,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/friend-found-this-cranford-pigpen"><img src="thumbnails/friend-found-this-cranford-pigpen.jpg" width="180" alt="A torn brown paper slip on an open page of an old book, with two lines of pencilled pigpen-like symbols (square brackets, corners and an inverted V, each with one or two dots)."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-found-this-cranford-pigpen">Slip found in a copy of Cranford: an owner’s name and home town in dotted pigpen (two letters per cell, one or two dots; “EDNA NILLR, DREXEL, MO”)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/friend-found-this-cranford-pigpen" title="Slip found in a copy of Cranford: an owner’s name and home town in dotted pigpen (two letters per cell, one or two dots; “EDNA NILLR, DREXEL, MO”)">Slip found in a copy of Cranford (dotted pigpen name and town)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/solid-camp6739-code"><img src="thumbnails/solid-camp6739-code.jpg" width="180" alt="Letters decoded from colour-coded number triples"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/solid-camp6739-code">Solid-Camp6739's code of triples</a><br>
 <sub>Updated 2026-11-16</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-mess-braille-morse-base64"><img src="thumbnails/decode-this-mess-braille-morse-base64.jpg" width="180" alt="Decoded flag CITS1003{5up3r_ultr4_53cr3t_c0d3} above Braille-cell lines read as Morse hex bytes and Base64 characters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-mess-braille-morse-base64">Somebody asked me to decode this mess (Base64 → hex → Braille Morse → hex → Base64)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-mess-braille-morse-base64" title="Somebody asked me to decode this mess (Base64 → hex → Braille Morse → hex → Base64)">Somebody asked me to decode this mess (Base64, hex, Braille Morse)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -2959,13 +3042,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/keypad-drawn-letters">Something fun I wanted to get a test run on (keypad-drawn letters)</a><br>
 <sub>Updated 2026-12-11</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/somewhat-hard-cipher-three-alphabets"><img src="thumbnails/somewhat-hard-cipher-three-alphabets.jpg" width="180" alt="Three lines of capital-letter ciphertext, each letter shown above its decoded plaintext letter"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/somewhat-hard-cipher-three-alphabets">“Somewhat hard cipher” (a different simple-substitution alphabet per line)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sumerian-cult-birthday-letter"><img src="thumbnails/sumerian-cult-birthday-letter.jpg" width="180" alt="Looping hand-drawn symbols beside the word Sophia and a drawn eye"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/sumerian-cult-birthday-letter">Sophia birthday letter (Russian Sun and Moon fable)</a><br>
@@ -2978,16 +3061,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-strip-cipher-mtc3"><img src="thumbnails/spanish-strip-cipher-mtc3.jpg" width="180" alt="Part 1 ciphertext numbers with the recovered Spanish letters beneath them, above a scan of the unsolved 1936 Bilbao–Madrid telegram of Part 3"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-strip-cipher-mtc3">Spanish Strip Cipher Parts 1–3 (MTC3, Benthin Sanguino): Parts 1–2 solved (Prieto→Aguirre aircraft-factory telegram), Part 3 unsolved</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/spanish-strip-cipher-mtc3" title="Spanish Strip Cipher Parts 1–3 (MTC3, Benthin Sanguino): Parts 1–2 solved (Prieto→Aguirre aircraft-factory telegram), Part 3 unsolved">Spanish Strip Cipher Parts 1–3 (MTC3; Parts 1–2 solved)</a><br>
 <sub>Updated 2026-12-15</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/kubricks-encoded-message"><img src="thumbnails/kubricks-encoded-message.jpg" width="180" alt="Western Union telegram typed in capitals on tan paper: &quot;MESSAGE ENCODED SGOAF HENNO MLEEA...&quot; signed &quot;REGARDS KUBRICK&quot;, with the code groups repeated below"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/kubricks-encoded-message" title="Stanley Kubrick's coded telegram of 1970: a columnar transposition hiding strategist Thomas Schelling's Harvard address and phone number (cracked by trying every column order on two 40-letter blocks)">Stanley Kubrick’s coded telegram of 1970 (columnar transposition)</a><br>
+<sub>Updated 2026-12-21</sub>
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/kubricks-encoded-message"><img src="thumbnails/kubricks-encoded-message.jpg" width="180" alt="Western Union telegram typed in capitals on tan paper: &quot;MESSAGE ENCODED SGOAF HENNO MLEEA...&quot; signed &quot;REGARDS KUBRICK&quot;, with the code groups repeated below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/kubricks-encoded-message">Stanley Kubrick's coded telegram of 1970: a columnar transposition hiding strategist Thomas Schelling's Harvard address and phone number (cracked by trying every column order on two 40-letter blocks)</a><br>
-<sub>Updated 2026-12-21</sub>
-</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/start-of-a-challenge"><img src="thumbnails/start-of-a-challenge.jpg" width="180" alt="Eight-colour JAB Code barcode of coloured squares"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/start-of-a-challenge">Start of a challenge (JAB Code to base 15)</a><br>
@@ -3003,13 +3086,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/striking-rhubarb-number-cipher">Striking_Rhubarb's backwards number cipher</a><br>
 <sub>Updated 2026-12-06</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/callenification-substitution-cipher"><img src="thumbnails/callenification-substitution-cipher.jpg" width="180" alt="Spreadsheet grid of capital letters coloured by keyboard zone: blue for the home keys ASDF JKL, orange for the reaches E I N, green for other keys, with black cells between letter runs"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/callenification-substitution-cipher">“Substitution Cipher” by u/callenification (home-row keyboard mash, not a cipher)</a><br>
-<sub>Updated 2026-12-24</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/callenification-substitution-cipher" title="“Substitution Cipher” by u/callenification (home-row keyboard mash, not a cipher)">“Substitution Cipher” (home-row keyboard mash, not a cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/swedish-chifferkurs-problem-b"><img src="thumbnails/swedish-chifferkurs-problem-b.jpg" width="180" alt="Printed 1935 Swedish magazine problem: five-letter cipher groups under PROBLEM B"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/swedish-chifferkurs-problem-b">Swedish 1935 cipher course (Problem B)</a><br>
@@ -3025,13 +3108,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/teacher-enigma-giftcard-contest">Teacher’s $10 gift-card Enigma code (live class contest, answer behind spoilers)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher"><img src="thumbnails/tech-tools-substitution-cipher.jpg" width="180" alt="Graph paper filled with symbol glyphs"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tech-tools-substitution-cipher">Tech tools substitution cipher</a><br>
 <sub>Updated 2026-11-23</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ternary-substitution-cipher"><img src="thumbnails/ternary-substitution-cipher.jpg" width="180" alt="Diagonal strokes on a checkerboard grid forming zigzags and diamonds"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ternary-substitution-cipher">Ternary tile substitution cipher</a><br>
@@ -3044,16 +3127,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/test-for-fonts-spreadsheet"><img src="thumbnails/test-for-fonts-spreadsheet.jpg" width="180" alt="Garbled spreadsheet characters such as ╩α≡≥εφ, each shown above its byte and the Russian letter it really is"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/test-for-fonts-spreadsheet">“Test for fonts” gibberish spreadsheet (Russian Windows-1251 read as DOS code page 437)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/test-for-fonts-spreadsheet" title="“Test for fonts” gibberish spreadsheet (Russian Windows-1251 read as DOS code page 437)">“Test for fonts” gibberish spreadsheet (Windows-1251 read as CP437)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ginter-code-2015"><img src="thumbnails/ginter-code-2015.jpg" width="180" alt="Decoder grid: tweet letters laid on Allen &amp; Ginter card names for 2008–2013, with the cards picked by the ranking method shaded green"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ginter-code-2015">The 2015 Ginter Code (60 tweets, 3,500 baseball cards)</a><br>
 <sub>Updated 2026-12-08</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/amerithrax-ciphers"><img src="thumbnails/amerithrax-ciphers.jpg" width="180" alt="Hand-printed anthrax letter lines with six characters boxed in blue, orange and purple marking the hidden codon letters"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/amerithrax-ciphers">The Amerithrax letters&rsquo; hidden codon code</a><br>
@@ -3061,7 +3144,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/end-game-youtube-cryptogram"><img src="thumbnails/end-game-youtube-cryptogram.jpg" width="180" alt="Green italic letters and digits on black headed P.S., with one red Y, above the decoded Beaufort clue and the count of 105 letters plus 49 digits"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/end-game-youtube-cryptogram">The “End Game” YouTube P.S. cryptogram (random filler; clue = Beaufort BOXENTRIQ)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/end-game-youtube-cryptogram" title="The “End Game” YouTube P.S. cryptogram (random filler; clue = Beaufort BOXENTRIQ)">The “End Game” YouTube P.S. cryptogram (random filler)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -3069,13 +3152,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/fates-unwind-infinity-cipher">The Fates Unwind Infinity cryptogram (ASCII bits as symbols)</a><br>
 <sub>Updated 2026-12-10</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-framed-number-poster"><img src="thumbnails/goodwill-framed-number-poster.jpg" width="180" alt="Framed print of outlined digits on a watercolour sky: rows of 9s, then rows starting 8245635…, 7565486…, 6565874…"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/goodwill-framed-number-poster">The framed Goodwill number poster (numeric-keypad finger rolls, not a cipher)</a><br>
 <sub>Updated 2026-12-28</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral"><img src="thumbnails/the-lost-spiral.jpg" width="180" alt="Parchment with a spiral of letter-number labels"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-lost-spiral">The Lost Spiral</a><br>
@@ -3091,13 +3174,13 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/two-sides-points-regions-2027">The Official* Shape of 2027 (regions in a triangle, OEIS A332953)</a><br>
 <sub>Updated 2026-12-14</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/panul-challenges-group-1"><img src="thumbnails/panul-challenges-group-1.jpg" width="180" alt="Puzzle 2A ciphertext: a bracketed header [219,269,321] above lines of mixed-case letters, digits, spaces and punctuation between | marks"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/panul-challenges-group-1">The PANUL Challenges, Group 1: four graded cipher puzzles (1A–2B), all solved (methods and keys behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/panul-challenges-group-1" title="The PANUL Challenges, Group 1: four graded cipher puzzles (1A–2B), all solved (methods and keys behind spoilers)">The PANUL Challenges, Group 1 (four graded cipher puzzles)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/postsecret-rs232-card"><img src="thumbnails/postsecret-rs232-card.jpg" width="180" alt="Graph-paper postcard with rows of a hand-drawn square wave"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/postsecret-rs232-card">The PostSecret RS-232 postcard (serial data drawn by hand)</a><br>
@@ -3105,7 +3188,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/crankshaft-riddle-book"><img src="thumbnails/crankshaft-riddle-book.jpg" width="180" alt="First page of Chapter 1 of The Riddle: a chapter heading over lines of random-letter prose"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/crankshaft-riddle-book">The Riddle: Crankshaft’s 224-page enciphered book (partly solved; live, answers behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/crankshaft-riddle-book" title="The Riddle: Crankshaft’s 224-page enciphered book (partly solved; live, answers behind spoilers)">The Riddle: Crankshaft’s enciphered book (partly solved; live)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -3113,17 +3196,17 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/the-secret-preiss-codes">The Secret (1982): zip code and Glitch symbols</a><br>
 <sub>Updated 2026-12-07</sub>
 </td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bill-wurtz-thing-i-made"><img src="thumbnails/bill-wurtz-thing-i-made.jpg" width="180" alt="Hand-drawn sheet: glyph text in a speech bubble coming from a geometric drawing, glyph signature lines, a blacked-out box, and the clues + = E and Hint: Bill Wurtz"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/bill-wurtz-thing-i-made" title="“Thing I made” glyph sheet with a Bill Wurtz hint (live r/codes puzzle, answer behind spoilers)">“Thing I made” glyph sheet with a Bill Wurtz hint (live puzzle)</a><br>
+<sub>Updated 2026-12-20</sub>
+</td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bill-wurtz-thing-i-made"><img src="thumbnails/bill-wurtz-thing-i-made.jpg" width="180" alt="Hand-drawn sheet: glyph text in a speech bubble coming from a geometric drawing, glyph signature lines, a blacked-out box, and the clues + = E and Hint: Bill Wurtz"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/bill-wurtz-thing-i-made">“Thing I made” glyph sheet with a Bill Wurtz hint (live r/codes puzzle, answer behind spoilers)</a><br>
-<sub>Updated 2026-12-20</sub>
-</td>
-<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/seven-year-old-problem-cipher"><img src="thumbnails/seven-year-old-problem-cipher.jpg" width="180" alt="Diagram of the alphabetical 5x5 letter square without K, with O, U and Y highlighted, next to a 2x2 block of coordinates 3 4 / 4 5 circled by a red clockwise arrow, showing how the plaintext pair OU becomes the ciphertext pair OY"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/seven-year-old-problem-cipher">“This cipher solved a seven year old problem”: a home-made Bifid variant (pair coordinates read clockwise in a plain A–Z square) hiding a Triscuit cracker-box blurb, cracked from the even/odd letter anomaly and a search over every digit order</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/seven-year-old-problem-cipher" title="“This cipher solved a seven year old problem”: a home-made Bifid variant (pair coordinates read clockwise in a plain A–Z square) hiding a Triscuit cracker-box blurb, cracked from the even/odd letter anomaly and a search over every digit order">“This cipher solved a seven year old problem” (Bifid variant)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/first-cipers-104-symbol-vigenere"><img src="thumbnails/first-cipers-104-symbol-vigenere.jpg" width="180" alt="Hand-drawn symbol cipher on lined paper with each glyph boxed in blue, orange or green and labelled with its plaintext letter: HEY EVERYONE, I TOOK SOME INSPIRATION, FROM VINEGRE, MAKING THIS"></a><br>
@@ -3132,19 +3215,19 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/this-is-the-link-base64-rot18-subreddit"><img src="thumbnails/this-is-the-link-base64-rot18-subreddit.jpg" width="180" alt="Decoding panel: the Base64 subreddit name above four rows of boxes (numbers, ROT5 numbers, A1Z26 letters JPWOLYIBAWYPCHAL, Caesar -7 letters CIPHERBUTPRIVATE) ending in r/cipherbutprivate"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/this-is-the-link-base64-rot18-subreddit">“This is the link” Base64 subreddit (ROT18 → A1Z26 → Caesar 7 = r/cipherbutprivate)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/this-is-the-link-base64-rot18-subreddit" title="“This is the link” Base64 subreddit (ROT18 → A1Z26 → Caesar 7 = r/cipherbutprivate)">“This is the link” Base64 subreddit (ROT18 → A1Z26 → Caesar 7)</a><br>
 <sub>Updated 2026-12-15</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers"><img src="thumbnails/framed-drawings-quotation-ciphers.jpg" width="180" alt="Pencil drawing of a wolf and a sabre-toothed cat among ruins, with two fallen stones carved with three-by-three blocks of letters"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers" title="Three framed drawings, three hidden quotations: a Rubáiyát quatrain snaking up and down through 3×3 letter blocks, Voltaire in Roman numerals, and a WONDER keyword alphabet">Three framed drawings, three hidden quotations</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers"><img src="thumbnails/framed-drawings-quotation-ciphers.jpg" width="180" alt="Pencil drawing of a wolf and a sabre-toothed cat among ruins, with two fallen stones carved with three-by-three blocks of letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/framed-drawings-quotation-ciphers">Three framed drawings, three hidden quotations: a Rubáiyát quatrain snaking up and down through 3×3 letter blocks, Voltaire in Roman numerals, and a WONDER keyword alphabet</a><br>
-<sub>Updated 2026-12-24</sub>
-</td>
-<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/mtc3-three-grandchildren-one-safe"><img src="thumbnails/mtc3-three-grandchildren-one-safe.jpg" width="180" alt="Page of the MysteryTwister challenge PDF listing the three secret shares of Jonas, Lea and Mia, each a tax ID x and a very long number y"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/mtc3-three-grandchildren-one-safe">Three Grandchildren, One Safe (MTC3 Level I, Lars Adolph 2026; solution behind spoiler buttons)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/mtc3-three-grandchildren-one-safe" title="Three Grandchildren, One Safe (MTC3 Level I, Lars Adolph 2026; solution behind spoiler buttons)">Three Grandchildren, One Safe (MTC3 Level I, Lars Adolph 2026)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -3157,16 +3240,16 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/tiktok-comment">TikTok comment (Russian)</a><br>
 <sub>Updated 2026-11-26</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/toffyloffy-cipher"><img src="thumbnails/toffyloffy-cipher.jpg" width="180" alt="Rows and columns of hand-drawn glyphs framing an empty square"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/toffyloffy-cipher">toffyloffy's glyph love letter</a><br>
 <sub>Updated 2026-12-01</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/transcending-the-horizon-symbols"><img src="thumbnails/transcending-the-horizon-symbols.jpg" width="180" alt="Rows of old DOS symbols (smiley faces, card suits, music notes, arrows) standing for letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/transcending-the-horizon-symbols">Transcending the Horizon: Alt-code symbols, a Vigenère whose keys are the previous section's longest word, an elimination alphabet and a Josephus word shuffle</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/transcending-the-horizon-symbols" title="Transcending the Horizon: Alt-code symbols, a Vigenère whose keys are the previous section's longest word, an elimination alphabet and a Josephus word shuffle">Transcending the Horizon (Alt-code symbols, Vigenère, Josephus shuffle)</a><br>
 <sub>Updated 2026-12-21</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -3179,167 +3262,79 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 <a href="https://doranchak.github.io/misc-crypto-mysteries/youtube-transposition-comment">Transposition cipher in a YouTube comment</a><br>
 <sub>Updated 2026-12-08</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/zigzag-shift-caesar-challenge"><img src="thumbnails/zigzag-shift-caesar-challenge.jpg" width="180" alt="Visualizer cards for the worked example iiinwnmy vm with each letter’s shift, above a chart of the shift by letter position"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/zigzag-shift-caesar-challenge">Try deciphering my cipher (live r/ciphers challenge, answer behind spoilers)</a><br>
 <sub>Updated 2026-12-18</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/f04cb-thread-pasted-comments"><img src="thumbnails/f04cb-thread-pasted-comments.jpg" width="180" alt="Decoded SVG path numbers beside a white Snapchat ghost on yellow, its black outline cut off where the pasted Base64 ends"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/f04cb-thread-pasted-comments">Two pasted “ciphers” in the f04cb Decryptions thread: Base64 of the Snapchat ghost logo, and unreadable binary</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/f04cb-thread-pasted-comments" title="Two pasted “ciphers” in the f04cb Decryptions thread: Base64 of the Snapchat ghost logo, and unreadable binary">Two pasted “ciphers” in the f04cb Decryptions thread</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/two-words-bust"><img src="thumbnails/two-words-bust.jpg" width="180" alt="White sculpted bust on a dark navy background with a jagged, stepped bottom edge"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/two-words-bust">“Two words....”: the MOD-L author’s white bust (live puzzle, answer behind spoilers)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/two-words-bust" title="“Two words....”: the MOD-L author’s white bust (live puzzle, answer behind spoilers)">“Two words....”: the MOD-L author’s white bust (live puzzle)</a><br>
 <sub>Updated 2026-12-20</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/games-carcassonne-tile-cipher"><img src="thumbnails/games-carcassonne-tile-cipher.jpg" width="180" alt="Carcassonne board of field, road and city tiles with a blue and a red meeple and some darkened tiles"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/games-carcassonne-tile-cipher">u/anon00f's "Games – Cipher puzzle" (r/codes): a Carcassonne board where each tile's four sides (field or not) form a 4-bit code for one letter, with meeples marking two exception letters; a Pusha T lyric (solved by u/didoaja)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/games-carcassonne-tile-cipher" title="u/anon00f's &quot;Games – Cipher puzzle&quot; (r/codes): a Carcassonne board where each tile's four sides (field or not) form a 4-bit code for one letter, with meeples marking two exception letters; a Pusha T lyric (solved by u/didoaja)">u/anon00f’s “Games” cipher puzzle (Carcassonne tile edges as bits)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle"><img src="thumbnails/hexagons-cipher-puzzle.jpg" width="180" alt="Honeycomb of green and black hexagons forming a spiral-like pattern around a single green centre cell"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle" title="u/anon00f's &quot;Hexagons – Cipher puzzle&quot; (r/codes): runs of same-coloured hexagons, read ring by ring outward from the centre cell, give 44 run lengths that form a simple substitution: &quot;Endless streams of hexagons and other fun materials&quot; (first solve)">u/anon00f’s “Hexagons” cipher puzzle (hexagon run lengths)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle"><img src="thumbnails/hexagons-cipher-puzzle.jpg" width="180" alt="Honeycomb of green and black hexagons forming a spiral-like pattern around a single green centre cell"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/hexagons-cipher-puzzle">u/anon00f's "Hexagons – Cipher puzzle" (r/codes): runs of same-coloured hexagons, read ring by ring outward from the centre cell, give 44 run lengths that form a simple substitution: "Endless streams of hexagons and other fun materials" (first solve)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/red-white-blue-star-cipher"><img src="thumbnails/red-white-blue-star-cipher.jpg" width="180" alt="Grid of red, white and blue pixel-art stars joined in pairs by coloured non-crossing paths, each labelled with a count and a letter"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/red-white-blue-star-cipher">u/anon00f's "Red, White &amp; Blue – Cipher puzzle" (r/codes): matching star pairs solved as a Numberlink puzzle, the grey stars on each path counted, and the counts read as a simple substitution; "watching the world burst into flames for no reason" (solved by u/candi_jay)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/red-white-blue-star-cipher" title="u/anon00f's &quot;Red, White &amp; Blue – Cipher puzzle&quot; (r/codes): matching star pairs solved as a Numberlink puzzle, the grey stars on each path counted, and the counts read as a simple substitution; &quot;watching the world burst into flames for no reason&quot; (solved by u/candi_jay)">u/anon00f’s “Red, White &amp; Blue” puzzle (Numberlink star counts)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/rover-rosalind-franklin-dna-cipher"><img src="thumbnails/rover-rosalind-franklin-dna-cipher.jpg" width="180" alt="Photo of the ExoMars rover covered in a fine grid of dots that form a large QR code"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/rover-rosalind-franklin-dna-cipher">u/anon00f's "Rover – A cipher puzzle" (r/codes): a dotted QR code in a rover photo, Vigenère with key ROSALIND ELSIE FRANKLIN, 60 anagrams whose first letters B/E/F/J are DNA bases, and codons spelling "MAGNIFICENT, NAILED IT" (finished from u/FoltyCZ's lead)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/rover-rosalind-franklin-dna-cipher" title="u/anon00f's &quot;Rover – A cipher puzzle&quot; (r/codes): a dotted QR code in a rover photo, Vigenère with key ROSALIND ELSIE FRANKLIN, 60 anagrams whose first letters B/E/F/J are DNA bases, and codons spelling &quot;MAGNIFICENT, NAILED IT&quot; (finished from u/FoltyCZ's lead)">u/anon00f’s “Rover” cipher puzzle (QR, Vigenère, DNA codons)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/shine-cipher-puzzle"><img src="thumbnails/shine-cipher-puzzle.jpg" width="180" alt="Red-to-purple gradient of raised triangular plates on a triangular grid, casting soft shadows"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/shine-cipher-puzzle">u/anon00f's "Shine – Cipher puzzle" (r/codes): raised plates on a triangular grid form 9-cell triangle glyphs in a repeating 78-glyph loop, a simple substitution; "I go outside and the sun doesn't shine…" (solved by u/No-Jeweler-9809)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/shine-cipher-puzzle" title="u/anon00f's &quot;Shine – Cipher puzzle&quot; (r/codes): raised plates on a triangular grid form 9-cell triangle glyphs in a repeating 78-glyph loop, a simple substitution; &quot;I go outside and the sun doesn't shine…&quot; (solved by u/No-Jeweler-9809)">u/anon00f’s “Shine” cipher puzzle (triangle-grid glyphs)</a><br>
+<sub>Updated 2026-12-28</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/beileag-reddit-cryptic-posts"><img src="thumbnails/beileag-reddit-cryptic-posts.jpg" width="180" alt="A photo of a crowded Masonic lodge meeting beside the text of the hidden Vici.rtf, with the three QR codes and a list of the cipher layers below"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/beileag-reddit-cryptic-posts" title="u/Beileag’s cryptic Reddit posts (hex, Caesar, autokey SIXTYFOUR, 7z hidden in a JPEG; 4 scrambles open)">u/Beileag’s cryptic Reddit posts (hex, Caesar, autokey, 7z in JPEG)</a><br>
+<sub>Updated 2026-12-15</sub>
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/beileag-reddit-cryptic-posts"><img src="thumbnails/beileag-reddit-cryptic-posts.jpg" width="180" alt="A photo of a crowded Masonic lodge meeting beside the text of the hidden Vici.rtf, with the three QR codes and a list of the cipher layers below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/beileag-reddit-cryptic-posts">u/Beileag’s cryptic Reddit posts (hex, Caesar, autokey SIXTYFOUR, 7z hidden in a JPEG; 4 scrambles open)</a><br>
-<sub>Updated 2026-12-15</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note"><img src="thumbnails/agriculture-book-glyph-note.jpg" width="180" alt="Ruled notebook paper covered in blue hand-drawn glyphs: chevrons, slashes, triple bars, waves, arrows, hearts and filled squares"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/agriculture-book-glyph-note">u/BodybuilderThink8601's glyph sheet "hidden in an old agriculture book": a Czech homophonic cipher (about three signs per letter, ch as one letter, filler signs for spaces) addressed to a "Linda"; the first posted image was an AI redraw that changed one glyph in five</a><br>
-<sub>Updated 2026-12-27</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/valentines-day-keyboard-walk-cipher"><img src="thumbnails/valentines-day-keyboard-walk-cipher.jpg" width="180" alt="On-screen QWERTY keyboard with the F key highlighted blue and the R key above it orange, joined by an arrow, under step buttons and above a line reading plaintext F to cipher R"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/valentines-day-keyboard-walk-cipher">u/carbsLAD's "Valentines day code": a love letter walked across a QWERTY keyboard, each letter one key up, right, down, left in turn, restarting every sentence (the "triple Z" is MAX in LIFE'S MAXIMUM)</a><br>
-<sub>Updated 2026-12-24</sub>
-</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ucl-brougham-1724-letter"><img src="thumbnails/ucl-brougham-1724-letter.jpg" width="180" alt="Old handwritten letter dated Feb. 24 1724, lines of numbers separated by dots and dashes"></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/ucl-brougham-1724-letter">UCL Brougham Archive coded letter (1724)</a><br>
 <sub>Updated 2026-12-08</sub>
 </td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp"><img src="thumbnails/etoni-1276-steganography-pgp.jpg" width="180" alt="ETONI 1276 eye image"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/etoni-1276-steganography-pgp">u/ETONI_1276's "First Steganography Transmission" (r/codes): PGP-clearsigned message hidden in the RGB LSBs of the image's top row, signature verified, URL to the ARG's next stage (link also posted by u/Ray296)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this"><img src="thumbnails/student-exam-ignore-this.jpg" width="180" alt="Top of a sheet of exam paper headed 'Ignore This' in ordinary handwriting, followed by lines of looping cursive-looking pseudo-writing"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/student-exam-ignore-this">u/Feop1's "This post appeared in my front page. Can anyone crack this? Or is it just gibberish?" (r/Cipher, from r/whatisit): a blank exam headed "Ignore This" filled with fake cursive, explained as asemic pseudo-writing (one looped sign is 27% of the text and repeats up to 7 times in a row; a substitution solver fails; Cyrillic and Sütterlin ruled out)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/i-just-made-a-code-strength"><img src="thumbnails/i-just-made-a-code-strength.jpg" width="180" alt="Square line glyphs with small rings, dots and ticks between them, each decoded into a sound with the English word below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/i-just-made-a-code-strength">u/friendlyseraph's "I just made a code, and I'm curious to see how strong it is": a home-made phonetic script (consonant glyphs, vowel marks, syllable dots, Roman-numeral dates) spelling two sentences about Plato from a Hackett introduction; solved by u/codewarrior0, with every symbol decoded and the numerals read here</a><br>
-<sub>Updated 2026-12-28</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge"><img src="thumbnails/three-historic-levels-challenge.jpg" width="180" alt="Latin text of Caesar's De Bello Gallico with its scattered capital letters highlighted in red, hiding a 10-bit Bacon cipher"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/three-historic-levels-challenge">u/Historical_Put_2183's "Challenge for you all: decode this text. I used 3 historic levels of encryption" (r/ciphers): a 10-bit case-Bacon cipher hidden in De Bello Gallico, a per-word columnar transposition keyed by the sephiroth (KETER…HOD), word reversal, and a 36-letter Vigenère on a keyed tabula (Quagmire II, broken by an anchored key-search beam search); "hi redditor if you managed to decrypt this message…"</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split"><img src="thumbnails/decode-this-one-ab-split.jpg" width="180" alt="Columnar transposition grid"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/decode-this-one-ab-split">u/Hot-Prompt-5388's "Decode this one" (r/ciphers): lines A+B joined and stood up as 7-row columns (unkeyed columnar transposition) = "Okay, Y'know what, start hiding… from the CIA, like you."; copying slips in the left 6 columns</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher"><img src="thumbnails/human760-bored-keyboard-symbol-cipher.jpg" width="180" alt="Dark panel showing the start of the keyboard-symbol ciphertext in yellow, the key line in green, and the decoded IF YOU CAN READ THIS, I AM VERY IMPRESSED in white"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/human760-bored-keyboard-symbol-cipher">u/Human760’s “I have made a cipher because I was bored” (keyboard-symbol substitution)</a><br>
-<sub>Updated 2026-12-15</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary"><img src="thumbnails/notebook-atbash-vigenere-diary.jpg" width="180" alt="Layer-by-layer decoding card of a notebook cipher: Latin header, Atbash diary lines and a Vigenère block"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/notebook-atbash-vigenere-diary">u/Low-Affect7609's "A Personal Cipher System Hidden in My Notebook – Can You Crack It?" (r/codes): a Latin header gives the key, the diary is Atbash, the capital-letter block is Vigenère with key SCRIPTA OCCULTA, and the last line is ROT13 (solved by u/Nearby-Frosting1135)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens"><img src="thumbnails/cryption-system-arithmetic-tokens.jpg" width="180" alt="Token arithmetic word table"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cryption-system-arithmetic-tokens">u/MorgannArthur's "I have an idea for cryption system" (r/ciphers): tokens si/pt/hx/dq = 1/5/6/8 with : add, | multiply, ~ subtract, each sum read as A1Z26 = "If you cracked this, then congratulations. But I have plans for an annihilation reactor."</a><br>
-<sub>Updated 2026-12-27</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese"><img src="thumbnails/prime-square-cipher-portuguese.jpg" width="180" alt="Prime-square cipher result table"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/prime-square-cipher-portuguese">u/Mr_felix99's "original mathematical cipher" (r/codes): four Portuguese sentences; letter value = n-th prime + (2n−1) − ⌊√(2n−1)⌋², perfect-square word separators, keys 0/0/3/7 (solved by u/Remarkable_Call3360)</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge"><img src="thumbnails/observer-e381-butterfly-challenge.jpg" width="180" alt="Nine glitchy grey butterflies and moths in a 3×3 grid on black: the image from the challenge post."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-butterfly-challenge">u/Observer_E381’s “ATSSDQEKX // E381” butterfly challenge and “Butterfly” follow-up (first gate and post signature solved; second-seal file expired; spoiler buttons)</a><br>
-<sub>Updated 2026-12-17</sub>
-</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-seek-first-gate"><img src="thumbnails/observer-e381-seek-first-gate.jpg" width="180" alt="Corner of a dense black-and-white QR code, with its top-left finder square and a mesh of small modules."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-seek-first-gate">u/Observer_E381’s “seek” First Gate: five hinted locks (all five opened; spoiler buttons)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/observer-e381-seek-first-gate" title="u/Observer_E381’s “seek” First Gate: five hinted locks (all five opened; spoiler buttons)">u/Observer_E381’s “seek” First Gate (all five locks opened)</a><br>
 <sub>Updated 2026-12-17</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher"><img src="thumbnails/twelve-year-old-cipher.jpg" width="180" alt="A typed 17-by-18 grid of lowercase letters, the first of three ciphers a 12-year-old invented in the mid-1990s"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/twelve-year-old-cipher">u/PuzzleheadedLocal931's "Cipher of a 12-year-old. Unbreakable?" (r/codes): three letter grids made by collapsing double letters, writing H/I/U/Y twice, padding with country names, a Caesar shift, a bottom-up right-to-left column route, boustrophedon rows and a mirrored-row "zip"; they read Clarke's 2001 ch. 40, "O Fortuna" in English, and Apple's "Here's to the crazy ones"</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher"><img src="thumbnails/my-own-zodiac-style-cipher.jpg" width="180" alt="Five lines of blue hand-drawn signs on a yellowed sheet: turned, sideways and mirrored capitals mixed with filled triangles and boxes"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/my-own-zodiac-style-cipher">u/Sad-Sir-1901's "I made my own Zodiac-style cipher" (r/Cipher): capitals drawn upside down, on their side or mirrored, plus Zodiac-like triangles, boxes and a ⊕ R (six signs for A); four lines run left to right and one right to left: "I love to play video games … You can never find the Zodiac haha … I am the Zodiac"</a><br>
-<sub>Updated 2026-12-27</sub>
-</td>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher"><img src="thumbnails/syrupy-soup-fixed-cipher.jpg" width="180" alt="Handwritten page in a looping fountain-pen script with a title, a byline, a chapter heading and a paragraph on ruled paper"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/syrupy-soup-fixed-cipher">u/Syrupy-Soup's "I fixed the text for my cipher !!!" (r/codes): a home-made cursive script in which each word's first two and last two letters are swapped and doubled letters are written below the line; it is the title page and opening paragraph of The Hobbit ("There and Back Again / by Bilbo Baggins")</a><br>
-<sub>Updated 2026-12-26</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/utah-treasure-hunt-beale-numbers"><img src="thumbnails/utah-treasure-hunt-beale-numbers.jpg" width="180" alt="Screenshot of the hunt&#x27;s hint email: a “Hint for QR #2” heading over a picture of the three Beale cryptograms, with the text “We drew inspiration for our 1st code from the Beale Ciphers… Start with one.”"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/utah-treasure-hunt-beale-numbers">Utah Treasure Hunt 2022 clue: 39 numbers (“136 67 12 186…”) that point to the next QR code (a Beale-style cipher counting letters in the sponsor Kodiak Cakes’ web page, cracked from the organizers’ “Start with one” hint)</a><br>
-<sub>Updated 2026-12-25</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/utah-treasure-hunt-beale-numbers" title="Utah Treasure Hunt 2022 clue: 39 numbers (“136 67 12 186…”) that point to the next QR code (a Beale-style cipher counting letters in the sponsor Kodiak Cakes’ web page, cracked from the organizers’ “Start with one” hint)">Utah Treasure Hunt 2022 number clue (Beale-style web-page cipher)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew"><img src="thumbnails/dc-homeless-camp-paleo-hebrew.jpg" width="180" alt="A folded cardboard sign with two panels of hand-written Paleo-Hebrew letters"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/dc-homeless-camp-paleo-hebrew">u/Thebuicon's "Outside of a homeless camp in DC under a bridge. Combination of runic and something else?" (r/Cipher): not runes but Hebrew in Paleo-Hebrew letters read right to left: Numbers 10:35, the blessing formula and the Shema (solved by u/AreARedCarrot)</a><br>
-<sub>Updated 2026-12-26</sub>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges"><img src="thumbnails/tribunal95-challenges.jpg" width="180" alt="Challenge 10: a 9×9 grid of hand-drawn Wakandan glyphs in red, green and blue, some with overbars"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges" title="u/Tribunal95's Challenge 1–12 (r/codes): 10 answered (Ch 7 Rickroll link, Ch 8 Blowfish to anagram riddle, Ch 9 tablet riddle, Ch 12 BINGO), 2 still open">u/Tribunal95’s Challenges 1–12 (10 answered, 2 open)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="25%">
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges"><img src="thumbnails/tribunal95-challenges.jpg" width="180" alt="Challenge 10: a 9×9 grid of hand-drawn Wakandan glyphs in red, green and blue, some with overbars"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/tribunal95-challenges">u/Tribunal95's Challenge 1–12 (r/codes): 10 answered (Ch 7 Rickroll link, Ch 8 Blowfish to anagram riddle, Ch 9 tablet riddle, Ch 12 BINGO), 2 still open</a><br>
-<sub>Updated 2026-12-26</sub>
-</td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/verdacht-random-code-name-acrostic"><img src="thumbnails/verdacht-random-code-name-acrostic.jpg" width="180" alt="The Base64 and binary layers above the decoded list of 34 first names, initials in orange, ending in the plaintext “People disappear,” my father said that day."></a><br>
 <a href="https://doranchak.github.io/misc-crypto-mysteries/verdacht-random-code-name-acrostic">u/Verdacht’s “Random Code” (Base64 → 8-bit binary → first-name acrostic)</a><br>
@@ -3347,13 +3342,18 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/verso-0591-subject-intake"><img src="thumbnails/verso-0591-subject-intake.jpg" width="180" alt="Black square with a thin off-white circle around an upside-down T (the up-tack symbol ⊥) and the number 0591 in grey below it: the image from the post."></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/verso-0591-subject-intake">u/verso0591’s “0591” reverse-Turing-test puzzle (solved to stage T-04; last step awaits four unreleased parts; spoiler buttons)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/verso-0591-subject-intake" title="u/verso0591’s “0591” reverse-Turing-test puzzle (solved to stage T-04; last step awaits four unreleased parts; spoiler buttons)">u/verso0591’s “0591” reverse-Turing-test puzzle (solved to T-04)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/xtu83rkd-codebreaking-ciphers"><img src="thumbnails/xtu83rkd-codebreaking-ciphers.jpg" width="180" alt="Hand-drawn grid on squared paper with letters written as coordinates such as D1, F4, E3 and some cells coloured orange, yellow, blue and black"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/xtu83rkd-codebreaking-ciphers">u/xtu83rkd's r/codebreaking trail: "Part 2" is "Part 1" rewritten as cell names in a wrap-around 7×4 alphabet grid (G4 = Z); 18 more posts decoded from keypad taps, Polybius, runes, Morse and reversed NATO, while Part 1's symbol layer stays open (partly solved)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/xtu83rkd-codebreaking-ciphers" title="u/xtu83rkd's r/codebreaking trail: &quot;Part 2&quot; is &quot;Part 1&quot; rewritten as cell names in a wrap-around 7×4 alphabet grid (G4 = Z); 18 more posts decoded from keypad taps, Polybius, runes, Morse and reversed NATO, while Part 1's symbol layer stays open (partly solved)">u/xtu83rkd’s r/codebreaking posts (Part 2 solved, Part 1 open)</a><br>
 <sub>Updated 2026-12-23</sub>
+</td>
+<td align="center" valign="top" width="25%">
+<a href="https://doranchak.github.io/misc-crypto-mysteries/valentines-day-keyboard-walk-cipher"><img src="thumbnails/valentines-day-keyboard-walk-cipher.jpg" width="180" alt="On-screen QWERTY keyboard with the F key highlighted blue and the R key above it orange, joined by an arrow, under step buttons and above a line reading plaintext F to cipher R"></a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/valentines-day-keyboard-walk-cipher" title="u/carbsLAD's &quot;Valentines day code&quot;: a love letter walked across a QWERTY keyboard, each letter one key up, right, down, left in turn, restarting every sentence (the &quot;triple Z&quot; is MAX in LIFE'S MAXIMUM)">“Valentines day code” (QWERTY keyboard walk)</a><br>
+<sub>Updated 2026-12-28</sub>
 </td>
 </tr>
 <tr>
@@ -3396,7 +3396,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/curious-base128-message"><img src="thumbnails/curious-base128-message.jpg" width="180" alt="Visualizer blocks: posted characters such as + Z Č ė ! ā B on top, their 7-bit values as a coloured bit ribbon, and the plaintext letters W h a t below"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/curious-base128-message">“What a curious base” r/Decoders string (base-128: 7 bits per character, control codes as Ā–ğ)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/curious-base128-message" title="“What a curious base” r/Decoders string (base-128: 7 bits per character, control codes as Ā–ğ)">“What a curious base” string (base-128, 7 bits per character)</a><br>
 <sub>Updated 2026-12-17</sub>
 </td>
 </tr>
@@ -3418,14 +3418,14 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/z340-unexplained-phenomena"><img src="thumbnails/z340-unexplained-phenomena.jpg" width="180" alt="Middle rows of the Zodiac Z340 cipher grid with the two pivots highlighted: R J I running down and across to a shared corner in orange, and backwards-B, dot, backwards-C in blue"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/z340-unexplained-phenomena">Z340’s leftover mysteries tested against the solution: a row rule explains the weak cycles; the pivots stay unexplained</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/z340-unexplained-phenomena" title="Z340’s leftover mysteries tested against the solution: a row rule explains the weak cycles; the pivots stay unexplained">Z340’s leftover mysteries tested against the solution</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/zodiac-2-geocache-gc9gxtt"><img src="thumbnails/zodiac-2-geocache-gc9gxtt.jpg" width="180" alt="Top rows of the GC9GXTT Zodiac #2 geocache cipher: Z340-style glyphs such as half-filled circles, mirrored letters and crosshairs"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/zodiac-2-geocache-gc9gxtt">Zodiac #2 geocache GC9GXTT (Z340 replica: knight’s-move transposition, rotating homophones)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/zodiac-2-geocache-gc9gxtt" title="Zodiac #2 geocache GC9GXTT (Z340 replica: knight’s-move transposition, rotating homophones)">Zodiac #2 geocache GC9GXTT (Z340 replica)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -3452,7 +3452,7 @@ Jump to: [Collection (By Date Updated)](#collection-by-date-updated) · [Collect
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://doranchak.github.io/misc-crypto-mysteries/cardiff-cybersoc-zodiac-challenge-2020"><img src="thumbnails/cardiff-cybersoc-zodiac-challenge-2020.jpg" width="180" alt="A 7x7 letter grid with an X of red circles spelling XMARKSTHESPOT, beside Zodiac 408 cipher symbols with blue word-break lines"></a><br>
-<a href="https://doranchak.github.io/misc-crypto-mysteries/cardiff-cybersoc-zodiac-challenge-2020">Zodiac Killer Crypto Challenge from CyberSoc (Caesar, Pigpen, X-shaped grille, Z408 sheet 1)</a><br>
+<a href="https://doranchak.github.io/misc-crypto-mysteries/cardiff-cybersoc-zodiac-challenge-2020" title="Zodiac Killer Crypto Challenge from CyberSoc (Caesar, Pigpen, X-shaped grille, Z408 sheet 1)">Zodiac Killer Crypto Challenge from CyberSoc (Caesar, Pigpen, grille)</a><br>
 <sub>Updated 2026-12-15</sub>
 </td>
 <td align="center" valign="top" width="25%">
