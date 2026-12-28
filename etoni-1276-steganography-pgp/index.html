@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETONI 1276 – First steganography transmission (r/codes): LSB-hidden PGP-signed message</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#1b1f27;--muted:#5d6472;--line:#dde1e8;--soft:#eef0f4;
+  --accent:#9b1c2c;--blue:#1f5fa8;--good:#2f7d4f;--good-soft:#e1f1e7;--bad:#b42318;--bad-soft:#fde8e6;--warn:#a16207;--warn-soft:#fbefd0;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1180px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:13px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.45 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow:auto;margin:6px 0}
+.answer{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:14px 20px;margin-top:16px}
+.answer .pt{font:600 22px/1.45 Georgia,"Times New Roman",serif;color:#1c1c24}
+.answer .url{font:600 17px var(--mono);word-break:break-all}
+.ok{color:var(--good);font-weight:600} .badv{color:var(--bad);font-weight:600}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin-top:22px}
+nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px}
+@media (max-width:700px){nav.toc ol{columns:1}}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.twocol{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px;margin:10px 0}
+figure{margin:0} figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+table{border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px;margin:6px 0}
+th,td{padding:4px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+td.m{font-family:var(--mono);font-size:13px;word-break:break-all}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+.ctl label{font-size:14px}
+textarea,input[type=text]{width:100%;font:13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+input[type=number]{width:80px;font:13px var(--mono)}
+button,select{font:13px -apple-system,Segoe UI,sans-serif;border:1px solid #b5bccb;background:#f1f3f7;border-radius:5px;padding:4px 10px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.out{font:13px/1.45 var(--mono);background:var(--soft);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-all;min-height:2em;max-height:420px;overflow:auto}
+canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#000;display:block}
+.kv td:first-child{color:var(--muted);white-space:nowrap}
+footer{max-width:1180px;margin:50px auto 40px;padding:0 22px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>ETONI 1276 — “First Steganography Transmission &amp; PGP Signed Message”</h1>
+<div class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/1yq3yaa/etoni_1276_first_steganography_transmission_pgp/">1yq3yaa</a> by u/ETONI_1276, 21 Dec 2026 · image <a href="https://i.redd.it/ldrtv1ce3w8i1.png">i.redd.it/ldrtv1ce3w8i1.png</a> (“etoni1276_clue1.png”) · analysed 26 Dec 2026</div>
+<div class="status">SOLVED: a PGP-signed message hidden in the LSBs of the first image row; signature verified as good</div>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+<li><a href="#result">Result: the hidden message</a></li>
+<li><a href="#how">How it was found</a></li>
+<li><a href="#structure">File structure (chunks, metadata, trailing data)</a></li>
+<li><a href="#pixels">Pixel layer: the grey image that isn’t</a></li>
+<li><a href="#lsb">LSB extraction and the end marker</a></li>
+<li><a href="#scan">Checking every other plane (zsteg-style scan)</a></li>
+<li><a href="#pgp">The PGP public key, packet by packet</a></li>
+<li><a href="#manu">The “manu2,2.5+1.12,2,1” notation explained</a></li>
+<li><a href="#verify">Verifying the signature (gpg + independent Ed25519 check)</a></li>
+<li><a href="#forensics">Timeline and small clues about the author</a></li>
+<li><a href="#next">The next stage: deter-12 and the Reddit thread</a></li>
+<li><a href="#transcription">Transcription (post text + hidden payload)</a></li>
+<li><a href="#tool-lsb">Interactive LSB decoder / encoder</a></li>
+<li><a href="#tool-planes">Visualizer: bit-plane viewer + payload bit grid</a></li>
+<li><a href="#tool-pgp">Interactive OpenPGP packet inspector / verifier</a></li>
+<li><a href="#files">Files</a></li>
+<li><a href="#credits">Credits and sources</a></li>
+</ol></nav>
+</header>
+
+<main>
+<section id="result">
+<h2>1. Result: the hidden message</h2>
+<p>The image is a black-and-white “eyes” pattern. Its first 1,104 pixels on the top row carry a <b>414-byte payload</b>, stored in the least significant bit of R, G and B. The payload is a PGP <b>clearsigned message</b> followed by the end marker <code>###ETONI_END###</code>:</p>
+<div class="answer">
+<div class="pt">ETONI 1276 HAS BEGUN.<br>THE THRESHOLD IS OPEN.</div>
+<div class="url"><a href="https://deter-12.etoni1276.workers.dev/">https://deter-12.etoni1276.workers.dev/</a></div>
+</div>
+<div class="twocol" style="margin-top:14px">
+<div>
+<pre>-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+ETONI 1276 HAS BEGUN.
+THE THRESHOLD IS OPEN.
+https://deter-12.etoni1276.workers.dev/
+-----BEGIN PGP SIGNATURE-----
+
+iJEEARYKADkWIQQ+xOy91JEkGmg0pn3VJY73l33qbQUCayVTphsUgAAAAAAEAA5t
+YW51MiwyLjUrMS4xMiwyLDEACgkQ1SWO95d96m3KzQD/QrbPbZNO5uUpx9bVi4Nz
+CJlhtnDST7QMSOAUf13fXeAA/jm0fNWPQgIqlk5skZnz+0jmS0KAMO9NWaBybTTm
+QCUC
+=AtTi
+-----END PGP SIGNATURE-----
+###ETONI_END###</pre>
+</div>
+<div class="card">
+<b>Verification</b>
+<table class="kv">
+<tr><td>gpg 2.5.21</td><td><span class="ok">Good signature from “ETONI 1276”</span></td></tr>
+<tr><td>Independent check</td><td><span class="ok">Ed25519 valid</span> (pure-Python RFC 8032, no gpg)</td></tr>
+<tr><td>Tamper test</td><td>BEGUN → BEGAN gives <span class="badv">BAD signature</span></td></tr>
+<tr><td>Signing key</td><td class="m">3EC4 ECBD D491 241A 6834 A67D D525 8EF7 977D EA6D</td></tr>
+<tr><td>Signed at</td><td>2026-12-18 15:39:18 UTC (3 days before the post)</td></tr>
+<tr><td>Hash / algo</td><td>SHA-512 / EdDSA (Ed25519)</td></tr>
+<tr><td>Notation</td><td><code>manu=2,2.5+1.12,2,1</code>: GnuPG 2.5 with Libgcrypt 1.12, amd64, Windows (<a href="#manu">§8</a>)</td></tr>
+</table>
+<p class="small muted">So the message really was signed by the private key matching the public key in the post. The “unknown” trust warning only means nobody has certified the key. That is expected for a fresh puzzle key.</p>
+</div>
+</div>
+<p><b>Next stage:</b> <a href="https://deter-12.etoni1276.workers.dev/">deter-12.etoni1276.workers.dev</a>, an interactive “RESTRICTED NODE” password page that checks answers on a server. It continues the ARG. See <a href="#next">§11</a>.</p>
+</section>
+
+<section id="how">
+<h2>2. How it was found</h2>
+<ol>
+<li><b>Container:</b> the PNG has only IHDR, pHYs, 37 IDAT chunks and IEND. All CRCs are good, the zlib stream ends cleanly and nothing follows IEND. No metadata is hidden in the file structure (<a href="#structure">§3</a>).</li>
+<li><b>Colour statistics:</b> the picture looks greyscale, and 99.98 % of pixels do have R = G = B. The <b>932 exceptions are all on row 0, in x = 0…1103</b>, and each differs from grey by at most ±1. That is the fingerprint of LSB embedding (<a href="#pixels">§4</a>).</li>
+<li><b>Read the LSBs</b> as R,G,B per pixel, left to right, top to bottom, 8 bits per byte MSB-first (zsteg’s <code>b1,rgb,lsb,xy</code>). The first bytes read <code>-----BEGIN PGP SIGNED MESSAGE-----</code> (<a href="#lsb">§5</a>).</li>
+<li><b>Exhaustive plane scan:</b> 320 channel/bit/order combinations over the whole image and over rows 1+ find no second payload (<a href="#scan">§6</a>).</li>
+<li><b>PGP:</b> I parsed the posted key, imported it into a throw-away keyring and verified the signature with gpg. I then re-verified all three signatures with a self-contained Ed25519 implementation (<a href="#pgp">§7</a>–<a href="#verify">§9</a>).</li>
+</ol>
+</section>
+
+<section id="structure">
+<h2>3. File structure</h2>
+<div class="twocol">
+<div>
+<table>
+<tr><th>offset</th><th>chunk</th><th>length</th><th>content</th></tr>
+<tr><td class="m">8</td><td>IHDR</td><td class="m">13</td><td>1920 × 1920, 8-bit, colour type 2 (RGB), no interlace</td></tr>
+<tr><td class="m">33</td><td>pHYs</td><td class="m">9</td><td>2834 × 2834 px/m (72 dpi)</td></tr>
+<tr><td class="m">54…</td><td>IDAT × 37</td><td class="m">36×8192 + 160</td><td>zlib <code>78 9C</code>; decompresses to exactly 1920 × (1 + 1920·3) = 11,061,120 bytes, no unused data; every row uses filter 0</td></tr>
+<tr><td class="m">295570</td><td>IEND</td><td class="m">0</td><td>file ends right after the IEND CRC (295,582 bytes); <b>0 trailing bytes</b></td></tr>
+</table>
+<p class="small">There are no tEXt / zTXt / iTXt / eXIf / iCCP chunks, no appended ZIP or PGP blob, and no private chunks. The post says the data is “within the file structure / pixel layer”. In fact it is all in the pixel layer.</p>
+<p class="small">SHA-256 of the original (identical in the user’s download and the saved Reddit page): <code style="word-break:break-all">c559cebad9fada9ed57e7fffc71ce293955489d7924157408b12b676a2c297a9</code></p>
+<div class="note">Use the <b>original</b> <code>i.redd.it/ldrtv1ce3w8i1.png</code>. Reddit’s 640-px preview (<code>preview.redd.it/…-v0-ldrtv1ce3w8i1.png</code>) is resized and palettised, which destroys the LSBs.</div>
+</div>
+<figure><img src="src/etoni1276_clue1.png" alt="the clue image"><figcaption>etoni1276_clue1.png (1920×1920). It looks like an ordinary seamless “eyes” pattern.</figcaption></figure>
+</div>
+</section>
+
+<section id="pixels">
+<h2>4. Pixel layer: the grey image that isn’t</h2>
+<div class="twocol">
+<div>
+<p>The artwork is pure black and white with anti-aliased edges, so every pixel should be neutral grey (R = G = B). There are 297 distinct colours, though, while a greyscale image can have at most 256. The extra colours are:</p>
+<table>
+<tr><th>(R−G, B−G)</th><th>pixels</th></tr>
+<tr><td class="m">(−1, −1)</td><td class="m">218</td></tr><tr><td class="m">(+1, 0)</td><td class="m">159</td></tr>
+<tr><td class="m">(+1, +1)</td><td class="m">157</td></tr><tr><td class="m">(0, +1)</td><td class="m">170</td></tr>
+<tr><td class="m">(−1, 0)</td><td class="m">116</td></tr><tr><td class="m">(0, −1)</td><td class="m">112</td></tr>
+<tr><th>total</th><th class="m">932</th></tr>
+</table>
+<p>All 932 lie on <b>row 0, x = 0 … 1103</b>. Row 0 there runs over black background and the edge of a white eye (values 0/1 and 254/255), and the ±1 tints appear in both. The rest of the row from x = 1104 onward, and every other row, is perfectly grey.</p>
+</div>
+<figure><img src="img/nongray_map.png" alt="map of non-grey pixels"><figcaption>Non-grey pixels, marked in red and enlarged so a 1-px row is visible. They form a single strip along the top-left edge.</figcaption></figure>
+</div>
+<figure style="margin-top:14px"><img src="img/row0_lsb_zoom.png" alt="LSB zoom of the first rows"><figcaption>LSB colour composite of rows 0–11, x = 0…1199, in four 300-px segments (R-LSB → red, G-LSB → green, B-LSB → blue; each pixel drawn 3×8). Row 0 is coloured noise up to x = 1103. Below it, the planes only show the natural anti-aliasing of the eye edges.</figcaption></figure>
+</section>
+
+<section id="lsb">
+<h2>5. LSB extraction and the end marker</h2>
+<table class="kv">
+<tr><td>bit source</td><td>bit 0 (LSB) of R, then G, then B, of each pixel</td></tr>
+<tr><td>pixel order</td><td>row-major from (0,0), i.e. left→right, top→bottom (“xy”)</td></tr>
+<tr><td>byte packing</td><td>8 bits per byte, first bit = most significant</td></tr>
+<tr><td>zsteg name</td><td><code>b1,rgb,lsb,xy</code> (the first combination zsteg tries)</td></tr>
+<tr><td>payload</td><td>399 bytes of message (incl. final newline) + 15-byte terminator <code>###ETONI_END###</code> = 414 bytes = 3,312 bits = <b>exactly 1,104 pixels</b></td></tr>
+<tr><td>after the marker</td><td>untouched cover bits (black → 0, white → 1)</td></tr>
+</table>
+<p>The first four pixels show the method. (0,0,1)(0,1,1)(0,1,0)(0,1,0)… gives LSBs <code>001 011 010 010</code> …, which regroup as <code>00101101 0010…</code> = 0x2D = “-”. The scheme, including the custom terminator, matches the common home-made Python LSB scripts that loop over pixels and stop at a delimiter. Re-embedding the decoded payload with <code>work/etoni_lsb.py</code> reproduces the original pixel array exactly, bit for bit.</p>
+</section>
+
+<section id="scan">
+<h2>6. Checking every other plane (zsteg-style scan)</h2>
+<p>zsteg and binwalk aren’t installed, so <code>work/zsteg_scan.py</code> re-implements the zsteg sweep. Channels r, g, b, rgb, bgr × bits 0–7 × MSB/LSB-first packing × row/column order gives 160 combinations. Each one runs twice: on the whole image, and with row 0 excluded to look for a second, hidden-behind-the-first payload. The script looks for printable runs ≥ 16 bytes and file magics (ZIP, PNG, JPEG, GIF, PDF, 7z, RAR, gzip, bzip2, PGP armour/packets, OGG, RIFF, MP3).</p>
+<p><b>Only one combination hits:</b> <code>b1,rgb,msb-first,xy</code> on the full image, a 414-character printable run starting with the PGP armour. Because R = G = B holds everywhere except row 0, LSB data elsewhere would have had to be written identically into all three channels. The smooth histogram (value 1: 6,339 px vs 254: 6,345 px vs 2: 5,761 px) and the clean edge-only planes rule that out. There is no second layer.</p>
+<figure style="max-width:520px"><img src="img/lsb_plane_R_full.png" alt="R LSB plane of full image"><figcaption>Full-image R-channel LSB plane (scaled to 960²). Only eye outlines appear (anti-aliasing), and the 1-px payload row is too thin to see at this scale.</figcaption></figure>
+</section>
+
+<section id="pgp">
+<h2>7. The PGP public key, packet by packet</h2>
+<p>The key block in the post decodes to five OpenPGP packets (armour CRC-24 <code>=qRhZ</code> checks out). Parsed with <code>gpg --list-packets</code> and with the stand-alone parser <code>work/pgp_inspect.py</code>:</p>
+<table>
+<tr><th>#</th><th>packet</th><th>details</th></tr>
+<tr><td>1</td><td>Public key (tag 6), v4</td><td>EdDSA-legacy (algo 22) on <b>Ed25519</b> (OID 1.3.6.1.4.1.11591.15.1)<br>created <b>2026-12-18 10:08:30 UTC</b><br>fingerprint <code>3EC4 ECBD D491 241A 6834  A67D D525 8EF7 977D EA6D</code><br>key ID <code>D5258EF7977DEA6D</code> · usage <b>[SC]</b> certify + sign</td></tr>
+<tr><td>2</td><td>User ID (tag 13)</td><td><code>ETONI 1276</code> (no e-mail address or comment)</td></tr>
+<tr><td>3</td><td>Signature (tag 2), type 0x13 positive UID certification</td><td>SHA-512, made 2026-12-18 10:08:30 UTC<br>hashed: issuer fpr · creation time · <b>notation <code>manu=2,2.5+1.12,2,1</code></b> · key flags 03 · key expires 94,672,290 s after creation (= <b>2029-12-18 04:00:00 UTC</b>) · pref. ciphers AES-256, AES-192, AES-128, 3DES · pref. AEAD OCB · pref. hashes SHA-512, SHA-384, SHA-256, SHA-224, SHA-1 · pref. compression ZLIB, BZip2, ZIP · features 07 (MDC + AEAD + v5) · keyserver prefs 80 (no-modify)<br>unhashed: issuer key ID D5258EF7977DEA6D · <span class="ok">valid</span></td></tr>
+<tr><td>4</td><td>Public subkey (tag 14), v4</td><td>ECDH (algo 18) on <b>Curve25519</b> (cv25519), KDF SHA-256 / AES-128 key wrap<br>created 2026-12-18 10:08:30 UTC<br>fingerprint <code>960C 1931 628E B878 7C1B  55E0 88F1 E95A 8970 E046</code><br>key ID <code>88F1E95A8970E046</code> · usage <b>[E]</b> encrypt</td></tr>
+<tr><td>5</td><td>Signature (tag 2), type 0x18 subkey binding</td><td>SHA-512, same time, same <code>manu</code> notation, key flags 0C (encrypt communications + storage), same expiry · <span class="ok">valid</span></td></tr>
+</table>
+<p class="small">These are exactly the defaults of a current GnuPG “ECC (sign and encrypt)” key: an ed25519 primary plus a cv25519 encryption subkey. Nothing in the key itself encodes a puzzle. The only non-routine field is the <code>manu</code> notation, which GnuPG adds by itself (next section). The encryption subkey suggests later stages might send messages encrypted <em>to</em> this key or ask solvers for signed replies. Nothing in stage 1 does either.</p>
+</section>
+
+<section id="manu">
+<h2>8. The “manu2,2.5+1.12,2,1” notation explained</h2>
+<p>If you base64-decode the key you can see the ASCII text <code>manu2,2.5+1.12,2,1</code>. This is <b>not a puzzle clue</b>. It is a signature notation subpacket (type 20) whose <i>name</i> is <code>manu</code> and whose <i>value</i> is <code>2,2.5+1.12,2,1</code>; the two strings sit back to back in the packet. GnuPG 2.5+ puts this “manufacturer” notation into every key and signature it makes, unless the <code>--compatibility-flags no-manu</code> option is set. It is a hidden notation, so gpg only displays it with <code>--list-options show-hidden-notations</code>. From GnuPG’s <code>doc/DETAILS</code> (“Used notations → manu”):</p>
+<table>
+<tr><th>field</th><th>meaning</th><th>value here</th><th>decoded</th></tr>
+<tr><td>1</td><td>software product</td><td class="m">2</td><td>GnuPG (1 = PGP, 2 = GnuPG, 3 = Greenshield, 4 = RNP)</td></tr>
+<tr><td>2</td><td>software version</td><td class="m">2.5+1.12</td><td>GnuPG 2.5.x with Libgcrypt 1.12.x</td></tr>
+<tr><td>3</td><td>architecture</td><td class="m">2</td><td>amd64 (1 = i686, 2 = amd64, 3 = arm64, 4 = riscv)</td></tr>
+<tr><td>4</td><td>operating system</td><td class="m">1</td><td>Windows (1 = Windows, 2 = Linux, 3 = BSD)</td></tr>
+<tr><td>5</td><td>compliance class</td><td class="m">(absent)</td><td>no VS-NfD “de-vs” compliance mode</td></tr>
+</table>
+<p>So the key and the hidden message were both made with <b>GnuPG 2.5 / Libgcrypt 1.12 on 64-bit Windows</b>. That matches a current Gpg4win/Kleopatra install. For comparison, a key made with the gpg 2.5.21 + Libgcrypt 1.12.2 used for this analysis (macOS on Apple silicon) carries <code>manu=2,2.5+1.12,0,3</code> (architecture not in the table, OS 3 = BSD family).</p>
+</section>
+
+<section id="verify">
+<h2>9. Verifying the signature</h2>
+<div class="twocol">
+<div>
+<h3>gpg (temporary keyring, TZ=UTC)</h3>
+<pre>$ gpg --import etoni1276_pubkey.asc
+gpg: key D5258EF7977DEA6D: public key "ETONI 1276" imported
+$ gpg --verify-options show-hidden-notations --verify hidden_message.asc
+gpg: Signature made Fri Dec 18 15:39:18 2026 UTC
+gpg:                using EDDSA key 3EC4ECBDD491241A6834A67DD5258EF7977DEA6D
+gpg: <b class="ok">Good signature from "ETONI 1276" [unknown]</b>
+gpg: Signature notation: manu=2,2.5+1.12,2,1
+gpg: WARNING: This key is not certified with a trusted signature!
+
+$ (same file, BEGUN → BEGAN) gpg --verify
+gpg: <b class="badv">BAD signature from "ETONI 1276" [unknown]</b></pre>
+<p class="small">The key was imported into a scratch <code>GNUPGHOME</code>, not the user’s keyring. Full transcript: <a href="results/gpg_verify.txt">results/gpg_verify.txt</a>.</p>
+</div>
+<div>
+<h3>Independent check (no gpg)</h3>
+<p class="small"><code>work/pgp_inspect.py</code> builds each signed digest by hand and checks it with a reference RFC 8032 Ed25519 verifier written in pure Python.</p>
+<table>
+<tr><th>signature</th><th>hashed data</th><th>left-16</th><th>Ed25519</th></tr>
+<tr><td>0x13 UID cert</td><td class="m">0x99‖key ‖ 0xB4‖len‖“ETONI 1276” ‖ trailer</td><td class="m">eb6f ✓</td><td class="ok">valid</td></tr>
+<tr><td>0x18 subkey binding</td><td class="m">0x99‖key ‖ 0x99‖subkey ‖ trailer</td><td class="m">53fb ✓</td><td class="ok">valid</td></tr>
+<tr><td>0x01 clearsigned text</td><td class="m">3 lines, CRLF-joined, no final EOL ‖ trailer</td><td class="m">cacd ✓</td><td class="ok">valid</td></tr>
+<tr><td>tampered text</td><td class="m">BEGUN → BEGAN</td><td class="m">—</td><td class="badv">invalid</td></tr>
+</table>
+<p class="small">The clearsigned message’s signature (v4, type 0x01, SHA-512) has only three hashed subpackets: issuer fingerprint, creation time 2026-12-18 15:39:18 UTC, and the <code>manu</code> notation. Full decode: <a href="results/pgp_analysis.json">results/pgp_analysis.json</a>, <a href="results/pubkey_packets.txt">pubkey_packets.txt</a>, <a href="results/signature_packets.txt">signature_packets.txt</a>.</p>
+</div>
+</div>
+</section>
+
+<section id="forensics">
+<h2>10. Timeline and small clues about the author</h2>
+<table>
+<tr><th>UTC</th><th>event</th></tr>
+<tr><td class="m">2026-12-18 10:08:30</td><td>Key pair “ETONI 1276” generated (primary, subkey and both self-signatures share this second)</td></tr>
+<tr><td class="m">2026-12-18 15:39:18</td><td>Message “ETONI 1276 HAS BEGUN…” signed (5 h 31 min later)</td></tr>
+<tr><td class="m">2026-12-21 10:44:50</td><td>Reddit post with the stego image</td></tr>
+<tr><td class="m">2026-12-21 11:00:05</td><td>u/shadow_fen posts a link to the later stage <code>unforeseen-15</code> (“shoulda made it serverside”)</td></tr>
+<tr><td class="m">2026-12-21 12:13:48</td><td>u/ETONI_1276 replies: “Inspection is just another form of impatience…”</td></tr>
+<tr><td class="m">2026-12-26 18:23:38</td><td>u/Ray296 posts the deter-12 link</td></tr>
+<tr><td class="m">2029-12-18 04:00:00</td><td>Key expiry</td></tr>
+</table>
+<p><b>The expiry gives away a time zone.</b> gpg’s own default expiry is a relative “3y”, exactly 94,608,000 s, which <code>--list-packets</code> shows as “3y0d0h0m”; I checked this with gpg 2.5.21. This key instead expires 94,672,290 s (“3y0d17h51m”) after creation, at 04:00:00 UTC, so the expiry was entered as a calendar date, as in Kleopatra’s “valid until” field. I tested gpg 2.5 here: it turns a date-only expiry into <b>12:00 noon local time</b> (UTC → 12:00Z, Asia/Kuala_Lumpur → 04:00Z, America/New_York → 17:00Z). 04:00Z therefore means the creator’s Windows machine was set to <b>UTC+8</b>. Two other observations fit. The source of the deter-12 page has HTML comments in <b>Malay</b>: <i>“PANEL KIRI: LOG PENCEROBOHAN YANG DIGAGALKAN”</i> (left panel: log of foiled intrusions), <i>“MOHOR UTAMA + KONSOL KATA LALUAN”</i> (main seal + password console), <i>“REKOD SUBJEK YANG TUMBANG”</i> (record of fallen subjects). “Kata laluan” is the Malaysian word for password. And key creation, signing and posting all fall between 18:08 and 23:39 at UTC+8. This is a weak inference, not an identification.</p>
+</section>
+
+<section id="next">
+<h2>11. The next stage: deter-12, and the Reddit thread</h2>
+<p><a href="https://deter-12.etoni1276.workers.dev/">deter-12.etoni1276.workers.dev</a> (Cloudflare Worker, title “ETONI 1276”) shows an eye seal with the digits <b>1 2 7 6</b> in the iris. Four boxes surround it: <b>REMEMBER · EGOIST · PUNISHMENT · DISASTER</b>. Below is an “ETONI 1276 // RESTRICTED NODE — INSERT PASSWORD” console. The side panels are decorative, a fake “INTRUSION_FEED // BLOCKED” and a “VESSEL_COLLAPSE // ARCHIVE”. I read the page source as text in a snapshot and did not run it:</p>
+<ul>
+<li>The password goes to <code>etoni-core.etoni1276.workers.dev/api/verify</code> (<code>action: "AUTH"</code>) and is checked <b>on the server</b>. A correct one returns a <code>PHASE2</code> URL, opened with the token <code>?t=base64("DETER12_SURVIVOR:"+timestamp)</code>. A founder password opens a “SOVEREIGN VAULT”.</li>
+<li>A wrong password drops you to a “Welcome, Stranger” gate (Yes / No / Give Up). Yes or No starts a server-driven question chain, beginning with “The Surface Layer”: <i>“How about your life?” [Answer write, but literally using code]</i>. A test showed the server accepts code-like answers (hex or base64 strings) and rejects plain text, spaced binary and Morse with “Invalid format. Code required.”</li>
+<li>The chain ends in “THE FALSE END”: ten questions with a 120-second timer and the same <b>four choices</b> every time (I Know / I Don’t Know / Nope / Skip). Each answer pattern leads to a different scare screen, and all of them close the site.</li>
+<li>Phase 2 is <a href="https://unforeseen-15.etoni1276.workers.dev/">unforeseen-15.etoni1276.workers.dev</a>, “THE UNFORESEEN THREAT”. Opened without the deter-12 token it shows “ACCESS REVOKED”. Its five “stories” (the first is “FIRST STORY — LIGHT [1/5]”) end in another four-way choice (I Can Fix / I Can’t Fix / I Don’t Know / I Surrender). Only <i>I Surrender</i> asks the server for a phase-3 “LOCATION” and “SEQUENCE KEY” (“Hall Unknown”).</li>
+</ul>
+<p><b>The Reddit thread</b> (from the saved page; pullpush returned nothing for this thread and Arctic Shift was down):</p>
+<ul>
+<li><b>u/shadow_fen</b> (21 Dec, 15 min after the post) linked “Skip to the ending” to <code>unforeseen-15.etoni1276.workers.dev</code> and added “shoulda made it serverside, lmao”. At that time the phase-2 URL could evidently be read from the client-side script. The current deter-12 script keeps it on the server, so the author apparently patched this afterwards.</li>
+<li><b>u/ETONI_1276</b> replied: “Inspection is just another form of impatience. You skipped the threshold, yet you still stood before the same four choice[s]”. This refers to the four-button endings.</li>
+<li><b>u/Ray296</b> (26 Dec) posted the deter-12 link, i.e. the URL from this hidden message.</li>
+</ul>
+<p class="small muted">Scope: this report covers stage 1, the image and the PGP layer. Later stages are a server-validated interactive story, not a static cipher. Here I only recorded their structure and the first prompts and did not play through them. Snapshots (saved as .txt, not executable): <a href="results/next_stage/">results/next_stage/</a>.</p>
+</section>
+
+<section id="transcription">
+<h2>12. Transcription</h2>
+<h3>Post text (u/ETONI_1276)</h3>
+<pre>Origin: An independent cryptographic puzzle and ARG project (ETONI 1276). The attached image (etoni1276_clue1.png)
+contains hidden data within the file structure / pixel layer leading to the next stage. No prior tools beyond
+standard steganography and PGP verification are required.
+V sbyybjrq gur ehyrf
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+mDMEayUGHhYJKwYBBAHaRw8BAQdAhawP7tuHKQUYa+3E5aDo525CCpP7DR2fiUIk
+7ixUfgi0CkVUT05JIDEyNzaItQQTFgoAXRYhBD7E7L3UkSQaaDSmfdUljveXfept
+BQJrJQYeGxSAAAAAAAQADm1hbnUyLDIuNSsxLjEyLDIsMQIbAwUJBaSVogULCQgH
+AgIiAgYVCgkICwIEFgIDAQIeBwIXgAAKCRDVJY73l33qbetvAP9LfaPztDw+/VsO
+wOuMK9Sv01zgfPKWVzphoVwzzA9VcwD7Bsrh638HKjPCcPxXP+jvCMK5Osz/DkEy
+zt+KW8yjEwe4OARrJQYeEgorBgEEAZdVAQUBAQdAqfeibAYknK/cxNFewDJKGmsS
+zbHBce/95mVaKa51th4DAQgHiJoEGBYKAEIWIQQ+xOy91JEkGmg0pn3VJY73l33q
+bQUCayUGHhsUgAAAAAAEAA5tYW51MiwyLjUrMS4xMiwyLDECGwwFCQWklaIACgkQ
+1SWO95d96m1T+wD/dXX+HrQSpPzpRSp4a/vydp5L6k2Q++pAK14Kjbn2Og0BAM1d
+kHr/4zxWztbGRN5iA77xtX8cPeND9zIXAmzsm5EH
+=qRhZ
+-----END PGP PUBLIC KEY BLOCK-----</pre>
+<p><code>V sbyybjrq gur ehyrf</code> is ROT13 for <b>“I followed the rules”</b>, a stock line other r/codes posters also use to show they read the subreddit rules. It is not part of the puzzle.</p>
+<h3>Hidden payload (row 0 LSBs, 414 bytes)</h3>
+<p>Shown verbatim in <a href="#result">§1</a> and saved as <a href="results/hidden_message.asc">results/hidden_message.asc</a> (399 bytes, without the terminator; verifiable with <code>gpg --verify</code>). The posted key is saved as <a href="src/etoni1276_pubkey.asc">src/etoni1276_pubkey.asc</a>.</p>
+</section>
+
+<section id="tool-lsb">
+<h2>13. Interactive LSB decoder / encoder</h2>
+<div class="card">
+<div class="ctl">
+<button id="btnBundled" class="primary">Load bundled clue image</button>
+<label>…or pick a PNG: <input type="file" id="filePick" accept="image/png,image/*"></label>
+<span id="imgStatus" class="small muted">no image loaded</span>
+</div>
+<div class="note small" id="taintNote" style="display:none">Your browser refuses to let the page read pixels from a local <code>file://</code> image. Use “pick a PNG” with <code>src/etoni1276_clue1.png</code>, or open the report over http(s) (GitHub Pages).</div>
+<h3>Decode</h3>
+<div class="ctl">
+<label>channels <select id="dCh"><option value="0,1,2" selected>R,G,B</option><option value="2,1,0">B,G,R</option><option value="0">R</option><option value="1">G</option><option value="2">B</option></select></label>
+<label>bit <select id="dBit"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+<label>packing <select id="dPack"><option value="msb" selected>MSB-first</option><option value="lsb">LSB-first</option></select></label>
+<label>scan <select id="dOrd"><option value="xy" selected>rows (xy)</option><option value="yx">columns (yx)</option></select></label>
+<label>terminator <input type="text" id="dTerm" value="###ETONI_END###" style="width:170px"></label>
+<label>max bytes <input type="number" id="dMax" value="2048"></label>
+<button id="btnDecode" class="primary">Decode</button>
+</div>
+<div class="out" id="decOut">Load an image and press Decode. Default settings = the scheme used by ETONI 1276.</div>
+<h3>Encode (same scheme: R,G,B LSBs, rows, MSB-first, + terminator)</h3>
+<textarea id="encText" rows="4">ETONI 1276 HAS BEGUN.
+THE THRESHOLD IS OPEN.
+</textarea>
+<div class="ctl">
+<label>cover <select id="encCover"><option value="loaded">loaded image</option><option value="black">plain black 640×640</option></select></label>
+<button id="btnEncode" class="primary">Embed</button>
+<a id="dlLink" style="display:none" download="etoni_lsb_stego.png">download stego PNG</a>
+<span id="encStatus" class="small muted"></span>
+</div>
+</div>
+</section>
+
+<section id="tool-planes">
+<h2>14. Visualizer: bit-plane viewer and payload bit grid</h2>
+<div class="card">
+<div class="ctl">
+<label>plane <select id="pCh"><option value="rgb" selected>RGB composite</option><option value="0">R</option><option value="1">G</option><option value="2">B</option><option value="diff">non-grey pixels (R≠G or G≠B)</option></select></label>
+<label>bit <select id="pBit"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+<label>view <select id="pView"><option value="zoom" selected>zoom ×8 on the top edge</option><option value="full">full image (½ scale)</option></select></label>
+<label>zoom x-offset <input type="range" id="pX" min="0" max="1800" step="10" value="0" style="width:220px"> <span id="pXv" class="mono">0</span></label>
+</div>
+<canvas id="planeCv" width="960" height="320"></canvas>
+<p class="small muted">Zoom view: a 120×40-pixel window at the top edge, each pixel drawn as 8×8. Slide the offset to x ≈ 1100 to see where the payload stops.</p>
+<h3>Payload bit grid (row 0, pixels 0–1103)</h3>
+<p class="small">Each pixel is drawn as three bars: R, G and B LSB, lit when the bit is 1. There are 48 pixels (144 bits = 18 bytes) per line, with the decoded characters on the right (↵ = newline). If no image is loaded, the grid uses the payload embedded in this page.</p>
+<canvas id="gridCv" width="1000" height="420" style="background:#0b0d12"></canvas>
+</div>
+</section>
+
+<section id="tool-pgp">
+<h2>15. Interactive OpenPGP packet inspector / verifier</h2>
+<div class="card">
+<p class="small">Paste an armoured public key and a clearsigned message. The page decodes the packets and computes fingerprints with SHA-1, then checks every Ed25519 signature with your browser’s WebCrypto (needs a browser with Ed25519 support, e.g. Chrome 137+, Firefox 129+, Safari 17+). Prefilled with the ETONI 1276 key and the hidden message.</p>
+<div class="twocol">
+<textarea id="pgpKey" rows="15"></textarea>
+<textarea id="pgpMsg" rows="15"></textarea>
+</div>
+<div class="ctl"><button id="btnPgp" class="primary">Parse &amp; verify</button><span class="small muted">Edit a character in the message and run it again to watch the check fail.</span></div>
+<div class="out" id="pgpOut"></div>
+</div>
+</section>
+
+<section id="files">
+<h2>16. Files</h2>
+<table>
+<tr><th>path</th><th>what</th></tr>
+<tr><td class="m"><a href="src/etoni1276_clue1.png">src/etoni1276_clue1.png</a></td><td>original image (i.redd.it/ldrtv1ce3w8i1.png), SHA-256 c559ceba…</td></tr>
+<tr><td class="m"><a href="src/etoni1276_pubkey.asc">src/etoni1276_pubkey.asc</a></td><td>public key from the post</td></tr>
+<tr><td class="m"><a href="results/hidden_message.asc">results/hidden_message.asc</a></td><td>extracted clearsigned message (gpg-verifiable)</td></tr>
+<tr><td class="m"><a href="results/gpg_verify.txt">results/gpg_verify.txt</a></td><td>gpg import/verify transcript incl. tamper test</td></tr>
+<tr><td class="m"><a href="results/pgp_analysis.json">results/pgp_analysis.json</a></td><td>full packet/subpacket decode and independent Ed25519 results</td></tr>
+<tr><td class="m"><a href="results/pubkey_packets.txt">results/pubkey_packets.txt</a>, <a href="results/signature_packets.txt">signature_packets.txt</a></td><td><code>gpg --list-packets</code> output</td></tr>
+<tr><td class="m"><a href="results/zsteg_scan.json">results/zsteg_scan.json</a></td><td>all 320 plane-scan results</td></tr>
+<tr><td class="m"><a href="results/reddit_thread.json">results/reddit_thread.json</a></td><td>post metadata and comments</td></tr>
+<tr><td class="m"><a href="results/next_stage/">results/next_stage/</a></td><td>deter-12 / unforeseen-15 page and script snapshots (.txt), API probe responses</td></tr>
+<tr><td class="m">work/png_chunks.py</td><td>chunk walker, CRC / zlib / trailing-data checks</td></tr>
+<tr><td class="m">work/pixel_stats.py, work/nongray.py</td><td>colour statistics, non-grey pixel finder</td></tr>
+<tr><td class="m">work/lsb_extract.py, work/etoni_lsb.py</td><td>extractor; encoder/decoder with bit-exact self-test</td></tr>
+<tr><td class="m">work/zsteg_scan.py</td><td>zsteg-style sweep over channels/bits/orders</td></tr>
+<tr><td class="m">work/pgp_inspect.py</td><td>stand-alone OpenPGP parser + pure-Python Ed25519 verifier</td></tr>
+<tr><td class="m">work/render_figures.py</td><td>figures in img/</td></tr>
+</table>
+</section>
+
+<section id="credits">
+<h2>17. Credits and sources</h2>
+<ul>
+<li>Puzzle and ARG: <b>u/ETONI_1276</b>, <a href="https://www.reddit.com/r/codes/comments/1yq3yaa/etoni_1276_first_steganography_transmission_pgp/">r/codes post 1yq3yaa</a> (21 Dec 2026). Image: <a href="https://i.redd.it/ldrtv1ce3w8i1.png">https://i.redd.it/ldrtv1ce3w8i1.png</a>.</li>
+<li><b>u/shadow_fen</b> reached the later stage <code>unforeseen-15</code> 15 minutes after posting by inspecting the client code. <b>u/Ray296</b> posted the deter-12 link from this message.</li>
+<li>Next stages: <a href="https://deter-12.etoni1276.workers.dev/">deter-12.etoni1276.workers.dev</a>, <a href="https://unforeseen-15.etoni1276.workers.dev/">unforeseen-15.etoni1276.workers.dev</a> (fetched 26 Dec 2026).</li>
+<li>GnuPG <code>doc/DETAILS</code>, section “Used notations: manu”, and the gpg manual on <code>--compatibility-flags no-manu</code> (<a href="https://gnupg.org/documentation/manuals/gnupg/">gnupg.org manuals</a>); OpenPGP: RFC 4880 / RFC 9580; Ed25519: RFC 8032.</li>
+<li>Analysis, report and tools: this repository (Claude Code), 26 Dec 2026.</li>
+</ul>
+</section>
+</main>
+<footer>ETONI 1276 stage 1 · misc-crypto-mysteries</footer>
+
+<script>
+(function(){
+"use strict";
+const PAYLOAD_B64="LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCkVUT05JIDEyNzYgSEFTIEJFR1VOLgpUSEUgVEhSRVNIT0xEIElTIE9QRU4uCmh0dHBzOi8vZGV0ZXItMTIuZXRvbmkxMjc2LndvcmtlcnMuZGV2LwotLS0tLUJFR0lOIFBHUCBTSUdOQVRVUkUtLS0tLQoKaUpFRUFSWUtBRGtXSVFRK3hPeTkxSkVrR21nMHBuM1ZKWTczbDMzcWJRVUNheVZUcGhzVWdBQUFBQUFFQUE1dApZVzUxTWl3eUxqVXJNUzR4TWl3eUxERUFDZ2tRMVNXTzk1ZDk2bTNLelFEL1FyYlBiWk5PNXVVcHg5YlZpNE56CkNKbGh0bkRTVDdRTVNPQVVmMTNmWGVBQS9qbTBmTldQUWdJcWxrNXNrWm56KzBqbVMwS0FNTzlOV2FCeWJUVG0KUUNVQwo9QXRUaQotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KIyMjRVRPTklfRU5EIyMj";
+const PUBKEY=`-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+mDMEayUGHhYJKwYBBAHaRw8BAQdAhawP7tuHKQUYa+3E5aDo525CCpP7DR2fiUIk
+7ixUfgi0CkVUT05JIDEyNzaItQQTFgoAXRYhBD7E7L3UkSQaaDSmfdUljveXfept
+BQJrJQYeGxSAAAAAAAQADm1hbnUyLDIuNSsxLjEyLDIsMQIbAwUJBaSVogULCQgH
+AgIiAgYVCgkICwIEFgIDAQIeBwIXgAAKCRDVJY73l33qbetvAP9LfaPztDw+/VsO
+wOuMK9Sv01zgfPKWVzphoVwzzA9VcwD7Bsrh638HKjPCcPxXP+jvCMK5Osz/DkEy
+zt+KW8yjEwe4OARrJQYeEgorBgEEAZdVAQUBAQdAqfeibAYknK/cxNFewDJKGmsS
+zbHBce/95mVaKa51th4DAQgHiJoEGBYKAEIWIQQ+xOy91JEkGmg0pn3VJY73l33q
+bQUCayUGHhsUgAAAAAAEAA5tYW51MiwyLjUrMS4xMiwyLDECGwwFCQWklaIACgkQ
+1SWO95d96m1T+wD/dXX+HrQSpPzpRSp4a/vydp5L6k2Q++pAK14Kjbn2Og0BAM1d
+kHr/4zxWztbGRN5iA77xtX8cPeND9zIXAmzsm5EH
+=qRhZ
+-----END PGP PUBLIC KEY BLOCK-----`;
+const $=id=>document.getElementById(id);
+const b64dec=s=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+const hex=u=>Array.from(u,x=>x.toString(16).padStart(2,"0")).join("");
+const TE=new TextEncoder(), TD=new TextDecoder("utf-8",{fatal:false});
+const PAYLOAD=b64dec(PAYLOAD_B64);
+$("pgpKey").value=PUBKEY;
+$("pgpMsg").value=TD.decode(PAYLOAD).replace("###ETONI_END###","");
+
+/* ---------------- image loading ---------------- */
+let IMG=null; // {w,h,px}
+function grab(img,label){
+  const cv=document.createElement("canvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+  const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0);
+  try{const d=cx.getImageData(0,0,cv.width,cv.height);IMG={w:cv.width,h:cv.height,px:d.data,cv:cv};
+    $("imgStatus").textContent=label+" loaded: "+cv.width+"×"+cv.height;$("taintNote").style.display="none";
+    drawPlane();drawGrid();decodeNow();return true;}
+  catch(e){$("taintNote").style.display="block";$("imgStatus").textContent="pixels not readable here";return false;}
+}
+function loadURL(url,label){const im=new Image();im.onload=()=>grab(im,label);im.onerror=()=>{$("imgStatus").textContent="could not load "+url;};im.src=url;}
+$("btnBundled").onclick=()=>loadURL("src/etoni1276_clue1.png","bundled clue image");
+$("filePick").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadURL(r.result,f.name);r.readAsDataURL(f);};
+
+/* ---------------- LSB decode ---------------- */
+function extract(I,chans,bit,msb,order,maxBytes){
+  const out=new Uint8Array(maxBytes);let byte=0,nb=0,k=0;const {w,h,px}=I;
+  const A=order==="xy"?h:w,B=order==="xy"?w:h;
+  for(let a=0;a<A;a++)for(let b=0;b<B;b++){
+    const x=order==="xy"?b:a,y=order==="xy"?a:b,base=(y*w+x)*4;
+    for(const c of chans){const v=(px[base+c]>>bit)&1;
+      if(msb)byte=(byte<<1)|v;else byte|=v<<nb;
+      if(++nb===8){out[k++]=byte&255;byte=0;nb=0;if(k>=maxBytes)return out;}}
+  }
+  return out.slice(0,k);
+}
+function indexOfBytes(hay,needle){if(!needle.length)return -1;outer:for(let i=0;i+needle.length<=hay.length;i++){for(let j=0;j<needle.length;j++)if(hay[i+j]!==needle[j])continue outer;return i;}return -1;}
+function show(u){let s="";for(const c of u){if(c===10)s+="\n";else if(c>=32&&c<127)s+=String.fromCharCode(c);else s+="\\x"+c.toString(16).padStart(2,"0");}return s;}
+function decodeNow(){
+  if(!IMG){$("decOut").textContent="No image loaded yet.";return;}
+  const chans=$("dCh").value.split(",").map(Number),bit=+$("dBit").value,msb=$("dPack").value==="msb",ord=$("dOrd").value;
+  const max=Math.max(16,Math.min(1<<20,+$("dMax").value||2048));
+  const by=extract(IMG,chans,bit,msb,ord,max);const term=TE.encode($("dTerm").value);
+  const t=indexOfBytes(by,term);
+  let txt=(t>=0?"terminator found at byte "+t+"; message:\n\n"+show(by.slice(0,t)):"terminator not found in first "+by.length+" bytes; first 256 bytes:\n\n"+show(by.slice(0,256)));
+  txt+="\n\nhex (first 48): "+hex(by.slice(0,48));
+  $("decOut").textContent=txt;
+}
+$("btnDecode").onclick=decodeNow;
+
+/* ---------------- LSB encode ---------------- */
+$("btnEncode").onclick=()=>{
+  let cv;
+  if($("encCover").value==="loaded"){if(!IMG){$("encStatus").textContent="load an image first (or choose plain black)";return;}
+    cv=document.createElement("canvas");cv.width=IMG.w;cv.height=IMG.h;cv.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(IMG.px),IMG.w,IMG.h),0,0);}
+  else{cv=document.createElement("canvas");cv.width=640;cv.height=640;const c=cv.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,640,640);}
+  const cx=cv.getContext("2d",{willReadFrequently:true});const d=cx.getImageData(0,0,cv.width,cv.height);
+  const msg=TE.encode($("encText").value+"###ETONI_END###");const nbits=msg.length*8;
+  if(nbits>cv.width*cv.height*3){$("encStatus").textContent="message too long";return;}
+  for(let i=0;i<nbits;i++){const bit=(msg[i>>3]>>(7-(i&7)))&1;const p=Math.floor(i/3),c=i%3;const idx=p*4+c;d.data[idx]=(d.data[idx]&0xFE)|bit;d.data[p*4+3]=255;}
+  cx.putImageData(d,0,0);
+  const chk=extract({w:cv.width,h:cv.height,px:d.data},[0,1,2],0,true,"xy",msg.length);
+  const ok=indexOfBytes(chk,TE.encode("###ETONI_END###"))===msg.length-15;
+  cv.toBlob(b=>{const a=$("dlLink");a.href=URL.createObjectURL(b);a.style.display="inline";});
+  $("encStatus").textContent="embedded "+msg.length+" bytes into "+Math.ceil(nbits/3)+" pixels; read-back "+(ok?"OK":"FAILED");
+};
+
+/* ---------------- bit-plane viewer ---------------- */
+function drawPlane(){
+  const cv=$("planeCv"),cx=cv.getContext("2d");
+  const mode=$("pCh").value,bit=+$("pBit").value,view=$("pView").value,ox=+$("pX").value;$("pXv").textContent=ox;
+  if(!IMG){cx.fillStyle="#000";cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle="#bbb";cx.font="16px sans-serif";cx.fillText("Load the image (section 13) to view bit planes.",20,40);return;}
+  const {w,px}=IMG;
+  const val=(x,y)=>{const b=(y*w+x)*4;
+    if(mode==="rgb")return[((px[b]>>bit)&1)*255,((px[b+1]>>bit)&1)*255,((px[b+2]>>bit)&1)*255];
+    if(mode==="diff"){const g=px[b+1];const d=(px[b]!==g||px[b+2]!==g);return d?[255,40,60]:[g>>2,g>>2,g>>2];}
+    const v=((px[b+(+mode)]>>bit)&1)*255;return[v,v,v];};
+  if(view==="full"){cv.width=960;cv.height=960;const d=cx.createImageData(960,960);
+    for(let y=0;y<960;y++)for(let x=0;x<960;x++){const v=val(x*2,y*2);const i=(y*960+x)*4;d.data[i]=v[0];d.data[i+1]=v[1];d.data[i+2]=v[2];d.data[i+3]=255;}
+    cx.putImageData(d,0,0);}
+  else{cv.width=960;cv.height=320;const d=cx.createImageData(960,320);
+    for(let y=0;y<40;y++)for(let x=0;x<120;x++){const v=val(Math.min(w-1,ox+x),y);
+      for(let dy=0;dy<8;dy++)for(let dx=0;dx<8;dx++){const i=((y*8+dy)*960+(x*8+dx))*4;d.data[i]=v[0];d.data[i+1]=v[1];d.data[i+2]=v[2];d.data[i+3]=255;}}
+    cx.putImageData(d,0,0);cx.fillStyle="rgba(255,200,0,.9)";cx.font="12px monospace";cx.fillText("x="+ox+"…"+(ox+119)+", rows 0–39",6,314);}
+}
+["pCh","pBit","pView","pX"].forEach(id=>$(id).addEventListener("input",drawPlane));
+
+/* ---------------- payload bit grid ---------------- */
+function drawGrid(){
+  // bits: from loaded image row 0 if available, else embedded payload
+  const NPIX=1104,bits=new Uint8Array(NPIX*3);
+  if(IMG){for(let p=0;p<NPIX;p++)for(let c=0;c<3;c++)bits[p*3+c]=IMG.px[p*4+c]&1;}
+  else{for(let i=0;i<NPIX*3;i++)bits[i]=(PAYLOAD[i>>3]>>(7-(i&7)))&1;}
+  const per=48,lines=Math.ceil(NPIX/per),cell=12,rowH=17;
+  const cv=$("gridCv"),cx=cv.getContext("2d");cv.width=1000;cv.height=lines*rowH+24;
+  cx.fillStyle="#0b0d12";cx.fillRect(0,0,cv.width,cv.height);
+  const col=["#ff4d5e","#3ddc84","#4d8dff"];
+  cx.font="12px monospace";cx.fillStyle="#8a93a6";cx.fillText(IMG?"source: loaded image, row 0":"source: embedded payload (load the image to read it live)",4,14);
+  for(let L=0;L<lines;L++){const y=20+L*rowH;
+    for(let k=0;k<per;k++){const p=L*per+k;if(p>=NPIX)break;
+      for(let c=0;c<3;c++){cx.fillStyle=bits[p*3+c]?col[c]:"#1b2030";cx.fillRect(4+k*cell+c*4,y,3,13);}}
+    let s="";for(let b=0;b<18;b++){const off=(L*18+b)*8;if(off+8>bits.length)break;let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[off+j];s+=v===10?"↵":(v>=32&&v<127?String.fromCharCode(v):"·");}
+    cx.fillStyle="#e6e9f0";cx.fillText(s,4+per*cell+10,y+11);}
+}
+
+/* ---------------- OpenPGP inspector ---------------- */
+function dearmor(txt,kind){
+  const m=txt.match(new RegExp("-----BEGIN PGP "+kind+"-----\\r?\\n([\\s\\S]*?)-----END PGP "+kind+"-----"));if(!m)return null;
+  const lines=m[1].split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^[A-Za-z-]+: /.test(l));
+  const b64=lines.filter(l=>!l.startsWith("=")).join("");return b64dec(b64);
+}
+function* packets(d){let i=0;while(i<d.length){const ctb=d[i++];let tag,ln;
+  if(ctb&0x40){tag=ctb&0x3f;const l0=d[i++];if(l0<192)ln=l0;else if(l0<224){ln=((l0-192)<<8)+d[i++]+192;}else if(l0===255){ln=(d[i]<<24|d[i+1]<<16|d[i+2]<<8|d[i+3])>>>0;i+=4;}else throw new Error("partial lengths unsupported");}
+  else{tag=(ctb>>2)&15;const n=[1,2,4][ctb&3];ln=0;for(let j=0;j<n;j++)ln=ln*256+d[i++];}
+  yield [tag,d.subarray(i,i+ln)];i+=ln;}}
+const u16=(b,i)=>(b[i]<<8)|b[i+1], u32=(b,i)=>((b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3])>>>0;
+const cat=(...a)=>{const n=a.reduce((s,x)=>s+x.length,0),o=new Uint8Array(n);let k=0;for(const x of a){o.set(x,k);k+=x.length;}return o;};
+const be16=n=>new Uint8Array([n>>8&255,n&255]), be32=n=>new Uint8Array([n>>>24&255,n>>16&255,n>>8&255,n&255]);
+const iso=t=>new Date(t*1000).toISOString().replace("T"," ").replace(".000Z"," UTC");
+const HASHN={2:"SHA-1",8:"SHA-256",9:"SHA-384",10:"SHA-512",11:"SHA-224"};
+function mpi(b,i){const bits=u16(b,i),n=(bits+7)>>3;return [b.subarray(i+2,i+2+n),i+2+n];}
+function parseKey(b){const o={ver:b[0],created:u32(b,1),alg:b[5]};let i=6;
+  if([18,19,22].includes(o.alg)){const ol=b[i];o.oid=hex(b.subarray(i+1,i+1+ol));i+=1+ol;const [q]=mpi(b,i);o.point=q;}
+  return o;}
+function subpackets(b){const out=[];let i=0;while(i<b.length){let ln=b[i++];if(ln>=192&&ln<255){ln=((ln-192)<<8)+b[i++]+192;}else if(ln===255){ln=u32(b,i);i+=4;}
+  const t=b[i]&0x7f,v=b.subarray(i+1,i+ln);i+=ln;let s;
+  switch(t){case 2:s="creation time "+iso(u32(v,0));break;case 9:s="key expires "+u32(v,0)+" s after creation";break;
+   case 16:s="issuer key ID "+hex(v).toUpperCase();break;case 33:s="issuer fpr "+hex(v.subarray(1)).toUpperCase();break;
+   case 20:{const nl=u16(v,4),vl=u16(v,6);s="notation "+TD.decode(v.subarray(8,8+nl))+"="+TD.decode(v.subarray(8+nl,8+nl+vl));break;}
+   case 27:s="key flags "+hex(v);break;case 11:s="pref sym "+Array.from(v).join(",");break;case 21:s="pref hash "+Array.from(v).join(",");break;
+   case 22:s="pref zip "+Array.from(v).join(",");break;case 30:s="features "+hex(v);break;case 23:s="keyserver prefs "+hex(v);break;case 34:s="pref AEAD "+Array.from(v).join(",");break;
+   default:s="subpacket "+t+" "+hex(v);}
+  out.push(s);}return out;}
+function parseSig(b){const o={ver:b[0],type:b[1],pk:b[2],ha:b[3]};const hl=u16(b,4);o.hashed=b.subarray(6,6+hl);let i=6+hl;const ul=u16(b,i);o.unhashed=b.subarray(i+2,i+2+ul);i+=2+ul;
+  o.left16=hex(b.subarray(i,i+2));i+=2;const [r,i2]=mpi(b,i);const [s]=mpi(b,i2);o.r=r;o.s=s;o.trailer=b.subarray(0,6+hl);return o;}
+const pad32=x=>{const o=new Uint8Array(32);o.set(x,32-x.length);return o;};
+const keyhash=b=>cat(new Uint8Array([0x99]),be16(b.length),b);
+async function digestFor(prefix,sig){const t=sig.trailer;const data=cat(prefix,t,new Uint8Array([4,0xff]),be32(t.length));
+  return new Uint8Array(await crypto.subtle.digest(HASHN[sig.ha],data));}
+async function edVerify(point,sig,dig){
+  const key=await crypto.subtle.importKey("raw",point.subarray(1),{name:"Ed25519"},false,["verify"]);
+  return crypto.subtle.verify({name:"Ed25519"},key,cat(pad32(sig.r),pad32(sig.s)),dig);}
+$("btnPgp").onclick=async()=>{
+  const out=[];const log=s=>{out.push(s);$("pgpOut").textContent=out.join("\n");};
+  try{
+    const kd=dearmor($("pgpKey").value,"PUBLIC KEY BLOCK");if(!kd){log("no public key block found");return;}
+    let pkB=null,pk=null,uidB=null,subB=null;
+    for(const [tag,b] of packets(kd)){
+      if(tag===6||tag===14){const k=parseKey(b);const fp=hex(new Uint8Array(await crypto.subtle.digest("SHA-1",keyhash(b)))).toUpperCase();
+        log((tag===6?"PUBLIC KEY":"PUBLIC SUBKEY")+"  v"+k.ver+" algo "+k.alg+" oid "+k.oid+"  created "+iso(k.created));log("   fingerprint "+fp.replace(/(.{4})/g,"$1 ").trim()+"   key ID "+fp.slice(-16));
+        if(tag===6){pkB=b;pk=k;}else subB=b;}
+      else if(tag===13){uidB=b;log('USER ID  "'+TD.decode(b)+'"');}
+      else if(tag===2){const s=parseSig(b);log("SIGNATURE  type 0x"+s.type.toString(16).padStart(2,"0")+"  "+HASHN[s.ha]+"  left16 "+s.left16);
+        subpackets(s.hashed).forEach(x=>log("   [hashed] "+x));subpackets(s.unhashed).forEach(x=>log("   [unhashed] "+x));
+        const pre=subB?cat(keyhash(pkB),keyhash(subB)):cat(keyhash(pkB),new Uint8Array([0xb4]),be32(uidB.length),uidB);
+        try{const dg=await digestFor(pre,s);const ok=await edVerify(pk.point,s,dg);log("   digest left16 "+hex(dg.subarray(0,2))+" | Ed25519: "+(ok?"VALID":"INVALID"));}
+        catch(e){log("   (verification unavailable in this browser: "+e.message+")");}}
+    }
+    const mt=$("pgpMsg").value;const m=mt.match(/-----BEGIN PGP SIGNED MESSAGE-----\r?\n([\s\S]*?)\r?\n\r?\n([\s\S]*?)\r?\n-----BEGIN PGP SIGNATURE-----/);
+    if(!m){log("\nno clearsigned message found");return;}
+    const canon=TE.encode(m[2].split("\n").map(l=>l.replace(/^- /,"").replace(/[ \t\r]+$/,"")).join("\r\n"));
+    const sd=dearmor(mt,"SIGNATURE");const [[,sb]]=[...packets(sd)];const s=parseSig(sb);
+    log("\nCLEARSIGNED MESSAGE  ("+m[1].trim()+")  signature type 0x"+s.type.toString(16).padStart(2,"0")+"  "+HASHN[s.ha]+"  left16 "+s.left16);
+    subpackets(s.hashed).forEach(x=>log("   [hashed] "+x));
+    try{const dg=await digestFor(canon,s);const ok=await edVerify(pk.point,s,dg);
+      log("   digest left16 "+hex(dg.subarray(0,2))+(hex(dg.subarray(0,2))===s.left16?" (matches)":" (MISMATCH: text was altered)")+" | Ed25519: "+(ok?"VALID - good signature by this key":"INVALID - bad signature"));}
+    catch(e){log("   (verification unavailable in this browser: "+e.message+")");}
+  }catch(e){log("error: "+e.message);}
+};
+drawPlane();drawGrid();
+loadURL("src/etoni1276_clue1.png","bundled clue image");
+$("btnPgp").onclick();
+})();
+</script>
+</body>
+</html>

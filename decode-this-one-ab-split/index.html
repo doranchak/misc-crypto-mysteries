@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Decode this one" (r/ciphers 1yokjfw): A + B split columnar transposition</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--mut:#666;--ok:#d8f0d8;--okb:#3c8d3c;--slip:#ffe1b8;--slipb:#c46a00;--bad:#ffd0d0;--acc:#2456a6;--line:#ddd}
+*{box-sizing:border-box}
+body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);margin:0}
+main{max-width:1120px;margin:0 auto;padding:24px 28px 80px}
+h1{font-size:1.75em;margin:.2em 0 .1em}
+h2{margin-top:2.2em;border-bottom:2px solid var(--line);padding-bottom:.2em}
+h3{margin-top:1.5em}
+a{color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 1em}
+.badge{display:inline-block;background:#2e7d32;color:#fff;border-radius:4px;padding:2px 9px;font-weight:600;font-size:.85em;vertical-align:middle}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 18px;columns:2;column-gap:40px}
+.toc ol{margin:.3em 0;padding-left:1.2em}
+.mono,code,pre,textarea,input.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+.plain{font:1.35em/1.5 Georgia,"Times New Roman",serif;background:#fff;border-left:5px solid #2e7d32;padding:14px 20px;margin:12px 0}
+.ct{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;white-space:pre-wrap;word-break:break-all;font-size:1.05em}
+.note{background:#fff8e6;border:1px solid #f0d9a0;border-radius:6px;padding:10px 14px;margin:12px 0}
+table{border-collapse:collapse}
+table.data td,table.data th{border:1px solid var(--line);padding:3px 8px;font-size:.92em}
+table.data th{background:#f0eee8}
+.grid td,.grid th{width:40px;height:40px;text-align:center;border:1px solid #ccc;padding:0;font-family:"SF Mono",Menlo,monospace}
+.grid th{background:#f0eee8;font-weight:normal;color:var(--mut);font-size:.8em}
+.grid td b{display:block;font-size:1.05em;line-height:1.3}
+.grid td small{display:block;font-size:.62em;color:#777;line-height:1}
+.grid td.ok{background:var(--ok)}
+.grid td.slip{background:var(--slip)}
+.grid td.bad{background:var(--bad)}
+.grid td.empty{background:#eee}
+.grid td.hl,.strip span.hl{outline:3px solid var(--acc);outline-offset:-3px;background:#cfe0ff !important}
+.grid td.done{box-shadow:inset 0 -4px 0 #2456a6}
+.grid.split td:nth-child(8){border-left:3px solid #333}
+.strip{font-family:"SF Mono",Menlo,monospace;font-size:1em;line-height:2.1;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.strip span{display:inline-block;width:1.25em;text-align:center;border-bottom:3px solid transparent;cursor:pointer}
+.strip span.ok{border-bottom-color:var(--okb)}
+.strip span.slip{border-bottom-color:var(--slipb);background:#fff1dc}
+.strip .lab{width:auto;color:var(--mut);cursor:default;border:none;padding-right:6px}
+.legend span{display:inline-block;padding:1px 8px;margin-right:8px;border-radius:3px}
+.row2{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+textarea{width:100%;font-size:.95em;padding:6px}
+input[type=number]{width:70px}
+input.mono{width:100%;padding:4px}
+button{font:inherit;padding:4px 12px;margin:4px 4px 4px 0;border:1px solid #888;border-radius:5px;background:#f4f4f4;cursor:pointer}
+button:hover{background:#e8eefc}
+pre.out{background:#fff;border:1px solid var(--line);padding:8px 10px;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+.small{font-size:.88em;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>“Decode this one”: an A + B split columnar transposition</h1>
+<p class="sub">r/ciphers post <a href="https://www.reddit.com/r/ciphers/comments/1yokjfw/decode_this_one/">1yokjfw</a> by u/Hot-Prompt-5388, 19 Dec 2026 &nbsp;·&nbsp; <span class="badge">SOLVED</span> &nbsp;·&nbsp; report written 26 Dec 2026</p>
+
+<div class="toc"><b>Contents</b>
+<ol>
+<li><a href="#result">Result: the plaintext</a></li>
+<li><a href="#post">The post (full transcription)</a></li>
+<li><a href="#method">How it was found</a></li>
+<li><a href="#key">Full key table</a></li>
+<li><a href="#slips">The encipherer's slips in columns 0–5</a></li>
+<li><a href="#vis">Visualizer</a></li>
+<li><a href="#tool">Encoder / decoder</a></li>
+<li><a href="#files">Files</a></li>
+<li><a href="#credits">Sources and credits</a></li>
+</ol></div>
+
+<h2 id="result">1. Result: the plaintext</h2>
+<div class="plain">Okay, ␟Y’know what, start hiding, they love guys? How? Just HOW you might just from the CIA, like you.</div>
+<p>Exactly as it sits in the 14-column grid (97 characters, including the ␟ and with no spaces added):</p>
+<div class="ct mono">Okay, ␟Y&#x27;know what, start hidingthey love guys?how? Just HOW you mightjustfrom the CIA, like you.</div>
+<ul>
+<li><b>Cipher:</b> a plain columnar transposition with no keyword. You join line A and line B (“A + B”), cut the 97 characters into 7-character pieces (“split”), stand each piece up as a column of a 7-row × 14-column grid, and read across the rows.</li>
+<li><b>The right 8 columns</b> (ciphertext characters 42–96, i.e. everything from the ␟ on) decode with no errors at all. <b>The left 6 columns</b> (characters 0–41) hold exactly the right letters, but the person who made the cipher read some of them off in the wrong order. Those slips follow a regular pattern and are worked out <a href="#slips">below</a>.</li>
+<li>Four word spaces are missing from the encoded text (“hiding␣they”, “guys?␣how”, “might␣just”, “just␣from”). The letters, punctuation and remaining spaces match the ciphertext one for one.</li>
+<li>OP confirmed the ␟ (U+241F, the picture for the ASCII unit-separator control character) is meant to be there. It is plaintext character 6, right after “Okay, ”. It is also ciphertext character 42, the exact point where the slipped left block ends and the clean right block begins.</li>
+<li>Nobody in the thread posted a solution. The only comments are AutoModerator, u/aNiceGuy909’s question about the ␟, and OP’s “yes”.</li>
+</ul>
+
+<h2 id="post">2. The post (full transcription)</h2>
+<p><b>Title:</b> Decode this one &nbsp;·&nbsp; <b>Author:</b> u/Hot-Prompt-5388 &nbsp;·&nbsp; <b>Posted:</b> 2026-12-19 10:14 UTC &nbsp;·&nbsp; text post, no images</p>
+<p>Line A (47 characters):</p>
+<div class="ct">Owdg IkhiuHjAaanyOu,ytgsWs ,, ?tt fl hhyri␟seoo</div>
+<p>Line B (50 characters):</p>
+<div class="ct">okYtywume&#x27;a ?   krl mtyntoJihoo vugeuwhesh . i ttC</div>
+<p>Post text after the two lines: “the deciphering process needs both of these. Good Luck!” &nbsp; Then “hint:” followed by a spoiler: <b>“A + B split”</b>.</p>
+<p class="small">Spaces are significant. Line B has three spaces in a row after the “?”, and the saved page keeps them. The two lines hold 14 spaces between them. Anything at the very start or end of a line could have been trimmed by Reddit, but nothing suggests it was: 47 + 50 = 97 characters fill the 7 × 14 grid exactly, less one cell.</p>
+<p><b>Comments</b> (saved page, 3 comments; the pullpush archive returned nothing for this post):</p>
+<ul><li><b>u/AutoModerator</b>: Thanks, u/Hot-Prompt-5388!…</li><li><b>u/aNiceGuy909</b>: is that random unicode character supposed to be there? ␟</li><li><b>u/Hot-Prompt-5388</b>: yes</li></ul>
+
+<h2 id="method">3. How it was found</h2>
+<ol>
+<li><b>It is a transposition.</b> The 75 letters have English-like frequencies for chatty text (o 8, t 8, h 7, y 6, i 5, u 5, w 4, a 4, s 4, e 4 …). They also include capitals (O O I H A W Y J C), commas, two “?”, an apostrophe, a full stop and 14 spaces. That points to a rearrangement of a normal English sentence, with spaces and punctuation moved along with the letters.</li>
+<li><b>Quick tests of simple families.</b> I scored candidates with a character 4-gram model built from 3 MB of English Wikipedia text. The families tried were interleaving A and B (with or without reversal, in chunks of 1–24), rail fence, skip ciphers, and unkeyed column reads of A+B and B+A at widths 2–48. One family stood out from the rest: column reads at widths 14 and 15. Fragments such as “Y’know wha”, “they love”, “Just”, “you might” and “like you.” appeared (<a href="results/fam1_simple_families_top15.txt">results/fam1_simple_families_top15.txt</a>).</li>
+<li><b>Keyed columnar search.</b> Simulated annealing over column orders for widths 8–21 never beat the plain unkeyed order at widths 14 and 15 (<a href="results/columnar_sa_w14_w15.txt">results/columnar_sa_w14_w15.txt</a>). So no keyword is involved. The hint says the same thing: A + B, then split.</li>
+<li><b>Write A+B in 7-character columns.</b> 97 = 13 × 7 + 6, which gives 14 columns. Columns 6–13 read perfectly: “␟Y’know ”, “start hi”, “ey love ”, “ow? Just”, “ou might”, “om the C”, “ke you.”. Columns 0–5 (the first 42 characters of line A) clearly hold the rest of each row, but scrambled. The literal unrepaired reading is:
+<div class="ct mono">Ohat,l␟Y&#x27;know wing  start hiduys?hey love gHOWthow? Just justyou mightIA,  rom the Ckay,fike you.</div></li>
+<li><b>Rebuild the left block.</b> Two searches recovered the missing words: column orders combined with vertical shifts (<a href="results/shiftperm_top15.txt">shiftperm</a>), and columns of uneven height (<a href="results/chunk_search_top12.txt">chunk search</a>). They are “Okay,”, “what,”, “ding”, “guys?”, “HOW”, “just” and “IA,”. Each row of the left block then fits its neighbours in the right block: “Okay, |␟Y’know”, “what, |start hi”, “ding|they love”, “guys?h|ow? Just”, “ HOW y|ou might”, “just fr|om the C”, “IA, li|ke you.”. The rebuilt text uses exactly the same letters, punctuation and spaces as the ciphertext, all 97 characters.</li>
+<li><b>Explain the scramble.</b> In columns 0–3, the encipherer read rows 0–4 of a column, then the row-5 letter of the <i>previous</i> column, then row 6. That one rule reproduces ciphertext characters 0–26 exactly. Characters 27–41 (columns 4–5) need two more small slips. After that the reading is back in step. The full reading route is in <a href="results/solution.json">results/solution.json</a>, and <code>work/route.py</code> checks that it rebuilds all 97 ciphertext characters.</li>
+</ol>
+
+<h2 id="key">4. Full key table</h2>
+<p><b>Geometry:</b> plaintext written left to right in rows of 14 (7 rows; the last row has 13 characters). Columns are read top to bottom in the natural order 0, 1, 2 … 13. There is no keyword. The output is split into line A (characters 0–46) and line B (characters 47–96).</p>
+<h3>Key grid: each plaintext cell with the ciphertext index it was read from</h3>
+<p class="legend"><span style="background:var(--ok)">green: in its proper place in the column read</span><span style="background:var(--slip)">orange: read out of order by the encipherer</span> ␣ = space; small number = position in A+B (0–96)</p>
+<table class="grid key"><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th></tr>
+<tr><th>0</th><td class="ok"><b>O</b><small>0</small></td><td class="slip"><b>k</b><small>6</small></td><td class="slip"><b>a</b><small>13</small></td><td class="slip"><b>y</b><small>20</small></td><td class="slip"><b>,</b><small>27</small></td><td class="slip"><b>␣</b><small>33</small></td><td class="ok"><b>␟</b><small>42</small></td><td class="ok"><b>Y</b><small>49</small></td><td class="ok"><b>&#x27;</b><small>56</small></td><td class="ok"><b>k</b><small>63</small></td><td class="ok"><b>n</b><small>70</small></td><td class="ok"><b>o</b><small>77</small></td><td class="ok"><b>w</b><small>84</small></td><td class="ok"><b>␣</b><small>91</small></td></tr>
+<tr><th>1</th><td class="ok"><b>w</b><small>1</small></td><td class="slip"><b>h</b><small>7</small></td><td class="slip"><b>a</b><small>14</small></td><td class="slip"><b>t</b><small>21</small></td><td class="slip"><b>,</b><small>28</small></td><td class="ok"><b>␣</b><small>36</small></td><td class="ok"><b>s</b><small>43</small></td><td class="ok"><b>t</b><small>50</small></td><td class="ok"><b>a</b><small>57</small></td><td class="ok"><b>r</b><small>64</small></td><td class="ok"><b>t</b><small>71</small></td><td class="ok"><b>␣</b><small>78</small></td><td class="ok"><b>h</b><small>85</small></td><td class="ok"><b>i</b><small>92</small></td></tr>
+<tr><th>2</th><td class="ok"><b>d</b><small>2</small></td><td class="slip"><b>i</b><small>8</small></td><td class="slip"><b>n</b><small>15</small></td><td class="slip"><b>g</b><small>22</small></td><td class="slip"><b>t</b><small>31</small></td><td class="ok"><b>h</b><small>37</small></td><td class="ok"><b>e</b><small>44</small></td><td class="ok"><b>y</b><small>51</small></td><td class="ok"><b>␣</b><small>58</small></td><td class="ok"><b>l</b><small>65</small></td><td class="ok"><b>o</b><small>72</small></td><td class="ok"><b>v</b><small>79</small></td><td class="ok"><b>e</b><small>86</small></td><td class="ok"><b>␣</b><small>93</small></td></tr>
+<tr><th>3</th><td class="ok"><b>g</b><small>3</small></td><td class="slip"><b>u</b><small>9</small></td><td class="slip"><b>y</b><small>16</small></td><td class="slip"><b>s</b><small>23</small></td><td class="slip"><b>?</b><small>30</small></td><td class="ok"><b>h</b><small>38</small></td><td class="ok"><b>o</b><small>45</small></td><td class="ok"><b>w</b><small>52</small></td><td class="ok"><b>?</b><small>59</small></td><td class="ok"><b>␣</b><small>66</small></td><td class="ok"><b>J</b><small>73</small></td><td class="ok"><b>u</b><small>80</small></td><td class="ok"><b>s</b><small>87</small></td><td class="ok"><b>t</b><small>94</small></td></tr>
+<tr><th>4</th><td class="ok"><b>␣</b><small>4</small></td><td class="slip"><b>H</b><small>10</small></td><td class="slip"><b>O</b><small>17</small></td><td class="slip"><b>W</b><small>24</small></td><td class="slip"><b>␣</b><small>29</small></td><td class="ok"><b>y</b><small>39</small></td><td class="ok"><b>o</b><small>46</small></td><td class="ok"><b>u</b><small>53</small></td><td class="ok"><b>␣</b><small>60</small></td><td class="ok"><b>m</b><small>67</small></td><td class="ok"><b>i</b><small>74</small></td><td class="ok"><b>g</b><small>81</small></td><td class="ok"><b>h</b><small>88</small></td><td class="ok"><b>t</b><small>95</small></td></tr>
+<tr><th>5</th><td class="slip"><b>j</b><small>11</small></td><td class="slip"><b>u</b><small>18</small></td><td class="slip"><b>s</b><small>25</small></td><td class="slip"><b>t</b><small>32</small></td><td class="slip"><b>f</b><small>34</small></td><td class="ok"><b>r</b><small>40</small></td><td class="ok"><b>o</b><small>47</small></td><td class="ok"><b>m</b><small>54</small></td><td class="ok"><b>␣</b><small>61</small></td><td class="ok"><b>t</b><small>68</small></td><td class="ok"><b>h</b><small>75</small></td><td class="ok"><b>e</b><small>82</small></td><td class="ok"><b>␣</b><small>89</small></td><td class="ok"><b>C</b><small>96</small></td></tr>
+<tr><th>6</th><td class="slip"><b>I</b><small>5</small></td><td class="slip"><b>A</b><small>12</small></td><td class="slip"><b>,</b><small>19</small></td><td class="slip"><b>␣</b><small>26</small></td><td class="slip"><b>l</b><small>35</small></td><td class="ok"><b>i</b><small>41</small></td><td class="ok"><b>k</b><small>48</small></td><td class="ok"><b>e</b><small>55</small></td><td class="ok"><b>␣</b><small>62</small></td><td class="ok"><b>y</b><small>69</small></td><td class="ok"><b>o</b><small>76</small></td><td class="ok"><b>u</b><small>83</small></td><td class="ok"><b>.</b><small>90</small></td><td class="empty"></td></tr>
+</table>
+<h3>Column by column</h3>
+<table class="data">
+<tr><th>column</th><th>ciphertext positions</th><th>line</th><th>ciphertext piece (as posted)</th><th>what a clean read of the column would give</th><th>status</th></tr>
+<tr><td>0</td><td>0–6</td><td>A</td><td class="mono">Owdg␣Ik</td><td class="mono">Owdg␣jI</td><td>slipped</td></tr>
+<tr><td>1</td><td>7–13</td><td>A</td><td class="mono">hiuHjAa</td><td class="mono">khiuHuA</td><td>slipped</td></tr>
+<tr><td>2</td><td>14–20</td><td>A</td><td class="mono">anyOu,y</td><td class="mono">aanyOs,</td><td>slipped</td></tr>
+<tr><td>3</td><td>21–27</td><td>A</td><td class="mono">tgsWs␣,</td><td class="mono">ytgsWt␣</td><td>slipped</td></tr>
+<tr><td>4</td><td>28–34</td><td>A</td><td class="mono">,␣?tt␣f</td><td class="mono">,,t?␣fl</td><td>slipped</td></tr>
+<tr><td>5</td><td>35–41</td><td>A</td><td class="mono">l␣hhyri</td><td class="mono">␣␣hhyri</td><td>slipped</td></tr>
+<tr><td>6</td><td>42–48</td><td>A|B</td><td class="mono">␟seoook</td><td class="mono">␟seoook</td><td>exact</td></tr>
+<tr><td>7</td><td>49–55</td><td>B</td><td class="mono">Ytywume</td><td class="mono">Ytywume</td><td>exact</td></tr>
+<tr><td>8</td><td>56–62</td><td>B</td><td class="mono">&#x27;a␣?␣␣␣</td><td class="mono">&#x27;a␣?␣␣␣</td><td>exact</td></tr>
+<tr><td>9</td><td>63–69</td><td>B</td><td class="mono">krl␣mty</td><td class="mono">krl␣mty</td><td>exact</td></tr>
+<tr><td>10</td><td>70–76</td><td>B</td><td class="mono">ntoJiho</td><td class="mono">ntoJiho</td><td>exact</td></tr>
+<tr><td>11</td><td>77–83</td><td>B</td><td class="mono">o␣vugeu</td><td class="mono">o␣vugeu</td><td>exact</td></tr>
+<tr><td>12</td><td>84–90</td><td>B</td><td class="mono">whesh␣.</td><td class="mono">whesh␣.</td><td>exact</td></tr>
+<tr><td>13</td><td>91–96</td><td>B</td><td class="mono">␣i␣ttC</td><td class="mono">␣i␣ttC</td><td>exact</td></tr>
+</table>
+<details><summary>Complete position map, all 97 ciphertext characters</summary>
+<p class="small">Each row: ciphertext index, character, position within line A or B, the plaintext cell (row, col) it fills, the plaintext index (row × 14 + col), and the cell a clean column read would have put there.</p>
+<table class="data">
+<tr><th>ct #</th><th>char</th><th>line pos</th><th>plaintext cell</th><th>pt #</th><th>clean-read cell</th><th></th></tr>
+<tr><td>0</td><td class="mono">O</td><td>A0</td><td>(0,0)</td><td>0</td><td>(0,0)</td><td></td></tr>
+<tr><td>1</td><td class="mono">w</td><td>A1</td><td>(1,0)</td><td>14</td><td>(1,0)</td><td></td></tr>
+<tr><td>2</td><td class="mono">d</td><td>A2</td><td>(2,0)</td><td>28</td><td>(2,0)</td><td></td></tr>
+<tr><td>3</td><td class="mono">g</td><td>A3</td><td>(3,0)</td><td>42</td><td>(3,0)</td><td></td></tr>
+<tr><td>4</td><td class="mono">␣</td><td>A4</td><td>(4,0)</td><td>56</td><td>(4,0)</td><td></td></tr>
+<tr><td>5</td><td class="mono">I</td><td>A5</td><td>(6,0)</td><td>84</td><td>(5,0)</td><td>slip</td></tr>
+<tr><td>6</td><td class="mono">k</td><td>A6</td><td>(0,1)</td><td>1</td><td>(6,0)</td><td>slip</td></tr>
+<tr><td>7</td><td class="mono">h</td><td>A7</td><td>(1,1)</td><td>15</td><td>(0,1)</td><td>slip</td></tr>
+<tr><td>8</td><td class="mono">i</td><td>A8</td><td>(2,1)</td><td>29</td><td>(1,1)</td><td>slip</td></tr>
+<tr><td>9</td><td class="mono">u</td><td>A9</td><td>(3,1)</td><td>43</td><td>(2,1)</td><td>slip</td></tr>
+<tr><td>10</td><td class="mono">H</td><td>A10</td><td>(4,1)</td><td>57</td><td>(3,1)</td><td>slip</td></tr>
+<tr><td>11</td><td class="mono">j</td><td>A11</td><td>(5,0)</td><td>70</td><td>(4,1)</td><td>slip</td></tr>
+<tr><td>12</td><td class="mono">A</td><td>A12</td><td>(6,1)</td><td>85</td><td>(5,1)</td><td>slip</td></tr>
+<tr><td>13</td><td class="mono">a</td><td>A13</td><td>(0,2)</td><td>2</td><td>(6,1)</td><td>slip</td></tr>
+<tr><td>14</td><td class="mono">a</td><td>A14</td><td>(1,2)</td><td>16</td><td>(0,2)</td><td>slip</td></tr>
+<tr><td>15</td><td class="mono">n</td><td>A15</td><td>(2,2)</td><td>30</td><td>(1,2)</td><td>slip</td></tr>
+<tr><td>16</td><td class="mono">y</td><td>A16</td><td>(3,2)</td><td>44</td><td>(2,2)</td><td>slip</td></tr>
+<tr><td>17</td><td class="mono">O</td><td>A17</td><td>(4,2)</td><td>58</td><td>(3,2)</td><td>slip</td></tr>
+<tr><td>18</td><td class="mono">u</td><td>A18</td><td>(5,1)</td><td>71</td><td>(4,2)</td><td>slip</td></tr>
+<tr><td>19</td><td class="mono">,</td><td>A19</td><td>(6,2)</td><td>86</td><td>(5,2)</td><td>slip</td></tr>
+<tr><td>20</td><td class="mono">y</td><td>A20</td><td>(0,3)</td><td>3</td><td>(6,2)</td><td>slip</td></tr>
+<tr><td>21</td><td class="mono">t</td><td>A21</td><td>(1,3)</td><td>17</td><td>(0,3)</td><td>slip</td></tr>
+<tr><td>22</td><td class="mono">g</td><td>A22</td><td>(2,3)</td><td>31</td><td>(1,3)</td><td>slip</td></tr>
+<tr><td>23</td><td class="mono">s</td><td>A23</td><td>(3,3)</td><td>45</td><td>(2,3)</td><td>slip</td></tr>
+<tr><td>24</td><td class="mono">W</td><td>A24</td><td>(4,3)</td><td>59</td><td>(3,3)</td><td>slip</td></tr>
+<tr><td>25</td><td class="mono">s</td><td>A25</td><td>(5,2)</td><td>72</td><td>(4,3)</td><td>slip</td></tr>
+<tr><td>26</td><td class="mono">␣</td><td>A26</td><td>(6,3)</td><td>87</td><td>(5,3)</td><td>slip</td></tr>
+<tr><td>27</td><td class="mono">,</td><td>A27</td><td>(0,4)</td><td>4</td><td>(6,3)</td><td>slip</td></tr>
+<tr><td>28</td><td class="mono">,</td><td>A28</td><td>(1,4)</td><td>18</td><td>(0,4)</td><td>slip</td></tr>
+<tr><td>29</td><td class="mono">␣</td><td>A29</td><td>(4,4)</td><td>60</td><td>(1,4)</td><td>slip</td></tr>
+<tr><td>30</td><td class="mono">?</td><td>A30</td><td>(3,4)</td><td>46</td><td>(2,4)</td><td>slip</td></tr>
+<tr><td>31</td><td class="mono">t</td><td>A31</td><td>(2,4)</td><td>32</td><td>(3,4)</td><td>slip</td></tr>
+<tr><td>32</td><td class="mono">t</td><td>A32</td><td>(5,3)</td><td>73</td><td>(4,4)</td><td>slip</td></tr>
+<tr><td>33</td><td class="mono">␣</td><td>A33</td><td>(0,5)</td><td>5</td><td>(5,4)</td><td>slip</td></tr>
+<tr><td>34</td><td class="mono">f</td><td>A34</td><td>(5,4)</td><td>74</td><td>(6,4)</td><td>slip</td></tr>
+<tr><td>35</td><td class="mono">l</td><td>A35</td><td>(6,4)</td><td>88</td><td>(0,5)</td><td>slip</td></tr>
+<tr><td>36</td><td class="mono">␣</td><td>A36</td><td>(1,5)</td><td>19</td><td>(1,5)</td><td></td></tr>
+<tr><td>37</td><td class="mono">h</td><td>A37</td><td>(2,5)</td><td>33</td><td>(2,5)</td><td></td></tr>
+<tr><td>38</td><td class="mono">h</td><td>A38</td><td>(3,5)</td><td>47</td><td>(3,5)</td><td></td></tr>
+<tr><td>39</td><td class="mono">y</td><td>A39</td><td>(4,5)</td><td>61</td><td>(4,5)</td><td></td></tr>
+<tr><td>40</td><td class="mono">r</td><td>A40</td><td>(5,5)</td><td>75</td><td>(5,5)</td><td></td></tr>
+<tr><td>41</td><td class="mono">i</td><td>A41</td><td>(6,5)</td><td>89</td><td>(6,5)</td><td></td></tr>
+<tr><td>42</td><td class="mono">␟</td><td>A42</td><td>(0,6)</td><td>6</td><td>(0,6)</td><td></td></tr>
+<tr><td>43</td><td class="mono">s</td><td>A43</td><td>(1,6)</td><td>20</td><td>(1,6)</td><td></td></tr>
+<tr><td>44</td><td class="mono">e</td><td>A44</td><td>(2,6)</td><td>34</td><td>(2,6)</td><td></td></tr>
+<tr><td>45</td><td class="mono">o</td><td>A45</td><td>(3,6)</td><td>48</td><td>(3,6)</td><td></td></tr>
+<tr><td>46</td><td class="mono">o</td><td>A46</td><td>(4,6)</td><td>62</td><td>(4,6)</td><td></td></tr>
+<tr><td>47</td><td class="mono">o</td><td>B0</td><td>(5,6)</td><td>76</td><td>(5,6)</td><td></td></tr>
+<tr><td>48</td><td class="mono">k</td><td>B1</td><td>(6,6)</td><td>90</td><td>(6,6)</td><td></td></tr>
+<tr><td>49</td><td class="mono">Y</td><td>B2</td><td>(0,7)</td><td>7</td><td>(0,7)</td><td></td></tr>
+<tr><td>50</td><td class="mono">t</td><td>B3</td><td>(1,7)</td><td>21</td><td>(1,7)</td><td></td></tr>
+<tr><td>51</td><td class="mono">y</td><td>B4</td><td>(2,7)</td><td>35</td><td>(2,7)</td><td></td></tr>
+<tr><td>52</td><td class="mono">w</td><td>B5</td><td>(3,7)</td><td>49</td><td>(3,7)</td><td></td></tr>
+<tr><td>53</td><td class="mono">u</td><td>B6</td><td>(4,7)</td><td>63</td><td>(4,7)</td><td></td></tr>
+<tr><td>54</td><td class="mono">m</td><td>B7</td><td>(5,7)</td><td>77</td><td>(5,7)</td><td></td></tr>
+<tr><td>55</td><td class="mono">e</td><td>B8</td><td>(6,7)</td><td>91</td><td>(6,7)</td><td></td></tr>
+<tr><td>56</td><td class="mono">&#x27;</td><td>B9</td><td>(0,8)</td><td>8</td><td>(0,8)</td><td></td></tr>
+<tr><td>57</td><td class="mono">a</td><td>B10</td><td>(1,8)</td><td>22</td><td>(1,8)</td><td></td></tr>
+<tr><td>58</td><td class="mono">␣</td><td>B11</td><td>(2,8)</td><td>36</td><td>(2,8)</td><td></td></tr>
+<tr><td>59</td><td class="mono">?</td><td>B12</td><td>(3,8)</td><td>50</td><td>(3,8)</td><td></td></tr>
+<tr><td>60</td><td class="mono">␣</td><td>B13</td><td>(4,8)</td><td>64</td><td>(4,8)</td><td></td></tr>
+<tr><td>61</td><td class="mono">␣</td><td>B14</td><td>(5,8)</td><td>78</td><td>(5,8)</td><td></td></tr>
+<tr><td>62</td><td class="mono">␣</td><td>B15</td><td>(6,8)</td><td>92</td><td>(6,8)</td><td></td></tr>
+<tr><td>63</td><td class="mono">k</td><td>B16</td><td>(0,9)</td><td>9</td><td>(0,9)</td><td></td></tr>
+<tr><td>64</td><td class="mono">r</td><td>B17</td><td>(1,9)</td><td>23</td><td>(1,9)</td><td></td></tr>
+<tr><td>65</td><td class="mono">l</td><td>B18</td><td>(2,9)</td><td>37</td><td>(2,9)</td><td></td></tr>
+<tr><td>66</td><td class="mono">␣</td><td>B19</td><td>(3,9)</td><td>51</td><td>(3,9)</td><td></td></tr>
+<tr><td>67</td><td class="mono">m</td><td>B20</td><td>(4,9)</td><td>65</td><td>(4,9)</td><td></td></tr>
+<tr><td>68</td><td class="mono">t</td><td>B21</td><td>(5,9)</td><td>79</td><td>(5,9)</td><td></td></tr>
+<tr><td>69</td><td class="mono">y</td><td>B22</td><td>(6,9)</td><td>93</td><td>(6,9)</td><td></td></tr>
+<tr><td>70</td><td class="mono">n</td><td>B23</td><td>(0,10)</td><td>10</td><td>(0,10)</td><td></td></tr>
+<tr><td>71</td><td class="mono">t</td><td>B24</td><td>(1,10)</td><td>24</td><td>(1,10)</td><td></td></tr>
+<tr><td>72</td><td class="mono">o</td><td>B25</td><td>(2,10)</td><td>38</td><td>(2,10)</td><td></td></tr>
+<tr><td>73</td><td class="mono">J</td><td>B26</td><td>(3,10)</td><td>52</td><td>(3,10)</td><td></td></tr>
+<tr><td>74</td><td class="mono">i</td><td>B27</td><td>(4,10)</td><td>66</td><td>(4,10)</td><td></td></tr>
+<tr><td>75</td><td class="mono">h</td><td>B28</td><td>(5,10)</td><td>80</td><td>(5,10)</td><td></td></tr>
+<tr><td>76</td><td class="mono">o</td><td>B29</td><td>(6,10)</td><td>94</td><td>(6,10)</td><td></td></tr>
+<tr><td>77</td><td class="mono">o</td><td>B30</td><td>(0,11)</td><td>11</td><td>(0,11)</td><td></td></tr>
+<tr><td>78</td><td class="mono">␣</td><td>B31</td><td>(1,11)</td><td>25</td><td>(1,11)</td><td></td></tr>
+<tr><td>79</td><td class="mono">v</td><td>B32</td><td>(2,11)</td><td>39</td><td>(2,11)</td><td></td></tr>
+<tr><td>80</td><td class="mono">u</td><td>B33</td><td>(3,11)</td><td>53</td><td>(3,11)</td><td></td></tr>
+<tr><td>81</td><td class="mono">g</td><td>B34</td><td>(4,11)</td><td>67</td><td>(4,11)</td><td></td></tr>
+<tr><td>82</td><td class="mono">e</td><td>B35</td><td>(5,11)</td><td>81</td><td>(5,11)</td><td></td></tr>
+<tr><td>83</td><td class="mono">u</td><td>B36</td><td>(6,11)</td><td>95</td><td>(6,11)</td><td></td></tr>
+<tr><td>84</td><td class="mono">w</td><td>B37</td><td>(0,12)</td><td>12</td><td>(0,12)</td><td></td></tr>
+<tr><td>85</td><td class="mono">h</td><td>B38</td><td>(1,12)</td><td>26</td><td>(1,12)</td><td></td></tr>
+<tr><td>86</td><td class="mono">e</td><td>B39</td><td>(2,12)</td><td>40</td><td>(2,12)</td><td></td></tr>
+<tr><td>87</td><td class="mono">s</td><td>B40</td><td>(3,12)</td><td>54</td><td>(3,12)</td><td></td></tr>
+<tr><td>88</td><td class="mono">h</td><td>B41</td><td>(4,12)</td><td>68</td><td>(4,12)</td><td></td></tr>
+<tr><td>89</td><td class="mono">␣</td><td>B42</td><td>(5,12)</td><td>82</td><td>(5,12)</td><td></td></tr>
+<tr><td>90</td><td class="mono">.</td><td>B43</td><td>(6,12)</td><td>96</td><td>(6,12)</td><td></td></tr>
+<tr><td>91</td><td class="mono">␣</td><td>B44</td><td>(0,13)</td><td>13</td><td>(0,13)</td><td></td></tr>
+<tr><td>92</td><td class="mono">i</td><td>B45</td><td>(1,13)</td><td>27</td><td>(1,13)</td><td></td></tr>
+<tr><td>93</td><td class="mono">␣</td><td>B46</td><td>(2,13)</td><td>41</td><td>(2,13)</td><td></td></tr>
+<tr><td>94</td><td class="mono">t</td><td>B47</td><td>(3,13)</td><td>55</td><td>(3,13)</td><td></td></tr>
+<tr><td>95</td><td class="mono">t</td><td>B48</td><td>(4,13)</td><td>69</td><td>(4,13)</td><td></td></tr>
+<tr><td>96</td><td class="mono">C</td><td>B49</td><td>(5,13)</td><td>83</td><td>(5,13)</td><td></td></tr>
+</table>
+</details>
+
+<h2 id="slips">5. The encipherer's slips in columns 0–5</h2>
+<p>A clean read of the 14-column grid would give this ciphertext. The two lines below show the first 42 characters of the clean read and of the posted line A; everything after character 41 already matches.</p>
+<pre class="out">clean read : Owdg jIkhiuHuAaanyOs,ytgsWt ,,t? fl  hhyri
+posted A   : Owdg IkhiuHjAaanyOu,ytgsWs ,, ?tt fl hhyri</pre>
+<ul>
+<li><b>Columns 0–3:</b> the row-5 letter of each column (<b>j</b>ust, j<b>u</b>st, ju<b>s</b>t, jus<b>t</b>) was written one column late, after rows 0–4 of the next column and before that column’s row 6. Each of the first four 7-character pieces therefore runs: rows 0–4 of column c, row 5 of column c−1, row 6 of column c. Column 0’s piece has only 6 characters because there is no column −1. This rule rebuilds characters 0–26 exactly.</li>
+<li><b>Column 4:</b> rows 2 and 4 (the “t” of “they” and the space before “you”) were read in swapped order. Then the last late row-5 letter (the “t” of “just”) follows. After that the encipherer is back in step: rows 5–6 of column 4 (“f”, “l”) come out in their proper place.</li>
+<li><b>Column 5:</b> one of its two top spaces comes out just before column 4’s “f l”. Rows 1–6 then follow in order. Spaces all look alike, so this slip could equally be described as a space moving a few places.</li>
+</ul>
+<p>Mistakes like these are easy to make when copying columns out of a hand-drawn grid. The ␟ at character 42 marks where the slipped block ends and the clean block begins. That suggests the two halves of the grid were copied out in separate steps.</p>
+
+<h2 id="vis">6. Visualizer</h2>
+<div class="panel">
+<p><b>Ciphertext.</b> Hover over or click a character to light up its plaintext cell, or hover over a cell to find its character. The colored underline shows whether the character sits where a clean column read would put it.</p>
+<div class="strip" id="strip"></div>
+<p>
+<button id="play">▶ Play the reading route</button><button id="stepb">◀ step</button><button id="stepf">step ▶</button><button id="reset">reset</button>
+<label><input type="checkbox" id="showclean"> follow the clean (error-free) route instead</label>
+<span id="stepinfo" class="small"></span></p>
+<div class="row2">
+<div><h3 style="margin-top:.4em">Reconstructed grid</h3><table class="grid split" id="ggrid"></table></div>
+<div><h3 style="margin-top:.4em">Literal decode of the posted ciphertext</h3><table class="grid split" id="lgrid"></table>
+<p class="small">Red cells: the literal decode differs from the reconstruction. All differences are in columns 0–5.</p></div>
+</div>
+</div>
+
+<h2 id="tool">7. Encoder / decoder</h2>
+<div class="panel">
+<h3 style="margin-top:0">Decoder (A + B split)</h3>
+<label>Line A</label><input class="mono" id="dA">
+<label>Line B</label><input class="mono" id="dB">
+<p>Column height (rows): <input type="number" id="dH" value="7" min="1"> &nbsp; or width: <input type="number" id="dW" value="" min="1" placeholder="auto"> &nbsp;
+Column order (optional, 0-based, space-separated): <input id="dK" class="mono" style="width:220px" placeholder="0 1 2 … (natural)"></p>
+<button id="dec">Decode literally</button><button id="decfix">Decode with the encipherer's route (repairs the slips)</button><button id="decload">Load the posted ciphertext</button>
+<pre class="out" id="dout"></pre>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">Encoder</h3>
+<textarea id="eP" rows="3"></textarea>
+<p>Width (columns): <input type="number" id="eW" value="14" min="1"> &nbsp; Column order (optional): <input id="eK" class="mono" style="width:220px" placeholder="0 1 2 … (natural)"> &nbsp; Split after character: <input type="number" id="eS" value="47" min="0"></p>
+<button id="enc">Encode</button><button id="encload">Load the reconstructed plaintext</button>
+<pre class="out" id="eout"></pre>
+<p class="small">Encoding the reconstructed plaintext at width 14 and splitting after 47 gives the ciphertext the encipherer meant to post. Its line B is identical to the posted one. Its line A differs only by the slips described in section 5.</p>
+</div>
+
+<h2 id="files">8. Files</h2>
+<ul>
+<li><a href="src/post.json">src/post.json</a>: post text and comments pulled from the saved Reddit page (<code>work/extract_post.py</code>)</li>
+<li><a href="work/ct.py">work/ct.py</a>: exact ciphertext lines A and B</li>
+<li><a href="work/lm.py">work/lm.py</a>: character 4-gram scorer (interpolated); the English Wikipedia sample in <code>work/lm/</code> is the training text</li>
+<li><a href="work/fam1.py">work/fam1.py</a>: interleave / rail-fence / skip / unkeyed columnar screen → <a href="results/fam1_simple_families_top15.txt">results</a></li>
+<li><a href="work/colsa.py">work/colsa.py</a>, <a href="work/colsa2.py">work/colsa2.py</a>: keyed columnar annealing → <a href="results/columnar_sa_w14_w15.txt">results</a></li>
+<li><a href="work/rsub.py">work/rsub.py</a>, <a href="work/shiftperm.py">work/shiftperm.py</a>, <a href="work/chunk.py">work/chunk.py</a>: left-block reconstruction searches → <a href="results/shiftperm_top15.txt">shiftperm</a>, <a href="results/chunk_search_top12.txt">chunk</a></li>
+<li><a href="work/solve.py">work/solve.py</a>, <a href="work/route.py">work/route.py</a>: reconstruction, checks, exact reading route → <a href="results/solution.json">results/solution.json</a></li>
+<li><a href="work/build_report.py">work/build_report.py</a> + <a href="work/template.html">work/template.html</a>: build this page</li>
+</ul>
+
+<h2 id="credits">9. Sources and credits</h2>
+<ul>
+<li>Puzzle and hint: <b>u/Hot-Prompt-5388</b>, “Decode this one”, r/ciphers, 2026-12-19, <a href="https://www.reddit.com/r/ciphers/comments/1yokjfw/decode_this_one/">https://www.reddit.com/r/ciphers/comments/1yokjfw/decode_this_one/</a></li>
+<li><b>u/aNiceGuy909</b> asked whether the ␟ was intentional, and OP answered “yes”.</li>
+<li>Archive check: <code>api.pullpush.io</code> had neither the submission nor its comments (both queries returned empty). Arctic Shift was down. reddit.com JSON was blocked. Everything above comes from the user’s saved copy of the page.</li>
+<li>Decipherment, reconstruction and this report: Claude (Anthropic) for the misc-crypto-mysteries collection, 2026-12-26. Nobody in the thread had posted a solution.</li>
+</ul>
+</main>
+
+<script>
+const D = {"A": "Owdg IkhiuHjAaanyOu,ytgsWs ,, ?tt fl hhyri␟seoo", "B": "okYtywume'a ?   krl mtyntoJihoo vugeuwhesh . i ttC", "P": ["Okay, ␟Y'know ", "what, start hi", "dingthey love ", "guys?how? Just", " HOW you might", "justfrom the C", "IA, like you."], "route": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [6, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 0], [6, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 1], [6, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 2], [6, 3], [0, 4], [1, 4], [4, 4], [3, 4], [2, 4], [5, 3], [0, 5], [5, 4], [6, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [0, 7], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [6, 8], [0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [0, 10], [1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [6, 10], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13]], "clean": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [0, 7], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [6, 8], [0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [0, 10], [1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [6, 10], [0, 11], [1, 11], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [0, 12], [1, 12], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13]], "literal": ["Ohat,l␟Y'know ", "wing  start hi", "duys?hey love ", "gHOWthow? Just", " justyou might", "IA,  rom the C", "kay,fike you."]};
+const CT = D.A + D.B, NA = D.A.length, H = 7, W = 14;
+const vis = ch => ch === ' ' ? '\u2423' : ch;
+const key = (r,c) => r + ',' + c;
+const cellOf = {}; D.route.forEach(([r,c],i) => cellOf[key(r,c)] = i);
+const slip = D.route.map((rc,i) => rc[0] !== D.clean[i][0] || rc[1] !== D.clean[i][1]);
+// strip
+const strip = document.getElementById('strip');
+function lab(t){const s=document.createElement('span');s.className='lab';s.textContent=t;strip.appendChild(s);}
+lab('A');
+for (let i=0;i<CT.length;i++){
+  if (i===NA){strip.appendChild(document.createElement('br'));lab('B');}
+  const s=document.createElement('span'); s.textContent=vis(CT[i]); s.dataset.i=i;
+  s.className = slip[i] ? 'slip' : 'ok'; s.title = 'ct #'+i+' → cell ('+D.route[i]+')';
+  strip.appendChild(s);
+}
+function buildGrid(id, rows, cmp){
+  const t=document.getElementById(id); let h='<tr><th></th>'; for(let c=0;c<W;c++) h+='<th>'+c+'</th>'; h+='</tr>';
+  for(let r=0;r<H;r++){ h+='<tr><th>'+r+'</th>';
+    for(let c=0;c<W;c++){
+      if(c>=rows[r].length){h+='<td class="empty"></td>';continue;}
+      const i=cellOf[key(r,c)]; let cls;
+      if(cmp) cls = rows[r][c]===D.P[r][c] ? 'ok' : 'bad'; else cls = slip[i] ? 'slip' : 'ok';
+      h+='<td class="'+cls+'" data-r="'+r+'" data-c="'+c+'"><b>'+vis(rows[r][c]).replace('<','&lt;')+'</b><small>'+(cmp?'':i)+'</small></td>';
+    } h+='</tr>'; }
+  t.innerHTML=h;
+}
+buildGrid('ggrid', D.P, false); buildGrid('lgrid', D.literal, true);
+function clearHL(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));}
+function hlIndex(i){ clearHL(); const [r,c]=D.route[i];
+  const sp=strip.querySelector('span[data-i="'+i+'"]'); if(sp) sp.classList.add('hl');
+  const td=document.querySelector('#ggrid td[data-r="'+r+'"][data-c="'+c+'"]'); if(td) td.classList.add('hl'); }
+strip.addEventListener('mouseover',e=>{const i=e.target.dataset.i; if(i!==undefined) hlIndex(+i);});
+strip.addEventListener('click',e=>{const i=e.target.dataset.i; if(i!==undefined) hlIndex(+i);});
+document.getElementById('ggrid').addEventListener('mouseover',e=>{const td=e.target.closest('td[data-r]'); if(td) hlIndex(cellOf[key(td.dataset.r,td.dataset.c)]);});
+// route animation
+let step=0, timer=null;
+function routeArr(){return document.getElementById('showclean').checked ? D.clean : D.route;}
+function showStep(){
+  document.querySelectorAll('#ggrid td.done').forEach(e=>e.classList.remove('done')); clearHL();
+  const R=routeArr();
+  for(let k=0;k<step;k++){const [r,c]=R[k]; const td=document.querySelector('#ggrid td[data-r="'+r+'"][data-c="'+c+'"]'); td&&td.classList.add('done');}
+  if(step>0){const k=step-1,[r,c]=R[k]; const td=document.querySelector('#ggrid td[data-r="'+r+'"][data-c="'+c+'"]'); td&&td.classList.add('hl');
+    const sp=strip.querySelector('span[data-i="'+k+'"]'); sp&&sp.classList.add('hl');
+    document.getElementById('stepinfo').textContent='step '+step+'/97: ct #'+k+' "'+vis(CT[k])+'" → cell ('+r+','+c+') "'+vis(D.P[r][c])+'"'+(CT[k]===D.P[r][c]?'':'  (mismatch)');}
+  else document.getElementById('stepinfo').textContent='';
+}
+document.getElementById('stepf').onclick=()=>{if(step<97)step++;showStep();};
+document.getElementById('stepb').onclick=()=>{if(step>0)step--;showStep();};
+document.getElementById('reset').onclick=()=>{clearInterval(timer);timer=null;step=0;showStep();};
+document.getElementById('showclean').onchange=showStep;
+document.getElementById('play').onclick=()=>{ if(timer){clearInterval(timer);timer=null;return;} if(step>=97)step=0;
+  timer=setInterval(()=>{step++;showStep(); if(step>=97){clearInterval(timer);timer=null;}},180); };
+// decoder / encoder
+function parseKey(s,w){ s=(s||'').trim(); if(!s) return [...Array(w).keys()];
+  const k=s.split(/[\s,]+/).map(Number); if(k.length!==w||new Set(k).size!==w||k.some(x=>!(x>=0&&x<w))) throw 'column order must be a permutation of 0..'+(w-1); return k; }
+function decode(C,w,k){ const n=C.length, h=Math.ceil(n/w), full=n%w||w; const grid={}; let p=0;
+  for(const j of k){ const hh = j<full ? h : h-1; for(let r=0;r<hh;r++) grid[r+','+j]=C[p++]; }
+  const rows=[]; for(let r=0;r<h;r++){let s='';for(let j=0;j<w;j++) if((r+','+j) in grid) s+=grid[r+','+j]; rows.push(s);} return rows; }
+function encode(P,w,k){ const n=P.length; let out=''; for(const j of k) for(let r=0;r*w+j<n;r++) out+=P[r*w+j]; return out; }
+const $=id=>document.getElementById(id);
+function loadCT(){ $('dA').value=D.A; $('dB').value=D.B; $('dH').value=7; $('dW').value=''; $('dK').value=''; }
+loadCT();
+$('decload').onclick=()=>{loadCT(); $('dec').click();};
+$('dec').onclick=()=>{ try{ const C=$('dA').value+$('dB').value; let w=+$('dW').value; if(!w){const h=+$('dH').value||7; w=Math.ceil(C.length/h);}
+  const k=parseKey($('dK').value,w); const rows=decode(C,w,k);
+  $('dout').textContent='A+B = '+C.length+' chars, width '+w+', '+rows.length+' rows\n\n'+rows.map(r=>'|'+r+'|').join('\n')+'\n\nread across: '+rows.join(''); }
+  catch(e){ $('dout').textContent='error: '+e; } };
+$('decfix').onclick=()=>{ const C=$('dA').value+$('dB').value; if(C!==CT){ $('dout').textContent='The repair route only applies to the posted ciphertext; press "Load the posted ciphertext" first.'; return; }
+  const g=D.P.map(r=>Array(r.length).fill('?')); D.route.forEach(([r,c],i)=>g[r][c]=C[i]); const rows=g.map(r=>r.join(''));
+  $('dout').textContent='Encipherer\'s actual reading route applied:\n\n'+rows.map(r=>'|'+r+'|').join('\n')+'\n\nread across: '+rows.join('')+'\n\nwith the 4 dropped spaces restored: Okay, \u241fY\'know what, start hiding they love guys? how? Just HOW you might just from the CIA, like you.'; };
+$('eP').value=D.P.join('');
+$('encload').onclick=()=>{$('eP').value=D.P.join(''); $('eW').value=14; $('eK').value=''; $('eS').value=47; $('enc').click();};
+$('enc').onclick=()=>{ try{ const P=$('eP').value, w=+$('eW').value||14, k=parseKey($('eK').value,w), s=+$('eS').value;
+  const C=encode(P,w,k); const a=C.slice(0,s), b=C.slice(s);
+  let msg='ciphertext ('+C.length+'):\n'+C+'\n\nA: '+a+'\nB: '+b;
+  if(P===D.P.join('')&&w===14&&!$('eK').value.trim()) msg+='\n\nB identical to posted B: '+(b===D.B)+'\nA identical to posted A: '+(a===D.A)+' (differs only by the slips in section 5)';
+  $('eout').textContent=msg; } catch(e){ $('eout').textContent='error: '+e; } };
+$('dec').click(); $('enc').click();
+</script>
+</body>
+</html>

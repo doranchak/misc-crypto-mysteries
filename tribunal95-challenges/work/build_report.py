@@ -41,6 +41,7 @@ WAK = dict(S='J', T='C', H='O', K='c', Z='Q', E='D', M='M', G='E', P='W', A='N',
 DATA = dict(tri=tri_letters, triOrder=tri_order, spGrid=sp_grid, spPath=sp_path, ch10=ch10, wak=WAK,
             ch7=R[7]['grid'], morse=MORSE)
 
+
 # ---------------- summary table ----------------
 SUM = [
  (1, 'solved, OP-confirmed', 'EMPTY', 'u/Aroktyoe'),
@@ -49,12 +50,12 @@ SUM = [
  (4, 'decrypted; answer not confirmed', 'Magnus the Good, born 1024: a cross (with a ring at its centre) on the reverse', 'u/Aroktyoe'),
  (5, 'solved, OP-confirmed', '11 (clock arithmetic)', 'u/opfromthestart, u/Aroktyoe'),
  (6, 'fully decrypted here; answer not confirmed', 'loaf riddle + "VIGNERE SECRET - ENIGMA"', 'u/theDeliciouspatch (Braille)'),
- (7, 'unsolved', 'QR text found; 9x9 ring grid not read', 'u/Puzzleheaded_Cup_571, u/Mindraker'),
- (8, 'unsolved', 'Blowfish ciphertext; key ("S Key") unknown', 'u/LiaVl, u/codewarrior0, u/YefimShifrin'),
- (9, 'unsolved', 'Aztec code + LSB text; hint "CLUES IN PHASES: 1 TICK-TOCK 2 TAP 3 PHI…"', 'u/YefimShifrin, u/EZice'),
+ (7, 'solved here (answer not confirmed)', 'REF:-HTTP://ALTURL.COM/P749B, a short link that redirects to the "RickRoll\'D" YouTube video (a Rickroll)', 'u/Puzzleheaded_Cup_571 (QR scan), u/Mindraker; grid decrypted here'),
+ (8, 'solved here (answer not confirmed)', 'they are all anagrams: crate/caters, trees/steer, triangle/integral, post/spot (Blowfish key "puzzle" on the reversed hex, then Dvorak, pairs reversed, alternate letters)', 'u/YefimShifrin, u/LiaVl (termials); Blowfish and later layers decrypted here'),
+ (9, 'solved here (answer not confirmed)', 'snake-bite riddle: one tablet of salt from 2 acid + 2 base tablets; cut every tablet in half and take one half of each', 'u/YefimShifrin (scan), u/EZice (LSB); body decrypted here'),
  (10, 'partly solved', 'colours = "WAKANDA SHIFTED BY GRAHAMS NUMB(ER)", overbars = "001A-222Z"; glyph text unread', 'u/YefimShifrin, u/codewarrior0'),
  (11, 'partly solved', 'zero-width → NATO → 151 words → π-digit letters + "CLUE DI(G)RAPH"', 'u/PotatoKingTheVII, u/codewarrior0'),
- (12, 'partly solved', 'Morse bits → QWERTY → spammimic password "Nagasaki" → "CLUE SECRET VIGENERE REVERSE"', 'nobody commented'),
+ (12, 'riddles decrypted here; one 12-letter word still open', 'BINGO: five riddles (blood, ring, wind, laughter, teapot), letter n of answer n', 'nobody commented; decrypted here'),
 ]
 def status_cls(s):
     return 'ok' if s.startswith('solved') or s.startswith('fully') else ('no' if s == 'unsolved' else 'part')
@@ -63,12 +64,66 @@ sumrows = ''.join(
     f'<td class="{status_cls(s)}">{E(s)}</td><td>{E(a)}</td><td>{E(c)}</td></tr>' for n, s, a, c in SUM)
 
 r1, r2, r3, r4, r5, r7, r8, r9, r10, r11, r12 = (R[i] for i in (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12))
+# ---------------- Challenge 7 triangles / zigzag ----------------
+SIDE = {'T': 'top', 'R': 'right', 'B': 'bottom', 'L': 'left'}
+p7rows = ''.join(f'<tr><td class="num">{p["n"]}</td><td>{SIDE[p["triangle"]]}</td><td class="mono">{E(r7["triangles"][p["triangle"]])}</td>'
+                 f'<td class="mono"><b>{E(p["content"])}</b></td><td class="mono">{E(p["clue"])}</td></tr>' for p in r7['pieces'])
+_zz = []
+for _d in range(10):
+    _cells = [(r, _d - r) for r in range(4) if 0 <= _d - r < 7]
+    _zz += _cells[::-1] if _d % 2 else _cells
+ZZ7 = {c: i + 1 for i, c in enumerate(_zz)}
+m7rows = ''.join(f'<tr><td class="small">piece {r+1}</td>' + ''.join(
+    f'<td class="zz">{E(r7["matrix"][r][c])}<span>{ZZ7[(r, c)]}</span></td>' for c in range(7)) + '</tr>' for r in range(4))
+_T0c = [(0, 6), (0, 7), (1, 5), (1, 6), (2, 4), (2, 5), (3, 4)]
+def _rot(p, k):
+    r, c = p
+    for _ in range(k): r, c = c, 8 - r
+    return r, c
+_cls = [['' for _ in range(9)] for _ in range(9)]
+for _r in range(9):
+    for _c in range(9):
+        if _r == _c or _r + _c == 8: _cls[_r][_c] = 'x'
+        else:
+            _t = 'T' if _r < _c and _r + _c < 8 else 'R' if _r < _c else 'B' if _r > _c and _r + _c > 8 else 'L'
+            _cls[_r][_c] = _t
+_content = {_rot(p, k): k for k in range(4) for p in _T0c}
+_piece_of = {k: n for n in (1, 2, 3, 4) for k in range(4) if 'TRBL'[k] == r7['pieces'][n - 1]['triangle']}
+DATA['c7'] = dict(zz=[list(c) for c in _zz], m=r7['matrix'], grid=r7['grid'],
+                  cls=[[('t7' + _cls[r][c] + ('' if (r, c) in _content else ' t7c')) if _cls[r][c] != 'x' else '' for c in range(9)] for r in range(9)])
+BRUTE8 = 'all printable ASCII keys of 1–4 characters, all digit keys of 5–8 digits, all lowercase and all uppercase keys of 5 letters, and all lowercase-plus-digit keys of 5 characters'
 cand2 = ''.join(f'<tr><td class="num">{c["year"]}</td><td>{c["calendar"]}</td><td class="num">{c["born"]}</td></tr>' for c in r2['candidates'])
+
+# ---------------- Challenge 12 riddles ----------------
+RIDDLES12 = {
+ 1: ('MY COLOR IS RE Y LOSE TOO MUCH OF ME YOU WILL BE DEAD', 'BLOOD', 'red, and losing too much of it kills you'),
+ 2: ('I APPEAR IN BOXING MATCHES WEDDINGS AND INSIDE TREES', 'RING', 'boxing ring, wedding ring, tree rings'),
+ 3: ('I HAVE NO HANDS NO FEET NO HEAD AND NOBODY BUT CAN OPEN ANY DOOR OR WINDOW', 'WIND', 'no hands, feet, head or body, yet it blows doors and windows open'),
+ 4: ('I AM VERY INFECTIOUS AND EASILY SPREAD YET I AM PRESCRIBED BY EVERYONE INSTEAD', 'LAUGHTER', 'catching, and "the best medicine"'),
+ 5: ('I START LIKE TRAGEDY BUT END LIKE A BLAST I AM ALSO FILLED WITH WHAT I BEGIN AND END WITH', 'TEAPOT', 'T…T, filled with tea (T)'),
+}
+for n, txt in r12['riddles']:
+    assert RIDDLES12[n][0].replace(' ', '') == txt, n
+    assert r12['answers'][str(n)] == RIDDLES12[n][1]
+def mark(w, n):
+    return E(w[:n-1]) + '<b style="color:var(--hl)">' + E(w[n-1]) + '</b>' + E(w[n:])
+rid_rows = ''.join(f'<tr><td class="num">{n}</td><td class="mono">{E(RIDDLES12[n][0])}</td><td><code>{mark(RIDDLES12[n][1], n)}</code><br><span class="small">{E(RIDDLES12[n][2])}</span></td>'
+                   f'<td class="big mono">{RIDDLES12[n][1][n-1]}</td></tr>' for n, _ in r12['riddles'])
+# riddle number of every cell along the spiral (0 = the centre clue)
+_sp = r12['spiral_plain']; _cut = [m for m in range(len(_sp)) if _sp.startswith('LETTER', m)] + [len(_sp) - 12]
+rid_of = []
+for i in range(len(_sp)):
+    rid_of.append(0 if i >= _cut[-1] else max(k + 1 for k, m in enumerate(_cut[:-1]) if m <= i))
+DATA['c12'] = dict(sq=r12['square'], path=r12['spiral_path'], rid=rid_of, out=r12['out_rows'])
 
 morse_rows = ''.join(f'<tr><td class="num">{E(v)}</td><td class="mono">{E(k)}</td></tr>' for k, v in sorted(MORSE.items(), key=lambda kv: kv[1]))
 qw_rows = ''.join(f'<td class="mono">{a}</td>' for a in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
 qw_rows2 = ''.join(f'<td class="mono">{q}</td>' for q in 'QWERTYUIOPASDFGHJKLZXCVBNM')
 atb_rows = ''.join(f'<td class="mono">{chr(90 - i)}</td>' for i in range(26))
+import ch08_blowfish as _c8
+_dv = [(d, q) for d, q in zip(_c8.DVORAK, _c8.QWERTY) if d != q and not d.isupper()]
+dv_rows = ''.join(f'<td class="mono">{E(d)}</td>' for d, q in _dv)
+dv_rows2 = ''.join(f'<td class="mono">{E(q)}</td>' for d, q in _dv)
 tern_rows = ''.join(f'<tr><td class="mono">{chr(65+i-1) if i else "␣"}</td><td class="mono">{i//9}{(i//3)%3}{i%3}</td>'
                     f'<td class="mono">{"RGB"[i//9]}{"RGB"[(i//3)%3]}{"RGB"[i%3]}</td></tr>' for i in range(27))
 braille_letters = 'abcdefghijklmnopqrstuvwxyz'
@@ -91,7 +146,7 @@ html_out = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>u/Tribunal95's Challenge 1–12 (r/codes): 6 answered, 6 still open</title>
+<title>u/Tribunal95's Challenge 1–12 (r/codes): 10 answered, 2 still open</title>
 <style>
   :root {{
     --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
@@ -144,6 +199,12 @@ html_out = f'''<!DOCTYPE html>
   .ans{{background:var(--accent-bg);border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin:10px 0}}
   .open{{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0}}
   .ring0{{background:#fde2dc}} .ring1{{background:#e5def8}} .ring2{{background:#dcefe6}} .ring3{{background:#fff1c2}} .ring4{{background:#ddd}}
+  .g12 td{{width:23px;height:23px;font-size:.78rem;color:#9a9a94}} .g12 td.seen{{color:var(--fg);font-weight:650}}
+  .rd1{{background:#fde2dc}} .rd2{{background:#e5def8}} .rd3{{background:#dcefe6}} .rd4{{background:#fff1c2}} .rd5{{background:#dbeafe}} .rd0{{background:#d9d9d4}}
+  .g12 td.cur{{background:var(--hl);color:#fff}}
+  .grid td.zz{{width:38px;height:40px;position:relative;font-size:1rem}} .grid td.zz span{{position:absolute;right:2px;bottom:0;font-size:.62rem;color:var(--muted)}}
+  .t7T{{background:#fde2dc}} .t7R{{background:#e5def8}} .t7B{{background:#dbe8f7}} .t7L{{background:#fff1c2}} .t7c{{color:#9a9a94}} #v7 td.done,#v7m td.done{{background:#a8dcc3;color:#111}}
+  .legend span{{display:inline-block;padding:0 6px;margin-right:6px;border-radius:4px;font-size:.82rem}}
 </style>
 </head>
 <body><main>
@@ -152,8 +213,10 @@ html_out = f'''<!DOCTYPE html>
 
 <div class="card status">
   <div class="label">Result</div>
-  <div class="big">Partly solved. Challenges 1 and 5 were already solved and the original poster (OP) confirmed them; both are re-checked here. Challenges 2, 3, 4 and 6 are fully decrypted here, but the OP never confirmed their final answers. Challenges 10, 11 and 12 are partly peeled. Challenges 7, 8 and 9 are still open.</div>
-  <p>The clearest new result is in Challenge 6. Its three sections decode to the riddle "five loaves of bread, each supposed to weigh ten grams, one has expired…". The third section is an 8,000-character block. Read as a 20 × 20 × 20 cube, its main diagonal spells <b>VIGNERE SECRET - ENIGMA</b>. In Challenge 10 the coloured glyph grid carries two hidden messages. The colours, read as base-3 digits, spell <b>WAKANDA SHIFTED BY GRAHAMS NUMB(ER)</b>. The overbars, read as 8-bit ASCII, spell <b>001A-222Z</b>, which is the key to the colour code. The glyphs are letters from the Wakandan alphabet of the <i>Black Panther</i> film, but their plaintext is not yet readable.</p>
+  <div class="big">Partly solved. Challenges 1 and 5 were already solved and the original poster (OP) confirmed them; both are re-checked here. Challenges 2, 3, 4 and 6 are fully decrypted here, but the OP never confirmed their final answers. Challenges 7, 8 and 9 are now solved here (26 December 2026). Challenge 12 is decrypted down to its five riddles, whose answers spell <b>BINGO</b>; only one 12-letter word in it is still unexplained. Challenges 10 and 11 are partly peeled and still open.</div>
+  <p><b>New (26 December 2026): Challenges 7, 8 and 9.</b> <b>Challenge 7:</b> the X's on the diagonals of the 9 × 9 QR text cut it into four triangles. Read each triangle along its diagonals and it ends in an instruction, "CLUE1:1,1", "CLUE2:2,1", "CLUE3:1,2", "CLUE4:1,3". Those are the first four cells of a zigzag. Stack the four remaining 7-character pieces and read them in that zigzag: <b>REF:-HTTP://ALTURL.COM/P749B</b>. The short link redirects to the YouTube video "RickRoll'D", so the answer is a Rickroll. The OP's correction of the image (swapping a 4 and a 7) changed the link from p479b, which goes nowhere, to p749b. <b>Challenge 9:</b> the LSB text is groups of four characters [letter, filler, letter, letter], read backwards: "CLUES IN PHASES: 1 TICK-TOCK 2 TAP 3 PHI". The 744 Aztec tokens are clock hands (/ = 1, // = 2, - = 3, -/ = 4, \\ = 5). Pairs of digits are tap code, and each letter is shifted forward by a digit of φ, with the first 100 digits repeated. The result is a 372-letter riddle about a snake bite and four unmarked acid and base tablets. <b>Challenge 8:</b> the termial clue "hsifwolb-puzzle" gives both the cipher and the key. Reverse the hex string (as "hsifwolb" is reversed) and Blowfish-decrypt it under the key <code>puzzle</code>. Three more nested clues follow: DVORAK (re-read the keyboard), EFCDAB (reverse the text in pairs) and ALT (alternate letters). The plaintext asks what a crate, trees, a triangle and a post have in common, and answers "the answer caters to steering towards an integral spot". That sentence holds an anagram of each word, so they are all anagrams.</p>
+  <p><b>New (25 December 2026): Challenge 12.</b> The spammimic text decodes only with the lowercase password <code>nagasaki</code>. Its 324 letters form an 18 × 18 square. Each row was written right to left, and the text runs in a clockwise spiral from the top-left corner. The centre of the spiral says, unencoded, "CLUE SHESHACH". Sheshach is the Bible's own Atbash word, so the rest is in Atbash. The plaintext is five riddles labelled "LETTER 1" to "LETTER 5". Their answers are blood, ring, wind, laughter and teapot. Letter <i>n</i> of answer <i>n</i> spells B-I-N-G-O. The same pass also explained two clues. The clue of Challenge 12's Morse layer is "VC WV XB YN ZM", and Challenge 4's clue is "CLUE - AQ, BW, CE, DR, ET, FY" once you undo its Atbash. Both are rows of the QWERTY substitution table.</p>
+  <p>The earlier new result is in Challenge 6. Its three sections decode to the riddle "five loaves of bread, each supposed to weigh ten grams, one has expired…". The third section is an 8,000-character block. Read as a 20 × 20 × 20 cube, its main diagonal spells <b>VIGNERE SECRET - ENIGMA</b>. In Challenge 10 the coloured glyph grid carries two hidden messages. The colours, read as base-3 digits, spell <b>WAKANDA SHIFTED BY GRAHAMS NUMB(ER)</b>. The overbars, read as 8-bit ASCII, spell <b>001A-222Z</b>, which is the key to the colour code. The glyphs are letters from the Wakandan alphabet of the <i>Black Panther</i> film, but their plaintext is not yet readable.</p>
   <div class="scroll"><table>
    <tr><th>post</th><th class="num">posted (UTC)</th><th>status</th><th>answer / furthest layer</th><th>credit</th></tr>
    {sumrows}
@@ -168,12 +231,12 @@ html_out = f'''<!DOCTYPE html>
  <a href="#ch4">4. Challenge 4: Vigenère date key, Atbash + QWERTY, Lorem-ipsum Morse</a>
  <a href="#ch5">5. Challenge 5: i / і binary, Morse words, π shift</a>
  <a href="#ch6">6. Challenge 6: Braille triangle, tap-code spiral, cube diagonal</a>
- <a href="#ch7">7. Challenge 7: QR code, 9 × 9 ring grid</a>
- <a href="#ch8">8. Challenge 8: termials + Blowfish</a>
- <a href="#ch9">9. Challenge 9: Aztec code + LSB</a>
+ <a href="#ch7">7. Challenge 7: QR code, 9 × 9 triangles, zigzag → alturl link</a>
+ <a href="#ch8">8. Challenge 8: termials, reversed Blowfish, Dvorak, pairs, alternate letters → anagrams</a>
+ <a href="#ch9">9. Challenge 9: Aztec code, LSB hint, clock hands → tap code → φ shift</a>
  <a href="#ch10">10. Challenge 10: colours, overbars, Wakandan glyphs</a>
  <a href="#ch11">11. Challenge 11: zero-width NATO words + π</a>
- <a href="#ch12">12. Challenge 12: spammimic + QWERTY</a>
+ <a href="#ch12">12. Challenge 12: QWERTY Morse, spammimic, 18 × 18 spiral, riddles → BINGO</a>
  <a href="#viz">13. Visualizers</a>
  <a href="#tables">14. Key tables</a>
  <a href="#tool">15. Encoder / decoder</a>
@@ -228,7 +291,7 @@ html_out = f'''<!DOCTYPE html>
 <figure style="max-width:520px"><img src="img/ch04_magnus_coin.jpg" alt="Engraving of a Magnus the Good coin, obverse and reverse" style="width:100%;border:1px solid var(--line);border-radius:8px">
 <figcaption>Engraving of a Magnus the Good penny (<a href="https://commons.wikimedia.org/wiki/File:Magnus_den_gode_mynt_p.jpg">Wikimedia Commons, Magnus_den_gode_mynt_p.jpg</a>). The reverse (right) shows the cross with a ring at its centre.</figcaption></figure>
 <div class="ans"><b>Probable answer: a cross</b>, with a small ring where its arms meet. The OP did not confirm this. Plaintext credit: {C(4,'htvuqal','Aroktyoe','2022-01-23 14:49')}. He solved paragraph 2 as a general substitution, and the OP hinted that the third section was the intended key (<a href="{curl(4,'htvwhrq')}">htvwhrq</a>). The Atbash + QWERTY reading of paragraph 2 is new here.</div>
-<div class="open">Paragraph 2 ends with "Vsgc - ka, xb, vc, md, ce, nf". "Vsgc" probably stands for "Clue", but the six pairs are not decoded. I tried the date shift at every offset, ROT13 and Atbash; none of them gave readable text.</div>
+<div class="ans"><b>Paragraph 2's tail is now explained (25 December 2026).</b> After decoding, it reads "Vsgc - ka, xb, vc, md, ce, nf". In the post it is <code>{E(r4['clue_raw'])}</code>, and that part was only Atbashed, not QWERTY-coded. Atbash alone gives <b><code>{E(r4['clue_atbash'])}</code></b>. These are the first six rows of the QWERTY substitution table (A→Q, B→W, C→E, D→R, E→T, F→Y; checked: {'yes' if r4['clue_is_qwerty_table'] else 'no'}). So the clue spells out the key of paragraph 2. Challenge 12 has the same kind of clue, which gives the last five rows (VC WV XB YN ZM).</div>
 
 <h2 id="ch5">5. Challenge 5</h2>
 <p><a href="{purl(5)}">Post</a>, {POSTS[4][1]} UTC. It is a wall of the Latin letter <code>i</code> and the Cyrillic letter <code>і</code> (U+0456), which look identical (<a href="results/posts/ch05_sfnyyn.txt">transcription</a>).</p>
@@ -252,16 +315,29 @@ html_out = f'''<!DOCTYPE html>
 <p class="small">The four empty cells were found by hill-climbing on English quadgram scores (−10.00), then completed by exhaustive search. The result matches 117 of 117 letters. The four cells are not in a regular pattern, so the OP's hand-drawn spiral probably had gaps.</p>
 <h3>Section 3: diagonal of a cube</h3>
 <p>8,000 = 20³. Treat the block as a 20 × 20 × 20 cube and take the main diagonal (every 421st character, 421 = 400 + 20 + 1). It reads <b><code>{E(r6['cube_diagonal'])}</code></b>, with "VIGENERE" misspelled. None of the 2-D diagonals of the block's rectangular shapes read as text. The rest of the block is random filler: 63 symbols spread almost evenly, and it does not decode as Base64.</p>
-<div class="ans"><b>Decryption complete:</b> "First half - you have five loaves of bread and each one is supposed to weigh ten grams. One of them is expired and … Last section weighs different from the rest. There is also a numeric weighing scale that can only be used once. Identify which loaf has expired." Then: "Vigenère secret: ENIGMA". The usual answer to the riddle is to cut the loaves into sections and take 1 section from loaf 1, 2 from loaf 2, … 5 from loaf 5. One weighing then shows the shortfall, and the size of the shortfall points to the loaf. The OP gave no final answer. "ENIGMA" may be the "secret" that a later challenge (12) asks for.</div>
+<div class="ans"><b>Decryption complete:</b> "First half - you have five loaves of bread and each one is supposed to weigh ten grams. One of them is expired and … Last section weighs different from the rest. There is also a numeric weighing scale that can only be used once. Identify which loaf has expired." Then: "Vigenère secret: ENIGMA". The usual answer to the riddle is to cut the loaves into sections and take 1 section from loaf 1, 2 from loaf 2, … 5 from loaf 5. One weighing then shows the shortfall, and the size of the shortfall points to the loaf. The OP gave no final answer. "ENIGMA" may be the "secret" that a later challenge asks for. Challenge 12 ends with "CLUE SECRET VIGNERE REVERSE", but ENIGMA and AMGINE do not decrypt the one word left open there (<a href="#ch12">section 12</a>).</div>
 
 <h2 id="ch7">7. Challenge 7</h2>
 <p><a href="{purl(7)}">Post</a>, {POSTS[6][1]} UTC. It is an image of dots of two sizes, edited twice (on 4 May and 12 May 2022). Three image versions show in the snapshots; only the last could be downloaded.</p>
 <div class="imgrow"><figure><img src="img/ch07_qr_original.png" alt="Challenge 7 dot image"><figcaption>The posted image (current version).</figcaption></figure>
 <figure><img src="img/ch07_qr_rebuilt.png" alt="QR rebuilt from the dots"><figcaption>Rebuilt as a 53 × 53 QR grid (dots → dark modules).</figcaption></figure></div>
 <p>The QR decodes to (current image):</p>{pre(r7['qr'])}
-<p>{C(7,'i682qtw','Puzzleheaded_Cup_571','2022-04-26 03:52')} scanned the first version and got almost the same 81 characters, ending "CLUE: COUNT". {C(7,'i673iys','Mindraker','2022-04-25 23:29')} had spotted that it was a QR code. The 81 characters fill a 9 × 9 grid. Every ring of that grid starts its sides with an X, so read as a clockwise spiral the grid splits into words:</p>
-{pre(' '.join(r7['spiral_words']))}
-<div class="open">Unsolved. The ring words have a strong pattern: the outer ring is "n,:EC" + 2 characters, the next ring "nnL" + 2, the next "U" + 2, and the inner ring 1 character each. The meaning is not found. Neither the big dots nor the small dots alone decode as a QR code, and ASCII shifts of any of the 30+ reading orders do not give readable text.</div>
+<p>{C(7,'i682qtw','Puzzleheaded_Cup_571','2022-04-26 03:52')} scanned the first version and got almost the same 81 characters, ending "CLUE: COUNT". {C(7,'i673iys','Mindraker','2022-04-25 23:29')} had spotted that it was a QR code. Nobody went further. The 81 characters fill a 9 × 9 grid (the clue says GRID):</p>
+{pre(chr(10).join(' '.join(row) for row in r7['grid']))}
+<ol>
+ <li>The 17 X's fill both diagonals and cut the grid into four triangles of 16 characters, with rows of 7, 5, 3 and 1. The triangles are quarter-turns of each other: six of the 16 places hold the same character in all four (<code>, : E C L U</code>). Read as a clockwise spiral, the rings split at the X's into <code>{E(' '.join(r7['spiral_words']))}</code>. That view shows the pattern, but it is the wrong reading direction.</li>
+ <li>Turn each triangle so that its long side is on top. Read it along the lines parallel to its right-hand edge (down-left diagonals), starting at the right. Every triangle then gives 7 characters followed by an instruction "CLUE n:a,b":
+ <div class="scroll"><table><tr><th class="num">n</th><th>triangle</th><th>read along its diagonals</th><th>piece</th><th>instruction</th></tr>{p7rows}</table></div></li>
+ <li>The numbers n put the pieces in order: top, left, bottom, right (counter-clockwise). The pairs (1,1), (2,1), (1,2), (1,3) are the first four (row, column) cells of a zigzag: start at the top-left corner, go down-left, then up-right, and so on, as in a JPEG scan. Stack the pieces as rows 1–4 of a 4 × 7 matrix and read it in that zigzag. The small numbers give the order:
+ <div class="scroll"><table class="grid">{m7rows}</table></div></li>
+ <li>The zigzag spells <b><code>{E(r7['zigzag'])}</code></b>.</li>
+</ol>
+<div class="ans"><b>Solved here: a Rickroll.</b> alturl.com is a URL shortener. On 26 December 2026, <code>https://alturl.com/p749b</code> answered HTTP 302 to <code>{E(r7['redirect'])}</code>. That is the YouTube video "RickRoll'D" (uploader cotter548), the classic Rickroll link to Rick Astley's "Never Gonna Give You Up". Two facts support the reading.
+<ul>
+ <li>The four "CLUE n:a,b" pairs (1,1), (2,1), (1,2), (1,3) are exactly the first four cells of the zigzag, and the 28 cells read in that order form one well-formed URL with nothing left over.</li>
+ <li>The first image differed from the current one in three cells: a full stop instead of the comma in "CLUE1:1,1", and a 4 and a 7 swapped between pieces 2 and 3. With the first version the zigzag ends <code>{E(r7['zigzag_first_version'][-6:])}</code>, and <code>alturl.com/p479b</code> leads nowhere (HTTP 200, no redirect). The OP's two edits fixed exactly the cells that broke the link.</li>
+</ul>
+"REF:-" reads as "reference:". The first version's clue "COUNT" probably meant counting the cells in the zigzag order. The OP never confirmed an answer to Challenge 7.</div>
 
 <h2 id="ch8">8. Challenge 8</h2>
 <p><a href="{purl(8)}">Post</a>, {POSTS[7][1]} UTC. It is a 927-digit number followed by "HINT: S Key".</p>
@@ -269,17 +345,47 @@ html_out = f'''<!DOCTYPE html>
  <li>Read the digits in threes as decimal ASCII. As {U('YefimShifrin')} hinted, "good things come in threes" (<a href="{curl(8,'id2trz3')}">id2trz3</a>). The text ends with "CLUE:TERMIALS".</li>
  <li>The termials are 1, 3, 6, 10, … (the triangular numbers). The characters at termial positions spell <code>{E(r8['termial_text'])}</code>. Reversed, "hsifwolb" is BLOWFISH. {U('LiaVl')} asked if TERMIALS was a typo, and the OP said no (<a href="{curl(8,'id1yhb2')}">id1yhb2</a>).</li>
  <li>The other {len(r8['hex'])} characters are hex, a {r8['ct_bytes']}-byte ciphertext (17 Blowfish blocks):{pre(r8['hex'])}</li>
+ <li><b>New (26 December 2026): Blowfish.</b> The clue names both the cipher and the key. "hsifwolb" is written backwards, and so is the ciphertext: reverse the {len(r8['hex'])}-character hex string, then decrypt it with Blowfish in ECB mode under the key <b><code>{E(r8['key'])}</code></b>, the word after the dash. The last block ends in the PKCS#7 padding 02 02, so all 17 blocks decrypt cleanly:{pre(r8['blowfish_plain'])}</li>
+ <li>Read each character by its key on a Dvorak keyboard and type the QWERTY character on that key (Y → T, N → L, &gt; → E, S → :, and so on; full table in <a href="#tables">section 14</a>). The text then ends in a new clue in square brackets:{pre(r8['dvorak_decoded'])}</li>
+ <li>EFCDAB is ABCDEF with its pairs in reverse order (AB CD EF → EF CD AB). Do the same to the text: cut it into 2-character pieces and reverse their order. The text now ends in an unencoded clue in round brackets, <code>{E(r8['clue_alt'])}</code>:{pre(r8['pairs_reversed'])}</li>
+ <li>ALT means alternate characters. The even-numbered characters give the question, and the odd-numbered ones give the answer sentence. The OP's two streams are off by one place at the join: the second stream starts with the question mark and ends with the N of COMMON.{pre(r8['alt_even'] + chr(10) + r8['alt_odd'])}</li>
 </ol>
-<div class="open">Unsolved: the Blowfish key is unknown. I tried 486 keys in ECB, CBC with a zero IV, and CBC with the first block as IV. The keys included every word in the post, "puzzle", "blowfish", "hsifwolb", "termials", "S", "skey", "S/KEY", "Tribunal95", "I followed the rules", their reversals and their Shift-key forms. The best result was only 51% printable bytes. {C(8,'id1rzac','codewarrior0','2022-06-20 11:46')} also found no key, IV or mode in the post. "S Key" could mean the S/KEY one-time-password scheme, the Shift key, or something else.</div>
+<p>The three clues are nested: &lt;CLUE:DVORAK&gt; outside, [CLUE:EFCDAB] inside it, and (CLUE:ALT) innermost. With spaces added, the plaintext reads:</p>
+<pre class="mono">WHAT DOES A CRATE, TREES, A TRIANGLE AND A POST HAVE IN COMMON?
+THE ANSWER CATERS TO STEERING TOWARDS AN INTEGRAL SPOT.</pre>
+<div class="ans"><b>Solved here: they are all anagrams.</b> The answer sentence hides an anagram of each of the four words, in the same order: CRATE(S) → <b>CATERS</b>, TREES → <b>STEER</b>(ING), TRIANGLE → <b>INTEGRAL</b>, POST → <b>SPOT</b>. Each of the four words can be rearranged into another word, and the sentence shows how. The OP never confirmed an answer to Challenge 8.</div>
+<p>"HINT: S Key" was part of the post from the start (the first Wayback snapshots show it, with no edit). The key turned out to be in the termial clue itself, so the hint was not needed. It may just mean "secret key". Two more comments by {U('notsureifchosen')}, recovered here from Wayback, show the only other progress. At 17:12 UTC (<a href="{curl(8,'id2vxmp')}">id2vxmp</a>) they said they had decoded the first part. At 18:45 UTC (<a href="{curl(8,'id38ub9')}">id38ub9</a>) they asked whether "cbb6 KEU" should become "cbc6 KEY", "so every 3rd ordinate is plus 3". The OP did not answer, and the decimal text has no such string, so that lead looks like a misreading.</p>
+<details><summary>Searches that failed before the reversed ciphertext was tried</summary>
+<p>Every search below decrypted the hex in its posted order, and that is why none of them could work. "puzzle" was in the first key list.</p>
+<ul>
+ <li><b>Keys from the puzzles:</b> 154,841 keys. They include every word of all twelve challenges' decodes, the answers (EMPTY, ENIGMA, BINGO, W, 11, 1326, MAGNUS, SALT …), the post's words, "S Key" variants, case variants, reversals and Shift-key forms, plus the 50,000 commonest English words. Also the digits of π, φ and e, π in hex, and Rickroll names, title and video ids.</li>
+ <li><b>Dictionary:</b> 1.1 million keys from /usr/share/dict (words, web2a phrases, proper names) with case variants.</li>
+ <li><b>Brute force:</b> {BRUTE8}.</li>
+ <li><b>Key handling:</b> every key as given (4–56 bytes), repeated (1–3 bytes), zero-padded to 8, 16, 32 and 56 bytes, and cut to 16 bytes.</li>
+ <li><b>Modes:</b> ECB, CBC with a zero IV, CBC with the first block as IV, and CBC with the key as IV. The dictionary keys were also tried in OFB, CFB and CTR with a zero IV.</li>
+</ul>
+<p>The search that worked was a second pass over the puzzle and dictionary keys, built to close gaps in the first one. It accepted UTF-8 text as well as ASCII (this OP has used Braille, Cyrillic look-alikes and zero-width characters), added CFB-64, CFB-8, OFB and CTR checks and hashed keys (MD5, SHA-1, SHA-256), and tried three orders of the ciphertext: as posted, hex string reversed, and bytes reversed. "puzzle" with the hex string reversed was the only key whose plaintext stayed readable past the first 26 bytes.</p>
+</details>
 
 <h2 id="ch9">9. Challenge 9</h2>
 <p><a href="{purl(9)}">Post</a>, {POSTS[8][1]} UTC. It is a single Aztec code.</p>
 <div class="imgrow" style="max-width:300px"><figure><img src="img/ch09_aztec.png" alt="Challenge 9 Aztec code"><figcaption>Challenge 9 image</figcaption></figure></div>
-<p>The Aztec code decodes to 744 tokens made of 5 symbols <code>/ - // -/ \\</code>, with counts {E(json.dumps(r9['aztec_tokens']))}, then <code>{E(r9['aztec_clue'])}</code>. Credit for the scan: {C(9,'ihh4tg2','YefimShifrin','2022-07-24 18:06')}. {C(9,'ihh6a5e','EZice','2022-07-24 18:16')} found text in the least-significant bits of the image (b1, rgb, lsb, xy), and it is reproduced here:</p>
+<p>The Aztec code decodes to 744 tokens made of 5 symbols <code>/ - // -/ \\</code>, with counts {E(json.dumps(r9['aztec_tokens']))}, then <code>{E(r9['aztec_clue'])}</code>. Credit for the scan: {C(9,'ihh4tg2','YefimShifrin','2022-07-24 18:06')}; re-decoded here with zxing-cpp, identical. {C(9,'ihh6a5e','EZice','2022-07-24 18:16')} found text in the least-significant bits of the image (b1, rgb, lsb, xy):</p>
 {pre(r9['lsb'])}
-<p>Reverse it and take every second character. One of the two streams is nearly plain English:</p>
-{pre(r9['stream_odd_rev'] + chr(10) + r9['stream_even_rev'])}
-<div class="open">Unsolved. The first stream reads roughly "CLUES IN PHASES: 1 TICK-TOCK 2 TAP 3 PHI…". That suggests three stages, perhaps Morse (tick-tock), tap code and π, but the other stream and the 744-token body are not decoded. Five symbols suggest a base-5 / Polybius pairing, but I did not find one that reads.</div>
+<h3>The hint (solved here)</h3>
+<p>The text runs backwards ("CLUE:TNIH" is "HINT:EULC" reversed). Reverse it. It is then "HINT:EULC", a body, and "HINT-&gt;IT". The body falls into groups of four characters, [letter, filler, letter, letter]: <code>{E(' '.join(r9['lsb_groups']))}</code>. Take the first and third character of each group:</p>
+{pre(r9['lsb_message'].strip())}
+<p class="small">The 18 filler characters, <code>{E(r9['lsb_filler'])}</code>, are random: no Caesar shift, Atbash or QWERTY reading gives text. The earlier "every second character" reading only half-worked because the doubled letters line up with the message on every other group.</p>
+<h3>The three phases</h3>
+<ol>
+ <li><b>Tick-tock.</b> Each token is a clock hand pointing at an hour from 1 to 5: <code>/</code> = 1, <code>//</code> = 2, <code>-</code> = 3, <code>-/</code> = 4, <code>\\</code> = 5. This gives 744 digits from 1 to 5.</li>
+ <li><b>Tap.</b> Read the digits in pairs (row, column) in the 5 × 5 tap-code square (no K; C stands for K). This gives 372 letters: <code>{E(r9['tap'][:60])}…</code></li>
+ <li><b>Phi.</b> Shift letter <i>i</i> forward by digit <i>i</i> of φ = 1.6180339887…, counting from the leading 1. Only the first 100 digits are used: at letters 100, 200 and 300 the key starts again from "1618…". This is the same scheme as Challenge 5's π shift, but here the key repeats.</li>
+</ol>
+<p>The tap square has no K. Wherever the letter before the φ shift had to be a K, the OP tapped C, and those letters come out 8 too low (e.g. "TOCGNSUME"). Reading each such C as K where English needs it fixes {len(r9['k_positions'])} letters. Two of them become Q, which the OP uses as a full stop. One more letter is a real slip: "GET BIT BY" was tapped as "BIL" (tap I for Q). Result (spaces and punctuation added; Q = full stop):</p>
+{pre(r9['plain'])}
+<div class="ans"><b>Decrypted:</b> "You are on an espionage in a deserted city and get bit [BIL] by a venomous snake. You need to consume exactly one tablet of salt to counteract the poison. You find a pouch from a raided medical store. The pouch contains four identical unmarked white round tablets with a label attached. The label lists out four insoluble chemicals: Istaceryn acid, Fleckose base, Vanillium base, Graphoxylin acid. Consuming more than one tablet of acid or base will kill you."<br>
+<b>Answer (not confirmed by the OP):</b> the four tablets are two acids and two bases, and an acid plus a base neutralise to a salt. You cannot tell the tablets apart or dissolve them to test them. So cut every tablet in half and swallow one half of each. That is exactly one tablet's worth of acid and one of base, which together make one tablet of salt; crushing and mixing all four and taking half works the same way. Like the loaf riddle of Challenge 6, this is the classic "identical pills" puzzle.</div>
 
 <h2 id="ch10">10. Challenge 10</h2>
 <p><a href="{purl(10)}">Post</a>, {POSTS[9][1]} UTC. It is a 9 × 9 grid of hand-drawn glyphs in red, green and blue, some with an overbar. The image was replaced on 15 September 2022 (<a href="{curl(10,'ioi3m04')}">ioi3m04</a>), and this is the current version.</p>
@@ -303,16 +409,33 @@ html_out = f'''<!DOCTYPE html>
 <div class="open">Partly solved. The selection ends "CLUE DI-RAPH", most likely DIGRAPH with a G missing. That and the odd length (127 letters) suggest one word is lost or misplaced. All 26 letters occur, and no pair is a doubled letter. That fits a digraphic cipher (Playfair-like, but with J present) with an unknown key.</div>
 
 <h2 id="ch12">12. Challenge 12</h2>
-<p><a href="{purl(12)}">Post</a>, {POSTS[11][1]} UTC. It has two parts: 25,000 characters of spam e-mail text, and a 536-character string of dots and dashes. The post also lists links to Challenges 1–11. Nobody but AutoModerator commented.</p>
+<div class="ans"><b>Riddle layer decrypted (new, 25 December 2026): BINGO.</b> The spammimic text decodes with the lowercase password <code>nagasaki</code>. Its 324 letters are an 18 × 18 square, written as a clockwise spiral with each row reversed, then Atbashed; the clue "SHESHACH" is at the centre. That gives five riddles, "LETTER 1" to "LETTER 5". Their answers are <b>B</b>LOOD, R<b>I</b>NG, WI<b>N</b>D, LAU<b>G</b>HTER and TEAP<b>O</b>T, and letter <i>n</i> of answer <i>n</i> spells <b>{E(r12['secret'])}</b>. Status: partly solved. The first word of the Morse layer, <code>{E(r12['first_word'])}</code>, and the closing clue "SECRET VIGNERE REVERSE" are still unexplained.</div>
+<p><a href="{purl(12)}">Post</a>, {POSTS[11][1]} UTC (edited 43 minutes later). It has two parts: 25,000 characters of spam e-mail text, and a 536-character string of dots and dashes. The post also links to Challenges 1–11. Nobody but AutoModerator commented, and the OP posted no hints.</p>
 <ol>
- <li>Dots and dashes = 0 and 1, read in groups of 8 as ASCII: <code>{E(r12['ascii'])}</code>.</li>
- <li>Read every letter except "CLUE" by its QWERTY keyboard position (Q=A, W=B, …): <code>{E(r12['qwerty_decoded'])}</code>. "Fat Man" was the bomb dropped on Nagasaki.</li>
- <li>Decode the spam text at <a href="https://www.spammimic.com/decodepw.shtml">spammimic.com</a> with the password <b>Nagasaki</b>:{pre(r12['spammimic_out'])}</li>
- <li>Atbash gives readable fragments, split into five numbered parts:{pre(r12['spam_atbash'])}</li>
+ <li><b>Morse as bits.</b> Dot = 0, dash = 1, read in groups of 8 as ASCII: <code>{E(r12['ascii'])}</code>.</li>
+ <li><b>QWERTY.</b> Read every letter except "CLUE" by its place on the QWERTY keyboard (Q=A, W=B, …): <code>{E(r12['qwerty_decoded'][:r12['qwerty_decoded'].index('VSGC')])}</code>. "Fat Man" was the bomb dropped on Nagasaki. The clue after "CLUE:" was left unencoded. Read it in pairs: <b><code>{E(' '.join(r12['clue_pairs']))}</code></b>. These are the last five rows of the QWERTY table (V→C, W→V, X→B, Y→N, Z→M; checked: {'yes' if r12['clue_is_qwerty_table'] else 'no'}), so the clue gives this layer's key. Challenge 4 used the same kind of clue for its first rows (<a href="#ch4">section 4</a>).</li>
+ <li><b>spammimic.</b> Decode the spam at <a href="https://www.spammimic.com/decodepw.shtml">spammimic.com, "decode spam with a password"</a> with the password <b>nagasaki</b>. The password is case-sensitive: "Nagasaki" and "NAGASAKI" return binary garbage (re-checked on 25 December 2026; responses in <code>src/spammimic/</code>). The output is 348 characters: 324 letters and digits, then the plain words <code>{E(r12['tail_clue'])}</code>.{pre(r12['spammimic_out'])}</li>
+ <li><b>18 × 18, rows reversed.</b> 324 = 18². Write the 324 characters in rows of 18, and reverse each row, because the output reads every row right to left (the clue's "REVERSE"). Atbash is applied here only for display:<pre class="mono" style="max-height:none;word-break:normal">{E(chr(10).join(' '.join(row) for row in r12['square_atbash']))}</pre></li>
+ <li><b>Spiral.</b> Read the square in a clockwise spiral from the top-left corner inwards: along the top row, down the right column, back along the bottom row, up the left column, and so on. The last 12 cells at the centre are <code>{E(r12['centre_clue'])}</code>, which is not Atbashed. Sheshach is the classic Atbash word: in Jeremiah 25:26 and 51:41 it stands for Babel (ššk = bbl). So apply Atbash to everything before it:{pre(r12['spiral_plain'][:-12])}</li>
 </ol>
-<div class="open">Partly solved. After Atbash, several fragments read as riddles in plain English, some backwards ("…MATCHES WEDDINGS…", "I HAVE NO HAR… YOU WILL BE DEAD", "MY COLOR IS RE(D)"), and each riddle ends with "…LETTER". The rest is interleaved or Vigenère-enciphered under the "secret". I tried ENIGMA (from Challenge 6), SECRET, NAGASAKI and several other keys as Vigenère, Beaufort and variant, forwards and reversed, with and without Atbash. None improved on Atbash alone (quadgram score −12.7). The final ciphertext "OFRBNINCDFBR" and the clue "WVBWUXFYTZ" are not decoded.</div>
+<table>
+ <tr><th class="num">LETTER</th><th>riddle (spaces added)</th><th>answer</th><th>letter <i>n</i></th></tr>
+ {rid_rows}
+</table>
+<p>The five letters spell <b>{E(r12['secret'])}</b>, a fitting end to a puzzle hunt. Riddle 1 is slightly cut: the text has "MY COLOR IS RE Y LOSE", where "MY COLOR IS RED, IF YOU LOSE" is meant. Most likely the OP shortened it so that the riddles plus the 12-letter clue fill the 324 cells exactly. Riddle 3's "NO BODY" is written as one word, NOBODY. Riddle 3 could also be read as KEY, but then letter 3 would be Y. With WIND the five letters spell a word.</p>
+<div class="open"><b>Still open.</b> The Morse layer starts with a 12-letter word, <code>{E(r12['first_word'])}</code> (in the ASCII: <code>{E(r12['first_word_raw'])}</code>), and the spam layer ends with "CLUE SECRET VIGNERE REVERSE". The obvious reading is to Vigenère-decrypt the word with the secret BINGO, "reversed" in some way. That does not work. Decrypting gives NXEVZHFPXRAJ, encrypting PNEHBJVPJTCZ, Beaufort NDWFBTVLDJAR, and the key OGNIB gives AZETMUHPVENL. Reversing the text, key, alphabet or output, adding Atbash or QWERTY before or after, autokey, Playfair and digit keys all fail too (<a href="#how">dead ends</a>). One odd fact: all 12 letters fall in A–R, that is 1–18, the side of the square. Random letters would do that only about 1% of the time. But six (row, column) look-ups in the square, in 16 orientations, give no text. Neither does using the square as a Vigenère table keyed BINGO. Perhaps the word is meant for a later challenge that was never posted, as Challenge 6's "VIGNERE SECRET - ENIGMA" seems to have been. A second retry on 26 December covered keyword alphabets, Quagmire I–IV, digraph ciphers, crib dragging and keyed coordinates: about 870,000 readings, none of them English. The OP's archived profile shows no later r/codes post.</div>
+<details><summary>The first attempt (21 December 2026), now superseded</summary>
+<p>The first pass applied Atbash to the 348-character output as it stands:{pre(r12['spam_atbash'])}
+It saw riddle fragments running backwards at the start and forwards at the end ("…MATCHES WEDDINGS…", "I HAVE NO HAR… YOU WILL BE DEAD"), with stretches of gibberish between them. It then tried ENIGMA (from Challenge 6), SECRET, NAGASAKI and similar keys as Vigenère, Beaufort and variant, forwards and backwards. None improved on Atbash alone (quadgram score {r12['score_atbash_only']}). The fragments were the rows of the spiral square, seen in output order: the readable runs were the spiral's horizontal stretches, and the "gibberish" came from its vertical stretches, one letter per row.</p></details>
 
 <h2 id="viz">13. Visualizers</h2>
+<h3>Challenge 12: the 18 × 18 spiral square</h3>
+<p class="small">Each cell holds one character of the spammimic output. The cells are in the grid's own order: every output row is reversed. Press play or drag the slider to follow the spiral; the text read so far is shown below. "Output order" shows the rows as spammimic prints them, and "Atbash" switches the decoding on and off. The centre clue is never Atbashed. Hover over a cell to see its position.</p>
+<div class="row legend"><span class="rd1">LETTER 1 (blood)</span><span class="rd2">2 (ring)</span><span class="rd3">3 (wind)</span><span class="rd4">4 (laughter)</span><span class="rd5">5 (teapot)</span><span class="rd0">CLUE SHESHACH</span></div>
+<div class="row"><button class="btn" id="v12play">play</button><input type="range" id="v12s" min="0" max="324" value="324"><span class="mono" id="v12t"></span>
+<button class="btn on" id="v12ab">Atbash on</button><button class="btn" id="v12ord">output order</button></div>
+<div class="scroll"><table class="grid g12" id="v12"></table></div>
+<pre class="mono" id="v12out"></pre>
 <h3>Challenge 6: the Braille triangle and the tap-code spiral</h3>
 <div class="row"><button class="btn" id="v6play">play</button><input type="range" id="v6s" min="0" max="117" value="117"><span class="mono" id="v6t"></span></div>
 <div class="imgrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -324,8 +447,14 @@ html_out = f'''<!DOCTYPE html>
 <div class="row"><button class="btn on" data-l="wak">Wakandan letter</button><button class="btn" data-l="col">colour trit</button><button class="btn" data-l="bar">overbar bit</button><button class="btn" data-l="code">glyph class</button></div>
 <div class="scroll"><table class="grid g10" id="v10"></table></div>
 <pre class="mono" id="v10out"></pre>
-<h3>Challenge 7: the 9 × 9 QR text by ring</h3>
-<div class="scroll"><table class="grid" id="v7"></table></div>
+<h3>Challenge 7: four triangles, then a zigzag</h3>
+<p class="small">Left: the 9 × 9 QR text. The four triangles are coloured, and their "CLUE n:a,b" cells are grey. Right: the four 7-character pieces stacked in the order n = 1–4. Press play or drag the slider to follow the zigzag; the cells already read are highlighted in both grids.</p>
+<div class="row"><button class="btn" id="v7play">play</button><input type="range" id="v7s" min="0" max="28" value="28"><span class="mono" id="v7t"></span></div>
+<div class="imgrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+ <div class="scroll"><table class="grid" id="v7"></table></div>
+ <div class="scroll"><table class="grid" id="v7m"></table></div>
+</div>
+<pre class="mono" id="v7out"></pre>
 
 <h2 id="tables">14. Key tables</h2>
 <div class="imgrow">
@@ -337,7 +466,10 @@ html_out = f'''<!DOCTYPE html>
 </div>
 <h3>QWERTY position and Atbash (Ch 4 paragraph 2, Ch 12)</h3>
 <div class="scroll"><table><tr><th>plain</th>{qw_rows}</tr><tr><th>QWERTY</th>{qw_rows2}</tr><tr><th>Atbash</th>{atb_rows}</tr></table></div>
-<p class="small">Ch 4 paragraph 2: cipher letter → Atbash → find it in the QWERTY row → the plain letter above. Ch 12: QWERTY row → plain row.</p>
+<p class="small">Ch 4 paragraph 2: cipher letter → Atbash → find it in the QWERTY row → the plain letter above. Ch 12: QWERTY row → plain row. Both challenges print part of this table as their clue: Ch 4 "AQ, BW, CE, DR, ET, FY" (Atbashed in the post as "zj, yd, xv, wi, vg, ub") and Ch 12 "VC WV XB YN ZM". The Atbash row also decodes the Ch 12 spiral text.</p>
+<h3>Dvorak → QWERTY (Ch 8)</h3>
+<div class="scroll"><table><tr><th>Dvorak</th>{dv_rows}</tr><tr><th>QWERTY</th>{dv_rows2}</tr></table></div>
+<p class="small">Each column is one physical key: the character a Dvorak layout types on it, and the character a QWERTY layout types on it. The table lists every key whose characters differ, lowercase and symbols, shifted and unshifted. A capital letter types the shifted character of its key: Y → T, N → L, S → :, W → &lt;, V → &gt;, Z → ?. Digits and the remaining symbols are on the same keys in both layouts. Ch 8's Blowfish plaintext is decoded from the Dvorak row to the QWERTY row.</p>
 <h3>Braille letters (Ch 6)</h3>
 <div class="scroll"><table><tr>{br_rows}</tr></table></div>
 <h3>Wakandan glyph classes in Challenge 10</h3>
@@ -355,6 +487,7 @@ html_out = f'''<!DOCTYPE html>
   <option value="digits">shift by digit key, e.g. 22111963 or π (Ch 4–5)</option>
   <option value="atq">Atbash + QWERTY position (Ch 4 paragraph 2)</option>
   <option value="qw">QWERTY position (Ch 12)</option>
+  <option value="sp18">square, rows reversed, spiral + Atbash (Ch 12)</option>
   <option value="tap">tap code (Ch 6)</option>
   <option value="tern">RGB ternary letters (Ch 10)</option>
   <option value="term">hide text at termial positions (Ch 8)</option>
@@ -373,11 +506,37 @@ html_out = f'''<!DOCTYPE html>
  <li><b>Ch 2.</b> The Morse block mixes nesting depths. Decoding everything at the same depth produces '#' garbage. Decoding only the tokens that are still pure dots and dashes converges in 3 passes.</li>
  <li><b>Ch 4.</b> The first substitution solver made paragraph 2 readable, but no single keyed alphabet explained it. Testing combinations of Atbash, ROT13, QWERTY and Caesar shifts on the 19 known letter pairs found exactly one fit with 19/19: Atbash then QWERTY.</li>
  <li><b>Ch 6.</b> Rail fence (2–14 rails) and triangle readings were tried on section 1. Rows-then-columns-bottom-up scored −10.4 (English ≈ −10, random ≈ −13.5). For section 2, plain spirals over 11 × 11, 9 × 13 and other grids peaked at −10.64 with the text nearly in order. Hill-climbing the four empty cells reached −10.00. An exhaustive search over pairs of empty cells then found the exact 117/117 reading. Section 3: 2-D diagonals of every rectangle shape failed; the cube shape worked on the first try.</li>
- <li><b>Ch 7.</b> The QR was rebuilt from dot centroids. Big dots only and small dots only are not valid QR codes. ASCII shifts of all reading orders and leetspeak gave nothing.</li>
- <li><b>Ch 8.</b> 486 keys × 3 modes. The best result was 0.51 printable, and English text would be 1.0.</li>
+ <li><b>Ch 7.</b> The QR was rebuilt from dot centroids. Big dots only and small dots only are not valid QR codes, and the dot size does not follow the neighbouring modules, so it is decoration. ASCII shifts of all reading orders, keyboard shifts, skip readings and leetspeak gave nothing. The way in (26 December 2026) came from the OP's own corrections. Version 1 had "." where the current image has ",", and its two other changed cells swap between two triangles. Both edits made the four triangles more alike, so the rotation pattern is meant. The triangles' diagonals (the grid's anti-diagonals next to the X's) all read "CLU…"; following each triangle's diagonals from its right edge gives "…CLUE n:a,b". With the four 7-character pieces stacked, one diagonal reads ".COM", and the 28 characters hold H, T, T, P, ":" and "//". Rotating rows and reading columns cannot give "HTTP", because H and the first T are in the same piece; a zigzag can, and the clues' (1,1) (2,1) (1,2) (1,3) are its first four cells.</li>
+ <li><b>Ch 8.</b> First pass (21 December): 486 keys × 3 modes, best 0.51 printable (English text would be 1.0). Second pass (26 December): 1.3 million word keys and about 280 million short keys, with pycryptodome (about 800,000 keys a second on 18 cores) and a three-block printable test. All of them used the hex in its posted order, so all failed. The third pass also tried the reversed ciphertext, because the clue spells blowfish backwards. "puzzle" then gave 134 readable bytes and valid padding at once. After that, the Dvorak layer was found by reading its clue. A quadgram-scored search over grid routes showed the 2-row reading, and EFCDAB then turned out to mean exactly that: reverse the text in pairs.</li>
+ <li><b>Ch 9.</b> Tap pairs of the five tokens give a pair IC of only 0.044 (English letters about 0.066), under 3,000 transpositions too. That ruled out plain tap code and pointed to a polyalphabetic last step, as in Challenge 5's π shift. With φ digits as the shift, all 120 token-to-digit maps took about a second to test. The right map read "YOU ARE ON AN ESPIONAGE…" for 96 letters and then broke. Sliding windows found the φ index back at 0 at letters 100, 200 and 300, so the key is the first 100 digits, repeated. Every letter that came out 8 too low had a C before the shift: the tap square has no K. The Aztec code was re-decoded with zxing-cpp and matches YefimShifrin's transcription exactly.</li>
  <li><b>Ch 10.</b> At first the glyphs were matched against Old South Arabian, then solved as a general substitution (failed). Reading the overbars in groups of 8 (codewarrior0's idea) gave "001A-222Z", and the colours then fell out at once. Wakandan + Caesar over 40 reading orders scored −13.2 at best. Wakandan + Graham digits was tried at every offset of the last 400 digits, and Vigenère with WAKANDA, GRAHAM, TCHALLA and VIBRANIUM. Both scored about −13.2.</li>
  <li><b>Ch 11.</b> Treating 0 as the 10th letter left gaps; every 0 lands on the word IGNORE, so 0 means skip.</li>
- <li><b>Ch 12.</b> The spammimic site has three decoders: plain, "spam with a password" and "fake PGP". Only the password decoder, with "Nagasaki", gave text. Vigenère/Beaufort with ENIGMA, SECRET, NAGASAKI and related keys never beat Atbash alone (−12.7).</li>
+ <li><b>Ch 12, spammimic.</b> The site has three decoders: plain, "spam with a password" and "fake PGP". Only the password decoder gives text, and only with the lowercase password "nagasaki". "Nagasaki" and "NAGASAKI" give binary garbage, so the password is used as a key, not just checked. The first report printed "Nagasaki". Its saved response file held the garbage reply, probably because two file names differing only in case overwrote each other on macOS.</li>
+ <li><b>Ch 12, the square (new).</b> Atbash alone scores {r12['score_atbash_only']} (English sample {r12['score_english_sample']}, random about −13.5). Vigenère and Beaufort with ENIGMA, SECRET, NAGASAKI and similar keys never beat it. The readable fragments ran backwards at the start and forwards at the end, which suggested a route through a grid, and 324 = 18². <code>work/ch12_grid_search.py</code> tries {r12['n_routes']} routes. If the plaintext was written in rows and read off along a spiral, the best route scores only {r12['best_h1'][0]}. If it was written along a spiral and read off in rows, "rows right to left, clockwise spiral from the top-left" scores {r12['score_spiral']} and reads as plain text. Seven equivalent forms (transposed, mirrored, or with the text reversed) score the same.</li>
+ <li><b>Ch 12, the last word (dead ends).</b> On <code>OFRBNINCDFBR</code> and its ASCII form <code>GYKWFOFERYWK</code>, these all fail:
+  <ul>
+   <li>BINGO, OGNIB, the five answers in several orders, ENIGMA, AMGINE, SHESHACH, NAGASAKI and the clue words as keys, with Vigenère, variant, Beaufort and autokey, in the standard, reversed, QWERTY and 25-letter alphabets, at every key offset. The text was taken forwards and backwards, with Atbash, QWERTY, ROT13 or ±1/±3 shifts applied before and after (<code>work/ch12_compose.py</code>, <code>ch12_final_search.py</code>).</li>
+   <li>Every key of length 1–5, under six pre-maps, four post-maps and three operations (<code>ch12_brute_vig2.py</code>, <code>results/ch12_brute_vig2.txt</code>). It gives only chance English like "STORETHENRES", whose keys mean nothing.</li>
+   <li>No one- or two-word phrase from the 50,000 commonest words fits any period-≤5 key (<code>ch12_period5_phrases.py</code>: 0 hits; with 333,000 words only nonsense like "ICEPICK PRAVO").</li>
+   <li>Each of 50,000 dictionary words as a key (<code>ch12_dict_keys.py</code>); Playfair with BINGO and the other keys; digit keys (π, e, φ, Graham's number, 22111963, the Nagasaki date 09-08-1945); keyboard shifts.</li>
+   <li>Six (row, column) look-ups in the 18 × 18 square in 16 orientations, and the square used as a Vigenère table keyed BINGO.</li>
+   <li>New (26 December): the twelve letter values 15, 6, 18, 2, 14, 9, 14, 3, 4, 6, 2, 18 as indices or running skips into the riddle texts, the spiral plaintext and BLOODRINGWINDLAUGHTERTEAPOT, and as pairs in the square and its Atbash and output forms (8 orientations, 0- and 1-based). Also an Enigma I search: rotors I–V in all 60 orders, reflectors B and C, all 17,576 start positions, rings at A, no plugboard, on both forms of the word forwards and backwards (8.4 million decryptions). The best candidates were chance fragments like "ONFORBADINAI". Reading "SECRET VIGNERE" reversed as Challenge 6's "VIGNERE SECRET" gives the key ENIGMA again, which was already tried. After Challenge 8 was solved, its tricks were tried on the word too: Dvorak in both directions on both forms, reversal, pairs reversed (EFCDAB) and alternate letters, each alone and with ENIGMA, AMGINE, SECRET, TERCES, BINGO, OGNIB, PUZZLE, ANAGRAM(S), DVORAK and BLOWFISH as Vigenère, Beaufort or variant keys (736 readings). Nothing read as English.</li>
+   <li>Second retry (26 December), scripts <code>work/ch12_retry_*.py</code>:
+    <ul>
+     <li><b>Letter pattern.</b> The word repeats its letters as ABCDEFEGHBDC: letters 2 and 10 match, and so do 3 and 12, 4 and 11, and 5 and 7. A letter-for-letter substitution would keep that pattern. But 585,588 phrases of up to three common words share it (<code>ch12_retry_pattern.py</code>), so the pattern alone cannot pick the plaintext. A substitution can only be tested with a specific key.</li>
+     <li><b>Substitutions and Quagmires.</b> About 80 candidate words served as keyword alphabets and keys: BINGO, SECRET, VIGNERE, REVERSE, SHESHACH, NAGASAKI, FATMAN, SPAMMIMIC, the five riddle answers, and the answers and clue words of the other challenges. They were used as keyword alphabets in both directions and in Quagmire I–IV, alongside Vigenère, Beaufort and variant keys over the standard alphabet, with Atbash, QWERTY and Dvorak maps before and after (<code>ch12_retry_combo.py</code>, 375,575 readings). The best was "TDRMEATOOFAM".</li>
+     <li><b>BINGO in full.</b> Keys BINGO, OGNIB, ENIGMA, AMGINE and SECRET, also after Atbash, QWERTY or ROT13, with Vigenère, Beaufort, variant and both autokeys. Every key offset, text forwards and backwards, nine maps (including ±1 and ±2 shifts) before and after, and the output read both ways (<code>ch12_retry_bingo.py</code>, 453,600 readings): no English.</li>
+     <li><b>Digraph ciphers</b> (Challenge 11's clue is DIRAPH): Playfair, two-square (both layouts), four-square, and Bifid with periods 2–7 and 12, all with the same keys (<code>ch12_retry_digraph.py</code>, 36,720 readings).</li>
+     <li><b>Cribs.</b> NAGASAKI, BINGO, SPAMMIMIC, PASSWORD, ANSWER, CLUE and 37 other words were slid along the word in both forms, forwards and backwards. No position gives a Vigenère, Beaufort or variant key that repeats or contains a word (<code>ch12_retry_crib.py</code>).</li>
+     <li><b>The values 1–18 again.</b>
+      <ul>
+       <li>One column per row of the square, for 7 starting rows, 8 orientations and 5 forms of the square (<code>ch12_retry_rowpick.py</code>): chance only.</li>
+       <li>As coordinates after first shifting the values with the candidate keys, modulo 18 or 26 (<code>ch12_retry_coords.py</code>). The one hit, RENAME, came from a grid form the OP never had.</li>
+      </ul></li>
+     <li><b>Challenge 6's cube.</b> Apart from its diagonal it is uniform random filler: 63 symbols, each used 96–154 times. So no ciphertext for "VIGNERE SECRET - ENIGMA" is hidden there. Both Vigenère clues, in Challenge 6 and in Challenge 12, still have nothing obvious to decrypt.</li>
+     <li><b>A Challenge 13?</b> The OP's archived profile pages (Wayback, September 2024 and March 2025) show no later r/codes post, so no later challenge was found that could supply the key.</li>
+    </ul></li>
+  </ul></li>
 </ul>
 
 <h2 id="sources">17. Sources and credits</h2>
@@ -385,23 +544,25 @@ html_out = f'''<!DOCTYPE html>
  <li>Posts by {U('Tribunal95')}: {', '.join(f'<a href="{purl(n)}">Challenge {n}</a> ({POSTS[n-1][1][:10]})' for n in range(1,13))}.</li>
  <li>Solvers and commenters, with comment links above: {U('Aroktyoe')}, {U('arashisenko')}, {U('Seppukki')}, {U('fbastage')}, {U('Talvux')}, {U('opfromthestart')}, {U('theDeliciouspatch')}, {U('Mindraker')}, {U('Puzzleheaded_Cup_571')}, {U('LiaVl')}, {U('notsureifchosen')}, {U('codewarrior0')}, {U('YefimShifrin')}, {U('EZice')}, {U('FrigopieYT')}, {U('PotatoKingTheVII')}.</li>
  <li>Post records: <a href="https://api.pullpush.io/">PullPush</a> (<code>src/pullpush/sub_*.json</code>, fetched before its block on agents). Comments: Wayback Machine snapshots (<code>src/wayback/snap/</code>, index in <code>src/wayback/cdx_*.txt</code>). An example is <a href="https://web.archive.org/web/20221127052129/https://www.reddit.com/r/codes/comments/q9z3ij/challenge_1/">web.archive.org/web/20221127052129/…/q9z3ij/challenge_1/</a>; Challenge 10 is from the 2022-09-16 old-Reddit snapshot.</li>
- <li>Images: Reddit i.redd.it / preview.redd.it, <code>src/reddit_images/</code>. Challenge 11 paste: <a href="https://pastebin.com/raw/VT1fr5aV">pastebin.com/raw/VT1fr5aV</a>. Spammimic decoders: <a href="https://www.spammimic.com/">spammimic.com</a> (responses in <code>src/spammimic/</code>).</li>
+ <li>Images: Reddit i.redd.it / preview.redd.it, <code>src/reddit_images/</code>. Challenge 11 paste: <a href="https://pastebin.com/raw/VT1fr5aV">pastebin.com/raw/VT1fr5aV</a>. Spammimic decoders: <a href="https://www.spammimic.com/">spammimic.com</a> (responses in <code>src/spammimic/</code>; <code>decodepw_lowercase_nagasaki.html</code> is the working one, fetched again on 2026-12-25).</li>
+ <li>Challenge 7 link: <code>https://alturl.com/p749b</code>, checked on 2026-12-26 with <code>curl -I</code>: HTTP 302 to <code>http://www.youtube.com/watch?v=oHg5SJYRHA0</code>. The YouTube oEmbed record gives the title "RickRoll'D" and the uploader cotter548. <code>alturl.com/p479b</code> (version-1 digits) answers HTTP 200 with no redirect.</li>
+ <li>Sheshach as Atbash for Babel (Jeremiah 25:26, 51:41): <a href="https://en.wikipedia.org/wiki/Atbash">Wikipedia, Atbash</a>.</li>
  <li>Wakandan alphabet: <a href="https://www.omniglot.com/conscripts/wakandan.htm">Omniglot, Wakandan</a>; <a href="https://www.dcode.fr/wakanda-alphabet">dCode, Wakanda alphabet</a> (glyph images in <code>src/dcode_wakanda/</code>).</li>
  <li>Magnus the Good: <a href="https://en.wikipedia.org/wiki/Magnus_the_Good">Wikipedia</a>; coin engraving from <a href="https://commons.wikimedia.org/wiki/File:Magnus_den_gode_mynt_p.jpg">Wikimedia Commons</a>.</li>
- <li>Code: <code>work/solve_all.py</code> (every layer), <code>work/build_report.py</code> (this page), and per-challenge scripts <code>work/ch*.py</code>. Helpers: <code>morse.py</code>, <code>braille.py</code>, <code>routes.py</code>/<code>spiral.py</code>, <code>graham.py</code>, <code>blowfish.py</code> (checked against Schneier's test vectors), <code>ch08_keys.py</code>, <code>parse_newreddit.py</code>, <code>parse_oldreddit.py</code>.</li>
+ <li>Code: <code>work/solve_all.py</code> (every layer), <code>work/build_report.py</code> (this page), and per-challenge scripts <code>work/ch*.py</code>. Helpers: <code>morse.py</code>, <code>braille.py</code>, <code>routes.py</code>/<code>spiral.py</code>, <code>graham.py</code>, <code>blowfish.py</code> (checked against Schneier's test vectors), <code>ch08_keys.py</code>, <code>parse_newreddit.py</code>, <code>parse_oldreddit.py</code>. Challenge 12 (2026-12-25): <code>ch12_lib.py</code>, <code>ch12_grid_search.py</code> (the square), and the last-word searches <code>ch12_compose.py</code>, <code>ch12_final_search.py</code>, <code>ch12_brute_vig2.py</code>, <code>ch12_period5_phrases.py</code>, <code>ch12_dict_keys.py</code>. Challenges 7, 8 and 9 (2026-12-26): <code>ch07_zigzag.py</code> (triangles, pieces and zigzag; also run on the first-version text), <code>ch08_blowfish.py</code> (reversed hex, Blowfish key "puzzle", Dvorak, pairs, alternate letters) and <code>ch09_tap_phi.py</code> (clock hands, tap code, 100-digit φ key, C/K repair).</li>
 </ul>
 
 <h2 id="open">18. Open questions</h2>
 <ul>
  <li>Ch 2: which calendar, and so which birth year, did the OP intend (1326, 2318, 1426 or 1538)?</li>
- <li>Ch 4: what do "Vsgc - ka, xb, vc, md, ce, nf" mean, and is "cross" the intended coin symbol?</li>
- <li>Ch 6: does the riddle have a fixed answer (e.g. a number of slices), and is "ENIGMA" the secret for Challenge 12?</li>
- <li>Ch 7: how to read the 9 × 9 ring words (n,:EC/R …), and what "COUNT" (version 1) or "GRID" (version 3) refers to.</li>
- <li>Ch 8: the Blowfish key and mode ("S Key").</li>
- <li>Ch 9: the three "phases" and the 744-token Aztec body.</li>
+ <li>Ch 4: is "cross" the intended coin symbol? (The clue pairs are now explained: they are rows of the QWERTY table.)</li>
+ <li>Ch 6: does the riddle have a fixed answer (e.g. a number of slices), and where is "VIGNERE SECRET - ENIGMA" meant to be used? It does not decrypt Challenge 12's last word.</li>
+ <li>Ch 7: solved; is the Rickroll the intended end, or does "REF:-" point somewhere else?</li>
+ <li>Ch 8: solved; does the OP accept "they are all anagrams" as the answer, and what did "HINT: S Key" mean?</li>
+ <li>Ch 9: solved; does the OP accept "halve every tablet and take one half of each" as the answer?</li>
  <li>Ch 10: the right transliteration or shift rule for the glyph layer.</li>
  <li>Ch 11: the digraph key, and the missing letter or word.</li>
- <li>Ch 12: the five riddles, their answers, and the final 12-letter ciphertext.</li>
+ <li>Ch 12: is BINGO the intended answer? What do the 12-letter first word OFRBNINCDFBR (all letters A–R, 1–18) and "CLUE SECRET VIGNERE REVERSE" ask for? Is riddle 1's "RE Y LOSE" a deliberate cut?</li>
 </ul>
 </main>
 <script>
@@ -433,6 +594,36 @@ const $ = id => document.getElementById(id);
   $('v6play').onclick = () => {{ if (timer) {{ clearInterval(timer); timer = null; return; }} sl.value = 0;
     timer = setInterval(() => {{ sl.value = +sl.value + 1; draw(); if (+sl.value >= 117) {{ clearInterval(timer); timer = null; }} }}, 60); }};
 }})();
+// ---- Ch12 visualizer ----
+(function(){{
+  const C = D.c12, N = 18, AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const ab = ch => {{ const i = AL.indexOf(ch); return i < 0 ? ch : AL[25 - i]; }};
+  const idx = {{}}; C.path.forEach(([r, c], i) => idx[r + '_' + c] = i);
+  let useAb = true, outOrder = false;
+  const T = $('v12'), sl = $('v12s');
+  function build() {{
+    let h = '';
+    for (let r = 0; r < N; r++) {{ h += '<tr>'; for (let cc = 0; cc < N; cc++) {{
+        const c = outOrder ? N - 1 - cc : cc, i = idx[r + '_' + c];
+        h += `<td id="q${{i}}" title="square row ${{r+1}}, column ${{c+1}}; output row ${{r+1}}, character ${{N-c}}; spiral step ${{i+1}}"></td>`; }}
+      h += '</tr>'; }}
+    T.innerHTML = h;
+  }}
+  const ch = i => {{ const [r, c] = C.path[i]; const x = C.sq[r][c]; return (useAb && C.rid[i]) ? ab(x) : x; }};
+  function draw() {{
+    const n = +sl.value; let o = '';
+    for (let i = 0; i < N * N; i++) {{ const e = $('q' + i); e.textContent = ch(i);
+      e.className = 'rd' + C.rid[i] + (i < n ? ' seen' : '') + (i === n - 1 ? ' cur' : ''); if (i < n) o += ch(i); }}
+    $('v12t').textContent = n + ' / 324';
+    $('v12out').textContent = o.replace(/(LETTER\\d|CLUE)/g, '\\n$1').trim();
+  }}
+  build(); draw(); sl.oninput = draw;
+  $('v12ab').onclick = () => {{ useAb = !useAb; $('v12ab').classList.toggle('on', useAb); $('v12ab').textContent = useAb ? 'Atbash on' : 'Atbash off'; draw(); }};
+  $('v12ord').onclick = () => {{ outOrder = !outOrder; $('v12ord').classList.toggle('on', outOrder); build(); draw(); }};
+  let timer = null;
+  $('v12play').onclick = () => {{ if (timer) {{ clearInterval(timer); timer = null; return; }} sl.value = 0;
+    timer = setInterval(() => {{ sl.value = +sl.value + 1; draw(); if (+sl.value >= 324) {{ clearInterval(timer); timer = null; }} }}, 35); }};
+}})();
 // ---- Ch10 visualizer ----
 (function(){{
   const T = $('v10'); let h = '';
@@ -451,12 +642,41 @@ const $ = id => document.getElementById(id);
   document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => show(b.dataset.l));
   show('wak');
 }})();
-// ---- Ch7 rings ----
+// ---- Ch7 triangles + zigzag ----
 (function(){{
+  const G = D.c7.grid, CL = D.c7.cls, M = D.c7.m, Z = D.c7.zz;
+  // map matrix cell (piece row r, column c) -> 9x9 cell, via the triangle reading
+  const T0 = [[0,7],[1,6],[2,5],[3,4],[0,6],[1,5],[2,4]];   // piece order: first diagonal, then second
+  const tri = {{1:0, 2:3, 3:2, 4:1}};                         // piece n -> quarter-turns from the top
+  const rot = (p, k) => {{ let [r, c] = p; for (let i = 0; i < k; i++) [r, c] = [c, 8 - r]; return [r, c]; }};
+  const where = (r, c) => rot(T0[c], tri[r + 1]);
   let h = '';
-  for (let r = 0; r < 9; r++) {{ h += '<tr>'; for (let c = 0; c < 9; c++) {{
-      const ring = Math.min(r, c, 8 - r, 8 - c); h += `<td class="ring${{ring}}">${{D.ch7[r][c]}}</td>`; }} h += '</tr>'; }}
+  for (let r = 0; r < 9; r++) {{ h += '<tr>'; for (let c = 0; c < 9; c++) h += `<td id="v7c${{r}}_${{c}}" class="${{CL[r][c]}}">${{G[r][c]}}</td>`; h += '</tr>'; }}
   $('v7').innerHTML = h;
+  h = '';
+  for (let r = 0; r < 4; r++) {{ h += '<tr>'; for (let c = 0; c < 7; c++) h += `<td id="v7m${{r}}_${{c}}">${{M[r][c]}}</td>`; h += '</tr>'; }}
+  $('v7m').innerHTML = h;
+  const s = $('v7s');
+  function draw() {{
+    const k = +s.value; let out = '';
+    document.querySelectorAll('#v7 td, #v7m td').forEach(td => td.classList.remove('done', 'cur'));
+    for (let i = 0; i < k; i++) {{
+      const [r, c] = Z[i]; out += M[r][c];
+      const cls = i === k - 1 ? 'cur' : 'done';
+      $('v7m' + r + '_' + c).classList.add(cls);
+      const [gr, gc] = where(r, c); $('v7c' + gr + '_' + gc).classList.add(cls);
+    }}
+    $('v7out').textContent = out || ' '; $('v7t').textContent = k + ' / 28';
+  }}
+  s.oninput = draw;
+  let timer = null;
+  $('v7play').onclick = () => {{
+    if (timer) {{ clearInterval(timer); timer = null; $('v7play').textContent = 'play'; return; }}
+    if (+s.value >= 28) s.value = 0;
+    $('v7play').textContent = 'pause';
+    timer = setInterval(() => {{ s.value = +s.value + 1; draw(); if (+s.value >= 28) {{ clearInterval(timer); timer = null; $('v7play').textContent = 'play'; }} }}, 350);
+  }};
+  draw();
 }})();
 // ---- encoder / decoder ----
 (function(){{
@@ -470,6 +690,11 @@ const $ = id => document.getElementById(id);
   const bits = s => [...new TextEncoder().encode(s)].map(b => b.toString(2).padStart(8, '0')).join('');
   const unbits = b => {{ const a = []; for (let i = 0; i + 8 <= b.length; i += 8) a.push(parseInt(b.slice(i, i + 8), 2)); return new TextDecoder().decode(new Uint8Array(a)); }};
   const TAP = ['ABCDE','FGHIJ','LMNOP','QRSTU','VWXYZ'];
+  const atb = s => mapL(s, (u, i) => A[25 - i]);
+  const spiralPath = n => {{ const p = []; let t = 0, l = 0, b = n - 1, r = n - 1;
+    while (t <= b && l <= r) {{ for (let c = l; c <= r; c++) p.push([t, c]); for (let q = t + 1; q <= b; q++) p.push([q, r]);
+      if (t < b) for (let c = r - 1; c >= l; c--) p.push([b, c]); if (l < r) for (let q = b - 1; q > t; q--) p.push([q, l]); t++; l++; b--; r--; }}
+    return p; }};
   const tri = n => {{ const s = new Set(); for (let k = 1; k * (k + 1) / 2 <= n; k++) s.add(k * (k + 1) / 2); return s; }};
   const T = {{
    morse: {{h:'key = nesting depth n. Decoding stops when a layer is no longer pure Morse.',
@@ -485,6 +710,9 @@ const $ = id => document.getElementById(id);
      e:s=>mapL(s,(u,i)=>A[25-A.indexOf(Q[i])]), d:s=>mapL(s,(u,i)=>A[Q.indexOf(A[25-i])]) }},
    qw: {{h:'Decode: a letter\\'s position on the QWERTY row (Q→A, W→B, …).',
      e:s=>mapL(s,(u,i)=>Q[i]), d:s=>mapL(s,(u,i)=>A[Q.indexOf(u)]) }},
+   sp18: {{h:'Decode: the text fills an n × n square row by row, each row written right to left. Read the square as a clockwise spiral from the top-left corner, then apply Atbash (Ch 12: n = 18; paste the first 324 characters of the spammimic output. The last 12 letters, the clue that was never Atbashed, then come out as XOFVHSVHSZXS). Encode does the reverse and pads with C.',
+     e:s=>{{ const t=atb(s.toUpperCase().replace(/[^A-Z0-9]/g,'')); const n=Math.ceil(Math.sqrt(t.length)); const u=t.padEnd(n*n,'C'); const g=Array.from({{length:n}},()=>Array(n).fill('')); spiralPath(n).forEach(([r,c],i)=>g[r][c]=u[i]); return g.map(row=>row.slice().reverse().join('')).join(''); }},
+     d:s=>{{ const t=s.toUpperCase().replace(/[^A-Z0-9]/g,''); const n=Math.round(Math.sqrt(t.length)); if (n*n!==t.length) return 'The length ('+t.length+') is not a square number.'; const rows=[]; for (let r=0;r<n;r++) rows.push([...t.slice(r*n,(r+1)*n)].reverse()); return atb(spiralPath(n).map(([r,c])=>rows[r][c]).join('')); }} }},
    tap: {{h:'Tap code in the 5×5 square without K (K → C). Groups like ".. ..." = row 2, column 3.',
      e:s=>[...s.toUpperCase().replace(/K/g,'C')].filter(c=>A.includes(c)).map(c=>{{ for (let r=0;r<5;r++){{ const j=TAP[r].indexOf(c); if (j>=0) return '.'.repeat(r+1)+' '+'.'.repeat(j+1); }} }}).join('  '),
      d:s=>s.trim().split(/\\s{{2,}}/).map(g=>{{ const p=g.split(' '); return TAP[p[0].length-1][p[1].length-1]; }}).join('') }},

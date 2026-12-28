@@ -1,0 +1,414 @@
+(function () {
+  const p2Params = new URLSearchParams(window.location.search);
+  const p2Token = p2Params.get("t") || sessionStorage.getItem("etoni_p2_token");
+
+  if (!p2Token) {
+    document.body.innerHTML =
+      '<div style="position:fixed;inset:0;background:#050507;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:monospace;text-align:center;padding:32px;color:#ff3b5c;">' +
+      '<div style="font-size:0.85rem;letter-spacing:3px;margin-bottom:10px;">[ETONI 1276 // SECURITY PROTOCOL]</div>' +
+      '<h1 style="font-size:1.8rem;margin-bottom:12px;">ACCESS REVOKED</h1>' +
+      '<p style="color:#a1a1aa;max-width:460px;line-height:1.6;">Direct entry is forbidden. You did not cross from the first chamber (<span style="color:#fff;">deter-12</span>).</p>' +
+      '<a href="https://workers.dev" style="margin-top:22px;padding:10px 18px;border:1px solid #ff3b5c;color:#ff3b5c;text-decoration:none;font-weight:bold;">RETURN TO DETER-12</a>' +      
+	"</div>";
+    return;
+  }
+  sessionStorage.setItem("etoni_p2_token", p2Token);
+  const elTag = document.getElementById("actTag");
+  const elNarrative = document.getElementById("narrativeText");
+  const elQuestion = document.getElementById("questionText");
+  const elHint = document.getElementById("hintText");
+  const elInputGroup = document.getElementById("inputGroup");
+  const elInput = document.getElementById("userInput");
+  const elSubmit = document.getElementById("submitBtn");
+  const elExtra = document.getElementById("extraSlot");
+  const elErr = document.getElementById("errorMsg");
+  const elHud = document.getElementById("hudBar");
+  const elStats = document.getElementById("hudStats");
+  const elTimer = document.getElementById("hudTimer");
+
+  let stepIdx = 0;
+  let timerSec = 0;
+  let timerRef = null;
+
+  function playTone(freq, type, dur) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, dur);
+    } catch (e) {}
+  }
+
+  function closeSite() {
+    document.body.innerHTML = "";
+    document.body.style.background = "#000000";
+    try { window.close(); } catch (e) {}
+  }
+
+  function runTimer(seconds) {
+    clearInterval(timerRef);
+    timerSec = seconds;
+    elHud.style.display = "flex";
+    const update = () => {
+      const m = Math.floor(timerSec / 60);
+      const s = String(timerSec % 60).padStart(2, "0");
+      elTimer.textContent = "TIME LEFT: " + m + ":" + s;
+    };
+    update();
+    timerRef = setInterval(() => {
+      timerSec--;
+      update();
+      if (timerSec <= 0) {
+        clearInterval(timerRef);
+        closeSite();
+      }
+    }, 1000);
+  }
+
+  function buildAlmondEye(size) {
+    const h = Math.round(size * 0.55);
+    const pupil = Math.round(size * 0.22);
+    return (
+      '<div style="width:' + size + 'px;height:' + h + 'px;border:3px solid #fff;border-radius:100% 0;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#000;box-shadow:0 0 18px rgba(255,255,255,0.25);flex-shrink:0;">' +
+      '<div style="width:' + pupil + 'px;height:' + pupil + 'px;border-radius:50%;background:#ff3b5c;transform:rotate(-45deg);"></div></div>'
+    );
+  }
+
+  function spawnModal(title, msg, borderCol, topPct, leftPct) {
+    const box = document.createElement("div");
+    box.style.cssText =
+      "position:fixed;background:#0a0a0f;border:2px solid " + borderCol + ";color:#fff;font-family:monospace;box-shadow:0 0 25px rgba(0,0,0,0.85);z-index:10020;min-width:250px;" +
+      "top:" + topPct + "%;left:" + leftPct + "%;";
+    box.innerHTML =
+      '<div style="background:' + borderCol + ';color:#000;font-weight:bold;padding:4px 8px;display:flex;justify-content:space-between;font-size:0.78rem;">' +
+      "<span>" + title + "</span><span>X</span></div>" +
+      '<div style="padding:14px;text-align:center;font-weight:bold;font-size:0.95rem;">' + msg + "</div>";
+    document.body.appendChild(box);
+  }
+  function triggerEnding(type) {
+    clearInterval(timerRef);
+    elHud.style.display = "none";
+
+    if (type === "FIX") {
+      playTone(140, "sawtooth", 10000);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
+        buildAlmondEye(340) + "</div>";
+      spawnModal("ETONI 1276 — OVERRIDE", '"Are You Sure?"', "#ff3b5c", 42, 38);
+      const ref = setInterval(() => {
+        spawnModal(
+          "CONFIRMATION_1276",
+          '"Are You Sure?"',
+          "#ff3b5c",
+          Math.floor(Math.random() * 82),
+          Math.floor(Math.random() * 76)
+        );
+      }, 85);
+      setTimeout(() => { clearInterval(ref); closeSite(); }, 10000);
+    } else if (type === "CANT") {
+      playTone(95, "square", 11500);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#ff3b5c;font-size:1.7rem;font-weight:bold;">"You\'re weak"</div>';
+      setTimeout(() => {
+        let eyesHtml =
+          '<div style="position:fixed;inset:0;background:#050507;display:flex;flex-wrap:wrap;gap:28px;padding:24px;align-items:center;justify-content:center;overflow:hidden;">';
+        for (let i = 0; i < 65; i++) eyesHtml += buildAlmondEye(74);
+        eyesHtml += "</div>";
+        document.body.innerHTML = eyesHtml;
+        const ref = setInterval(() => {
+          spawnModal(
+            "SURVEILLANCE — 1276",
+            '"You\'ve been watching"',
+            "#a855f7",
+            Math.floor(Math.random() * 82),
+            Math.floor(Math.random() * 76)
+          );
+        }, 85);
+        setTimeout(() => { clearInterval(ref); closeSite(); }, 10000);
+      }, 1500);
+    } else if (type === "IDK") {
+      playTone(110, "sawtooth", 11500);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#9a9aa8;font-size:1.5rem;">"Again, don\'t decide it"</div>';
+      setTimeout(() => {
+        document.body.className = "glitch-active";
+        document.body.innerHTML =
+          '<div style="position:fixed;inset:0;background:#050507;color:#ff3b5c;font-family:monospace;font-size:0.9rem;padding:12px;overflow:hidden;word-break:break-all;">' +
+          Array(450).fill("SYSTEM_MALFUNCTION // 0x1276_CORRUPTED").join(" :: ") + "</div>";
+        const errCodes = [
+          "FATAL_ERR: DECISION_NULL",
+          "MEMORY_LEAK AT 0x001276",
+          "DISPLAY_DRIVER_FAILURE",
+          "UNHANDLED_EXCEPTION: INDECISION"
+        ];
+        const ref = setInterval(() => {
+          spawnModal(
+            "SYSTEM MALFUNCTION",
+            errCodes[Math.floor(Math.random() * errCodes.length)],
+            "#ff3b5c",
+            Math.floor(Math.random() * 82),
+            Math.floor(Math.random() * 76)
+          );
+        }, 85);
+        setTimeout(() => { clearInterval(ref); document.body.className = ""; closeSite(); }, 10000);
+      }, 1500);
+    } else if (type === "SURRENDER") {
+      playTone(190, "triangle", 11500);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#f59e0b;font-size:1.6rem;font-weight:bold;">"Too early, buddy"</div>';
+      setTimeout(() => {
+        document.body.innerHTML =
+          '<div id="codeStream" style="position:fixed;inset:0;background:#050507;color:#34d399;font-family:monospace;font-size:0.85rem;padding:16px;overflow:hidden;line-height:1.5;"></div>';
+        const stream = document.getElementById("codeStream");
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+        const ref = setInterval(() => {
+          for (let k = 0; k < 4; k++) {
+            let pw = "";
+            for (let j = 0; j < 18; j++) pw += chars[Math.floor(Math.random() * chars.length)];
+            const row = document.createElement("div");
+            row.textContent =
+              '[BRUTEFORCE_1276] PASS_TRY: "' + pw + '" | EXEC: 0x' +
+              Math.floor(Math.random() * 999999).toString(16).toUpperCase() + " -> DENIED";
+            stream.appendChild(row);
+          }
+          while (stream.children.length > 42) stream.removeChild(stream.firstChild);
+        }, 45);
+
+        const posList = [
+          ["SUBJ_01 // MICHAEL", "8%", "8%"],
+          ["SUBJ_02 // KELVIN", "10%", "68%"],
+          ["SUBJ_03 // NATHAN", "58%", "10%"],
+          ["SUBJ_04 // HENRY", "60%", "66%"],
+          ["SUBJ_05 // MARTHA", "34%", "39%"]
+        ];
+        posList.forEach((p, i) => {
+          setTimeout(() => {
+            const card = document.createElement("div");
+            card.style.cssText =
+              "position:fixed;top:" + p[1] + ";left:" + p[2] +
+              ";width:200px;background:#0a0a0f;border:2px solid #f59e0b;font-family:monospace;z-index:" + (10020 + i) + ";";
+            const head = document.createElement("div");
+            head.style.cssText = "background:#f59e0b;color:#000;font-weight:bold;padding:3px 8px;font-size:0.75rem;";
+            head.textContent = p[0];
+            const pic = document.createElement("div");
+            pic.style.cssText =
+              "height:130px;background:#1c1624;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;";
+            const headSil = document.createElement("div");
+            headSil.style.cssText = "width:44px;height:52px;border-radius:50%;background:#040406;margin-bottom:4px;";
+            const bodySil = document.createElement("div");
+            bodySil.style.cssText = "width:110px;height:48px;border-radius:50px 50px 0 0;background:#040406;";
+            const blackSq = document.createElement("div");
+            blackSq.style.cssText =
+              "position:absolute;inset:0;background:#000000;opacity:0;transition:opacity 0.5s ease;";
+            pic.appendChild(headSil);
+            pic.appendChild(bodySil);
+            pic.appendChild(blackSq);
+            card.appendChild(head);
+            card.appendChild(pic);
+            document.body.appendChild(card);
+            setTimeout(() => { blackSq.style.opacity = "1"; }, 2000);
+          }, i * 850);
+        });
+
+        setTimeout(async () => {
+          clearInterval(ref);
+          try {
+            const res = await fetch("https://workers.dev" + "/api/stage2", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "GET_PHASE3_GATE" })
+            });
+            const gateData = await res.json();
+            if (gateData.ok) {
+              document.body.innerHTML =
+                '<div style="position:fixed;inset:0;background:#050507;display:flex;flex-direction:column;align-items:center;justify-content:center;font-		family:monospace;color:#e4e4e7;text-align:center;padding:24px;">' +
+                '<div style="color:#a855f7;letter-spacing:3px;font-size:0.85rem;margin-bottom:12px;">[SURRENDER ACKNOWLEDGED // NEXT THRESHOLD OPENED]		</div>' +
+                '<div style="font-size:1.15rem;margin-bottom:16px;">"You stopped fighting. Now face what you buried."</div>' +
+                '<div style="padding:16px 22px;border:1px solid #a855f7;background:#0c0c12;margin-bottom:14px;">' +
+                '<div style="margin-bottom:8px;">LOCATION: <a href="' + gateData.phase3Url + '" style="color:#38bdf8;text-decoration:underline;">' + 		gateData.phase3Url + "</a></div>" +
+                '<div>SEQUENCE KEY: <span style="color:#facc15;font-weight:bold;">' + gateData.phase3Key + "</span></div></div>" +
+                '<div style="color:#71717a;font-size:0.82rem;">Transferring to Hall Unknown in 10 seconds...</div></div>';
+              setTimeout(() => {
+                window.location.href = gateData.phase3Url;
+              }, 10000);
+              return;
+            }
+          } catch (e) {}
+          closeSite();
+        }, 10000);
+      }, 1500);
+    }
+  function showPostCredit(data) {
+    clearInterval(timerRef);
+    elHud.style.display = "none";
+    document.body.className = "theme-lost";
+    elTag.textContent = data.tag;
+    elNarrative.textContent = data.narrative;
+    elQuestion.textContent = data.question;
+    elHint.textContent = "";
+    elInputGroup.style.display = "none";
+    elExtra.innerHTML = "";
+    elErr.textContent = "";
+
+    const row = document.createElement("div");
+    row.className = "choice-row";
+    const opts = [
+      { label: "I Can Fix", code: "FIX" },
+      { label: "I Can't Fix", code: "CANT" },
+      { label: "I Don't Know", code: "IDK" },
+      { label: "I Surrender", code: "SURRENDER" }
+    ];
+    opts.forEach((o) => {
+      const b = document.createElement("button");
+      b.textContent = o.label;
+      b.onclick = () => triggerEnding(o.code);
+      row.appendChild(b);
+    });
+    elExtra.appendChild(row);
+  }
+
+  function applyChapter(c) {
+    document.body.className = c.theme;
+    elTag.textContent = c.act;
+    elNarrative.textContent = c.text;
+    elQuestion.textContent = c.q;
+    elHint.textContent = c.hint;
+    elErr.textContent = "";
+    elExtra.innerHTML = "";
+
+    if (c.startTimer) runTimer(c.startTimer);
+    if (c.stats) {
+      elHud.style.display = "flex";
+      elStats.textContent = c.stats;
+    }
+
+    if (c.forcedYes) {
+      elInputGroup.style.display = "none";
+      const row = document.createElement("div");
+      row.className = "choice-row";
+      ["Yes", "Yes", "Yes"].forEach((lbl) => {
+        const b = document.createElement("button");
+        b.textContent = lbl;
+        b.onclick = () => {
+          stepIdx++;
+          fetchChapter(stepIdx);
+        };
+        row.appendChild(b);
+      });
+      elExtra.appendChild(row);
+    } else {
+      elInputGroup.style.display = "flex";
+      elInput.value = "";
+      elSubmit.disabled = false;
+      elInput.focus();
+    }
+  }
+
+  async function fetchChapter(targetIdx) {
+    elErr.textContent = "";
+    try {
+      const res = await fetch("https://etoni-core.etoni1276.workers.dev/api/stage2", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "GET_CHAPTER", idx: targetIdx })
+      });
+      const resData = await res.json();
+      if (resData.postCredit) {
+        showPostCredit(resData.data);
+      } else if (resData.chapter) {
+        applyChapter(resData.chapter);
+      }
+    } catch (e) {
+      elErr.textContent = "Connection interrupted.";
+    }
+  }
+
+  function showIntro() {
+    elTag.textContent = "THE UNFORESEEN THREAT";
+    elNarrative.textContent =
+      "Welcome, Stranger.\n\n" +
+      "We should know that some of our living might be downfall, people who should be better than being passive literally carry the risk of danger that would leave yourself forever, something is precious, it could be dust and ashes, but it might be impossible to do, without your solution.";
+    elQuestion.textContent = "Have an agreement with us?";
+    elHint.textContent = "";
+    elInputGroup.style.display = "none";
+    elExtra.innerHTML = "";
+
+    const row = document.createElement("div");
+    row.className = "choice-row";
+
+    const btnYes = document.createElement("button");
+    btnYes.textContent = "Yes";
+    btnYes.onclick = () => {
+      stepIdx = 0;
+      fetchChapter(0);
+    };
+
+    const btnNo = document.createElement("button");
+    btnNo.textContent = "No";
+    btnNo.onclick = () => {
+      stepIdx = 0;
+      fetchChapter(0);
+    };
+
+    const btnGiveUp = document.createElement("button");
+    btnGiveUp.textContent = "Give Up";
+    btnGiveUp.className = "btn-danger";
+    btnGiveUp.onclick = () => {
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#ff3b5c;font-size:1.35rem;text-align:center;padding:20px;">"You\'re unhelpful, better leave than face it"</div>';
+      setTimeout(closeSite, 2500);
+    };
+
+    row.appendChild(btnYes);
+    row.appendChild(btnNo);
+    row.appendChild(btnGiveUp);
+    elExtra.appendChild(row);
+  }
+
+  elSubmit.onclick = async () => {
+    const val = elInput.value.trim();
+    if (!val) {
+      elErr.textContent = "Response required before proceeding.";
+      return;
+    }
+
+    elSubmit.disabled = true;
+    try {
+      const res = await fetch("https://etoni-core.etoni1276.workers.dev/api/stage2/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "SUBMIT_CHAPTER", idx: stepIdx, val })
+      });
+      const resData = await res.json();
+
+      if (!resData.ok) {
+        elErr.textContent = resData.err || "Response required before proceeding.";
+        elSubmit.disabled = false;
+        return;
+      }
+
+      if (resData.postCredit) {
+        showPostCredit(resData.data);
+      } else if (resData.chapter) {
+        stepIdx = resData.nextIdx;
+        applyChapter(resData.chapter);
+      }
+    } catch (e) {
+      elErr.textContent = "Transmission error.";
+      elSubmit.disabled = false;
+    }
+  };
+
+  elInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") elSubmit.click();
+  });
+
+  showIntro();
+}
+})();

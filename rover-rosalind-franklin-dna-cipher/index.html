@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROVER – a cipher puzzle (u/anon00f): QR code, Rosalind Franklin Vigenère, anagrams and DNA codons</title>
+<style>
+:root{--bg:#faf7f4;--panel:#fff;--ink:#2a201b;--muted:#6d625a;--line:#e6ddd5;--soft:#f3ece6;
+  --accent:#a4441d;--blue:#1f5fa8;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;--red:#c0392b;
+  --A:#2f7d4f;--C:#1f5fa8;--G:#b7791f;--T:#c0392b;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1180px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:13px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px}
+.answer{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:14px 20px;margin-top:16px}
+.answer .pt{font:600 26px/1.4 Georgia,"Times New Roman",serif;color:#3b1d0f;letter-spacing:.02em}
+.answer .raw{font-family:var(--mono);font-size:14px;color:var(--muted);word-break:break-all;margin-top:6px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin-top:22px}
+nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px}
+@media (max-width:700px){nav.toc ol{columns:1}}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px}
+figure{margin:0} figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+table{border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px}
+th,td{padding:3px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.scroll{overflow-x:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.ctl label{font-size:14px}
+textarea,input[type=text]{width:100%;font:14px var(--mono);border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+button,select{font:13px -apple-system,Segoe UI,sans-serif;border:1px solid #c9a891;background:#f8efe8;border-radius:5px;padding:4px 10px;cursor:pointer}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.out{font:14px var(--mono);background:var(--soft);border-radius:6px;padding:8px 10px;word-break:break-word;min-height:2em;white-space:pre-wrap}
+pre.box{font:13px/1.5 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+#qrwrap{position:relative;display:inline-block;max-width:100%}
+#qrc{max-width:100%;width:640px;height:auto;border:1px solid var(--line);border-radius:6px;display:block;cursor:crosshair}
+#tip{position:absolute;pointer-events:none;background:rgba(40,25,18,.93);color:#fff;font:12px var(--mono);padding:5px 8px;border-radius:5px;display:none;white-space:nowrap;z-index:3}
+.legend span{display:inline-block;margin-right:12px;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:10px}
+.codon{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:stretch;cursor:pointer}
+.codon.sel{outline:3px solid #f0b429}
+.codon .cards{display:flex;gap:4px}
+.wc{width:106px;border:1px solid var(--line);border-radius:6px;padding:3px 5px;font:11px/1.35 var(--mono);background:#fffdfb}
+.wc .n{color:#a99a8f;font-size:10px}
+.wc .ct{color:#7a6b61;word-break:break-all}
+.wc .vg{color:#4a3b31;word-break:break-all}
+.wc .w{font-size:11px;letter-spacing:-.02em;font-weight:700;color:#222;word-break:break-all}
+.wc .w b{color:var(--accent);font-size:14px}
+.wc .b{font:700 16px var(--mono);text-align:center;margin-top:2px}
+.codon .aa{text-align:center;margin-top:4px;font:700 13px var(--mono);color:#555}
+.codon .aa b{font:700 24px Georgia,serif;color:var(--accent);display:block;line-height:1.1}
+.hide{display:none !important}
+.bA{color:var(--A)} .bC{color:var(--C)} .bG{color:var(--G)} .bT{color:var(--T)}
+/* genetic code */
+table.gc td{font:12px var(--mono);padding:2px 6px;border:1px solid var(--line)}
+table.gc td.used{background:#fde8d8}
+table.gc td.used b{color:var(--accent)}
+table.gc td.hl{background:#f0b429 !important}
+table.gc th{text-align:center}
+table.tab td{font:12px var(--mono);padding:1px 4px;text-align:center;border:1px solid var(--line)}
+table.tab td.k{font-weight:700;color:var(--accent)}
+table.tr td{font:12px var(--mono)}
+table.tr td.w{font-weight:700}
+table.perm td{font:12px var(--mono)}
+table.perm tr.win td{background:#e1f1e7;font-weight:700}
+ul.tight li{margin:2px 0}
+.tl{border-left:3px solid var(--line);padding-left:12px}
+.tl p{margin:6px 0}
+.who{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>“ROVER – a cipher puzzle”: a QR code, a Rosalind Franklin Vigenère, 60 anagrams and a strand of DNA</h1>
+<div class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/1ce851u/rover_a_cipher_puzzle/">1ce851u</a> by <a href="https://www.reddit.com/user/anon00f/">u/anon00f</a>, 27 April 2024 (one image; body text <code>V sbyybjrq gur ehyrf</code>). The thread got as far as the key and all 60 anagrams (u/FoltyCZ, 28 April 2024) and then stopped. This report finishes the last step. Written 26 December 2026.</div>
+<div class="status">SOLVED: the last step was finished here. The answer checks itself: it is a gene that starts with the ATG start codon, ends with a stop codon, and reads as English in between</div>
+<div class="answer">
+  <div class="pt">MAGNIFICENT, NAILED IT</div>
+  <div class="raw">ATG GCT GGT AAT ATC TTC ATA TGC GAG AAC ACT AAT GCG ATT CTG GAA GAC ATC ACG TAG → M A G N I F I C E N T N A I L E D I T (stop)</div>
+  <p style="margin:8px 0 0">This is the creator’s “well done” message for anyone who reaches the end. There are four layers:</p>
+  <ol style="margin:4px 0 0">
+    <li><b>QR code.</b> The rover picture is a dotted QR code (version 27, 125×125 modules, level H). It reads as 60 groups of capital letters.</li>
+    <li><b>Vigenère.</b> The hint was “nickname” (of the rover). ESA’s ExoMars rover is named <i>Rosalind Franklin</i>. The key is her full name, <code>ROSALINDELSIEFRANKLIN</code>. It runs over the letters only, so the spaces between groups stay where they are.</li>
+    <li><b>Anagrams.</b> The creator’s second hint was “ookl ofr arsmagna” = <i>look for anagrams</i> (“ars magna” is itself an anagram of “anagrams”). Each group unscrambles to one English word: ELEVATION BRILLIANT JUBILANT JUNCTION FANTASTIC … JEOPARDY.</li>
+    <li><b>DNA.</b> Every word begins with <b>B, E, F or J</b>: four letters for the four DNA bases. A gene starts with ATG, so the opening words E-B-J fix <b>E=A, B=T, J=G</b>, which leaves <b>F=C</b>. That gives 60 bases, or 20 codons. The standard genetic code turns them into amino-acid letters: MAGNIFICENTNAILEDIT and a final stop codon.</li>
+  </ol>
+</div>
+<nav class="toc"><b>Contents</b>
+<ol>
+<li><a href="#image">The puzzle image and its QR code</a></li>
+<li><a href="#qrviz">Visualizer 1: the QR modules</a></li>
+<li><a href="#pipeviz">Visualizer 2: 60 words → 20 codons</a></li>
+<li><a href="#transcription">Transcription, step by step</a></li>
+<li><a href="#keys">Full key tables</a></li>
+<li><a href="#codec">Encoder / decoder</a></li>
+<li><a href="#how">How it was found (thread history)</a></li>
+<li><a href="#unique">Why the base assignment is unique</a></li>
+<li><a href="#credits">Sources and credits</a></li>
+<li><a href="#siblings">Other puzzles by the same creator</a></li>
+<li><a href="#files">Files</a></li>
+</ol></nav>
+</header>
+<main>
+
+<section id="image">
+<h2>1. The puzzle image and its QR code</h2>
+<div class="twocol">
+<figure><img src="src/rover-7k69758vyywc1.jpg" alt="ROVER puzzle image: ExoMars rover with a dotted QR code over it"><figcaption>The original post image, <a href="https://i.redd.it/7k69758vyywc1.jpeg">i.redd.it/7k69758vyywc1.jpeg</a>, 1270×1270 px. It shows ESA’s ExoMars rover <i>Rosalind Franklin</i>. A QR code is printed over the picture as small black and white dots on a 10-px pitch. Only the three finder squares are drawn solid.</figcaption></figure>
+<figure><img src="img/qr_clean.png" alt="Clean QR code rebuilt from the sampled dots"><figcaption>The same QR code rebuilt from the dot at the centre of each module (<code>work/decode_qr.py</code>). It is version 27 (125×125), error-correction level H, mask 3. Every sample is clearly black (&lt;64) or white (&gt;176), with none in between. OpenCV’s <code>QRCodeDetectorAruco</code> reads it as the 618-character text in <a href="#transcription">section 4</a>. That text matches the transcription u/Dhegxkeicfns posted, which the creator confirmed as correct.</figcaption></figure>
+</div>
+<p class="small muted">Body text of the post: <code>V sbyybjrq gur ehyrf</code> is ROT13 for “I followed the rules” (decoded in the thread by u/Primo2000). It most likely refers to the r/codes rules for self-made puzzles, which say the poster must have a real solution. It also fits the last step, which follows the “rules” of the genetic code: start with ATG and end on a stop codon.</p>
+</section>
+
+<section id="qrviz">
+<h2>2. Visualizer 1: the QR modules</h2>
+<div class="ctl">
+  <span>View:</span>
+  <button data-qm="photo" class="on">photo</button>
+  <button data-qm="grid">photo + sampled modules</button>
+  <button data-qm="clean">clean QR</button>
+  <button data-qm="func">function patterns</button>
+  <label><input type="checkbox" id="qrzoom"> 2× zoom (top-left quarter)</label>
+</div>
+<div id="qrwrap"><canvas id="qrc" width="1250" height="1250"></canvas><div id="tip"></div></div>
+<div class="legend small" style="margin-top:6px">
+  <span><i style="background:#e8590c"></i>finder + separator</span>
+  <span><i style="background:#1f7a8c"></i>timing</span>
+  <span><i style="background:#7b2cbf"></i>alignment</span>
+  <span><i style="background:#2f9e44"></i>format info</span>
+  <span><i style="background:#c2255c"></i>version info</span>
+  <span><i style="background:#999"></i>data + error correction</span>
+</div>
+<p class="small muted">Hover over the image to see each module’s row, column, sampled value and role. The “photo + sampled modules” view marks each dark module with a red dot, so you can check the reading against the picture.</p>
+</section>
+
+<section id="pipeviz">
+<h2>3. Visualizer 2: 60 words → 20 codons</h2>
+<div class="ctl">
+  <span>Show layers:</span>
+  <label><input type="checkbox" class="lay" value="ct" checked> QR text</label>
+  <label><input type="checkbox" class="lay" value="vg" checked> after Vigenère</label>
+  <label><input type="checkbox" class="lay" value="w" checked> unscrambled word</label>
+  <label><input type="checkbox" class="lay" value="b" checked> base</label>
+  <label><input type="checkbox" class="lay" value="aa" checked> amino acid</label>
+  <button id="animate">animate</button>
+</div>
+<div id="pipe" class="pipe"></div>
+<p class="small muted">Each box is one codon: three consecutive groups. Hover over a card to see which key letters decrypted it. Click a codon to highlight it in the <a href="#keys">genetic code table</a>.</p>
+</section>
+
+<section id="transcription">
+<h2>4. Transcription, step by step</h2>
+<h3>4a. QR text (618 characters, 60 groups)</h3>
+<pre class="box" id="t_ct"></pre>
+<h3>4b. After Vigenère decryption with <code>ROSALINDELSIEFRANKLIN</code> (key over letters only)</h3>
+<pre class="box" id="t_vg"></pre>
+<h3>4c. Each group unscrambled</h3>
+<div class="scroll"><table class="tr" id="t_tab"></table></div>
+<p class="small muted">Group lengths range from 7 to 13 letters. The creator said the lengths carry no meaning (“nope”). Twelve of the words are plurals or inflected forms (JACKPOTS, BOUNDARIES, BREATHTAKING, BENEFACTORS, BURGEONING, JUSTICES, BLOSSOMING, BANDWIDTH, JOURNEYS, JEWELERS, BIODIVERSITY, JOURNEYED). Every group has exactly one sensible reading that starts with B, E, F or J. Group 34 also anagrams to the proper adjectives <i>Tarentine/Terentian</i>, and group 42 to the obscure word “brothelry”. In u/FoltyCZ’s list, group 43 is spelled “FUNDEMENTAL”. The letters actually spell FUNDAMENTAL.</p>
+<h3>4d. Initials → DNA → protein</h3>
+<pre class="box" id="t_dna"></pre>
+</section>
+
+<section id="keys">
+<h2>5. Full key tables</h2>
+<h3>5a. Vigenère key <code>ROSALINDELSIEFRANKLIN</code> (21 letters, plaintext = ciphertext − key)</h3>
+<p class="small">The key is the full name of Rosalind <b>Elsie</b> Franklin (1920–1958), the X-ray crystallographer whose Photo 51 showed the double helix of DNA. The rover is named after her, and the hint “nickname” pointed there. The key index moves forward on every letter and stays put on spaces. Row = key position (mod 21), column = ciphertext letter, cell = plaintext letter.</p>
+<div class="scroll"><table class="tab" id="tabula"></table></div>
+<h3>5b. Initial letter ↔ DNA base</h3>
+<table><tr><th>word initial</th><td><b>B</b></td><td><b>E</b></td><td><b>F</b></td><td><b>J</b></td></tr>
+<tr><th>DNA base</th><td class="bT"><b>T</b></td><td class="bA"><b>A</b></td><td class="bC"><b>C</b></td><td class="bG"><b>G</b></td></tr>
+<tr><th>count in puzzle</th><td id="cntB"></td><td id="cntE"></td><td id="cntF"></td><td id="cntJ"></td></tr></table>
+<p class="small">Inverse: A → E, C → F, G → J, T → B. No other letter starts any of the 60 words.</p>
+<h3>5c. The standard genetic code (all 64 codons; codons used in the puzzle are shaded, with their word-initial spelling and count)</h3>
+<div class="scroll"><table class="gc" id="gcode"></table></div>
+<h3>5d. Amino-acid letter → codons (complete; <b>bold</b> = used in the puzzle)</h3>
+<div class="scroll"><table class="tr" id="aatab"></table></div>
+</section>
+
+<section id="codec">
+<h2>6. Encoder / decoder</h2>
+<div class="twocol">
+<div class="card">
+<h3 style="margin-top:4px">Decode</h3>
+<label class="small">Ciphertext groups (letters; spaces separate words)</label>
+<textarea id="dIn" rows="6"></textarea>
+<div class="ctl"><label class="small">Key <input type="text" id="dKey" value="ROSALINDELSIEFRANKLIN" style="width:240px"></label></div>
+<div class="ctl small">Bases: B=<select id="mB"></select> E=<select id="mE"></select> F=<select id="mF"></select> J=<select id="mJ"></select>
+<button id="dGo">decode</button><button id="dReset">puzzle text</button></div>
+<div class="small muted">Vigenère output</div><div class="out" id="dVg"></div>
+<div class="small muted">Words (anagrams looked up in a built-in bank of 140 B/E/F/J words; <code>?</code> = not in bank)</div><div class="out" id="dW"></div>
+<div class="small muted">DNA codons</div><div class="out" id="dDna"></div>
+<div class="small muted">Protein (amino-acid letters; * = stop)</div><div class="out" id="dP" style="font-size:18px;font-weight:700"></div>
+</div>
+<div class="card">
+<h3 style="margin-top:4px">Encode</h3>
+<label class="small">Message (letters only from the amino-acid alphabet ACDEFGHIKLMNPQRSTVWY; spaces are dropped)</label>
+<input type="text" id="eIn" value="MAGNIFICENT NAILED IT">
+<div class="ctl small"><label><input type="checkbox" id="eStop" checked> append stop codon</label>
+<label>Key <input type="text" id="eKey" value="ROSALINDELSIEFRANKLIN" style="width:220px"></label></div>
+<div class="ctl"><button id="eGo">encode (random codons, words and scrambles)</button><button id="eSend">send to decoder</button></div>
+<div class="small muted">Codons → initials → words</div><div class="out" id="eW"></div>
+<div class="small muted">Scrambled</div><div class="out" id="eS"></div>
+<div class="small muted">Ciphertext (this is what would go into the QR code)</div><div class="out" id="eC"></div>
+<div class="small" id="eErr" style="color:var(--red)"></div>
+</div>
+</div>
+</section>
+
+<section id="how">
+<h2>7. How it was found (thread history)</h2>
+<div class="tl">
+<p><span class="who">27 Apr 2024, u/anon00f</span> posts the image with the ROT13 body. <span class="who">u/Primo2000</span> reads the body as “I followed the rules”.</p>
+<p><span class="who">u/Dhegxkeicfns</span> reads the QR code and posts the 60 letter groups. He then posts a “Solved” English text that an online solver produced. The creator replies: “Your initial transcription is correct, but your decryption is way off… Substituting A-Z gives a completely different message.”</p>
+<p><span class="who">u/anon00f</span>: “Hint: <i>nickname</i>.” <span class="who">u/YefimShifrin</span>: “Of the rover?” (“yes!”). <span class="who">u/Dhegxkeicfns</span> tries OPPY (Opportunity) as a key (“this isn’t opportunity, but you’re on the right track”).</p>
+<p><span class="who">28 Apr, u/YefimShifrin</span>: “Something connected to DNA?” That points to Rosalind Franklin. <span class="who">u/anon00f</span>: “hold on to that thought, might be useful later. you’ve definitely got the key for the first part of the puzzle though.” When asked how to tell whether part 1 is right, he answers “<i>ookl ofr arsmagna</i>” (look for anagrams). YefimShifrin posts a Vigenère decryption with key ROSALINDFRANKLIN. Only the first eight letters come out right, so the creator says “key is incomplete”.</p>
+<p><span class="who">28 Apr, u/FoltyCZ</span> uses the full name <b>ROSALINDELSIEFRANKLIN</b>, unscrambles all 60 groups into words, and asks: “Currently stuck here, is this where the DNA hint comes in?” <span class="who">u/anon00f</span> (29 Apr): “almost there. <i>look for a pattern</i>.” FoltyCZ (1 May): “Does the length of each word also matter other than the starting letter?” The creator answers “nope”. On 8 May FoltyCZ asks for one more hint. No reply is archived, and the post is still flaired <i>Unsolved</i>. FoltyCZ’s account was later deleted, so his comments show as “[deleted]” on reddit. His name survives in the pullpush archive.</p>
+<p><span class="who">This report (Dec 2026)</span> follows FoltyCZ’s lead and the two hints “DNA” and “look for a pattern”. The pattern is that the 60 words begin with only four letters, B, E, F and J. Four symbols suggest the four bases, and 60 = 20 × 3 suggests codons. Requiring the gene to begin with the start codon ATG fixes E=A, B=T and J=G, which leaves F=C. Translating the 20 codons gives <b>MAGNIFICENTNAILEDIT</b> and then the stop codon TAG.</p>
+</div>
+</section>
+
+<section id="unique">
+<h2>8. Why the base assignment is unique</h2>
+<p>B, E, F and J can be assigned to A, C, G and T in 24 ways. All 24 translations are below. Only one starts with the ATG start codon (Met, M). That same one ends on a stop codon and reads as English. None of the other 23 reads as language.</p>
+<div class="scroll"><table class="perm" id="perm"></table></div>
+<p class="small muted">The order B→T, E→A, F→C, J→G follows no obvious rule. The initials seem to be four arbitrary letters chosen so as not to give away A/C/G/T. As in the creator’s other puzzles, the cipher key is not the hard part. The hard part is seeing what the symbols stand for.</p>
+</section>
+
+<section id="credits">
+<h2>9. Sources and credits</h2>
+<ul class="tight">
+<li>Puzzle: <a href="https://www.reddit.com/r/codes/comments/1ce851u/rover_a_cipher_puzzle/">“ROVER – a cipher puzzle”</a>, r/codes, by <a href="https://www.reddit.com/user/anon00f/">u/anon00f</a>, 27 April 2024. Image: <a href="https://i.redd.it/7k69758vyywc1.jpeg">i.redd.it/7k69758vyywc1.jpeg</a>.</li>
+<li><b>u/FoltyCZ</b> (account since deleted) found the full key ROSALINDELSIEFRANKLIN and all 60 anagram words. That is the lead this solution completes.</li>
+<li><a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a> identified Rosalind Franklin and DNA, and first tried the Vigenère with the short key ROSALINDFRANKLIN.</li>
+<li><a href="https://www.reddit.com/user/Dhegxkeicfns/">u/Dhegxkeicfns</a> made the first QR transcription (confirmed correct) and tried the OPPY/Opportunity key.</li>
+<li><a href="https://www.reddit.com/user/Primo2000/">u/Primo2000</a> decoded the ROT13 body. <a href="https://www.reddit.com/user/Can_tRelate/">u/Can_tRelate</a> also commented.</li>
+<li>Comment archive: <a href="https://api.pullpush.io/reddit/search/comment/?link_id=1ce851u&amp;size=100">api.pullpush.io</a> (saved as <code>src/pullpush_comments_1ce851u.json</code> and <code>src/thread.txt</code>).</li>
+<li>Background: <a href="https://en.wikipedia.org/wiki/Rosalind_Franklin_(rover)">Rosalind Franklin (rover)</a>, the ExoMars rover named in 2019; <a href="https://en.wikipedia.org/wiki/Rosalind_Franklin">Rosalind Elsie Franklin</a>; <a href="https://en.wikipedia.org/wiki/DNA_and_RNA_codon_tables">DNA codon table</a>.</li>
+<li>Final step (initials → codons → protein), QR re-reading and this report: written up 26 December 2026 for this collection.</li>
+</ul>
+</section>
+
+<section id="siblings">
+<h2>10. Other puzzles by the same creator</h2>
+<ul class="tight">
+<li><a href="../ice-cipher-puzzle/">Ice – snowflake arms as Base64 bits on a hex grid</a></li>
+<li><a href="../games-carcassonne-tile-cipher/">Games – Carcassonne tile edges as 4-bit codes</a></li>
+<li><a href="../shine-cipher-puzzle/">Shine – 9-cell triangle glyphs on a wrapped triangular grid</a></li>
+<li><a href="../red-white-blue-star-cipher/">Red/white/blue stars – a Numberlink puzzle whose path counts spell a message</a></li>
+</ul>
+<p class="small muted">ROVER is the earliest of these (April 2024). It is also the only one that stacks several standard ciphers (QR, Vigenère, anagram, genetic code) instead of using one invented glyph system.</p>
+</section>
+
+<section id="files">
+<h2>11. Files</h2>
+<ul class="tight mono">
+<li><a href="src/rover-7k69758vyywc1.jpg">src/rover-7k69758vyywc1.jpg</a>: original image</li>
+<li><a href="src/thread.txt">src/thread.txt</a>, <a href="src/pullpush_comments_1ce851u.json">src/pullpush_comments_1ce851u.json</a>: thread</li>
+<li><a href="img/qr_clean.png">img/qr_clean.png</a>: rebuilt QR code</li>
+<li><a href="work/decode_qr.py">work/decode_qr.py</a>: module sampling and QR decoding</li>
+<li><a href="work/solve.py">work/solve.py</a>: Vigenère, anagram lookup, 24-way base test, translation</li>
+<li><a href="work/wordbank.py">work/wordbank.py</a>, <a href="work/build_report.py">work/build_report.py</a>, <a href="work/report_template.html">work/report_template.html</a>: report build</li>
+<li><a href="results/qr_text.txt">results/qr_text.txt</a>, <a href="results/vigenere_output.txt">results/vigenere_output.txt</a>, <a href="results/solution.txt">results/solution.txt</a>, <a href="results/solution.json">results/solution.json</a>, <a href="results/qr_modules.json">results/qr_modules.json</a>, <a href="results/wordbank.json">results/wordbank.json</a></li>
+</ul>
+</section>
+<p class="small muted" style="margin:40px 0 30px">Report generated by <code>work/build_report.py</code>.</p>
+</main>
+
+<script>
+const DATA = {"ciphertext_groups":["CBNEZMVDX","CTVPYCIVK","LQWEHTLF","QPQYZFRX","NRASDNAGE","JWOPJRHPYFK","OXROPZER","QLSBTRVZ","RFOKVVZREV","XWICVHWH","EQPHINFZG","NXAUOMVNKFLK","BMVAWFWQX","ZRFGOTJYL","CFTTIZIVZ","WIIYJBSMCVB","VSLBYPN","UJEAMSZKD","PCPURPCLS","LKEUHLTMM","SVAVWRKGZ","SMOMVEQMRY","ICOFSYOF","ANVTLAYKV","XGTKRIYJ","TFKTMYJBW","IERFQIZL","TFMCEVCYUZVHW","MPPMSWLAM","INEFYVENZCI","JTYMRJGPA","CYQSLBKJAS","FUGLDQOQQD","FBESITVOP","IAGLKNTMB","LEMOVHIKH","EYPRAPIK","EQZGXEDLZ","VJVJYGPA","VVRDVYBRB","XMVQIDZSISZZ","BIHZYPTOU","XYMVHQDFRKL","CPRMHTYJEN","WUGXIZRTK","VTUAAGGRFI","KWGTEBIJVN","KOLTEGAWY","ZMQMCCFMY","AEIRYWBHF","OUIQBAJWYAI","RHVEQBYIH","VCKNWLFEY","LLAJHKLNSLV","CVSZRXIRO","GFGBRSCFVK","JKEUISIUQ","NHEMJQPMMO","GCXVFRSAUS","GBHEOHRV"],"key":"ROSALINDELSIEFRANKLIN","vigenere_groups":["LNVEOEIAT","RBNLTLIIA","AIJNTBLU","ICNUONJT","IAAFTCSTN","VEOEBEELNNC","KSAOCPTJ","DUEJTGNM","OBDSNRUAEI","NLAPETEH","TICEECNRC","IGAHEBNATRTK","QEIXSUEIT","UAFTEIBLU","ONTIAMFRO","EAETSBFCRNO","EETBNHA","RFTIEOUTD","CSEMEYOTS","ACRRDABEI","NEAIMGCTI","EUOBNRNIGG","AYJOSLEU","SAEFTANCI","UCISJETS","TSAIELSNE","ITJSNEOT","LBHLEISNMMETE","MEHZPSAIE","EINFLLTFMLU","RTNEEGCEI","UULBLOAYSF","OGOLSIBNMS","NTANRTIEE","ANPXSNIEO","IABWNDDTH","ROEJNYUS","EFRTUASTR","REEJLWES","IEDLVNTEY","TBDIEYISVIOR","ORTHYELBR","TNUNDLMFEAA","UCAYPTNBRK","SJOPEUATX","LIMNJSORUA","XTCIMTEEEN","XEALRPMEY","OEDJYRNEU","VNIEOLTUO","ACIFTNGSNIA","NCEEDRNAU","EOSNLDSBU","ATSFCTLAIAN","PEEHRMAEL","CUOTNNLFIA","YCRDUAIJI","AEABRILHVO","TSMNSAEIUH","YOEADPJR"],"words":["ELEVATION","BRILLIANT","JUBILANT","JUNCTION","FANTASTIC","BENEVOLENCE","JACKPOTS","JUDGMENT","BOUNDARIES","ELEPHANT","ECCENTRIC","BREATHTAKING","EXQUISITE","BEAUTIFUL","FORMATION","BENEFACTORS","BENEATH","FORTITUDE","ECOSYSTEM","BARRICADE","ENIGMATIC","BURGEONING","JEALOUSY","FASCINATE","JUSTICES","ESSENTIAL","JETTISON","EMBELLISHMENT","EMPHASIZE","FULFILLMENT","ENERGETIC","FABULOUSLY","BLOSSOMING","ENTERTAIN","EXPANSION","BANDWIDTH","JOURNEYS","FRUSTRATE","JEWELERS","EVIDENTLY","BIODIVERSITY","BROTHERLY","FUNDAMENTAL","BANKRUPTCY","JUXTAPOSE","JOURNALISM","EXCITEMENT","EXEMPLARY","JOURNEYED","EVOLUTION","FASCINATING","ENDURANCE","BOUNDLESS","FANTASTICAL","EPHEMERAL","FUNCTIONAL","JUDICIARY","BEHAVIORAL","ENTHUSIASM","JEOPARDY"],"initials":"EBJJFBJJBEEBEBFBBFEBEBJFJEJEEFEFBEEBJFJEBBFBJJEEJEFEBFEFJBEJ","letter_to_base":{"E":"A","B":"T","J":"G","F":"C"},"dna":"ATGGCTGGTAATATCTTCATATGCGAGAACACTAATGCGATTCTGGAAGACATCACGTAG","codons":["ATG","GCT","GGT","AAT","ATC","TTC","ATA","TGC","GAG","AAC","ACT","AAT","GCG","ATT","CTG","GAA","GAC","ATC","ACG","TAG"],"protein":"MAGNIFICENTNAILEDIT*","plaintext":"MAGNIFICENT NAILED IT"};
+const BANK = ["ELEVATION","BRILLIANT","JUBILANT","JUNCTION","FANTASTIC","BENEVOLENCE","JACKPOTS","JUDGMENT","BOUNDARIES","ELEPHANT","ECCENTRIC","BREATHTAKING","EXQUISITE","BEAUTIFUL","FORMATION","BENEFACTORS","BENEATH","FORTITUDE","ECOSYSTEM","BARRICADE","ENIGMATIC","BURGEONING","JEALOUSY","FASCINATE","JUSTICES","ESSENTIAL","JETTISON","EMBELLISHMENT","EMPHASIZE","FULFILLMENT","ENERGETIC","FABULOUSLY","BLOSSOMING","ENTERTAIN","EXPANSION","BANDWIDTH","JOURNEYS","FRUSTRATE","JEWELERS","EVIDENTLY","BIODIVERSITY","BROTHERLY","FUNDAMENTAL","BANKRUPTCY","JUXTAPOSE","JOURNALISM","EXCITEMENT","EXEMPLARY","JOURNEYED","EVOLUTION","FASCINATING","ENDURANCE","BOUNDLESS","FANTASTICAL","EPHEMERAL","FUNCTIONAL","JUDICIARY","BEHAVIORAL","ENTHUSIASM","JEOPARDY","BALANCE","BEACON","BLESSING","BOUNTIFUL","BRAVERY","BREAKTHROUGH","BRIGHTNESS","BUTTERFLY","BLUEPRINT","BEAUTY","BOULEVARD","BUOYANT","BLISSFUL","BOTANICAL","BRILLIANCE","BOLDNESS","BROADCAST","BENCHMARK","BEDROCK","BIOGRAPHY","ELEGANCE","EMPATHY","ENCHANTED","ENDEAVOR","ENLIGHTEN","ENORMOUS","EQUILIBRIUM","ETERNAL","EUPHORIA","EXCELLENT","EXPEDITION","EXPLORER","EXTRAORDINARY","EARNEST","ECLIPSE","EMERALD","ENCOURAGE","ENSEMBLE","ESTEEMED","EVERGREEN","FABULOUS","FAITHFUL","FEARLESS","FESTIVAL","FIREWORKS","FLOURISH","FORTUNATE","FREEDOM","FRIENDSHIP","FRONTIER","FLAMINGO","FOUNDATION","FRAGRANCE","FREQUENCY","FURNITURE","FLAWLESS","FOREVER","FASHIONABLE","FEATHER","FILAMENT","JAMBOREE","JASMINE","JAVELIN","JIGSAW","JOVIAL","JOYFUL","JUBILEE","JUGGLER","JUNIPER","JURISDICTION","JUSTIFY","JUVENILE","JOURNALIST","JOKINGLY","JUBILATION","JUNCTURE","JOYOUSLY","JACKFRUIT","JELLYFISH","JUMPSTART"];
+const MODS = ["11111110010100101101010010000101110100010010010010001000001011101101011110010001000001001010011100010100000000011101101111111","10000010011010100100010110011011101110000110011011000011110011001001110101110100110111100000110101100001110100100010001000001","10111010001110110000010000011111010111101101110010110111001010000100101111110001001000011000011101011100001101111001001011101","10111010001000010100000111110101101010001000010001000110000001111100011001110000011000100000010111011011000110111000001011101","10111010111101100111101000010110111111110100011001011101111011111011110010001011101110101111101000110110001100100111001011101","10000010001100010101011011011110100011010111011011110000100010001001111001111010001100011000111010001101011000000111001000001","11111110101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101111111","00000000110000101100001011000001100010111001001101010110110110001011110110100001001000111000100101110001110000100001100000000","00110011110000101111011001100001111110100001111110110010110111111011111101011001000101101111101001001111111010111110011010000","11101101011100101111000110011010000001001000110111110100011101111100110000110111010000000001010000010111011111111110010011110","01110110110111101010000001011010110000011110010010010001000011101001100010010011010001100000110001100001110110110000110000010","00010000010110000000101110100010111100000000111111010110001100000011111100010111011100011000011001011100001001111001011101011","10001011101111000000000100111011011000010000001100001101010101001001101100011010100001010010000110111100100111010101000000110","10101000100011000010111100111101001110010001011101000000101111101011110111110111010011110001101100101101010011111010100100100","11001110000101000000000100001010010010001001010101100101101110111110001000101001011000011101011100001101011100001100111100011","11101000100010011101110110000110101111100011010100101001100111000000101010101000010111011111000110000111010110000011000001010","01110011100000111010101100110101100000001110010000101000100011001110000101100101000101110101110110000101010101001111100110100","11101001011000011111100101001101101110101101100111111011100011110100010010110111111001111101111101111011010000111111001000111","01101110101110011101000011010111101110000011101110001101101101101100001010100010100011000110000011010111000010000110010110100","11001001010001010001000010101000011110110000101010010100100100011111100101100110000001111001110000110001110000010001110010101","01000111000010010101001110011101000100100110100011101010000001000101001000001110111010011101010001001110111000010010001101101","00110001111011001001100100000110101010011111000011000001001111001101110101110010111010100100000010000101000011000111110010000","10110011001011001100001000001100111111100110011001101000010000001000001001110010110101111001110001110000110001100001001001010","10110001110110101010101111001000011101101100110111111010010101001110011111100010101100001000011100011100001101011001011000001","00010011101100100000000111101010101101101100000000111001100010111001001111010100101011000001110001000001000111101001000010010","11110000111101111001101110101100110100111111010010111111110001000010000111000110110101110101110100111111101110001000101101010","01110010001101000000001110001001011011111001011100001000111001010001100001101001011000001001111010001101011000011101001100111","11001100000110101111111101111010111011011100101000101001011101101101101101110011010110000000000011000011010110000110000001010","00000011111101111111010110010110011101100010101101111001001101111111000001010101000010100001010111101011011001101101110111100","11000000111001001110111011100001100010101010111011101101100011011010000000010101101100011101001100011110011011100001111001001","01011011011101110010101111100111001101010011111111000111001111101010111111111010100011010110000010010111000011010110111111000","00100100011111100101001100011011001100111000000111110010000110000101001110010011100001110101110000010101100000110100110101100","10001111111110100010011111111001111111110110110111110110110011111100110001010010011110101111110111001100101011101110111111011","00011000101101101100100010010100100010001001010011010100010010001010000100101110000010111000100110110100110111011110100011110","11001010111111101111100100010111101010011100011001000011010110101101010011011100010101011010110111100001110001110001101010110","11101000111100100011010000111001100010101101110000100001001110001111000110000001011101001000101001011000001100011100100010000","10111111100101011111010001001000111110010001100110110111101111111011101010101001110001011111100111000010100000011011111110000","00110100110100110101111110000000010011110110111000001111100011100111010110101101000110100101110110110000011010101010010110100","11011110100011000110010000111001001010110100110110101100110010111001111100011001011100001011011100011100011000001001100001111","01011101011101010100100010101010001100100001111010110001111011101001010100100101110111011111010110000111000110000000001111001","01111010001101010100101110000111010000011010010001011111001011101000010000010011001101000101111001101001010110110101000101101","10111001100100010000110110001110111110011000111111000000111001111101000001100001000001000010101010101111000101100111100111011","10100010011001000011001100100011010001010101000100010010011111000001110110010101100011000110000001010110000011010110100110000","01000101110110010011010101110000001001011100101001110011101000000110001011011011010000101000110101110101110000110100011001101","01100111110101001111110000101011111001101000010000111011110100110101001000001010000111000100011100010001001011001000111011000","01010000110110100001110001111001110010100001110001001011101100010011010011001101101101110000011001110011010010001011010010010","11000010001011111011111010111000001110100010101101001000100100110101101001100010000001100001110101110000110001110000001101110","00011101100100010111001111011010011011110010101101111011110101010111111101011101100101000101111100011000011100011001100100001","10011010011000010001000010010000101001111011111101110011111001111001001111001100111100111010011010011001010100000011110111001","00001100000110000110001011101100100101101010111000100100010101001000001001101110101001110000110000010110100011001100001000110","11001011001100110010111101110101110011111000001110101111000111101100111110111001011000001001101010001101011100001101101001011","00010001101101001001111101101010001111111111011111000000000011011111110010010111000110011110011011000011010111000010001111000","00110011110011100100111110110000001000000011010011011001101001100011001011101000100010101001100010110100101110100000110010110","01111001001111011110001011011111000100111010010101011111010000101011111110010100010010111101111010011001011011001011001001011","01000110011111001001100011100011010110001101001101100011100010111010111001110101110111011001000011011111000011010110100010100","01011101101001000110000101010110010000111010100110101000111110000100000110100101001100101001110000100001110000110100000001101","11010011000111010010011011101000110101111111100101001000110010000100101001001110110100000100000100101000001010100000001001101","01010101011000101110111011010100001001000000011101111110001101011011011101000101111011011011001100111001010001010010011010010","01100011010100111001001010000110000101011111000010100000000010110100010100111100011001110110110001110001110111100000001100110","01010101001011010011111110101100001111010100011111111111010011100101010100111111001100000100011100011100001000011101101100001","01111111110011000100101010001101111110010010101001010111100111111100010101110010011110111111110011101011100100100001111111011","10111000110010111101011010101111100010111000010100000011010010001011101010110010110000101000100100101011010110001100100010110","10111010100111001011000001001000101010111101001010111001011010101110111101100010001000011010111100011100011100011101101011011","10011000111101001111110010011010100011111100101000000110001110001100010100010000001110001000100111000111010111000110100011011","01111111110011111001100001101011111110101100110110010100011111111000010000101010110000001111100110110101000000010100111111110","01011100100000001010011010011110011000011111011101000110010101111110010001100111111110111000001011111100111100011010011110100","11111110001000001110100010101111011110101010110001110000110011010110000001110101010011000000100111010110000011000110110110110","01011101010101111001010001111100000100011101001000001010011001000001000010010111001000110110010001110101100000110100100001101","10001111010111110111111110011011111110100101000000111110010110011111110110001010111011110101010011001100100111111101010101000","00111100001011001101100010101000000110000000000101010111000010101000110101010110111110100011011111010001011101000111000010100","11010110011110110001000000010000101111111100100110001111100010001101001101001000001001110101110000101000110101100001100101010","01010100111010000001000001011110100000110010111101001011001011010101100101111010101100010011011101101100011100011000100001011","01010010000001100000101111000001100001000011110110001010101011110011101110100001000100111111011101010010000010011010000110100","11100000011100001011011101010001101000101000000101100010000111100111001101011010101100000101110000001100101101000111110101100","00000010011001100100101000110001011001011000100010100111101011010001011010011100101010011001011000011100011100000100101101011","11000000111110010111100010100001100111011111110000001010010110101001011100110100010010000000100110000111010111010010100011011","11100110110101101001011101000011111111110100111110110110000110000001111000010010100000101000111001010110011001001011100001101","01100000001011010010111011011001101001100011101101000110100000001001111000111111110011101000010011101100001010011110011011011","10000010101101010101001100000101111001100111001111101011011010001000000111101010010010000110100011110111000011010111010010000","00001000000011011010111001011001001110100111000101010111110001101110010100001110110000001110110000110001100000110100000101100","01001110110101111111000001110001100111100011110110001110010001110000100110111010011011001100001100000101011000110111001100001","01101100000000001110010101111101101101000101100011010101111011010100010111011011101111110011000000000100101011001111000001100","00110111110010100100101111110110111110110010001100111100011011100000111111111100011111110100110101100100110101100001100100010","10000000100110111011110110111011001101011011111100011100111111101011010011101000111000001111101100001010001100011101001000011","11010011101010111001000001100101001111010110010110100101111000001010000000111110110001110110011111011001010100010010001110011","01000100001000100100100010111000001111101101110010100000110010010110000110111110001000110001111101010000111110110001110111000","01001010001100010001101000000101111010110101110111100110110101110100000110000001110000011001011100011101111100001100011101011","01011100000100101010111010001001000000011011010000110010101010100111000100111011011110000100010110000110010110000010101011011","01011111110011101100000111111111111110010110000101101100000011111011110011100110010000011111101010100100010100000111111110100","11001000101101111000110101011011100011100010001010010011010110001101110011101110111000111000101001000101110000001101100010001","00101010111011000001101101001000101010101001000001000010001010101110000000110011010111011010100011000011000011000111101010100","00001000110000110010011110111110100011001010110111111111001110001110010010100111111000101000100000110111100001110100100011101","01001111101001001000000001100101111111111010100011111101010111111111011101111011110011011111111101111111100101000010111111011","11010101011111000010111101010001010110000011011010010101100011110111011110010011101001110110011110100011110010110000000111010","10100010110010010001111000101010111001100000111110100000001010001000001010101110010101111101010001100001110101100001100110010","10110001010110111101000001011001100011001111001001010001011000100011111110100111101101000011111100011000011101011001100000011","00011110011110101001001011101000110111000010010101011111110100111010110010001111111111011011110110001011011010101010011011011","01101101110011101011100100101010110100010001001100010100000110101001101101110000011000001001111010010101101100010111010001101","00111110100011010100001010101101100001010000100100101011001000001010111010101101000001001000011011001000011000001101011101101","00100001101000101100011011011000101101010100101000111100010000011100001111111000100110101010110010100001010111000010110101011","01010111000111110011000011111110001110101111011011010111111101001000000111010000100110001010101101111000100101000000000101110","10111101110001101010011001001000010110110000011011110100111100110101111100100011011010001101001111101011001101111100011101111","01010011100010010100101000011000111010101001010111001011000010101111100000111101100011010011000011010111000001010111100001100","01011001101110101010101111010101001011100010011010001111111000101010100001011000100000100100010001110101100100110000010101101","01101011111001101011010101101010101001100000100001011010010001001011000110000000010010100100100011010000011101100111111001001","00000101101110000111111111011000110101110111011011001000101101111100001110111100011111010010010110011111011000110111100111010","00110011100101011110000010110100011000100001000100110011110011010100011110100001100001111001110101100000010101101000010111110","00101100010001110100001101101100001001011110101101001001001111101001000011100001001101011000111101011101011101001001111010000","10100010011011110001010101011111010000001111000010101101001001000101110111000111111000011100010011100010100011001000110110000","11001101010111100110000001000111110101110100011000000101101100010111011001011111011111000000100011001001011110010101001000100","10001111011110011110011110100100001100100010111010101000011111100010000000001101110100001100011100011001011010001101101001011","00001001101101101011001100110010110001111011110111110000111000111000111101111100101111010110000110000001010011000010111111010","00101010100000011010111000100010111101011000001110001101111110110001001110010001101110001100110111110111100101110100100101110","01010100001010001100010111100010001110001111110000110000101111101101101111101011111100001101011000100101101111000010111101000","01001111100110111101110000100001100100110101101010010000101011111011111011011101110110000011000111000110100111011110000111110","10101100000010011110111000111101000111110011001111101011111101010011011010100110100000001100100001110100110001100100010101101","10000011000000111001001011000100111111101000001011100100001111111110111111111111010000101111101100011111011100000011111110011","00000000110111000001101110001000100011000100101001010011001010001110000001000100001100001000110010110101111001011111100011000","11111110100101101001011111011001101010111001011001110011001010101101001001011000011001101010110101100001110001110000101011010","10000010000001010111111110101000100011010010010010110111101010001010010011111010001101001000111100011100001101011101100010000","10111010000111001100111110011111111110101010011101101000001111111100010000101001101111011111100100001011011110110011111111000","10111010101110101101101101110110101011001011010001010101110101110111001100011101111000111001011101010100100011001000001101100","10111010111001101011000000111011000010010010110010011000110110110010101011100011010001011100011000011101011001000101000100101","10000010010000110100010111100100101111011011101111111011000110100010101101111000001110100111010110000111000110110110100000010","11111110011110100110110000110010000001111000111111011101000100101001000000110100011010000100100110001100101000010000110000010"];
+const BASES='TCAG', AAS='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+const CODE={}; for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)CODE[BASES[i]+BASES[j]+BASES[k]]=AAS[16*i+4*j+k];
+const AANAME={A:'Ala',R:'Arg',N:'Asn',D:'Asp',C:'Cys',Q:'Gln',E:'Glu',G:'Gly',H:'His',I:'Ile',L:'Leu',K:'Lys',M:'Met',F:'Phe',P:'Pro',S:'Ser',T:'Thr',W:'Trp',Y:'Tyr',V:'Val','*':'Stop'};
+const L2B={B:'T',E:'A',F:'C',J:'G'}, B2L={T:'B',A:'E',C:'F',G:'J'};
+const KEY=DATA.key;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function vig(t,key,sign){let o='',i=0;key=key.toUpperCase().replace(/[^A-Z]/g,'');if(!key)return t;
+ for(const ch of t.toUpperCase()){if(ch>='A'&&ch<='Z'){o+=String.fromCharCode((ch.charCodeAt(0)-65+sign*(key.charCodeAt(i%key.length)-65)+260)%26+65);i++;}else o+=ch;}return o;}
+const srt=w=>w.split('').sort().join('');
+const BANKIDX={}; BANK.forEach(w=>BANKIDX[srt(w)]=w);
+const bspan=b=>`<span class="b${b}">${b}</span>`;
+
+/* ---------- transcription ---------- */
+$('t_ct').textContent=DATA.ciphertext_groups.join(' ');
+$('t_vg').textContent=DATA.vigenere_groups.join(' ');
+(function(){let h='<tr><th>#</th><th>QR group</th><th>key letters</th><th>after Vigenère</th><th>word</th><th>initial</th><th>base</th><th>codon</th></tr>',kp=0;
+ DATA.ciphertext_groups.forEach((g,i)=>{let ks='';for(let j=0;j<g.length;j++)ks+=KEY[(kp+j)%KEY.length];kp+=g.length;
+  const w=DATA.words[i],b=L2B[w[0]];const ci=Math.floor(i/3);
+  h+=`<tr><td>${i+1}</td><td>${g}</td><td class="muted">${ks}</td><td>${DATA.vigenere_groups[i]}</td><td class="w"><span style="color:var(--accent)">${w[0]}</span>${w.slice(1)}</td><td>${w[0]}</td><td><b>${bspan(b)}</b></td><td>${i%3==2?DATA.codons[ci]+' → '+DATA.protein[ci]:''}</td></tr>`;});
+ $('t_tab').innerHTML=h;})();
+$('t_dna').innerHTML='initials : '+DATA.initials.match(/.{3}/g).join(' ')+'\nbases    : '+DATA.codons.map(c=>c.split('').map(bspan).join('')).join(' ')+
+ '\namino    : '+DATA.codons.map(c=>' '+CODE[c]+' ').join(' ')+'\nnames    : '+DATA.codons.map(c=>AANAME[CODE[c]].padEnd(3)).join(' ')+
+ '\n\nprotein  : '+DATA.protein+'   →   MAGNIFICENT NAILED IT';
+
+/* ---------- key tables ---------- */
+(function(){let h='<tr><th>pos</th><th>key</th><th>shift</th>';for(let c=0;c<26;c++)h+=`<th>${String.fromCharCode(65+c)}</th>`;h+='</tr>';
+ for(let p=0;p<KEY.length;p++){const s=KEY.charCodeAt(p)-65;h+=`<tr><td>${p+1}</td><td class="k">${KEY[p]}</td><td>${s}</td>`;
+  for(let c=0;c<26;c++)h+=`<td>${String.fromCharCode((c-s+26)%26+65)}</td>`;h+='</tr>';}
+ $('tabula').innerHTML=h;})();
+['B','E','F','J'].forEach(l=>$('cnt'+l).textContent=DATA.initials.split(l).length-1);
+const used={}; DATA.codons.forEach(c=>used[c]=(used[c]||0)+1);
+(function(){let h='<tr><th>1st</th>';for(const b of BASES)h+=`<th>2nd ${b}</th>`;h+='<th>3rd</th></tr>';
+ for(const a of BASES)for(const c of BASES){h+=`<tr>${c==='T'?`<th rowspan="4" style="font-size:16px">${bspan(a)}</th>`:''}`;
+  for(const b of BASES){const cd=a+b+c,aa=CODE[cd];const u=used[cd];
+   h+=`<td id="gc_${cd}" class="${u?'used':''}">${cd} <b>${aa}</b> ${AANAME[aa]}${u?` <span class="small">(${cd.split('').map(x=>B2L[x]).join('')} ×${u})</span>`:''}</td>`;}
+  h+=`<th>${c}</th></tr>`;}
+ $('gcode').innerHTML=h;})();
+(function(){const inv={};for(const cd in CODE)(inv[CODE[cd]]=inv[CODE[cd]]||[]).push(cd);
+ let h='<tr><th>letter</th><th>amino acid</th><th>codons (DNA)</th><th>same codons as word initials</th><th>used</th></tr>';
+ Object.keys(inv).sort((x,y)=>x==='*'?1:y==='*'?-1:x<y?-1:1).forEach(aa=>{
+  h+=`<tr><td style="font-weight:700;color:var(--accent)">${aa}</td><td>${AANAME[aa]}</td><td>${inv[aa].map(c=>used[c]?'<b>'+c+'</b>':c).join(' ')}</td><td>${inv[aa].map(c=>{const t=c.split('').map(x=>B2L[x]).join('');return used[c]?'<b>'+t+'</b>':t}).join(' ')}</td><td>${inv[aa].reduce((s,c)=>s+(used[c]||0),0)||''}</td></tr>`;});
+ $('aatab').innerHTML=h;})();
+
+/* ---------- permutations ---------- */
+(function(){const perms=[];const P=(a,r)=>{if(!a.length)perms.push(r);a.forEach((x,i)=>P(a.filter((_,j)=>j!==i),r+x));};P(['A','C','G','T'],'');
+ let h='<tr><th>B</th><th>E</th><th>F</th><th>J</th><th>first codon</th><th>last codon</th><th>translation</th></tr>';
+ perms.forEach(p=>{const m={B:p[0],E:p[1],F:p[2],J:p[3]};const d=DATA.initials.split('').map(x=>m[x]).join('');
+  const cs=d.match(/.{3}/g);const pr=cs.map(c=>CODE[c]).join('');const win=pr===DATA.protein;
+  h+=`<tr class="${win?'win':''}"><td>${bspan(p[0])}</td><td>${bspan(p[1])}</td><td>${bspan(p[2])}</td><td>${bspan(p[3])}</td><td>${cs[0]}${cs[0]==='ATG'?' (start)':''}</td><td>${cs[19]}${CODE[cs[19]]==='*'?' (stop)':''}</td><td>${pr}</td></tr>`;});
+ $('perm').innerHTML=h;})();
+
+/* ---------- pipeline visualizer ---------- */
+(function(){const pipe=$('pipe');let kp=0,html='';const starts=[];
+ DATA.ciphertext_groups.forEach(g=>{starts.push(kp);kp+=g.length;});
+ for(let ci=0;ci<20;ci++){html+=`<div class="codon" data-cd="${DATA.codons[ci]}" data-ci="${ci}"><div class="cards">`;
+  for(let k=0;k<3;k++){const i=ci*3+k,g=DATA.ciphertext_groups[i],w=DATA.words[i],b=L2B[w[0]];
+   let ks='';for(let j=0;j<g.length;j++)ks+=KEY[(starts[i]+j)%KEY.length];
+   html+=`<div class="wc" title="group ${i+1}: key letters ${ks}"><div class="n">#${i+1}</div><div class="ct L_ct">${g}</div><div class="vg L_vg">${DATA.vigenere_groups[i]}</div><div class="w L_w"><b>${w[0]}</b>${w.slice(1)}</div><div class="b L_b">${bspan(b)}</div></div>`;}
+  html+=`</div><div class="aa L_aa"><b>${DATA.protein[ci]==='*'?'■':DATA.protein[ci]}</b>${DATA.codons[ci]} ${AANAME[DATA.protein[ci]]}</div></div>`;}
+ pipe.innerHTML=html;
+ const apply=()=>document.querySelectorAll('.lay').forEach(cb=>document.querySelectorAll('.L_'+cb.value).forEach(e=>e.classList.toggle('hide',!cb.checked)));
+ document.querySelectorAll('.lay').forEach(cb=>cb.addEventListener('change',apply));
+ pipe.querySelectorAll('.codon').forEach(el=>el.addEventListener('click',()=>{
+  const was=el.classList.contains('sel');pipe.querySelectorAll('.codon').forEach(e=>e.classList.remove('sel'));
+  document.querySelectorAll('table.gc td.hl').forEach(e=>e.classList.remove('hl'));
+  if(!was){el.classList.add('sel');const t=$('gc_'+el.dataset.cd);if(t)t.classList.add('hl');}}));
+ let timer=null;
+ $('animate').addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null;}
+  const order=['ct','vg','w','b','aa'];let s=0;const cbs=[...document.querySelectorAll('.lay')];
+  cbs.forEach(cb=>cb.checked=(cb.value==='ct'));apply();
+  timer=setInterval(()=>{s++;if(s>=order.length){clearInterval(timer);timer=null;return;}cbs.find(c=>c.value===order[s]).checked=true;apply();},900);});
+})();
+
+/* ---------- QR visualizer ---------- */
+(function(){const N=125,cv=$('qrc'),ctx=cv.getContext('2d'),img=new Image();let mode='photo';
+ const AL=[6,34,62,90,118];
+ function role(r,c){
+  if((r<8&&c<8)||(r<8&&c>=N-8)||(r>=N-8&&c<8))return 'finder';
+  if((r<6&&c>=N-11&&c<N-8)||(c<6&&r>=N-11&&r<N-8))return 'version';
+  if((r===8&&(c<=8||c>=N-8))||(c===8&&(r<=8||r>=N-8)))return 'format';
+  for(const a of AL)for(const b of AL){if((a===6&&b===6)||(a===6&&b===118)||(a===118&&b===6))continue;if(Math.abs(r-a)<=2&&Math.abs(c-b)<=2)return 'alignment';}
+  if(r===6||c===6)return 'timing';
+  return 'data';}
+ const COL={finder:'#e8590c',timing:'#1f7a8c',alignment:'#7b2cbf',format:'#2f9e44',version:'#c2255c',data:'#999'};
+ function draw(){const z=$('qrzoom').checked;const sc=z?2:1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1250,1250);ctx.setTransform(sc,0,0,sc,0,0);
+  if(mode==='photo'||mode==='grid'){ctx.drawImage(img,10,10,1250,1250,0,0,1250,1250);}
+  else{ctx.fillStyle='#fff';ctx.fillRect(0,0,1250,1250);}
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=MODS[r][c]==='1';
+   if(mode==='clean'){if(d){ctx.fillStyle='#000';ctx.fillRect(c*10,r*10,10,10);}}
+   else if(mode==='func'){const ro=role(r,c);ctx.fillStyle=d?COL[ro]:(ro==='data'?'#fff':COL[ro]+'33');ctx.fillRect(c*10,r*10,10,10);}
+   else if(mode==='grid'){if(d){ctx.fillStyle='rgba(220,30,30,.85)';ctx.beginPath();ctx.arc(c*10+5,r*10+5,2.6,0,6.3);ctx.fill();}}}
+  if(mode==='grid'){ctx.strokeStyle='rgba(0,90,255,.18)';ctx.lineWidth=.6;ctx.beginPath();for(let i=0;i<=N;i++){ctx.moveTo(i*10,0);ctx.lineTo(i*10,1250);ctx.moveTo(0,i*10);ctx.lineTo(1250,i*10);}ctx.stroke();}}
+ img.onload=draw;img.src='src/rover-7k69758vyywc1.jpg';
+ document.querySelectorAll('[data-qm]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.qm;document.querySelectorAll('[data-qm]').forEach(x=>x.classList.toggle('on',x===b));draw();}));
+ $('qrzoom').addEventListener('change',draw);
+ const tip=$('tip');
+ cv.addEventListener('mousemove',e=>{const rc=cv.getBoundingClientRect();const sc=$('qrzoom').checked?2:1;
+  const x=(e.clientX-rc.left)/rc.width*1250/sc,y=(e.clientY-rc.top)/rc.height*1250/sc;const c=Math.floor(x/10),r=Math.floor(y/10);
+  if(r<0||c<0||r>=N||c>=N){tip.style.display='none';return;}
+  tip.textContent=`row ${r}, col ${c}: ${MODS[r][c]==='1'?'dark':'light'} (${role(r,c)})`;tip.style.display='block';
+  tip.style.left=(e.clientX-rc.left+14)+'px';tip.style.top=(e.clientY-rc.top+14)+'px';});
+ cv.addEventListener('mouseleave',()=>tip.style.display='none');
+})();
+
+/* ---------- decoder ---------- */
+(function(){const sels=['B','E','F','J'];sels.forEach(l=>{const s=$('m'+l);s.innerHTML=['A','C','G','T'].map(b=>`<option${L2B[l]===b?' selected':''}>${b}</option>`).join('');});
+ $('dIn').value=DATA.ciphertext_groups.join(' ');
+ function dec(){const t=$('dIn').value.toUpperCase().replace(/[^A-Z\s]/g,'').trim().replace(/\s+/g,' ');
+  const v=vig(t,$('dKey').value,-1);$('dVg').textContent=v;
+  const ws=v.split(' ').filter(x=>x).map(g=>BANKIDX[srt(g)]||'?');
+  $('dW').textContent=ws.join(' ');
+  const m={};sels.forEach(l=>m[l]=$('m'+l).value);
+  const bases=ws.map(w=>m[w[0]]||'?').join('');
+  const cs=bases.match(/.{1,3}/g)||[];$('dDna').innerHTML=cs.map(c=>c.split('').map(x=>x==='?'?'?':bspan(x)).join('')).join(' ');
+  $('dP').textContent=cs.map(c=>c.length===3&&CODE[c]?CODE[c]:'?').join('');}
+ $('dGo').addEventListener('click',dec);
+ $('dReset').addEventListener('click',()=>{$('dIn').value=DATA.ciphertext_groups.join(' ');$('dKey').value=KEY;sels.forEach(l=>$('m'+l).value=L2B[l]);dec();});
+ dec();
+ /* ---------- encoder ---------- */
+ const inv={};for(const cd in CODE)(inv[CODE[cd]]=inv[CODE[cd]]||[]).push(cd);
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const byInit={B:[],E:[],F:[],J:[]};BANK.forEach(w=>byInit[w[0]].push(w));
+ function shuffle(w){let a=w.split(''),s;for(let t=0;t<20;t++){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}s=a.join('');if(s!==w)break;}return s;}
+ let lastC='';
+ $('eGo').addEventListener('click',()=>{let msg=$('eIn').value.toUpperCase().replace(/[^A-Z]/g,'');$('eErr').textContent='';
+  const bad=[...new Set(msg.split('').filter(c=>!inv[c]))];if(bad.length){$('eErr').textContent='No amino acid for: '+bad.join(' ')+' (B J O U X Z have no codon). They were dropped.';msg=msg.split('').filter(c=>inv[c]).join('');}
+  if($('eStop').checked)msg+='*';
+  const cds=msg.split('').map(a=>pick(inv[a]));const usedW=new Set();
+  const words=cds.join('').split('').map(b=>{const pool=byInit[B2L[b]].filter(w=>!usedW.has(w));const w=pick(pool.length?pool:byInit[B2L[b]]);usedW.add(w);return w;});
+  $('eW').textContent=cds.map((c,i)=>c+' ('+(msg[i]==='*'?'stop':msg[i])+'): '+words.slice(3*i,3*i+3).join(' ')).join('\n');
+  const sc=words.map(shuffle);$('eS').textContent=sc.join(' ');
+  lastC=vig(sc.join(' '),$('eKey').value,1);$('eC').textContent=lastC;});
+ $('eSend').addEventListener('click',()=>{if(!lastC)$('eGo').click();$('dIn').value=lastC;$('dKey').value=$('eKey').value;dec();location.hash='#codec';});
+ $('eGo').click();
+})();
+</script>
+</body>
+</html>

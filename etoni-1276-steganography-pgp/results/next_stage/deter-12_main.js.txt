@@ -1,0 +1,502 @@
+(function () {
+  const URLS = [
+    "https://wikipedia.org",
+    "https://anotheruselessweb.com",
+    "https://zombo.com",
+    "https://theuselessweb.com"
+  ];
+
+  let mode = "AUTH";
+  let idx = 0;
+  let prevCode = "";
+  let monologueList = [];
+  let q10List = [];
+  let q10Idx = 0;
+  let q10Ans = [];
+  let timeLeft = 120;
+  let timerRef = null;
+
+  const elTop = document.getElementById("topTitle");
+  const elLayer = document.getElementById("layerLabel");
+  const elQ = document.getElementById("questionText");
+  const elExtra = document.getElementById("extraSlot");
+  const elHint = document.getElementById("hintText");
+  const elInput = document.getElementById("userInput");
+  const elBtn = document.getElementById("submitBtn");
+  const elErr = document.getElementById("errorMsg");
+  const elGroup = document.getElementById("inputGroup");
+
+  function hasAnomaly(s) {
+    return /<script|javascript:|onerror=|onload=|eval\(|select\s+.*from|union\s+select|drop\s+table|\.\.\/|cmd\.exe|powershell|\/bin\/sh|sudo\s+|document\.cookie|window\.location|base64|\$\{.*\}/i.test(s);
+  }
+
+  function btn(label, cls, fn) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    if (cls) b.className = cls;
+    b.onclick = fn;
+    return b;
+  }
+
+  function closeSite() {
+    window.open("", "_self");
+    window.close();
+    document.body.innerHTML = "";
+    document.body.style.background = "#000";
+    window.location.replace("about:blank");
+  }
+
+  function makePark() {
+    const wrap = document.createElement("div");
+    wrap.className = "visual-container";
+    const img = document.createElement("img");
+    img.src = "park.png";
+    img.style.maxWidth = "100%";
+    img.style.maxHeight = "180px";
+    img.style.display = "block";
+    img.style.margin = "0 auto";
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  function renderStage(s, code) {
+    mode = "STAGE";
+    document.body.className = s.t;
+    elTop.textContent = "ETONI 1276";
+    elLayer.style.color = "var(--muted)";
+    elLayer.textContent = s.l;
+    elQ.style.color = "var(--text)";
+    elQ.textContent = s.q;
+    elHint.textContent = s.h;
+    elErr.textContent = "";
+    elExtra.innerHTML = "";
+    elGroup.style.display = "flex";
+    elInput.type = "text";
+    elInput.placeholder = "...";
+    elInput.value = "";
+    elInput.disabled = false;
+    elBtn.disabled = false;
+    elBtn.textContent = "TRANSMIT";
+
+    if (s.vis) elExtra.appendChild(makePark());
+    if (s.key && code) {
+      prevCode = code;
+      const b = document.createElement("div");
+      b.className = "null-code-display";
+      b.textContent = "KEY: " + code;
+      elExtra.appendChild(b);
+    }
+    elInput.focus();
+  }
+
+  async function loadFirstStage() {
+    elErr.textContent = "";
+    try {
+      const res = await fetch("https://etoni-core.etoni1276.workers.dev/api/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "GET_STAGE", idx: 0, prevCode })
+      });
+      const data = await res.json();
+      if (res.ok && data.stage) {
+        idx = 0;
+        renderStage(data.stage, data.code);
+      }
+    } catch (e) {
+      elErr.textContent = "Node synchronization failed.";
+    }
+  }
+
+  function showGate() {
+    mode = "GATE";
+    elTop.textContent = "ETONI 1276";
+    elLayer.textContent = "THRESHOLD";
+    elGroup.style.display = "none";
+    elErr.textContent = "";
+    elInput.value = "";
+    elQ.style.color = "var(--text)";
+    elQ.textContent = '"Welcome, Stranger"';
+    elHint.textContent = '"Let us decide your fate, for now..."';
+    elExtra.innerHTML = "";
+
+    const row = document.createElement("div");
+    row.className = "gate-actions";
+    row.appendChild(btn("Yes", "", loadFirstStage));
+    row.appendChild(btn("No", "", loadFirstStage));
+    row.appendChild(btn("Give Up", "give-up", () => {
+      elExtra.innerHTML = "";
+      elHint.textContent = "";
+      elQ.style.color = "var(--danger)";
+      elQ.textContent = '"You\'re too pitiful to decide it"';
+      setTimeout(closeSite, 1800);
+    }));
+    elExtra.appendChild(row);
+  }
+
+  function showVault() {
+    mode = "VAULT";
+    document.body.className = "layer-null";
+    elTop.textContent = "SOVEREIGN VAULT";
+    elLayer.textContent = "VERIFIED FOUNDER";
+    elLayer.style.color = "var(--null)";
+    elGroup.style.display = "none";
+    elErr.textContent = "";
+    elQ.style.color = "var(--null)";
+    elQ.textContent = "Welcome back, Haidar.";
+    elHint.textContent = "[All external intrusion vectors are routed to ETONI 1276]";
+    elExtra.innerHTML = "";
+
+    const row = document.createElement("div");
+    row.className = "gate-actions";
+    row.appendChild(btn("Test ETONI 1276 Trap", "", showGate));
+    row.appendChild(btn("Lock Node", "give-up", () => window.location.reload()));
+    elExtra.appendChild(row);
+  }
+  function playTone(freq, type, dur) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, dur);
+    } catch (e) {}
+  }
+
+  function showCenterBox(title, bodyText) {
+    const modal = document.createElement("div");
+    modal.style.cssText =
+      "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:360px;background:#0c0c12;border:2px solid #ff3b5c;box-shadow:0 0 40px #000;font-family:monospace;color:#fff;z-index:10010;";
+    modal.innerHTML =
+      '<div style="background:#ff3b5c;color:#000;font-weight:bold;padding:6px 10px;display:flex;justify-content:space-between;font-size:0.85rem;">' +
+      "<span>" + title + "</span><span>!</span></div>" +
+      '<div style="padding:22px;text-align:center;font-size:1.05rem;color:#ff3b5c;font-weight:bold;">' +
+      bodyText + "</div>";
+    document.body.appendChild(modal);
+  }
+
+  function endGame() {
+    clearInterval(timerRef);
+    const uniq = new Set(q10Ans);
+
+    if (q10Ans.every((a) => a === "IK")) {
+      playTone(180, "square", 12000);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#ff3b5c;font-size:1.6rem;font-weight:bold;">"don\'t be naive, fool"</div>';
+      setTimeout(() => {
+        document.body.innerHTML =
+          '<div id="traceFeed" style="position:fixed;inset:0;background:#050507;color:#34d399;font-family:monospace;font-size:0.85rem;padding:16px;overflow:hidden;line-height:1.6;"></div>';
+        const feed = document.getElementById("traceFeed");
+        let lineNum = 1;
+        const traceRef = setInterval(() => {
+          const r1 = Math.floor(Math.random() * 254) + 1;
+          const r2 = Math.floor(Math.random() * 254) + 1;
+          const p = document.createElement("div");
+          p.textContent = "[NODE_" + lineNum++ + "] RESOLVING VECTOR -> 198.51.100." + r1 + " :: HASH_0x" + r2.toString(16).toUpperCase() + " [VERIFIED]";
+          feed.appendChild(p);
+          if (feed.children.length > 28) feed.removeChild(feed.firstChild);
+        }, 15);
+        setTimeout(() => {
+          showCenterBox("ETONI 1276 TRACE COMPLETE", '"Happy with it?"');
+        }, 5000);
+        setTimeout(() => {
+          clearInterval(traceRef);
+          closeSite();
+        }, 10000);
+      }, 2000);
+    } else if (q10Ans.every((a) => a === "IDK")) {
+      playTone(85, "sawtooth", 14000);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#9a9aa8;font-size:1.45rem;text-align:center;padding:20px;">"it seems you can\'t decide your life properly"</div>';
+      setTimeout(() => {
+        document.body.innerHTML =
+          '<div style="position:fixed;inset:0;background:#050507;padding:28px;font-family:monospace;color:#ff3b5c;font-size:1.25rem;letter-spacing:2px;">"You should know that..."</div>';
+        setTimeout(() => {
+          document.body.innerHTML =
+            '<div id="expFlood" style="position:fixed;inset:0;background:#050507;color:#7a7a8c;font-family:monospace;font-size:0.82rem;line-height:1.35;padding:12px;overflow:hidden;word-break:break-all;"></div>';
+          const expEl = document.getElementById("expFlood");
+          const logs = [
+            "[FILE_09: COGNITIVE ISOLATION]",
+            "[LOG_1276: FREE WILL ILLUSION]",
+            "[RESTRICTED: SUBCONSCIOUS OVERRIDE]",
+            "[RECORD_88: SUBJECT HESITATION]",
+            "[REDACTED_PROTOCOL: SLEEP_DEPRIVATION]",
+            "[ARCHIVE_X: BEHAVIORAL CONDITIONING]",
+            "[WARNING: UNAUTHORIZED MEMORY ACCESS]",
+            "[TRIAL_404: IDENTITY FRAGMENTATION]",
+            "[SHADOW_INDEX: FEAR RESPONSE MAPPED]",
+            "[BLACKBOX_02: NEURAL TRACE EXTRACTED]",
+            "[CLASSIFIED: CONSENT BYPASSED]",
+            "[DEEP_VAULT: SUBJECT RECORD SEALED]"
+          ];
+          const expRef = setInterval(() => {
+            for (let i = 0; i < 6; i++) {
+              const d = document.createElement("span");
+              d.textContent = logs[Math.floor(Math.random() * logs.length)] + " // ";
+              if (Math.random() > 0.7) d.style.color = "#ff3b5c";
+              expEl.appendChild(d);
+            }
+            if (expEl.children.length > 900) expEl.removeChild(expEl.firstChild);
+          }, 25);
+
+          showCenterBox("ARCHIVE PURGE ETONI 1276", '"Your history and experiment will be removed forever..."');
+
+          setTimeout(() => {
+            const subModal = document.createElement("div");
+            subModal.style.cssText =
+              "position:fixed;bottom:10%;right:8%;width:350px;background:#0c0c12;border:2px solid #9b87f5;box-shadow:0 0 35px #000;font-family:monospace;color:#fff;z-index:10012;";
+            subModal.innerHTML =
+              '<div style="background:#9b87f5;color:#000;font-weight:bold;padding:5px 10px;display:flex;justify-content:space-between;font-size:0.82rem;">' +
+              "<span>VAULT RETENTION 1276</span><span>!</span></div>" +
+              '<div style="padding:18px;text-align:center;font-size:0.98rem;color:#9b87f5;font-weight:bold;">' +
+              '"Your secret with us, for the future soon..."</div>';
+            document.body.appendChild(subModal);
+          }, 5000);
+
+          setTimeout(() => {
+            clearInterval(expRef);
+            closeSite();
+          }, 10000);
+        }, 2000);
+      }, 2000);
+    } else if (q10Ans.every((a) => a === "NOPE")) {
+      playTone(140, "triangle", 1800);
+      elExtra.innerHTML = "";
+      elHint.textContent = "";
+      elQ.style.color = "var(--danger)";
+      elQ.textContent = '"why don\'t you choose it?"';
+      setTimeout(() => {
+        window.location.href = URLS[Math.floor(Math.random() * URLS.length)];
+      }, 1800);
+    } else if (q10Ans.every((a) => a === "SKIP")) {
+      playTone(115, "sawtooth", 9500);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;color:#ff3b5c;font-family:monospace;font-size:1.15rem;font-weight:bold;line-height:1.45;padding:16px;overflow:hidden;word-break:break-all;z-index:9999;">' +
+        Array(450).fill("IT'S YOUR FAULT").join(" // ") + "</div>";
+      showCenterBox("CRITICAL SYSTEM ERROR ETONI 1276", "Fatal exception at 0x00001276.<br>IT'S YOUR FAULT.");
+      const popRef = setInterval(() => {
+        const box = document.createElement("div");
+        box.style.cssText =
+          "position:fixed;background:#0a0a0f;border:2px solid #ff3b5c;color:#ff3b5c;padding:8px 14px;font-family:monospace;font-size:0.8rem;z-index:10000;" +
+          "top:" + Math.floor(Math.random() * 88) + "%;left:" + Math.floor(Math.random() * 80) + "%;";
+        box.textContent = "[ERR_1276]: IT'S YOUR FAULT";
+        document.body.appendChild(box);
+      }, 60);
+      setTimeout(() => {
+        clearInterval(popRef);
+        closeSite();
+      }, 10000);
+    } else if (uniq.size >= 3) {
+      playTone(320, "sawtooth", 12000);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#ff3b5c;font-size:1.45rem;text-align:center;padding:20px;">"I see, but it seems you could have nothing about it, buddy"</div>';
+      setTimeout(() => {
+        document.body.innerHTML =
+          '<div id="binFlood" style="position:fixed;inset:0;background:#050507;color:#9b87f5;font-family:monospace;font-size:0.95rem;line-height:1.3;padding:12px;overflow:hidden;word-break:break-all;"></div>';
+        const binEl = document.getElementById("binFlood");
+        const binRef = setInterval(() => {
+          let str = "";
+          for (let i = 0; i < 100000; i++) str += Math.random() > 0.5 ? "1" : "0";
+          binEl.textContent = str;
+        }, 80);
+        showCenterBox("OVERRIDE ETONI 1276", '"There\'s no control of yourself"');
+        setTimeout(() => {
+          clearInterval(binRef);
+          closeSite();
+        }, 10000);
+      }, 2000);
+    } else {
+      playTone(75, "sine", 2400);
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#08080a;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#9a9aa8;font-size:1.45rem;">"it seems you can\'t decide your life properly"</div>';
+      setTimeout(closeSite, 2400);
+    }
+  }
+  function showQ10() {
+    if (q10Idx >= q10List.length) {
+      endGame();
+      return;
+    }
+    const m = Math.floor(timeLeft / 60);
+    const s = String(timeLeft % 60).padStart(2, "0");
+
+    elLayer.textContent = "THE FALSE END [" + (q10Idx + 1) + "]";
+    elQ.style.color = "var(--text)";
+    elQ.textContent = q10List[q10Idx];
+    elHint.textContent = "";
+    elExtra.innerHTML = "";
+
+    const bar = document.createElement("div");
+    bar.id = "timerBar";
+    bar.className = "timer-bar";
+    bar.textContent = "TIME LEFT: " + m + ":" + s;
+    elExtra.appendChild(bar);
+
+    const grid = document.createElement("div");
+    grid.className = "choice-grid";
+    const list = [
+      { label: "I Know", code: "IK" },
+      { label: "I Don't Know", code: "IDK" },
+      { label: "Nope", code: "NOPE" },
+      { label: "Skip", code: "SKIP" }
+    ];
+    list.forEach((o) => {
+      grid.appendChild(
+        btn(o.label, "", () => {
+          q10Ans.push(o.code);
+          q10Idx++;
+          showQ10();
+        })
+      );
+    });
+    elExtra.appendChild(grid);
+  }
+
+  async function startEnd() {
+    mode = "END";
+    elGroup.style.display = "none";
+    elErr.textContent = "";
+
+    try {
+      const res = await fetch("https://etoni-core.etoni1276.workers.dev/api/verify/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "GET_Q10" })
+      });
+      const data = await res.json();
+      q10List = data.q10 || [];
+    } catch (e) {
+      q10List = [];
+    }
+
+    let m = 0;
+    function step() {
+      if (m >= monologueList.length) {
+        timeLeft = 120;
+        q10Idx = 0;
+        q10Ans = [];
+        timerRef = setInterval(() => {
+          timeLeft--;
+          const bar = document.getElementById("timerBar");
+          if (bar) {
+            bar.textContent =
+              "TIME LEFT: " +
+              Math.floor(timeLeft / 60) +
+              ":" +
+              String(timeLeft % 60).padStart(2, "0");
+          }
+          if (timeLeft <= 0) {
+            clearInterval(timerRef);
+            closeSite();
+          }
+        }, 1000);
+        showQ10();
+        return;
+      }
+      elLayer.textContent = m === 0 ? "TERMINATION" : "...";
+      elQ.style.color = m === 0 ? "var(--null)" : "var(--danger)";
+      elQ.textContent = monologueList[m];
+      elHint.textContent = "";
+      elExtra.innerHTML = "";
+      m++;
+      setTimeout(step, 2400);
+    }
+    step();
+  }
+
+  function triggerAnomaly() {
+    elInput.disabled = true;
+    elBtn.disabled = true;
+    elGroup.style.display = "none";
+    elErr.textContent = "";
+    elTop.textContent = "SYSTEM ALERT";
+    elLayer.textContent = "LOCKDOWN";
+    elQ.style.color = "var(--danger)";
+    elQ.textContent = "DETECT ANOMALY CODES";
+    elHint.textContent = "[Payload isolated. Rerouting target...]";
+    setTimeout(showGate, 1600);
+  }
+
+  elInput.addEventListener("input", () => {
+    if (mode === "AUTH" && hasAnomaly(elInput.value)) triggerAnomaly();
+  });
+
+  async function submit() {
+    const val = elInput.value.trim();
+    if (!val) return;
+
+    if (mode === "AUTH") {
+      if (hasAnomaly(val)) {
+        triggerAnomaly();
+        return;
+      }
+      elBtn.disabled = true;
+      try {
+        const res = await fetch("https://etoni-core.etoni1276.workers.dev/api/verify/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "AUTH", val })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.type === "VAULT") {
+          elBtn.disabled = false;
+          showVault();
+          return;
+        }
+        if (res.ok && data.type === "PHASE2" && data.url) {
+          const p2Token = btoa("DETER12_SURVIVOR:" + Date.now());
+	   window.location.href = data.url + "?t=" + encodeURIComponent(p2Token);
+          return;
+        }
+      } catch (e) {}
+
+      elErr.textContent = "Invalid key. Redirecting to Gate...";
+      elInput.disabled = true;
+      elBtn.disabled = true;
+      setTimeout(showGate, 1000);
+      return;
+    }
+
+    if (mode === "STAGE") {
+      elBtn.disabled = true;
+      try {
+        const res = await fetch("https://etoni-core.etoni1276.workers.dev/api/verify/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "SUBMIT_STAGE", idx, val, prevCode })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          elErr.textContent = data.err || "Invalid input.";
+          elBtn.disabled = false;
+          return;
+        }
+
+        if (data.end) {
+          monologueList = data.monologue || [];
+          startEnd();
+          return;
+        }
+
+        idx = data.nextIdx;
+        renderStage(data.stage, data.code);
+      } catch (e) {
+        elErr.textContent = "Transmission error.";
+        elBtn.disabled = false;
+      }
+    }
+  }
+
+  elBtn.addEventListener("click", submit);
+  elInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submit();
+  });
+  elInput.focus();
+})();

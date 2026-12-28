@@ -128,7 +128,13 @@ for g in gaps:
     elif punct == '.': out += MORSE.get(cur, '#') + ' '; cur = ''
     if spaces == 1: cur += '.'
     elif spaces == 2: cur += '-'
-R[4] = dict(p1=p1, p2=p2, lorem=out.strip(), year=64 * 16,
+# the tail of paragraph 2 ("Xofv - zj, yd, xv, wi, vg, ub") is only Atbashed, not QWERTY-coded:
+# Atbash gives "CLUE - AQ, BW, CE, DR, ET, FY" = the first six rows of the QWERTY table (A->Q, B->W, ...)
+clue4_raw = P[1][P[1].index('Xofv'):]
+clue4 = atbash(clue4_raw).upper()
+pairs4 = re.findall(r'\b([A-Z])([A-Z])\b', clue4.split('-', 1)[1])
+R[4] = dict(p1=p1, p2=p2, lorem=out.strip(), year=64 * 16, clue_raw=clue4_raw, clue_atbash=clue4,
+            clue_pairs=[a + b for a, b in pairs4], clue_is_qwerty_table=all(QW[A.index(a)] == b for a, b in pairs4),
             note='8^2 = 4^3 = 64; 2^4 = 4^2 = 16; 64 x 16 = 1024 = birth year of Magnus the Good, king of Norway (1035) and Denmark (1042)')
 
 # ---------------- Challenge 5 -------------------------------------------------------------
@@ -188,6 +194,15 @@ if len(body7) == 81:
     seq = ''.join(gq[p] for p in sp)
     rings = [w for w in seq.split('X') if w]
 R[7] = dict(qr=q7, grid=[body7[i:i+9] for i in range(0, len(body7), 9)], spiral_words=rings)
+# 2026-12-26: triangles read along their diagonals -> 4 pieces + "CLUE n:a,b" -> zigzag -> alturl link
+import ch07_zigzag
+if len(body7) == 81:
+    tri7, pieces7, M7, zig7 = ch07_zigzag.solve(body7)
+    R[7].update(triangles={'TRBL'[k]: v for k, v in tri7.items()},
+                pieces=[dict(n=n, content=pieces7[n][0], clue=pieces7[n][1], triangle='TRBL'[pieces7[n][2]]) for n in (1, 2, 3, 4)],
+                matrix=M7, zigzag=zig7, zigzag_first_version=ch07_zigzag.solve(ch07_zigzag.Q1)[3],
+                url='https://alturl.com/p749b', redirect='http://www.youtube.com/watch?v=oHg5SJYRHA0',
+                redirect_checked='2026-12-26 (HTTP 302); alturl.com/p479b (first-version digits) gives no redirect')
 
 # ---------------- Challenge 8 -------------------------------------------------------------
 t = post(8, 'vgiata'); L = code_blocks(t)[0]
@@ -198,6 +213,11 @@ tri = {k * (k + 1) // 2 for k in range(1, 60)}
 hidden = ''.join(c for i, c in enumerate(body8, 1) if i in tri)
 hexs = ''.join(c for i, c in enumerate(body8, 1) if i not in tri)
 R[8] = dict(decimal_text=s8, termial_text=hidden, hex=hexs, ct_bytes=len(bytes.fromhex(hexs)))
+# 2026-12-26: key "puzzle" (after "hsifwolb-"), hex reversed, Blowfish ECB -> Dvorak -> pairs reversed -> alternate chars
+import ch08_blowfish
+R[8].update(ch08_blowfish.solve(hexs, hidden))
+R[8]['anagrams'] = {'CRATE': 'CATERS', 'TREES': 'STEER(ING)', 'TRIANGLE': 'INTEGRAL', 'POST': 'SPOT'}
+R[8]['answer'] = 'they are all anagrams: crate/caters, trees/steer(ing), triangle/integral, post/spot'
 
 # ---------------- Challenge 9 -------------------------------------------------------------
 az = open(os.path.join(ROOT, 'results', 'ch09_aztec_text.txt'), encoding='utf-8').read().strip()
@@ -213,6 +233,14 @@ from collections import Counter
 tok = Counter(az.split(' CLUE')[0].split())
 R[9] = dict(aztec_tokens=dict(tok), aztec_clue=az[az.index('CLUE'):], lsb=lsb, lsb_reversed=lsb[::-1],
             stream_odd_rev=lsb[1::2][::-1], stream_even_rev=lsb[0::2][::-1])
+# 2026-12-26: the LSB text reversed is HINT:EULC + groups of 4 [x, filler, y, y] + HINT->IT
+rv = lsb[::-1]
+g9 = [rv[i:min(i + 4, len(rv) - 8)] for i in range(9, len(rv) - 8, 4)]
+R[9].update(lsb_groups=g9, lsb_message=''.join(x[0] + x[2] for x in g9 if len(x) == 4) + (g9[-1][0] if len(g9[-1]) < 4 else ''),
+            lsb_filler=''.join(x[1] for x in g9 if len(x) == 4), lsb_head=rv[:9], lsb_tail=rv[-8:])
+import ch09_tap_phi
+R[9].update(ch09_tap_phi.decode(az))
+R[9]['answer'] = 'cut every tablet in half and take one half of each (one acid + one base -> one tablet of salt)'
 
 # ---------------- Challenge 10 ------------------------------------------------------------
 flat = [c for row in CH10 for c in row]
@@ -249,8 +277,45 @@ bits = mb.replace('.', '0').replace('-', '1')
 asc = ''.join(chr(int(bits[i:i+8], 2)) for i in range(0, len(bits) - 7, 8))
 qdec = ''.join(A[QW.index(c)] if c in QW else c for c in asc)
 spam = open(os.path.join(ROOT, 'results', 'ch12_spam_decoded_nagasaki.txt'), encoding='utf-8').read().strip()
-R[12] = dict(morse_bits=len(mb), ascii=asc, qwerty_decoded=qdec, spammimic_password='Nagasaki',
-             spammimic_out=spam, spam_atbash=atbash(spam), segments=re.split(r'(\d)', spam[:spam.index('CLUE')]))
+# the Morse-layer clue is five rows of the QWERTY table: V->C, W->V, X->B, Y->N, Z->M
+clue12 = asc[asc.index('CLUE:') + 5:]
+pairs12 = [clue12[i:i + 2] for i in range(0, len(clue12), 2)]
+# spammimic output: 324 = 18 x 18 characters, then the plain clue "CLUESECRETVIGNEREREVERSE"
+N12 = 18
+grid_body = spam[:spam.index('CLUE')]
+assert len(grid_body) == N12 * N12
+out_rows = [grid_body[i * N12:(i + 1) * N12] for i in range(N12)]
+square = [r[::-1] for r in out_rows]              # each output row is a grid row read right to left
+def spiral_cw(n):
+    path, top, left, bot, right = [], 0, 0, n - 1, n - 1
+    while top <= bot and left <= right:
+        path += [(top, c) for c in range(left, right + 1)]
+        path += [(r, right) for r in range(top + 1, bot + 1)]
+        if top < bot: path += [(bot, c) for c in range(right - 1, left - 1, -1)]
+        if left < right: path += [(r, left) for r in range(bot - 1, top, -1)]
+        top += 1; left += 1; bot -= 1; right -= 1
+    return path
+path12 = spiral_cw(N12)
+spiral_raw = ''.join(square[r][c] for r, c in path12)
+spiral_plain = atbash(spiral_raw)
+centre_clue = spiral_raw[spiral_raw.rindex('CLUE'):]      # left un-Atbashed at the centre of the spiral
+riddle_text = spiral_plain[:spiral_raw.rindex('CLUE')]
+riddles = [x for x in re.split(r'LETTER(\d)', riddle_text) if x]
+riddles = [(int(riddles[i]), riddles[i + 1]) for i in range(0, len(riddles), 2)]
+ANSWERS = {1: 'BLOOD', 2: 'RING', 3: 'WIND', 4: 'LAUGHTER', 5: 'TEAPOT'}
+secret = ''.join(ANSWERS[n][n - 1] for n, _ in riddles)
+gs = json.load(open(os.path.join(ROOT, 'results', 'ch12_grid_search.json')))
+R[12] = dict(morse_bits=len(mb), ascii=asc, qwerty_decoded=qdec, first_word_raw=asc.split()[0],
+             first_word=qdec.split()[0], first_word_max_letter=max(qdec.split()[0]),
+             clue_pairs=pairs12, clue_is_qwerty_table=all(QW[A.index(a)] == b for a, b in pairs12),
+             spammimic_password='nagasaki', spammimic_out=spam, spam_atbash=atbash(spam),
+             segments=re.split(r'(\d)', spam[:spam.index('CLUE')]), tail_clue=spam[spam.index('CLUE'):],
+             out_rows=out_rows, square=square, square_atbash=[atbash(r) for r in square],
+             spiral_path=path12, spiral_raw=spiral_raw, spiral_plain=spiral_plain, centre_clue=centre_clue,
+             riddles=riddles, answers=ANSWERS, secret=secret,
+             score_atbash_only=round(gs['baseline_atbash_score'], 3), score_spiral=gs['winner']['score'],
+             score_english_sample=round(gs['english_sample_score'], 3),
+             best_h1=gs['H1']['top'][0], n_routes=gs['H1']['n_tested'] + gs['H2']['n_tested'])
 
 json.dump(R, open(os.path.join(ROOT, 'results', 'results.json'), 'w'), indent=1, ensure_ascii=False)
 for k, v in R.items():

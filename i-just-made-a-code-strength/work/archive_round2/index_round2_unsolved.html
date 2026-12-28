@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNSOLVED: "I just made a code, and I'm curious to see how strong it is" (r/codes 1g0c15g), a home-made glyph script with Pitman-like vowel marks</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#6b3fa0;--blue:#2a6f97;--bad:#a63d2a;--bad-soft:#f8e3dc;--warn:#a16207;--warn-soft:#fbefd0;--good:#2f7d4f;--good-soft:#e1f1e7;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1160px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:40px}
+a{color:var(--blue)}
+.status{display:inline-block;background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);border-radius:6px;padding:5px 10px;font-weight:700;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.mono{font-family:var(--mono);font-size:13px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;font:12.5px/1.6 var(--mono)}
+.result{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:8px;padding:12px 18px;margin-top:14px}
+.result p{margin:6px 0}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin-top:22px}
+nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px}
+@media (max-width:700px){nav.toc ol{columns:1}}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:4px;font-size:14px;margin:10px 0}
+.good{background:var(--good-soft);border-left:4px solid var(--good);padding:8px 12px;border-radius:4px;font-size:14px;margin:10px 0}
+figure{margin:12px 0}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block;background:#fff}
+figure img.px{image-rendering:pixelated}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.L{font:700 18px var(--mono);color:var(--accent);text-align:center;width:44px}
+svg.mini{height:34px;width:auto;vertical-align:middle}
+svg.mini line,svg.mini circle.r{stroke:#222;stroke-linecap:butt;fill:none}
+svg.mini circle.f{fill:#222}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.keygrid .k{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.keygrid .k b{font:700 15px var(--mono);color:var(--accent);width:16px}
+.keygrid .k span.c{font-size:11px;color:var(--muted);width:22px;text-align:right}
+.keygrid .k input{width:34px;font:600 15px var(--mono);text-align:center;padding:2px}
+.keygrid .k.hl{border-color:#c48a00;background:#fff6d8}
+/* visualizer */
+.stage{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#b4b4b4}
+.stage svg{display:block;width:100%;height:auto}
+#ov line{stroke:#6b3fa0;stroke-width:6;stroke-linecap:round}
+#ov circle.r{stroke:#6b3fa0;stroke-width:4.5;fill:none}
+#ov circle.f{fill:#6b3fa0}
+#ov rect.dash{fill:#6b3fa0}
+.stage.noimg image{display:none}
+.stage.noimg{background:#fcfcf8}
+.stage.noov #ov{display:none}
+#hits rect{fill:transparent;stroke:none;cursor:pointer}
+#hits rect.hl{fill:#ffd54a55;stroke:#c48a00;stroke-width:3}
+#hits rect.hl2{fill:#ff6b6b55;stroke:#c62828;stroke-width:4}
+#lbl text{font:700 30px var(--mono);fill:#1d2b8f;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.stage.nolbl #lbl{display:none}
+.controls{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.vizlow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:10px}
+@media (max-width:900px){.vizlow{grid-template-columns:1fr}}
+.rline{font:16px/1.9 var(--mono);white-space:pre-wrap;word-break:break-word}
+.rline .ln{color:var(--muted);font-size:11px;margin-right:6px}
+.rline .lt{cursor:pointer;border-radius:3px;padding:0 1px}
+.rline .lt.hl{background:#ffd54a88}
+.rline .lt.hl2{background:#ff6b6b88}
+.rline .pd{color:#c62828}
+.detail{font-size:14px;min-height:120px}
+.detail svg.mini{height:70px}
+.detail .big{font:700 28px var(--mono);color:var(--accent);margin:0 10px}
+/* codec */
+.codec textarea{width:100%;font:14px/1.5 var(--mono);padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.codec .out{font:16px/1.8 var(--mono);white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px}
+.strip{background:#fcfcf8;border:1px solid var(--line);border-radius:6px;padding:6px;overflow-x:auto}
+.strip line{stroke:#222;stroke-width:6;stroke-linecap:round}
+.strip circle.r{stroke:#222;stroke-width:4.5;fill:none}
+.strip circle.f{fill:#222}
+.strip rect.dash{fill:#222}
+.builder{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.builder svg{width:190px;height:170px;background:#fcfcf8;border:1px solid var(--line);border-radius:6px}
+.builder .seg{stroke:#ddd;stroke-width:6;stroke-linecap:round}
+.builder .seg.on{stroke:#222}
+.builder .hit{stroke:transparent;stroke-width:16;cursor:pointer}
+.builder .slot{fill:#eee;stroke:#ccc;cursor:pointer}
+button{font:13px -apple-system,Segoe UI,sans-serif;padding:4px 10px;border:1px solid #c9c3b5;border-radius:5px;background:#fff;cursor:pointer}
+button:hover{background:var(--soft)}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:6px 0}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0}
+footer{max-width:1160px;margin:50px auto 30px;padding:0 22px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>UNSOLVED: "I just made a code, and I'm curious to see how strong it is."</h1>
+<div class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/1g0c15g/i_just_made_a_code_and_im_curious_to_see_how/">1g0c15g</a> by <a href="https://www.reddit.com/user/friendlyseraph/">u/friendlyseraph</a>, 10 October 2024. The image was deleted from Reddit. The full-resolution original was supplied by the repo owner on 21 December 2026, and this report is built on it.</div>
+<div class="status">UNSOLVED: exact transcription, but no reading found</div>
+
+<div class="result" id="result">
+<p><b>Answer:</b> not deciphered. The text is now known exactly. It has 7 lines and 38 words and is made of 85 square glyphs (28 shapes). Between the glyphs sit 60 small columns of marks, using 38 hollow rings, 27 filled dots and 20 short ticks. There are also 8 short underline dashes (see <a href="#transcription">transcription</a>). The marks behave like vowel signs: a mark column almost never touches another one (2% of neighbours), and glyphs and columns alternate the way consonants and vowels do. Their layout (three positions, each with a light dot, a heavy dot or a dash) closely resembles the vowel marks of Pitman shorthand.</p>
+<p><b>Method:</b> I ran word-aware solvers on 13 ways of cutting the text into symbols, under four language models: English spelling, English spelling with vowel clusters, CMUdict phonemes, and naive phonetic spelling. Each test was calibrated with English control texts of the same shape. None comes close. For example, reading A (every glyph and every mark column is one symbol) scores <b>-341.9</b>. English controls score -255.6 … -257.6 (90–97% recovered), and shuffled copies of the real text score -383.1 … -401.4. The <a href="#method">method section</a> has all results.</p>
+<p><b>Thumbnail check:</b> the earlier reconstruction from Reddit's 140×78 thumbnail was right on 82 of 85 glyphs. The other three are not errors. The supplied image is the edited version of the post: three <code>\</code> glyphs became underlined <code>/</code> glyphs, and the start of line 5 changed. The thumbnail shows the first version (<a href="#validation">validation</a>).</p>
+<p><b>Status:</b> UNSOLVED. The script looks designed, perhaps phonemic like shorthand, but the plaintext rules are not recoverable from 38 words without a hint from the author.</p>
+</div>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+<li><a href="#result">Result</a></li>
+<li><a href="#post">The post and its two image versions</a></li>
+<li><a href="#image">The original image</a></li>
+<li><a href="#transcription">Transcription</a></li>
+<li><a href="#validation">Thumbnail reconstruction vs the original</a></li>
+<li><a href="#inventory">Symbol inventory and key table</a></li>
+<li><a href="#viz">Visualizer</a></li>
+<li><a href="#codec">Encoder / decoder and key tester</a></li>
+<li><a href="#method">How it was analysed</a></li>
+<li><a href="#deadends">Dead ends with scores</a></li>
+<li><a href="#sources">Sources and credits</a></li>
+<li><a href="#open">Open questions</a></li>
+</ol></nav>
+</header>
+<main>
+
+<section id="post">
+<h2>The post and its two image versions</h2>
+<p>u/friendlyseraph posted the same title twice, four minutes apart. The second post carries the image and one line of text, <code>V sbyybjrq gur ehyrf</code>, which is ROT13 for "I followed the rules". That probably answers the subreddit's posting rules: the first post was a bare image. The image was replaced at 07:12 UTC. Later every copy was deleted from Reddit, and no web archive saved one.</p>
+<table>
+<tr><th>Time (UTC, 2024-10-10)</th><th>Event</th><th>Source</th></tr>
+<tr><td>05:44:16</td><td>First post <a href="https://www.reddit.com/r/codes/comments/1g0bz1p/">1g0bz1p</a>, an image link <code>i.redd.it/bygdg92c9vtd1.png</code> (1920×1080). Deleted later.</td><td>local r/codes index</td></tr>
+<tr><td>05:48:21</td><td>Repost <a href="https://www.reddit.com/r/codes/comments/1g0c15g/i_just_made_a_code_and_im_curious_to_see_how/">1g0c15g</a> with inline image <code>5dchlysqavtd1.png</code> and thumbnail <code>hrBXv2rab4…</code></td><td>local index, PullPush</td></tr>
+<tr><td>05:48:22</td><td>AutoModerator's standard reminder</td><td>PullPush</td></tr>
+<tr><td>07:12:44</td><td>Post edited. The page metadata now names image <code>lpobk2pupvtd1</code>.</td><td>Wayback 07:13:59</td></tr>
+<tr><td>07:15:43</td><td>u/Dramatic_Stock5326: "Share the code and someone can try to crack it"</td><td>PullPush</td></tr>
+<tr><td>07:22:18</td><td>u/friendlyseraph: "The code is what's in the image 😉 Good luck!"</td><td>PullPush</td></tr>
+<tr><td>08:25:04</td><td>u/Dramatic_Stock5326: "Oh I can't see an image in the post, might just be my Reddit tripping lol"</td><td>PullPush</td></tr>
+</table>
+<p class="small muted">The thumbnail was made at 05:48 from the first image. The supplied 1920×1080 PNG matches the thumbnail everywhere except four small regions (<a href="#validation">validation</a>), so it is the edited image, most likely <code>lpobk2pupvtd1</code>. No comment holds a hint or a solution. The OP's other activity could not be checked: Arctic Shift returned error 1033 and PullPush timed out on author queries, both again on 2026-12-21.</p>
+</section>
+
+<section id="image">
+<h2>The original image</h2>
+<figure><img src="src/user-supplied/original_1920x1080.png" alt="the cipher: seven lines of square glyphs made of straight strokes, with small rings, dots and ticks between them"><figcaption>The image at full resolution, 1920×1080 (<a href="src/user-supplied/original_1920x1080.png">src/user-supplied/original_1920x1080.png</a>), supplied by the repo owner. Black on flat grey, drawn digitally: every stroke is 6 px wide and every glyph cell is 73.5 px square.</figcaption></figure>
+</section>
+
+<section id="transcription">
+<h2>Transcription</h2>
+<h3>What is in the image</h3>
+<dl class="kv">
+<dt>Glyphs (85)</dt><dd>A square cell with full-length strokes on a 3×3 lattice. <code>T</code> <code>M</code> <code>B</code> are the top, middle and bottom bars; <code>L</code> <code>C</code> <code>R</code> the left, centre and right verticals; <code>D</code> the backslash and <code>U</code> the slash. There are 28 shapes. 21 of them make up the main text. The other 7 (<code>LB TRCB DU TDU U RB C</code>) appear only in the two "underline words".</dd>
+<dt>Mark columns (60)</dt><dd>Small marks in the narrow gap between glyphs, stacked in up to three slots: top, middle and bottom. Each mark is a hollow ring <code>o</code>, a filled dot <code>*</code> or a short vertical tick <code>|</code>. Ticks only occur at the top or bottom. A column is written <code>[t m l b]</code>, e.g. <code>[o..|]</code> = ring at the top and tick at the bottom.</dd>
+<dt>Low marks (8)</dt><dd>A single dot or ring at about ⅘ of the cell height (slot <code>l</code>). These are <code>[..*.]</code> ×5 and <code>[..o.]</code> ×3. Five end a sentence or clause, and three sit inside the first word of line 3 (<code>LU [*...] . TD [*...] . [*...] .</code>), like an abbreviation "x.y.z.". They are treated as punctuation.</dd>
+<dt>Underlines (8 dashes)</dt><dd>One or two short dashes under a glyph, written <code>_1</code> / <code>_2</code>. They occur only in the two words <code>LB TRCB DU_1 TDU U_2</code> (end of line 2) and <code>LB_2 DU RB TDU U_1 C U_2</code> (start of line 4), the same words the OP changed in the edit.</dd>
+</dl>
+<h3>The text (<a href="results/transcription_orig_v1.txt">results/transcription_orig_v1.txt</a>)</h3>
+<pre>L1: TLU@75 TR@172 [o*.*]@264 TRB@283 [...*]@376 | [|...]@472 BD@491 | TLBU@651 TLD@747 [.*.o]@840 TRB@859 [|*..]@952 TMD@971 [|*..]@1064 TR@1083 [.*.o]@1175 D@1197 [*...]@1287 | TLRD@1403 [o..|]@1495 TU@1515 | TU@1675 [|..o]@1768
+L2: TLRM@75 [o..o]@168 TRD@187 | LU@347 [o...]@440 D@461 | LU@619 [o..|]@712 TLD@731 D@829 | [|...]@984 D@1005 | LB@1163 TRCB@1258 DU_1@1356 TDU@1449 U_2@1547
+L3: LU@75 [*...]@168 [..*.]@200 TD@220 [*...]@312 [..*.]@344 [*...]@376 [..*.]@408 | [o..o]@503 D@525 TRB@619 | TU@781 [|..o]@874 | TLRM@958 [o..o]@1050 TRD@1070 | TRB@1230 [*..|]@1322 TRB@1342 | [|...]@1498 D@1520
+L4: LB_2@75 DU@173 RB@267 TDU@361 U_1@460 C@547 U_2@636 | [..*.]@759 | TLRM@874 [|...]@968 BD@987 | TL@1147 [.*.|]@1240 TLRMD@1259 [...o]@1350 TLD@1370 | [..o.]@1494
+L5: [o..o]@72 TLD@91 [.*..]@184 [|*..]@216 TD@233 TU@329 [o..|]@421 D@443 | [..o.]@567 | LRBU@681 [...|]@774 BD@793 | TRB@953 [.*.o]@1045 TD@1065 [o...]@1157 D@1179 [.*..]@1269 TRB@1289 [|...]@1382 TRB@1401 | [.o..]@1525 | [o..|]@1592 TLD@1611 | TD@1770 [...*]@1863
+L6: TR@74 [o*..]@166 TBD@188 [...o]@280 D@302 TRB@398 | TLRM@554 [o..o]@648 BD@666 | [|...]@822 TU@842 | [.o..]@965 | TL@1017 TLD@1113 [...|]@1206 LD@1227 | TLBD@1385 [.*.*]@1477 TBD@1498 TLD@1593 [...o]@1686 TD@1706 | [..o.]@1830
+L7: TLRMD@74 [...o]@168 | TR@266 [o..o]@358 TD@378 TU@474 | TLBD@633 [|...]@726 RD@748 | [...o]@904 TRD@924 | [o..o]@1080 TLRD@1100 [.*..]@1192 [...o]@1224 D@1246 BD@1340 | [..*.]@1464
+</pre>
+<h3>Labelled reading</h3>
+<p>Reading A, with every glyph and every mark column relabelled A…w by frequency. <code>.</code> and <code>°</code> are the low punctuation dot and ring. The labels are names only (<a href="#inventory">table</a>).</p>
+<pre>L1  eJfBS CI gDNBOhOJNAK TLF FU
+L2  MEP QVA QLDA CA ijkWX
+L3  QK.GK.K. EAB FU MEP BlB CA
+L4  mnoWpqX . MCI YrZHD °
+L5  EDROGFLA ° saI BNGVARBCB b LD GS
+L6  JtcHAB MEI CF b YDau dvcDHG °
+L7  ZH JEGF dCw HP ETRHAI .</pre>
+<h3>How it was made and checked</h3>
+<ol>
+<li>Connected components of the dark pixels (<code>work/orig_components.py</code>) gave 85 glyph components. 84 have a bounding box of 74–80 px square, and one is a lone vertical bar (the glyph <code>C</code>). There were 93 small ones: 38 rings with fill 0.6, 27 dots with fill 0.8, 20 ticks of 6×23 px and 8 dashes of 23×6 px. No mark touches a glyph.</li>
+<li>For each glyph, ink was sampled along the 8 lattice segments, skipping the corners and the crossing points (<code>work/orig_transcribe.py</code>). Every segment scored either 1.0 (present) or at most 0.46 (absent, a spill-over from crossing strokes), so no glyph is in doubt.</li>
+<li>Marks were assigned a slot from their height (top −0.07, middle 0.50, low 0.84, bottom 1.06–1.08 cell heights). They were grouped into columns by x, and the columns and glyphs into words by gaps over 45 px (<code>work/orig_units.py</code>).</li>
+<li>Check: re-rendering the transcription and comparing it with the image leaves no unexplained ink beyond 2–4 px offsets on a few diagonals (<code>work/orig_verify.py</code>).</li>
+</ol>
+</section>
+
+<section id="validation">
+<h2>Thumbnail reconstruction vs the original</h2>
+<p>Before the original was available, this report rebuilt the text from Reddit's 140×78 thumbnail (13.7 original pixels per thumbnail pixel) with a forward model of strokes and dots (<code>work/model.py</code>, <code>work/local_test.py</code>). That transcription is kept in <a href="results/transcription_v1.txt">results/transcription_v1.txt</a>. Compared with the original (<code>work/compare_thumb_orig.py</code>, <a href="results/thumb_vs_orig.json">results/thumb_vs_orig.json</a>):</p>
+<div class="good"><ul style="margin:0">
+<li><b>Glyphs:</b> 82 of 85 stroke sets are identical. The 3 that differ (<code>U</code> read as <code>D</code>) are real differences between the two image versions, not misreadings.</li>
+<li><b>Rings and dots:</b> 35 of 38 rings and 26 of 27 dots were found in the right slot. Of the 4 missed, 3 sit in the start of line 5, which the OP redrew. The thumbnail cannot tell a ring from a dot.</li>
+<li><b>Ticks and dashes:</b> the 20 ticks and 8 dashes were invisible at thumbnail size. The model had no tick element, and one tick was read as a dot.</li>
+<li><b>False marks:</b> 2, both in the redrawn start of line 5.</li>
+</ul></div>
+<figure><img src="img/thumb_validation.png" alt="three panels: the thumbnail, the reconstruction rendered at thumbnail size, and the supplied original shrunk to the same size, with four red boxes where the image versions differ"><figcaption>A: the thumbnail. B: the thumbnail transcription rendered through the forward model. C: the supplied original shrunk to 140×78. Red boxes mark the four places where the edited image differs from the thumbnail's version: three <code>\</code> glyphs replaced by <code>/</code> with underline dashes (L2 end, L4 word 1 twice), and the first word of line 5, where a column was added and the first column changed. Shift-correlation per line shows a 2-pixel jump in line 5 after the added column (0.11 → 0.87).</figcaption></figure>
+</section>
+
+<section id="inventory">
+<h2>Symbol inventory and key table</h2>
+<p><b>No key was found.</b> The table lists the 49 symbol kinds of reading A, which are 31 glyph forms (counting underline variants) and 18 mark columns, plus the two punctuation marks. It maps each to its label and back. The <a href="#codec">key tester</a> uses the same labels.</p>
+<div class="twocol">
+<div><h3>Symbol → label</h3><table id="tabS2L"><tr><th>Symbol</th><th>Notation</th><th>Label</th><th class="n">Count</th><th>Words (labels)</th></tr></table></div>
+<div><h3>Label → symbol</h3><table id="tabL2S"><tr><th>Label</th><th>Symbol</th><th>Notation</th><th class="n">Count</th></tr></table></div>
+</div>
+</section>
+
+<section id="viz">
+<h2>Visualizer</h2>
+<p>Hover over any glyph or mark column in the image to highlight every copy of that symbol, in the image and in the reading. Click to pin a symbol. The overlay is the transcription redrawn from its notation. Turn the image off to see it alone.</p>
+<div class="stage" id="stage"><svg viewBox="0 0 1920 1080" id="vsvg" xmlns="http://www.w3.org/2000/svg">
+<image href="src/user-supplied/original_1920x1080.png" x="0" y="0" width="1920" height="1080"/>
+<g id="ov"></g><g id="lbl"></g><g id="hits"></g></svg></div>
+<div class="controls">
+<label><input type="checkbox" id="cbImg" checked> original image</label>
+<label><input type="checkbox" id="cbOv"> transcription overlay</label>
+<label><input type="checkbox" id="cbLbl"> labels</label>
+</div>
+<div class="vizlow">
+<div class="card"><b>Reading (labels)</b><div id="reading"></div></div>
+<div class="card detail" id="detail"><span class="muted">Hover a symbol…</span></div>
+</div>
+</section>
+
+<section id="codec" class="codec">
+<h2>Encoder / decoder and key tester</h2>
+<p>There is no known key, so this tool lets you test one. Type a letter (or several, e.g. <code>th</code>) for any symbol. The whole message decodes as you type, with <code>_</code> for symbols you have not assigned. The encoder runs the key backwards. The notation renderer and the glyph builder draw new text in the same style.</p>
+<div style="margin:6px 0 8px"><button id="kLabels">fill with labels A…w</button> <button id="kClear">clear key</button> <span class="small muted">Key as text: </span><input id="kText" style="width:380px;font:12px var(--mono)" placeholder="D=t [o..o]=a TRB=n …"> <button id="kApply">apply</button></div>
+<div class="keygrid" id="keygrid"></div>
+<h3>Decoded message</h3>
+<div class="out" id="decoded"></div>
+<h3>Encode plain text with the current key</h3>
+<textarea id="plain" rows="2" placeholder="type text; spaces become word gaps, '.' the low dot"></textarea>
+<div style="margin:6px 0"><button id="encBtn">encode → notation and glyphs</button> <span class="small muted" id="encMsg"></span></div>
+<h3>Notation → glyphs</h3>
+<textarea id="nota" rows="3">TLRM [o..o] TRD | LU [o...] D | LU [o..|] TLD D | [|...] D | LB TRCB DU_1 TDU U_2</textarea>
+<div style="margin:6px 0"><button id="renderBtn">render</button> <button id="decNota">decode with current key</button> <span class="out" id="notaDec" style="display:inline-block;min-height:0;padding:2px 8px"></span></div>
+<div class="strip" id="strip"></div>
+<h3>Glyph builder</h3>
+<div class="builder">
+<svg viewBox="-20 -20 170 150" id="bsvg"></svg>
+<div><div>Glyph: <code id="bname">(empty)</code> &nbsp; Column: <code id="cname">[....]</code></div>
+<div style="margin-top:6px"><button id="bDash">underline dashes: 0</button> <button id="bAddG">append glyph</button> <button id="bAddD">append mark column</button> <button id="bGap">append word gap</button> <button id="bClr">clear builder</button></div>
+<div class="small muted" style="margin-top:6px">Click the strokes of the square to toggle them. Click the four slots of the column on the right to cycle through empty, ring, dot and tick (the low slot takes a ring or a dot).</div></div>
+</div>
+</section>
+
+<section id="method">
+<h2>How it was analysed</h2>
+<h3>1. Structure</h3>
+<ul>
+<li><b>Consonant/vowel-like alternation.</b> In reading A, neighbouring pairs inside words are glyph–column or column–glyph 78% of the time, glyph–glyph 20% and column–column 2%. English letters, with vowels as V, give CV+VC 72%, CC 23% and VV 5%. In running English, about 38% of letters are vowels. Here 52 of 137 symbols (38%) are columns, 12 columns start a word and 8 end one.</li>
+<li><b>A Pitman-like mark system.</b> There are three positions (top, middle, bottom) and three kinds of mark (light hollow dot, heavy filled dot, dash or tick). That is the layout of the vowel signs in Pitman shorthand. Single marks seen: <code>bo</code> 18, <code>to</code> 15, <code>m*</code> 13, <code>t|</code> 12, <code>b|</code> 8, <code>t*</code> 5, <code>b*</code> 4, <code>mo</code> 2. Columns with two or three marks, such as <code>[o..o]</code> ×7 and <code>[o..|]</code> ×4, look like diphthongs.</li>
+<li><b>Glyph inventory.</b> The main text uses 21 glyph shapes, about the number of English consonants (21 letters, 24 phonemes). The shapes do not look like Latin letters, apart from perhaps <code>TLRM</code> ≈ A. Shapes come in pairs that differ by one stroke: <code>D/TD</code>, <code>BD/TBD</code>, <code>LD/TLD</code>, <code>RD/TRD</code>, <code>U/TU</code>, <code>LU/TLU</code>. That suggests a featural design, but there are too few tokens to work out the features.</li>
+<li><b>Two odd words.</b> <code>LB TRCB DU_1 TDU U_2</code> and <code>LB_2 DU RB TDU U_1 C U_2</code> have no mark columns, use 7 glyph shapes found nowhere else, and carry the only underline dashes. They might be names, numbers or another script. The OP corrected exactly these words in the edit.</li>
+<li><b>Repeats.</b> <code>TLRM [o..o] TRD</code> ×2, <code>TU [|..o]</code> ×2, <code>[|...] D</code> ×2 and <code>[.o..]</code> ×2 (a one-symbol word). Close variants include <code>TLRM [o..o] BD</code>, <code>TLRM [|...] BD</code>, <code>[|...] BD</code> and <code>[|...] TU</code>.</li>
+<li><b>Pigpen or tic-tac-toe ciphers</b> (a grid cell plus marks choosing a letter) are ruled out by the inventory. There would be at most 9 cell shapes, but there are 21 glyph shapes. Many shapes, like the lone diagonal <code>D</code>, are not cell outlines at all.</li>
+</ul>
+<h3>2. English-spelling solvers</h3>
+<p><code>work/wsolve.py</code> is a simulated-annealing solver for a homophonic key. Each word scores log(0.85·P<sub>dict</sub> + 0.15·P<sub>char5</sub>), from Norvig's <code>count_1w.txt</code> and a character 5-gram model. Every run used 8 restarts of 150,000 steps, with 4 worker processes (<code>work/run_orig.py</code>). The controls are English words of the same lengths, enciphered with the same number of symbol kinds. Real English sentences score about −1.7 to −2.0 per letter under this model (<code>count_1w.txt</code> is not stored here; download it into <code>work/</code> to rerun).</p>
+<table>
+<tr><th>Reading</th><th>Symbols are…</th><th class="n">n</th><th class="n">kinds</th><th class="n">Best</th><th class="n">Per symbol</th><th class="n">Shuffled nulls</th><th class="n">English controls</th></tr>
+<tr><td class="mono">A</td><td>every glyph (with its underline count) and every mark column is one symbol</td><td class="n">137</td><td class="n">49</td><td class="n"><b>-341.9</b></td><td class="n">-2.50</td><td class="n">-383.1 … -401.4</td><td class="n">-255.6 … -257.6 (90–97% recovered)</td></tr><tr><td class="mono">An</td><td>A without the two underline words (L2 w5, L4 w1)</td><td class="n">125</td><td class="n">39</td><td class="n"><b>-320.8</b></td><td class="n">-2.57</td><td class="n">-358.8 … -371.6</td><td class="n">-223.3 … -258.9 (91–99% recovered)</td></tr><tr><td class="mono">As</td><td>A, but a mark column reduced to which slots are filled (ring/dot/tick ignored)</td><td class="n">137</td><td class="n">38</td><td class="n"><b>-360.5</b></td><td class="n">-2.63</td><td class="n">-403.9 … -430.5</td><td class="n">-255.7 … -257.7 (97–99% recovered)</td></tr><tr><td class="mono">At</td><td>A, but a mark column reduced to the kinds of mark in it (slots ignored)</td><td class="n">137</td><td class="n">40</td><td class="n"><b>-356.2</b></td><td class="n">-2.60</td><td class="n">-397.6 … -416.3</td><td class="n">-252.8 … -258.5 (94–95% recovered)</td></tr><tr><td class="mono">Av</td><td>A with mark columns forced to vowels a e i o u y and glyphs to consonants</td><td class="n">137</td><td class="n">49</td><td class="n"><b>-346.4</b></td><td class="n">-2.53</td><td class="n">-383.1 … -401.4</td><td class="n">-255.6 … -257.6 (90–97% recovered)</td></tr><tr><td class="mono">Asv</td><td>As with slot patterns forced to vowels</td><td class="n">137</td><td class="n">38</td><td class="n"><b>-359.6</b></td><td class="n">-2.63</td><td class="n">-403.9 … -430.5</td><td class="n">-255.7 … -257.7 (97–99% recovered)</td></tr><tr><td class="mono">E</td><td>every single mark is a symbol, read top → middle → bottom</td><td class="n">162</td><td class="n">39</td><td class="n"><b>-446.6</b></td><td class="n">-2.76</td><td class="n">-479.9 … -493.6</td><td class="n">-276.0 … -281.6 (98–100% recovered)</td></tr><tr><td class="mono">Eb</td><td>as E, read bottom → top</td><td class="n">162</td><td class="n">39</td><td class="n"><b>-442.0</b></td><td class="n">-2.73</td><td class="n">-485.3 … -490.0</td><td class="n">-276.0 … -281.6 (98–100% recovered)</td></tr><tr><td class="mono">En</td><td>E without the two underline words</td><td class="n">150</td><td class="n">29</td><td class="n"><b>-426.5</b></td><td class="n">-2.84</td><td class="n">-472.9 … -483.6</td><td class="n">-247.9 … -262.9 (99–100% recovered)</td></tr><tr><td class="mono">Env</td><td>En with marks forced to vowels</td><td class="n">150</td><td class="n">29</td><td class="n"><b>-437.5</b></td><td class="n">-2.92</td><td class="n">-472.9 … -483.6</td><td class="n">-247.9 … -262.9 (99–100% recovered)</td></tr><tr><td class="mono">B</td><td>glyphs only (marks ignored)</td><td class="n">85</td><td class="n">28</td><td class="n"><b>-272.1</b></td><td class="n">-3.20</td><td class="n">-271.3 … -283.8</td><td class="n">-207.0 … -236.6 (75–98% recovered)</td></tr><tr><td class="mono">C</td><td>each mark column fused onto the glyph before it</td><td class="n">97</td><td class="n">63</td><td class="n"><b>-220.6</b></td><td class="n">-2.27</td><td class="n">-244.8 … -254.7</td><td class="n">-230.3 … -259.2 (48–62% recovered)</td></tr><tr><td class="mono">P</td><td>each mark column fused onto the glyph after it</td><td class="n">96</td><td class="n">65</td><td class="n"><b>-231.3</b></td><td class="n">-2.41</td><td class="n">-229.1 … -245.0</td><td class="n">-239.0 … -250.2 (49–71% recovered)</td></tr>
+</table>
+<p class="small muted">How to read the table: a real cipher of English should score close to the controls, and its per-symbol score should be near −2. Readings C and P give the real text a better total than their controls. That is overfitting, not a signal: with about 1.5 tokens per kind the solver turns the text into filler words like "a", "in" and "of", and the controls are recovered only 48–71%.</p>
+<h3>3. Other language models</h3>
+<p>These test the idea that the script is phonetic, like shorthand. <code>work/phonetic_lm.py</code> and <code>work/phonetic_simple.py</code> build word lists from CMUdict (first pronunciation) weighted by Norvig's counts. <code>work/wsolve_multi.py</code> lets a symbol stand for a string, such as a vowel pair. The runner scripts are <code>work/run_abugida.py</code>, <code>work/run_phonetic.py</code> and <code>work/run_phonetic2.py</code>. The controls are the same kind of English sentences, converted the same way and enciphered.</p>
+<table>
+<tr><th>Model</th><th>Mapping</th><th>Reading</th><th class="n">Best</th><th class="n">Per symbol</th><th>Reference</th><th class="n">Control recovered</th></tr>
+<tr><td>Orthographic abugida</td><td>A: mark column → a vowel or vowel pair (ea, ou, ai, …), glyph → consonant or digraph (th, sh, ch, ng, …)</td><td class="mono">A</td><td class="n"><b>-340.3</b></td><td class="n">-2.48</td><td>shuffled -436.9</td><td class="n">–</td></tr><tr><td>Orthographic abugida</td><td>same, without the underline words</td><td class="mono">An</td><td class="n"><b>-310.3</b></td><td class="n">-2.48</td><td>shuffled -410.3</td><td class="n">–</td></tr><tr><td>Phonemic (CMUdict)</td><td>A: glyph → consonant phoneme, mark column → vowel phoneme (incl. diphthongs)</td><td class="mono">A</td><td class="n"><b>-364.3</b></td><td class="n">-2.66</td><td>English -261.1 on 107 phonemes</td><td class="n">63%</td></tr><tr><td>Phonemic (CMUdict)</td><td>same, without the underline words</td><td class="mono">An</td><td class="n"><b>-328.1</b></td><td class="n">-2.62</td><td>English -230.7 on 103 phonemes</td><td class="n">78%</td></tr><tr><td>Phonemic (CMUdict)</td><td>A with no consonant/vowel restriction</td><td class="mono">Af</td><td class="n"><b>-355.4</b></td><td class="n">-2.59</td><td>English -261.1 on 107 phonemes</td><td class="n">–</td></tr><tr><td>Naive phonetic spelling</td><td>E: each mark → a e i o u, diphthongs spelled as two vowels (I = a+i, now = a+u)</td><td class="mono">E</td><td class="n"><b>-463.4</b></td><td class="n">-2.86</td><td>English -327.4 on 162</td><td class="n">97%</td></tr><tr><td>Naive phonetic spelling</td><td>same, read bottom → top</td><td class="mono">Eb</td><td class="n"><b>-472.1</b></td><td class="n">-2.91</td><td>English -327.4 on 162</td><td class="n">97%</td></tr><tr><td>Naive phonetic spelling</td><td>E without the underline words</td><td class="mono">En</td><td class="n"><b>-422.4</b></td><td class="n">-2.82</td><td>English -301.9 on 150</td><td class="n">97%</td></tr><tr><td>Naive phonetic spelling</td><td>A: mark column → one or two vowels</td><td class="mono">An</td><td class="n"><b>-310.6</b></td><td class="n">-2.48</td><td>English -266.4 on 125</td><td class="n">91%</td></tr>
+</table>
+<p class="small muted">Two runs ignored the word gaps (a dictionary-segmentation solver, <code>work/run_segment.py</code>, and a character-only solver). Neither could recover its own English control at this length, so they are inconclusive: Bn -171.9 vs control -181.4 (0%), B -192.6 vs control -193.9 (5%), A -328.7 vs control -349.0 (17%), E -417.4 vs control -411.3 (2%). No plaintext candidate is shown anywhere in this report, because none is meaningful. Keys and junk decodes stay in the <code>results/solver_orig_*.json</code> files.</p>
+</section>
+
+<section id="deadends">
+<h2>Dead ends with scores</h2>
+<table>
+<tr><th>Tried</th><th>Outcome</th></tr>
+<tr><td>Letter substitution (mono or homophonic) on 13 symbol cuts: reading A and its variants, single marks (E), fused glyph+mark (C, P), glyphs only (B)</td><td>A, its variants and E score 85–180 nats below their English controls and only 35–70 nats above shuffled copies of themselves. B (glyphs only) is 35–65 below its controls and no better than its shuffled copies. C and P are untestable: with 63–65 kinds for about 97 symbols the solver fills any text with short common words, so even their English controls come back only half right.</td></tr>
+<tr><td>Marks as vowels or vowel clusters, glyphs as consonants or digraphs</td><td>−340 (A) and −310 (An), with junk decodes</td></tr>
+<tr><td>Phonemic English (CMUdict) with glyph = consonant phoneme and column = vowel phoneme</td><td>−364 (A) against a control at −2.44 per phoneme (real: −2.66). Decodes are strings of common words with no sense.</td></tr>
+<tr><td>Naive phonetic spelling, diphthongs as two vowels</td><td>E −463 vs control −327; An −311 vs −266</td></tr>
+<tr><td>Pigpen or tic-tac-toe grid with marks choosing the letter</td><td>ruled out by the inventory (21 shapes, no cell structure)</td></tr>
+<tr><td>Glyph shapes as Latin letters (14-segment style: <code>TLRM</code>=A, <code>LB</code>=L, <code>C</code>=I, <code>DU</code>=X, <code>RB</code>=J, <code>LU</code>=V)</td><td>works for a few shapes in the underline words only. The common main-text shapes (<code>D TRB TLD TU TD BD</code>) are not letters.</td></tr>
+<tr><td>Recovering the image from Reddit or archives (earlier round)</td><td>every URL deleted, only the thumbnail survived. Settled by the supplied original.</td></tr>
+<tr><td>Thumbnail-based solving (earlier round, <code>results/solver_v*.json</code>)</td><td>−366 vs controls −224…−258. Superseded by the exact transcription.</td></tr>
+</table>
+</section>
+
+<section id="sources">
+<h2>Sources and credits</h2>
+<ul>
+<li>Post: <a href="https://www.reddit.com/r/codes/comments/1g0c15g/i_just_made_a_code_and_im_curious_to_see_how/">reddit.com/r/codes/comments/1g0c15g</a> by <a href="https://www.reddit.com/user/friendlyseraph/">u/friendlyseraph</a>, 2024-10-10 05:48 UTC (cipher author). Earlier deleted post: <a href="https://www.reddit.com/r/codes/comments/1g0bz1p/">1g0bz1p</a>, 05:44 UTC.</li>
+<li><b>Original image supplied by the repo owner</b>, 2026-12-21: <a href="src/user-supplied/original_1920x1080.png">src/user-supplied/original_1920x1080.png</a>.</li>
+<li>Comments: <a href="https://www.reddit.com/user/Dramatic_Stock5326/">u/Dramatic_Stock5326</a> and AutoModerator, via <a href="https://api.pullpush.io/reddit/search/comment/?link_id=1g0c15g">PullPush</a> (<a href="src/reddit/pp_comments.json">src/reddit/pp_comments.json</a>). Post records: <a href="src/reddit/post_raw_index.json">post_raw_index.json</a>, <a href="src/reddit/post_1g0bz1p_index.json">post_1g0bz1p_index.json</a>.</li>
+<li>Thumbnail: <a href="https://b.thumbs.redditmedia.com/hrBXv2rab4C0eC_UZFT0y8Trtv0o80w02R9mQVGYU5Y.jpg">b.thumbs.redditmedia.com/hrBXv2rab4C0eC_UZFT0y8Trtv0o80w02R9mQVGYU5Y.jpg</a> (<a href="src/image/thumb_1g0c15g.jpg">local copy</a>). Deleted image URLs: <a href="https://preview.redd.it/5dchlysqavtd1.png?width=1920&amp;format=png&amp;auto=webp&amp;s=3515f39d2e7ce9f35023a8960e6e5909308cc402">preview.redd.it/5dchlysqavtd1.png</a>, <code>i.redd.it/bygdg92c9vtd1.png</code>, <code>i.redd.it/lpobk2pupvtd1.png</code> (<a href="results/preview-urls-tried.txt">all URLs tried</a>).</li>
+<li>Wayback capture: <a href="https://web.archive.org/web/20241010071359/https://www.reddit.com/r/codes/comments/1g0c15g/i_just_made_a_code_and_im_curious_to_see_how/">20241010071359</a> (<a href="src/wayback/post_20241010071359.html">local copy</a>).</li>
+<li>Word counts: Peter Norvig, <a href="https://norvig.com/ngrams/count_1w.txt">norvig.com/ngrams/count_1w.txt</a>. Pronunciations: the <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a>.</li>
+<li>Analysis, transcription, solvers and report: Claude (Anthropic), 2026-12-21. Scripts are in <code>work/</code>.</li>
+</ul>
+</section>
+
+<section id="open">
+<h2>Open questions</h2>
+<ol>
+<li>Is the script phonemic, like shorthand? The mark system strongly suggests vowel signs, but the solvers found no consistent phonemic reading either.</li>
+<li>Which glyph does a mark column belong to? Columns sit half-way between glyphs, so the spacing does not say. In line 5 two columns stand side by side (<code>[.*..] [|*..]</code>, 32 px apart) instead of being merged into one, so a column is probably a single unit.</li>
+<li>What are the two underline words? Names, numbers, or a second script? They were the target of the OP's correction.</li>
+<li>Is <code>LU [*...] . TD [*...] . [*...] .</code> an abbreviation (three dotted pieces)?</li>
+<li>A hint from u/friendlyseraph (language, phonetic or not, any one word) would probably be enough to finish it.</li>
+</ol>
+</section>
+</main>
+<footer>Folder: <code>(unresolved)/i-just-made-a-code-strength/</code>. <code>src/</code> holds the downloads and the supplied original, <code>img/</code> the figures, <code>work/</code> the scripts and <code>results/</code> the transcriptions, the comparison and the solver output. This is a single report page.</footer>
+
+<script>
+const DATA={"S":73.5,"lines":[[{"k":"G","x":75,"Y":75,"t":"TLU","w":0,"n":"TLU","d":0,"dx":[]},{"k":"G","x":172,"Y":75,"t":"TR","w":0,"n":"TR","d":0,"dx":[]},{"k":"M","x":263.6,"Y":75.1,"t":"[o*.*]","w":0,"m":[["t","r",70.0],["m","d",111.8],["b","d",153.0]],"p":false},{"k":"G","x":283,"Y":75,"t":"TRB","w":0,"n":"TRB","d":0,"dx":[]},{"k":"M","x":375.5,"Y":75.1,"t":"[...*]","w":0,"m":[["b","d",153.0]],"p":false},{"k":"M","x":471.5,"Y":75.1,"t":"[|...]","w":1,"m":[["t","v",70.0]],"p":false},{"k":"G","x":491,"Y":75,"t":"BD","w":1,"n":"BD","d":0,"dx":[]},{"k":"G","x":651,"Y":75,"t":"TLBU","w":2,"n":"TLBU","d":0,"dx":[]},{"k":"G","x":747,"Y":75,"t":"TLD","w":2,"n":"TLD","d":0,"dx":[]},{"k":"M","x":839.5,"Y":75.0,"t":"[.*.o]","w":2,"m":[["m","d",111.7],["b","r",153.0]],"p":false},{"k":"G","x":859,"Y":75,"t":"TRB","w":2,"n":"TRB","d":0,"dx":[]},{"k":"M","x":951.5,"Y":75.0,"t":"[|*..]","w":2,"m":[["t","v",69.9],["m","d",111.7]],"p":false},{"k":"G","x":971,"Y":75,"t":"TMD","w":2,"n":"TMD","d":0,"dx":[]},{"k":"M","x":1063.5,"Y":75.0,"t":"[|*..]","w":2,"m":[["t","v",69.9],["m","d",111.8]],"p":false},{"k":"G","x":1083,"Y":75,"t":"TR","w":2,"n":"TR","d":0,"dx":[]},{"k":"M","x":1175.4,"Y":75.0,"t":"[.*.o]","w":2,"m":[["b","r",152.9],["m","d",111.8]],"p":false},{"k":"G","x":1197,"Y":75,"t":"D","w":2,"n":"D","d":0,"dx":[]},{"k":"M","x":1287.4,"Y":75.1,"t":"[*...]","w":2,"m":[["t","d",70.0]],"p":false},{"k":"G","x":1403,"Y":75,"t":"TLRD","w":3,"n":"TLRD","d":0,"dx":[]},{"k":"M","x":1495.4,"Y":75.1,"t":"[o..|]","w":3,"m":[["t","r",70.0],["b","v",154.4]],"p":false},{"k":"G","x":1515,"Y":75,"t":"TU","w":3,"n":"TU","d":0,"dx":[]},{"k":"G","x":1675,"Y":75,"t":"TU","w":4,"n":"TU","d":0,"dx":[]},{"k":"M","x":1767.8,"Y":75.1,"t":"[|..o]","w":4,"m":[["b","r",153.0],["t","v",71.4]],"p":false}],[{"k":"G","x":75,"Y":219,"t":"TLRM","w":0,"n":"TLRM","d":0,"dx":[]},{"k":"M","x":167.6,"Y":219.1,"t":"[o..o]","w":0,"m":[["t","r",214.0],["b","r",297.0]],"p":false},{"k":"G","x":187,"Y":219,"t":"TRD","w":0,"n":"TRD","d":0,"dx":[]},{"k":"G","x":347,"Y":219,"t":"LU","w":1,"n":"LU","d":0,"dx":[]},{"k":"M","x":439.5,"Y":219.1,"t":"[o...]","w":1,"m":[["t","r",214.0]],"p":false},{"k":"G","x":461,"Y":219,"t":"D","w":1,"n":"D","d":0,"dx":[]},{"k":"G","x":619,"Y":219,"t":"LU","w":2,"n":"LU","d":0,"dx":[]},{"k":"M","x":711.5,"Y":219.1,"t":"[o..|]","w":2,"m":[["t","r",214.0],["b","v",298.3]],"p":false},{"k":"G","x":731,"Y":219,"t":"TLD","w":2,"n":"TLD","d":0,"dx":[]},{"k":"G","x":829,"Y":219,"t":"D","w":2,"n":"D","d":0,"dx":[]},{"k":"M","x":983.5,"Y":219.0,"t":"[|...]","w":3,"m":[["t","v",213.9]],"p":false},{"k":"G","x":1005,"Y":219,"t":"D","w":3,"n":"D","d":0,"dx":[]},{"k":"G","x":1163,"Y":219,"t":"LB","w":4,"n":"LB","d":0,"dx":[]},{"k":"G","x":1258,"Y":219,"t":"TRCB","w":4,"n":"TRCB","d":0,"dx":[]},{"k":"G","x":1356,"Y":219,"t":"DU_1","w":4,"n":"DU","d":1,"dx":[1390.5]},{"k":"G","x":1449,"Y":219,"t":"TDU","w":4,"n":"TDU","d":0,"dx":[]},{"k":"G","x":1547,"Y":219,"t":"U_2","w":4,"n":"U","d":2,"dx":[1564.9,1597.5]}],[{"k":"G","x":75,"Y":363,"t":"LU","w":0,"n":"LU","d":0,"dx":[]},{"k":"M","x":168.0,"Y":363.1,"t":"[*...]","w":0,"m":[["t","d",358.0]],"p":false},{"k":"M","x":200.0,"Y":363.3,"t":"[..*.]","w":0,"m":[["l","d",425.0]],"p":true},{"k":"G","x":220,"Y":363,"t":"TD","w":0,"n":"TD","d":0,"dx":[]},{"k":"M","x":312.0,"Y":363.1,"t":"[*...]","w":0,"m":[["t","d",358.0]],"p":false},{"k":"M","x":344.0,"Y":363.3,"t":"[..*.]","w":0,"m":[["l","d",425.0]],"p":true},{"k":"M","x":376.0,"Y":363.1,"t":"[*...]","w":0,"m":[["t","d",358.0]],"p":false},{"k":"M","x":408.0,"Y":363.3,"t":"[..*.]","w":0,"m":[["l","d",425.0]],"p":true},{"k":"M","x":503.2,"Y":363.1,"t":"[o..o]","w":1,"m":[["t","r",358.0],["b","r",441.1]],"p":false},{"k":"G","x":525,"Y":363,"t":"D","w":1,"n":"D","d":0,"dx":[]},{"k":"G","x":619,"Y":363,"t":"TRB","w":1,"n":"TRB","d":0,"dx":[]},{"k":"G","x":781,"Y":363,"t":"TU","w":2,"n":"TU","d":0,"dx":[]},{"k":"M","x":874.4,"Y":363.1,"t":"[|..o]","w":2,"m":[["b","r",441.0],["t","v",359.1]],"p":false},{"k":"G","x":958,"Y":363,"t":"TLRM","w":3,"n":"TLRM","d":0,"dx":[]},{"k":"M","x":1050.1,"Y":363.0,"t":"[o..o]","w":3,"m":[["t","r",357.9],["b","r",441.0]],"p":false},{"k":"G","x":1070,"Y":363,"t":"TRD","w":3,"n":"TRD","d":0,"dx":[]},{"k":"G","x":1230,"Y":363,"t":"TRB","w":4,"n":"TRB","d":0,"dx":[]},{"k":"M","x":1322.1,"Y":363.1,"t":"[*..|]","w":4,"m":[["t","d",358.0],["b","v",442.3]],"p":false},{"k":"G","x":1342,"Y":363,"t":"TRB","w":4,"n":"TRB","d":0,"dx":[]},{"k":"M","x":1498.0,"Y":363.1,"t":"[|...]","w":5,"m":[["t","v",358.0]],"p":false},{"k":"G","x":1520,"Y":363,"t":"D","w":5,"n":"D","d":0,"dx":[]}],[{"k":"G","x":75,"Y":507,"t":"LB_2","w":0,"n":"LB","d":2,"dx":[93.4,125.6]},{"k":"G","x":173,"Y":507,"t":"DU","w":0,"n":"DU","d":0,"dx":[]},{"k":"G","x":267,"Y":507,"t":"RB","w":0,"n":"RB","d":0,"dx":[]},{"k":"G","x":361,"Y":507,"t":"TDU","w":0,"n":"TDU","d":0,"dx":[]},{"k":"G","x":460,"Y":507,"t":"U_1","w":0,"n":"U","d":1,"dx":[494.8]},{"k":"G","x":547.2,"Y":507,"t":"C","w":0,"n":"C","d":0,"dx":[]},{"k":"G","x":636,"Y":507,"t":"U_2","w":0,"n":"U","d":2,"dx":[653.4,685.6]},{"k":"M","x":759.1,"Y":507.3,"t":"[..*.]","w":1,"m":[["l","d",569.0]],"p":true},{"k":"G","x":874,"Y":507,"t":"TLRM","w":2,"n":"TLRM","d":0,"dx":[]},{"k":"M","x":967.5,"Y":507.0,"t":"[|...]","w":2,"m":[["t","v",501.9]],"p":false},{"k":"G","x":987,"Y":507,"t":"BD","w":2,"n":"BD","d":0,"dx":[]},{"k":"G","x":1147,"Y":507,"t":"TL","w":3,"n":"TL","d":0,"dx":[]},{"k":"M","x":1239.5,"Y":507.0,"t":"[.*.|]","w":3,"m":[["m","d",543.7],["b","v",586.3]],"p":false},{"k":"G","x":1259,"Y":507,"t":"TLRMD","w":3,"n":"TLRMD","d":0,"dx":[]},{"k":"M","x":1350.5,"Y":507.1,"t":"[...o]","w":3,"m":[["b","r",585.0]],"p":false},{"k":"G","x":1370,"Y":507,"t":"TLD","w":3,"n":"TLD","d":0,"dx":[]},{"k":"M","x":1494.4,"Y":507.3,"t":"[..o.]","w":4,"m":[["l","r",569.0]],"p":true}],[{"k":"M","x":71.6,"Y":651.1,"t":"[o..o]","w":0,"m":[["t","r",646.0],["b","r",729.0]],"p":false},{"k":"G","x":91,"Y":651,"t":"TLD","w":0,"n":"TLD","d":0,"dx":[]},{"k":"M","x":183.6,"Y":651.0,"t":"[.*..]","w":0,"m":[["m","d",687.7]],"p":false},{"k":"M","x":215.5,"Y":651.1,"t":"[|*..]","w":0,"m":[["t","v",646.0],["m","d",687.7]],"p":false},{"k":"G","x":233,"Y":651,"t":"TD","w":0,"n":"TD","d":0,"dx":[]},{"k":"G","x":329,"Y":651,"t":"TU","w":0,"n":"TU","d":0,"dx":[]},{"k":"M","x":421.4,"Y":651.1,"t":"[o..|]","w":0,"m":[["t","r",646.0],["b","v",730.4]],"p":false},{"k":"G","x":443,"Y":651,"t":"D","w":0,"n":"D","d":0,"dx":[]},{"k":"M","x":566.6,"Y":651.3,"t":"[..o.]","w":1,"m":[["l","r",713.0]],"p":true},{"k":"G","x":681,"Y":651,"t":"LRBU","w":2,"n":"LRBU","d":0,"dx":[]},{"k":"M","x":774.0,"Y":650.9,"t":"[...|]","w":2,"m":[["b","v",730.3]],"p":false},{"k":"G","x":793,"Y":651,"t":"BD","w":2,"n":"BD","d":0,"dx":[]},{"k":"G","x":953,"Y":651,"t":"TRB","w":3,"n":"TRB","d":0,"dx":[]},{"k":"M","x":1045.2,"Y":651.0,"t":"[.*.o]","w":3,"m":[["m","d",687.8],["b","r",729.1]],"p":false},{"k":"G","x":1065,"Y":651,"t":"TD","w":3,"n":"TD","d":0,"dx":[]},{"k":"M","x":1157.2,"Y":651.1,"t":"[o...]","w":3,"m":[["t","r",646.0]],"p":false},{"k":"G","x":1179,"Y":651,"t":"D","w":3,"n":"D","d":0,"dx":[]},{"k":"M","x":1269.2,"Y":651.0,"t":"[.*..]","w":3,"m":[["m","d",687.8]],"p":false},{"k":"G","x":1289,"Y":651,"t":"TRB","w":3,"n":"TRB","d":0,"dx":[]},{"k":"M","x":1382.5,"Y":651.1,"t":"[|...]","w":3,"m":[["t","v",646.0]],"p":false},{"k":"G","x":1401,"Y":651,"t":"TRB","w":3,"n":"TRB","d":0,"dx":[]},{"k":"M","x":1525.1,"Y":651.0,"t":"[.o..]","w":4,"m":[["m","r",687.8]],"p":false},{"k":"M","x":1591.9,"Y":651.1,"t":"[o..|]","w":5,"m":[["t","r",646.0],["b","v",730.3]],"p":false},{"k":"G","x":1611,"Y":651,"t":"TLD","w":5,"n":"TLD","d":0,"dx":[]},{"k":"G","x":1770,"Y":651,"t":"TD","w":6,"n":"TD","d":0,"dx":[]},{"k":"M","x":1863.4,"Y":651.2,"t":"[...*]","w":6,"m":[["b","d",729.1]],"p":false}],[{"k":"G","x":74,"Y":795,"t":"TR","w":0,"n":"TR","d":0,"dx":[]},{"k":"M","x":166.3,"Y":795.1,"t":"[o*..]","w":0,"m":[["t","r",790.0],["m","d",831.7]],"p":false},{"k":"G","x":188,"Y":795,"t":"TBD","w":0,"n":"TBD","d":0,"dx":[]},{"k":"M","x":280.0,"Y":795.1,"t":"[...o]","w":0,"m":[["b","r",873.0]],"p":false},{"k":"G","x":302,"Y":795,"t":"D","w":0,"n":"D","d":0,"dx":[]},{"k":"G","x":398,"Y":795,"t":"TRB","w":0,"n":"TRB","d":0,"dx":[]},{"k":"G","x":554,"Y":795,"t":"TLRM","w":1,"n":"TLRM","d":0,"dx":[]},{"k":"M","x":647.9,"Y":795.1,"t":"[o..o]","w":1,"m":[["t","r",790.0],["b","r",873.0]],"p":false},{"k":"G","x":666,"Y":795,"t":"BD","w":1,"n":"BD","d":0,"dx":[]},{"k":"M","x":822.0,"Y":795.3,"t":"[|...]","w":2,"m":[["t","v",790.2]],"p":false},{"k":"G","x":842,"Y":795,"t":"TU","w":2,"n":"TU","d":0,"dx":[]},{"k":"M","x":965.2,"Y":795.0,"t":"[.o..]","w":3,"m":[["m","r",831.8]],"p":false},{"k":"G","x":1017,"Y":795,"t":"TL","w":4,"n":"TL","d":0,"dx":[]},{"k":"G","x":1113,"Y":795,"t":"TLD","w":4,"n":"TLD","d":0,"dx":[]},{"k":"M","x":1206.5,"Y":794.9,"t":"[...|]","w":4,"m":[["b","v",874.3]],"p":false},{"k":"G","x":1227,"Y":795,"t":"LD","w":4,"n":"LD","d":0,"dx":[]},{"k":"G","x":1385,"Y":795,"t":"TLBD","w":5,"n":"TLBD","d":0,"dx":[]},{"k":"M","x":1476.6,"Y":795.0,"t":"[.*.*]","w":5,"m":[["m","d",831.8],["b","d",873.0]],"p":false},{"k":"G","x":1498,"Y":795,"t":"TBD","w":5,"n":"TBD","d":0,"dx":[]},{"k":"G","x":1593,"Y":795,"t":"TLD","w":5,"n":"TLD","d":0,"dx":[]},{"k":"M","x":1686.1,"Y":795.1,"t":"[...o]","w":5,"m":[["b","r",873.0]],"p":false},{"k":"G","x":1706,"Y":795,"t":"TD","w":5,"n":"TD","d":0,"dx":[]},{"k":"M","x":1830.4,"Y":795.3,"t":"[..o.]","w":6,"m":[["l","r",857.0]],"p":true}],[{"k":"G","x":74,"Y":939,"t":"TLRMD","w":0,"n":"TLRMD","d":0,"dx":[]},{"k":"M","x":168.0,"Y":939.1,"t":"[...o]","w":0,"m":[["b","r",1017.0]],"p":false},{"k":"G","x":266,"Y":939,"t":"TR","w":1,"n":"TR","d":0,"dx":[]},{"k":"M","x":358.3,"Y":939.1,"t":"[o..o]","w":1,"m":[["t","r",934.0],["b","r",1017.0]],"p":false},{"k":"G","x":378,"Y":939,"t":"TD","w":1,"n":"TD","d":0,"dx":[]},{"k":"G","x":474,"Y":939,"t":"TU","w":1,"n":"TU","d":0,"dx":[]},{"k":"G","x":633,"Y":939,"t":"TLBD","w":2,"n":"TLBD","d":0,"dx":[]},{"k":"M","x":726.0,"Y":939.3,"t":"[|...]","w":2,"m":[["t","v",934.2]],"p":false},{"k":"G","x":748,"Y":939,"t":"RD","w":2,"n":"RD","d":0,"dx":[]},{"k":"M","x":903.9,"Y":939.1,"t":"[...o]","w":3,"m":[["b","r",1017.0]],"p":false},{"k":"G","x":924,"Y":939,"t":"TRD","w":3,"n":"TRD","d":0,"dx":[]},{"k":"M","x":1079.9,"Y":939.1,"t":"[o..o]","w":4,"m":[["t","r",934.0],["b","r",1017.0]],"p":false},{"k":"G","x":1100,"Y":939,"t":"TLRD","w":4,"n":"TLRD","d":0,"dx":[]},{"k":"M","x":1191.8,"Y":939.0,"t":"[.*..]","w":4,"m":[["m","d",975.8]],"p":false},{"k":"M","x":1223.8,"Y":939.1,"t":"[...o]","w":4,"m":[["b","r",1017.0]],"p":false},{"k":"G","x":1246,"Y":939,"t":"D","w":4,"n":"D","d":0,"dx":[]},{"k":"G","x":1340,"Y":939,"t":"BD","w":4,"n":"BD","d":0,"dx":[]},{"k":"M","x":1463.8,"Y":939.4,"t":"[..*.]","w":5,"m":[["l","d",1001.1]],"p":true}]],"labels":{"D":"A","TRB":"B","[|...]":"C","TLD":"D","[o..o]":"E","TU":"F","TD":"G","[...o]":"H","BD":"I","TR":"J","[*...]":"K","[o..|]":"L","TLRM":"M","[.*.o]":"N","[|*..]":"O","TRD":"P","LU":"Q","[.*..]":"R","[...*]":"S","TLRD":"T","[|..o]":"U","[o...]":"V","TDU":"W","U_2":"X","TL":"Y","TLRMD":"Z","[...|]":"a","[.o..]":"b","TBD":"c","TLBD":"d","TLU":"e","[o*.*]":"f","TLBU":"g","TMD":"h","LB":"i","TRCB":"j","DU_1":"k","[*..|]":"l","LB_2":"m","DU":"n","RB":"o","U_1":"p","C":"q","[.*.|]":"r","LRBU":"s","[o*..]":"t","LD":"u","[.*.*]":"v","RD":"w"},"counts":{"TLU":1,"TR":4,"[o*.*]":1,"TRB":9,"[...*]":2,"[|...]":7,"BD":5,"TLBU":1,"TLD":7,"[.*.o]":3,"[|*..]":3,"TMD":1,"D":10,"[*...]":4,"TLRD":2,"[o..|]":4,"TU":6,"[|..o]":2,"TLRM":4,"[o..o]":7,"TRD":3,"LU":3,"[o...]":2,"LB":1,"TRCB":1,"DU_1":1,"TDU":2,"U_2":2,"TD":6,"[*..|]":1,"LB_2":1,"DU":1,"RB":1,"U_1":1,"C":1,"TL":2,"[.*.|]":1,"TLRMD":2,"[...o]":6,"[.*..]":3,"LRBU":1,"[...|]":2,"[.o..]":2,"[o*..]":1,"TBD":2,"LD":1,"TLBD":2,"[.*.*]":1,"RD":1},"order":["D","TRB","[|...]","TLD","[o..o]","TU","TD","[...o]","BD","TR","[*...]","[o..|]","TLRM","[.*.o]","[|*..]","TRD","LU","[.*..]","[...*]","TLRD","[|..o]","[o...]","TDU","U_2","TL","TLRMD","[...|]","[.o..]","TBD","TLBD","TLU","[o*.*]","TLBU","TMD","LB","TRCB","DU_1","[*..|]","LB_2","DU","RB","U_1","C","[.*.|]","LRBU","[o*..]","LD","[.*.*]","RD"],"punct":{"[..*.]":".","[..o.]":"\u00b0"}};
+const S=DATA.S;
+const SEG={T:[[0,0],[1,0]],B:[[0,1],[1,1]],L:[[0,0],[0,1]],R:[[1,0],[1,1]],M:[[0,.5],[1,.5]],C:[[.5,0],[.5,1]],D:[[0,0],[1,1]],U:[[0,1],[1,0]]};
+const SLOTV={t:-0.07,m:0.5,l:0.84,b:1.07};
+const LBL=DATA.labels, CNT=DATA.counts, ORDER=DATA.order, PUNCT=DATA.punct;
+const INV={}; for(const k in LBL) INV[LBL[k]]=k;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- drawing
+function glyphSVG(name,dash,x,Y){
+  let h=[...name].map(st=>{const [[a,b],[c,d]]=SEG[st];return `<line x1="${(x+a*S).toFixed(1)}" y1="${(Y+b*S).toFixed(1)}" x2="${(x+c*S).toFixed(1)}" y2="${(Y+d*S).toFixed(1)}"/>`}).join('');
+  const cx=x+S/2, xs=dash==1?[cx]:dash==2?[cx-16,cx+16]:[];
+  for(const dx of xs) h+=`<rect class="dash" x="${(dx-11).toFixed(1)}" y="${(Y+S*1.27-3).toFixed(1)}" width="22" height="6"/>`;
+  return h;
+}
+function markSVG(slot,kind,x,Y){
+  const y=Y+SLOTV[slot]*S;
+  if(kind=='o') return `<circle class="r" cx="${x}" cy="${y.toFixed(1)}" r="9"/>`;
+  if(kind=='*') return `<circle class="f" cx="${x}" cy="${y.toFixed(1)}" r="11"/>`;
+  return `<line x1="${x}" y1="${(y-11).toFixed(1)}" x2="${x}" y2="${(y+11).toFixed(1)}"/>`;
+}
+function colSVG(tok,x,Y){let h='';[...'tmlb'].forEach((s,i)=>{const c=tok[i+1];if(c&&c!='.')h+=markSVG(s,c,x,Y);});return h;}
+function parseTok(t){ // -> {k:'G',name,dash} | {k:'M',tok}
+  if(t[0]=='['){return /^\[[.o*|][.o*][.o*][.o*|]\]$/.test(t)?{k:'M',tok:t}:null;}
+  const m=t.match(/^([TLRMCBDU]+)(?:_([12]))?$/);return m?{k:'G',name:m[1],dash:+(m[2]||0)}:null;}
+function mini(t,h){
+  h=h||34;const p=parseTok(t);if(!p)return '';
+  if(p.k=='M') return `<svg class="mini" style="height:${h}px" viewBox="-16 -20 32 120" xmlns="http://www.w3.org/2000/svg" stroke-width="5">${colSVG(p.tok,0,0).replace(/<line /g,'<line stroke-width="5" ').replace(/class="r"/g,'class="r" stroke-width="4.5"')}</svg>`;
+  return `<svg class="mini" style="height:${h}px" viewBox="-8 -12 ${S+16} 120" xmlns="http://www.w3.org/2000/svg">${glyphSVG(p.name,p.dash,0,0).replace(/<line /g,'<line stroke-width="6" ').replace(/class="dash"/g,'class="dash" fill="#222"')}</svg>`;
+}
+// ---------- words (reading A)
+function wordsA(units){const out=[];let cur=[],w=-1;
+  for(const u of units){if(u.w!==w){if(cur.length)out.push(cur);cur=[];w=u.w;}
+    if(u.k=='M'&&u.p){if(cur.length)out.push(cur);cur=[];continue;}cur.push(u);}
+  if(cur.length)out.push(cur);return out;}
+// ---------- inventory
+(function(){
+  const occ={};DATA.lines.forEach(L=>wordsA(L).forEach(w=>{const lab=w.map(u=>LBL[u.t]).join('');w.forEach(u=>{(occ[u.t]=occ[u.t]||new Set()).add(lab);});}));
+  const t1=document.getElementById('tabS2L'),t2=document.getElementById('tabL2S');
+  const bySym=Object.keys(LBL).sort((a,b)=>{const ga=a[0]=='[',gb=b[0]=='[';if(ga!=gb)return ga?1:-1;return CNT[b]-CNT[a]||(a<b?-1:1);});
+  for(const s of bySym) t1.insertAdjacentHTML('beforeend',`<tr><td>${mini(s)}</td><td class="mono">${esc(s)}</td><td class="L">${LBL[s]}</td><td class="n">${CNT[s]}</td><td class="mono small">${[...occ[s]].map(esc).join(' ')}</td></tr>`);
+  for(const s of ORDER) t2.insertAdjacentHTML('beforeend',`<tr><td class="L">${LBL[s]}</td><td>${mini(s)}</td><td class="mono">${esc(s)}</td><td class="n">${CNT[s]}</td></tr>`);
+  const pc={};DATA.lines.forEach(L=>L.forEach(u=>{if(u.k=='M'&&u.p)pc[u.t]=(pc[u.t]||0)+1;}));
+  for(const s in PUNCT) t1.insertAdjacentHTML('beforeend',`<tr><td>${mini(s)}</td><td class="mono">${esc(s)}</td><td class="L">${PUNCT[s]}</td><td class="n">${pc[s]||0}</td><td class="small muted">low mark, treated as punctuation</td></tr>`);
+})();
+// ---------- visualizer
+const ov=document.getElementById('ov'),hits=document.getElementById('hits'),lbl=document.getElementById('lbl');
+const ITEMS=[];
+DATA.lines.forEach((L,li)=>L.forEach((u,k)=>{
+  const id=`u${li}_${k}`;let r;
+  if(u.k=='G'){ov.insertAdjacentHTML('beforeend',glyphSVG(u.n,u.d,u.x,u.Y));r=[u.x-10,u.Y-10,S+20,S+20+(u.d?28:0)];}
+  else{ov.insertAdjacentHTML('beforeend',colSVG(u.t,u.x,u.Y));const ys=u.m.map(m=>m[2]);r=[u.x-16,Math.min(...ys)-16,32,Math.max(...ys)-Math.min(...ys)+32];}
+  hits.insertAdjacentHTML('beforeend',`<rect id="${id}" data-n="${esc(u.t)}" x="${r[0].toFixed(1)}" y="${r[1].toFixed(1)}" width="${r[2].toFixed(1)}" height="${r[3].toFixed(1)}"/>`);
+  const lab=PUNCT[u.t]||LBL[u.t];lbl.insertAdjacentHTML('beforeend',`<text x="${(u.k=='G'?u.x+S/2:u.x).toFixed(1)}" y="${(u.Y-16).toFixed(1)}">${esc(lab)}</text>`);
+  ITEMS.push({id,t:u.t,li,x:u.x});
+}));
+const rd=document.getElementById('reading');
+DATA.lines.forEach((L,li)=>{let h=`<div class="rline"><span class="ln">L${li+1}</span>`;let w=0;
+  L.forEach((u,k)=>{if(u.w!==w){h+=' ';w=u.w;}
+    const p=PUNCT[u.t];h+=`<span class="lt${p?' pd':''}" data-id="u${li}_${k}" data-n="${esc(u.t)}">${esc(p||LBL[u.t])}</span>`;});
+  rd.insertAdjacentHTML('beforeend',h+'</div>');});
+let pinned=null;
+function show(n,id){
+  document.querySelectorAll('#hits rect,.rline .lt').forEach(e=>e.classList.remove('hl','hl2'));
+  document.querySelectorAll('.keygrid .k').forEach(e=>e.classList.toggle('hl',e.dataset.n===n));
+  if(!n)return;
+  document.querySelectorAll(`#hits rect[data-n="${CSS.escape(n)}"],.rline .lt[data-n="${CSS.escape(n)}"]`).forEach(e=>e.classList.add('hl'));
+  if(id){const e=document.getElementById(id);if(e)e.classList.add('hl2');const r=document.querySelector(`.rline .lt[data-id="${id}"]`);if(r)r.classList.add('hl2');}
+  const occ=ITEMS.filter(i=>i.t===n);
+  let d=`<div style="display:flex;align-items:center">${mini(n,70)}<span class="big">${esc(PUNCT[n]||LBL[n]||'')}</span><span class="mono">${esc(n)}</span></div>`;
+  d+=`<div>${PUNCT[n]?'low punctuation mark':(n[0]=='['?'mark column':'glyph')}, ${occ.length}× : ${occ.map(i=>`L${i.li+1}@${Math.round(i.x)}`).join(', ')}</div>`;
+  document.getElementById('detail').innerHTML=d;
+}
+function hov(e){const t=e.target.closest('[data-n]');if(!t||pinned)return;show(t.dataset.n,t.id||t.dataset.id);}
+function clk(e){const t=e.target.closest('[data-n]');if(!t)return;const id=t.id||t.dataset.id;
+  if(pinned===id){pinned=null;show(null);}else{pinned=null;show(t.dataset.n,id);pinned=id;}}
+for(const el of [hits,rd]){el.addEventListener('mouseover',hov);el.addEventListener('click',clk);}
+const stage=document.getElementById('stage');
+stage.classList.add('noov','nolbl');
+document.getElementById('cbImg').onchange=e=>stage.classList.toggle('noimg',!e.target.checked);
+document.getElementById('cbOv').onchange=e=>stage.classList.toggle('noov',!e.target.checked);
+document.getElementById('cbLbl').onchange=e=>stage.classList.toggle('nolbl',!e.target.checked);
+// ---------- key tester
+const KEY={};const kg=document.getElementById('keygrid');
+for(const s of ORDER) kg.insertAdjacentHTML('beforeend',`<div class="k" data-n="${esc(s)}"><b>${LBL[s]}</b>${mini(s,28)}<span class="c">${CNT[s]}×</span><input maxlength="4" data-s="${esc(s)}"></div>`);
+kg.addEventListener('input',e=>{const s=e.target.dataset.s;if(!s)return;KEY[s]=e.target.value;decodeAll();});
+kg.addEventListener('mouseover',e=>{const k=e.target.closest('.k');if(k&&!pinned)show(k.dataset.n,null);});
+function setKey(o){for(const s of ORDER){KEY[s]=o[s]||'';kg.querySelector(`input[data-s="${CSS.escape(s)}"]`).value=KEY[s];}decodeAll();}
+document.getElementById('kLabels').onclick=()=>setKey(LBL);
+document.getElementById('kClear').onclick=()=>setKey({});
+document.getElementById('kApply').onclick=()=>{const o=Object.assign({},KEY);document.getElementById('kText').value.split(/[\s,;]+/).forEach(p=>{const m=p.match(/^(\S+?)=(\S*)$/);if(m){let s=m[1];if(!(s in LBL)&&s in INV)s=INV[s];if(s in LBL)o[s]=m[2];}});setKey(o);};
+function dec(t){if(PUNCT[t])return t=='[..*.]'?'.':',';return KEY[t]?KEY[t]:'_';}
+function decodeAll(){let out='';DATA.lines.forEach(L=>{let w=0,line='';L.forEach(u=>{if(u.w!==w){line+=' ';w=u.w;}line+=dec(u.t);});out+=line+'\n';});
+  document.getElementById('decoded').textContent=out;}
+decodeAll();
+// ---------- notation renderer
+function layout(tokens){let x=10,last=null,h='';const Y=30;
+  for(const t of tokens){
+    if(t=='|'){x+=90;last=null;continue;}
+    const p=parseTok(t);
+    if(!p){h+=`<text x="${x+20}" y="${Y+S*0.7}" font-size="50" fill="#c62828">?</text>`;x+=S;last='G';continue;}
+    if(p.k=='G'){x+=last=='G'?23.5:last=='M'?19.5:0;h+=glyphSVG(p.name,p.dash,x,Y);x+=S;last='G';}
+    else{x+=last=='G'?19:last=='M'?32:12;h+=colSVG(p.tok,x,Y);last='M';}
+  }
+  const w=Math.max(x+30,200);
+  return `<svg viewBox="0 0 ${w.toFixed(0)} 150" style="height:90px;width:${(w*0.6).toFixed(0)}px" xmlns="http://www.w3.org/2000/svg">${h}</svg>`;}
+function toks(){return document.getElementById('nota').value.trim().split(/\s+/).filter(Boolean);}
+function renderNota(){const t=toks();document.getElementById('strip').innerHTML=t.length?layout(t):'<span class="muted">empty</span>';}
+document.getElementById('renderBtn').onclick=renderNota;
+document.getElementById('decNota').onclick=()=>{document.getElementById('notaDec').textContent=toks().map(t=>t=='|'?' ':((t in LBL)||PUNCT[t]?dec(t):'?')).join('');};
+renderNota();
+document.getElementById('encBtn').onclick=()=>{
+  const inv={};for(const s of ORDER){const v=(KEY[s]||'').toLowerCase();if(v&&!(v in inv))inv[v]=s;}
+  const txt=document.getElementById('plain').value.toLowerCase();const out=[];const miss=new Set();
+  for(const w of txt.split(/\s+/).filter(Boolean)){if(out.length)out.push('|');let i=0;
+    while(i<w.length){let hit=null;for(const L of [4,3,2,1]){const sub=w.slice(i,i+L);if(sub.length==L&&inv[sub]){hit=sub;break;}}
+      if(hit){out.push(inv[hit]);i+=hit.length;}else{if(w[i]=='.')out.push('[..*.]');else if(w[i]==',')out.push('[..o.]');else{miss.add(w[i]);out.push('?');}i++;}}}
+  document.getElementById('nota').value=out.join(' ');renderNota();
+  document.getElementById('encMsg').textContent=miss.size?`no symbol for: ${[...miss].join(' ')} (shown as ?)`:'';};
+// ---------- glyph builder
+const bs=document.getElementById('bsvg');const bOn=new Set();let bDash=0;const slots={t:'.',m:'.',l:'.',b:'.'};
+const BS=100,CX=135;
+function drawBuilder(){let h='';
+  for(const st of 'TMBLCRDU'){const [[a,b],[c,d]]=SEG[st];
+    h+=`<line class="seg${bOn.has(st)?' on':''}" x1="${a*BS}" y1="${b*BS}" x2="${c*BS}" y2="${d*BS}"/><line class="hit" data-st="${st}" x1="${a*BS+(c-a)*BS*0.15}" y1="${b*BS+(d-b)*BS*0.15}" x2="${c*BS-(c-a)*BS*0.15}" y2="${d*BS-(d-b)*BS*0.15}"/>`;}
+  const cx=BS/2;for(const dx of (bDash==1?[cx]:bDash==2?[cx-20,cx+20]:[]))h+=`<rect x="${dx-14}" y="${BS*1.2}" width="28" height="7" fill="#222"/>`;
+  for(const s of 'tmlb'){const y=SLOTV[s]*BS;h+=`<rect class="slot" data-sl="${s}" x="${CX-12}" y="${y-11}" width="24" height="22" rx="5"/>`;
+    const c=slots[s];if(c=='o')h+=`<circle cx="${CX}" cy="${y}" r="10" fill="none" stroke="#222" stroke-width="5" pointer-events="none"/>`;
+    if(c=='*')h+=`<circle cx="${CX}" cy="${y}" r="12" fill="#222" pointer-events="none"/>`;
+    if(c=='|')h+=`<line x1="${CX}" y1="${y-12}" x2="${CX}" y2="${y+12}" stroke="#222" stroke-width="6" pointer-events="none"/>`;}
+  bs.innerHTML=h;
+  const g=[...'TLRMCBDU'].filter(s=>bOn.has(s)).join('');
+  document.getElementById('bname').textContent=g?g+(bDash?'_'+bDash:''):'(empty)';
+  document.getElementById('cname').textContent=colTok();
+  document.getElementById('bDash').textContent='underline dashes: '+bDash;}
+function colTok(){return '['+slots.t+slots.m+slots.l+slots.b+']';}
+bs.addEventListener('click',e=>{const st=e.target.dataset.st,sl=e.target.dataset.sl;
+  if(st){bOn.has(st)?bOn.delete(st):bOn.add(st);}
+  if(sl){const cyc=(sl=='t'||sl=='b')?['.','o','*','|']:['.','o','*'];slots[sl]=cyc[(cyc.indexOf(slots[sl])+1)%cyc.length];}
+  drawBuilder();});
+const nota=document.getElementById('nota');
+function app(t){nota.value=(nota.value.trim()+' '+t).trim();renderNota();}
+document.getElementById('bDash').onclick=()=>{bDash=(bDash+1)%3;drawBuilder();};
+document.getElementById('bAddG').onclick=()=>{const g=[...'TLRMCBDU'].filter(s=>bOn.has(s)).join('');if(g)app(g+(bDash?'_'+bDash:''));};
+document.getElementById('bAddD').onclick=()=>{if(colTok()!='[....]')app(colTok());};
+document.getElementById('bGap').onclick=()=>app('|');
+document.getElementById('bClr').onclick=()=>{bOn.clear();bDash=0;for(const s in slots)slots[s]='.';drawBuilder();};
+drawBuilder();
+</script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>u/callenification&rsquo;s &ldquo;Substitution Cipher&rdquo; (r/codes ayufbp): a home-row keyboard mash</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#f9f9f9; --fg:#191919; --muted:#666666; --line:#dcdcd4; --card:#ffffff; --spare:#efeee9;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894;
+    --grid:#e7e7e7; --axis:#c2c2c2; --blk:#111111; --gry:#a6a6a6;
+    --q100:#cce3fd; --q200:#9dc8f7; --q300:#6aabf1; --q400:#338ced; --q500:#2370cd; --q600:#1757ac; --q700:#0e3d7e;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark;
+      --bg:#0b0b0b; --fg:#efefef; --muted:#9c9c9c; --line:#333537; --card:#191919; --spare:#242526;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888;
+      --grid:#303030; --axis:#474747; --blk:#000000; --gry:#4a4a4a;
+      --q100:#0e3d7e; --q200:#0f4a96; --q300:#1757ac; --q400:#1b64be; --q500:#257de0; --q600:#519ced; --q700:#9dc8f7; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.15rem;font-weight:600;line-height:1.45;margin-top:2px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  pre.ct{font-family:var(--mono);font-size:.95rem;white-space:pre-wrap;word-break:break-all;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.95rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.hl td{background:var(--accent-bg)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .toc ol{columns:2;column-gap:30px} @media (max-width:700px){.toc ol{columns:1}}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0} @media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .tile .v{font-size:1.5rem;font-weight:650;line-height:1.2}
+  .tile .k{font-size:.82rem;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start} @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  /* the cipher grid */
+  table.cg{border-collapse:collapse;font-family:var(--mono);font-size:15px;user-select:none}
+  table.cg td{width:27px;height:27px;padding:0;text-align:center;border:1px solid var(--axis);position:relative;cursor:pointer;background:var(--card)}
+  table.cg td.b{background:var(--blk);cursor:default}
+  table.cg td.g{background:var(--gry);cursor:default}
+  table.cg td.c1{background:color-mix(in srgb,var(--s1) 24%,var(--card));box-shadow:inset 0 -4px 0 var(--s1)}
+  table.cg td.c2{background:color-mix(in srgb,var(--s2) 24%,var(--card));box-shadow:inset 0 -4px 0 var(--s2)}
+  table.cg td.c3{background:color-mix(in srgb,var(--s3) 24%,var(--card));box-shadow:inset 0 -4px 0 var(--s3)}
+  table.cg td.sel{outline:3px solid var(--fg);outline-offset:-3px;font-weight:700}
+  table.cg td.fix{color:var(--warn);font-weight:700}
+  table.cg td.rn{border:none;background:none;color:var(--muted);font-size:11px;width:22px;cursor:default}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.88rem;margin:6px 0}
+  .legend span.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  button,select,input[type=text],input[type=number]{font:inherit;font-size:.88rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  button{cursor:pointer} button:hover{border-color:var(--accent)} button.sel{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .panel{font-family:var(--mono);font-size:.9rem;min-height:2.4em;margin:8px 0;padding:8px 12px;border-radius:6px;background:var(--spare);white-space:pre-wrap;word-break:break-all}
+  textarea{width:100%;min-height:80px;font-family:var(--mono);font-size:.9rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  .keyin{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;font-family:var(--mono);font-size:.85rem}
+  .keyin label{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .keyin input{width:34px;text-align:center;text-transform:uppercase;padding:2px}
+  .keyin label.unused{opacity:.45}
+  svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  svg .tick{fill:var(--muted);font-size:11px}
+  svg .lab{fill:var(--fg);font-size:12px}
+  svg .keyl{font-family:var(--mono);font-size:15px;font-weight:600}
+  svg .keyc{font-size:11px}
+  #tip{position:fixed;pointer-events:none;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:.84rem;box-shadow:0 2px 8px rgba(0,0,0,.18);display:none;z-index:9;max-width:320px}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  img.src{max-width:100%;border:1px solid var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>u/callenification&rsquo;s &ldquo;Substitution Cipher&rdquo;</h1>
+<p class="sub">A 22-row grid of 316 capital letters, posted as an image to r/codes by
+<a href="https://www.reddit.com/user/callenification">u/callenification</a> on 8&nbsp;March&nbsp;2019, 19:45&nbsp;UTC
+(post <a href="https://www.reddit.com/r/codes/comments/ayufbp/substitution_cipher/"><code>ayufbp</code></a>, flair &ldquo;Unsolved&rdquo;).
+Asked what language the solution was in, the poster answered &ldquo;Yes&rdquo; to &ldquo;English?&rdquo;. This report was written on 24&nbsp;December&nbsp;2026.</p>
+
+<div class="card answer"><div class="label">Verdict</div>
+<div class="pt">This is not a substitution cipher. It is home-row keyboard mashing, and there is no message to recover.</div>
+<p>No English text sits under any letter-for-letter key: not one-to-one, not homophonic, and not many-to-one. The letters are what two hands produce while resting on the home keys <b>ASDF&nbsp;JKL</b> and reaching up or down to <b>E</b>, <b>I</b> and <b>N</b>.</p>
+<ul>
+<li>Those 10 keys make up 90% of the text.</li>
+<li>The six letters that never appear (C&nbsp;Q&nbsp;V&nbsp;W&nbsp;X&nbsp;Z) are all left-hand keys off the home row.</li>
+<li>The text is full of finger rolls along a row (<code>LKJ</code>, <code>ASD</code>, <code>SDF</code>) and the E&nbsp;I&nbsp;N trill (<code>IEN</code>, <code>EIN</code>, <code>NEI</code>).</li>
+<li>It hardly ever presses the same key twice in a row.</li>
+</ul></div>
+<div class="tiles" id="tiles"></div>
+
+<div class="card toc"><div class="label">Contents</div><ol>
+<li><a href="#source">Source, people and citations</a></li>
+<li><a href="#transcription">Transcription</a></li>
+<li><a href="#viz">Visualizer: the grid on the keyboard</a></li>
+<li><a href="#english">Why no English is hidden under a substitution</a></li>
+<li><a href="#keyboard">The keyboard evidence</a></li>
+<li><a href="#hidden">Hidden-letter readings</a></li>
+<li><a href="#ruled">Every cipher family ruled out</a></li>
+<li><a href="#tools">Encoder / decoder, analyser and mash generator</a></li>
+<li><a href="#open">What would change the verdict</a></li>
+<li><a href="#files">Files</a></li>
+</ol></div>
+
+<h2 id="source">1. Source, people and citations</h2>
+<ul>
+<li><b>Post:</b> <a href="https://www.reddit.com/r/codes/comments/ayufbp/substitution_cipher/">r/codes &ldquo;Substitution Cipher&rdquo;</a> by u/callenification, an image-only post: <a href="https://i.redd.it/s7m2vl5b8yk21.jpg">i.redd.it/s7m2vl5b8yk21.jpg</a> (344&times;442 JPEG, still served; copy in <a href="data/s7m2vl5b8yk21.jpg"><code>data/</code></a>). The post's metadata (date, flair &ldquo;Unsolved&rdquo;, 5 comments) comes from the <a href="https://api.pullpush.io/reddit/search/submission/?ids=ayufbp">PullPush archive</a>, saved as <a href="data/post_pullpush.json"><code>data/post_pullpush.json</code></a>.</li>
+<li><b>Comments</b> (from the copy of the thread supplied with the request):
+ <ul>
+ <li><a href="https://www.reddit.com/user/Ghostiie18">u/Ghostiie18</a> asked &ldquo;What language is the solution in? English?&rdquo; and OP answered &ldquo;Yes&rdquo;. That is OP's only reply.</li>
+ <li><a href="https://www.reddit.com/user/NickSB2013">u/NickSB2013</a> (an r/codes moderator) asked &ldquo;Is each line encoded differently?&rdquo; and got no answer. Section&nbsp;4.4 tests the idea.</li>
+ <li><a href="https://www.reddit.com/user/Mindraker">u/Mindraker</a> wrote &ldquo;Read the FAQ first&rdquo; and typed out a transcription, with four slips (section&nbsp;2).</li>
+ <li><a href="https://www.reddit.com/user/AutoModerator">u/AutoModerator</a> posted its usual sticky asking for a transcription.</li>
+ <li>About five years after the post, a commenter whose name is cut off in the copied thread wrote &ldquo;This cipher survived 5 years&rdquo;.</li>
+ </ul></li>
+<li><b>Follow-up:</b> OP's profile, as archived by the <a href="https://web.archive.org/cdx/search/cdx?url=old.reddit.com/user/callenification*&amp;output=json">Wayback Machine</a> in December&nbsp;2023 and January&nbsp;2024, shows no later post or comment in r/codes. The Arctic Shift archive was down on the day of writing, and PullPush timed out on the author and comment queries.</li>
+<li><b>Methods and data credited:</b>
+ <ul>
+ <li>The substitution solver is a C port of the core of Jarl Van Eycke's <a href="https://github.com/jarlve/AZdecrypt">AZdecrypt</a>. It scores with his English 5-gram table <code>5-grams_english_jarlve_reddit_v1912</code>.</li>
+ <li>The EM decipherment test follows K.&nbsp;Knight, A.&nbsp;Nair, N.&nbsp;Rathod and K.&nbsp;Yamada, <a href="https://aclanthology.org/P06-2065/">&ldquo;Unsupervised Analysis for Decipherment Problems&rdquo;</a> (COLING/ACL 2006).</li>
+ <li>The word list is Peter Norvig's <a href="https://norvig.com/ngrams/">count_1w.txt</a> (top 30,000 words).</li>
+ <li>The English baselines come from four Project Gutenberg novels: <a href="https://www.gutenberg.org/ebooks/1342">Pride and Prejudice</a>, <a href="https://www.gutenberg.org/ebooks/1661">The Adventures of Sherlock Holmes</a>, <a href="https://www.gutenberg.org/ebooks/2701">Moby-Dick</a> and <a href="https://www.gutenberg.org/ebooks/84">Frankenstein</a>.</li>
+ </ul></li>
+</ul>
+
+<h2 id="transcription">2. Transcription</h2>
+<p>The image is a spreadsheet with one letter per cell.</p>
+<ul>
+<li>Black cells sit inside the rows, 24 of them, apparently where the typist pressed the space bar.</li>
+<li>Grey cells pad each row out to 18 columns, so rows run 14 to 18 cells.</li>
+<li>Row&nbsp;10 is the only row that fills all 18 columns.</li>
+</ul>
+<p>Every cell was read from the original at 5&times; enlargement.</p>
+<div class="grid2">
+<div class="card"><div class="label">The posted image</div><img class="src" src="data/s7m2vl5b8yk21.jpg" alt="Spreadsheet grid of capital letters with black cells inside rows and grey cells at the row ends"></div>
+<div class="card"><div class="label">Transcription (<code>#</code> = black cell), <a href="data/transcription.txt">data/transcription.txt</a></div><pre class="ct" id="ttext"></pre></div>
+</div>
+<p>The transcription in u/Mindraker's comment differs from the image in four places, all checked against enlarged crops:</p>
+<table id="slips"><tr><th>row</th><th>Mindraker</th><th>image</th><th>note</th></tr></table>
+
+<h2 id="viz">3. Visualizer: the grid on the keyboard</h2>
+<p>Pick a colouring and click any letter: every copy of it lights up, and so does its key on the keyboard below. Hover a cell or a key for details.</p>
+<div class="btns" id="modeBtns"></div>
+<div class="legend" id="legend"></div>
+<div style="overflow-x:auto"><table class="cg" id="grid"></table></div>
+<div class="panel" id="vzpanel">(click a letter)</div>
+<div class="card" style="overflow-x:auto"><div class="label">Key usage: how many times each key was pressed (darker = more)</div>
+<svg id="kb" width="560" height="170" viewBox="0 0 560 170" role="img" aria-label="QWERTY keyboard heatmap of letter counts"></svg>
+<div class="small">The heavy keys form the two resting hand shapes: left A&nbsp;S&nbsp;D&nbsp;F with the middle finger's reach to E; right J&nbsp;K&nbsp;L with I above K and N below J. The left-hand top and bottom corners are never pressed.</div></div>
+
+<h2 id="english">4. Why no English is hidden under a substitution</h2>
+<h3>4.1 Letter counts and the index of coincidence</h3>
+<p>A one-to-one substitution only relabels letters. Caesar, keyword, Atbash, QWERTY shifts and random keys all leave the index of coincidence (IC) and the shape of the frequency curve exactly as they were. A transposition goes further and keeps the counts of each letter.</p>
+<p>Here the IC is <b id="icv"></b>. In <span id="icn"></span> random 316-letter windows of English prose, the IC averages <span id="icm"></span>, so the observed value is <b id="icz"></b> standard deviations above the mean. Of all <span id="icall"></span> overlapping 316-letter windows in the four novels, only <span id="icge"></span> reach it, and every one of them starts in the title page and list of contents of <i>Frankenstein</i>, where &ldquo;LETTER LETTER &hellip; CHAPTER CHAPTER&rdquo; repeats. The ten most common letters cover <span id="t10"></span> of the text, against at most <span id="t10e"></span> in English.</p>
+<div class="card" style="overflow-x:auto"><div class="label">Letter counts in keyboard order: the cipher against English scaled to 316 letters</div>
+<div class="legend"><span><span class="sw" style="background:var(--s1)"></span>this grid</span><span><span class="sw" style="background:var(--s2)"></span>English expectation (316 letters)</span></div>
+<svg id="freqChart" width="940" height="250" viewBox="0 0 940 250" role="img" aria-label="Bar chart of letter counts, cipher against English"></svg>
+<details><summary>Table view</summary><div style="overflow-x:auto"><table id="freqTable"></table></div></details></div>
+
+<h3>4.2 Simple and homophonic substitution solver</h3>
+<p>azsolve is an AZdecrypt-style annealer scoring with English 5-grams. It assigns one plaintext letter to every cipher letter, so it covers any one-to-one key and any homophonic key. Every input below is 316 letters long and got the same effort: 12 restarts of 3,000,000 iterations.</p>
+<ul>
+<li>English under random one-to-one keys comes back word-perfect every time.</li>
+<li>The grid scores no better than random sequences that copy its own two-letter statistics (&ldquo;bigram surrogates&rdquo;).</li>
+<li>Reversed, the grid scores higher than forwards. Real English loses heavily when reversed.</li>
+</ul>
+<table id="azTable"></table>
+<details><summary>All runs</summary><div style="overflow-x:auto"><table id="azAll"></table></div></details>
+<p class="small">The solver cannot undo a many-to-one key, where several plaintext letters share one cipher letter. Its many-to-one controls therefore score low as well. That kind of key is the only substitution that would raise English's IC towards 0.097, so 4.3 tests it directly.</p>
+
+<h3>4.3 General substitution test: EM decipherment (covers many-to-one keys)</h3>
+<p>The test is a hidden Markov model in the style of Knight et&nbsp;al.&nbsp;2006:</p>
+<ul>
+<li>The hidden chain is English letters under a fixed trigram model.</li>
+<li>The table of P(cipher letter | plain letter) is left free and learned by expectation&ndash;maximization (EM), with 20 restarts of 150 iterations.</li>
+<li>Because that table is free, it can express one-to-one, homophonic and many-to-one keys alike.</li>
+</ul>
+<p>Each text is then compared with four first-order Markov resamples of itself, which keep its bigram counts and nothing deeper. The <b>margin</b> is the text's log-likelihood per letter minus its surrogates' mean.</p>
+<ul>
+<li>English under one-to-one keys gains about +0.2 nats per letter and decodes at 91&ndash;96%.</li>
+<li>English squeezed into 13&ndash;14 symbols, at an IC of 0.09&ndash;0.13 (the grid's range), still gains up to +0.13 and decodes at 64&ndash;87%.</li>
+<li>The grid comes out <b>below</b> its own surrogates.</li>
+</ul>
+<table id="hmmTable"></table>
+<p class="small">The test weakens when English is crushed into 9&ndash;10 symbols; one such control also ends below its surrogates. Even then, about half of its letters still decode, and such a key could not leave 20 distinct letters with this grid's profile. Taken with section&nbsp;5, nothing letter-for-letter is left standing.</p>
+
+<h3>4.4 Is each line encoded differently?</h3>
+<p>This was u/NickSB2013's question. Per-line keys over English would give each row its own frequency profile. In fact the rows share one profile. The row-by-letter &chi;&sup2; is <span id="chi"></span>, lower than <i>every one</i> of 5,000 random reshuffles of the letters across rows, so the rows are more alike than chance would make them. The three most common letters per row are almost always drawn from I, E, N, K, A, J, L, D: <code id="toprow"></code>.</p>
+
+<h2 id="keyboard">5. The keyboard evidence</h2>
+<p>Each statistic is measured on two-letter steps inside a row, without crossing a black cell. It is then compared with three null models:</p>
+<ul>
+<li><b>relabel:</b> the same text under 20,000 random one-to-one keys. This is what a substitution with a key unrelated to the keyboard would give.</li>
+<li><b>shuffled:</b> the same letters in random order.</li>
+<li><b>English:</b> ordinary English typed on QWERTY.</li>
+</ul>
+<p><i>p</i> is the share of null samples at least as extreme as the observed value.</p>
+<div style="overflow-x:auto"><table id="geoTable"></table></div>
+<ul id="geoNotes"></ul>
+<div class="card" style="overflow-x:auto"><div class="label">Share of keystrokes per finger (touch-typing assignment): the grid against English</div>
+<div class="legend"><span><span class="sw" style="background:var(--s1)"></span>this grid</span><span><span class="sw" style="background:var(--s2)"></span>English text</span></div>
+<svg id="fingerChart" width="700" height="230" viewBox="0 0 700 230" role="img" aria-label="Bar chart of finger usage, cipher against English"></svg>
+<details><summary>Table view</summary><table id="fingerTable"></table></details></div>
+<h3>Most common runs</h3>
+<p>Nearly every frequent sequence is a roll along the home row or a reach among the E&nbsp;I&nbsp;N keys.</p>
+<div class="grid2"><div><div class="label">trigrams</div><pre class="ct" id="tri"></pre></div><div><div class="label">4-grams</div><pre class="ct" id="quad"></pre></div></div>
+<p>The only dictionary words of four or more letters inside the segments are <span id="wordsFound"></span>. Bigram surrogates of the grid contain words of 4+ letters covering <span id="wcm"></span> letters on average, and the grid has <span id="wco"></span>, so it holds no more words than chance gives.</p>
+
+<h2 id="hidden">6. Hidden-letter readings</h2>
+<p>If the mash were filler around a few real letters, those letters would have to be picked out somehow. 51 readings were tried: acrostics, letters beside black cells, black-cell coordinates, letters off the home row, column and boustrophedon orders, and every n-th letter for n&nbsp;=&nbsp;2&ndash;8 at every offset.</p>
+<p>Each reading is scored by how many of its letters can be covered by English words of 4+ letters, and compared with shuffles of the same letters. None beats its shuffles at p&nbsp;&lt;&nbsp;0.01. The best, every 5th letter from the 3rd at p&nbsp;=&nbsp;0.024, only throws up chance names (JAIN, JAKE, NIKE). With 51 tries, one or two readings at that level are expected by chance.</p>
+<div style="overflow-x:auto"><table id="hidTable"></table></div>
+<details><summary>Every-n-th-letter readings (35)</summary><div style="overflow-x:auto"><table id="hidEvery"></table></div></details>
+
+<h2 id="ruled">7. Every cipher family ruled out</h2>
+<table id="famTable"><tr><th>family</th><th>why it cannot produce this grid</th></tr></table>
+
+<h2 id="tools">8. Encoder / decoder, analyser and mash generator</h2>
+<h3>8.1 Substitution encoder / decoder</h3>
+<p>Type any key: the plaintext letter for each cipher letter. The grid redraws live. Cipher letters that never occur are greyed out. The lower box enciphers your own text with the same key, run backwards.</p>
+<div class="btns"><button id="kId">Identity key</button><button id="kFreq">Frequency-order key (ETAOIN&hellip; onto I N E K&hellip;)</button><button id="kClear">Clear</button></div>
+<div class="keyin" id="keyin"></div>
+<div style="overflow-x:auto;margin-top:10px"><table class="cg" id="dgrid"></table></div>
+<div class="small" id="dnote"></div>
+<div class="label" style="margin-top:12px">Encode plaintext with this key (inverse)</div>
+<textarea id="encIn">attack at dawn</textarea>
+<div class="panel" id="encOut"></div>
+
+<h3>8.2 Keystroke analyser</h3>
+<p>Paste any text to get the statistics from section&nbsp;5. Each value is shown next to this grid's and the English range (mean&nbsp;&plusmn;&nbsp;2&nbsp;sd).</p>
+<div class="btns"><button id="aCipher">This grid</button><button id="aEnglish">English sample (Doyle 1891)</button><button id="aMash">A fresh generated mash</button></div>
+<textarea id="anIn"></textarea>
+<div style="overflow-x:auto"><table id="anTable"></table></div>
+
+<h3>8.3 Mash generator</h3>
+<p>This produces a grid like the posted one, using one of two models:</p>
+<ul>
+<li>A chain that copies this grid's own letter-to-letter steps.</li>
+<li>A generic two-handed typist on the home row, who alternates hands, rolls along the row, reaches to the neighbouring top and bottom keys, and seldom repeats a key.</li>
+</ul>
+<div class="btns"><select id="gModel"><option value="typist">generic home-row typist</option><option value="chain">chain copied from this grid</option></select>
+<label>hand alternation <input type="number" id="gAlt" value="0.65" min="0" max="1" step="0.05" style="width:70px"></label>
+<label>home-key share <input type="number" id="gHome" value="0.55" min="0" max="1" step="0.05" style="width:70px"></label>
+<button id="gGo">Generate</button></div>
+<div style="overflow-x:auto"><table class="cg" id="ggrid"></table></div>
+<div class="panel" id="gStats"></div>
+<div class="small" id="selftest"></div>
+
+<h2 id="open">9. What would change the verdict</h2>
+<ul>
+<li>Only OP's key or plaintext. OP called the grid a substitution cipher and said the solution is English. That claim does not match the letters: section&nbsp;4 rules out every letter-for-letter key over English.</li>
+<li>Whatever the intent, the letters are keyboard output: 90% on ten keys around the resting hands, rolls and the E&nbsp;I&nbsp;N trill, almost no repeated keys.</li>
+<li>A coded message buried among mashed filler would need a selection rule that nobody can guess from 316 letters, and none of the 51 obvious rules turns one up.</li>
+</ul>
+
+<h2 id="files">10. Files</h2>
+<table>
+<tr><td><a href="data/transcription.txt">data/transcription.txt</a></td><td>the grid, one row per line, <code>#</code> = black cell</td></tr>
+<tr><td><a href="data/s7m2vl5b8yk21.jpg">data/s7m2vl5b8yk21.jpg</a></td><td>the posted image (original upload)</td></tr>
+<tr><td><a href="data/post_pullpush.json">data/post_pullpush.json</a></td><td>post metadata from PullPush</td></tr>
+<tr><td><a href="work/common.py">work/common.py</a></td><td>transcription loader and keyboard model (rows, hands, touch-typing fingers)</td></tr>
+<tr><td><a href="work/stats.py">work/stats.py</a></td><td>frequency, IC, segments, digraphs, row homogeneity and keyboard statistics against the three null models &rarr; <a href="results/stats.txt">results/stats.txt</a>, <a href="results/stats.json">stats.json</a></td></tr>
+<tr><td><a href="work/solve_mono.py">work/solve_mono.py</a>, <a href="work/azsolve.c">work/azsolve.c</a></td><td>substitution solver with English, many-to-one, shuffled and Markov controls &rarr; <a href="results/solver.txt">results/solver.txt</a>, <a href="results/solver.json">solver.json</a></td></tr>
+<tr><td><a href="work/hmm_em.py">work/hmm_em.py</a></td><td>EM decipherment test &rarr; <a href="results/hmm_em.txt">results/hmm_em.txt</a>, <a href="results/hmm_em.json">hmm_em.json</a></td></tr>
+<tr><td><a href="work/hidden_layers.py">work/hidden_layers.py</a>, <a href="work/words30k.txt">words30k.txt</a></td><td>hidden-letter readings and word coverage &rarr; <a href="results/hidden_layers.txt">results/hidden_layers.txt</a>, <a href="results/hidden_layers.json">hidden_layers.json</a></td></tr>
+<tr><td><a href="work/build_report.py">work/build_report.py</a>, <a href="work/template.html">work/template.html</a></td><td>builds this page from the results</td></tr>
+</table>
+<p class="small">Run order, from the folder: <code>stats.py CORPUS</code>, <code>solve_mono.py CORPUS en5.bin azsolve RUNS</code>, <code>HMM_RESTARTS=20 HMM_ITERS=150 hmm_em.py CORPUS</code>, <code>hidden_layers.py</code>, <code>build_report.py</code>, all with <code>python3.11 -I</code>. CORPUS is a folder with the four Gutenberg texts.</p>
+</main>
+<div id="tip"></div>
+<script>
+const DATA = /*__DATA__*/null;
+const ROWS = DATA.rows, S = DATA.stats;
+const LET = ROWS.join('').replace(/#/g, '');
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const KB = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+const XOFF = [0, 0.25, 0.75];
+const POS = {}; KB.forEach((r, ri) => [...r].forEach((c, i) => POS[c] = [ri, i]));
+const LEFT = new Set('QWERTASDFGZXCVB'), HOME = new Set(KB[1]);
+const FINGER = {}; [['QAZ', 'L5'], ['WSX', 'L4'], ['EDC', 'L3'], ['RFVTGB', 'L2'], ['YHNUJM', 'R2'], ['IK', 'R3'], ['OL', 'R4'], ['P', 'R5']].forEach(([k, f]) => [...k].forEach(c => FINGER[c] = f));
+const FNAME = {L5: 'left little', L4: 'left ring', L3: 'left middle', L2: 'left index', R2: 'right index', R3: 'right middle', R4: 'right ring', R5: 'right little'};
+const ROWNAME = ['top row', 'home row', 'bottom row'];
+const W = 18;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const f3 = x => (+x).toFixed(3), f4 = x => (+x).toFixed(4);
+const tip = $('tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - 330); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+function xy(c) { const [r, i] = POS[c]; return [i + XOFF[r], r]; }
+function dist(a, b) { const [x1, y1] = xy(a), [x2, y2] = xy(b); return Math.hypot(x1 - x2, y1 - y2); }
+function ic(s) { const c = {}; for (const x of s) c[x] = (c[x] || 0) + 1; const n = s.length; let t = 0; for (const k in c) t += c[k] * (c[k] - 1); return n > 1 ? t / (n * (n - 1)) : 0; }
+const cnt = {}; for (const c of LET) cnt[c] = (cnt[c] || 0) + 1;
+
+/* ---------------- tiles ---------------- */
+const tiles = [
+  [f3(S.ic), `index of coincidence (English ${f3(S.en_ic.mean)} &plusmn; ${f3(S.en_ic.sd)})`],
+  [Math.round(S.mashzone_share * 100) + '%', 'of letters on the 10 keys ASDF JKL + E I N'],
+  [S.geo_obs.roll3 + ' rolls', `three-key rolls like LKJ, SDF (random keys: ${S.geo_null.roll3.relabel.mean.toFixed(1)})`],
+  [(DATA.hmm.find(r => r.tag === 'cipher').margin).toFixed(3), 'EM margin over its own surrogates (English under a key: about +0.2)'],
+];
+$('tiles').innerHTML = tiles.map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+
+/* ---------------- transcription ---------------- */
+$('ttext').textContent = ROWS.map((r, i) => String(i + 1).padStart(2) + '  ' + r).join('\n');
+const SLIPS = [[5, 'DJSIN<b>i</b>E#KDLEINM', 'DJSIN<b>I</b>E#KDLEINM', 'lowercase i (case only)'],
+  [8, 'JNJOIJFE#HI<b>k</b>N#KD', 'JNJOIJFE#HI<b>K</b>N#KD', 'lowercase k (case only)'],
+  [10, 'FIBEI#JL#<b>D</b>KDFJEINI', 'FIBEI#JL#<b>S</b>KDFJEINI', 'column 10 is S in the image'],
+  [15, 'LDJFOIEN#<b>KL</b>OENA', 'LDJFOIEN#<b>LK</b>OENA', 'columns 10&ndash;11 are L, K in the image']];
+$('slips').innerHTML += SLIPS.map(s => `<tr><td class="num">${s[0]}</td><td class="mono">${s[1]}</td><td class="mono">${s[2]}</td><td>${s[3]}</td></tr>`).join('');
+
+/* ---------------- grid renderer ---------------- */
+function rollMarks(rows) {
+  // per cell: 'roll' (3-key same-row step run), 'ein' (E/I/N permutation trigram), 'dbl'
+  const m = rows.map(r => Array(r.length).fill(null));
+  rows.forEach((r, ri) => {
+    for (let i = 0; i + 2 < r.length; i++) {
+      const a = r[i], b = r[i + 1], c = r[i + 2];
+      if ([a, b, c].includes('#')) continue;
+      const [ra, ia] = POS[a], [rb, ib] = POS[b], [rc, ic_] = POS[c];
+      if (ra === rb && rb === rc && ib - ia === ic_ - ib && Math.abs(ib - ia) === 1) { m[ri][i] = m[ri][i + 1] = m[ri][i + 2] = 'roll'; }
+      else if (new Set([a, b, c]).size === 3 && [a, b, c].every(x => 'EIN'.includes(x))) { for (const k of [i, i + 1, i + 2]) if (!m[ri][k]) m[ri][k] = 'ein'; }
+    }
+    for (let i = 0; i + 1 < r.length; i++) if (r[i] !== '#' && r[i] === r[i + 1]) { m[ri][i] = m[ri][i + 1] = 'dbl'; }
+  });
+  return m;
+}
+const MODES = {
+  plain: {name: 'As posted', cls: () => '', legend: []},
+  hand: {name: 'Hand', cls: c => LEFT.has(c) ? 'c1' : 'c2', legend: [['c1', 'left hand'], ['c2', 'right hand']]},
+  row: {name: 'Keyboard row', cls: c => ['c2', 'c1', 'c3'][POS[c][0]], legend: [['c2', 'top row (QWERTYUIOP)'], ['c1', 'home row (ASDFGHJKL)'], ['c3', 'bottom row (ZXCVBNM)']]},
+  zone: {name: 'Resting hands', cls: c => 'ASDFJKL'.includes(c) ? 'c1' : 'EIN'.includes(c) ? 'c2' : 'c3', legend: [['c1', 'home keys A S D F J K L'], ['c2', 'reaches E I N'], ['c3', 'any other key']]},
+  pat: {name: 'Rolls & repeats', cls: null, legend: [['c1', '3-key roll along a row (LKJ, SDF&hellip;)'], ['c2', 'E I N in some order (IEN, NEI&hellip;)'], ['c3', 'same key twice']]},
+};
+const SW = {c1: 'var(--s1)', c2: 'var(--s2)', c3: 'var(--s3)'};
+function drawGrid(el, rows, opt) {
+  opt = opt || {};
+  const marks = opt.mode === 'pat' ? rollMarks(rows) : null;
+  let h = '';
+  rows.forEach((r, ri) => {
+    h += `<tr><td class="rn">${ri + 1}</td>`;
+    for (let ci = 0; ci < Math.max(W, r.length); ci++) {
+      const c = r[ci];
+      if (c === undefined) { h += '<td class="g"></td>'; continue; }
+      if (c === '#') { h += '<td class="b"></td>'; continue; }
+      let cls = '';
+      if (opt.mode === 'pat') { const k = marks[ri][ci]; cls = k === 'roll' ? 'c1' : k === 'ein' ? 'c2' : k === 'dbl' ? 'c3' : ''; }
+      else if (opt.mode && MODES[opt.mode].cls) cls = MODES[opt.mode].cls(c);
+      const shown = opt.show ? opt.show(c) : c;
+      if (opt.sel && opt.sel === c) cls += ' sel';
+      h += `<td class="${cls}" data-c="${c}" data-r="${ri + 1}" data-k="${ci + 1}">${esc(shown)}</td>`;
+    }
+    h += '</tr>';
+  });
+  el.innerHTML = h;
+}
+let vmode = 'zone', vsel = null;
+$('modeBtns').innerHTML = Object.entries(MODES).map(([k, m]) => `<button data-m="${k}">${m.name}</button>`).join('');
+function redrawViz() {
+  [...$('modeBtns').children].forEach(b => b.classList.toggle('sel', b.dataset.m === vmode));
+  $('legend').innerHTML = MODES[vmode].legend.map(([c, t]) => `<span><span class="sw" style="background:${SW[c]}"></span>${t}</span>`).join('');
+  drawGrid($('grid'), ROWS, {mode: vmode, sel: vsel});
+  drawKB(vsel);
+}
+$('modeBtns').onclick = e => { if (e.target.dataset.m) { vmode = e.target.dataset.m; redrawViz(); } };
+function keyInfo(c) {
+  const n = cnt[c] || 0, [r] = POS[c];
+  return `<b>${c}</b>: ${n} time${n === 1 ? '' : 's'} (${(100 * n / LET.length).toFixed(1)}%; English ${(100 * S.en_freq[c]).toFixed(1)}%)<br>${FNAME[FINGER[c]]} finger, ${ROWNAME[r]}`;
+}
+$('grid').onclick = e => {
+  const td = e.target.closest('td[data-c]'); if (!td) return;
+  vsel = vsel === td.dataset.c ? null : td.dataset.c; redrawViz();
+  $('vzpanel').innerHTML = vsel ? keyInfo(vsel).replace('<br>', ' &middot; ') : '(click a letter)';
+};
+$('grid').onmousemove = e => {
+  const td = e.target.closest('td[data-c]'); if (!td) { hideTip(); return; }
+  const r = ROWS[td.dataset.r - 1], k = +td.dataset.k;
+  showTip(e, `row ${td.dataset.r}, column ${k}<br>` + keyInfo(td.dataset.c) + `<br><span class="mono">${esc(r.slice(Math.max(0, k - 4), k - 1))}<b>${td.dataset.c}</b>${esc(r.slice(k, k + 3))}</span>`);
+};
+$('grid').onmouseleave = hideTip;
+
+/* ---------------- keyboard heatmap ---------------- */
+const RAMP = ['--q100', '--q200', '--q300', '--q400', '--q500', '--q600', '--q700'];
+function drawKB(sel) {
+  const svg = $('kb'), K = 50, G = 4, max = Math.max(...Object.values(cnt));
+  let h = '';
+  KB.forEach((row, ri) => [...row].forEach((c, i) => {
+    const x = 10 + (i + XOFF[ri]) * K, y = 8 + ri * K, n = cnt[c] || 0;
+    const step = n ? Math.min(6, Math.floor(Math.sqrt(n / max) * 6.99)) : -1;
+    const fill = step < 0 ? 'var(--card)' : `var(${RAMP[step]})`;
+    const ink = step >= 4 ? '#ffffff' : 'var(--fg)';
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const ink2 = dark ? (step >= 5 ? '#0b0b0b' : 'var(--fg)') : ink;
+    h += `<g data-c="${c}"><rect x="${x}" y="${y}" width="${K - G}" height="${K - G}" rx="6" fill="${fill}" stroke="${sel === c ? 'var(--fg)' : 'var(--line)'}" stroke-width="${sel === c ? 3 : 1}"/>`
+      + `<text class="keyl" x="${x + 8}" y="${y + 20}" fill="${ink2}">${c}</text>`
+      + `<text class="keyc" x="${x + K - G - 6}" y="${y + K - G - 7}" text-anchor="end" fill="${ink2}">${n || ''}</text></g>`;
+  }));
+  svg.innerHTML = h;
+}
+$('kb').onmousemove = e => { const g = e.target.closest('g[data-c]'); if (!g) { hideTip(); return; } showTip(e, keyInfo(g.dataset.c)); };
+$('kb').onmouseleave = hideTip;
+$('kb').onclick = e => { const g = e.target.closest('g[data-c]'); if (!g) return; vsel = vsel === g.dataset.c ? null : g.dataset.c; redrawViz(); $('vzpanel').innerHTML = vsel ? keyInfo(vsel).replace('<br>', ' &middot; ') : '(click a letter)'; };
+
+/* ---------------- bar charts ---------------- */
+function groupedBars(svg, cats, series, opt) {
+  // series: [{name, color, vals}], one axis; hover tooltip per bar
+  const Wd = +svg.getAttribute('width'), Ht = +svg.getAttribute('height');
+  const L = 44, R = 10, T = 14, B = 36;
+  const max = opt.max || Math.max(...series.flatMap(s => s.vals));
+  const nice = opt.ticks;
+  const cw = (Wd - L - R) / cats.length, bw = Math.min(14, (cw - 6) / series.length - 2);
+  const yv = v => T + (Ht - T - B) * (1 - v / max);
+  let h = '';
+  nice.forEach(t => { const y = yv(t); h += `<line x1="${L}" x2="${Wd - R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text class="tick" x="${L - 6}" y="${y + 4}" text-anchor="end">${opt.fmt(t)}</text>`; });
+  h += `<line x1="${L}" x2="${Wd - R}" y1="${yv(0)}" y2="${yv(0)}" stroke="var(--axis)"/>`;
+  cats.forEach((c, i) => {
+    const x0 = L + i * cw + (cw - series.length * (bw + 2)) / 2;
+    series.forEach((s, j) => {
+      const v = s.vals[i], x = x0 + j * (bw + 2), y = yv(v), hh = yv(0) - y;
+      if (hh > 0.5) h += `<path d="M${x},${yv(0)} V${y + Math.min(4, hh)} Q${x},${y} ${x + Math.min(4, bw / 2)},${y} H${x + bw - Math.min(4, bw / 2)} Q${x + bw},${y} ${x + bw},${y + Math.min(4, hh)} V${yv(0)} Z" fill="${s.color}"/>`;
+    });
+    h += `<rect x="${L + i * cw}" y="${T}" width="${cw}" height="${Ht - T - B}" fill="transparent" data-i="${i}"/>`;
+    h += `<text class="lab" x="${L + i * cw + cw / 2}" y="${Ht - B + 16}" text-anchor="middle">${esc(opt.catLabel ? opt.catLabel(c) : c)}</text>`;
+  });
+  if (opt.groupLabels) opt.groupLabels.forEach(([a, b, t]) => { h += `<text class="tick" x="${L + ((a + b + 1) / 2) * cw}" y="${Ht - 4}" text-anchor="middle">${t}</text>`; });
+  svg.innerHTML = h;
+  svg.onmousemove = e => { const r = e.target.closest('rect[data-i]'); if (!r) { hideTip(); return; } const i = +r.dataset.i; showTip(e, `<b>${esc(opt.tipCat ? opt.tipCat(cats[i]) : cats[i])}</b><br>` + series.map(s => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${s.color}"></span> ${s.name}: ${opt.fmtTip(s.vals[i])}`).join('<br>')); };
+  svg.onmouseleave = hideTip;
+}
+const QW = KB.join('');
+groupedBars($('freqChart'), [...QW], [
+  {name: 'this grid', color: 'var(--s1)', vals: [...QW].map(c => cnt[c] || 0)},
+  {name: 'English, 316 letters', color: 'var(--s2)', vals: [...QW].map(c => 316 * S.en_freq[c])}],
+  {ticks: [0, 20, 40, 60], max: 62, fmt: t => t, fmtTip: v => (+v).toFixed(1).replace(/\.0$/, ''), groupLabels: [[0, 9, 'top row'], [10, 18, 'home row'], [19, 25, 'bottom row']], tipCat: c => c + ' (' + FNAME[FINGER[c]] + ' finger)'});
+$('freqTable').innerHTML = '<tr><th>letter</th>' + [...QW].map(c => `<th class="num">${c}</th>`).join('') + '</tr><tr><td>grid</td>' + [...QW].map(c => `<td class="num">${cnt[c] || 0}</td>`).join('') + '</tr><tr><td>English</td>' + [...QW].map(c => `<td class="num">${(316 * S.en_freq[c]).toFixed(1)}</td>`).join('') + '</tr>';
+const FING = ['L5', 'L4', 'L3', 'L2', 'R2', 'R3', 'R4', 'R5'];
+groupedBars($('fingerChart'), FING, [
+  {name: 'this grid', color: 'var(--s1)', vals: FING.map(f => (S.finger[f] || 0) / LET.length)},
+  {name: 'English', color: 'var(--s2)', vals: FING.map(f => S.en_finger[f])}],
+  {ticks: [0, .1, .2, .3], max: .31, fmt: t => Math.round(t * 100) + '%', fmtTip: v => (100 * v).toFixed(1) + '%', catLabel: f => FNAME[f].replace('left ', 'L ').replace('right ', 'R '), tipCat: f => FNAME[f] + ' finger (' + Object.keys(FINGER).filter(c => FINGER[c] === f).join(' ') + ')'});
+$('fingerTable').innerHTML = '<tr><th>finger</th><th>keys</th><th class="num">grid</th><th class="num">English</th></tr>' + FING.map(f => `<tr><td>${FNAME[f]}</td><td class="mono">${Object.keys(FINGER).filter(c => FINGER[c] === f).join(' ')}</td><td class="num">${(100 * (S.finger[f] || 0) / LET.length).toFixed(1)}%</td><td class="num">${(100 * S.en_finger[f]).toFixed(1)}%</td></tr>`).join('');
+
+/* ---------------- section 4 numbers ---------------- */
+$('icv').textContent = f4(S.ic); $('icn').textContent = '20,000'; $('icm').textContent = `${f4(S.en_ic.mean)} (sd ${f4(S.en_ic.sd)})`;
+$('icz').textContent = S.en_ic.z.toFixed(1); $('icge').textContent = S.en_ic_ge_obs.hits; $('icall').textContent = S.en_ic_ge_obs.total.toLocaleString('en-US');
+$('t10').textContent = Math.round(100 * S.top10_share) + '%'; $('t10e').textContent = Math.round(100 * S.en_top10_max) + '%';
+$('chi').textContent = S.rows_homog.chi2.toFixed(0);
+$('toprow').textContent = DATA.toprow;
+
+/* solver table */
+const AZ = DATA.solver;
+function grp(prefix) { return AZ.filter(r => r.tag.startsWith(prefix)); }
+function rng(a, k, d) { const v = a.map(r => r[k]); return Math.min(...v).toFixed(d) + (a.length > 1 ? '&ndash;' + Math.max(...v).toFixed(d) : ''); }
+const azRows = [['the grid', grp('cipher').filter(r => r.tag === 'cipher'), 'no English'],
+  ['the grid, reversed', AZ.filter(r => r.tag === 'cipher_reversed'), 'scores higher backwards'],
+  ['English under random 1:1 keys (8)', grp('english_mono'), 'all solved'],
+  ['English under many-to-one keys, 12 symbols (6)', grp('english_many2one'), 'solver cannot invert these'],
+  ['bigram surrogates of the grid (8)', grp('markov2'), 'same 2-letter statistics, nothing deeper'],
+  ['the grid shuffled (8)', grp('shuffled'), 'same letters, random order']];
+$('azTable').innerHTML = '<tr><th>input</th><th class="num">IC</th><th class="num">best score</th><th class="num">accuracy</th><th>note</th></tr>' +
+  azRows.map(([n, a, note]) => `<tr${n === 'the grid' ? ' class="hl"' : ''}><td>${n}</td><td class="num">${rng(a, 'ic', 3)}</td><td class="num">${rng(a, 'best', 0)}</td><td class="num">${a[0].acc == null ? '' : rng(a, 'acc', 3)}</td><td>${note}</td></tr>`).join('');
+$('azAll').innerHTML = '<tr><th>run</th><th class="num">symbols</th><th class="num">IC</th><th class="num">best</th><th class="num">score of true key</th><th class="num">accuracy</th></tr>' +
+  AZ.map(r => `<tr><td class="mono">${r.tag}</td><td class="num">${r.symbols}</td><td class="num">${f4(r.ic)}</td><td class="num">${r.best.toFixed(1)}</td><td class="num">${r.truth ? r.truth.toFixed(1) : ''}</td><td class="num">${r.acc == null ? '' : r.acc.toFixed(3)}</td></tr>`).join('');
+/* hmm table */
+$('hmmTable').innerHTML = '<tr><th>input</th><th class="num">symbols</th><th class="num">IC</th><th class="num">log-lik / letter</th><th class="num">surrogates (mean)</th><th class="num">margin</th><th class="num">decoded</th></tr>' +
+  DATA.hmm.map(r => `<tr${r.tag === 'cipher' ? ' class="hl"' : ''}><td class="mono">${r.tag.replace(/^english_mono_(\d)/, (m, k) => 'English, 1:1 key #' + (+k + 1)).replace(/^english_many2one(\d+)_(\d)/, (m, n, k) => 'English, many-to-one ' + n + ' #' + (+k + 1)).replace(/^cipher_shuffled_(\d)/, (m, k) => 'grid shuffled #' + (+k + 1)).replace('cipher_reversed', 'grid reversed').replace(/^cipher$/, 'the grid')}</td><td class="num">${r.symbols}</td><td class="num">${f4(r.ic)}</td><td class="num">${f4(r.ll)}</td><td class="num">${f4(r.sur_mean)}</td><td class="num">${(r.margin >= 0 ? '+' : '') + f4(r.margin)}</td><td class="num">${r.acc == null ? '' : Math.round(100 * r.acc) + '%'}</td></tr>`).join('');
+
+/* keyboard table */
+const GEO = [['home', 'home-row share of letters', f3], ['alt', 'hand alternation (2-letter steps)', f3], ['samefinger', 'same finger, different key', f3],
+  ['adjacent', 'neighbouring keys', f3], ['meandist', 'mean key distance (key widths)', x => (+x).toFixed(2)], ['roll3', 'three-key rolls along a row', x => (+x).toFixed(x % 1 ? 2 : 0)], ['doubles', 'same key twice in a row', f3]];
+function pcell(n) { const p = Math.min(n.p_hi, n.p_lo); return p === 0 ? '&lt;&nbsp;0.00005' : p >= 0.5 ? p.toFixed(2) : p.toPrecision(2); }
+$('geoTable').innerHTML = '<tr><th>statistic</th><th class="num">grid</th><th class="num">relabel mean &plusmn; sd</th><th class="num">p</th><th class="num">shuffled mean</th><th class="num">p</th><th class="num">English mean &plusmn; sd</th><th class="num">p</th></tr>' +
+  GEO.map(([k, n, f]) => { const g = S.geo_null[k]; return `<tr><td>${n}</td><td class="num"><b>${f(S.geo_obs[k])}</b></td><td class="num">${f(g.relabel.mean)} &plusmn; ${f(g.relabel.sd)}</td><td class="num">${k === 'doubles' ? '(fixed)' : pcell(g.relabel)}</td><td class="num">${f(g.shuffle.mean)}</td><td class="num">${k === 'home' ? '(fixed)' : pcell(g.shuffle)}</td><td class="num">${f(g.english.mean)} &plusmn; ${f(g.english.sd)}</td><td class="num">${pcell(g.english)}</td></tr>`; }).join('');
+const notes = [
+  `<b>Joint test.</b> Of 20,000 random one-to-one keys applied to this text, ${S.joint_relabel[0]} gave home-row share, hand alternation and roll count all at least as high as observed. A substitution key that ignores the keyboard does not produce this.`,
+  `<b>The resting hands.</b> All seven letter home keys A S D F J K L are among the 11 most used letters (${esc(DATA.top11)}). The chance of that under a random key is C(19,4)/C(26,11) = ${S.homekeys_top11_p.toExponential(1)}.`,
+  `<b>The missing letters.</b> The six absent letters C Q V W X Z all sit on the left hand above or below the home row. Under a random key the chance is ${S.absent_lefthand_p.toExponential(1)}, though this test was chosen after seeing the data.`,
+  `<b>Few repeats.</b> Only ${(100 * S.geo_obs.doubles).toFixed(1)}% of steps press the same key twice, against ${(100 * S.geo_null.doubles.english.mean).toFixed(1)}% in English and ${(100 * S.geo_null.doubles.shuffle.mean).toFixed(1)}% for these letters in random order. A substitution keeps doubled letters doubled, so English underneath would show about 3%.`,
+  `<b>Hands.</b> ${S.hand.R} keystrokes are right-handed and ${S.hand.L} left-handed (English is about ${Math.round(100 * S.en_hand_left)}% left-handed). The right middle finger alone (I, K) does ${(100 * S.finger.R3 / LET.length).toFixed(0)}% of the work, against ${(100 * S.en_finger.R3).toFixed(0)}% in English.`,
+];
+$('geoNotes').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
+$('tri').innerHTML = S.top3.slice(0, 14).map(([k, v]) => `<span style="white-space:nowrap">${k}&nbsp;${v}</span>`).join('   ');
+$('quad').innerHTML = S.top4.slice(0, 10).map(([k, v]) => `<span style="white-space:nowrap">${k}&nbsp;${v}</span>`).join('   ');
+const HID = DATA.hidden;
+const wf = HID.find(r => r.reading === 'words found');
+$('wordsFound').innerHTML = wf.words.map(w => `<code>${w}</code>`).join(', ');
+const wc = HID.find(r => r.reading === 'word coverage 4+ letters');
+$('wco').textContent = wc.coverage; $('wcm').textContent = wc.markov_mean.toFixed(1);
+/* hidden table */
+const hrow = r => `<tr${r.p < 0.05 ? ' class="hl"' : ''}><td>${esc(r.reading)}</td><td class="num">${r.length}</td><td class="num">${r.coverage}</td><td class="num">${r.shuffle_mean.toFixed(1)}</td><td class="num">${r.p.toFixed(3)}</td></tr>`;
+const hhead = '<tr><th>reading</th><th class="num">letters</th><th class="num">covered by words</th><th class="num">shuffles (mean)</th><th class="num">p</th></tr>';
+$('hidTable').innerHTML = hhead + HID.filter(r => r.length && !r.reading.startsWith('every')).map(hrow).join('');
+$('hidEvery').innerHTML = hhead + HID.filter(r => r.length && r.reading.startsWith('every')).map(hrow).join('');
+
+/* families */
+const DG = ['digraph_whole_0', 'digraph_whole_1', 'digraph_per_0', 'digraph_per_1'].map(k => S[k]);
+const FAM = [
+  ['Simple substitution (Caesar, keyword, Atbash, affine, QWERTY shifts or mirrors, random key)', `Keeps the IC; ${f3(S.ic)} is ${S.en_ic.z.toFixed(1)} sd above English. The solver gets nothing, while every English control is solved (4.2).`],
+  ['Homophonic substitution', 'Spreads letters over more symbols and lowers the IC. The grid has fewer letters than English (20) and a higher IC. The solver covers this case too.'],
+  ['Many-to-one substitution (several letters per cipher letter)', 'This is the only kind that raises the IC. The EM test (4.3) finds no English structure beyond what the grid\'s own bigrams explain.'],
+  ['Transposition (columnar, route, rail fence, reversal)', `Keeps English letter counts. Here J is ${(100 * cnt.J / LET.length).toFixed(1)}% (English ${(100 * S.en_freq.J).toFixed(2)}%), K is ${(100 * cnt.K / LET.length).toFixed(1)}% (English ${(100 * S.en_freq.K).toFixed(1)}%), and T is used once.`],
+  ['Polyalphabetic (Vigenère, Beaufort, autokey, running key, Enigma-like)', 'Flattens the counts and pushes the IC towards 0.038, below English. The grid sits above English instead.'],
+  ['A different key for each line', 'The rows share one letter profile and are more alike than random reshuffles (4.4).'],
+  ['Playfair, two-square, four-square, Hill', 'These flatten the counts (IC below English) and spread digraphs evenly. They cannot explain 90% of the text sitting on ten keys.'],
+  ['Two letters per plaintext letter (Polybius-style, fractionation)', `Would show about 26 distinct pairs with an IC near 0.066. The grid shows ${DG.map(d => d.distinct).reduce((a, b) => Math.min(a, b))}&ndash;${DG.map(d => d.distinct).reduce((a, b) => Math.max(a, b))} distinct pairs with an IC of ${f3(Math.min(...DG.map(d => d.ic)))}&ndash;${f3(Math.max(...DG.map(d => d.ic)))} (both alignments, whole stream or per segment), and ${S.segments.filter(x => x % 2).length} of ${S.segments.length} segments have odd length.`],
+  ['Message hidden among null letters', '51 selection rules were tried (section 6), and none beats chance.'],
+  ['Book or code cipher, or a code word per segment', 'Segments are 1&ndash;15 letters long and built from the same ten keys; no codebook was mentioned. Not testable, and nothing points to it.'],
+];
+$('famTable').innerHTML += FAM.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+
+/* ---------------- 8.1 decoder ---------------- */
+const used = new Set(LET);
+$('keyin').innerHTML = [...ABC].map(c => `<label class="${used.has(c) ? '' : 'unused'}"><span>${c}</span><input type="text" maxlength="1" data-c="${c}" value="${c}"></label>`).join('');
+function getKey() { const k = {}; $('keyin').querySelectorAll('input').forEach(i => k[i.dataset.c] = (i.value || '').toUpperCase()); return k; }
+function setKey(k) { $('keyin').querySelectorAll('input').forEach(i => i.value = k[i.dataset.c] || ''); redrawDec(); }
+function redrawDec() {
+  const k = getKey();
+  drawGrid($('dgrid'), ROWS, {show: c => k[c] || '·'});
+  const inv = {}; for (const c of ABC) if (k[c] && !inv[k[c]]) inv[k[c]] = c;
+  $('encOut').textContent = [...$('encIn').value.toUpperCase()].map(ch => /[A-Z]/.test(ch) ? (inv[ch] || '?') : ch).join('');
+  const missing = [...used].filter(c => !k[c]).length;
+  $('dnote').textContent = missing ? `${missing} of the 20 used cipher letters have no plaintext letter yet (shown as ·).` : '';
+}
+$('keyin').addEventListener('input', redrawDec); $('encIn').addEventListener('input', redrawDec);
+$('kId').onclick = () => setKey(Object.fromEntries([...ABC].map(c => [c, c])));
+$('kClear').onclick = () => setKey({});
+$('kFreq').onclick = () => {
+  const order = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const en = Object.entries(S.en_freq).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const k = {}; order.forEach((c, i) => k[c] = en[i]); setKey(k);
+};
+
+/* ---------------- 8.2 analyser ---------------- */
+function segsOf(text) { return text.toUpperCase().split(/[^A-Z]+/).filter(Boolean); }
+function geo(segs) {
+  const letters = segs.join(''), bg = [], d = [];
+  segs.forEach(s => { for (let i = 0; i + 1 < s.length; i++) { bg.push([s[i], s[i + 1]]); if (s[i] !== s[i + 1]) d.push([s[i], s[i + 1]]); } });
+  let roll = 0;
+  segs.forEach(s => { for (let i = 0; i + 2 < s.length; i++) { const [ra, ia] = POS[s[i]], [rb, ib] = POS[s[i + 1]], [rc, ic_] = POS[s[i + 2]]; if (ra === rb && rb === rc && ib - ia === ic_ - ib && Math.abs(ib - ia) === 1) roll++; } });
+  const D = Math.max(1, d.length), B = Math.max(1, bg.length);
+  return {n: letters.length, ic: ic(letters), home: [...letters].filter(c => HOME.has(c)).length / Math.max(1, letters.length),
+    alt: d.filter(([a, b]) => LEFT.has(a) !== LEFT.has(b)).length / D, samefinger: d.filter(([a, b]) => FINGER[a] === FINGER[b]).length / D,
+    adjacent: d.filter(([a, b]) => dist(a, b) < 1.3).length / D, meandist: d.reduce((t, [a, b]) => t + dist(a, b), 0) / D,
+    roll3per300: roll * 300 / Math.max(1, letters.length), doubles: bg.filter(([a, b]) => a === b).length / B};
+}
+const OBSG = geo(ROWS.flatMap(r => r.split('#').filter(Boolean)));
+function analyse() {
+  const g = geo(segsOf($('anIn').value));
+  const ref = {ic: [S.en_ic.mean, S.en_ic.sd]};
+  for (const k of ['home', 'alt', 'samefinger', 'adjacent', 'meandist', 'doubles']) ref[k] = [S.geo_null[k].english.mean, S.geo_null[k].english.sd];
+  ref.roll3per300 = [S.geo_null.roll3.english.mean * 300 / 316, S.geo_null.roll3.english.sd * 300 / 316];
+  const names = {ic: 'index of coincidence', home: 'home-row share', alt: 'hand alternation', samefinger: 'same finger, different key', adjacent: 'neighbouring keys', meandist: 'mean key distance', roll3per300: 'three-key rolls per 300 letters', doubles: 'same key twice'};
+  let h = `<tr><th>statistic (${g.n} letters)</th><th class="num">your text</th><th class="num">this grid</th><th class="num">English range</th><th></th></tr>`;
+  for (const k in names) {
+    const [m, sd] = ref[k], v = g[k], out = v < m - 2 * sd || v > m + 2 * sd;
+    h += `<tr><td>${names[k]}</td><td class="num"><b>${v.toFixed(3)}</b></td><td class="num">${OBSG[k].toFixed(3)}</td><td class="num">${Math.max(0, m - 2 * sd).toFixed(3)} &ndash; ${(m + 2 * sd).toFixed(3)}</td><td>${g.n < 60 ? '' : out ? '<span class="bad">outside</span>' : '<span class="ok">inside</span>'}</td></tr>`;
+  }
+  $('anTable').innerHTML = h + (g.n < 60 ? '<tr><td colspan="5" class="small">Under 60 letters: the ranges are for about 300 letters and do not apply.</td></tr>' : '');
+}
+$('anIn').addEventListener('input', analyse);
+const EN_SAMPLE = 'To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen.';
+$('aCipher').onclick = () => { $('anIn').value = ROWS.join('\n').replace(/#/g, ' '); analyse(); };
+$('aEnglish').onclick = () => { $('anIn').value = EN_SAMPLE; analyse(); };
+$('aMash').onclick = () => { $('anIn').value = genRows().join('\n').replace(/#/g, ' '); analyse(); };
+
+/* ---------------- 8.3 generator ---------------- */
+let seed = 20190308;
+function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function pick(w) { let t = 0; for (const k in w) t += w[k]; let r = rnd() * t; for (const k in w) { r -= w[k]; if (r < 0) return k; } return Object.keys(w)[0]; }
+const NEXT = {}; ROWS.forEach(r => r.split('#').filter(Boolean).forEach(s => { for (let i = 0; i + 1 < s.length; i++) (NEXT[s[i]] = NEXT[s[i]] || []).push(s[i + 1]); }));
+function typist(prev, pAlt, pHome) {
+  const hand = prev == null ? (rnd() < 0.5 ? 'L' : 'R') : (rnd() < pAlt ? (LEFT.has(prev) ? 'R' : 'L') : (LEFT.has(prev) ? 'L' : 'R'));
+  const home = hand === 'L' ? 'ASDF' : 'JKL', reach = hand === 'L' ? {E: 3, R: .6, W: .3, G: .3} : {I: 4, N: 3, O: 1.2, U: .6, H: .5, P: .4, M: .3, Y: .2};
+  const w = {};
+  for (const c of home) w[c] = pHome / home.length;
+  const rt = Object.values(reach).reduce((a, b) => a + b, 0);
+  for (const c in reach) w[c] = (1 - pHome) * reach[c] / rt;
+  if (prev && POS[prev]) { const [r, i] = POS[prev]; const row = KB[r]; for (const d of [-1, 1]) { const nb = row[i + d]; if (nb && w[nb]) w[nb] *= 1.8; } }
+  if (prev && w[prev]) w[prev] *= 0.04;
+  return pick(w);
+}
+function genRows() {
+  const model = $('gModel').value, pAlt = +$('gAlt').value, pHome = +$('gHome').value;
+  const rows = [];
+  let prev = null;
+  for (let r = 0; r < 22; r++) {
+    const len = 15 + (rnd() < .3 ? 1 : 0) + (rnd() < .05 ? -1 : 0);
+    let s = '';
+    while (s.length < len) {
+      if (s.length > 0 && s.length < len - 1 && s[s.length - 1] !== '#' && rnd() < 24 / 340) { s += '#'; prev = null; continue; }
+      let c;
+      if (model === 'chain') { const nx = prev && NEXT[prev]; c = nx ? nx[Math.floor(rnd() * nx.length)] : LET[Math.floor(rnd() * LET.length)]; }
+      else c = typist(prev, pAlt, pHome);
+      s += c; prev = c;
+    }
+    rows.push(s);
+  }
+  return rows;
+}
+$('gGo').onclick = () => {
+  const rows = genRows();
+  drawGrid($('ggrid'), rows, {mode: 'zone'});
+  const g = geo(rows.flatMap(r => r.split('#').filter(Boolean)));
+  $('gStats').textContent = `IC ${g.ic.toFixed(4)} · home-row ${g.home.toFixed(3)} · hand alternation ${g.alt.toFixed(3)} · rolls/300 ${g.roll3per300.toFixed(1)} · same key twice ${g.doubles.toFixed(3)}`;
+};
+
+/* ---------------- init + self-test ---------------- */
+redrawViz(); $('kId').click(); $('aCipher').click(); $('gGo').click();
+const okN = LET.length === 316, okIC = Math.abs(ic(LET) - S.ic) < 1e-9, okH = Math.abs(OBSG.home - S.geo_obs.home) < 1e-9 && Math.abs(OBSG.alt - S.geo_obs.alt) < 1e-9;
+$('selftest').innerHTML = `Self-test: ${okN && okIC && okH ? '<span class="ok">pass</span>' : '<span class="bad">FAIL</span>'}. The page recomputes 316 letters, IC ${f4(ic(LET))}, home share and hand alternation, and they match the Python results.`;
+</script>
+</body>
+</html>

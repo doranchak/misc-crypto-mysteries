@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Personal Cipher System Hidden in My Notebook — solved (Latin key, Atbash, Vigenère, ROT13)</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --c0:#d6e4ff; --c1:#ffe3c4; --c2:#f1dcff; --c3:#e6f2d0;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --c0:#24385e; --c1:#5a3b17; --c2:#43275a; --c3:#2c3d1c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:20px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-size:1.15rem;font-weight:600}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.86rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  tr.hit td{background:var(--accent-bg);font-weight:600}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 20px;padding:0}
+  .toc{columns:2;font-size:.95rem} @media (max-width:700px){.toc{columns:1}}
+  /* transcription */
+  table.tr td.lay{white-space:nowrap;font-size:.75rem;color:var(--muted)}
+  table.tr td.pt{font-weight:600}
+  table.tr td.nt{font-size:.78rem;color:var(--muted)}
+  table.tr tr.ly0 td:first-child{border-left:5px solid var(--c3)}
+  table.tr tr.ly1 td:first-child{border-left:5px solid var(--c0)}
+  table.tr tr.ly2 td:first-child{border-left:5px solid var(--c1)}
+  table.tr tr.ly3 td:first-child{border-left:5px solid var(--c2)}
+  /* key tables */
+  table.kt{width:auto;font-family:var(--mono);font-size:.82rem;margin:6px 0}
+  table.kt td,table.kt th{border:1px solid var(--line);padding:2px 5px;text-align:center}
+  table.kt td.s{font-size:.62rem;color:var(--muted)}
+  table.kt td.k{color:#2f5fb3} table.kt td.p{color:var(--accent);font-weight:700}
+  @media (prefers-color-scheme: dark){table.kt td.k{color:#8fb4ff}}
+  .scroll{overflow-x:auto}
+  /* IoC bars */
+  .bars{display:flex;gap:4px;align-items:flex-end;height:120px;margin:10px 0 24px}
+  .bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+  .bar div{order:2;background:var(--muted);opacity:.55;border-radius:3px 3px 0 0}
+  .bar.hb div{background:var(--accent);opacity:1}
+  .bar span{position:absolute;bottom:-18px;width:100%;text-align:center;font-size:.7rem;color:var(--muted)}
+  .bar em{font-style:normal;font-size:.58rem;color:var(--muted);text-align:center;margin-bottom:2px}
+  /* strip */
+  .strip{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0;font-family:var(--mono)}
+  .col{display:flex;flex-direction:column;align-items:center;min-width:26px;border:1px solid var(--line);border-radius:6px;padding:2px;cursor:pointer;background:var(--card)}
+  .col span{display:block;height:20px;line-height:20px;font-size:.92rem}
+  .col .c{font-weight:700} .col .k{color:#2f5fb3} .col .p{color:var(--accent);font-weight:700}
+  .col.brk{border:none;background:none;min-width:8px;cursor:default}
+  .col.cur{outline:3px solid var(--accent);outline-offset:1px}
+  @media (prefers-color-scheme: dark){.col .k{color:#8fb4ff}}
+  /* tabula recta */
+  table.tab{border-collapse:collapse;width:auto;font-family:var(--mono);font-size:.7rem;margin:6px 0}
+  table.tab td,table.tab th{border:1px solid var(--line);width:20px;height:18px;padding:0;text-align:center;color:var(--muted)}
+  table.tab th{background:var(--card);color:var(--fg)}
+  table.tab td.r{background:var(--c0);color:var(--fg)}
+  table.tab td.cc{background:var(--c1);color:var(--fg)}
+  table.tab td.x{background:var(--accent);color:#fff;font-weight:700}
+  table.tab th.x{background:var(--accent);color:#fff}
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  button,select,input[type=text],input[type=number]{font:inherit;font-size:.9rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  button{cursor:pointer} button:hover{border-color:var(--accent)}
+  textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:.88rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  .explain{font-family:var(--mono);font-size:.9rem;margin:6px 0;min-height:1.5em}
+  /* atbash mirror */
+  .mirror{display:flex;gap:2px;font-family:var(--mono);margin:8px 0;flex-wrap:wrap}
+  .mirror div{display:flex;flex-direction:column;align-items:center;width:24px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
+  .mirror div span{height:20px;line-height:20px}
+  .mirror div.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .atline{font-family:var(--mono);font-size:1.05rem;margin:6px 0;cursor:default}
+  .atline span.l{padding:0 1px;border-radius:3px}
+  .atline span.l:hover,.atline span.l.on{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>A Personal Cipher System Hidden in My Notebook</h1>
+<div class="sub">r/codes post by <a href="https://www.reddit.com/user/Low-Affect7609/">u/Low-Affect7609</a>, 19 Dec 2026 &middot;
+<a href="https://www.reddit.com/r/codes/comments/1yoqufm/a_personal_cipher_system_hidden_in_my_notebook/">reddit.com/r/codes/comments/1yoqufm</a>
+&middot; <b>Solved</b>. A Latin header gives the key, the diary text is Atbash, the capital-letter block is Vigenère with key <code>SCRIPTAOCCULTA</code>, and the last line is ROT13. First solved in the comments by
+<a href="https://www.reddit.com/user/Nearby-Frosting1135/">u/Nearby-Frosting1135</a>. Every layer is checked again here.</div>
+
+<div class="card">
+<div class="label">Contents</div>
+<ol class="toc">
+<li><a href="#result">Result</a></li>
+<li><a href="#credits">Sources and people</a></li>
+<li><a href="#method">How it was solved</a></li>
+<li><a href="#transcription">Full transcription, line by line</a></li>
+<li><a href="#keys">Complete key tables</a></li>
+<li><a href="#viz">Visualiser: Vigenère on the tabula recta</a></li>
+<li><a href="#mirror">Visualiser: Atbash mirror</a></li>
+<li><a href="#tool">Encoder / decoder</a></li>
+<li><a href="#notes">Notes and loose ends</a></li>
+<li><a href="#files">Files</a></li>
+</ol>
+</div>
+
+<h2 id="result">1. Result</h2>
+<div class="card answer">
+<div class="label">Layer 1 &mdash; Latin header (not enciphered)</div>
+<div class="pt">Haec est clavis: SCRIPTA OCCULTA &mdash; Non omnis veritas omnibus revelanda est &mdash; Qui legit, intellegat</div>
+<div>&ldquo;This is the key: <i>hidden writings</i>. Not every truth is to be revealed to everyone. Let the one who reads understand.&rdquo;</div>
+
+<div class="label">Layer 2 &mdash; Atbash (29 lines of diary text)</div>
+<div class="pt">I use this notebook to write somethings that nobody knows about me. I use some kind of codes to write: the codes are: CAEASR [sic] - ATBASH - A1Z26 - Vigenere and my special codes. And for start I write with atbash. Sometimes I feel nobody can understand me because they are not so smart to understand codes and ciphers so I can't ask them to decipher things together. That's why I decided to write this notebook in code, so that only I can understand what I write, unliss [sic] you're reading this right now and can figure out something about me (if you're sart [sic] enough, of couurse [sic]!). The next text will be written in Vigenere cipher and IF YOU ARE CLEVER, YOU WILL FIND THE PASSWORD. The next text will be written in Vigenere Cipher.</div>
+
+<div class="label">Layer 3 &mdash; Vigenère, key SCRIPTAOCCULTA (the &ldquo;password&rdquo; from the Latin header)</div>
+<div class="pt mono" style="font-size:1.15rem">IF YOURE READING THIS RIGHT NOW CONGRATULATIONS YOURE A LITTLE CLEVER BUT NOT THAT CLEVER</div>
+
+<div class="label">Layer 4 &mdash; ROT13 (a Caesar shift of 13), last line</div>
+<div class="pt mono">V sbyybjrq gur ehyrf. &rarr; I followed the rules.</div>
+</div>
+
+<h2 id="credits">2. Sources and people</h2>
+<ul>
+<li>Post: <a href="https://www.reddit.com/r/codes/comments/1yoqufm/a_personal_cipher_system_hidden_in_my_notebook/">&ldquo;A Personal Cipher System Hidden in My Notebook &ndash; Can You Crack It?&rdquo;</a>, r/codes, posted by <b>u/Low-Affect7609</b> on 2026-12-19 15:55 UTC. It is a text post with flair &ldquo;Unsolved&rdquo; and no images. The only picture on the saved page is an unrelated advert.</li>
+<li>Solution comment: <b>u/Nearby-Frosting1135</b>, 2026-12-19 20:43 UTC: &ldquo;haec est clavis = this is the key -&gt; scripta occulta. middle text is atbash, just a diary note saying the bottom part is vigenere. threw the caps block into a vigenere decoder with scripta occulta and got: IF YOURE READING THIS RIGHT NOW CONGRATULATIONS YOURE A LITTLE CLEVER BUT NOT THAT CLEVER&rdquo;.</li>
+<li>The saved page (snapshot of 2026-12-26) has two comments: the AutoModerator notice and the one above. OP had not replied. The Arctic Shift comment API (<code>arctic-shift.photon-reddit.com/api/comments/search?link_id=1yoqufm</code>) returned an HTTP 301 redirect loop, so the saved page is the only source for the comments.</li>
+<li>This report checks every layer again, including the ROT13 last line, which the comment didn't mention. It also notes OP's typos. The decoding is reproducible with <code>work/solve.py</code>.</li>
+</ul>
+
+<h2 id="method">3. How it was solved</h2>
+<ol>
+<li><b>The header is plain Latin.</b> <i>Haec est clavis</i> means &ldquo;this is the key&rdquo;, and the next line, <code>SCRIPTA OCCULTA</code> (&ldquo;hidden writings&rdquo;), is that key. The other two lines are mottos. <i>Non omnis veritas omnibus revelanda est</i> means &ldquo;not every truth must be revealed to all&rdquo;. <i>Qui legit, intellegat</i> is the Vulgate&rsquo;s aside &ldquo;let the reader understand&rdquo; (Matthew 24:15, Mark 13:14).</li>
+<li><b>The mixed-case body is Atbash.</b> It keeps word lengths, capitals and punctuation. Single-letter words <code>R</code> and <code>r</code> stand for &ldquo;I&rdquo;, and the common word <code>gsv</code> is &ldquo;the&rdquo;. Both fit the mirror alphabet A&harr;Z, B&harr;Y, &hellip;, which maps I&rarr;R, T&rarr;G, H&rarr;S and E&rarr;V. One line decodes to OP&rsquo;s list of methods: <code>XZVZHI - ZGYZHS - Z1A26 - Ertvmviv</code> &rarr; <code>CAEASR - ATBASH - A1Z26 - Vigenere</code>. The decoded text says outright that the next block is Vigenère and that &ldquo;if you are clever, you will find the password&rdquo;.</li>
+<li><b>The capital-letter block is a standard Vigenère cipher</b> (C = P + K mod 26), with the key <code>SCRIPTAOCCULTA</code> taken from the header with the space removed. The key runs <em>continuously</em> over the 75 letters and skips spaces and line breaks. If you restart the key on each line, lines 1&ndash;2 still decode (14 + 12 letters), but lines 3&ndash;5 turn into garbage. A test run with a per-line restart gave <code>DMOATPIZJMBZPYT</code> for line 3 instead of <code>CONGRATULATIONS</code>.</li>
+<li><b>An independent check of the key length.</b> The average index of coincidence of the columns, using only the ciphertext, peaks at period 14 (0.083). Random text gives about 0.038 and English about 0.066; columns of only about 5 letters push the value higher. Period 14 is the length of SCRIPTAOCCULTA, and the next best period, 7 (0.065), is half of 14.
+<div class="bars"><div class='bar' title='period 1: 0.0537'><div style='height:44%'></div><span>1</span><em>0.054</em></div><div class='bar' title='period 2: 0.0557'><div style='height:48%'></div><span>2</span><em>0.056</em></div><div class='bar' title='period 3: 0.0511'><div style='height:40%'></div><span>3</span><em>0.051</em></div><div class='bar' title='period 4: 0.0577'><div style='height:52%'></div><span>4</span><em>0.058</em></div><div class='bar' title='period 5: 0.0457'><div style='height:29%'></div><span>5</span><em>0.046</em></div><div class='bar' title='period 6: 0.0557'><div style='height:48%'></div><span>6</span><em>0.056</em></div><div class='bar' title='period 7: 0.0646'><div style='height:65%'></div><span>7</span><em>0.065</em></div><div class='bar' title='period 8: 0.059'><div style='height:54%'></div><span>8</span><em>0.059</em></div><div class='bar' title='period 9: 0.0441'><div style='height:26%'></div><span>9</span><em>0.044</em></div><div class='bar' title='period 10: 0.0464'><div style='height:31%'></div><span>10</span><em>0.046</em></div><div class='bar' title='period 11: 0.0554'><div style='height:48%'></div><span>11</span><em>0.055</em></div><div class='bar' title='period 12: 0.0516'><div style='height:41%'></div><span>12</span><em>0.052</em></div><div class='bar' title='period 13: 0.0308'><div style='height:3%'></div><span>13</span><em>0.031</em></div><div class='bar hb' title='period 14: 0.0833'><div style='height:100%'></div><span>14</span><em>0.083</em></div><div class='bar' title='period 15: 0.0533'><div style='height:44%'></div><span>15</span><em>0.053</em></div><div class='bar' title='period 16: 0.0417'><div style='height:22%'></div><span>16</span><em>0.042</em></div><div class='bar' title='period 17: 0.0471'><div style='height:32%'></div><span>17</span><em>0.047</em></div><div class='bar' title='period 18: 0.0333'><div style='height:6%'></div><span>18</span><em>0.033</em></div><div class='bar' title='period 19: 0.0175'><div style='height:3%'></div><span>19</span><em>0.018</em></div><div class='bar' title='period 20: 0.0583'><div style='height:53%'></div><span>20</span><em>0.058</em></div></div>
+Each candidate key from the header was also scored by the English letter-frequency fit (average log-probability) of its decryption. SCRIPTAOCCULTA scored best:
+<table style="width:auto;margin-top:6px"><tr><th>key tried</th><th>mean log-prob</th></tr><tr class=hit><td class='mono'>SCRIPTAOCCULTA</td><td>-2.887</td></tr>
+<tr><td class='mono'>SCRIPTA</td><td>-3.101</td></tr>
+<tr><td class='mono'>OCCULTA</td><td>-3.237</td></tr>
+<tr><td class='mono'>HAECESTCLAVIS</td><td>-3.544</td></tr>
+<tr><td class='mono'>CLAVIS</td><td>-3.688</td></tr>
+<tr><td class='mono'>QUILEGITINTELLEGAT</td><td>-3.724</td></tr>
+<tr><td class='mono'>NONOMNISVERITASOMNIBUSREVELANDAEST</td><td>-3.733</td></tr>
+<tr><td class='mono'>PASSWORD</td><td>-3.812</td></tr></table></li>
+<li><b>The last line is ROT13.</b> <code>V sbyybjrq gur ehyrf.</code> &rarr; &ldquo;I followed the rules.&rdquo; This is the Caesar method from OP&rsquo;s list, with shift 13. It is probably a nod to the r/codes rules, which AutoModerator posts under every thread.</li>
+</ol>
+
+<h2 id="transcription">4. Full transcription, line by line</h2>
+<p>This is the post text exactly as OP posted it, with the layer used for each line. Row colours: green = Latin, blue = Atbash, orange = Vigenère, purple = ROT13.</p>
+<div class="scroll"><table class="tr"><tr><th>layer</th><th>as posted</th><th>decoded</th><th>note</th></tr>
+<tr class="ly0"><td class="lay">Latin (plain)</td><td class="mono">Haec est clavis:</td><td class="mono pt">Haec est clavis:</td><td class="nt">This is the key:</td></tr>
+<tr class="ly0"><td class="lay">Latin (plain)</td><td class="mono">SCRIPTA OCCULTA</td><td class="mono pt">SCRIPTA OCCULTA</td><td class="nt">“Hidden writings” / “secret scripts” — the Vigenère key</td></tr>
+<tr class="ly0"><td class="lay">Latin (plain)</td><td class="mono">Non omnis veritas omnibus revelanda est</td><td class="mono pt">Non omnis veritas omnibus revelanda est</td><td class="nt">Not every truth is to be revealed to everyone.</td></tr>
+<tr class="ly0"><td class="lay">Latin (plain)</td><td class="mono">Qui legit, intellegat</td><td class="mono pt">Qui legit, intellegat</td><td class="nt">Let the one who reads understand. (Vulgate, Matthew 24:15 / Mark 13:14)</td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">R fhv gsrh mlgvyllp</td><td class="mono pt">I use this notebook</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">gl dirgv hlnvgsrmth gszg</td><td class="mono pt">to write somethings that</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">mlylwb pmldh zylfg nv.</td><td class="mono pt">nobody knows about me.</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">R fhv hlnv prmw lu xlwvh</td><td class="mono pt">I use some kind of codes</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">gl dirgv: gsv xlwvh ziv:</td><td class="mono pt">to write: the codes are:</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">XZVZHI - ZGYZHS - Z1A26 -</td><td class="mono pt">CAEASR - ATBASH - A1Z26 -</td><td class="nt">CAEASR = Caesar (OP typo)</td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">Ertvmviv Zmw nb hkvxrzo xlwvh.</td><td class="mono pt">Vigenere And my special codes.</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">Zmw uli hgzig r dirgv</td><td class="mono pt">And for start i write</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">drgs zgyzhs</td><td class="mono pt">with atbash</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">hlnvgrnvh r uvvo mlylwb</td><td class="mono pt">sometimes i feel nobody</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">xzm fmwvihgzmw nv</td><td class="mono pt">can understand me</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">yvxzfhv gsvb ziv</td><td class="mono pt">because they are</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">mlg hl hnzig gl</td><td class="mono pt">not so smart to</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">fmwvihgzmw xlwvh</td><td class="mono pt">understand codes</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">zmw xrksvih hl R xzm&#x27;g</td><td class="mono pt">and ciphers so I can&#x27;t</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">zhp gsvn gl wvxrksvi</td><td class="mono pt">ask them to decipher</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">gsrmth gltvgsvi.</td><td class="mono pt">things together.</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">Gszg&#x27;h dsb R wvxrwvw</td><td class="mono pt">That&#x27;s why I decided</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">gl dirgv gsrh mlgvyllp rm</td><td class="mono pt">to write this notebook in</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">xlwv, hl gszg lmob R xzm</td><td class="mono pt">code, so that only I can</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">fmwvihgzmw dszg R dirgv,</td><td class="mono pt">understand what I write,</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">fmorhh blf&#x27;iv ivzwrmt gsrh</td><td class="mono pt">unliss you&#x27;re reading this</td><td class="nt">unliss = unless (OP typo)</td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">irtsg mld zmw xzm urtfiv lfg</td><td class="mono pt">right now and can figure out</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">hlnvgsrmt zylfg nv</td><td class="mono pt">something about me</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">(ru blf&#x27;iv hzig vmlfts, lu xlffihv!).</td><td class="mono pt">(if you&#x27;re sart enough, of couurse!).</td><td class="nt">sart = smart (OP typo), couurse = course (OP typo)</td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">Gsv mvcg gvcg droo yv dirggvm rm Ertvmviv xrksvi zmw</td><td class="mono pt">The next text will be written in Vigenere cipher and</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">RU BLF ZIV XOVEVI, BLF DROO URMW GSV KZHHDLIW.</td><td class="mono pt">IF YOU ARE CLEVER, YOU WILL FIND THE PASSWORD.</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">Gsv mvcg gvcg droo yv</td><td class="mono pt">The next text will be</td><td class="nt"></td></tr>
+<tr class="ly1"><td class="lay">Atbash</td><td class="mono">dirggvm rm Ertvmviv Xrksvi.</td><td class="mono pt">written in Vigenere Cipher.</td><td class="nt"></td></tr>
+<tr class="ly2"><td class="lay">Vigenère</td><td class="mono">AH PWJKE FGCXTGG</td><td class="mono pt">IF YOURE READING</td><td class="nt">key from letter 1: SCRIPTAOCCULTA</td></tr>
+<tr class="ly2"><td class="lay">Vigenère</td><td class="mono">LJZA GBGVV PIH</td><td class="mono pt">THIS RIGHT NOW</td><td class="nt">key continues (letter 15)</td></tr>
+<tr class="ly2"><td class="lay">Vigenère</td><td class="mono">VOFIIIINLOVKIYL</td><td class="mono pt">CONGRATULATIONS</td><td class="nt">key continues at T (letter 27) — restarting per line fails here</td></tr>
+<tr class="ly2"><td class="lay">Vigenère</td><td class="mono">YGWIM P EIHVNY NEENGI</td><td class="mono pt">YOURE A LITTLE CLEVER</td><td class="nt"></td></tr>
+<tr class="ly2"><td class="lay">Vigenère</td><td class="mono">JJM NCV VBLM CDGMMG</td><td class="mono pt">BUT NOT THAT CLEVER</td><td class="nt"></td></tr>
+<tr class="ly3"><td class="lay">ROT13 (Caesar 13)</td><td class="mono">V sbyybjrq gur ehyrf.</td><td class="mono pt">I followed the rules.</td><td class="nt"></td></tr>
+</table></div>
+
+<h2 id="keys">5. Complete key tables</h2>
+<h3>Atbash (self-inverse: cipher&rarr;plain = plain&rarr;cipher)</h3>
+<div class="scroll"><table class="kt"><tr><th>cipher</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr><tr><th>plain</th><td><b>Z</b></td><td><b>Y</b></td><td><b>X</b></td><td><b>W</b></td><td><b>V</b></td><td><b>U</b></td><td><b>T</b></td><td><b>S</b></td><td><b>R</b></td><td><b>Q</b></td><td><b>P</b></td><td><b>O</b></td><td><b>N</b></td><td><b>M</b></td><td><b>L</b></td><td><b>K</b></td><td><b>J</b></td><td><b>I</b></td><td><b>H</b></td><td><b>G</b></td><td><b>F</b></td><td><b>E</b></td><td><b>D</b></td><td><b>C</b></td><td><b>B</b></td><td><b>A</b></td></tr></table></div>
+<h3>ROT13 (self-inverse)</h3>
+<div class="scroll"><table class="kt"><tr><th>cipher</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr><tr><th>plain</th><td><b>N</b></td><td><b>O</b></td><td><b>P</b></td><td><b>Q</b></td><td><b>R</b></td><td><b>S</b></td><td><b>T</b></td><td><b>U</b></td><td><b>V</b></td><td><b>W</b></td><td><b>X</b></td><td><b>Y</b></td><td><b>Z</b></td><td><b>A</b></td><td><b>B</b></td><td><b>C</b></td><td><b>D</b></td><td><b>E</b></td><td><b>F</b></td><td><b>G</b></td><td><b>H</b></td><td><b>I</b></td><td><b>J</b></td><td><b>K</b></td><td><b>L</b></td><td><b>M</b></td></tr></table></div>
+<h3>Vigenère key SCRIPTAOCCULTA &mdash; the 14 cipher alphabets</h3>
+<p>Row <i>n</i> is used for letters <i>n</i>, <i>n</i>+14, <i>n</i>+28, &hellip; of the block. Each column header is a plain letter, and the cell below it is the cipher letter it becomes in that row. To decipher, find the cipher letter in its row and read the plain letter from its position.</p>
+<div class="scroll"><table class="kt" style="font-size:.78rem"><tr><th>pos</th><th>key</th><th>shift</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th><th>J</th><th>K</th><th>L</th><th>M</th><th>N</th><th>O</th><th>P</th><th>Q</th><th>R</th><th>S</th><th>T</th><th>U</th><th>V</th><th>W</th><th>X</th><th>Y</th><th>Z</th></tr>
+<tr><td>1</td><td><b>S</b></td><td>+18</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td></tr>
+<tr><td>2</td><td><b>C</b></td><td>+2</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td></tr>
+<tr><td>3</td><td><b>R</b></td><td>+17</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td></tr>
+<tr><td>4</td><td><b>I</b></td><td>+8</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td></tr>
+<tr><td>5</td><td><b>P</b></td><td>+15</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td></tr>
+<tr><td>6</td><td><b>T</b></td><td>+19</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td></tr>
+<tr><td>7</td><td><b>A</b></td><td>+0</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+<tr><td>8</td><td><b>O</b></td><td>+14</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td></tr>
+<tr><td>9</td><td><b>C</b></td><td>+2</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td></tr>
+<tr><td>10</td><td><b>C</b></td><td>+2</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td></tr>
+<tr><td>11</td><td><b>U</b></td><td>+20</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td></tr>
+<tr><td>12</td><td><b>L</b></td><td>+11</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td></tr>
+<tr><td>13</td><td><b>T</b></td><td>+19</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td></tr>
+<tr><td>14</td><td><b>A</b></td><td>+0</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr></table></div>
+<h3>Vigenère, every letter of the block (all 75)</h3>
+<div class="scroll"><table class='kt per'><tr><th>#</th><td class='s'>1</td><td class='s'>2</td><td class='s'>3</td><td class='s'>4</td><td class='s'>5</td><td class='s'>6</td><td class='s'>7</td><td class='s'>8</td><td class='s'>9</td><td class='s'>10</td><td class='s'>11</td><td class='s'>12</td><td class='s'>13</td><td class='s'>14</td><td class='s'>15</td><td class='s'>16</td><td class='s'>17</td><td class='s'>18</td><td class='s'>19</td><td class='s'>20</td><td class='s'>21</td><td class='s'>22</td><td class='s'>23</td><td class='s'>24</td><td class='s'>25</td></tr><tr><th>cipher</th><td>A</td><td>H</td><td>P</td><td>W</td><td>J</td><td>K</td><td>E</td><td>F</td><td>G</td><td>C</td><td>X</td><td>T</td><td>G</td><td>G</td><td>L</td><td>J</td><td>Z</td><td>A</td><td>G</td><td>B</td><td>G</td><td>V</td><td>V</td><td>P</td><td>I</td></tr><tr><th>key</th><td class='k'>S</td><td class='k'>C</td><td class='k'>R</td><td class='k'>I</td><td class='k'>P</td><td class='k'>T</td><td class='k'>A</td><td class='k'>O</td><td class='k'>C</td><td class='k'>C</td><td class='k'>U</td><td class='k'>L</td><td class='k'>T</td><td class='k'>A</td><td class='k'>S</td><td class='k'>C</td><td class='k'>R</td><td class='k'>I</td><td class='k'>P</td><td class='k'>T</td><td class='k'>A</td><td class='k'>O</td><td class='k'>C</td><td class='k'>C</td><td class='k'>U</td></tr><tr><th>plain</th><td class='p'>I</td><td class='p'>F</td><td class='p'>Y</td><td class='p'>O</td><td class='p'>U</td><td class='p'>R</td><td class='p'>E</td><td class='p'>R</td><td class='p'>E</td><td class='p'>A</td><td class='p'>D</td><td class='p'>I</td><td class='p'>N</td><td class='p'>G</td><td class='p'>T</td><td class='p'>H</td><td class='p'>I</td><td class='p'>S</td><td class='p'>R</td><td class='p'>I</td><td class='p'>G</td><td class='p'>H</td><td class='p'>T</td><td class='p'>N</td><td class='p'>O</td></tr></table>
+<table class='kt per'><tr><th>#</th><td class='s'>26</td><td class='s'>27</td><td class='s'>28</td><td class='s'>29</td><td class='s'>30</td><td class='s'>31</td><td class='s'>32</td><td class='s'>33</td><td class='s'>34</td><td class='s'>35</td><td class='s'>36</td><td class='s'>37</td><td class='s'>38</td><td class='s'>39</td><td class='s'>40</td><td class='s'>41</td><td class='s'>42</td><td class='s'>43</td><td class='s'>44</td><td class='s'>45</td><td class='s'>46</td><td class='s'>47</td><td class='s'>48</td><td class='s'>49</td><td class='s'>50</td></tr><tr><th>cipher</th><td>H</td><td>V</td><td>O</td><td>F</td><td>I</td><td>I</td><td>I</td><td>I</td><td>N</td><td>L</td><td>O</td><td>V</td><td>K</td><td>I</td><td>Y</td><td>L</td><td>Y</td><td>G</td><td>W</td><td>I</td><td>M</td><td>P</td><td>E</td><td>I</td><td>H</td></tr><tr><th>key</th><td class='k'>L</td><td class='k'>T</td><td class='k'>A</td><td class='k'>S</td><td class='k'>C</td><td class='k'>R</td><td class='k'>I</td><td class='k'>P</td><td class='k'>T</td><td class='k'>A</td><td class='k'>O</td><td class='k'>C</td><td class='k'>C</td><td class='k'>U</td><td class='k'>L</td><td class='k'>T</td><td class='k'>A</td><td class='k'>S</td><td class='k'>C</td><td class='k'>R</td><td class='k'>I</td><td class='k'>P</td><td class='k'>T</td><td class='k'>A</td><td class='k'>O</td></tr><tr><th>plain</th><td class='p'>W</td><td class='p'>C</td><td class='p'>O</td><td class='p'>N</td><td class='p'>G</td><td class='p'>R</td><td class='p'>A</td><td class='p'>T</td><td class='p'>U</td><td class='p'>L</td><td class='p'>A</td><td class='p'>T</td><td class='p'>I</td><td class='p'>O</td><td class='p'>N</td><td class='p'>S</td><td class='p'>Y</td><td class='p'>O</td><td class='p'>U</td><td class='p'>R</td><td class='p'>E</td><td class='p'>A</td><td class='p'>L</td><td class='p'>I</td><td class='p'>T</td></tr></table>
+<table class='kt per'><tr><th>#</th><td class='s'>51</td><td class='s'>52</td><td class='s'>53</td><td class='s'>54</td><td class='s'>55</td><td class='s'>56</td><td class='s'>57</td><td class='s'>58</td><td class='s'>59</td><td class='s'>60</td><td class='s'>61</td><td class='s'>62</td><td class='s'>63</td><td class='s'>64</td><td class='s'>65</td><td class='s'>66</td><td class='s'>67</td><td class='s'>68</td><td class='s'>69</td><td class='s'>70</td><td class='s'>71</td><td class='s'>72</td><td class='s'>73</td><td class='s'>74</td><td class='s'>75</td></tr><tr><th>cipher</th><td>V</td><td>N</td><td>Y</td><td>N</td><td>E</td><td>E</td><td>N</td><td>G</td><td>I</td><td>J</td><td>J</td><td>M</td><td>N</td><td>C</td><td>V</td><td>V</td><td>B</td><td>L</td><td>M</td><td>C</td><td>D</td><td>G</td><td>M</td><td>M</td><td>G</td></tr><tr><th>key</th><td class='k'>C</td><td class='k'>C</td><td class='k'>U</td><td class='k'>L</td><td class='k'>T</td><td class='k'>A</td><td class='k'>S</td><td class='k'>C</td><td class='k'>R</td><td class='k'>I</td><td class='k'>P</td><td class='k'>T</td><td class='k'>A</td><td class='k'>O</td><td class='k'>C</td><td class='k'>C</td><td class='k'>U</td><td class='k'>L</td><td class='k'>T</td><td class='k'>A</td><td class='k'>S</td><td class='k'>C</td><td class='k'>R</td><td class='k'>I</td><td class='k'>P</td></tr><tr><th>plain</th><td class='p'>T</td><td class='p'>L</td><td class='p'>E</td><td class='p'>C</td><td class='p'>L</td><td class='p'>E</td><td class='p'>V</td><td class='p'>E</td><td class='p'>R</td><td class='p'>B</td><td class='p'>U</td><td class='p'>T</td><td class='p'>N</td><td class='p'>O</td><td class='p'>T</td><td class='p'>T</td><td class='p'>H</td><td class='p'>A</td><td class='p'>T</td><td class='p'>C</td><td class='p'>L</td><td class='p'>E</td><td class='p'>V</td><td class='p'>E</td><td class='p'>R</td></tr></table></div>
+
+<h2 id="viz">6. Visualiser: Vigenère on the tabula recta</h2>
+<p>Click any column, or use the step and play buttons. The key letter picks the <span style="background:var(--c0);padding:0 4px">row</span>. Find the cipher letter in that row, and its <span style="background:var(--c1);padding:0 4px">column</span> header is the plain letter.</p>
+<div class="ctrl"><button id="vPrev">&larr; prev</button><button id="vPlay">&#9654; play</button><button id="vNext">next &rarr;</button>
+<label><input type="checkbox" id="vRestart"> restart key on every line (the common slip)</label></div>
+<div class="explain" id="vExplain"></div>
+<div class="strip" id="vStrip"></div>
+<div class="scroll"><table class="tab" id="tabula"></table></div>
+
+<h2 id="mirror">7. Visualiser: Atbash mirror</h2>
+<p>Pick a line and hover over its letters. The mirror pair lights up in the alphabet strip, and the decoded line appears underneath.</p>
+<div class="ctrl"><select id="atSel"></select></div>
+<div class="atline" id="atCipher"></div>
+<div class="atline" id="atPlain" style="color:var(--accent);font-weight:600"></div>
+<div class="mirror" id="mirrorStrip"></div>
+
+<h2 id="tool">8. Encoder / decoder</h2>
+<p>These are the methods OP lists: Caesar/ROT, Atbash, A1Z26 and Vigenère. Spaces, punctuation and case are kept, and the Vigenère key advances on letters only. &ldquo;Whole post&rdquo; applies the right layer to each line of OP&rsquo;s text automatically.</p>
+<div class="ctrl">
+<select id="tMethod">
+<option value="atb">Atbash</option>
+<option value="vigd">Vigenère &mdash; decrypt</option>
+<option value="vige">Vigenère &mdash; encrypt</option>
+<option value="rot">Caesar / ROT-n</option>
+<option value="a1e">A1Z26 &mdash; encode</option>
+<option value="a1d">A1Z26 &mdash; decode</option>
+<option value="all">Whole post (auto layers)</option>
+</select>
+<label>key <input type="text" id="tKey" value="SCRIPTA OCCULTA" size="18"></label>
+<label>shift <input type="number" id="tShift" value="13" min="-25" max="25" style="width:70px"></label>
+</div>
+<div class="ctrl"><span style="font-size:.85rem;color:var(--muted)">Load OP&rsquo;s text:</span>
+<button data-load="atb">Atbash body</button><button data-load="vig">Vigenère block</button><button data-load="rot">last line</button><button data-load="all">whole post</button></div>
+<div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div><div class="label">input</div><textarea id="tIn"></textarea></div>
+<div><div class="label">output</div><textarea id="tOut" readonly></textarea></div>
+</div>
+
+<h2 id="notes">9. Notes and loose ends</h2>
+<ul>
+<li><b>OP&rsquo;s typos</b> appear in the Atbash ciphertext itself, so they are mistakes in OP&rsquo;s plaintext, not decoding errors: <code>XZVZHI</code> = CAEASR (Caesar), <code>fmorhh</code> = unliss (unless), <code>hzig</code> = sart (smart), <code>xlffihv</code> = couurse (course). The sentence &ldquo;The next text will be written in Vigenere cipher&rdquo; appears twice.</li>
+<li><b>A1Z26 and &ldquo;my special codes&rdquo;</b> are in OP&rsquo;s list of notebook methods but are not used in this post. Only Atbash, Vigenère and Caesar (ROT13) appear. They probably refer to other pages of the notebook, which were not posted.</li>
+<li>The Vigenère message (&ldquo;&hellip;you&rsquo;re a little clever but not that clever&rdquo;) is a teaser. It reveals no further secret and points to no next stage. The post&rsquo;s flair still read &ldquo;Unsolved&rdquo; on the snapshot date, although the commenter had solved it hours after posting.</li>
+<li>No images of the notebook were attached. Despite the title, the post is typed text only.</li>
+</ul>
+
+<h2 id="files">10. Files</h2>
+<ul>
+<li><a href="src/post.txt"><code>src/post.txt</code></a> &mdash; the post text, exactly as posted</li>
+<li><a href="src/comments.txt"><code>src/comments.txt</code></a> &mdash; comments from the saved page</li>
+<li><a href="work/solve.py"><code>work/solve.py</code></a> &mdash; decodes all layers, key-length IoC, key trials &rarr; <code>results/</code></li>
+<li><a href="work/build_report.py"><code>work/build_report.py</code></a> + <a href="work/report_template.html"><code>work/report_template.html</code></a> &mdash; build this page</li>
+<li><a href="results/results.json"><code>results/results.json</code></a>, <a href="results/decoded.txt"><code>results/decoded.txt</code></a> &mdash; decoded layers and statistics</li>
+</ul>
+</main>
+
+<script>
+const D = {"atbash": [{"cipher": "R fhv gsrh mlgvyllp", "plain": "I use this notebook"}, {"cipher": "gl dirgv hlnvgsrmth gszg", "plain": "to write somethings that"}, {"cipher": "mlylwb pmldh zylfg nv.", "plain": "nobody knows about me."}, {"cipher": "R fhv hlnv prmw lu xlwvh", "plain": "I use some kind of codes"}, {"cipher": "gl dirgv: gsv xlwvh ziv:", "plain": "to write: the codes are:"}, {"cipher": "XZVZHI - ZGYZHS - Z1A26 -", "plain": "CAEASR - ATBASH - A1Z26 -"}, {"cipher": "Ertvmviv Zmw nb hkvxrzo xlwvh.", "plain": "Vigenere And my special codes."}, {"cipher": "Zmw uli hgzig r dirgv", "plain": "And for start i write"}, {"cipher": "drgs zgyzhs", "plain": "with atbash"}, {"cipher": "hlnvgrnvh r uvvo mlylwb", "plain": "sometimes i feel nobody"}, {"cipher": "xzm fmwvihgzmw nv", "plain": "can understand me"}, {"cipher": "yvxzfhv gsvb ziv", "plain": "because they are"}, {"cipher": "mlg hl hnzig gl", "plain": "not so smart to"}, {"cipher": "fmwvihgzmw xlwvh", "plain": "understand codes"}, {"cipher": "zmw xrksvih hl R xzm'g", "plain": "and ciphers so I can't"}, {"cipher": "zhp gsvn gl wvxrksvi", "plain": "ask them to decipher"}, {"cipher": "gsrmth gltvgsvi.", "plain": "things together."}, {"cipher": "Gszg'h dsb R wvxrwvw", "plain": "That's why I decided"}, {"cipher": "gl dirgv gsrh mlgvyllp rm", "plain": "to write this notebook in"}, {"cipher": "xlwv, hl gszg lmob R xzm", "plain": "code, so that only I can"}, {"cipher": "fmwvihgzmw dszg R dirgv,", "plain": "understand what I write,"}, {"cipher": "fmorhh blf'iv ivzwrmt gsrh", "plain": "unliss you're reading this"}, {"cipher": "irtsg mld zmw xzm urtfiv lfg", "plain": "right now and can figure out"}, {"cipher": "hlnvgsrmt zylfg nv", "plain": "something about me"}, {"cipher": "(ru blf'iv hzig vmlfts, lu xlffihv!).", "plain": "(if you're sart enough, of couurse!)."}, {"cipher": "Gsv mvcg gvcg droo yv dirggvm rm Ertvmviv xrksvi zmw", "plain": "The next text will be written in Vigenere cipher and"}, {"cipher": "RU BLF ZIV XOVEVI, BLF DROO URMW GSV KZHHDLIW.", "plain": "IF YOU ARE CLEVER, YOU WILL FIND THE PASSWORD."}, {"cipher": "Gsv mvcg gvcg droo yv", "plain": "The next text will be"}, {"cipher": "dirggvm rm Ertvmviv Xrksvi.", "plain": "written in Vigenere Cipher."}], "vig": [{"cipher": "AH PWJKE FGCXTGG", "plain": "IF YOURE READING"}, {"cipher": "LJZA GBGVV PIH", "plain": "THIS RIGHT NOW"}, {"cipher": "VOFIIIINLOVKIYL", "plain": "CONGRATULATIONS"}, {"cipher": "YGWIM P EIHVNY NEENGI", "plain": "YOURE A LITTLE CLEVER"}, {"cipher": "JJM NCV VBLM CDGMMG", "plain": "BUT NOT THAT CLEVER"}], "key": "SCRIPTAOCCULTA", "rot": {"cipher": "V sbyybjrq gur ehyrf.", "plain": "I followed the rules."}};
+const AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function mapLetters(s, f){ // f(idx0..25, letterCounter) -> idx
+  let n=0, out="";
+  for (const ch of s){
+    const u=ch.toUpperCase(), i=AL.indexOf(u);
+    if (i<0 || !/[A-Za-z]/.test(ch)){ out+=ch; continue; }
+    const j=((f(i,n++)%26)+26)%26;
+    out += (ch===u) ? AL[j] : AL[j].toLowerCase();
+  }
+  return out;
+}
+const atbash = s => mapLetters(s, i => 25-i);
+const rot = (s,k) => mapLetters(s, i => i+k);
+function vig(s, key, dec){
+  const k=[...key.toUpperCase()].filter(c=>AL.includes(c)).map(c=>AL.indexOf(c));
+  if(!k.length) return s;
+  return mapLetters(s, (i,n) => i + (dec?-1:1)*k[n%k.length]);
+}
+function a1enc(s){
+  return s.split(/(\s+)/).map(w=>/\s+/.test(w)?w:[...w].map(c=>{const i=AL.indexOf(c.toUpperCase());return i>=0?(i+1):c}).join("-")).join("");
+}
+function a1dec(s){ return s.replace(/\d+/g, m => {const n=+m; return n>=1&&n<=26?AL[n-1]:m}).replace(/(?<=[A-Z])-(?=[A-Z])/g,""); }
+
+// ---------- Vigenere visualiser ----------
+const vLines = D.vig.map(o=>o.cipher);
+const cols = []; // {c,k,p,line,brk}
+(function build(){
+  let n=0;
+  vLines.forEach((ln,li)=>{
+    let m=0;
+    for(const ch of ln){
+      if(!/[A-Z]/.test(ch)) { cols.push({brk:true}); continue; }
+      cols.push({c:ch, n:n, m:m, line:li}); n++; m++;
+    }
+    if(li<vLines.length-1) cols.push({brk:true, nl:true});
+  });
+})();
+const strip=document.getElementById("vStrip"), tab=document.getElementById("tabula");
+let restart=false, cur=0, timer=null;
+const letterCols = cols.filter(o=>!o.brk);
+function keyFor(o){ const K=D.key; return K[(restart?o.m:o.n)%K.length]; }
+function plainFor(o){ return AL[(AL.indexOf(o.c)-AL.indexOf(keyFor(o))+26)%26]; }
+function drawStrip(){
+  strip.innerHTML="";
+  cols.forEach(o=>{
+    const d=document.createElement("div");
+    if(o.brk){ d.className="col brk"; if(o.nl){d.style.flexBasis="100%";d.style.height="2px";} strip.appendChild(d); return; }
+    d.className="col"; const idx=letterCols.indexOf(o);
+    d.innerHTML=`<span class="c">${o.c}</span><span class="k">${keyFor(o)}</span><span class="p">${plainFor(o)}</span>`;
+    d.onclick=()=>{stop();show(idx)}; o.el=d; strip.appendChild(d);
+  });
+}
+function drawTab(){
+  let h="<tr><th></th>"+[...AL].map((c,i)=>`<th id="th${i}">${c}</th>`).join("")+"</tr>";
+  for(let r=0;r<26;r++){
+    h+=`<tr><th id="rh${r}">${AL[r]}</th>`+[...AL].map((c,i)=>`<td id="t${r}_${i}">${AL[(r+i)%26]}</td>`).join("")+"</tr>";
+  }
+  tab.innerHTML=h;
+}
+function show(idx){
+  cur=(idx+letterCols.length)%letterCols.length;
+  const o=letterCols[cur], k=keyFor(o), r=AL.indexOf(k), p=AL.indexOf(plainFor(o));
+  tab.querySelectorAll("td,th").forEach(e=>e.classList.remove("r","cc","x"));
+  for(let i=0;i<26;i++){ document.getElementById(`t${r}_${i}`).classList.add("r"); document.getElementById(`t${i}_${p}`).classList.add("cc"); }
+  document.getElementById(`t${r}_${p}`).classList.add("x");
+  document.getElementById(`th${p}`).classList.add("x"); document.getElementById(`rh${r}`).classList.add("x");
+  letterCols.forEach(c=>c.el&&c.el.classList.remove("cur")); o.el.classList.add("cur");
+  document.getElementById("vExplain").textContent =
+    `letter ${cur+1}/75 (line ${o.line+1}): cipher ${o.c}, key ${k} (key position ${((restart?o.m:o.n)%14)+1}/14, shift ${r}) → row ${k}, find ${o.c} → column ${AL[p]} → plain ${AL[p]}`;
+}
+function stop(){ if(timer){clearInterval(timer);timer=null;document.getElementById("vPlay").innerHTML="&#9654; play";} }
+document.getElementById("vPrev").onclick=()=>{stop();show(cur-1)};
+document.getElementById("vNext").onclick=()=>{stop();show(cur+1)};
+document.getElementById("vPlay").onclick=()=>{ if(timer){stop();return;} document.getElementById("vPlay").innerHTML="&#10074;&#10074; pause"; timer=setInterval(()=>show(cur+1),550); };
+document.getElementById("vRestart").onchange=e=>{restart=e.target.checked; drawStrip(); show(cur);};
+drawTab(); drawStrip(); show(0);
+
+// ---------- Atbash mirror ----------
+const sel=document.getElementById("atSel"), mir=document.getElementById("mirrorStrip");
+D.atbash.forEach((o,i)=>{ const op=document.createElement("option"); op.value=i; op.textContent=`${i+1}. ${o.cipher}`; sel.appendChild(op); });
+mir.innerHTML=[...AL].map((c,i)=>`<div id="m${i}"><span>${c}</span><span>${AL[25-i]}</span></div>`).join("");
+function hl(ch){
+  mir.querySelectorAll("div").forEach(d=>d.classList.remove("on"));
+  const i=AL.indexOf(ch.toUpperCase()); if(i<0) return;
+  document.getElementById("m"+i).classList.add("on"); document.getElementById("m"+(25-i)).classList.add("on");
+}
+function drawAt(){
+  const o=D.atbash[+sel.value];
+  const mk=(s,id)=>{ const el=document.getElementById(id); el.innerHTML="";
+    [...s].forEach((ch,j)=>{ const sp=document.createElement("span"); sp.textContent=ch;
+      if(/[A-Za-z]/.test(ch)){ sp.className="l"; sp.dataset.j=j;
+        sp.onmouseenter=()=>{ hl(ch); document.querySelectorAll(`.atline span.l[data-j="${j}"]`).forEach(x=>x.classList.add("on")); };
+        sp.onmouseleave=()=>{ document.querySelectorAll(".atline span.l.on").forEach(x=>x.classList.remove("on")); }; }
+      el.appendChild(sp); }); };
+  mk(o.cipher,"atCipher"); mk(atbash(o.cipher),"atPlain");
+}
+sel.onchange=drawAt; sel.value=5; drawAt();
+
+// ---------- encoder / decoder ----------
+const tIn=document.getElementById("tIn"), tOut=document.getElementById("tOut"), tM=document.getElementById("tMethod"),
+      tK=document.getElementById("tKey"), tS=document.getElementById("tShift");
+const LATIN = ["Haec est clavis:","SCRIPTA OCCULTA","Non omnis veritas omnibus revelanda est","Qui legit, intellegat"];
+const POST = LATIN.concat(D.atbash.map(o=>o.cipher), D.vig.map(o=>o.cipher), [D.rot.cipher]).join("\n");
+function wholePost(s){
+  // Latin lines pass through; ALL-CAPS lines after the Atbash section = Vigenere (continuous key); "V sbyy..." last line = ROT13
+  const lines=s.split("\n"); let vigBuf=[], out=[];
+  const key=tK.value||"SCRIPTAOCCULTA";
+  const flush=()=>{ if(vigBuf.length){ out.push(...vig(vigBuf.join("\n"),key,true).split("\n").map(l=>l+"   [Vigenère]")); vigBuf=[]; } };
+  lines.forEach((ln,i)=>{
+    if(LATIN.includes(ln.trim())){ flush(); out.push(ln+"   [Latin, plain]"); return; }
+    if(i===lines.length-1 && /^V sbyy/.test(ln)){ flush(); out.push(rot(ln,13)+"   [ROT13]"); return; }
+    const letters=ln.replace(/[^A-Za-z]/g,"");
+    const isVig = letters.length && letters===letters.toUpperCase() && !/[,.:'!]/.test(ln) && !/^[A-Z]{1,6}( - |$)/.test(ln) && !/\d/.test(ln);
+    if(isVig){ vigBuf.push(ln); return; }
+    flush(); out.push(atbash(ln)+"   [Atbash]");
+  });
+  flush(); return out.join("\n");
+}
+function run(){
+  const s=tIn.value, m=tM.value; let r="";
+  if(m==="atb") r=atbash(s);
+  else if(m==="vigd") r=vig(s,tK.value,true);
+  else if(m==="vige") r=vig(s,tK.value,false);
+  else if(m==="rot") r=rot(s,+tS.value||0);
+  else if(m==="a1e") r=a1enc(s);
+  else if(m==="a1d") r=a1dec(s);
+  else r=wholePost(s);
+  tOut.value=r;
+}
+[tIn,tK,tS].forEach(e=>e.addEventListener("input",run)); tM.onchange=run;
+document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{
+  const w=b.dataset.load;
+  if(w==="atb"){ tIn.value=D.atbash.map(o=>o.cipher).join("\n"); tM.value="atb"; }
+  if(w==="vig"){ tIn.value=D.vig.map(o=>o.cipher).join("\n"); tM.value="vigd"; tK.value="SCRIPTA OCCULTA"; }
+  if(w==="rot"){ tIn.value=D.rot.cipher; tM.value="rot"; tS.value=13; }
+  if(w==="all"){ tIn.value=POST; tM.value="all"; tK.value="SCRIPTA OCCULTA"; }
+  run();
+});
+tIn.value=D.vig.map(o=>o.cipher).join("\n"); tM.value="vigd"; run();
+</script>
+</body>
+</html>

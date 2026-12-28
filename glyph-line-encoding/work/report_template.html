@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyph Line Encoding (r/codes 2018): solved, the Wikipedia "Water" lead drawn as four delta-coded coloured line paths</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --hl:#e0452b; --hl2:#6a4ce2;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+    --cR:#ff3c00; --cB:#0077ff; --cY:#e6c800; --cG:#00b81a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.05rem;line-height:1.5}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line)}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=text],input[type=number],textarea{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  input[type=number]{width:6em}
+  textarea{width:100%;min-height:70px;resize:vertical}
+  nav.toc{font-size:.92rem;columns:2;column-gap:30px} nav.toc a{display:block;margin:2px 0}
+  @media (max-width:700px){nav.toc{columns:1}}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+  .plain{font-family:Georgia,serif;font-size:1.02rem;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  pre{font-family:var(--mono);font-size:11px;line-height:1.35;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;max-height:420px}
+  .cmt{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
+  .cmt.d1{margin-left:34px}
+  .sw{display:inline-block;width:.9em;height:.9em;border-radius:2px;vertical-align:-1px;margin-right:3px}
+  /* key tables */
+  table.key td,table.key th{padding:2px 8px}
+  .keywrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,0.75fr);gap:18px;align-items:start}
+  @media (max-width:900px){.keywrap{grid-template-columns:1fr}}
+  .keyscroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  table.inv td{font-family:var(--mono);text-align:center;padding:2px 10px;color:var(--muted);font-size:1rem}
+  table.inv td.used{color:var(--fg);font-weight:700;background:var(--accent-bg)}
+  table.inv th{font-size:.75rem;padding:3px 5px}
+  /* visualizer */
+  .photo{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+  .photo img,.photo canvas.ov{display:block;width:100%;height:auto}
+  .photo svg,.photo canvas.ov{position:absolute;left:0;top:0;width:100%;height:100%}
+  .photo svg rect.hit{fill:transparent;cursor:pointer}
+  .photo svg rect.hit:hover{fill:rgba(255,255,255,.08)}
+  .photo svg rect.cur{fill:rgba(255,255,255,.16);stroke:#fff;stroke-width:1.5}
+  .photo svg polyline.trace{fill:none;stroke:#fff;stroke-width:2.2;stroke-dasharray:4 3}
+  .photo svg circle.trace{fill:none;stroke:#fff;stroke-width:2}
+  .vizgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,0.75fr);gap:16px;align-items:start}
+  @media (max-width:900px){.vizgrid{grid-template-columns:1fr}}
+  #vizInfo{font-size:.9rem;min-height:12em}
+  #vizInfo table td,#vizInfo table th{padding:2px 6px;white-space:nowrap}
+  .rows{font-family:var(--mono);font-size:12px;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;overflow:auto;white-space:pre;margin-top:12px}
+  .rows .rl{color:var(--muted);display:inline-block;width:4.2em}
+  .rows span.ch{cursor:pointer;border-bottom:3px solid transparent;padding:0 .5px}
+  .rows span.ch.cR{border-bottom-color:var(--cR)} .rows span.ch.cB{border-bottom-color:var(--cB)}
+  .rows span.ch.cY{border-bottom-color:var(--cY)} .rows span.ch.cG{border-bottom-color:var(--cG)}
+  .rows span.ch.gsel{background:#fff1b8}
+  .rows span.ch.csel{background:#222;color:#fff}
+  .rows span.gsep{display:inline-block;width:3px}
+  canvas.enc{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#000;display:block}
+  .ok{color:var(--accent);font-weight:650} .no{color:var(--warn);font-weight:650}
+</style>
+</head>
+<body>
+<main>
+<h1>Glyph Line Encoding (r/codes, 2018): solved</h1>
+<div class="sub">An image of four coloured zig-zag line paths posted by its creator u/douira. Each path carries every 4th character, and each character moves its path's levels and line style by a delta. It decodes to the 2018 lead paragraph of the Wikipedia article "Water". Report written 2026-12-25.</div>
+
+<div class="card status" id="result">
+  <div class="label">Result</div>
+  <div class="plain">%%PLAIN%%</div>
+  <p class="big" style="margin-top:10px"><b>Method:</b> The text is upper-cased and each character becomes a code 0–64 (ASCII − 32), written as three base-4 digits (t, a, b). Character <i>n</i> belongs to colour <i>n</i> mod 4 (red, blue, yellow, green). For that colour's path the digits step the <b>middle node level</b> by a+1, the <b>end node level</b> by b+1 and the <b>line style</b> (solid / double / dashed / dotted) by t+1, all mod 4. So the ink stores <i>changes</i>, not letters. There are 244 glyphs of 4 characters each, which gives %%NCHARS%% characters plus 3 padding spaces.</p>
+  <p class="big"><b>Status:</b> <span class="ok">SOLVED and verified.</span> The rules come from the creator's own generator code. The image was read with that code only, without guessing the text: every cell was re-drawn and checked against the pixels. The reading decodes to the Wikipedia text with every character correct. Drawing that text again with the generator gives back the posted image; the only differences are anti-aliasing at the edges. Nobody in the thread decoded it (the post is still flaired <i>Unsolved</i>).</p>
+</div>
+
+<nav class="toc card" id="toc">
+  <div class="label">Contents</div>
+  <a href="#result">Result</a>
+  <a href="#puzzle">1. The post, the image and the thread</a>
+  <a href="#encoding">2. How the encoding works (from the generator source)</a>
+  <a href="#key">3. Full key tables</a>
+  <a href="#transcription">4. Transcription of the image</a>
+  <a href="#visualizer">5. Visualizer: glyph-by-glyph reading</a>
+  <a href="#tool">6. Encoder / decoder</a>
+  <a href="#howfound">7. How it was found</a>
+  <a href="#verification">8. Verification by re-drawing</a>
+  <a href="#sources">9. Sources and credits</a>
+  <a href="#open">10. Open questions</a>
+</nav>
+
+<h2 id="puzzle">1. The post, the image and the thread</h2>
+<p><a href="https://www.reddit.com/r/codes/comments/98ob9q/glyph_line_encoding/">"Glyph Line Encoding"</a>, posted on r/codes by <a href="https://www.reddit.com/user/douira/">u/douira</a> on 2018-08-19 22:44 UTC. It has score 3, 6 comments and the flair <i>Unsolved</i>. The post text:</p>
+<blockquote>%%POSTBODY%%</blockquote>
+<p class="small">"V sbyybjrq gur ehyrf" is ROT13 for "I followed the rules", the confirmation line that r/codes asks posters to add. It is not part of the puzzle.</p>
+<figure>
+  <img src="src/reddit/glyph-line-encoding-v0-gsnla6zgo4h11.webp" alt="Black image with ten rows of overlapping red, blue, yellow and green zig-zag lines; each line is solid, double, dashed or dotted and has round dots at its corners" width="1041" height="1136">
+  <figcaption>The posted image (1041 × 1136, saved from the thread as <code>glyph-line-encoding-v0-gsnla6zgo4h11.webp</code>). It has ten rows. Nine are full with 25 glyphs each; the last has 19. Each glyph is 40 px wide and has 4 possible heights (levels).</figcaption>
+</figure>
+<h3>All comments (from the saved thread page; 6 of 6)</h3>
+%%COMMENTS%%
+<p class="small">Two later commenters, now [deleted], guessed at the structure: 34 colour permutations; "every line must touch a dot in the adjacent columns". u/douira then posted the generator links and summed up the scheme: "four lines … distinguished by their color … 64 states: 4 different types of lines and two times 4 different positions … deltas are encoded instead of the data itself". Nobody posted a decryption.</p>
+
+<h2 id="encoding">2. How the encoding works (from the generator source)</h2>
+<p>u/douira linked the generator on <a href="https://www.khanacademy.org/computer-programming/glyph-line-encoding/4856027928920064">Khan Academy</a> and on <a href="https://www.openprocessing.org/sketch/581378">OpenProcessing</a>. Neither site could be read by script today. The Khan Academy page shows a JavaScript client challenge, and the OpenProcessing API was rate-limited and then returned 403. The code itself turned up in u/douira's own GitHub repository <a href="https://github.com/douira/ka-projects-api-explore">ka-projects-api-explore</a>, whose <code>result-list.json</code> is a dump of their Khan Academy programs. That dump holds two versions of "Glyph line encoding":</p>
+<ul>
+  <li><a href="src/khanacademy/glyph_line_encoding_ka_2018-08-14.js">glyph_line_encoding_ka_2018-08-14.js</a>, from commit d4b07e6e44 on 2018-08-14, five days before the post. Its demo text is Lorem ipsum.</li>
+  <li><a href="src/khanacademy/glyph_line_encoding_ka.js">glyph_line_encoding_ka.js</a>, from the commits of 2018-10-20, 2018-10-26 and 2019-10-04. It has a header that links this Reddit thread. Its demo text is <i>"Water is the transparent, tasteless, odorless, and nearly colorless chemical substance … vital for all known forms of life."</i>, which is the first sentence of the answer.</li>
+</ul>
+<p>The two versions differ only in the header comment and the demo string. The drawing code is identical. Here is what it does:</p>
+<ol>
+  <li><b>Characters to codes.</b> <code>str.toUpperCase()</code>, then for each character <code>c = constrain(charCode &amp; 0xFF, 32, 96) − 32</code>. Space = 0, digits 16–25, A–Z 33–58. Lower case becomes upper case. Anything above <code>`</code> (96) is clamped and encodes like a space.</li>
+  <li><b>Split into colours.</b> The four colours are red (255,60,0), blue (0,119,255), yellow (255,255,0) and green (0,222,26). Characters are taken 4 at a time: character 4g+i is drawn by colour i in glyph g. A short last group is padded with code 0 (space).</li>
+  <li><b>Three base-4 digits.</b> <code>offsets = [floor(c/4) % 4, c % 4, floor(c/16)]</code>, written here as (a, b, t).</li>
+  <li><b>Deltas.</b> Each colour keeps its previous values (mid level, end level, line style), which start at (i, i, i) for colour i. The new values are <code>(prev + offset + 1) % 4</code>. A letter therefore never repeats the previous drawing; that is the creator's "to prevent visual repetition".</li>
+  <li><b>Drawing.</b> A glyph is 40 px wide with nodes at x = 0, 20, 40 and levels 25 px apart. Colour i draws two segments: from (0, previous end level) to (20, new mid level), then on to (40, new end level). Both use the new line style: 0 solid (5 px), 1 double (two 2.5 px lines ±3.3 px apart), 2 dashed, 3 dotted. Each segment start gets a 10 px dot. Within a glyph the four colours are drawn in order of line style (solid first, dotted last on top), so the paths keep swapping depth.</li>
+  <li><b>Layout.</b> <code>translate(20, 40)</code>. A row is 110 px tall (100 px glyph height + 10 px spacing) and wraps before the canvas edge. On a 1041 px canvas that gives 25 glyphs per row. The paths carry on across a row break: the next row starts at the previous end level.</li>
+</ol>
+<div class="card">
+  <div class="label">The four line styles as the generator draws them</div>
+  <canvas id="legend" class="enc" width="700" height="90" style="max-width:700px"></canvas>
+  <div class="small">Drawn by this page's port of the generator: solid (0), double (1), dashed (2), dotted (3). A letter A–O steps the style by +3 (one back), P–Z by +4 (unchanged), and a space or punctuation mark by +1.</div>
+</div>
+<h3>Worked example: the first glyph ("WATE")</h3>
+<div id="walk"></div>
+
+<h2 id="key">3. Full key tables</h2>
+<p>This is a delta code, so a "symbol" is a step triple (mid step, end step, style step), each 1–4 mod 4. The left table lists every input character. The right table is the inverse, step triple → character; characters that occur in this message are highlighted.</p>
+<div class="keywrap">
+  <div class="keyscroll">
+    <table class="key">
+      <tr><th>char</th><th class="num">ASCII</th><th class="num">code</th><th class="num">mid step</th><th class="num">end step</th><th class="num">style step</th><th class="num">count in message</th></tr>
+      %%KEYTABLE%%
+    </table>
+  </div>
+  <div>
+    <div class="keyscroll" style="max-height:none">
+      <table class="inv">
+        %%INVTABLE%%
+      </table>
+    </div>
+    <p class="small">Steps are added mod 4: a step of 4 leaves the value unchanged, 1 moves it one level down (or to the next style), and level 3 + 1 wraps to level 0. Code 64 (<code>`</code>, and anything clamped to it) has style digit 4, which is the same as 0, so it draws exactly like a space. The count column counts the decoded message including the 3 padding spaces.</p>
+  </div>
+</div>
+
+<h2 id="transcription">4. Transcription of the image</h2>
+<p>Every colour gets one value triple per glyph: <b>mid level, end level, line style</b>. Levels run 0 (top) to 3 (bottom). Styles: 0 solid, 1 double, 2 dashed, 3 dotted. Glyphs 0–24 are image row 1, glyphs 25–49 row 2, and so on. The file is <a href="results/transcription.txt">results/transcription.txt</a>; per-character details (start/mid/end levels, steps, code) are in <a href="results/characters.json">results/characters.json</a>.</p>
+<pre>%%TRANSCRIPTION%%</pre>
+<h3>How it was made</h3>
+<ol>
+  <li><b>Pixel classes.</b> Each pixel is assigned to the nearest of black, red, blue, yellow or green, measured against the colours as they appear in the WebP.</li>
+  <li><b>Levels</b> (<a href="work/read_paths.py">read_paths.py</a>). A Viterbi search per colour over all 498 node positions, with 4 states (levels) per node. The score rewards that colour's dot at a node and that colour's ink along the hypothetical segment between two nodes. Black pixels on the segment count against it, and pixels covered by another colour are neutral. The first node is fixed to level i, and a row break keeps the level.</li>
+  <li><b>Line styles</b> (<a href="work/read_types.py">read_types.py</a>). Template matching: the two segments of each colour/glyph are re-drawn in all 4 styles, with the generator's exact dash and dot spacing, and compared with that colour's pixels (pixels covered by other colours are ignored).</li>
+  <li><b>Analysis by synthesis</b> (<a href="work/abs_reader.py">abs_reader.py</a>, <a href="work/refine_pairs.py">refine_pairs.py</a>, <a href="work/exhaustive_pair.py">exhaustive_pair.py</a>). Each colour/glyph cell is set to whichever of its 64 possible values makes a re-drawing of its surroundings (all four colours, correct drawing order) match the image best. Then come joint moves: swapping two colours' styles inside a glyph, trying the best value pairs for two neighbouring glyphs, and finally a full 64 × 64 search for the last stuck pair. The image sits 1 px lower than the generator's coordinates, and every re-drawing allows for that.</li>
+  <li><b>Fixpoint check</b> (<a href="work/check_fixpoint.py">check_fixpoint.py</a>). In the final reading no single cell can be changed to fit better. The fit margin (how much worse the second-best value is, in summed |ΔRGB|) has a median of %%MEDMARGIN%%.</li>
+</ol>
+<h3>Uncertain readings</h3>
+<p>None of the 976 cells is ambiguous in the final reading. The smallest margins are %%LOWMARGINS%%; each is still several thousand |ΔRGB| units. Three places held up the automatic reader, all in dense clusters of overlapping lines. The re-drawings settle them (left: image; middle: final reading re-drawn; right: the reading that was stuck in a local minimum):</p>
+<figure><img src="img/fix_glyph34.png" alt="Zoomed comparison at glyph 34" loading="lazy"><figcaption>Glyph 34 (row 2): blue and green run along the same path. The image has <b>green solid under blue dotted</b>; single-cell search had them the other way round. Swapping the two styles cuts the misfit from 385,256 to 313,750. This gives "LAKES, AND".</figcaption></figure>
+<figure><img src="img/fix_glyph82.png" alt="Zoomed comparison at glyphs 82 and 83" loading="lazy"><figcaption>Glyphs 82–83 (row 4), red: the end level is 3 rather than 2 and the next style is double rather than dashed. This gives "H2O, MEANING" instead of "H2O/ MERNIN7".</figcaption></figure>
+<figure><img src="img/fix_glyph187.png" alt="Zoomed comparison at glyphs 187 and 188" loading="lazy"><figcaption>Glyphs 187–188 (row 8), red: a solid red stroke rising across the cluster (visible in the image, missing on the right). This gives "OF SNOW. THE" instead of "OF#SNO&lt;. T E".</figcaption></figure>
+
+<h2 id="visualizer">5. Visualizer: glyph-by-glyph reading</h2>
+<p>Hover over a glyph in the image to see its four characters and how each was decoded. Hover over a letter in the text below to trace that colour's two segments on the image (white dashed line). Under each letter is a bar in its colour.</p>
+<div class="vizgrid">
+  <div class="photo" id="vizPhoto">
+    <img src="src/reddit/glyph-line-encoding-v0-gsnla6zgo4h11.webp" alt="The puzzle image with clickable glyph columns" width="1041" height="1136">
+    <svg id="vizSvg" viewBox="0 0 1041 1136" preserveAspectRatio="none"></svg>
+  </div>
+  <div id="vizInfo" class="card"><span class="small">Hover over a glyph…</span></div>
+</div>
+<div class="rows" id="vizRows"></div>
+
+<h2 id="tool">6. Encoder / decoder</h2>
+<div class="card">
+  <div class="label">Encoder: text → glyph lines (a port of the generator)</div>
+  <textarea id="encIn" rows="4"></textarea>
+  <div class="row">
+    <label>canvas width <input type="number" id="encW" value="1041" min="200" max="4000"></label>
+    <button class="btn" id="encGo">Draw</button>
+    <button class="btn" id="encEx">Load the solution text</button>
+    <span class="small" id="encStat"></span>
+  </div>
+  <canvas id="encCanvas" class="enc" width="1041" height="200"></canvas>
+  <div class="small" style="margin-top:6px">Transcription of what was drawn (paste it into the decoder):</div>
+  <textarea id="encTr" rows="4" readonly></textarea>
+</div>
+<div class="card">
+  <div class="label">Decoder: transcription → text</div>
+  <p class="small">Format: a line starting with R, B, Y or G (any words and a colon may follow), then that colour's per-glyph triples "mid end style" (digits 0–3), as in <code>results/transcription.txt</code>. Lines starting with # are ignored. Start values are (i, i, i) for colour i.</p>
+  <textarea id="decIn" rows="8"></textarea>
+  <div class="row">
+    <button class="btn" id="decGo">Decode</button>
+    <button class="btn" id="decEx">Load the Reddit image transcription</button>
+    <span class="small" id="decStat"></span>
+  </div>
+  <div class="plain mono" id="decOut" style="min-height:3em;font-family:var(--mono);font-size:.9rem"></div>
+</div>
+
+<h2 id="howfound">7. How it was found</h2>
+<ol>
+  <li><b>The thread.</b> u/douira's replies gave the outline: four colour paths, 64 states per character (4 line styles × 4 × 4 positions), deltas instead of values. They also linked the generator.</li>
+  <li><b>The generator.</b> Khan Academy and OpenProcessing refused script access. The program code was in u/douira's GitHub dump of their Khan Academy projects (see §2). From it came the exact geometry (translate 20/40, node spacing 20 px, level spacing 25 px, row height 110 px), the colour order, the starting values (i, i, i) and the drawing order.</li>
+  <li><b>First reading: levels only.</b> The Viterbi level reader gives each character's code mod 16, so letters fold in pairs (A/Q, B/R, … space/P). Even folded, the text was readable at once: <code>CADEF IC DHE DBANC ABENDL DACDELECCL ODOBLEOCL END NEABLI COLOBLECC CHEMICAL CEBCDANCE DHAD IC DHE MAIN CONCDIDEEND OF EABDHGC …</code> ("WATER IS THE TRANSPARENT, TASTELESS, ODORLESS, AND NEARLY COLORLESS CHEMICAL SUBSTANCE THAT IS THE MAIN CONSTITUENT OF EARTH'S …"). Only 23 of the 976 folded codes disagree with the final reading. They come in pairs n, n+4: one misread node spoils its own character and the next one of the same colour.</li>
+  <li><b>Adding line styles</b> unfolds the letters (style step +3 = A–O, +4 = P–Z, +1 = space or punctuation). With template-matched styles the text read <i>"#ATEF IS THE TRANSPARENT, TASTELESS, ?DOR\E?S, %ND NEARLY COLORLESS CHEMICAL CUBS$ANCE …"</i>: 56 wrong characters, nearly all in dense spots.</li>
+  <li><b>Analysis by synthesis</b> with single-cell moves changed 32 cells, then 8 more, then nothing: 10 wrong characters were left in three spots. Joint moves fixed two of them (a style swap at glyph 34 and a pair move at red 82–83). An exhaustive 64 × 64 pair search fixed the last (red 187–188). The result is a fixpoint, and it decodes to 973 characters of perfect English plus 3 padding spaces.</li>
+  <li><b>Source text.</b> The decoded paragraph is word for word the lead of the English Wikipedia article <a href="https://en.wikipedia.org/w/index.php?title=Water&amp;oldid=855400275">"Water"</a> in revision 855400275 (2018-08-18 01:01 UTC), the revision that was current when the puzzle was posted the next day. It was copied from the rendered page: "H₂O" became "H2O", link markup is gone, and the double space hidden in the wikitext after "Clouds" is a single space. The 2017 revision of the lead ("Water is a transparent and nearly colorless chemical substance …") does not fit. The later Khan Academy demo string is the first sentence of this same paragraph.</li>
+</ol>
+<h3>Dead ends and checks</h3>
+<ul>
+  <li>Reading line styles from simple run-length features (fraction of ink on the centre line, gaps) was not used: the double line (black centre with two thin rails) and dash/dot spacing were cleaner to separate by re-drawing exact templates. Only 12 of 976 style calls had a small template margin.</li>
+  <li>Comparing the whole image without the 1 px vertical shift gives a mean |ΔRGB| of 48 per pixel. With the shift it is 31 (sub-pixel search: best at x+0, y+1.0).</li>
+  <li>The early commenters' ideas (dot positions alone, Morse-like segment lengths, dummy colours) do not apply. Every colour carries data, the dots only mark segment starts, and segment length follows from the levels.</li>
+</ul>
+
+<h2 id="verification">8. Verification by re-drawing</h2>
+<p>The final reading, which is exactly the Wikipedia paragraph, was drawn again with the Python port of the generator (<a href="work/render.py">render.py</a>) and compared with the posted image:</p>
+<table>
+  <tr><th>text re-drawn with the generator</th><th class="num">mean |ΔRGB| per pixel</th><th class="num">pixels with a different colour class</th></tr>
+  %%RSTATS%%
+</table>
+<p class="small">This page's JavaScript port, drawn in headless Chrome, gives 29.57 and 3.70 % for the final reading. The remaining 3.4 % are edge pixels only, from anti-aliasing and WebP compression. The difference image below is outlines and nothing else. Wrong texts leave whole strokes unmatched.</p>
+<figure><img src="img/rerender_row1.png" alt="Row 1: original, re-drawing, and difference image" loading="lazy"><figcaption>Row 1. Top: the posted image. Middle: the solution text re-drawn (full image: <a href="img/rerender_final.png">img/rerender_final.png</a>). Bottom: absolute difference.</figcaption></figure>
+<div class="card">
+  <div class="label">Live check: the posted image with this page's JavaScript re-drawing on top</div>
+  <div class="row">
+    <label><input type="radio" name="ovm" value="diff" checked> difference (black = identical)</label>
+    <label><input type="radio" name="ovm" value="blend"> fade</label>
+    <label>opacity <input type="range" id="ovOp" min="0" max="1" step="0.05" value="1"></label>
+  </div>
+  <div class="photo" id="ovPhoto" style="max-width:1041px">
+    <img src="src/reddit/glyph-line-encoding-v0-gsnla6zgo4h11.webp" alt="The puzzle image under the re-drawing" width="1041" height="1136">
+    <canvas class="ov" id="ovCanvas" width="1041" height="1136" style="mix-blend-mode:difference"></canvas>
+  </div>
+</div>
+
+<h2 id="sources">9. Sources and credits</h2>
+<ul>
+  <li><b>Puzzle and encoding:</b> <a href="https://www.reddit.com/user/douira/">u/douira</a>, creator of the scheme. Post: <a href="https://www.reddit.com/r/codes/comments/98ob9q/glyph_line_encoding/">r/codes 98ob9q "Glyph Line Encoding"</a>, 2018-08-19. Replies of 2018-08-20 and 2018-08-24 explain the scheme and link the program. The thread page and image were saved by the user and are the primary source here (post text and comments extracted to <a href="src/reddit/post.json">src/reddit/post.json</a> and <a href="src/reddit/comments_saved_page.json">comments_saved_page.json</a>).</li>
+  <li><b>Commenters:</b> two users, now [deleted]. One (2018-08-20) suggested r/generative and counted colour permutations. The other (2018-08-24) analysed the rules ("every line must touch a dot in the adjacent columns"). u/AutoModerator posted the standard notice.</li>
+  <li><b>Generator:</b> Khan Academy program <a href="https://www.khanacademy.org/computer-programming/glyph-line-encoding/4856027928920064">"Glyph line encoding" 4856027928920064</a>, created 2017-02-25, revisions 5643137129119744 and 5747350215589888. The code was taken from <a href="https://github.com/douira/ka-projects-api-explore">github.com/douira/ka-projects-api-explore</a>, <code>result-list.json</code> at commits <a href="https://github.com/douira/ka-projects-api-explore/commit/d4b07e6e44">d4b07e6e44</a> (2018-08-14) and <a href="https://github.com/douira/ka-projects-api-explore/commit/28e9596987">28e9596987</a> (2019-10-04). There is also a larger version at <a href="https://www.openprocessing.org/sketch/581378">openprocessing.org/sketch/581378</a>, not fetched (rate-limited / 403).</li>
+  <li><b>Plaintext source:</b> Wikipedia contributors, <a href="https://en.wikipedia.org/w/index.php?title=Water&amp;oldid=855400275">"Water", revision 855400275</a> (2018-08-18), text under CC BY-SA 3.0. Wikitext of this revision (<a href="src/wikipedia/water_rev_2018-08-19.json">water_rev_2018-08-19.json</a>) and of the 2017-02-19 revision 766230058 (<a href="src/wikipedia/water_rev_2017-02-25.json">water_rev_2017-02-25.json</a>) is saved in src/wikipedia/.</li>
+  <li><b>Same author on r/codes:</b> <a href="https://www.reddit.com/r/codes/comments/94w6do/shift_cipher_challengepuzzle/">"Shift Cipher – "Challenge"/Puzzle"</a> (94w6do, 2018-08-05, flaired Unsolved). It is a separate puzzle and was not part of this task.</li>
+  <li><b>Decoding, verification and this report:</b> 2026-12-25. Scripts are in work/: <a href="work/read_paths.py">read_paths.py</a>, <a href="work/read_types.py">read_types.py</a>, <a href="work/abs_reader.py">abs_reader.py</a>, <a href="work/refine_pairs.py">refine_pairs.py</a>, <a href="work/exhaustive_pair.py">exhaustive_pair.py</a>, <a href="work/check_fixpoint.py">check_fixpoint.py</a>, <a href="work/render.py">render.py</a> (generator port), <a href="work/rerender_stats.py">rerender_stats.py</a>, <a href="work/build_report.py">build_report.py</a>. Outputs are in results/: <a href="results/final_reading.json">final_reading.json</a>, <a href="results/final_reading_text.txt">final_reading_text.txt</a>, <a href="results/transcription.txt">transcription.txt</a>, <a href="results/characters.json">characters.json</a>, <a href="results/rerender_stats.json">rerender_stats.json</a>.</li>
+</ul>
+
+<h2 id="open">10. Open questions</h2>
+<ul>
+  <li>The OpenProcessing ("larger") version that probably made the 1041 px image could not be fetched. The Khan Academy code reproduces the image exactly once the canvas width is set to 1041 and the image is shifted 1 px down. That shift is most likely a screenshot crop.</li>
+  <li>u/douira never posted the plaintext in the thread. The Khan Academy demo string, changed after the post to the first sentence of this paragraph, fits the solution.</li>
+</ul>
+</main>
+
+<script>
+"use strict";
+const STATE_RAW = %%STATE%%;
+const PLAIN = %%PLAINJS%%;
+const COLS = ['R','B','Y','G'];
+const CNAMES = ['red','blue','yellow','green'];
+const COLORS = ['rgb(255,60,0)','rgb(0,119,255)','rgb(255,255,0)','rgb(0,222,26)'];
+const TYPES = ['solid','double','dashed','dotted'];
+const T = 5, XS = 20, YS = 25, OX = 20, OY = 40, ROWH = 110;
+
+/* ---------- generator port ---------- */
+function charValues(text){
+  return text.toUpperCase().split('').map(ch => Math.min(96, Math.max(32, ch.charCodeAt(0) & 0xFF)) - 32);
+}
+function encode(text){
+  const v = charValues(text);
+  while (v.length % 4) v.push(0);
+  const ng = v.length / 4, st = {mid:[[],[],[],[]], end:[[],[],[],[]], typ:[[],[],[],[]]};
+  const prev = [0,1,2,3].map(i => [i,i,i]);
+  for (let g = 0; g < ng; g++) for (let c = 0; c < 4; c++){
+    const ch = v[4*g+c], off = [Math.floor(ch/4)%4, ch%4, Math.floor(ch/16)];
+    const vals = off.map((o,k) => (prev[c][k] + o + 1) % 4);
+    st.mid[c][g] = vals[0]; st.end[c][g] = vals[1]; st.typ[c][g] = vals[2]; prev[c] = vals;
+  }
+  return st;
+}
+function decode(st){
+  const out = [], ng = st.mid[0].length, prev = [0,1,2,3].map(i => [i,i,i]);
+  for (let g = 0; g < ng; g++) for (let c = 0; c < 4; c++){
+    const vals = [st.mid[c][g], st.end[c][g], st.typ[c][g]];
+    const [a,b,t] = vals.map((x,k) => ((x - prev[c][k] - 1) % 4 + 4) % 4);
+    const code = 16*t + 4*a + b;
+    out.push({n:4*g+c, g, c, start:prev[c][1], mid:vals[0], end:vals[1], typ:vals[2], ptyp:prev[c][2], a, b, t, code, ch:String.fromCharCode(32+code)});
+    prev[c] = vals;
+  }
+  return out;
+}
+function layout(ng, width){
+  const maxX = width - 10, pos = []; let x = 0, y = 0;
+  for (let g = 0; g < ng; g++){
+    const gx = x, gy = y; x += XS*2; let ep = false;
+    if (x + XS*2 > maxX){ y += ROWH; x = 0; ep = true; }
+    if (g === ng - 1) ep = true;
+    pos.push([gx + OX, gy + OY, ep]);
+  }
+  return pos;
+}
+function pt(ctx, x, y, w){ ctx.beginPath(); ctx.arc(x, y, w/2, 0, Math.PI*2); ctx.fill(); }
+function ln(ctx, x1, y1, x2, y2, w){ ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function typedLine(ctx, x1, y1, x2, y2, type, cf, ep){
+  pt(ctx, x1, y1, T*2); if (ep) pt(ctx, x2, y2, T*2);
+  const dx = x2-x1, dy = y2-y1, mag = Math.hypot(dx, dy);
+  if (type === 0) ln(ctx, x1, y1, x2, y2, T);
+  else if (type === 1){ const nx = dy/mag, ny = -dx/mag, o = T*0.666;
+    ln(ctx, x1+nx*o, y1+ny*o, x2+nx*o, y2+ny*o, T*0.5); ln(ctx, x1-nx*o, y1-ny*o, x2-nx*o, y2-ny*o, T*0.5); }
+  else if (type === 2){ const n = Math.ceil(mag/(T*2.6));
+    for (let i = 0; i < n; i++){ const sx = x1+dx*i/n, sy = y1+dy*i/n; ln(ctx, sx, sy, sx+dx/n*0.65, sy+dy/n*0.65, T); } }
+  else { const n = Math.ceil(mag/(T*1.45));
+    for (let i = cf > 0.5 ? 0.5 : 0; i < n; i++) pt(ctx, x1+dx*i/n, y1+dy*i/n, T*0.9); }
+}
+function drawGlyph(ctx, st, g, gx, gy, ep){
+  const items = [0,1,2,3].map(c => ({typ:st.typ[c][g], c, s: g > 0 ? st.end[c][g-1] : c, m:st.mid[c][g], e:st.end[c][g]}));
+  items.sort((p, q) => p.typ - q.typ);
+  items.forEach((it, idx) => {
+    const cf = idx / 4; ctx.strokeStyle = ctx.fillStyle = COLORS[it.c];
+    typedLine(ctx, gx, gy + it.s*YS, gx + XS, gy + it.m*YS, it.typ, cf, ep);
+    typedLine(ctx, gx + XS, gy + it.m*YS, gx + 2*XS, gy + it.e*YS, it.typ, cf, ep);
+  });
+}
+function drawState(canvas, st, width, dy, fixedH){
+  const ng = st.mid[0].length, pos = layout(ng, width);
+  const H = fixedH || (pos[ng-1][1] + 100);
+  canvas.width = width; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, width, H);
+  ctx.lineCap = 'butt';
+  ctx.save(); ctx.translate(0, dy || 0);
+  pos.forEach(([gx, gy, ep], g) => drawGlyph(ctx, st, g, gx, gy, ep));
+  ctx.restore();
+  return pos;
+}
+function parseRaw(raw){
+  const st = {mid:[], end:[], typ:[]};
+  COLS.forEach((k, c) => { const cells = raw[k].trim().split(/\s+/);
+    st.mid[c] = cells.map(s => +s[0]); st.end[c] = cells.map(s => +s[1]); st.typ[c] = cells.map(s => +s[2]); });
+  return st;
+}
+function stateToText(st){
+  return COLS.map((k, c) => { const cells = st.mid[c].map((m, g) => '' + m + st.end[c][g] + st.typ[c][g]);
+    const lines = []; for (let i = 0; i < cells.length; i += 25) lines.push('  ' + cells.slice(i, i+25).join(' '));
+    return k + ' ' + CNAMES[c] + ':\n' + lines.join('\n'); }).join('\n');
+}
+function parseTranscription(text){
+  const cells = {R:[], B:[], Y:[], G:[]}; let cur = null;
+  for (let line of text.split(/\r?\n/)){
+    line = line.trim(); if (!line || line[0] === '#') continue;
+    const m = line.match(/^([RBYG])\b[^:]*:?(.*)$/i);
+    if (m && /^[RBYG](\s|:|[a-z]|$)/i.test(line) && !/^[0-3]/.test(line)){ cur = m[1].toUpperCase(); line = m[2]; }
+    if (!cur) continue;
+    (line.match(/\b[0-3]{3}\b/g) || []).forEach(t => cells[cur].push(t));
+  }
+  const n = Math.min(...COLS.map(k => cells[k].length));
+  if (!n) return null;
+  const raw = {}; COLS.forEach(k => raw[k] = cells[k].slice(0, n).join(' '));
+  return {st: parseRaw(raw), lens: COLS.map(k => cells[k].length)};
+}
+
+/* ---------- data ---------- */
+const ST = parseRaw(STATE_RAW);
+const DEC = decode(ST);
+const POS = layout(244, 1041);
+
+/* ---------- legend ---------- */
+(function(){
+  const cv = document.getElementById('legend'), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.lineCap = 'butt';
+  const labels = ['0 solid','1 double','2 dashed','3 dotted'];
+  for (let t = 0; t < 4; t++){
+    const x0 = 20 + t*170; ctx.strokeStyle = ctx.fillStyle = COLORS[t];
+    typedLine(ctx, x0, 60, x0+50, 20, t, 0, false);
+    typedLine(ctx, x0+50, 20, x0+100, 60, t, 0, true);
+    ctx.fillStyle = '#ddd'; ctx.font = '12px system-ui,sans-serif'; ctx.fillText(labels[t], x0+105, 45);
+  }
+})();
+
+/* ---------- worked example ---------- */
+(function(){
+  const rows = DEC.slice(0, 4).map(d => {
+    const v = d.code, ch = d.ch;
+    return `<tr><td><span class="sw" style="background:${COLORS[d.c]}"></span>${CNAMES[d.c]}</td><td class="mono">${ch}</td><td class="num">${v+32} − 32 = ${v}</td>` +
+      `<td class="num">t=${d.t}, a=${d.a}, b=${d.b}</td><td class="num">(${d.c},${d.c},${d.c})</td>` +
+      `<td class="num">mid ${d.c}+${d.a+1} → ${d.mid}; end ${d.c}+${d.b+1} → ${d.end}; style ${d.c}+${d.t+1} → ${d.typ} (${TYPES[d.typ]})</td></tr>`;
+  }).join('');
+  document.getElementById('walk').innerHTML = `<table><tr><th>colour</th><th>char</th><th class="num">code</th><th class="num">digits</th><th class="num">start values</th><th class="num">new values (mod 4)</th></tr>${rows}</table>` +
+    `<p class="small">Each colour draws from its start level at x = 20 to its new mid level at x = 40, then to its new end level at x = 60, in its new line style. Compare the first glyph of the image: ${DEC.slice(0,4).map(d => CNAMES[d.c] + ' ' + d.start + ' → ' + d.mid + ' → ' + d.end + ' ' + TYPES[d.typ]).join('; ')}.</p>`;
+})();
+
+/* ---------- visualizer ---------- */
+(function(){
+  const svg = document.getElementById('vizSvg'), NS = 'http://www.w3.org/2000/svg';
+  const rects = [];
+  POS.forEach(([gx, gy], g) => {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', gx); r.setAttribute('y', gy - 8); r.setAttribute('width', 40); r.setAttribute('height', 92);
+    r.setAttribute('class', 'hit'); r.addEventListener('mouseenter', () => select(g, -1));
+    svg.appendChild(r); rects.push(r);
+  });
+  const trace = document.createElementNS(NS, 'g'); svg.appendChild(trace);
+  // text rows
+  const rowsDiv = document.getElementById('vizRows'); const spans = [];
+  let html = '';
+  for (let r = 0; r < 10; r++){
+    html += `<span class="rl">row ${r+1}</span>`;
+    for (let g = r*25; g < Math.min(244, r*25+25); g++){
+      for (let c = 0; c < 4; c++){ const d = DEC[4*g+c];
+        html += `<span class="ch c${COLS[c]}" data-n="${d.n}">${d.ch === ' ' ? '&nbsp;' : d.ch.replace('&','&amp;').replace('<','&lt;')}</span>`; }
+      html += '<span class="gsep"></span>';
+    }
+    html += '\n';
+  }
+  rowsDiv.innerHTML = html;
+  rowsDiv.querySelectorAll('span.ch').forEach(s => { spans[+s.dataset.n] = s;
+    s.addEventListener('mouseenter', () => { const n = +s.dataset.n; select(Math.floor(n/4), n%4); }); });
+  let curG = -1;
+  function select(g, c){
+    if (curG >= 0){ rects[curG].setAttribute('class', 'hit'); for (let k = 0; k < 4; k++) spans[4*curG+k].classList.remove('gsel', 'csel'); }
+    curG = g; rects[g].setAttribute('class', 'hit cur');
+    for (let k = 0; k < 4; k++) spans[4*g+k].classList.add('gsel');
+    if (c >= 0) spans[4*g+c].classList.add('csel');
+    while (trace.firstChild) trace.removeChild(trace.firstChild);
+    const [gx, gy] = POS[g];
+    const show = c >= 0 ? [c] : [];
+    show.forEach(cc => { const d = DEC[4*g+cc];
+      const pts = [[gx, gy+1+d.start*YS], [gx+XS, gy+1+d.mid*YS], [gx+2*XS, gy+1+d.end*YS]];
+      const pl = document.createElementNS(NS, 'polyline'); pl.setAttribute('points', pts.map(p => p.join(',')).join(' ')); pl.setAttribute('class', 'trace'); trace.appendChild(pl);
+      pts.forEach(p => { const ci = document.createElementNS(NS, 'circle'); ci.setAttribute('cx', p[0]); ci.setAttribute('cy', p[1]); ci.setAttribute('r', 7); ci.setAttribute('class', 'trace'); trace.appendChild(ci); });
+    });
+    const rows = [0,1,2,3].map(k => { const d = DEC[4*g+k];
+      const ch = d.ch === ' ' ? '␣' : d.ch.replace('&','&amp;').replace('<','&lt;');
+      return `<tr${k===c?' style="background:#fff1b8"':''}><td><span class="sw" style="background:${COLORS[k]}"></span>${CNAMES[k]}</td>` +
+        `<td class="num">${d.start}→${d.mid}→${d.end}</td><td>${TYPES[d.typ]}</td>` +
+        `<td class="num">+${d.a+1} +${d.b+1} +${d.t+1}</td><td class="num">${d.code}</td><td class="mono"><b>${ch}</b></td></tr>`; }).join('');
+    const word = DEC.slice(4*g, 4*g+4).map(d => d.ch).join('').replace(/ /g, '␣');
+    document.getElementById('vizInfo').innerHTML =
+      `<div class="label">Glyph ${g} · row ${Math.floor(g/25)+1}, column ${g%25+1} · characters ${4*g}–${4*g+3}</div>` +
+      `<div style="font-family:var(--mono);font-size:1.4rem;margin:4px 0 8px">${word.replace('&','&amp;').replace('<','&lt;')}</div>` +
+      `<table><tr><th>colour</th><th class="num">levels</th><th>style</th><th class="num">steps (mid end style)</th><th class="num">code</th><th>char</th></tr>${rows}</table>` +
+      `<p class="small">Levels run 0 (top) to 3 (bottom). The step of each value is (new − previous) mod 4, written 1–4; code = 16·(style step−1) + 4·(mid step−1) + (end step−1); character = code + 32.</p>`;
+  }
+  select(0, -1);
+})();
+
+/* ---------- encoder / decoder ---------- */
+(function(){
+  const encIn = document.getElementById('encIn'), encW = document.getElementById('encW');
+  const cv = document.getElementById('encCanvas'), tr = document.getElementById('encTr'), stat = document.getElementById('encStat');
+  function go(){
+    const text = encIn.value; if (!text.length){ stat.textContent = 'empty'; return; }
+    const st = encode(text); const w = Math.max(200, Math.min(4000, +encW.value || 1041));
+    drawState(cv, st, w, 0);
+    tr.value = '# encoder output for ' + text.length + ' characters\n' + stateToText(st);
+    stat.textContent = text.length + ' characters → ' + st.mid[0].length + ' glyphs';
+  }
+  document.getElementById('encGo').onclick = go;
+  document.getElementById('encEx').onclick = () => { encIn.value = PLAIN; encW.value = 1041; go(); };
+  encIn.value = 'Have a go at it'; go();
+  const decIn = document.getElementById('decIn'), decOut = document.getElementById('decOut'), dstat = document.getElementById('decStat');
+  function dgo(){
+    const p = parseTranscription(decIn.value);
+    if (!p){ decOut.textContent = ''; dstat.textContent = 'no triples found'; return; }
+    const d = decode(p.st); decOut.textContent = d.map(x => x.ch).join('');
+    dstat.textContent = p.st.mid[0].length + ' glyphs decoded' + (new Set(p.lens).size > 1 ? ' (colours had different lengths: ' + p.lens.join('/') + '; truncated)' : '');
+  }
+  document.getElementById('decGo').onclick = dgo;
+  document.getElementById('decEx').onclick = () => { decIn.value = '# Reddit image (r/codes 98ob9q)\n' + stateToText(ST); dgo(); };
+  decIn.value = '# Reddit image (r/codes 98ob9q)\n' + stateToText(ST); dgo();
+})();
+
+/* ---------- live overlay ---------- */
+(function(){
+  const cv = document.getElementById('ovCanvas');
+  drawState(cv, ST, 1041, 1, 1136);
+  const op = document.getElementById('ovOp');
+  op.oninput = () => cv.style.opacity = op.value;
+  document.querySelectorAll('input[name=ovm]').forEach(r => r.onchange = () => {
+    cv.style.mixBlendMode = r.value === 'diff' && r.checked ? 'difference' : 'normal';
+    if (r.value === 'blend' && r.checked){ op.value = 0.5; cv.style.opacity = 0.5; }
+    if (r.value === 'diff' && r.checked){ op.value = 1; cv.style.opacity = 1; }
+  });
+})();
+</script>
+</body>
+</html>

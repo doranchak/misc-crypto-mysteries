@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Help with Unicode + More": a Discord challenge solved (two code-point layers, substituted Base32, Swedish spelling alphabet) = COLIN SCOTT JAMES</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --hl:#e0452b; --hl2:#6a4ce2; --gold:#7a5c00; --same:#ffd84a;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .status .big{font-size:1.5rem;font-weight:700;letter-spacing:.04em;font-family:var(--mono)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  td.m,th.m{font-family:var(--mono);text-align:center}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+  blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--line);color:#333}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  textarea,input[type=text]{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  textarea{width:100%;min-height:70px;resize:vertical}
+  nav.toc{font-size:.92rem;columns:2;column-gap:30px} nav.toc a{display:block;margin:2px 0}
+  @media (max-width:700px){nav.toc{columns:1}}
+  .ok{color:var(--accent);font-weight:650} .no{color:var(--warn);font-weight:650}
+  figure{margin:10px 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+  pre.blob{font-family:var(--mono);font-size:.78rem;line-height:1.35;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;margin:6px 0}
+  .layer{border-left:4px solid var(--line);padding:2px 0 2px 12px;margin:14px 0}
+  .layer.l0,.layer.l1{border-color:#c9a43a} .layer.l2{border-color:var(--warn)} .layer.l3{border-color:var(--hl2)} .layer.l4,.layer.l5{border-color:var(--accent)}
+  .arrow{color:var(--muted);font-size:.9rem;margin:-6px 0 -6px 16px}
+  /* key tables */
+  table.key td,table.key th{padding:2px 6px;font-family:var(--mono);text-align:center;font-size:.85rem}
+  table.key td.odd{background:var(--warn-bg);color:var(--warn);font-weight:700}
+  table.key td.inf{color:var(--muted);font-style:italic}
+  table.key th.rowh{text-align:right;font-family:system-ui,sans-serif;font-size:.8rem}
+  .scroll{overflow-x:auto}
+  /* visualizer */
+  #words{font-family:var(--mono);font-size:.95rem;line-height:2;margin:8px 0}
+  #words span.w{padding:2px 4px;border-radius:4px;cursor:pointer;border:1px solid transparent}
+  #words span.w .pl{font-weight:700;color:var(--accent)}
+  #words span.w.on{background:var(--same);border-color:#c9a400}
+  #groups{display:flex;flex-wrap:wrap;gap:12px 18px}
+  .grp{display:grid;grid-template-columns:repeat(40,8px);grid-auto-rows:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 6px 4px}
+  .grp .gh{grid-column:span 40;font-size:.7rem;color:var(--muted);margin-bottom:2px}
+  .grp .c{grid-column:span 5;text-align:center;font-family:var(--mono);font-size:.95rem;cursor:pointer;border-radius:3px}
+  .grp .c.sym{color:var(--warn);font-weight:650}
+  .grp .c.sym.odd{text-decoration:underline;text-decoration-color:var(--warn)}
+  .grp .c.b32{color:var(--hl2)}
+  .grp .bit{grid-column:span 1;text-align:center;font-family:var(--mono);font-size:.55rem;color:var(--muted);line-height:1.3}
+  .grp .bit.b0{background:#f2f2ec}
+  .grp .byte{grid-column:span 8;text-align:center;font-family:var(--mono);font-size:.95rem;cursor:pointer;border-radius:3px;color:var(--accent);border-top:1px dotted var(--line)}
+  .grp .byte .hx{display:block;font-size:.6rem;color:var(--muted)}
+  .grp .on{background:var(--same)!important;color:#000!important}
+  .grp .rl{grid-column:span 40;height:3px}
+  #vinfo{min-height:2.6em;font-size:.92rem;margin:8px 0;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+  /* tool */
+  .steps{margin-top:10px}
+  .step{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 10px;margin:6px 0}
+  .step .t{font-size:.8rem;color:var(--muted)}
+  .step .v{font-family:var(--mono);font-size:.82rem;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
+  .tag{display:inline-block;font-size:.72rem;padding:0 6px;border-radius:9px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>"Help with Unicode + More": a Discord decoding challenge, solved</h1>
+<p class="sub">r/Decoders post <a href="https://www.reddit.com/r/Decoders/comments/ov3rkr/help_with_unicode_more/">ov3rkr</a> by <a href="https://www.reddit.com/user/heatherjasper/">u/heatherjasper</a>, 31 July 2021. Pastebin <a href="https://pastebin.com/x0Ehr8Vj">x0Ehr8Vj</a>. Report written 2026-12-25.</p>
+
+<div class="card status">
+  <div class="label">Result</div>
+  <div class="big">COLIN SCOTT JAMES</div>
+  <p style="margin-top:8px"><b>Method, one line:</b> the paste is Unicode code-point notation (<code>U+hh</code>) applied <b>twice</b>; under it is a <b>Base32</b> string whose letters went through a <b>simple substitution</b> (almost exactly <i>x</i>&nbsp;&rarr;&nbsp;24&minus;<i>x</i>, i.e. ROT1 followed by Atbash, with two letters written as lowercase <code>t</code> and <code>b</code>); the Base32 decodes to the <b>Swedish spelling alphabet</b>: <i>Caesar Olof Ludvig Ivar Niklas (mellanslag) Sigurd Caesar Olof Tore Tore (mellanslag) Johan Adam Martin Erik Sigurd</i>. "Mellanslag" is Swedish for "space".</p>
+  <p><b>Status:</b> <span class="ok">solved and verified.</span> One fixed key decodes all 184 Base32 characters to clean ASCII, and encoding <code>COLIN SCOTT JAMES</code> back through the same five steps rebuilds the 4,594-byte pastebin <b>byte for byte</b>. In the thread, u/YefimShifrin decoded the two code-point layers (2 Aug 2021) and nobody got further. The Base32 substitution and the Swedish layer were solved here. Who "Colin Scott James" is (a server member, a password, the next clue?) is not known.</p>
+</div>
+
+<nav class="toc card">
+  <div class="label">Contents</div>
+  <a href="#source">1. The post and the paste</a>
+  <a href="#layers">2. The five layers at a glance</a>
+  <a href="#transcription">3. Transcription (the raw paste and each layer)</a>
+  <a href="#key">4. Full key tables</a>
+  <a href="#viz">5. Visualizer: Base32 groups, bits and bytes</a>
+  <a href="#tool">6. Encoder / decoder</a>
+  <a href="#how">7. How it was found</a>
+  <a href="#deadends">8. Dead ends and scores</a>
+  <a href="#thread">9. The thread, comment by comment</a>
+  <a href="#credits">10. Sources and credits</a>
+  <a href="#open">11. Open questions</a>
+  <a href="#files">12. Files</a>
+</nav>
+
+<h2 id="source">1. The post and the paste</h2>
+<p>u/heatherjasper wrote that "a Discord server I am in is doing a decoding challenge", that they had "ended up with a giant wall of Unicode text", and that "the creator of this....masterpiece said it a multi-step decryption". A friend had looked up the code points and written a Python script, which got them to a 40-character fragment <code>tLICO43XKtIU63VJMAIUA5NUKZECKtbPKZIBUtbK</code>. A "code identifier" then suggested a monoalphabetic substitution, and they were stuck.</p>
+<p>The first version of the post had no source text. A Wayback capture taken 12 seconds after posting shows it offered to "DM the OG Unicode text as well as the Python script". After u/NickSB2013 and u/YefimShifrin asked for the original, the OP added the pastebin link (1 Aug 2021). The paste was briefly password-protected, then fixed.</p>
+<blockquote class="small">A Discord server I am in is doing a decoding challenge. I ended up with a giant wall of Unicode text: https://pastebin.com/x0Ehr8Vj. I asked someone to help out with it; he looked up the code points and got this: U+74 U+4C U+49 U+43 ... Then he wrote a Python script to get this: tLICO43XKtIU63VJMAIUA5NUKZECKtbPKZIBUtbK. And now I am stuck. ... The creator of this....masterpiece said it a multi-step decryption. A little help, please? <br>(post text, edited version; full text in <code>src/reddit/thread.json</code>, first version in <code>src/reddit/post_original_20210731.json</code>)</blockquote>
+<p>The paste: an unlisted Pastebin titled <b>"Unicode"</b>, posted by "a guest" on Sunday 1 August 2021, 02:53:06 AM CDT. It is 4,594 bytes with no line breaks. The copy the user saved (<code>x0Ehr8Vj.txt</code>) matches the paste text in the Wayback capture of 2021-08-01 07:59 UTC exactly. The post itself has no images. The only picture in the saved page is an unrelated ad.</p>
+
+<figure>
+  <img src="img/chain.png" alt="The five layers: U+ code points, U+ code points again, substituted Base32, standard Base32, Swedish spelling-alphabet words, plaintext COLIN SCOTT JAMES" width="1500" height="742">
+  <figcaption>Fig. 1. The chain from the paste to the plaintext (rendered by <code>work/make_figure.py</code>).</figcaption>
+</figure>
+
+<h2 id="layers">2. The five layers at a glance</h2>
+<div class="layer l0"><b>Layer 0: the paste</b> (4,594 characters). 919 space-separated tokens <code>U+hh</code>. <span class="small">Read each token as a hex code point.</span></div>
+<div class="arrow">&darr; code points &rarr; characters</div>
+<div class="layer l1"><b>Layer 1</b> (919 characters). Again space-separated <code>U+hh</code> tokens, 184 of them. <span class="small">Decode once more.</span></div>
+<div class="arrow">&darr; code points &rarr; characters</div>
+<div class="layer l2"><b>Layer 2</b> (184 characters): <code>tLICO43XKtIU63VJ…</code>. Its alphabet is the Base32 alphabet A–Z 2–7 minus Q, R, W, 7, plus lowercase <code>t</code>, <code>b</code>. 184 = 8&times;23 Base32 groups. <span class="small">Undo the letter substitution (key table in &sect;4). Digits stay as they are.</span></div>
+<div class="arrow">&darr; substitution</div>
+<div class="layer l3"><b>Layer 3</b> (184 characters): <code>INQWK43BOIQE63DP…</code>, standard RFC 4648 Base32. <span class="small">Base32 decode.</span></div>
+<div class="arrow">&darr; Base32 decode (115 bytes)</div>
+<div class="layer l4"><b>Layer 4</b> (115 ASCII characters): <code>Caesar Olof Ludvig Ivar Niklas (mellanslag) Sigurd Caesar Olof Tore Tore (mellanslag) Johan Adam Martin Erik Sigurd</code>. <span class="small">Swedish spelling alphabet (<i>bokstaveringsalfabet</i>). Take the first letters, and "(mellanslag)" = space.</span></div>
+<div class="arrow">&darr;</div>
+<div class="layer l5"><b>Plaintext:</b> <code style="font-size:1.1em;font-weight:700">COLIN SCOTT JAMES</code></div>
+
+<h2 id="transcription">3. Transcription (the raw paste and each layer)</h2>
+<p>No transcription by eye was needed: the paste is machine-readable text. I checked it byte by byte, because hidden Unicode is a common trick in this kind of challenge. All 4,594 bytes are printable ASCII and use only the 19 characters <code>U+0123456789ABCDEF</code> and space. There are no zero-width characters, combining marks, variation selectors, private-use or tag characters, and no homoglyphs. Single spaces separate the tokens, and there is no trailing space. Every token's value is printable ASCII (0x20–0x55), so each layer is plain ASCII too. The "wall of Unicode" is only the <code>U+</code> notation, used twice.</p>
+<p>The 40-character fragment in the post is the first 40 characters of layer 2. The two <code>&gt;</code> signs in the post's <code>U+</code> list (<code>&gt;U+4B</code>, <code>&gt;U+49</code>) are Reddit quote-marker slips, not data.</p>
+<h3>Layer 0: the paste (<span id="n0"></span> chars)</h3>
+<details><summary>Show the full paste</summary><pre class="blob" id="t0"></pre></details>
+<h3>Layer 1 (<span id="n1"></span> chars)</h3>
+<details><summary>Show layer 1</summary><pre class="blob" id="t1"></pre></details>
+<h3>Layer 2: substituted Base32 (<span id="n2"></span> chars, in 8-character groups)</h3>
+<pre class="blob" id="t2"></pre>
+<h3>Layer 3: standard Base32</h3>
+<pre class="blob" id="t3"></pre>
+<h3>Layer 4: decoded bytes</h3>
+<pre class="blob" id="t4"></pre>
+<p class="small">Uncertain readings: none. All 115 bytes are fixed by the key, and the re-encoding test (&sect;6) reproduces the paste exactly. The one key entry that is not observed is the cipher symbol for Base32 letter <b>H</b> (value 7): no group uses that value. I show it as <code>R</code>, because the pattern gives R and R is the one absent letter left over. It is marked as inferred in the tables.</p>
+
+<h2 id="key">4. Full key tables</h2>
+<h3>4a. Letter substitution (layer 3 &harr; layer 2)</h3>
+<p>Digits 2–6 pass through unchanged (7 does not occur). Every letter <i>x</i> (A=0 … Z=25) becomes <b>(24 &minus; <i>x</i>) mod 26</b>. This is the same as ROT1 followed by Atbash, the affine map <i>a</i>=25, <i>b</i>=24, or Atbash on the 25 letters A–Y with Z fixed. There are two exceptions: where the rule gives <b>W</b> the ciphertext has <b><code>b</code></b>, and where it gives <b>Q</b> the ciphertext has <b><code>t</code></b> (highlighted).</p>
+<div class="scroll"><table class="key" id="keyEnc"></table></div>
+<p class="small">Reading: the top row is the standard Base32 letter (the value in Base32), the second row is what the paste shows. Grey italic = inferred, never occurs.</p>
+<div class="scroll"><table class="key" id="keyDec"></table></div>
+<p class="small">The same key sorted by cipher symbol (decryption direction). The letters Q, R and W never occur in layer 2, and digit 7 does not either.</p>
+
+<h3>4b. Base32 alphabet (RFC 4648)</h3>
+<div class="scroll"><table class="key" id="b32tab"></table></div>
+
+<h3>4c. Swedish spelling alphabet (layer 4 &rarr; plaintext)</h3>
+<p>The official Swedish spelling alphabet (<i>svenska bokstaveringsalfabetet</i>, see <a href="https://sv.wikipedia.org/wiki/Bokstaveringsalfabet">Wikipedia</a>). Words used in this message are highlighted. The space is spelled <code>(mellanslag)</code>, Swedish for "space" (the space bar is the <i>mellanslagstangent</i>).</p>
+<div class="scroll"><table class="key" id="swtab"></table></div>
+
+<h2 id="viz">5. Visualizer: Base32 groups, bits and bytes</h2>
+<p>Each block is one Base32 group: 8 cipher symbols (red, layer 2) over the standard Base32 letters (violet, layer 3), their 40 bits, and the 5 bytes those bits form (green, layer 4). Hover over a symbol, a byte or a word in the line below to light up the matching parts. The underlined symbols are the lowercase <code>t</code>/<code>b</code> exceptions.</p>
+<div id="words"></div>
+<div id="vinfo">Hover over anything.</div>
+<div id="groups"></div>
+
+<h2 id="tool">6. Encoder / decoder</h2>
+<div class="card">
+  <div class="label">Decoder (paste any layer)</div>
+  <p class="small">Paste the pastebin text, either <code>U+</code> layer, the 184-character string, standard Base32 or the Swedish words. The decoder peels off whatever layers it recognises and shows each step.</p>
+  <textarea id="decIn" rows="4"></textarea>
+  <div class="row">
+    <button class="btn" id="decBtn">Decode</button>
+    <button class="btn" id="loadPaste">Load the pastebin</button>
+    <button class="btn" id="loadFrag">Load the post's 40-char fragment</button>
+    <label class="small"><input type="checkbox" id="decSub" checked> undo letter substitution</label>
+  </div>
+  <div class="steps" id="decOut"></div>
+</div>
+<div class="card">
+  <div class="label">Encoder (plaintext &rarr; the paste)</div>
+  <p class="small">Letters A–Z and spaces. Each letter becomes its Swedish word, spaces become "(mellanslag)". Then Base32, the substitution, and <code>U+</code> twice.</p>
+  <div class="row">
+    <input type="text" id="encIn" value="COLIN SCOTT JAMES" style="flex:1;min-width:240px">
+    <label class="small"><input type="checkbox" id="encQuirk" checked> creator's quirk (W&rarr;<code>b</code>, Q&rarr;<code>t</code>)</label>
+    <button class="btn" id="encBtn">Encode</button>
+  </div>
+  <div class="steps" id="encOut"></div>
+</div>
+
+<h2 id="how">7. How it was found</h2>
+<ol>
+  <li><b>Code points, twice.</b> Reading the 919 <code>U+hh</code> tokens gives a second string of <code>U+hh</code> tokens, and reading those gives the 184-character layer 2. u/YefimShifrin got this far in the thread ("Decoding from Hex 2 times gives …", 2 Aug 2021). The OP's friend had reached the first 40 characters.</li>
+  <li><b>Recognising Base32.</b> Layer 2 has 30 distinct symbols. 28 of them belong to the Base32 alphabet A–Z 2–7, and 4 Base32 symbols are missing (Q, R, W, 7). The only symbols from outside are lowercase <code>t</code> and <code>b</code>. The length 184 = 8&times;23 is a whole number of Base32 groups with no padding. The decisive clue is position: when the string is cut into 8-character groups, the first character of each group is always one of only five symbols (K 8&times;, L 7&times;, M 4&times;, U 3&times;, t 1&times;). In Base32 of ASCII text the first symbol of a group carries the top five bits of a byte, which can take only a few values. There is also a repeat <code>YDVJKPGG</code>&nbsp;<code>YDVJKPGG</code> exactly 8 characters (5 bytes) apart. Plain Base32 decoding gives junk (55% printable), so the symbols had been substituted.</li>
+  <li><b>The digits are untouched.</b> In Base32 of 7-bit ASCII, five of the eight group positions must have one specific bit equal to 0 (the high bit of each byte). In layer 2 the digits fall in those positions 10 times, and with their standard values (2=26 … 6=30) all 10 satisfy the constraint (output of <code>work/deadends.py</code>). By chance that would happen about once in a thousand. So the substitution was applied to the letters only.</li>
+  <li><b>Solving the substitution.</b> With the digits fixed, the 25 letter symbols (23 capitals + <code>t</code>, <code>b</code>) were mapped one-to-one onto Base32 values 0–25 by simulated annealing. The score was an English byte-trigram model (four Project Gutenberg novels) applied to the decoded bytes (<code>work/sa_base32.py</code>). All 4 random restarts reached the same key within about 2 seconds each. The output was 115 printable bytes (score &minus;3.57 per byte; it is Swedish names, not English prose) that read as the Swedish spelling alphabet at once.</li>
+  <li><b>Reading the key.</b> The solved key turned out to be regular: Base32 letter <i>x</i> is written as letter (24&minus;<i>x</i>) mod 26 (ROT1 then Atbash). The only exceptions are the two lowercase symbols, which stand where the rule would give W and Q. Base32 value 7 (H) never occurs, so its cipher symbol is inferred.</li>
+  <li><b>Verification.</b> <code>work/pipeline.py</code> decodes the paste with this fixed key. It then encodes <code>COLIN SCOTT JAMES</code> forward (Swedish words &rarr; Base32 &rarr; substitution with W&rarr;b, Q&rarr;t &rarr; <code>U+</code> &rarr; <code>U+</code>) and gets the 4,594-byte paste back identically. The in-page encoder above does the same check.</li>
+</ol>
+
+<h2 id="deadends">8. Dead ends and scores</h2>
+<p>Score = share of printable ASCII bytes after Base32-decoding layer 2 under each guess (the solution gives 1.00, 115/115).</p>
+<table>
+<tr><th>Tried on layer 2</th><th class="num">printable</th><th>Verdict</th></tr>
+<tr><td>Base32 as-is (t, b read as T, B)</td><td class="num">0.55</td><td class="no">junk</td></tr>
+<tr><td><code>t</code>, <code>b</code> replaced by each ordered pair of the absent Q, R, W, 7 (best R, W)</td><td class="num">0.56</td><td class="no">junk</td></tr>
+<tr><td>Best Caesar shift of the letters (ROT24), then Base32</td><td class="num">0.71</td><td class="no">junk</td></tr>
+<tr><td>Atbash (A&harr;Z) of the letters, then Base32</td><td class="num">0.47</td><td class="no">junk</td></tr>
+<tr><td>Reversed string, then Base32</td><td class="num">0.50</td><td class="no">junk</td></tr>
+<tr><td>Free letter substitution with digits fixed (annealed), then Base32</td><td class="num">1.00</td><td class="ok">Swedish spelling alphabet</td></tr>
+</table>
+<p class="small">Plain Atbash is only one step away from the true key (25&minus;<i>x</i> instead of 24&minus;<i>x</i>), yet it scores worst of all. Shifting every letter by one changes the bits of every symbol, so a near miss gives no partly readable output. The "monoalphabetic substitution" verdict the OP got from a cipher identifier was half right. It was a substitution, but of Base32 symbols, so the substituted text was never going to read as language.</p>
+
+<h2 id="thread">9. The thread, comment by comment</h2>
+<p class="small">All 11 comments (comment-count 11) from the browser-saved thread page, in thread order (two top-level chains). Times are UTC.</p>
+<table>
+<tr><th>When</th><th>Who</th><th>Reply to</th><th>Comment</th></tr>
+<tr><td class="mono">2021-07-31 09:32</td><td>u/NickSB2013</td><td>post</td><td>"You should always post the original cipher text. Always best to start from the start, rather than a point that has potentially already gone wrong."</td></tr>
+<tr><td class="mono">2021-08-01 07:54</td><td>u/heatherjasper (OP)</td><td>NickSB2013</td><td>"Thank you; have updated the post."</td></tr>
+<tr><td class="mono">2021-08-01 08:05</td><td>u/NickSB2013</td><td>OP</td><td>Asked what came before the Unicode text, then edited: "I see that the original Unicode leads to more Unicode lol".</td></tr>
+<tr><td class="mono">2021-08-02 09:37</td><td>u/YefimShifrin</td><td>NickSB2013</td><td>"Decoding from Hex 2 times gives" the full 184-character layer 2. "Haven't figured out what to do with that."</td></tr>
+<tr><td class="mono">2021-08-03 04:23</td><td>u/heatherjasper (OP)</td><td>YefimShifrin</td><td>"Thank you for getting that far."</td></tr>
+<tr><td class="mono">2021-07-31 13:34</td><td>u/YefimShifrin</td><td>post</td><td>"What u/NickSB2013 said. If the text is too long for reddit, use pastebin."</td></tr>
+<tr><td class="mono">2021-07-31 21:28</td><td>u/heatherjasper (OP)</td><td>YefimShifrin</td><td>"What's that?"</td></tr>
+<tr><td class="mono">2021-08-01 06:20</td><td>u/YefimShifrin</td><td>OP</td><td>Link to pastebin.com.</td></tr>
+<tr><td class="mono">2021-08-01 06:48</td><td>u/heatherjasper (OP)</td><td>YefimShifrin</td><td>"Thank you. Have updated my post."</td></tr>
+<tr><td class="mono">2021-08-01 07:09</td><td>u/YefimShifrin</td><td>OP</td><td>"Right now your pastebin link requires a password. Was it intentional?"</td></tr>
+<tr><td class="mono">2021-08-01 07:53</td><td>u/heatherjasper (OP)</td><td>YefimShifrin</td><td>"Oops, sorry. Fixed it."</td></tr>
+</table>
+<p>No one in the thread got past layer 2, and the OP never posted the answer.</p>
+
+<h2 id="credits">10. Sources and credits</h2>
+<ul>
+  <li>Post: <a href="https://www.reddit.com/r/Decoders/comments/ov3rkr/help_with_unicode_more/">r/Decoders "Help with Unicode + More" (ov3rkr)</a>, posted 2021-07-31 08:49 UTC by <a href="https://www.reddit.com/user/heatherjasper/">u/heatherjasper</a>, about a challenge on an unnamed Discord server. The challenge's author is not named.</li>
+  <li>Paste: <a href="https://pastebin.com/x0Ehr8Vj">pastebin.com/x0Ehr8Vj</a> ("Unicode", unlisted, a guest, 2021-08-01 02:53 CDT). Wayback copy: <a href="https://web.archive.org/web/20210801075929/https://pastebin.com/x0Ehr8Vj">20210801075929</a>.</li>
+  <li>First version of the post (before the paste link was added): <a href="https://web.archive.org/web/20210731084939/https://www.reddit.com/r/Decoders/comments/ov3rkr/help_with_unicode_more/">Wayback 20210731084939</a>.</li>
+  <li><a href="https://www.reddit.com/user/YefimShifrin/">u/YefimShifrin</a>: asked for the paste, spotted it was password-locked, and decoded both code-point layers to the full 184-character string (2021-08-02).</li>
+  <li><a href="https://www.reddit.com/user/NickSB2013/">u/NickSB2013</a>: asked for the original cipher text, which got the paste posted.</li>
+  <li>The OP's unnamed helper: looked up the first code points and wrote the Python script that produced the 40-character fragment.</li>
+  <li>Base32 substitution, Swedish layer and final plaintext: solved for this report (2026-12-25). Thread page saved by the collection's owner. The other sources are listed above.</li>
+  <li>References: <a href="https://www.rfc-editor.org/rfc/rfc4648">RFC 4648</a> (Base32); <a href="https://sv.wikipedia.org/wiki/Bokstaveringsalfabet">Swedish spelling alphabet</a>; n-gram corpus: Project Gutenberg #1342, #84, #11, #1661 (<a href="https://www.gutenberg.org/">gutenberg.org</a>, not stored here).</li>
+</ul>
+
+<h2 id="open">11. Open questions</h2>
+<ul>
+  <li><b>Who or what is "Colin Scott James"?</b> It reads as a person's name, perhaps a server member, the creator's alias, or a password for the next stage. A web search found nothing that links the name to a puzzle. Without the Discord server we cannot tell whether this was the last step.</li>
+  <li><b>Why lowercase <code>t</code> and <code>b</code>?</b> They stand exactly where the regular rule would put Q and W. One guess is that the substitution was done as letter swaps with temporary placeholders and two placeholders were never swapped back. Another is a hand-typed key with deliberate oddities, meant to confuse automatic solvers. Neither can be checked.</li>
+  <li>The cipher symbol for Base32 letter H is not in the data. <code>R</code> is inferred.</li>
+  <li>Why Swedish? The phonetic alphabet layer suggests the creator or the server has a Swedish connection, but that is speculation.</li>
+</ul>
+
+<h2 id="files">12. Files</h2>
+<ul class="small">
+  <li><code>src/pastebin/x0Ehr8Vj.txt</code>: the paste (4,594 bytes, identical to the Wayback copy); <code>src/wayback/pastebin_x0Ehr8Vj_20210801075929.html.gz</code>: Wayback page of the paste.</li>
+  <li><code>src/reddit/thread.json</code>: post and all 11 comments extracted from the saved thread page; <code>src/reddit/post_original_20210731.json</code>: first version of the post (Wayback).</li>
+  <li><code>work/extract_thread.py</code>: thread extraction; <code>work/sa_base32.py</code>: annealing solver for substituted Base32; <code>work/pipeline.py</code>: full decode and byte-exact re-encode; <code>work/deadends.py</code>: dead-end scores and the digit test; <code>work/make_figure.py</code>: Fig. 1.</li>
+  <li><code>results/layers.json</code>: every layer; <code>results/plaintext.txt</code>; <code>results/sa_h1.json</code>: annealing runs and key; <code>results/deadends.txt</code>.</li>
+</ul>
+
+</main>
+<script>
+"use strict";
+const PASTE = "U+55 U+2B U+37 U+34 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+34 U+39 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+34 U+46 U+20 U+55 U+2B U+33 U+34 U+20 U+55 U+2B U+33 U+33 U+20 U+55 U+2B U+35 U+38 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+37 U+34 U+20 U+55 U+2B U+34 U+39 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+33 U+36 U+20 U+55 U+2B U+33 U+33 U+20 U+55 U+2B U+35 U+36 U+20 U+55 U+2B U+34 U+41 U+20 U+55 U+2B U+34 U+44 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+34 U+39 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+33 U+35 U+20 U+55 U+2B U+34 U+45 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+34 U+35 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+37 U+34 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+35 U+30 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+34 U+39 U+20 U+55 U+2B U+34 U+32 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+37 U+34 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+35 U+34 U+20 U+55 U+2B U+34 U+34 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+34 U+45 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+35 U+39 U+20 U+55 U+2B U+34 U+35 U+20 U+55 U+2B U+35 U+33 U+20 U+55 U+2B U+33 U+32 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+34 U+45 U+20 U+55 U+2B U+34 U+44 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+34 U+38 U+20 U+55 U+2B U+34 U+39 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+33 U+34 U+20 U+55 U+2B U+33 U+34 U+20 U+55 U+2B U+33 U+33 U+20 U+55 U+2B U+34 U+44 U+20 U+55 U+2B U+34 U+44 U+20 U+55 U+2B U+35 U+34 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+34 U+37 U+20 U+55 U+2B U+34 U+37 U+20 U+55 U+2B U+37 U+34 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+35 U+34 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+34 U+32 U+20 U+55 U+2B U+34 U+46 U+20 U+55 U+2B U+33 U+34 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+35 U+38 U+20 U+55 U+2B U+35 U+38 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+34 U+45 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+34 U+44 U+20 U+55 U+2B U+35 U+34 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+35 U+39 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+33 U+33 U+20 U+55 U+2B U+34 U+44 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+33 U+35 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+35 U+39 U+20 U+55 U+2B U+34 U+34 U+20 U+55 U+2B U+35 U+36 U+20 U+55 U+2B U+34 U+41 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+35 U+30 U+20 U+55 U+2B U+34 U+37 U+20 U+55 U+2B U+34 U+37 U+20 U+55 U+2B U+35 U+39 U+20 U+55 U+2B U+34 U+34 U+20 U+55 U+2B U+35 U+36 U+20 U+55 U+2B U+34 U+41 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+35 U+30 U+20 U+55 U+2B U+34 U+37 U+20 U+55 U+2B U+34 U+37 U+20 U+55 U+2B U+35 U+39 U+20 U+55 U+2B U+34 U+46 U+20 U+55 U+2B U+35 U+36 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+34 U+44 U+20 U+55 U+2B U+34 U+34 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+35 U+33 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+34 U+45 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+35 U+33 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+35 U+30 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+35 U+38 U+20 U+55 U+2B U+35 U+34 U+20 U+55 U+2B U+35 U+33 U+20 U+55 U+2B U+33 U+36 U+20 U+55 U+2B U+33 U+32 U+20 U+55 U+2B U+35 U+36 U+20 U+55 U+2B U+35 U+38 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+34 U+39 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+35 U+41 U+20 U+55 U+2B U+35 U+36 U+20 U+55 U+2B U+35 U+38 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+34 U+35 U+20 U+55 U+2B U+34 U+39 U+20 U+55 U+2B U+35 U+35 U+20 U+55 U+2B U+33 U+32 U+20 U+55 U+2B U+34 U+31 U+20 U+55 U+2B U+34 U+45 U+20 U+55 U+2B U+34 U+37 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+34 U+38 U+20 U+55 U+2B U+34 U+35 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+33 U+34 U+20 U+55 U+2B U+37 U+34 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+35 U+34 U+20 U+55 U+2B U+34 U+42 U+20 U+55 U+2B U+35 U+30 U+20 U+55 U+2B U+34 U+35 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+34 U+33 U+20 U+55 U+2B U+37 U+34 U+20 U+55 U+2B U+36 U+32 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+34 U+43 U+20 U+55 U+2B U+35 U+34 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+34 U+32 U+20 U+55 U+2B U+34 U+46 U+20 U+55 U+2B U+33 U+34 U+20 U+55 U+2B U+34 U+36 U+20 U+55 U+2B U+35 U+35";
+const PLAIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const CIPH  = "YXbVUTSRtPONMLKJIHGFEDCBAZ";       // image of standard Base32 letters A..Z
+const CIPH_REG = "YXWVUTSRQPONMLKJIHGFEDCBAZ";    // regular rule (24-x) without the quirk
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const SW = {A:"Adam",B:"Bertil",C:"Caesar",D:"David",E:"Erik",F:"Filip",G:"Gustav",H:"Helge",I:"Ivar",J:"Johan",K:"Kalle",L:"Ludvig",M:"Martin",N:"Niklas",O:"Olof",P:"Petter",Q:"Qvintus",R:"Rudolf",S:"Sigurd",T:"Tore",U:"Urban",V:"Viktor",W:"Wilhelm",X:"Xerxes",Y:"Yngve",Z:"Zäta"};
+const SPACE_WORD = "(mellanslag)";
+const SWREV = {}; for (const k in SW) SWREV[SW[k].toLowerCase()] = k;
+
+function fromCP(t){ const toks=t.trim().split(/\s+/); if(!toks.length||!toks.every(x=>/^U\+[0-9A-Fa-f]{1,6}$/.test(x))) return null; return toks.map(x=>String.fromCodePoint(parseInt(x.slice(2),16))).join(""); }
+function toCP(t){ return Array.from(t).map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase()).join(" "); }
+function subDec(s, key){ const m={}; for(let i=0;i<26;i++) m[key[i]]=PLAIN[i]; return Array.from(s).map(c=>m[c]!==undefined?m[c]:c).join(""); }
+function subEnc(s, key){ return Array.from(s).map(c=>{const i=PLAIN.indexOf(c); return i>=0?key[i]:c;}).join(""); }
+function b32dec(s){ s=s.replace(/=+$/,""); let bits="", out=[]; for(const c of s){ const v=B32.indexOf(c); if(v<0) return null; bits+=v.toString(2).padStart(5,"0"); } for(let i=0;i+8<=bits.length;i+=8) out.push(parseInt(bits.slice(i,i+8),2)); return out; }
+function b32enc(bytes){ let bits=bytes.map(b=>b.toString(2).padStart(8,"0")).join(""); while(bits.length%5) bits+="0"; let o=""; for(let i=0;i<bits.length;i+=5) o+=B32[parseInt(bits.slice(i,i+5),2)]; while(o.length%8) o+="="; return o; }
+function bytesToStr(b){ return b.map(x=>String.fromCharCode(x)).join(""); }
+function swDec(t){ const ws=t.trim().split(/\s+/); let o=""; for(const w of ws){ if(w.toLowerCase()===SPACE_WORD) o+=" "; else if(SWREV[w.toLowerCase()]) o+=SWREV[w.toLowerCase()]; else return null; } return o; }
+function swEnc(p){ return Array.from(p.toUpperCase()).filter(c=>c===" "||SW[c]).map(c=>c===" "?SPACE_WORD:SW[c]).join(" "); }
+
+// layers
+const L1 = fromCP(PASTE), L2 = fromCP(L1), L3 = subDec(L2, CIPH), L4b = b32dec(L3), L4 = bytesToStr(L4b), PT = swDec(L4);
+const $ = id => document.getElementById(id);
+$("t0").textContent = PASTE; $("n0").textContent = PASTE.length.toLocaleString("en");
+$("t1").textContent = L1; $("n1").textContent = L1.length;
+$("n2").textContent = L2.length;
+$("t2").textContent = L2.match(/.{1,8}/g).join(" ");
+$("t3").textContent = L3.match(/.{1,8}/g).join(" ");
+$("t4").textContent = L4 + "\n\n→ " + PT;
+
+// key tables
+(function(){
+  const used = new Set(L3);
+  let h = '<tr><th class="rowh">Base32 letter</th>'+Array.from(PLAIN).map(c=>"<th>"+c+"</th>").join("")+'<th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>';
+  h += '<tr><th class="rowh">value</th>'+Array.from(PLAIN).map((c,i)=>"<td>"+i+"</td>").join("")+'<td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td></tr>';
+  h += '<tr><th class="rowh">written as</th>'+Array.from(PLAIN).map((c,i)=>{ const k=CIPH[i]; const cls = (k!==CIPH_REG[i])?"odd":(!used.has(c)?"inf":""); return '<td class="'+cls+'">'+k+'</td>'; }).join("")+'<td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td class="inf">7</td></tr>';
+  h += '<tr><th class="rowh">count in text</th>'+Array.from(PLAIN).map(c=>"<td>"+(L3.split(c).length-1)+"</td>").join("")+["2","3","4","5","6","7"].map(c=>"<td>"+(L3.split(c).length-1)+"</td>").join("")+'</tr>';
+  $("keyEnc").innerHTML = h;
+  const pairs = Array.from(PLAIN).map((p,i)=>[CIPH[i],p,i]).sort((a,b)=>a[0].localeCompare(b[0],"en",{caseFirst:"upper"}));
+  let d = '<tr><th class="rowh">cipher symbol</th>'+pairs.map(x=>'<th>'+x[0]+'</th>').join("")+'</tr>';
+  d += '<tr><th class="rowh">Base32 letter</th>'+pairs.map(x=>{ const cls=(CIPH[x[2]]!==CIPH_REG[x[2]])?"odd":(!used.has(x[1])?"inf":""); return '<td class="'+cls+'">'+x[1]+'</td>'; }).join("")+'</tr>';
+  d += '<tr><th class="rowh">value</th>'+pairs.map(x=>'<td>'+x[2]+'</td>').join("")+'</tr>';
+  $("keyDec").innerHTML = d;
+  let b = "";
+  for (const half of [B32.slice(0,16), B32.slice(16)]) {
+    const off = B32.indexOf(half[0]);
+    b += '<tr><th class="rowh">symbol</th>'+Array.from(half).map(c=>"<th>"+c+"</th>").join("")+'</tr><tr><th class="rowh">value</th>'+Array.from(half).map((c,i)=>"<td>"+(i+off)+"</td>").join("")+'</tr><tr><th class="rowh">bits</th>'+Array.from(half).map((c,i)=>'<td style="font-size:.7rem">'+(i+off).toString(2).padStart(5,"0")+"</td>").join("")+'</tr>';
+  }
+  $("b32tab").innerHTML = b;
+  const usedW = new Set(L4.split(" "));
+  const KS = Object.keys(SW); let s = "";
+  for (const part of [KS.slice(0,13), KS.slice(13)]) {
+    s += '<tr><th class="rowh">letter</th>'+part.map(k=>"<th>"+k+"</th>").join("")+(part[0]==="N"?'<th>space</th>':'')+'</tr><tr><th class="rowh">word</th>'+part.map(k=>'<td'+(usedW.has(SW[k])?' class="odd"':'')+' style="font-size:.75rem">'+SW[k]+"</td>").join("")+(part[0]==="N"?'<td class="odd" style="font-size:.75rem">(mellanslag)</td>':'')+'</tr>';
+  }
+  s += '<tr><th class="rowh" style="font-size:.7rem">Å Ä Ö</th><td colspan="14" style="text-align:left;font-size:.75rem">Åke, Ärlig, Östen (not used here)</td></tr>';
+  $("swtab").innerHTML = s;
+})();
+
+// visualizer
+(function(){
+  const G = $("groups"), W = $("words"), info = $("vinfo");
+  const symEls = [], b32Els = [], byteEls = [], wordEls = [];
+  const bitsAll = Array.from(L3).map(c=>B32.indexOf(c).toString(2).padStart(5,"0")).join("");
+  for (let g=0; g<L2.length/8; g++){
+    const d = document.createElement("div"); d.className="grp";
+    let h = '<div class="gh">group '+(g+1)+' · chars '+(g*8+1)+'–'+(g*8+8)+' · bytes '+(g*5+1)+'–'+(g*5+5)+'</div>';
+    for (let k=0;k<8;k++){ const i=g*8+k; const odd = (L2[i]==="t"||L2[i]==="b"); h+='<div class="c sym'+(odd?' odd':'')+'" data-s="'+i+'">'+L2[i]+'</div>'; }
+    for (let k=0;k<8;k++){ const i=g*8+k; h+='<div class="c b32" data-s="'+i+'">'+L3[i]+'</div>'; }
+    for (let k=0;k<40;k++){ const bi=g*40+k; h+='<div class="bit'+((Math.floor(k/8)%2)?'':' b0')+'">'+bitsAll[bi]+'</div>'; }
+    for (let k=0;k<5;k++){ const j=g*5+k; const ch=L4b[j]===32?"␣":String.fromCharCode(L4b[j]); h+='<div class="byte" data-b="'+j+'">'+ch+'<span class="hx">'+L4b[j].toString(16).toUpperCase().padStart(2,"0")+'</span></div>'; }
+    d.innerHTML = h; G.appendChild(d);
+  }
+  G.querySelectorAll("[data-s]").forEach(e=>{ const i=+e.dataset.s; (e.classList.contains("sym")?symEls:b32Els)[i]=e; });
+  G.querySelectorAll("[data-b]").forEach(e=>{ byteEls[+e.dataset.b]=e; });
+  // words
+  const words=[]; let pos=0;
+  for (const w of L4.split(" ")){ words.push([w,pos,pos+w.length]); pos+=w.length+1; }
+  W.innerHTML = words.map((x,i)=>{ const l = x[0]===SPACE_WORD?"␣":SWREV[x[0].toLowerCase()]; return '<span class="w" data-w="'+i+'">'+x[0]+' <span class="pl">'+l+'</span></span>'; }).join(" ");
+  W.querySelectorAll("[data-w]").forEach(e=>wordEls[+e.dataset.w]=e);
+  function clear(){ document.querySelectorAll(".on").forEach(e=>e.classList.remove("on")); }
+  function symsForBytes(b0,b1){ const s=new Set(); for(let j=b0;j<b1;j++){ for(let bit=j*8; bit<j*8+8; bit++) s.add(Math.floor(bit/5)); } return s; }
+  function bytesForSym(i){ return [Math.floor(i*5/8), Math.floor((i*5+4)/8)]; }
+  function wordOfByte(j){ return words.findIndex(x=>j>=x[1]&&j<x[2]+ (x[2]<L4.length?1:0)); }
+  function light(syms, bytes, wi){
+    clear(); syms.forEach(i=>{symEls[i]&&symEls[i].classList.add("on"); b32Els[i]&&b32Els[i].classList.add("on");});
+    bytes.forEach(j=>byteEls[j]&&byteEls[j].classList.add("on")); if(wi>=0&&wordEls[wi]) wordEls[wi].classList.add("on");
+  }
+  G.addEventListener("mouseover", ev=>{
+    const t = ev.target.closest("[data-s],[data-b]"); if(!t) return;
+    if (t.dataset.s!==undefined){ const i=+t.dataset.s; const [a,b]=bytesForSym(i); const bs=a===b?[a]:[a,b];
+      light([i], bs, wordOfByte(a));
+      const v=B32.indexOf(L3[i]);
+      info.innerHTML = 'Symbol #'+(i+1)+': cipher <b class="mono">'+L2[i]+'</b> → Base32 <b class="mono">'+L3[i]+'</b> = '+v+' = <span class="mono">'+v.toString(2).padStart(5,"0")+'</span>'+((L2[i]==="t"||L2[i]==="b")?' <span class="no">(lowercase exception; the regular rule would write '+CIPH_REG[PLAIN.indexOf(L3[i])]+')</span>':'')+'. Bits '+(i*5+1)+'–'+(i*5+5)+' feed byte'+(bs.length>1?'s ':' ')+bs.map(x=>x+1).join(" and ")+'.';
+    } else { const j=+t.dataset.b; const syms=[...symsForBytes(j,j+1)]; light(syms,[j],wordOfByte(j));
+      info.innerHTML = 'Byte #'+(j+1)+': 0x'+L4b[j].toString(16).toUpperCase().padStart(2,"0")+' = <b class="mono">'+(L4b[j]===32?'space':String.fromCharCode(L4b[j]))+'</b>, built from symbols '+syms.map(x=>x+1).join(", ")+' (<span class="mono">'+syms.map(x=>L2[x]).join("")+'</span>).';
+    }
+  });
+  W.addEventListener("mouseover", ev=>{
+    const t = ev.target.closest("[data-w]"); if(!t) return; const wi=+t.dataset.w; const [w,a,b]=words[wi];
+    const bs=[]; for(let j=a;j<b;j++) bs.push(j); light([...symsForBytes(a,b)], bs, wi);
+    info.innerHTML = 'Word <b>'+w+'</b> → '+(w===SPACE_WORD?'space':'letter <b>'+SWREV[w.toLowerCase()]+'</b>')+'; bytes '+(a+1)+'–'+b+', cipher symbols '+(Math.floor(a*8/5)+1)+'–'+(Math.floor((b*8-1)/5)+1)+'.';
+  });
+})();
+
+// decoder
+function decodeAny(input, undoSub){
+  const steps=[]; let t=input.trim(); let guard=0;
+  while (guard++<10){
+    const c = fromCP(t);
+    if (c!==null){ t=c; steps.push(["Read U+ code points", t]); continue; }
+    break;
+  }
+  let s = t.replace(/\s+/g,"");
+  if (/^[A-Za-z2-7]+=*$/.test(s) && s.length>=8 && !/\s/.test(t.trim())){
+    const pr = x => { const bb=b32dec(x); return bb? bb.filter(v=>v>=32&&v<127).length/bb.length : -1; };
+    if (undoSub){ const u = subDec(s, CIPH); if (u!==s && pr(u) >= pr(s.toUpperCase())){ steps.push(["Undo letter substitution (cipher → standard Base32)", u]); s=u; } }
+    const b = b32dec(s.toUpperCase());
+    if (b){ const ok=b.every(x=>x>=32&&x<127); const str=bytesToStr(b); steps.push(["Base32 decode ("+b.length+" bytes"+(ok?", all printable":", NOT all printable")+")", str]); t=str; }
+  }
+  const p = swDec(t);
+  if (p!==null) steps.push(["Swedish spelling alphabet → letters", p]);
+  if (!steps.length) steps.push(["Nothing recognised", t]);
+  return steps;
+}
+function showSteps(el, steps){ el.innerHTML = steps.map((s,i)=>'<div class="step"><div class="t">'+(i+1)+'. '+s[0]+'</div><div class="v"></div></div>').join(""); el.querySelectorAll(".v").forEach((v,i)=>v.textContent=steps[i][1]); }
+$("decBtn").onclick = ()=>showSteps($("decOut"), decodeAny($("decIn").value, $("decSub").checked));
+$("loadPaste").onclick = ()=>{ $("decIn").value=PASTE; $("decBtn").onclick(); };
+$("loadFrag").onclick = ()=>{ $("decIn").value="tLICO43XKtIU63VJMAIUA5NUKZECKtbPKZIBUtbK"; $("decBtn").onclick(); };
+// encoder
+$("encBtn").onclick = ()=>{
+  const p = $("encIn").value.toUpperCase().replace(/[^A-Z ]/g,"");
+  const l4 = swEnc(p); const l3 = b32enc(Array.from(l4).map(c=>c.charCodeAt(0)));
+  const l2 = subEnc(l3, $("encQuirk").checked?CIPH:CIPH_REG); const l1 = toCP(l2); const l0 = toCP(l1);
+  const same = l0===PASTE;
+  showSteps($("encOut"), [["Swedish spelling alphabet", l4],["Base32",l3],["Letter substitution",l2],["U+ code points",l1],["U+ code points again ("+l0.length+" chars)"+(same?"  ✔ identical to the pastebin":""), l0]]);
+};
+$("decIn").value = PASTE; $("decBtn").onclick(); $("encBtn").onclick();
+</script>
+</body>
+</html>
