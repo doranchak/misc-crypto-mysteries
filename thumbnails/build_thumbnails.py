@@ -117,6 +117,7 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "canva-spanish-symbol-cipher": ("canva-spanish-symbol-cipher/screenshot.webp", (258, 425, 588, 645), None),
     "goodwill-framed-number-poster": ("goodwill-framed-number-poster/img/poster.jpg", (280, 330, 2080, 1530), None),
     "i-just-made-a-code-strength": ("i-just-made-a-code-strength/img/decoded_interlinear.png", (40, 34, 1000, 674), None),
     "agriculture-book-glyph-note": ("agriculture-book-glyph-note/images/photo2.png", (30, 40, 1230, 840), None),

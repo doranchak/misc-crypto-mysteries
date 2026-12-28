@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unusual symbol cipher (Spanish text): deciphered</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#7b3f8c;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --hl:#fde68a;--series-1:#257de0;--series-2:#f47230;--grid:#e9e6df;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sym:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans",ui-sans-serif,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#d7a6e4;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018;
+  --hl:#6b5512;--series-1:#338ced;--series-2:#e76624;--grid:#2a3036}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:21px;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:42px}
+a{color:var(--blue)}
+.sub{color:var(--muted);font-size:14px}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.tk{font-family:var(--sym)}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:14px}
+nav.toc{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;font-size:14px}
+nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px}
+@media (max-width:700px){nav.toc ol{columns:1}}
+.cn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;font-size:14px;margin-top:16px}
+.wh{background:var(--soft);color:var(--muted);border:1px dashed var(--muted);border-radius:4px;padding:0 4px;font-style:normal}
+.letter{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 22px}
+.letter p{margin:12px 0}
+.letter.es{font:17px/1.7 Georgia,"Times New Roman",serif}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.twocol{grid-template-columns:1fr}}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 6px}
+ul.notes li{margin:6px 0}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;vertical-align:bottom}
+tr:last-child td{border-bottom:0}
+td.L{font:700 19px var(--mono);color:var(--accent);text-align:center;width:40px}
+td.tk{font-size:20px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.what{font-size:13.5px}
+#key tr[data-l]{cursor:pointer}
+#key tr.on td{background:var(--hl)}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.tag.prob{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.cv{width:100%}
+.cv td:first-child{width:130px;font-weight:600}
+.cv .ok{color:var(--good)} .cv .pr{color:var(--warn)}
+/* chart */
+.viz-root{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative}
+.legend{display:flex;gap:20px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#chart svg{display:block;width:100%;height:auto}
+#chart text{fill:var(--muted);font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#chart text.xl{fill:var(--ink);font-weight:600}
+#chart .hit{fill:transparent}
+#chart .hit:hover{fill:var(--soft);opacity:.7}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px #0002;display:none;white-space:nowrap}
+.tip .t{font-family:var(--sym);font-size:16px}
+/* visualizer */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.ctrl button{font:13px inherit;padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctrl button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#vis{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;max-height:620px;overflow:auto}
+#vis .para{display:flex;flex-wrap:wrap;gap:10px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+#vis .para:last-child{border-bottom:0}
+#vis .w{display:inline-flex;gap:1px}
+#vis .c{display:inline-flex;flex-direction:column;align-items:center;min-width:16px;padding:1px 2px;border-radius:4px;cursor:default}
+#vis .c b{font:400 14px var(--sym);white-space:nowrap}
+#vis .c i{font:600 14px var(--mono);font-style:normal;color:var(--accent)}
+#vis .c.hl{background:var(--hl)}
+.turn{display:inline-block;transform:rotate(180deg)}
+#vis .c.wd{flex-direction:row;padding:2px 6px}
+#vis.tokens .c i,#vis.letters .c b{display:none}
+#vis.tokens .para{gap:6px 6px} #vis.tokens .w{gap:6px}
+#vis.letters .w{gap:0} #vis.letters .c{min-width:0;padding:0}
+#vis.letters .c i{font:16px Georgia,serif;color:var(--ink)}
+/* coder */
+textarea{width:100%;min-height:110px;font:15px var(--sym);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.coder label{font-size:13px;color:var(--muted)}
+pre.tx{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:15px/1.7 var(--sym);max-height:360px;overflow:auto}
+figure{margin:0}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+figure figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+footer{max-width:1100px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>“Unusual symbol cipher (Spanish text)”: deciphered</h1>
+<div class="sub">Source: <a href="https://www.reddit.com/r/codes/comments/1yv67s9/title_can_anyone_help_me_decode_this_unusual/">“Can anyone help me decode this unusual symbol cipher? (Spanish text)”</a>,
+r/codes, posted 2026-12-27 by <a href="https://www.reddit.com/user/Alarming_Cup9592/">u/Alarming_Cup9592</a>.
+The poster found it in a Canva document titled «Ariannita chan los kiere a todos» (“Ariannita-chan loves you all”) and does not know who wrote it.</div>
+<div class="status">Solved: one look-alike symbol token per Spanish letter, word spaces removed</div>
+<div class="cn"><b>Content note.</b> The decrypt is a private love letter from a school student, and one passage describes self-harm. If you or someone you know is struggling, <a href="https://findahelpline.com/">findahelpline.com</a> lists free, confidential help lines by country (in Chile: <b>*4141</b>).</div>
+<nav class="toc"><b>Contents</b>
+<ol>
+<li><a href="#answer">What it says</a></li>
+<li><a href="#method">The method in one paragraph</a></li>
+<li><a href="#confidence">Confirmed vs. guessed</a></li>
+<li><a href="#key">Full key table</a></li>
+<li><a href="#freq">Frequency check</a></li>
+<li><a href="#visualizer">Visualizer: symbols over letters</a></li>
+<li><a href="#coder">Encoder / decoder</a></li>
+<li><a href="#how">How it was solved</a></li>
+<li><a href="#original">Original screenshot and transcription</a></li>
+<li><a href="#sources">Sources, people, files</a></li>
+</ol></nav>
+</header>
+<main>
+
+<section id="answer">
+<h2>What it says</h2>
+<p class="muted small">Word breaks and accents are mine: the cipher has no spaces and no accent marks (only Ñ has its own symbol). Spelling slips by the writer are kept (<i>derrepente</i>, <i>dijieron</i>, <i>gillete</i>, <i>avertelo contando</i>, <i>pensando de ti</i>).</p>
+<div class="twocol">
+<div><p class="lbl">Spanish (decrypted)</p><div class="letter es">
+<p>Amio e ue legué a tenerle celos a tus amigas, ellas pueden verte durante todo el día, mientras que yo solo en los recreos, ¿por qué derrepente te juntaste con ellas? Antes si se topaban ¿te dijieron algo para que te quedaras? Quisiera ser más interesante para ti pero lamentablemente parece que no tengo competencia con tu grupito de amigas, ellas tienen más personalidad que yo — me tienes confundida, me gustas desde — creo que ¿agosto? Créeme que en serio en serio en serio no me gusta pensar esto, pienso que me estoy convirtiendo en la mierdita esa de mi ex amiga y eso me aterra — cuando te empezaste a juntar más con ese grupito de hipócritas «lo siento pero puede que sea la verdad, aunque no todas de ese grupo son así», créeme que me afectó tanto que de verdad me autolesioné, incluso llegué a traer mi gillete al colegio, para cortarme en los baños, me arrepiento tanto tanto de avertelo contando admito que quería por lo menos algo de tu atención, pero no esperaba que te preocuparas tanto, me sentí peor — disculpa por enamorarme de ti, ya no sé qué pensar, a veces paso noches llorando o pensando de ti — de día te pienso, de noche te sueño</p>
+<p>«Si alguien llega a descubrir este mensaje, por favor no hagas tanto escándalo ⸮w⸮ estoy hasta el queque ;;»</p>
+<p>Te amo Belén, disculpa por mi dependencia, parece incluso que me volví loca, por favor hazme saber si hice algo que te incomodara, puedo cambiar para ti</p>
+<p>Esto es ridículo, me estoy meando pero en serio esto lo tenía bien guardado unu los voy a matar</p>
+</div></div>
+<div><p class="lbl">English (my translation)</p><div class="letter">
+<p>[I admit that] I got jealous of your friends: they can see you all day, while I only see you at recess. Why did you suddenly start hanging out with them? Before, when you ran into them, did they say something to get you to stay? I wish I were more interesting to you, but unfortunately it seems I can&#x27;t compete with your little group of friends; they have more personality than me — you have me confused, I&#x27;ve liked you since — I think August? Believe me, seriously, seriously, seriously, I don&#x27;t like thinking this; I think I&#x27;m turning into that little piece of crap, my ex-friend, and that terrifies me — when you started hanging out more with that little group of hypocrites («I&#x27;m sorry, but it might be the truth, although not all of that group are like that»), believe me, it affected me so much that I really did hurt myself; I even brought my razor (&quot;gillete&quot;) to school to cut myself in the bathrooms. I regret so, so much having told you about it. I admit I wanted at least some of your attention, but I didn&#x27;t expect you to worry so much; I felt worse — sorry for falling in love with you, I don&#x27;t know what to think any more, sometimes I spend nights crying or thinking about you — by day I think about you, by night I dream about you.</p>
+<p>«If anyone manages to discover this message, please don&#x27;t make such a fuss ⸮w⸮ I&#x27;m totally fed up ;;»</p>
+<p>I love you, Belén. Sorry for my dependence; it even seems I&#x27;ve gone crazy. Please let me know if I did something that made you uncomfortable; I can change for you.</p>
+<p>This is ridiculous, I&#x27;m dying here [lit. &quot;I&#x27;m wetting myself&quot;], but seriously, I had this well hidden unu, I&#x27;m going to kill you all.</p>
+</div></div>
+</div>
+<ul class="notes small">
+<li><b>Opening words.</b> The first eleven symbols read literally <i>amio e ue legué</i>, which is not Spanish. The rest of the sentence (“…a tenerle celos a tus amigas”) and the writer's later <i>admito que quería</i> make <b>“Admito que llegué”</b> (“I admit I came to…”) the likely intent, with <i>d</i>, <i>t</i>, <i>q</i> and one <i>l</i> missing. The very first symbol is also malformed (Δ_.- instead of Δ_4). This is a guess.</li>
+<li><b>⸮w⸮ and ;;</b> are emoticons. ⸮⸮ Щ_Щ ⸮⸮ is the only place a W appears, and “;;” (two turned semicolons) is a crying face. <i>unu</i> in the last line is the sad face common in Latin-American chat.</li>
+<li><b>Dialect.</b> <i>Estar hasta el queque</i> (“to be fed up / in a mess”), <i>topar</i> (“to run into”), <i>colegio</i> and <i>recreos</i> point to Chilean Spanish (a guess).</li>
+<li><i>Me estoy meando</i>, literally “I'm wetting myself”, is said here of laughing or nerves; <i>los voy a matar</i> (“I'm going to kill you all”) is a joke at the friends who found the message.</li>
+</ul>
+</section>
+
+<section id="method">
+<h2>The method in one paragraph</h2>
+<p>This is a plain <b>monoalphabetic substitution</b> with a home-made alphabet. Each Spanish letter is written as a short string of Unicode characters chosen to <i>look like</i> that letter. Many are borrowed from “fancy text” styles: currency signs (₦ N, ₫ D, ₿ B, ₣ F, ₲ G, ₮ T, ¢ C), stroked Latin letters (Ⱡ L, Ɽ R, Ħ H, Ɏ Y, ɉ J), faux-Cyrillic (Ц U, Ж X, Щ W), faux-Japanese (乙 Z) and leetspeak digits (4 A, 3 E, 1 I). Usually two characters, often the same one twice, sometimes joined by “_”. The tokens are separated by single spaces, the spaces between words are dropped, and the punctuation is swapped for look-alike marks (⸱ comma, ⸮¿ ¿, ‽? ?, ⸻ dash, ⟪ ⟫ guillemets). There is no key word, no shift and no transposition: once each token is matched to its letter, the text reads straight through.</p>
+</section>
+
+<section id="confidence">
+<h2>Confirmed vs. guessed</h2>
+<table class="cv">
+<tr><td class="ok">Confirmed</td><td>One token = one letter or punctuation mark. All 1,234 tokens decode with one fixed table into Spanish words, with no leftover symbols. The 40 distinct strings in the post reduce to 26 letters + 6 punctuation marks + 2 emoticon parts; 6 of the strings are just the same token typed with or without “_” (⳨_3 = ⳨3, ☨_₮ = ☨₮, ⸸_Ⱡ = ⸸Ⱡ, ⳨_V = ⳨V, Ꮹ_₲ = Ꮹ₲) or the one-off Δ_.- for A.</td></tr>
+<tr><td class="ok">Confirmed</td><td>⳨3 and ⳨) are different letters (E and S), and so is ⳨V (V). A Reddit commenter suggested ⳨3/⳨) might be one glyph transcribed two ways; they are not, because merging them breaks every word that contains an S.</td></tr>
+<tr><td class="ok">Confirmed</td><td>The posted text matches the screenshot of the Canva page symbol for symbol in the places checked (first four lines, the «…» paragraph, the last four lines).</td></tr>
+<tr><td class="pr">Probable</td><td>Щ_Щ = W and the emoticon reading of ⸮⸮ Щ_Щ ⸮⸮ and ⸵ ⸵; the opening “Admito que llegué”; Chilean Spanish.</td></tr>
+<tr><td class="pr">Unknown</td><td>Who wrote it and who “Belén” is. The poster says they do not know who made the code.</td></tr>
+</table>
+</section>
+
+<section id="key">
+<h2>Full key table</h2>
+<p class="muted small">Counts are over the whole posted text (1,234 tokens, 1,193 of them letters). “Share” is the letter's share of the 1,193 letters; “Spanish” is the typical share in Spanish text. K does not occur (the title's “kiere” is in plain text). Click a row to highlight that letter in the visualizer. Two marks, ⸸ (U+2E38 turned dagger, in M) and ⸵ (U+2E35 turned semicolon), are missing from most desktop fonts, so this page draws them as an upside-down † and ; (the text files and the encoder output keep the real characters).</p>
+<table id="keytab">
+<thead><tr><th>Letter</th><th>Token</th><th class="n">Count</th><th class="n">Share %</th><th class="n">Spanish %</th><th>Other spellings</th><th>What the characters are</th></tr></thead>
+<tbody id="key">
+<tr data-l="a"><td class="L">A</td><td class="tk">Δ_4</td><td class="n">127</td><td class="n">10.6</td><td class="n">12.5</td><td><code>Δ_.-</code> ×1</td><td class="what">Greek capital Delta (an A with no crossbar) + digit 4 (leetspeak A). The very first token is Δ_.- instead, and “.-” is Morse code for A.</td></tr>
+<tr data-l="b"><td class="L">B</td><td class="tk">₿₿</td><td class="n">9</td><td class="n">0.8</td><td class="n">1.4</td><td></td><td class="what">Bitcoin sign, twice</td></tr>
+<tr data-l="c"><td class="L">C</td><td class="tk">☾¢</td><td class="n">37</td><td class="n">3.1</td><td class="n">4.7</td><td></td><td class="what">last-quarter moon (a C shape) + cent sign</td></tr>
+<tr data-l="d"><td class="L">D</td><td class="tk">₫₫</td><td class="n">50</td><td class="n">4.2</td><td class="n">5.9</td><td></td><td class="what">Vietnamese dong sign, twice</td></tr>
+<tr data-l="e"><td class="L">E</td><td class="tk">⳨3</td><td class="n">206</td><td class="n">17.3</td><td class="n">13.7</td><td><code>⳨_3</code> ×3</td><td class="what">Coptic symbol tau-ro (drawn like ₽ in the Canva font) + digit 3 (leetspeak E)</td></tr>
+<tr data-l="f"><td class="L">F</td><td class="tk">₣₣</td><td class="n">4</td><td class="n">0.3</td><td class="n">0.7</td><td></td><td class="what">French franc sign, twice</td></tr>
+<tr data-l="g"><td class="L">G</td><td class="tk">Ꮹ₲</td><td class="n">21</td><td class="n">1.8</td><td class="n">1.0</td><td><code>Ꮹ_₲</code> ×1</td><td class="what">Cherokee letter WA (shaped like a G) + guarani sign</td></tr>
+<tr data-l="h"><td class="L">H</td><td class="tk">Ħ_Ħ</td><td class="n">7</td><td class="n">0.6</td><td class="n">0.7</td><td></td><td class="what">H with stroke, twice</td></tr>
+<tr data-l="i"><td class="L">I</td><td class="tk">҂1</td><td class="n">66</td><td class="n">5.5</td><td class="n">6.2</td><td></td><td class="what">Cyrillic thousands sign + digit 1 (leetspeak I)</td></tr>
+<tr data-l="j"><td class="L">J</td><td class="tk">ɉ_ɉ</td><td class="n">4</td><td class="n">0.3</td><td class="n">0.4</td><td></td><td class="what">j with stroke, twice</td></tr>
+<tr data-l="l"><td class="L">L</td><td class="tk">Ⱡ_Ⱡ</td><td class="n">48</td><td class="n">4.0</td><td class="n">5.0</td><td></td><td class="what">L with double bar, twice</td></tr>
+<tr data-l="m"><td class="L">M</td><td class="tk">⸸Ⱡ</td><td class="n">41</td><td class="n">3.4</td><td class="n">3.1</td><td><code>⸸_Ⱡ</code> ×1</td><td class="what">turned dagger (an upside-down †) + L with double bar (no obvious likeness to M)</td></tr>
+<tr data-l="n"><td class="L">N</td><td class="tk">₦₦</td><td class="n">80</td><td class="n">6.7</td><td class="n">6.7</td><td></td><td class="what">Nigerian naira sign, twice</td></tr>
+<tr data-l="ñ"><td class="L">Ñ</td><td class="tk">ꙉ_Ñ</td><td class="n">2</td><td class="n">0.2</td><td class="n">0.3</td><td></td><td class="what">Cyrillic djerv + a plain Ñ</td></tr>
+<tr data-l="o"><td class="L">O</td><td class="tk">Ꚛ_Ø</td><td class="n">114</td><td class="n">9.6</td><td class="n">8.7</td><td></td><td class="what">Cyrillic crossed O + O with stroke</td></tr>
+<tr data-l="p"><td class="L">P</td><td class="tk">Ꝕ_Ƥ</td><td class="n">42</td><td class="n">3.5</td><td class="n">2.5</td><td></td><td class="what">P with squirrel tail + P with hook</td></tr>
+<tr data-l="q"><td class="L">Q</td><td class="tk">Ꚛ_Ҩ</td><td class="n">22</td><td class="n">1.8</td><td class="n">0.9</td><td></td><td class="what">crossed O + Abkhasian ha (a q-like hook); always followed by U</td></tr>
+<tr data-l="r"><td class="L">R</td><td class="tk">Ɽ_Ɽ</td><td class="n">75</td><td class="n">6.3</td><td class="n">6.9</td><td></td><td class="what">R with tail, twice</td></tr>
+<tr data-l="s"><td class="L">S</td><td class="tk">⳨)</td><td class="n">82</td><td class="n">6.9</td><td class="n">8.0</td><td></td><td class="what">tau-ro + right parenthesis. Not a variant of ⳨3 (E): the two never swap and S/E both read correctly everywhere</td></tr>
+<tr data-l="t"><td class="L">T</td><td class="tk">☨₮</td><td class="n">78</td><td class="n">6.5</td><td class="n">4.6</td><td><code>☨_₮</code> ×1</td><td class="what">cross of Lorraine (a T with two bars) + Mongolian tugrik sign</td></tr>
+<tr data-l="u"><td class="L">U</td><td class="tk">Ꙋ_Ц</td><td class="n">55</td><td class="n">4.6</td><td class="n">3.9</td><td></td><td class="what">Cyrillic monograph uk + tse (Ц is the “U” of faux-Cyrillic fancy text)</td></tr>
+<tr data-l="v"><td class="L">V</td><td class="tk">⳨V</td><td class="n">11</td><td class="n">0.9</td><td class="n">0.9</td><td><code>⳨_V</code> ×1</td><td class="what">tau-ro + plain V</td></tr>
+<tr data-l="w"><td class="L">W</td><td class="tk">Щ_Щ</td><td class="n">1</td><td class="n">0.1</td><td class="n">0.0</td><td></td><td class="what">Cyrillic shcha, twice (Щ is the “W” of faux-Cyrillic fancy text). Seen once, inside an emoticon <span class="tag prob">probable</span></td></tr>
+<tr data-l="x"><td class="L">X</td><td class="tk">Ж_Ж</td><td class="n">1</td><td class="n">0.1</td><td class="n">0.2</td><td></td><td class="what">Cyrillic zhe, twice (faux-Cyrillic X); once, in “ex amiga”</td></tr>
+<tr data-l="y"><td class="L">Y</td><td class="tk">Ɏ_Ɏ</td><td class="n">8</td><td class="n">0.7</td><td class="n">0.9</td><td></td><td class="what">Y with stroke, twice</td></tr>
+<tr data-l="z"><td class="L">Z</td><td class="tk">乙_乙</td><td class="n">2</td><td class="n">0.2</td><td class="n">0.5</td><td></td><td class="what">CJK ideograph 乙, twice (the “Z” of faux-Japanese fancy text)</td></tr>
+<tr data-l=","><td class="L">,</td><td class="tk">⸱</td><td class="n">22</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">word-separator middle dot, used as a comma</td></tr>
+<tr data-l="¿"><td class="L">¿</td><td class="tk">⸮¿</td><td class="n">3</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">reversed question mark + inverted question mark</td></tr>
+<tr data-l="?"><td class="L">?</td><td class="tk">‽?</td><td class="n">3</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">interrobang + question mark</td></tr>
+<tr data-l="—"><td class="L">—</td><td class="tk">⸻</td><td class="n">5</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">three-em dash</td></tr>
+<tr data-l="«"><td class="L">«</td><td class="tk">⟪</td><td class="n">2</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">double angle bracket (opening guillemet)</td></tr>
+<tr data-l="»"><td class="L">»</td><td class="tk">⟫</td><td class="n">2</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">double angle bracket (closing guillemet)</td></tr>
+<tr data-l="⸮"><td class="L">⸮</td><td class="tk">⸮⸮</td><td class="n">2</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">two reversed question marks, the eyes of the emoticon ⸮w⸮ <span class="tag prob">probable</span></td></tr>
+<tr data-l=";"><td class="L">;</td><td class="tk">⸵</td><td class="n">2</td><td class="n">–</td><td class="n">–</td><td></td><td class="what">turned semicolon; ⸵ ⸵ = “;;”, a crying face <span class="tag prob">probable</span></td></tr>
+</tbody></table>
+</section>
+
+<section id="freq">
+<h2>Frequency check</h2>
+<p class="muted small">Each token's share of the letters (blue) against the usual share of that letter in Spanish (orange), most frequent first. The match is close all the way down (⳨3 ≈ E, Δ_4 ≈ A, Ꚛ_Ø ≈ O, ⳨) ≈ S, ₦₦ ≈ N …). Hover for numbers; the key table above has the same figures.</p>
+<div class="viz-root" id="chartbox">
+<div class="legend"><span><i style="background:var(--series-1)"></i>Token share in this message</span><span><i style="background:var(--series-2)"></i>Typical share in Spanish</span></div>
+<div id="chart"></div>
+<div class="tip" id="tip"></div>
+</div>
+</section>
+
+<section id="visualizer">
+<h2>Visualizer: symbols over letters</h2>
+<p class="muted small">Every token of the post with its letter underneath, grouped into the words above. Hover a symbol to light up every copy of it. Click a key-table row to pin one.</p>
+<div class="ctrl">
+<button data-m="both" class="on">Symbols + letters</button>
+<button data-m="tokens">Symbols only</button>
+<button data-m="letters">Letters only</button>
+<span class="muted small" id="hlinfo"></span>
+</div>
+<div id="vis"></div>
+</section>
+
+<section id="coder" class="coder">
+<h2>Encoder / decoder</h2>
+<div class="twocol">
+<div>
+<h3>Spanish → symbols</h3>
+<textarea id="encin">Te amo, ¿y tú?</textarea>
+<label><input type="checkbox" id="dropsp" checked> drop the spaces between words, as the original does</label>
+<pre class="tx" id="encout"></pre>
+</div>
+<div>
+<h3>Symbols → Spanish</h3>
+<textarea id="decin" placeholder="paste tokens separated by spaces"></textarea>
+<div class="ctrl"><button id="loadct">Load the posted text</button></div>
+<pre class="tx" id="decout"></pre>
+<p class="muted small">Accepts the “_” and no-“_” spellings. Unknown tokens come out in [brackets]. K is not in the key, and Щ_Щ for W is a guess (it occurs once).</p>
+</div>
+</div>
+</section>
+
+<section id="how">
+<h2>How it was solved</h2>
+<ol>
+<li><b>Tokenise.</b> The post is already a transcription: the poster pasted the Canva text into Reddit. Splitting on spaces gives 1,234 tokens and 40 distinct strings. Six of them differ from a common token only by a “_” (or, once, “.-” for “4”), which leaves 26 + 8 classes. That is the size of an alphabet, so each token is a letter, not a syllable or a word.</li>
+<li><b>Frequencies.</b> The top tokens, ⳨3 (203), Δ_4 (126), Ꚛ_Ø (114), ⳨) (82) and ₦₦ (80), line up with Spanish E, A, O, S, N. The poster's hint “Spanish” and the look of the tokens agree (Δ_4 looks like A, ⳨3 like a reversed E, Ꚛ_Ø like O).</li>
+<li><b>QU.</b> Ꚛ_Ҩ (22×) is always followed by Ꙋ_Ц. In Spanish that can only be Q + U.</li>
+<li><b>Read by appearance.</b> Most remaining tokens are letter look-alikes (₦ N, ₫ D, Ɽ R, Ⱡ L, Ꝕ/Ƥ P, ☾¢ C, Ħ H, Ɏ Y, ₿ B, ₣ F, ₲ G, ɉ J, 乙 Z, Ñ Ñ, Ж X, ⳨V V). That leaves ☨₮ = T (tugrik sign), ҂1 = I and ⸸Ⱡ = M. Every one of these is confirmed by the words it makes: <i>mientras</i>, <i>ellas pueden verte durante todo el día</i>, <i>créeme que en serio</i>….</li>
+<li><b>Punctuation.</b> ⸱ falls exactly where commas go. ⸮¿ … ‽? brackets questions (<i>¿por qué…?</i>, <i>¿agosto?</i>). ⸻ marks the breaks in thought, and ⟪ ⟫ wrap the aside «lo siento pero…».</li>
+<li><b>Check.</b> The builder script re-decodes every token and checks it against the word-split text letter by letter, so the readable version on this page cannot drift from the cipher.</li>
+</ol>
+</section>
+
+<section id="original">
+<h2>Original screenshot and transcription</h2>
+<div class="twocol">
+<figure><a href="screenshot.webp"><img src="screenshot.webp" alt="Phone screenshot of the Canva page: title 'Ariannita chan los kiere a todos' above lines of symbol pairs" loading="lazy"></a>
+<figcaption>The poster's screenshot of the Canva page (Canva mobile editor, Spanish UI). The ⳨ of E, S and V shows like ₽ in Canva's font.</figcaption></figure>
+<div>
+<p class="muted small">The tokens as posted on Reddit (<a href="transcription.txt">transcription.txt</a>), one paragraph per line.</p>
+<pre class="tx" id="ct">Δ_.- ⸸Ⱡ ҂1 Ꚛ_Ø ⳨3 Ꙋ_Ц ⳨3 Ⱡ_Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨3 Δ_4 ☨₮ ⳨3 ₦₦ ⳨3 Ɽ_Ɽ Ⱡ_Ⱡ ⳨3 ☾¢ ⳨3 Ⱡ_Ⱡ Ꚛ_Ø ⳨) Δ_4 ☨₮ Ꙋ_Ц ⳨) Δ_4 ⸸Ⱡ ҂1 Ꮹ₲ Δ_4 ⳨) ⸱ ⳨3 Ⱡ_Ⱡ Ⱡ_Ⱡ Δ_4 ⳨) Ꝕ_Ƥ Ꙋ_Ц ⳨3 ₫₫ ⳨3 ₦₦ ⳨V ⳨3 Ɽ_Ɽ ☨₮ ⳨3 ₫₫ Ꙋ_Ц Ɽ_Ɽ Δ_4 ₦₦ ☨₮ ⳨3 ☨₮ Ꚛ_Ø ₫₫ Ꚛ_Ø ⳨3 Ⱡ_Ⱡ ₫₫ ҂1 Δ_4 ⸱ ⸸Ⱡ ҂1 ⳨3 ₦₦ ☨₮ Ɽ_Ɽ Δ_4 ⳨) Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ɏ_Ɏ Ꚛ_Ø ⳨) Ꚛ_Ø Ⱡ_Ⱡ Ꚛ_Ø ⳨3 ₦₦ Ⱡ_Ⱡ Ꚛ_Ø ⳨) Ɽ_Ɽ ⳨3 ☾¢ Ɽ_Ɽ ⳨3 Ꚛ_Ø ⳨) ⸱ ⸮¿ Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₫₫ ⳨3 Ɽ_Ɽ Ɽ_Ɽ ⳨3 Ꝕ_Ƥ ⳨3 ₦₦ ☨₮ ⳨3 ☨₮ ⳨3 ɉ_ɉ Ꙋ_Ц ₦₦ ☨₮ Δ_4 ⳨) ☨₮ ⳨3 ☾¢ Ꚛ_Ø ₦₦ ⳨3 Ⱡ_Ⱡ Ⱡ_Ⱡ Δ_4 ⳨) ‽? Δ_4 ₦₦ ☨₮ ⳨3 ⳨) ⳨) ҂1 ⳨) ⳨3 ☨₮ Ꚛ_Ø Ꝕ_Ƥ Δ_4 ₿₿ Δ_4 ₦₦ ⸮¿ ☨₮ ⳨3 ₫₫ ҂1 ɉ_ɉ ҂1 ⳨3 Ɽ_Ɽ Ꚛ_Ø ₦₦ Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꚛ_Ø Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ☨₮ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₫₫ Δ_4 Ɽ_Ɽ Δ_4 ⳨) ‽? Ꚛ_Ҩ Ꙋ_Ц ҂1 ⳨) ҂1 ⳨3 Ɽ_Ɽ Δ_4 ⳨) ⳨3 Ɽ_Ɽ ⸸Ⱡ Δ_4 ⳨) ҂1 ₦₦ ☨₮ ⳨3 Ɽ_Ɽ ⳨3 ⳨) Δ_4 ₦₦ ☨₮ ⳨3 Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ☨₮ ҂1 Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø Ⱡ_Ⱡ Δ_4 ⸸Ⱡ ⳨3 ₦₦ ☨₮ Δ_4 ₿₿ Ⱡ_Ⱡ ⳨3 ⸸Ⱡ ⳨3 ₦₦ ☨₮ ⳨3 Ꝕ_Ƥ Δ_4 Ɽ_Ɽ ⳨3 ☾¢ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₦₦ Ꚛ_Ø ☨₮ ⳨3 ₦₦ Ꮹ₲ Ꚛ_Ø ☾¢ Ꚛ_Ø ⸸Ⱡ Ꝕ_Ƥ ⳨3 ☨₮ ⳨3 ₦₦ ☾¢ ҂1 Δ_4 ☾¢ Ꚛ_Ø ₦₦ ☨₮ Ꙋ_Ц Ꮹ_₲ Ɽ_Ɽ Ꙋ_Ц Ꝕ_Ƥ ҂1 ☨₮ Ꚛ_Ø ₫₫ ⳨3 Δ_4 ⸸Ⱡ ҂1 Ꮹ₲ Δ_4 ⳨) ⸱ ⳨3 Ⱡ_Ⱡ Ⱡ_Ⱡ Δ_4 ⳨) ☨₮ ҂1 ⳨3 ₦₦ ⳨3 ₦₦ ⸸Ⱡ Δ_4 ⳨) Ꝕ_Ƥ ⳨3 Ɽ_Ɽ ⳨) Ꚛ_Ø ₦₦ Δ_4 Ⱡ_Ⱡ ҂1 ₫₫ Δ_4 ₫₫ Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ɏ_Ɏ Ꚛ_Ø ⸻ ⸸Ⱡ ⳨3 ☨₮ ҂1 ⳨3 ₦₦ ⳨3 ⳨) ☾¢ Ꚛ_Ø ₦₦ ₣₣ Ꙋ_Ц ₦₦ ₫₫ ҂1 ₫₫ Δ_4 ⸱ ⸸Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨) ☨₮ Δ_4 ⳨) ₫₫ ⳨3 ⳨) ₫₫ ⳨3 ⸻ ☾¢ Ɽ_Ɽ ⳨3 Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸮¿ Δ_4 Ꮹ₲ Ꚛ_Ø ⳨) ☨₮ Ꚛ_Ø ‽? ☾¢ Ɽ_Ɽ ⳨3 ⳨3 ⸸Ⱡ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ₦₦ Ꚛ_Ø ⸸Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨) ☨₮ Δ_4 Ꝕ_Ƥ ⳨3 ₦₦ ⳨) Δ_4 Ɽ_Ɽ ⳨3 ⳨) ☨₮ Ꚛ_Ø ⸱ Ꝕ_Ƥ ҂1 ⳨3 ₦₦ ⳨) Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸸Ⱡ ⳨3 ⳨3 ⳨) ☨₮ Ꚛ_Ø Ɏ_Ɏ ☾¢ Ꚛ_Ø ₦₦ ⳨V ҂1 Ɽ_Ɽ ☨₮ ҂1 ⳨3 ₦₦ ₫₫ Ꚛ_Ø ⳨3 ₦₦ Ⱡ_Ⱡ Δ_4 ⸸Ⱡ ҂1 ⳨3 Ɽ_Ɽ ₫₫ ҂1 ☨₮ Δ_4 ⳨3 ⳨) Δ_4 ₫₫ ⳨3 ⸸Ⱡ ҂1 ⳨3 Ж_Ж Δ_4 ⸸Ⱡ ҂1 Ꮹ₲ Δ_4 Ɏ_Ɏ ⳨3 ⳨) Ꚛ_Ø ⸸Ⱡ ⳨3 Δ_4 ☨₮ ⳨3 Ɽ_Ɽ Ɽ_Ɽ Δ_4 ⸻ ☾¢ Ꙋ_Ц Δ_4 ₦₦ ₫₫ Ꚛ_Ø ☨₮ ⳨3 ⳨3 ⸸Ⱡ Ꝕ_Ƥ ⳨3 乙_乙 Δ_4 ⳨) ☨₮ ⳨3 Δ_4 ɉ_ɉ Ꙋ_Ц ₦₦ ☨₮ Δ_4 Ɽ_Ɽ ⸸Ⱡ Δ_4 ⳨) ☾¢ Ꚛ_Ø ₦₦ ⳨3 ⳨) ⳨3 Ꮹ₲ Ɽ_Ɽ Ꙋ_Ц Ꝕ_Ƥ ҂1 ☨₮ Ꚛ_Ø ₫₫ ⳨3 Ħ_Ħ ҂1 Ꝕ_Ƥ Ꚛ_Ø ☾¢ Ɽ_Ɽ ҂1 ☨₮ Δ_4 ⳨) ⟪ Ⱡ_Ⱡ Ꚛ_Ø ⳨) ҂1 ⳨3 ₦₦ ☨₮ Ꚛ_Ø Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø Ꝕ_Ƥ Ꙋ_Ц ⳨3 ₫₫ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⳨) ⳨3 Δ_4 Ⱡ_Ⱡ Δ_4 ⳨V ⳨3 Ɽ_Ɽ ₫₫ Δ_4 ₫₫ ⸱ Δ_4 Ꙋ_Ц ₦₦ Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₦₦ Ꚛ_Ø ☨₮ Ꚛ_Ø ₫₫ Δ_4 ⳨) ₫₫ ⳨3 ⳨3 ⳨) ⳨3 Ꮹ₲ Ɽ_Ɽ Ꙋ_Ц Ꝕ_Ƥ Ꚛ_Ø ⳨) Ꚛ_Ø ₦₦ Δ_4 ⳨) ҂1 ⟫ ⸱ ☾¢ Ɽ_Ɽ ⳨3 ⳨3 ⸸Ⱡ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸸Ⱡ ⳨3 Δ_4 ₣₣ ⳨3 ☾¢ ☨₮ Ꚛ_Ø ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₫₫ ⳨3 ⳨V ⳨3 Ɽ_Ɽ ₫₫ Δ_4 ₫₫ ⸸Ⱡ ⳨3 Δ_4 Ꙋ_Ц ☨₮ Ꚛ_Ø Ⱡ_Ⱡ ⳨3 ⳨) ҂1 Ꚛ_Ø ₦₦ ⳨3 ⸱ ҂1 ₦₦ ☾¢ Ⱡ_Ⱡ Ꙋ_Ц ⳨) Ꚛ_Ø Ⱡ_Ⱡ Ⱡ_Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨3 Δ_4 ☨₮ Ɽ_Ɽ Δ_4 ⳨3 Ɽ_Ɽ ⸸Ⱡ ҂1 Ꮹ₲ ҂1 Ⱡ_Ⱡ Ⱡ_Ⱡ ⳨3 ☨₮ ⳨3 Δ_4 Ⱡ_Ⱡ ☾¢ Ꚛ_Ø Ⱡ_Ⱡ ⳨3 Ꮹ₲ ҂1 Ꚛ_Ø ⸱ Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ☾¢ Ꚛ_Ø Ɽ_Ɽ ☨₮ Δ_4 Ɽ_Ɽ ⸸Ⱡ ⳨3 ⳨3 ₦₦ Ⱡ_Ⱡ Ꚛ_Ø ⳨) ₿₿ Δ_4 ꙉ_Ñ Ꚛ_Ø ⳨) ⸱ ⸸Ⱡ ⳨3 Δ_4 Ɽ_Ɽ Ɽ_Ɽ ⳨3 Ꝕ_Ƥ ҂1 ⳨3 ₦₦ ☨₮ Ꚛ_Ø ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ₫₫ ⳨3 Δ_4 ⳨V ⳨3 Ɽ_Ɽ ☨₮ ⳨3 Ⱡ_Ⱡ Ꚛ_Ø ☾¢ Ꚛ_Ø ₦₦ ☨₮ Δ_4 ₦₦ ₫₫ Ꚛ_Ø Δ_4 ₫₫ ⸸Ⱡ ҂1 ☨₮ Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ɽ_Ɽ ҂1 Δ_4 Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ Ⱡ_Ⱡ Ꚛ_Ø ⸸Ⱡ ⳨3 ₦₦ Ꚛ_Ø ⳨) Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꚛ_Ø ₫₫ ⳨3 ☨₮ Ꙋ_Ц Δ_4 ☨₮ ⳨3 ₦₦ ☾¢ ҂1 Ꚛ_Ø ₦₦ ⸱ Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø ₦₦ Ꚛ_Ø ⳨3 ⳨) Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Δ_4 ₿₿ Δ_4 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ☨₮ ⳨3 Ꝕ_Ƥ Ɽ_Ɽ ⳨3 Ꚛ_Ø ☾¢ Ꙋ_Ц Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ⳨) ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ⸱ ⸸Ⱡ ⳨3 ⳨) ⳨3 ₦₦ ☨₮ ҂1 Ꝕ_Ƥ ⳨3 Ꚛ_Ø Ɽ_Ɽ ⸻ ₫₫ ҂1 ⳨) ☾¢ Ꙋ_Ц Ⱡ_Ⱡ Ꝕ_Ƥ Δ_4 Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ⳨3 ₦₦ Δ_4 ⸸Ⱡ Ꚛ_Ø Ɽ_Ɽ Δ_4 Ɽ_Ɽ ⸸Ⱡ ⳨3 ₫₫ ⳨3 ☨₮ ҂1 ⸱ Ɏ_Ɏ Δ_4 ₦₦ Ꚛ_Ø ⳨) ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ꝕ_Ƥ ⳨3 ₦₦ ⳨) Δ_4 Ɽ_Ɽ ⸱ Δ_4 ⳨V ⳨3 ☾¢ ⳨3 ⳨) Ꝕ_Ƥ Δ_4 ⳨) Ꚛ_Ø ₦₦ Ꚛ_Ø ☾¢ Ħ_Ħ ⳨3 ⳨) Ⱡ_Ⱡ Ⱡ_Ⱡ Ꚛ_Ø Ɽ_Ɽ Δ_4 ₦₦ ₫₫ Ꚛ_Ø Ꚛ_Ø Ꝕ_Ƥ ⳨3 ₦₦ ⳨) Δ_4 ₦₦ ₫₫ Ꚛ_Ø ₫₫ ⳨3 ☨₮ ҂1 ⸻ ₫₫ ⳨3 ₫₫ ҂1 Δ_4 ☨₮ ⳨3 Ꝕ_Ƥ ҂1 ⳨3 ₦₦ ⳨) Ꚛ_Ø ⸱ ₫₫ ⳨3 ₦₦ Ꚛ_Ø ☾¢ Ħ_Ħ ⳨3 ☨₮ ⳨3 ⳨) Ꙋ_Ц ⳨3 ꙉ_Ñ Ꚛ_Ø
+
+⟪ ⳨) ҂1 Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꙋ_Ц ҂1 ⳨3 ₦₦ Ⱡ_Ⱡ Ⱡ_Ⱡ ⳨3 Ꮹ₲ Δ_4 Δ_4 ₫₫ ⳨3 ⳨) ☾¢ Ꙋ_Ц ₿₿ Ɽ_Ɽ ҂1 Ɽ_Ɽ ⳨3 ⳨) ☨₮ ⳨3 ⸸Ⱡ ⳨3 ₦₦ ⳨) Δ_4 ɉ_ɉ ⳨3 ⸱ Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ₣₣ Δ_4 ⳨V Ꚛ_Ø Ɽ_Ɽ ₦₦ Ꚛ_Ø Ħ_Ħ Δ_4 Ꮹ₲ Δ_4 ⳨) ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ⳨3 ⳨) ☾¢ Δ_4 ₦₦ ₫₫ Δ_4 Ⱡ_Ⱡ Ꚛ_Ø ⸮⸮ Щ_Щ ⸮⸮ ⳨3 ⳨) ☨₮ Ꚛ_Ø Ɏ_Ɏ Ħ_Ħ Δ_4 ⳨) ☨_₮ Δ_4 ⳨_3 Ⱡ_Ⱡ Ꚛ_Ҩ Ꙋ_Ц ⳨_3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸵ ⸵ ⟫
+
+☨₮ ⳨3 Δ_4 ⸸Ⱡ Ꚛ_Ø ₿₿ ⳨3 Ⱡ_Ⱡ ⳨3 ₦₦ ⸱ ₫₫ ҂1 ⳨) ☾¢ Ꙋ_Ц Ⱡ_Ⱡ Ꝕ_Ƥ Δ_4 Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ⸸Ⱡ ҂1 ₫₫ ⳨3 Ꝕ_Ƥ ⳨3 ₦₦ ₫₫ ⳨3 ₦₦ ☾¢ ҂1 Δ_4 ⸱ Ꝕ_Ƥ Δ_4 Ɽ_Ɽ ⳨3 ☾¢ ⳨3 ҂1 ₦₦ ☾¢ Ⱡ_Ⱡ Ꙋ_Ц ⳨) Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨_3 ⸸_Ⱡ ⳨3 ⳨V Ꚛ_Ø Ⱡ_Ⱡ ⳨V ҂1 Ⱡ_Ⱡ Ꚛ_Ø ☾¢ Δ_4 ⸱ Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ₣₣ Δ_4 ⳨V Ꚛ_Ø Ɽ_Ɽ Ħ_Ħ Δ_4 乙_乙 ⸸Ⱡ ⳨3 ⳨) Δ_4 ₿₿ ⳨3 Ɽ_Ɽ ⳨) ҂1 Ħ_Ħ ҂1 ☾¢ ⳨3 Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ☨₮ ⳨3 ҂1 ₦₦ ☾¢ Ꚛ_Ø ⸸Ⱡ Ꚛ_Ø ₫₫ Δ_4 Ɽ_Ɽ Δ_4 ⸱ Ꝕ_Ƥ Ꙋ_Ц ⳨3 ₫₫ Ꚛ_Ø ☾¢ Δ_4 ⸸Ⱡ ₿₿ ҂1 Δ_4 Ɽ_Ɽ Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ☨₮ ҂1
+
+⳨3 ⳨) ☨₮ Ꚛ_Ø ⳨3 ⳨) Ɽ_Ɽ ҂1 ₫₫ ҂1 ☾¢ Ꙋ_Ц Ⱡ_Ⱡ Ꚛ_Ø ⸱ ⸸Ⱡ ⳨3 ⳨3 ⳨) ☨₮ Ꚛ_Ø Ɏ_Ɏ ⸸Ⱡ ⳨3 Δ_4 ₦₦ ₫₫ Ꚛ_Ø Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ⳨3 ⳨) ☨₮ Ꚛ_Ø Ⱡ_Ⱡ Ꚛ_Ø ☨₮ ⳨3 ₦₦ ҂1 Δ_4 ₿₿ ҂1 ⳨3 ₦₦ Ꮹ₲ Ꙋ_Ц Δ_4 Ɽ_Ɽ ₫₫ Δ_4 ₫₫ Ꚛ_Ø Ꙋ_Ц ₦₦ Ꙋ_Ц Ⱡ_Ⱡ Ꚛ_Ø ⳨) ⳨_V Ꚛ_Ø Ɏ_Ɏ Δ_4 ⸸Ⱡ Δ_4 ☨₮ Δ_4 Ɽ_Ɽ</pre>
+</div>
+</div>
+</section>
+
+<section id="sources">
+<h2>Sources, people, files</h2>
+<ul>
+<li>Post: <a href="https://www.reddit.com/r/codes/comments/1yv67s9/title_can_anyone_help_me_decode_this_unusual/">r/codes 1yv67s9</a> by <a href="https://www.reddit.com/user/Alarming_Cup9592/">u/Alarming_Cup9592</a>, 2026-12-27 23:33 UTC. It gives the full symbol text, the Canva document title, the expected language (Spanish), and says CacheSleuth and other automatic solvers failed.</li>
+<li>Comment by <a href="https://www.reddit.com/user/Right-Stage-1356/">u/Right-Stage-1356</a>: suggested counting distinct tokens and checking whether ⳨3/⳨) and Δ_4/Δ_.- are one symbol each. Counting was the right first step. ⳨3/⳨) turned out to be two letters, and Δ_4/Δ_.- one.</li>
+<li>Spanish letter frequencies: <a href="https://en.wikipedia.org/wiki/Letter_frequency">Wikipedia, “Letter frequency”</a> (Spanish column).</li>
+<li>Character names: Unicode Character Database (via Python <code>unicodedata</code>).</li>
+</ul>
+<h3>Files in this folder</h3>
+<ul>
+<li><a href="index.html">index.html</a>: this report</li>
+<li><a href="transcription.txt">transcription.txt</a>: the posted tokens</li>
+<li><a href="readable.txt">readable.txt</a>: decrypt with word breaks and accents restored</li>
+<li><a href="translation.txt">translation.txt</a>: English translation</li>
+<li><a href="token_counts.json">token_counts.json</a>: count of every distinct token in the full post</li>
+<li><a href="screenshot.webp">screenshot.webp</a>: the poster's screenshot</li>
+<li><a href="build_report.py">build_report.py</a> + <a href="template.html">template.html</a>: rebuild this page and re-check the decryption</li>
+</ul>
+</section>
+</main>
+<footer>Deciphered 2026-12-28. Part of <a href="https://doranchak.github.io/misc-crypto-mysteries/">misc-crypto-mysteries</a>.</footer>
+
+<script>
+const VIS = {"paras": [[[["Δ_.-", "A"], ["⸸Ⱡ", "m"], ["҂1", "i"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"]], [["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["Ⱡ_Ⱡ", "l"], ["⳨3", "e"], ["Ꮹ₲", "g"], ["Ꙋ_Ц", "u"], ["⳨3", "é"]], [["Δ_4", "a"]], [["☨₮", "t"], ["⳨3", "e"], ["₦₦", "n"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "e"]], [["☾¢", "c"], ["⳨3", "e"], ["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"], ["⳨)", "s"]], [["Δ_4", "a"]], [["☨₮", "t"], ["Ꙋ_Ц", "u"], ["⳨)", "s"]], [["Δ_4", "a"], ["⸸Ⱡ", "m"], ["҂1", "i"], ["Ꮹ₲", "g"], ["Δ_4", "a"], ["⳨)", "s"], ["⸱", ","]], [["⳨3", "e"], ["Ⱡ_Ⱡ", "l"], ["Ⱡ_Ⱡ", "l"], ["Δ_4", "a"], ["⳨)", "s"]], [["Ꝕ_Ƥ", "p"], ["Ꙋ_Ц", "u"], ["⳨3", "e"], ["₫₫", "d"], ["⳨3", "e"], ["₦₦", "n"]], [["⳨V", "v"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["☨₮", "t"], ["⳨3", "e"]], [["₫₫", "d"], ["Ꙋ_Ц", "u"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["₦₦", "n"], ["☨₮", "t"], ["⳨3", "e"]], [["☨₮", "t"], ["Ꚛ_Ø", "o"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["Ⱡ_Ⱡ", "l"]], [["₫₫", "d"], ["҂1", "í"], ["Δ_4", "a"], ["⸱", ","]], [["⸸Ⱡ", "m"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["☨₮", "t"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["⳨)", "s"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["Ɏ_Ɏ", "y"], ["Ꚛ_Ø", "o"]], [["⳨)", "s"], ["Ꚛ_Ø", "o"], ["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["₦₦", "n"]], [["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"], ["⳨)", "s"]], [["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["☾¢", "c"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["Ꚛ_Ø", "o"], ["⳨)", "s"], ["⸱", ","]], [["⸮¿", "¿"], ["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "é"]], [["₫₫", "d"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["₦₦", "n"], ["☨₮", "t"], ["⳨3", "e"]], [["☨₮", "t"], ["⳨3", "e"]], [["ɉ_ɉ", "j"], ["Ꙋ_Ц", "u"], ["₦₦", "n"], ["☨₮", "t"], ["Δ_4", "a"], ["⳨)", "s"], ["☨₮", "t"], ["⳨3", "e"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["₦₦", "n"]], [["⳨3", "e"], ["Ⱡ_Ⱡ", "l"], ["Ⱡ_Ⱡ", "l"], ["Δ_4", "a"], ["⳨)", "s"], ["‽?", "?"]], [["Δ_4", "A"], ["₦₦", "n"], ["☨₮", "t"], ["⳨3", "e"], ["⳨)", "s"]], [["⳨)", "s"], ["҂1", "i"]], [["⳨)", "s"], ["⳨3", "e"]], [["☨₮", "t"], ["Ꚛ_Ø", "o"], ["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["₿₿", "b"], ["Δ_4", "a"], ["₦₦", "n"]], [["⸮¿", "¿"], ["☨₮", "t"], ["⳨3", "e"]], [["₫₫", "d"], ["҂1", "i"], ["ɉ_ɉ", "j"], ["҂1", "i"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ꚛ_Ø", "o"], ["₦₦", "n"]], [["Δ_4", "a"], ["Ⱡ_Ⱡ", "l"], ["Ꮹ₲", "g"], ["Ꚛ_Ø", "o"]], [["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["☨₮", "t"], ["⳨3", "e"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"], ["₫₫", "d"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["⳨)", "s"], ["‽?", "?"]], [["Ꚛ_Ҩ", "Q"], ["Ꙋ_Ц", "u"], ["҂1", "i"], ["⳨)", "s"], ["҂1", "i"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"]], [["⳨)", "s"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"]], [["⸸Ⱡ", "m"], ["Δ_4", "á"], ["⳨)", "s"]], [["҂1", "i"], ["₦₦", "n"], ["☨₮", "t"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["⳨)", "s"], ["Δ_4", "a"], ["₦₦", "n"], ["☨₮", "t"], ["⳨3", "e"]], [["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"]], [["☨₮", "t"], ["҂1", "i"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ꚛ_Ø", "o"]], [["Ⱡ_Ⱡ", "l"], ["Δ_4", "a"], ["⸸Ⱡ", "m"], ["⳨3", "e"], ["₦₦", "n"], ["☨₮", "t"], ["Δ_4", "a"], ["₿₿", "b"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "e"], ["⸸Ⱡ", "m"], ["⳨3", "e"], ["₦₦", "n"], ["☨₮", "t"], ["⳨3", "e"]], [["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["☾¢", "c"], ["⳨3", "e"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"]], [["☨₮", "t"], ["⳨3", "e"], ["₦₦", "n"], ["Ꮹ₲", "g"], ["Ꚛ_Ø", "o"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["⸸Ⱡ", "m"], ["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["☨₮", "t"], ["⳨3", "e"], ["₦₦", "n"], ["☾¢", "c"], ["҂1", "i"], ["Δ_4", "a"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["₦₦", "n"]], [["☨₮", "t"], ["Ꙋ_Ц", "u"]], [["Ꮹ_₲", "g"], ["Ɽ_Ɽ", "r"], ["Ꙋ_Ц", "u"], ["Ꝕ_Ƥ", "p"], ["҂1", "i"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["₫₫", "d"], ["⳨3", "e"]], [["Δ_4", "a"], ["⸸Ⱡ", "m"], ["҂1", "i"], ["Ꮹ₲", "g"], ["Δ_4", "a"], ["⳨)", "s"], ["⸱", ","]], [["⳨3", "e"], ["Ⱡ_Ⱡ", "l"], ["Ⱡ_Ⱡ", "l"], ["Δ_4", "a"], ["⳨)", "s"]], [["☨₮", "t"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["⳨3", "e"], ["₦₦", "n"]], [["⸸Ⱡ", "m"], ["Δ_4", "á"], ["⳨)", "s"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["⳨)", "s"], ["Ꚛ_Ø", "o"], ["₦₦", "n"], ["Δ_4", "a"], ["Ⱡ_Ⱡ", "l"], ["҂1", "i"], ["₫₫", "d"], ["Δ_4", "a"], ["₫₫", "d"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["Ɏ_Ɏ", "y"], ["Ꚛ_Ø", "o"]], [["⸻", "—"]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["☨₮", "t"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["⳨3", "e"], ["⳨)", "s"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["₦₦", "n"], ["₣₣", "f"], ["Ꙋ_Ц", "u"], ["₦₦", "n"], ["₫₫", "d"], ["҂1", "i"], ["₫₫", "d"], ["Δ_4", "a"], ["⸱", ","]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Ꮹ₲", "g"], ["Ꙋ_Ц", "u"], ["⳨)", "s"], ["☨₮", "t"], ["Δ_4", "a"], ["⳨)", "s"]], [["₫₫", "d"], ["⳨3", "e"], ["⳨)", "s"], ["₫₫", "d"], ["⳨3", "e"]], [["⸻", "—"]], [["☾¢", "c"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["Ꚛ_Ø", "o"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["⸮¿", "¿"], ["Δ_4", "a"], ["Ꮹ₲", "g"], ["Ꚛ_Ø", "o"], ["⳨)", "s"], ["☨₮", "t"], ["Ꚛ_Ø", "o"], ["‽?", "?"]], [["☾¢", "C"], ["Ɽ_Ɽ", "r"], ["⳨3", "é"], ["⳨3", "e"], ["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["⳨3", "e"], ["₦₦", "n"]], [["⳨)", "s"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["҂1", "i"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["₦₦", "n"]], [["⳨)", "s"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["҂1", "i"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["₦₦", "n"]], [["⳨)", "s"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["҂1", "i"], ["Ꚛ_Ø", "o"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Ꮹ₲", "g"], ["Ꙋ_Ц", "u"], ["⳨)", "s"], ["☨₮", "t"], ["Δ_4", "a"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["₦₦", "n"], ["⳨)", "s"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"]], [["⳨3", "e"], ["⳨)", "s"], ["☨₮", "t"], ["Ꚛ_Ø", "o"], ["⸱", ","]], [["Ꝕ_Ƥ", "p"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["⳨)", "s"], ["Ꚛ_Ø", "o"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["⳨3", "e"], ["⳨)", "s"], ["☨₮", "t"], ["Ꚛ_Ø", "o"], ["Ɏ_Ɏ", "y"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["₦₦", "n"], ["⳨V", "v"], ["҂1", "i"], ["Ɽ_Ɽ", "r"], ["☨₮", "t"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["₦₦", "n"]], [["Ⱡ_Ⱡ", "l"], ["Δ_4", "a"]], [["⸸Ⱡ", "m"], ["҂1", "i"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["₫₫", "d"], ["҂1", "i"], ["☨₮", "t"], ["Δ_4", "a"]], [["⳨3", "e"], ["⳨)", "s"], ["Δ_4", "a"]], [["₫₫", "d"], ["⳨3", "e"]], [["⸸Ⱡ", "m"], ["҂1", "i"]], [["⳨3", "e"], ["Ж_Ж", "x"]], [["Δ_4", "a"], ["⸸Ⱡ", "m"], ["҂1", "i"], ["Ꮹ₲", "g"], ["Δ_4", "a"]], [["Ɏ_Ɏ", "y"]], [["⳨3", "e"], ["⳨)", "s"], ["Ꚛ_Ø", "o"]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Δ_4", "a"], ["☨₮", "t"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"]], [["⸻", "—"]], [["☾¢", "c"], ["Ꙋ_Ц", "u"], ["Δ_4", "a"], ["₦₦", "n"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["☨₮", "t"], ["⳨3", "e"]], [["⳨3", "e"], ["⸸Ⱡ", "m"], ["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["乙_乙", "z"], ["Δ_4", "a"], ["⳨)", "s"], ["☨₮", "t"], ["⳨3", "e"]], [["Δ_4", "a"]], [["ɉ_ɉ", "j"], ["Ꙋ_Ц", "u"], ["₦₦", "n"], ["☨₮", "t"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"]], [["⸸Ⱡ", "m"], ["Δ_4", "á"], ["⳨)", "s"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["₦₦", "n"]], [["⳨3", "e"], ["⳨)", "s"], ["⳨3", "e"]], [["Ꮹ₲", "g"], ["Ɽ_Ɽ", "r"], ["Ꙋ_Ц", "u"], ["Ꝕ_Ƥ", "p"], ["҂1", "i"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["₫₫", "d"], ["⳨3", "e"]], [["Ħ_Ħ", "h"], ["҂1", "i"], ["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "ó"], ["☾¢", "c"], ["Ɽ_Ɽ", "r"], ["҂1", "i"], ["☨₮", "t"], ["Δ_4", "a"], ["⳨)", "s"]], [["⟪", "«"], ["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"]], [["⳨)", "s"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ꚛ_Ø", "o"]], [["Ꝕ_Ƥ", "p"], ["Ꙋ_Ц", "u"], ["⳨3", "e"], ["₫₫", "d"], ["⳨3", "e"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["⳨)", "s"], ["⳨3", "e"], ["Δ_4", "a"]], [["Ⱡ_Ⱡ", "l"], ["Δ_4", "a"]], [["⳨V", "v"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["₫₫", "d"], ["Δ_4", "a"], ["₫₫", "d"], ["⸱", ","]], [["Δ_4", "a"], ["Ꙋ_Ц", "u"], ["₦₦", "n"], ["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"]], [["☨₮", "t"], ["Ꚛ_Ø", "o"], ["₫₫", "d"], ["Δ_4", "a"], ["⳨)", "s"]], [["₫₫", "d"], ["⳨3", "e"]], [["⳨3", "e"], ["⳨)", "s"], ["⳨3", "e"]], [["Ꮹ₲", "g"], ["Ɽ_Ɽ", "r"], ["Ꙋ_Ц", "u"], ["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "o"]], [["⳨)", "s"], ["Ꚛ_Ø", "o"], ["₦₦", "n"]], [["Δ_4", "a"], ["⳨)", "s"], ["҂1", "í"], ["⟫", "»"], ["⸱", ","]], [["☾¢", "c"], ["Ɽ_Ɽ", "r"], ["⳨3", "é"], ["⳨3", "e"], ["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Δ_4", "a"], ["₣₣", "f"], ["⳨3", "e"], ["☾¢", "c"], ["☨₮", "t"], ["Ꚛ_Ø", "ó"]], [["☨₮", "t"], ["Δ_4", "a"], ["₦₦", "n"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["₫₫", "d"], ["⳨3", "e"]], [["⳨V", "v"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["₫₫", "d"], ["Δ_4", "a"], ["₫₫", "d"]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Δ_4", "a"], ["Ꙋ_Ц", "u"], ["☨₮", "t"], ["Ꚛ_Ø", "o"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "e"], ["⳨)", "s"], ["҂1", "i"], ["Ꚛ_Ø", "o"], ["₦₦", "n"], ["⳨3", "é"], ["⸱", ","]], [["҂1", "i"], ["₦₦", "n"], ["☾¢", "c"], ["Ⱡ_Ⱡ", "l"], ["Ꙋ_Ц", "u"], ["⳨)", "s"], ["Ꚛ_Ø", "o"]], [["Ⱡ_Ⱡ", "l"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "e"], ["Ꮹ₲", "g"], ["Ꙋ_Ц", "u"], ["⳨3", "é"]], [["Δ_4", "a"]], [["☨₮", "t"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"]], [["⸸Ⱡ", "m"], ["҂1", "i"]], [["Ꮹ₲", "g"], ["҂1", "i"], ["Ⱡ_Ⱡ", "l"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "e"], ["☨₮", "t"], ["⳨3", "e"]], [["Δ_4", "a"], ["Ⱡ_Ⱡ", "l"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "e"], ["Ꮹ₲", "g"], ["҂1", "i"], ["Ꚛ_Ø", "o"], ["⸱", ","]], [["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"], ["☨₮", "t"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["⸸Ⱡ", "m"], ["⳨3", "e"]], [["⳨3", "e"], ["₦₦", "n"]], [["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"], ["⳨)", "s"]], [["₿₿", "b"], ["Δ_4", "a"], ["ꙉ_Ñ", "ñ"], ["Ꚛ_Ø", "o"], ["⳨)", "s"], ["⸱", ","]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["Ꝕ_Ƥ", "p"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["☨₮", "t"], ["Δ_4", "a"], ["₦₦", "n"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["☨₮", "t"], ["Δ_4", "a"], ["₦₦", "n"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["₫₫", "d"], ["⳨3", "e"]], [["Δ_4", "a"], ["⳨V", "v"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["☨₮", "t"], ["⳨3", "e"], ["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"]], [["☾¢", "c"], ["Ꚛ_Ø", "o"], ["₦₦", "n"], ["☨₮", "t"], ["Δ_4", "a"], ["₦₦", "n"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["Δ_4", "a"], ["₫₫", "d"], ["⸸Ⱡ", "m"], ["҂1", "i"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["҂1", "í"], ["Δ_4", "a"]], [["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"]], [["⸸Ⱡ", "m"], ["⳨3", "e"], ["₦₦", "n"], ["Ꚛ_Ø", "o"], ["⳨)", "s"]], [["Δ_4", "a"], ["Ⱡ_Ⱡ", "l"], ["Ꮹ₲", "g"], ["Ꚛ_Ø", "o"]], [["₫₫", "d"], ["⳨3", "e"]], [["☨₮", "t"], ["Ꙋ_Ц", "u"]], [["Δ_4", "a"], ["☨₮", "t"], ["⳨3", "e"], ["₦₦", "n"], ["☾¢", "c"], ["҂1", "i"], ["Ꚛ_Ø", "ó"], ["₦₦", "n"], ["⸱", ","]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ꚛ_Ø", "o"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["⳨)", "s"], ["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["₿₿", "b"], ["Δ_4", "a"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["☨₮", "t"], ["⳨3", "e"]], [["Ꝕ_Ƥ", "p"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["Ꚛ_Ø", "o"], ["☾¢", "c"], ["Ꙋ_Ц", "u"], ["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["⳨)", "s"]], [["☨₮", "t"], ["Δ_4", "a"], ["₦₦", "n"], ["☨₮", "t"], ["Ꚛ_Ø", "o"], ["⸱", ","]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["⳨)", "s"], ["⳨3", "e"], ["₦₦", "n"], ["☨₮", "t"], ["҂1", "í"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["⸻", "—"]], [["₫₫", "d"], ["҂1", "i"], ["⳨)", "s"], ["☾¢", "c"], ["Ꙋ_Ц", "u"], ["Ⱡ_Ⱡ", "l"], ["Ꝕ_Ƥ", "p"], ["Δ_4", "a"]], [["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["⳨3", "e"], ["₦₦", "n"], ["Δ_4", "a"], ["⸸Ⱡ", "m"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["⸸Ⱡ", "m"], ["⳨3", "e"]], [["₫₫", "d"], ["⳨3", "e"]], [["☨₮", "t"], ["҂1", "i"], ["⸱", ","]], [["Ɏ_Ɏ", "y"], ["Δ_4", "a"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"]], [["⳨)", "s"], ["⳨3", "é"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "é"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["₦₦", "n"], ["⳨)", "s"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["⸱", ","]], [["Δ_4", "a"]], [["⳨V", "v"], ["⳨3", "e"], ["☾¢", "c"], ["⳨3", "e"], ["⳨)", "s"]], [["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["⳨)", "s"], ["Ꚛ_Ø", "o"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"], ["☾¢", "c"], ["Ħ_Ħ", "h"], ["⳨3", "e"], ["⳨)", "s"]], [["Ⱡ_Ⱡ", "l"], ["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["₦₦", "n"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["Ꚛ_Ø", "o"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["₦₦", "n"], ["⳨)", "s"], ["Δ_4", "a"], ["₦₦", "n"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["₫₫", "d"], ["⳨3", "e"]], [["☨₮", "t"], ["҂1", "i"]], [["⸻", "—"]], [["₫₫", "d"], ["⳨3", "e"]], [["₫₫", "d"], ["҂1", "í"], ["Δ_4", "a"]], [["☨₮", "t"], ["⳨3", "e"]], [["Ꝕ_Ƥ", "p"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"], ["⳨)", "s"], ["Ꚛ_Ø", "o"], ["⸱", ","]], [["₫₫", "d"], ["⳨3", "e"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"], ["☾¢", "c"], ["Ħ_Ħ", "h"], ["⳨3", "e"]], [["☨₮", "t"], ["⳨3", "e"]], [["⳨)", "s"], ["Ꙋ_Ц", "u"], ["⳨3", "e"], ["ꙉ_Ñ", "ñ"], ["Ꚛ_Ø", "o"]]], [[["⟪", "«"], ["⳨)", "S"], ["҂1", "i"]], [["Δ_4", "a"], ["Ⱡ_Ⱡ", "l"], ["Ꮹ₲", "g"], ["Ꙋ_Ц", "u"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"]], [["Ⱡ_Ⱡ", "l"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "e"], ["Ꮹ₲", "g"], ["Δ_4", "a"]], [["Δ_4", "a"]], [["₫₫", "d"], ["⳨3", "e"], ["⳨)", "s"], ["☾¢", "c"], ["Ꙋ_Ц", "u"], ["₿₿", "b"], ["Ɽ_Ɽ", "r"], ["҂1", "i"], ["Ɽ_Ɽ", "r"]], [["⳨3", "e"], ["⳨)", "s"], ["☨₮", "t"], ["⳨3", "e"]], [["⸸Ⱡ", "m"], ["⳨3", "e"], ["₦₦", "n"], ["⳨)", "s"], ["Δ_4", "a"], ["ɉ_ɉ", "j"], ["⳨3", "e"], ["⸱", ","]], [["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["₣₣", "f"], ["Δ_4", "a"], ["⳨V", "v"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["₦₦", "n"], ["Ꚛ_Ø", "o"]], [["Ħ_Ħ", "h"], ["Δ_4", "a"], ["Ꮹ₲", "g"], ["Δ_4", "a"], ["⳨)", "s"]], [["☨₮", "t"], ["Δ_4", "a"], ["₦₦", "n"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["⳨)", "s"], ["☾¢", "c"], ["Δ_4", "á"], ["₦₦", "n"], ["₫₫", "d"], ["Δ_4", "a"], ["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"]], [["⸮⸮", "⸮"], ["Щ_Щ", "w"], ["⸮⸮", "⸮"]], [["⳨3", "e"], ["⳨)", "s"], ["☨₮", "t"], ["Ꚛ_Ø", "o"], ["Ɏ_Ɏ", "y"]], [["Ħ_Ħ", "h"], ["Δ_4", "a"], ["⳨)", "s"], ["☨_₮", "t"], ["Δ_4", "a"]], [["⳨_3", "e"], ["Ⱡ_Ⱡ", "l"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨_3", "e"], ["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["⸵", ";"], ["⸵", ";"], ["⟫", "»"]]], [[["☨₮", "T"], ["⳨3", "e"]], [["Δ_4", "a"], ["⸸Ⱡ", "m"], ["Ꚛ_Ø", "o"]], [["₿₿", "B"], ["⳨3", "e"], ["Ⱡ_Ⱡ", "l"], ["⳨3", "é"], ["₦₦", "n"], ["⸱", ","]], [["₫₫", "d"], ["҂1", "i"], ["⳨)", "s"], ["☾¢", "c"], ["Ꙋ_Ц", "u"], ["Ⱡ_Ⱡ", "l"], ["Ꝕ_Ƥ", "p"], ["Δ_4", "a"]], [["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["⸸Ⱡ", "m"], ["҂1", "i"]], [["₫₫", "d"], ["⳨3", "e"], ["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["₦₦", "n"], ["₫₫", "d"], ["⳨3", "e"], ["₦₦", "n"], ["☾¢", "c"], ["҂1", "i"], ["Δ_4", "a"], ["⸱", ","]], [["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["⳨3", "e"], ["☾¢", "c"], ["⳨3", "e"]], [["҂1", "i"], ["₦₦", "n"], ["☾¢", "c"], ["Ⱡ_Ⱡ", "l"], ["Ꙋ_Ц", "u"], ["⳨)", "s"], ["Ꚛ_Ø", "o"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨_3", "e"]], [["⸸_Ⱡ", "m"], ["⳨3", "e"]], [["⳨V", "v"], ["Ꚛ_Ø", "o"], ["Ⱡ_Ⱡ", "l"], ["⳨V", "v"], ["҂1", "í"]], [["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"], ["☾¢", "c"], ["Δ_4", "a"], ["⸱", ","]], [["Ꝕ_Ƥ", "p"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["₣₣", "f"], ["Δ_4", "a"], ["⳨V", "v"], ["Ꚛ_Ø", "o"], ["Ɽ_Ɽ", "r"]], [["Ħ_Ħ", "h"], ["Δ_4", "a"], ["乙_乙", "z"], ["⸸Ⱡ", "m"], ["⳨3", "e"]], [["⳨)", "s"], ["Δ_4", "a"], ["₿₿", "b"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"]], [["⳨)", "s"], ["҂1", "i"]], [["Ħ_Ħ", "h"], ["҂1", "i"], ["☾¢", "c"], ["⳨3", "e"]], [["Δ_4", "a"], ["Ⱡ_Ⱡ", "l"], ["Ꮹ₲", "g"], ["Ꚛ_Ø", "o"]], [["Ꚛ_Ҩ", "q"], ["Ꙋ_Ц", "u"], ["⳨3", "e"]], [["☨₮", "t"], ["⳨3", "e"]], [["҂1", "i"], ["₦₦", "n"], ["☾¢", "c"], ["Ꚛ_Ø", "o"], ["⸸Ⱡ", "m"], ["Ꚛ_Ø", "o"], ["₫₫", "d"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"], ["⸱", ","]], [["Ꝕ_Ƥ", "p"], ["Ꙋ_Ц", "u"], ["⳨3", "e"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["☾¢", "c"], ["Δ_4", "a"], ["⸸Ⱡ", "m"], ["₿₿", "b"], ["҂1", "i"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"]], [["Ꝕ_Ƥ", "p"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["Δ_4", "a"]], [["☨₮", "t"], ["҂1", "i"]]], [[["⳨3", "E"], ["⳨)", "s"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["⳨)", "s"]], [["Ɽ_Ɽ", "r"], ["҂1", "i"], ["₫₫", "d"], ["҂1", "í"], ["☾¢", "c"], ["Ꙋ_Ц", "u"], ["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"], ["⸱", ","]], [["⸸Ⱡ", "m"], ["⳨3", "e"]], [["⳨3", "e"], ["⳨)", "s"], ["☨₮", "t"], ["Ꚛ_Ø", "o"], ["Ɏ_Ɏ", "y"]], [["⸸Ⱡ", "m"], ["⳨3", "e"], ["Δ_4", "a"], ["₦₦", "n"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["Ꝕ_Ƥ", "p"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["₦₦", "n"]], [["⳨)", "s"], ["⳨3", "e"], ["Ɽ_Ɽ", "r"], ["҂1", "i"], ["Ꚛ_Ø", "o"]], [["⳨3", "e"], ["⳨)", "s"], ["☨₮", "t"], ["Ꚛ_Ø", "o"]], [["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"]], [["☨₮", "t"], ["⳨3", "e"], ["₦₦", "n"], ["҂1", "í"], ["Δ_4", "a"]], [["₿₿", "b"], ["҂1", "i"], ["⳨3", "e"], ["₦₦", "n"]], [["Ꮹ₲", "g"], ["Ꙋ_Ц", "u"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"], ["₫₫", "d"], ["Δ_4", "a"], ["₫₫", "d"], ["Ꚛ_Ø", "o"]], [["Ꙋ_Ц", "u"], ["₦₦", "n"], ["Ꙋ_Ц", "u"]], [["Ⱡ_Ⱡ", "l"], ["Ꚛ_Ø", "o"], ["⳨)", "s"]], [["⳨_V", "v"], ["Ꚛ_Ø", "o"], ["Ɏ_Ɏ", "y"]], [["Δ_4", "a"]], [["⸸Ⱡ", "m"], ["Δ_4", "a"], ["☨₮", "t"], ["Δ_4", "a"], ["Ɽ_Ɽ", "r"]]]], "dec": {"Δ_4": "a", "Δ_.-": "a", "₿₿": "b", "☾¢": "c", "₫₫": "d", "⳨3": "e", "⳨_3": "e", "₣₣": "f", "Ꮹ₲": "g", "Ꮹ_₲": "g", "Ħ_Ħ": "h", "҂1": "i", "ɉ_ɉ": "j", "Ⱡ_Ⱡ": "l", "⸸Ⱡ": "m", "⸸_Ⱡ": "m", "₦₦": "n", "ꙉ_Ñ": "ñ", "Ꚛ_Ø": "o", "Ꝕ_Ƥ": "p", "Ꚛ_Ҩ": "q", "Ɽ_Ɽ": "r", "⳨)": "s", "☨₮": "t", "☨_₮": "t", "Ꙋ_Ц": "u", "⳨V": "v", "⳨_V": "v", "Щ_Щ": "w", "Ж_Ж": "x", "Ɏ_Ɏ": "y", "乙_乙": "z", "⸱": ",", "⸮¿": "¿", "‽?": "?", "⸻": "—", "⟪": "«", "⟫": "»", "⸮⸮": "⸮", "⸵": ";"}};
+const CHART = [{"l": "E", "tok": "⳨3", "n": 206, "obs": 17.27, "exp": 13.68}, {"l": "A", "tok": "Δ_4", "n": 127, "obs": 10.65, "exp": 12.53}, {"l": "O", "tok": "Ꚛ_Ø", "n": 114, "obs": 9.56, "exp": 8.68}, {"l": "S", "tok": "⳨)", "n": 82, "obs": 6.87, "exp": 7.98}, {"l": "N", "tok": "₦₦", "n": 80, "obs": 6.71, "exp": 6.71}, {"l": "T", "tok": "☨₮", "n": 78, "obs": 6.54, "exp": 4.63}, {"l": "R", "tok": "Ɽ_Ɽ", "n": 75, "obs": 6.29, "exp": 6.87}, {"l": "I", "tok": "҂1", "n": 66, "obs": 5.53, "exp": 6.25}, {"l": "U", "tok": "Ꙋ_Ц", "n": 55, "obs": 4.61, "exp": 3.93}, {"l": "D", "tok": "₫₫", "n": 50, "obs": 4.19, "exp": 5.86}, {"l": "L", "tok": "Ⱡ_Ⱡ", "n": 48, "obs": 4.02, "exp": 4.97}, {"l": "P", "tok": "Ꝕ_Ƥ", "n": 42, "obs": 3.52, "exp": 2.51}, {"l": "M", "tok": "⸸Ⱡ", "n": 41, "obs": 3.44, "exp": 3.15}, {"l": "C", "tok": "☾¢", "n": 37, "obs": 3.1, "exp": 4.68}, {"l": "Q", "tok": "Ꚛ_Ҩ", "n": 22, "obs": 1.84, "exp": 0.88}, {"l": "G", "tok": "Ꮹ₲", "n": 21, "obs": 1.76, "exp": 1.01}, {"l": "V", "tok": "⳨V", "n": 11, "obs": 0.92, "exp": 0.9}, {"l": "B", "tok": "₿₿", "n": 9, "obs": 0.75, "exp": 1.42}, {"l": "Y", "tok": "Ɏ_Ɏ", "n": 8, "obs": 0.67, "exp": 0.9}, {"l": "H", "tok": "Ħ_Ħ", "n": 7, "obs": 0.59, "exp": 0.7}, {"l": "F", "tok": "₣₣", "n": 4, "obs": 0.34, "exp": 0.69}, {"l": "J", "tok": "ɉ_ɉ", "n": 4, "obs": 0.34, "exp": 0.44}, {"l": "Ñ", "tok": "ꙉ_Ñ", "n": 2, "obs": 0.17, "exp": 0.31}, {"l": "Z", "tok": "乙_乙", "n": 2, "obs": 0.17, "exp": 0.52}, {"l": "W", "tok": "Щ_Щ", "n": 1, "obs": 0.08, "exp": 0.01}, {"l": "X", "tok": "Ж_Ж", "n": 1, "obs": 0.08, "exp": 0.22}];
+const DEC = {"Δ4": "a", "Δ.-": "a", "₿₿": "b", "☾¢": "c", "₫₫": "d", "⳨3": "e", "₣₣": "f", "Ꮹ₲": "g", "ĦĦ": "h", "҂1": "i", "ɉɉ": "j", "ⱠⱠ": "l", "⸸Ⱡ": "m", "₦₦": "n", "ꙉÑ": "ñ", "ꚚØ": "o", "ꝔƤ": "p", "ꚚҨ": "q", "ⱤⱤ": "r", "⳨)": "s", "☨₮": "t", "ꙊЦ": "u", "⳨V": "v", "ЩЩ": "w", "ЖЖ": "x", "ɎɎ": "y", "乙乙": "z", "⸱": ",", "⸮¿": "¿", "‽?": "?", "⸻": "—", "⟪": "«", "⟫": "»", "⸮⸮": "⸮", "⸵": ";"};
+const ENC = {"a": "Δ_4", "b": "₿₿", "c": "☾¢", "d": "₫₫", "e": "⳨3", "f": "₣₣", "g": "Ꮹ₲", "h": "Ħ_Ħ", "i": "҂1", "j": "ɉ_ɉ", "l": "Ⱡ_Ⱡ", "m": "⸸Ⱡ", "n": "₦₦", "ñ": "ꙉ_Ñ", "o": "Ꚛ_Ø", "p": "Ꝕ_Ƥ", "q": "Ꚛ_Ҩ", "r": "Ɽ_Ɽ", "s": "⳨)", "t": "☨₮", "u": "Ꙋ_Ц", "v": "⳨V", "w": "Щ_Щ", "x": "Ж_Ж", "y": "Ɏ_Ɏ", "z": "乙_乙", ",": "⸱", "¿": "⸮¿", "?": "‽?", "—": "⸻", "«": "⟪", "»": "⟫", ";": "⸵"};
+const CT = "Δ_.- ⸸Ⱡ ҂1 Ꚛ_Ø ⳨3 Ꙋ_Ц ⳨3 Ⱡ_Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨3 Δ_4 ☨₮ ⳨3 ₦₦ ⳨3 Ɽ_Ɽ Ⱡ_Ⱡ ⳨3 ☾¢ ⳨3 Ⱡ_Ⱡ Ꚛ_Ø ⳨) Δ_4 ☨₮ Ꙋ_Ц ⳨) Δ_4 ⸸Ⱡ ҂1 Ꮹ₲ Δ_4 ⳨) ⸱ ⳨3 Ⱡ_Ⱡ Ⱡ_Ⱡ Δ_4 ⳨) Ꝕ_Ƥ Ꙋ_Ц ⳨3 ₫₫ ⳨3 ₦₦ ⳨V ⳨3 Ɽ_Ɽ ☨₮ ⳨3 ₫₫ Ꙋ_Ц Ɽ_Ɽ Δ_4 ₦₦ ☨₮ ⳨3 ☨₮ Ꚛ_Ø ₫₫ Ꚛ_Ø ⳨3 Ⱡ_Ⱡ ₫₫ ҂1 Δ_4 ⸱ ⸸Ⱡ ҂1 ⳨3 ₦₦ ☨₮ Ɽ_Ɽ Δ_4 ⳨) Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ɏ_Ɏ Ꚛ_Ø ⳨) Ꚛ_Ø Ⱡ_Ⱡ Ꚛ_Ø ⳨3 ₦₦ Ⱡ_Ⱡ Ꚛ_Ø ⳨) Ɽ_Ɽ ⳨3 ☾¢ Ɽ_Ɽ ⳨3 Ꚛ_Ø ⳨) ⸱ ⸮¿ Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₫₫ ⳨3 Ɽ_Ɽ Ɽ_Ɽ ⳨3 Ꝕ_Ƥ ⳨3 ₦₦ ☨₮ ⳨3 ☨₮ ⳨3 ɉ_ɉ Ꙋ_Ц ₦₦ ☨₮ Δ_4 ⳨) ☨₮ ⳨3 ☾¢ Ꚛ_Ø ₦₦ ⳨3 Ⱡ_Ⱡ Ⱡ_Ⱡ Δ_4 ⳨) ‽? Δ_4 ₦₦ ☨₮ ⳨3 ⳨) ⳨) ҂1 ⳨) ⳨3 ☨₮ Ꚛ_Ø Ꝕ_Ƥ Δ_4 ₿₿ Δ_4 ₦₦ ⸮¿ ☨₮ ⳨3 ₫₫ ҂1 ɉ_ɉ ҂1 ⳨3 Ɽ_Ɽ Ꚛ_Ø ₦₦ Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꚛ_Ø Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ☨₮ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₫₫ Δ_4 Ɽ_Ɽ Δ_4 ⳨) ‽? Ꚛ_Ҩ Ꙋ_Ц ҂1 ⳨) ҂1 ⳨3 Ɽ_Ɽ Δ_4 ⳨) ⳨3 Ɽ_Ɽ ⸸Ⱡ Δ_4 ⳨) ҂1 ₦₦ ☨₮ ⳨3 Ɽ_Ɽ ⳨3 ⳨) Δ_4 ₦₦ ☨₮ ⳨3 Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ☨₮ ҂1 Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø Ⱡ_Ⱡ Δ_4 ⸸Ⱡ ⳨3 ₦₦ ☨₮ Δ_4 ₿₿ Ⱡ_Ⱡ ⳨3 ⸸Ⱡ ⳨3 ₦₦ ☨₮ ⳨3 Ꝕ_Ƥ Δ_4 Ɽ_Ɽ ⳨3 ☾¢ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₦₦ Ꚛ_Ø ☨₮ ⳨3 ₦₦ Ꮹ₲ Ꚛ_Ø ☾¢ Ꚛ_Ø ⸸Ⱡ Ꝕ_Ƥ ⳨3 ☨₮ ⳨3 ₦₦ ☾¢ ҂1 Δ_4 ☾¢ Ꚛ_Ø ₦₦ ☨₮ Ꙋ_Ц Ꮹ_₲ Ɽ_Ɽ Ꙋ_Ц Ꝕ_Ƥ ҂1 ☨₮ Ꚛ_Ø ₫₫ ⳨3 Δ_4 ⸸Ⱡ ҂1 Ꮹ₲ Δ_4 ⳨) ⸱ ⳨3 Ⱡ_Ⱡ Ⱡ_Ⱡ Δ_4 ⳨) ☨₮ ҂1 ⳨3 ₦₦ ⳨3 ₦₦ ⸸Ⱡ Δ_4 ⳨) Ꝕ_Ƥ ⳨3 Ɽ_Ɽ ⳨) Ꚛ_Ø ₦₦ Δ_4 Ⱡ_Ⱡ ҂1 ₫₫ Δ_4 ₫₫ Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ɏ_Ɏ Ꚛ_Ø ⸻ ⸸Ⱡ ⳨3 ☨₮ ҂1 ⳨3 ₦₦ ⳨3 ⳨) ☾¢ Ꚛ_Ø ₦₦ ₣₣ Ꙋ_Ц ₦₦ ₫₫ ҂1 ₫₫ Δ_4 ⸱ ⸸Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨) ☨₮ Δ_4 ⳨) ₫₫ ⳨3 ⳨) ₫₫ ⳨3 ⸻ ☾¢ Ɽ_Ɽ ⳨3 Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸮¿ Δ_4 Ꮹ₲ Ꚛ_Ø ⳨) ☨₮ Ꚛ_Ø ‽? ☾¢ Ɽ_Ɽ ⳨3 ⳨3 ⸸Ⱡ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ₦₦ Ꚛ_Ø ⸸Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨) ☨₮ Δ_4 Ꝕ_Ƥ ⳨3 ₦₦ ⳨) Δ_4 Ɽ_Ɽ ⳨3 ⳨) ☨₮ Ꚛ_Ø ⸱ Ꝕ_Ƥ ҂1 ⳨3 ₦₦ ⳨) Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸸Ⱡ ⳨3 ⳨3 ⳨) ☨₮ Ꚛ_Ø Ɏ_Ɏ ☾¢ Ꚛ_Ø ₦₦ ⳨V ҂1 Ɽ_Ɽ ☨₮ ҂1 ⳨3 ₦₦ ₫₫ Ꚛ_Ø ⳨3 ₦₦ Ⱡ_Ⱡ Δ_4 ⸸Ⱡ ҂1 ⳨3 Ɽ_Ɽ ₫₫ ҂1 ☨₮ Δ_4 ⳨3 ⳨) Δ_4 ₫₫ ⳨3 ⸸Ⱡ ҂1 ⳨3 Ж_Ж Δ_4 ⸸Ⱡ ҂1 Ꮹ₲ Δ_4 Ɏ_Ɏ ⳨3 ⳨) Ꚛ_Ø ⸸Ⱡ ⳨3 Δ_4 ☨₮ ⳨3 Ɽ_Ɽ Ɽ_Ɽ Δ_4 ⸻ ☾¢ Ꙋ_Ц Δ_4 ₦₦ ₫₫ Ꚛ_Ø ☨₮ ⳨3 ⳨3 ⸸Ⱡ Ꝕ_Ƥ ⳨3 乙_乙 Δ_4 ⳨) ☨₮ ⳨3 Δ_4 ɉ_ɉ Ꙋ_Ц ₦₦ ☨₮ Δ_4 Ɽ_Ɽ ⸸Ⱡ Δ_4 ⳨) ☾¢ Ꚛ_Ø ₦₦ ⳨3 ⳨) ⳨3 Ꮹ₲ Ɽ_Ɽ Ꙋ_Ц Ꝕ_Ƥ ҂1 ☨₮ Ꚛ_Ø ₫₫ ⳨3 Ħ_Ħ ҂1 Ꝕ_Ƥ Ꚛ_Ø ☾¢ Ɽ_Ɽ ҂1 ☨₮ Δ_4 ⳨) ⟪ Ⱡ_Ⱡ Ꚛ_Ø ⳨) ҂1 ⳨3 ₦₦ ☨₮ Ꚛ_Ø Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø Ꝕ_Ƥ Ꙋ_Ц ⳨3 ₫₫ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⳨) ⳨3 Δ_4 Ⱡ_Ⱡ Δ_4 ⳨V ⳨3 Ɽ_Ɽ ₫₫ Δ_4 ₫₫ ⸱ Δ_4 Ꙋ_Ц ₦₦ Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₦₦ Ꚛ_Ø ☨₮ Ꚛ_Ø ₫₫ Δ_4 ⳨) ₫₫ ⳨3 ⳨3 ⳨) ⳨3 Ꮹ₲ Ɽ_Ɽ Ꙋ_Ц Ꝕ_Ƥ Ꚛ_Ø ⳨) Ꚛ_Ø ₦₦ Δ_4 ⳨) ҂1 ⟫ ⸱ ☾¢ Ɽ_Ɽ ⳨3 ⳨3 ⸸Ⱡ ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸸Ⱡ ⳨3 Δ_4 ₣₣ ⳨3 ☾¢ ☨₮ Ꚛ_Ø ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ₫₫ ⳨3 ⳨V ⳨3 Ɽ_Ɽ ₫₫ Δ_4 ₫₫ ⸸Ⱡ ⳨3 Δ_4 Ꙋ_Ц ☨₮ Ꚛ_Ø Ⱡ_Ⱡ ⳨3 ⳨) ҂1 Ꚛ_Ø ₦₦ ⳨3 ⸱ ҂1 ₦₦ ☾¢ Ⱡ_Ⱡ Ꙋ_Ц ⳨) Ꚛ_Ø Ⱡ_Ⱡ Ⱡ_Ⱡ ⳨3 Ꮹ₲ Ꙋ_Ц ⳨3 Δ_4 ☨₮ Ɽ_Ɽ Δ_4 ⳨3 Ɽ_Ɽ ⸸Ⱡ ҂1 Ꮹ₲ ҂1 Ⱡ_Ⱡ Ⱡ_Ⱡ ⳨3 ☨₮ ⳨3 Δ_4 Ⱡ_Ⱡ ☾¢ Ꚛ_Ø Ⱡ_Ⱡ ⳨3 Ꮹ₲ ҂1 Ꚛ_Ø ⸱ Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ☾¢ Ꚛ_Ø Ɽ_Ɽ ☨₮ Δ_4 Ɽ_Ɽ ⸸Ⱡ ⳨3 ⳨3 ₦₦ Ⱡ_Ⱡ Ꚛ_Ø ⳨) ₿₿ Δ_4 ꙉ_Ñ Ꚛ_Ø ⳨) ⸱ ⸸Ⱡ ⳨3 Δ_4 Ɽ_Ɽ Ɽ_Ɽ ⳨3 Ꝕ_Ƥ ҂1 ⳨3 ₦₦ ☨₮ Ꚛ_Ø ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ₫₫ ⳨3 Δ_4 ⳨V ⳨3 Ɽ_Ɽ ☨₮ ⳨3 Ⱡ_Ⱡ Ꚛ_Ø ☾¢ Ꚛ_Ø ₦₦ ☨₮ Δ_4 ₦₦ ₫₫ Ꚛ_Ø Δ_4 ₫₫ ⸸Ⱡ ҂1 ☨₮ Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ɽ_Ɽ ҂1 Δ_4 Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ Ⱡ_Ⱡ Ꚛ_Ø ⸸Ⱡ ⳨3 ₦₦ Ꚛ_Ø ⳨) Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꚛ_Ø ₫₫ ⳨3 ☨₮ Ꙋ_Ц Δ_4 ☨₮ ⳨3 ₦₦ ☾¢ ҂1 Ꚛ_Ø ₦₦ ⸱ Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø ₦₦ Ꚛ_Ø ⳨3 ⳨) Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Δ_4 ₿₿ Δ_4 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ☨₮ ⳨3 Ꝕ_Ƥ Ɽ_Ɽ ⳨3 Ꚛ_Ø ☾¢ Ꙋ_Ц Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ⳨) ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ⸱ ⸸Ⱡ ⳨3 ⳨) ⳨3 ₦₦ ☨₮ ҂1 Ꝕ_Ƥ ⳨3 Ꚛ_Ø Ɽ_Ɽ ⸻ ₫₫ ҂1 ⳨) ☾¢ Ꙋ_Ц Ⱡ_Ⱡ Ꝕ_Ƥ Δ_4 Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ⳨3 ₦₦ Δ_4 ⸸Ⱡ Ꚛ_Ø Ɽ_Ɽ Δ_4 Ɽ_Ɽ ⸸Ⱡ ⳨3 ₫₫ ⳨3 ☨₮ ҂1 ⸱ Ɏ_Ɏ Δ_4 ₦₦ Ꚛ_Ø ⳨) ⳨3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 Ꝕ_Ƥ ⳨3 ₦₦ ⳨) Δ_4 Ɽ_Ɽ ⸱ Δ_4 ⳨V ⳨3 ☾¢ ⳨3 ⳨) Ꝕ_Ƥ Δ_4 ⳨) Ꚛ_Ø ₦₦ Ꚛ_Ø ☾¢ Ħ_Ħ ⳨3 ⳨) Ⱡ_Ⱡ Ⱡ_Ⱡ Ꚛ_Ø Ɽ_Ɽ Δ_4 ₦₦ ₫₫ Ꚛ_Ø Ꚛ_Ø Ꝕ_Ƥ ⳨3 ₦₦ ⳨) Δ_4 ₦₦ ₫₫ Ꚛ_Ø ₫₫ ⳨3 ☨₮ ҂1 ⸻ ₫₫ ⳨3 ₫₫ ҂1 Δ_4 ☨₮ ⳨3 Ꝕ_Ƥ ҂1 ⳨3 ₦₦ ⳨) Ꚛ_Ø ⸱ ₫₫ ⳨3 ₦₦ Ꚛ_Ø ☾¢ Ħ_Ħ ⳨3 ☨₮ ⳨3 ⳨) Ꙋ_Ц ⳨3 ꙉ_Ñ Ꚛ_Ø\n\n⟪ ⳨) ҂1 Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꙋ_Ц ҂1 ⳨3 ₦₦ Ⱡ_Ⱡ Ⱡ_Ⱡ ⳨3 Ꮹ₲ Δ_4 Δ_4 ₫₫ ⳨3 ⳨) ☾¢ Ꙋ_Ц ₿₿ Ɽ_Ɽ ҂1 Ɽ_Ɽ ⳨3 ⳨) ☨₮ ⳨3 ⸸Ⱡ ⳨3 ₦₦ ⳨) Δ_4 ɉ_ɉ ⳨3 ⸱ Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ₣₣ Δ_4 ⳨V Ꚛ_Ø Ɽ_Ɽ ₦₦ Ꚛ_Ø Ħ_Ħ Δ_4 Ꮹ₲ Δ_4 ⳨) ☨₮ Δ_4 ₦₦ ☨₮ Ꚛ_Ø ⳨3 ⳨) ☾¢ Δ_4 ₦₦ ₫₫ Δ_4 Ⱡ_Ⱡ Ꚛ_Ø ⸮⸮ Щ_Щ ⸮⸮ ⳨3 ⳨) ☨₮ Ꚛ_Ø Ɏ_Ɏ Ħ_Ħ Δ_4 ⳨) ☨_₮ Δ_4 ⳨_3 Ⱡ_Ⱡ Ꚛ_Ҩ Ꙋ_Ц ⳨_3 Ꚛ_Ҩ Ꙋ_Ц ⳨3 ⸵ ⸵ ⟫\n\n☨₮ ⳨3 Δ_4 ⸸Ⱡ Ꚛ_Ø ₿₿ ⳨3 Ⱡ_Ⱡ ⳨3 ₦₦ ⸱ ₫₫ ҂1 ⳨) ☾¢ Ꙋ_Ц Ⱡ_Ⱡ Ꝕ_Ƥ Δ_4 Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ⸸Ⱡ ҂1 ₫₫ ⳨3 Ꝕ_Ƥ ⳨3 ₦₦ ₫₫ ⳨3 ₦₦ ☾¢ ҂1 Δ_4 ⸱ Ꝕ_Ƥ Δ_4 Ɽ_Ɽ ⳨3 ☾¢ ⳨3 ҂1 ₦₦ ☾¢ Ⱡ_Ⱡ Ꙋ_Ц ⳨) Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨_3 ⸸_Ⱡ ⳨3 ⳨V Ꚛ_Ø Ⱡ_Ⱡ ⳨V ҂1 Ⱡ_Ⱡ Ꚛ_Ø ☾¢ Δ_4 ⸱ Ꝕ_Ƥ Ꚛ_Ø Ɽ_Ɽ ₣₣ Δ_4 ⳨V Ꚛ_Ø Ɽ_Ɽ Ħ_Ħ Δ_4 乙_乙 ⸸Ⱡ ⳨3 ⳨) Δ_4 ₿₿ ⳨3 Ɽ_Ɽ ⳨) ҂1 Ħ_Ħ ҂1 ☾¢ ⳨3 Δ_4 Ⱡ_Ⱡ Ꮹ₲ Ꚛ_Ø Ꚛ_Ҩ Ꙋ_Ц ⳨3 ☨₮ ⳨3 ҂1 ₦₦ ☾¢ Ꚛ_Ø ⸸Ⱡ Ꚛ_Ø ₫₫ Δ_4 Ɽ_Ɽ Δ_4 ⸱ Ꝕ_Ƥ Ꙋ_Ц ⳨3 ₫₫ Ꚛ_Ø ☾¢ Δ_4 ⸸Ⱡ ₿₿ ҂1 Δ_4 Ɽ_Ɽ Ꝕ_Ƥ Δ_4 Ɽ_Ɽ Δ_4 ☨₮ ҂1\n\n⳨3 ⳨) ☨₮ Ꚛ_Ø ⳨3 ⳨) Ɽ_Ɽ ҂1 ₫₫ ҂1 ☾¢ Ꙋ_Ц Ⱡ_Ⱡ Ꚛ_Ø ⸱ ⸸Ⱡ ⳨3 ⳨3 ⳨) ☨₮ Ꚛ_Ø Ɏ_Ɏ ⸸Ⱡ ⳨3 Δ_4 ₦₦ ₫₫ Ꚛ_Ø Ꝕ_Ƥ ⳨3 Ɽ_Ɽ Ꚛ_Ø ⳨3 ₦₦ ⳨) ⳨3 Ɽ_Ɽ ҂1 Ꚛ_Ø ⳨3 ⳨) ☨₮ Ꚛ_Ø Ⱡ_Ⱡ Ꚛ_Ø ☨₮ ⳨3 ₦₦ ҂1 Δ_4 ₿₿ ҂1 ⳨3 ₦₦ Ꮹ₲ Ꙋ_Ц Δ_4 Ɽ_Ɽ ₫₫ Δ_4 ₫₫ Ꚛ_Ø Ꙋ_Ц ₦₦ Ꙋ_Ц Ⱡ_Ⱡ Ꚛ_Ø ⳨) ⳨_V Ꚛ_Ø Ɏ_Ɏ Δ_4 ⸸Ⱡ Δ_4 ☨₮ Δ_4 Ɽ_Ɽ";
+const REDACTED = /\[WITHHELD/.test(CT);
+
+/* ---------- visualizer ---------- */
+const vis = document.getElementById('vis');
+const fold = ch => ch === 'ñ' || ch === 'Ñ' ? 'ñ' : ch.normalize('NFD')[0].toLowerCase();
+function keyOf(tok){ const d = VIS.dec[tok]; return d === undefined ? '' : d; }
+VIS.paras.forEach(words => {
+  const p = document.createElement('div'); p.className = 'para';
+  words.forEach(w => {
+    const g = document.createElement('span'); g.className = 'w';
+    w.forEach(([tok, ch]) => {
+      const c = document.createElement('span'); c.className = 'c';
+      if (tok.startsWith('[WITHHELD')) {
+        c.classList.add('wd');
+        c.innerHTML = '<span class="wh">[' + tok.split(':')[1].replace(']', '') + ' symbols withheld]</span>';
+      } else {
+        c.dataset.k = keyOf(tok);
+        c.title = tok + '  =  ' + ch;
+        const b = document.createElement('b'); b.textContent = tok;
+        const i = document.createElement('i'); i.textContent = ch;
+        c.append(b, i);
+      }
+      g.append(c);
+    });
+    p.append(g);
+  });
+  vis.append(p);
+});
+let pinned = null;
+const info = document.getElementById('hlinfo');
+function highlight(k){
+  vis.querySelectorAll('.c.hl').forEach(e => e.classList.remove('hl'));
+  document.querySelectorAll('#key tr.on').forEach(e => e.classList.remove('on'));
+  if (!k) { info.textContent = ''; return; }
+  const hits = vis.querySelectorAll('.c[data-k="' + CSS.escape(k) + '"]');
+  hits.forEach(e => e.classList.add('hl'));
+  const row = document.querySelector('#key tr[data-l="' + CSS.escape(k) + '"]');
+  if (row) row.classList.add('on');
+  info.textContent = '“' + k + '”: ' + hits.length + ' shown';
+}
+vis.addEventListener('mouseover', e => { const c = e.target.closest('.c'); if (c && c.dataset.k) highlight(c.dataset.k); });
+vis.addEventListener('mouseleave', () => highlight(pinned));
+document.querySelectorAll('#key tr[data-l]').forEach(r => r.addEventListener('click', () => {
+  pinned = pinned === r.dataset.l ? null : r.dataset.l; highlight(pinned);
+  if (pinned) document.getElementById('visualizer').scrollIntoView({behavior:'smooth'});
+}));
+document.querySelectorAll('#visualizer .ctrl button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#visualizer .ctrl button').forEach(x => x.classList.toggle('on', x === b));
+  vis.className = b.dataset.m === 'both' ? '' : b.dataset.m;
+}));
+
+/* ---------- chart ---------- */
+(function(){
+  const W = 1000, H = 300, ml = 40, mr = 8, mt = 22, mb = 46;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const ymax = 20, n = CHART.length, gw = pw / n, bw = Math.min(14, (gw - 8) / 2);
+  const y = v => mt + ph - (v / ymax) * ph;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Bar chart: token share in the message versus typical Spanish letter share, per letter');
+  const el = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  for (let v = 0; v <= ymax; v += 5) {
+    svg.append(el('line', {x1: ml, x2: W - mr, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1}));
+    const t = el('text', {x: ml - 6, y: y(v) + 4, 'text-anchor': 'end'}); t.textContent = v + '%'; svg.append(t);
+  }
+  const bar = (x, v, color) => {
+    const top = y(v), base = y(0), h = Math.max(0, base - top), r = Math.min(4, h, bw / 2);
+    const d = `M${x},${base} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${base} Z`;
+    return el('path', {d, fill: color});
+  };
+  const tip = document.getElementById('tip'), box = document.getElementById('chartbox');
+  CHART.forEach((d, i) => {
+    const gx = ml + i * gw, x0 = gx + (gw - (2 * bw + 2)) / 2;
+    svg.append(bar(x0, d.obs, 'var(--series-1)'));
+    svg.append(bar(x0 + bw + 2, d.exp, 'var(--series-2)'));
+    const t = el('text', {x: gx + gw / 2, y: H - mb + 16, 'text-anchor': 'middle', class: 'xl'}); t.textContent = d.l; svg.append(t);
+    const t2 = el('text', {x: gx + gw / 2, y: H - mb + 32, 'text-anchor': 'middle'}); t2.textContent = d.n; svg.append(t2);
+    const hit = el('rect', {x: gx, y: mt, width: gw, height: ph + 36, class: 'hit'});
+    hit.addEventListener('mousemove', ev => {
+      tip.innerHTML = `<b>${d.l}</b> = <span class="t">${d.tok}</span><br>${d.n} tokens · ${d.obs.toFixed(1)}% here<br>Spanish typical: ${d.exp.toFixed(2)}%`;
+      tip.style.display = 'block';
+      const r = box.getBoundingClientRect();
+      let left = ev.clientX - r.left + 14; if (left > r.width - 190) left -= 210;
+      tip.style.left = left + 'px'; tip.style.top = (ev.clientY - r.top - 10) + 'px';
+    });
+    hit.addEventListener('mouseleave', () => tip.style.display = 'none');
+    svg.append(hit);
+  });
+  // direct labels on the first group
+  const d0 = CHART[0], gx0 = ml + (gw - (2 * bw + 2)) / 2;
+  const l1 = el('text', {x: gx0 + bw + 8, y: y(d0.obs) - 6}); l1.textContent = '← in this message';
+  const l2 = el('text', {x: gx0 + 2 * bw + 8, y: y(d0.exp) - 5}); l2.textContent = '← typical Spanish';
+  svg.append(l1, l2);
+  const ax = el('text', {x: ml - 6, y: H - mb + 32, 'text-anchor': 'end'}); ax.textContent = 'n ='; svg.append(ax);
+  document.getElementById('chart').append(svg);
+})();
+
+/* ---------- encoder / decoder ---------- */
+const encin = document.getElementById('encin'), encout = document.getElementById('encout'), dropsp = document.getElementById('dropsp');
+function encode(){
+  const out = [];
+  for (const line of encin.value.split('\n')) {
+    const toks = [];
+    for (const ch of line) {
+      if (/\s/.test(ch)) { if (!dropsp.checked) toks.push(' '); continue; }
+      const f = /[a-zñáéíóúü]/i.test(ch) ? fold(ch) : ch;
+      toks.push(ENC[f] || ENC[ch] || '[' + ch + ']');
+    }
+    out.push(toks.join(' '));
+  }
+  encout.textContent = out.join('\n');
+}
+encin.addEventListener('input', encode); dropsp.addEventListener('change', encode); encode();
+const decin = document.getElementById('decin'), decout = document.getElementById('decout');
+function decode(){
+  decout.textContent = decin.value.split('\n').map(line => line.trim().split(/\s+/).filter(Boolean).map(t => {
+    if (t.startsWith('[WITHHELD')) return ' […] ';
+    const v = DEC[t.replace(/_/g, '').replace('†', '⸸').replace(';', '⸵')]; return v === undefined ? '[' + t + ']' : v;
+  }).join('')).join('\n');
+}
+decin.addEventListener('input', decode);
+document.getElementById('loadct').addEventListener('click', () => { decin.value = CT; decode(); });
+/* ---------- draw ⸸ and ⸵ (no glyph in most desktop fonts) as rotated † and ; ---------- */
+(function(){
+  const MAP = {'⸸': '†', '⸵': ';'};
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n =>
+    /[⸸⸵]/.test(n.nodeValue) && !n.parentElement.closest('script,textarea,#encout,#decout') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const frag = document.createDocumentFragment();
+    n.nodeValue.split(/([⸸⸵])/).forEach(part => {
+      if (MAP[part]) { const s = document.createElement('span'); s.className = 'turn'; s.textContent = MAP[part]; s.title = part === '⸸' ? 'U+2E38 turned dagger' : 'U+2E35 turned semicolon'; frag.append(s); }
+      else if (part) frag.append(part);
+    });
+    n.replaceWith(frag);
+  });
+})();
+</script>
+</body>
+</html>

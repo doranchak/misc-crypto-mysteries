@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unusual symbol cipher (Spanish text): deciphered</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--muted:#667085;--line:#e5e1d8;--soft:#f3f0e8;
+  --accent:#7b3f8c;--blue:#2a6f97;--good:#2f7d4f;--good-soft:#e1f1e7;--warn:#a16207;--warn-soft:#fbefd0;
+  --hl:#fde68a;--series-1:#257de0;--series-2:#f47230;--grid:#e9e6df;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sym:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans",ui-sans-serif,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1b1f23;--ink:#e6e8ea;--muted:#9aa4af;--line:#2c333a;
+  --soft:#22272c;--accent:#d7a6e4;--blue:#6db3dc;--good:#6cc08b;--good-soft:#1c3025;--warn:#e0b050;--warn-soft:#3a3018;
+  --hl:#6b5512;--series-1:#338ced;--series-2:#e76624;--grid:#2a3036}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:0 22px}
+header{padding-top:28px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:21px;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 6px}
+section{margin-top:42px}
+a{color:var(--blue)}
+.sub{color:var(--muted);font-size:14px}
+.status{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid var(--good);border-radius:6px;padding:5px 10px;font-weight:600;margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.tk{font-family:var(--sym)}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:14px}
+nav.toc{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;font-size:14px}
+nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:30px}
+@media (max-width:700px){nav.toc ol{columns:1}}
+.cn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;font-size:14px;margin-top:16px}
+.wh{background:var(--soft);color:var(--muted);border:1px dashed var(--muted);border-radius:4px;padding:0 4px;font-style:normal}
+.letter{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 22px}
+.letter p{margin:12px 0}
+.letter.es{font:17px/1.7 Georgia,"Times New Roman",serif}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.twocol{grid-template-columns:1fr}}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 6px}
+ul.notes li{margin:6px 0}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;vertical-align:bottom}
+tr:last-child td{border-bottom:0}
+td.L{font:700 19px var(--mono);color:var(--accent);text-align:center;width:40px}
+td.tk{font-size:20px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.what{font-size:13.5px}
+#key tr[data-l]{cursor:pointer}
+#key tr.on td{background:var(--hl)}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.tag.prob{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.cv{width:100%}
+.cv td:first-child{width:130px;font-weight:600}
+.cv .ok{color:var(--good)} .cv .pr{color:var(--warn)}
+/* chart */
+.viz-root{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative}
+.legend{display:flex;gap:20px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#chart svg{display:block;width:100%;height:auto}
+#chart text{fill:var(--muted);font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#chart text.xl{fill:var(--ink);font-weight:600}
+#chart .hit{fill:transparent}
+#chart .hit:hover{fill:var(--soft);opacity:.7}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px #0002;display:none;white-space:nowrap}
+.tip .t{font-family:var(--sym);font-size:16px}
+/* visualizer */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.ctrl button{font:13px inherit;padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctrl button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#vis{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;max-height:620px;overflow:auto}
+#vis .para{display:flex;flex-wrap:wrap;gap:10px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+#vis .para:last-child{border-bottom:0}
+#vis .w{display:inline-flex;gap:1px}
+#vis .c{display:inline-flex;flex-direction:column;align-items:center;min-width:16px;padding:1px 2px;border-radius:4px;cursor:default}
+#vis .c b{font:400 14px var(--sym);white-space:nowrap}
+#vis .c i{font:600 14px var(--mono);font-style:normal;color:var(--accent)}
+#vis .c.hl{background:var(--hl)}
+.turn{display:inline-block;transform:rotate(180deg)}
+#vis .c.wd{flex-direction:row;padding:2px 6px}
+#vis.tokens .c i,#vis.letters .c b{display:none}
+#vis.tokens .para{gap:6px 6px} #vis.tokens .w{gap:6px}
+#vis.letters .w{gap:0} #vis.letters .c{min-width:0;padding:0}
+#vis.letters .c i{font:16px Georgia,serif;color:var(--ink)}
+/* coder */
+textarea{width:100%;min-height:110px;font:15px var(--sym);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.coder label{font-size:13px;color:var(--muted)}
+pre.tx{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:15px/1.7 var(--sym);max-height:360px;overflow:auto}
+figure{margin:0}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+figure figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+footer{max-width:1100px;margin:50px auto 60px;padding:0 22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>“Unusual symbol cipher (Spanish text)”: deciphered</h1>
+<div class="sub">Source: <a href="https://www.reddit.com/r/codes/comments/1yv67s9/title_can_anyone_help_me_decode_this_unusual/">“Can anyone help me decode this unusual symbol cipher? (Spanish text)”</a>,
+r/codes, posted 2026-12-27 by <a href="https://www.reddit.com/user/Alarming_Cup9592/">u/Alarming_Cup9592</a>.
+The poster found it in a Canva document titled «Ariannita chan los kiere a todos» (“Ariannita-chan loves you all”) and does not know who wrote it.</div>
+<div class="status">Solved: one look-alike symbol token per Spanish letter, word spaces removed</div>
+%%CONTENT_NOTE%%
+<nav class="toc"><b>Contents</b>
+<ol>
+<li><a href="#answer">What it says</a></li>
+<li><a href="#method">The method in one paragraph</a></li>
+<li><a href="#confidence">Confirmed vs. guessed</a></li>
+<li><a href="#key">Full key table</a></li>
+<li><a href="#freq">Frequency check</a></li>
+<li><a href="#visualizer">Visualizer: symbols over letters</a></li>
+<li><a href="#coder">Encoder / decoder</a></li>
+<li><a href="#how">How it was solved</a></li>
+<li><a href="#original">Original screenshot and transcription</a></li>
+<li><a href="#sources">Sources, people, files</a></li>
+</ol></nav>
+</header>
+<main>
+
+<section id="answer">
+<h2>What it says</h2>
+<p class="muted small">Word breaks and accents are mine: the cipher has no spaces and no accent marks (only Ñ has its own symbol). Spelling slips by the writer are kept (<i>derrepente</i>, <i>dijieron</i>, <i>gillete</i>, <i>avertelo contando</i>, <i>pensando de ti</i>).</p>
+<div class="twocol">
+<div><p class="lbl">Spanish (decrypted)</p><div class="letter es">
+%%ANSWER_ES%%
+</div></div>
+<div><p class="lbl">English (my translation)</p><div class="letter">
+%%ANSWER_EN%%
+</div></div>
+</div>
+<ul class="notes small">
+<li><b>Opening words.</b> The first eleven symbols read literally <i>amio e ue legué</i>, which is not Spanish. The rest of the sentence (“…a tenerle celos a tus amigas”) and the writer's later <i>admito que quería</i> make <b>“Admito que llegué”</b> (“I admit I came to…”) the likely intent, with <i>d</i>, <i>t</i>, <i>q</i> and one <i>l</i> missing. The very first symbol is also malformed (Δ_.- instead of Δ_4). This is a guess.</li>
+<li><b>⸮w⸮ and ;;</b> are emoticons. ⸮⸮ Щ_Щ ⸮⸮ is the only place a W appears, and “;;” (two turned semicolons) is a crying face. <i>unu</i> in the last line is the sad face common in Latin-American chat.</li>
+<li><b>Dialect.</b> <i>Estar hasta el queque</i> (“to be fed up / in a mess”), <i>topar</i> (“to run into”), <i>colegio</i> and <i>recreos</i> point to Chilean Spanish (a guess).</li>
+<li><i>Me estoy meando</i>, literally “I'm wetting myself”, is said here of laughing or nerves; <i>los voy a matar</i> (“I'm going to kill you all”) is a joke at the friends who found the message.</li>
+</ul>
+</section>
+
+<section id="method">
+<h2>The method in one paragraph</h2>
+<p>This is a plain <b>monoalphabetic substitution</b> with a home-made alphabet. Each Spanish letter is written as a short string of Unicode characters chosen to <i>look like</i> that letter. Many are borrowed from “fancy text” styles: currency signs (₦ N, ₫ D, ₿ B, ₣ F, ₲ G, ₮ T, ¢ C), stroked Latin letters (Ⱡ L, Ɽ R, Ħ H, Ɏ Y, ɉ J), faux-Cyrillic (Ц U, Ж X, Щ W), faux-Japanese (乙 Z) and leetspeak digits (4 A, 3 E, 1 I). Usually two characters, often the same one twice, sometimes joined by “_”. The tokens are separated by single spaces, the spaces between words are dropped, and the punctuation is swapped for look-alike marks (⸱ comma, ⸮¿ ¿, ‽? ?, ⸻ dash, ⟪ ⟫ guillemets). There is no key word, no shift and no transposition: once each token is matched to its letter, the text reads straight through.</p>
+</section>
+
+<section id="confidence">
+<h2>Confirmed vs. guessed</h2>
+<table class="cv">
+<tr><td class="ok">Confirmed</td><td>One token = one letter or punctuation mark. All %%N_TOKENS%% tokens decode with one fixed table into Spanish words, with no leftover symbols. The %%N_DISTINCT%% distinct strings in the post reduce to 26 letters + 6 punctuation marks + 2 emoticon parts; %%N_VARIANT%% of the strings are just the same token typed with or without “_” (⳨_3 = ⳨3, ☨_₮ = ☨₮, ⸸_Ⱡ = ⸸Ⱡ, ⳨_V = ⳨V, Ꮹ_₲ = Ꮹ₲) or the one-off Δ_.- for A.</td></tr>
+<tr><td class="ok">Confirmed</td><td>⳨3 and ⳨) are different letters (E and S), and so is ⳨V (V). A Reddit commenter suggested ⳨3/⳨) might be one glyph transcribed two ways; they are not, because merging them breaks every word that contains an S.</td></tr>
+<tr><td class="ok">Confirmed</td><td>The posted text matches the screenshot of the Canva page symbol for symbol in the places checked (first four lines, the «…» paragraph, the last four lines).</td></tr>
+<tr><td class="pr">Probable</td><td>Щ_Щ = W and the emoticon reading of ⸮⸮ Щ_Щ ⸮⸮ and ⸵ ⸵; the opening “Admito que llegué”; Chilean Spanish.</td></tr>
+<tr><td class="pr">Unknown</td><td>Who wrote it and who “Belén” is. The poster says they do not know who made the code.</td></tr>
+</table>
+</section>
+
+<section id="key">
+<h2>Full key table</h2>
+<p class="muted small">Counts are over the whole posted text (%%N_TOKENS%% tokens, %%N_LETTERS%% of them letters). “Share” is the letter's share of the %%N_LETTERS%% letters; “Spanish” is the typical share in Spanish text. K does not occur (the title's “kiere” is in plain text). Click a row to highlight that letter in the visualizer. Two marks, ⸸ (U+2E38 turned dagger, in M) and ⸵ (U+2E35 turned semicolon), are missing from most desktop fonts, so this page draws them as an upside-down † and ; (the text files and the encoder output keep the real characters).</p>
+<table id="keytab">
+<thead><tr><th>Letter</th><th>Token</th><th class="n">Count</th><th class="n">Share %</th><th class="n">Spanish %</th><th>Other spellings</th><th>What the characters are</th></tr></thead>
+<tbody id="key">
+%%KEY_ROWS%%
+</tbody></table>
+</section>
+
+<section id="freq">
+<h2>Frequency check</h2>
+<p class="muted small">Each token's share of the letters (blue) against the usual share of that letter in Spanish (orange), most frequent first. The match is close all the way down (⳨3 ≈ E, Δ_4 ≈ A, Ꚛ_Ø ≈ O, ⳨) ≈ S, ₦₦ ≈ N …). Hover for numbers; the key table above has the same figures.</p>
+<div class="viz-root" id="chartbox">
+<div class="legend"><span><i style="background:var(--series-1)"></i>Token share in this message</span><span><i style="background:var(--series-2)"></i>Typical share in Spanish</span></div>
+<div id="chart"></div>
+<div class="tip" id="tip"></div>
+</div>
+</section>
+
+<section id="visualizer">
+<h2>Visualizer: symbols over letters</h2>
+<p class="muted small">Every token of the post with its letter underneath, grouped into the words above. Hover a symbol to light up every copy of it. Click a key-table row to pin one.<!--R--> The withheld passage is the grey <span class="wh">[…]</span> box.<!--/R--></p>
+<div class="ctrl">
+<button data-m="both" class="on">Symbols + letters</button>
+<button data-m="tokens">Symbols only</button>
+<button data-m="letters">Letters only</button>
+<span class="muted small" id="hlinfo"></span>
+</div>
+<div id="vis"></div>
+</section>
+
+<section id="coder" class="coder">
+<h2>Encoder / decoder</h2>
+<div class="twocol">
+<div>
+<h3>Spanish → symbols</h3>
+<textarea id="encin">Te amo, ¿y tú?</textarea>
+<label><input type="checkbox" id="dropsp" checked> drop the spaces between words, as the original does</label>
+<pre class="tx" id="encout"></pre>
+</div>
+<div>
+<h3>Symbols → Spanish</h3>
+<textarea id="decin" placeholder="paste tokens separated by spaces"></textarea>
+<div class="ctrl"><button id="loadct">Load the posted text</button></div>
+<pre class="tx" id="decout"></pre>
+<p class="muted small">Accepts the “_” and no-“_” spellings. Unknown tokens come out in [brackets]. K is not in the key, and Щ_Щ for W is a guess (it occurs once).</p>
+</div>
+</div>
+</section>
+
+<section id="how">
+<h2>How it was solved</h2>
+<ol>
+<li><b>Tokenise.</b> The post is already a transcription: the poster pasted the Canva text into Reddit. Splitting on spaces gives %%N_TOKENS%% tokens and %%N_DISTINCT%% distinct strings. Six of them differ from a common token only by a “_” (or, once, “.-” for “4”), which leaves 26 + 8 classes. That is the size of an alphabet, so each token is a letter, not a syllable or a word.</li>
+<li><b>Frequencies.</b> The top tokens, ⳨3 (203), Δ_4 (126), Ꚛ_Ø (114), ⳨) (82) and ₦₦ (80), line up with Spanish E, A, O, S, N. The poster's hint “Spanish” and the look of the tokens agree (Δ_4 looks like A, ⳨3 like a reversed E, Ꚛ_Ø like O).</li>
+<li><b>QU.</b> Ꚛ_Ҩ (22×) is always followed by Ꙋ_Ц. In Spanish that can only be Q + U.</li>
+<li><b>Read by appearance.</b> Most remaining tokens are letter look-alikes (₦ N, ₫ D, Ɽ R, Ⱡ L, Ꝕ/Ƥ P, ☾¢ C, Ħ H, Ɏ Y, ₿ B, ₣ F, ₲ G, ɉ J, 乙 Z, Ñ Ñ, Ж X, ⳨V V). That leaves ☨₮ = T (tugrik sign), ҂1 = I and ⸸Ⱡ = M. Every one of these is confirmed by the words it makes: <i>mientras</i>, <i>ellas pueden verte durante todo el día</i>, <i>créeme que en serio</i>….</li>
+<li><b>Punctuation.</b> ⸱ falls exactly where commas go. ⸮¿ … ‽? brackets questions (<i>¿por qué…?</i>, <i>¿agosto?</i>). ⸻ marks the breaks in thought, and ⟪ ⟫ wrap the aside «lo siento pero…».</li>
+<li><b>Check.</b> The builder script re-decodes every token and checks it against the word-split text letter by letter, so the readable version on this page cannot drift from the cipher.</li>
+</ol>
+</section>
+
+<section id="original">
+<h2>Original screenshot and transcription</h2>
+<div class="twocol">
+<figure><a href="screenshot.webp"><img src="screenshot.webp" alt="Phone screenshot of the Canva page: title 'Ariannita chan los kiere a todos' above lines of symbol pairs" loading="lazy"></a>
+<figcaption>The poster's screenshot of the Canva page (Canva mobile editor, Spanish UI). The ⳨ of E, S and V shows like ₽ in Canva's font.</figcaption></figure>
+<div>
+<p class="muted small">The tokens as posted on Reddit (<a href="transcription.txt">transcription.txt</a>), one paragraph per line<!--R-->, with the withheld passage replaced by one <code>[WITHHELD:%%N_WITHHELD%%]</code> placeholder<!--/R-->.</p>
+<pre class="tx" id="ct">%%TRANSCRIPTION%%</pre>
+</div>
+</div>
+</section>
+
+<section id="sources">
+<h2>Sources, people, files</h2>
+<ul>
+<li>Post: <a href="https://www.reddit.com/r/codes/comments/1yv67s9/title_can_anyone_help_me_decode_this_unusual/">r/codes 1yv67s9</a> by <a href="https://www.reddit.com/user/Alarming_Cup9592/">u/Alarming_Cup9592</a>, 2026-12-27 23:33 UTC. It gives the full symbol text, the Canva document title, the expected language (Spanish), and says CacheSleuth and other automatic solvers failed.</li>
+<li>Comment by <a href="https://www.reddit.com/user/Right-Stage-1356/">u/Right-Stage-1356</a>: suggested counting distinct tokens and checking whether ⳨3/⳨) and Δ_4/Δ_.- are one symbol each. Counting was the right first step. ⳨3/⳨) turned out to be two letters, and Δ_4/Δ_.- one.</li>
+<li>Spanish letter frequencies: <a href="https://en.wikipedia.org/wiki/Letter_frequency">Wikipedia, “Letter frequency”</a> (Spanish column).</li>
+<li>Character names: Unicode Character Database (via Python <code>unicodedata</code>).</li>
+</ul>
+<h3>Files in this folder</h3>
+<ul>
+<li><a href="index.html">index.html</a>: this report</li>
+<li><a href="transcription.txt">transcription.txt</a>: the posted tokens<!--R--> (passage withheld)<!--/R--></li>
+<li><a href="readable.txt">readable.txt</a>: decrypt with word breaks and accents restored</li>
+<li><a href="translation.txt">translation.txt</a>: English translation</li>
+<li><a href="token_counts.json">token_counts.json</a>: count of every distinct token in the full post</li>
+<li><a href="screenshot.webp">screenshot.webp</a>: the poster's screenshot</li>
+<li><a href="build_report.py">build_report.py</a> + <a href="template.html">template.html</a>: rebuild this page and re-check the decryption</li>
+</ul>
+</section>
+</main>
+<footer>Deciphered 2026-12-28. Part of <a href="https://doranchak.github.io/misc-crypto-mysteries/">misc-crypto-mysteries</a>.</footer>
+
+<script>
+const VIS = %%VIS_JSON%%;
+const CHART = %%CHART_JSON%%;
+const DEC = %%DEC_JSON%%;
+const ENC = %%ENC_JSON%%;
+const CT = %%CT_JSON%%;
+const REDACTED = /\[WITHHELD/.test(CT);
+
+/* ---------- visualizer ---------- */
+const vis = document.getElementById('vis');
+const fold = ch => ch === 'ñ' || ch === 'Ñ' ? 'ñ' : ch.normalize('NFD')[0].toLowerCase();
+function keyOf(tok){ const d = VIS.dec[tok]; return d === undefined ? '' : d; }
+VIS.paras.forEach(words => {
+  const p = document.createElement('div'); p.className = 'para';
+  words.forEach(w => {
+    const g = document.createElement('span'); g.className = 'w';
+    w.forEach(([tok, ch]) => {
+      const c = document.createElement('span'); c.className = 'c';
+      if (tok.startsWith('[WITHHELD')) {
+        c.classList.add('wd');
+        c.innerHTML = '<span class="wh">[' + tok.split(':')[1].replace(']', '') + ' symbols withheld]</span>';
+      } else {
+        c.dataset.k = keyOf(tok);
+        c.title = tok + '  =  ' + ch;
+        const b = document.createElement('b'); b.textContent = tok;
+        const i = document.createElement('i'); i.textContent = ch;
+        c.append(b, i);
+      }
+      g.append(c);
+    });
+    p.append(g);
+  });
+  vis.append(p);
+});
+let pinned = null;
+const info = document.getElementById('hlinfo');
+function highlight(k){
+  vis.querySelectorAll('.c.hl').forEach(e => e.classList.remove('hl'));
+  document.querySelectorAll('#key tr.on').forEach(e => e.classList.remove('on'));
+  if (!k) { info.textContent = ''; return; }
+  const hits = vis.querySelectorAll('.c[data-k="' + CSS.escape(k) + '"]');
+  hits.forEach(e => e.classList.add('hl'));
+  const row = document.querySelector('#key tr[data-l="' + CSS.escape(k) + '"]');
+  if (row) row.classList.add('on');
+  info.textContent = '“' + k + '”: ' + hits.length + ' shown';
+}
+vis.addEventListener('mouseover', e => { const c = e.target.closest('.c'); if (c && c.dataset.k) highlight(c.dataset.k); });
+vis.addEventListener('mouseleave', () => highlight(pinned));
+document.querySelectorAll('#key tr[data-l]').forEach(r => r.addEventListener('click', () => {
+  pinned = pinned === r.dataset.l ? null : r.dataset.l; highlight(pinned);
+  if (pinned) document.getElementById('visualizer').scrollIntoView({behavior:'smooth'});
+}));
+document.querySelectorAll('#visualizer .ctrl button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#visualizer .ctrl button').forEach(x => x.classList.toggle('on', x === b));
+  vis.className = b.dataset.m === 'both' ? '' : b.dataset.m;
+}));
+
+/* ---------- chart ---------- */
+(function(){
+  const W = 1000, H = 300, ml = 40, mr = 8, mt = 22, mb = 46;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const ymax = 20, n = CHART.length, gw = pw / n, bw = Math.min(14, (gw - 8) / 2);
+  const y = v => mt + ph - (v / ymax) * ph;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Bar chart: token share in the message versus typical Spanish letter share, per letter');
+  const el = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  for (let v = 0; v <= ymax; v += 5) {
+    svg.append(el('line', {x1: ml, x2: W - mr, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1}));
+    const t = el('text', {x: ml - 6, y: y(v) + 4, 'text-anchor': 'end'}); t.textContent = v + '%'; svg.append(t);
+  }
+  const bar = (x, v, color) => {
+    const top = y(v), base = y(0), h = Math.max(0, base - top), r = Math.min(4, h, bw / 2);
+    const d = `M${x},${base} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${base} Z`;
+    return el('path', {d, fill: color});
+  };
+  const tip = document.getElementById('tip'), box = document.getElementById('chartbox');
+  CHART.forEach((d, i) => {
+    const gx = ml + i * gw, x0 = gx + (gw - (2 * bw + 2)) / 2;
+    svg.append(bar(x0, d.obs, 'var(--series-1)'));
+    svg.append(bar(x0 + bw + 2, d.exp, 'var(--series-2)'));
+    const t = el('text', {x: gx + gw / 2, y: H - mb + 16, 'text-anchor': 'middle', class: 'xl'}); t.textContent = d.l; svg.append(t);
+    const t2 = el('text', {x: gx + gw / 2, y: H - mb + 32, 'text-anchor': 'middle'}); t2.textContent = d.n; svg.append(t2);
+    const hit = el('rect', {x: gx, y: mt, width: gw, height: ph + 36, class: 'hit'});
+    hit.addEventListener('mousemove', ev => {
+      tip.innerHTML = `<b>${d.l}</b> = <span class="t">${d.tok}</span><br>${d.n} tokens · ${d.obs.toFixed(1)}% here<br>Spanish typical: ${d.exp.toFixed(2)}%`;
+      tip.style.display = 'block';
+      const r = box.getBoundingClientRect();
+      let left = ev.clientX - r.left + 14; if (left > r.width - 190) left -= 210;
+      tip.style.left = left + 'px'; tip.style.top = (ev.clientY - r.top - 10) + 'px';
+    });
+    hit.addEventListener('mouseleave', () => tip.style.display = 'none');
+    svg.append(hit);
+  });
+  // direct labels on the first group
+  const d0 = CHART[0], gx0 = ml + (gw - (2 * bw + 2)) / 2;
+  const l1 = el('text', {x: gx0 + bw + 8, y: y(d0.obs) - 6}); l1.textContent = '← in this message';
+  const l2 = el('text', {x: gx0 + 2 * bw + 8, y: y(d0.exp) - 5}); l2.textContent = '← typical Spanish';
+  svg.append(l1, l2);
+  const ax = el('text', {x: ml - 6, y: H - mb + 32, 'text-anchor': 'end'}); ax.textContent = 'n ='; svg.append(ax);
+  document.getElementById('chart').append(svg);
+})();
+
+/* ---------- encoder / decoder ---------- */
+const encin = document.getElementById('encin'), encout = document.getElementById('encout'), dropsp = document.getElementById('dropsp');
+function encode(){
+  const out = [];
+  for (const line of encin.value.split('\n')) {
+    const toks = [];
+    for (const ch of line) {
+      if (/\s/.test(ch)) { if (!dropsp.checked) toks.push(' '); continue; }
+      const f = /[a-zñáéíóúü]/i.test(ch) ? fold(ch) : ch;
+      toks.push(ENC[f] || ENC[ch] || '[' + ch + ']');
+    }
+    out.push(toks.join(' '));
+  }
+  encout.textContent = out.join('\n');
+}
+encin.addEventListener('input', encode); dropsp.addEventListener('change', encode); encode();
+const decin = document.getElementById('decin'), decout = document.getElementById('decout');
+function decode(){
+  decout.textContent = decin.value.split('\n').map(line => line.trim().split(/\s+/).filter(Boolean).map(t => {
+    if (t.startsWith('[WITHHELD')) return ' […] ';
+    const v = DEC[t.replace(/_/g, '').replace('†', '⸸').replace(';', '⸵')]; return v === undefined ? '[' + t + ']' : v;
+  }).join('')).join('\n');
+}
+decin.addEventListener('input', decode);
+document.getElementById('loadct').addEventListener('click', () => { decin.value = CT; decode(); });
+/* ---------- draw ⸸ and ⸵ (no glyph in most desktop fonts) as rotated † and ; ---------- */
+(function(){
+  const MAP = {'⸸': '†', '⸵': ';'};
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n =>
+    /[⸸⸵]/.test(n.nodeValue) && !n.parentElement.closest('script,textarea,#encout,#decout') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const frag = document.createDocumentFragment();
+    n.nodeValue.split(/([⸸⸵])/).forEach(part => {
+      if (MAP[part]) { const s = document.createElement('span'); s.className = 'turn'; s.textContent = MAP[part]; s.title = part === '⸸' ? 'U+2E38 turned dagger' : 'U+2E35 turned semicolon'; frag.append(s); }
+      else if (part) frag.append(part);
+    });
+    n.replaceWith(frag);
+  });
+})();
+</script>
+</body>
+</html>
