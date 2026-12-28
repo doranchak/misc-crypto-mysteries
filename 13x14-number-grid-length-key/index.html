@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Found a 13x14 Number Grid” (r/codes 8y1ffl): solved, CONGRATS from a length-key row</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --key:#ffe3c4; --keyb:#c9792a; --msg:#d6e4ff; --msgb:#3f69c2; --const:#efe6fb; --constb:#8a5cc7;
+    --alt:#ffd0d0; --decoy:#f1f1ec; --decoyfg:#9a9a92;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --key:#5a3b17; --keyb:#e0a060; --msg:#24385e; --msgb:#8fb4ff; --const:#33284a; --constb:#b896f0;
+      --alt:#6a2a2a; --decoy:#232427; --decoyfg:#6f6f69; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:30px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .answer .pt{font-family:var(--mono);font-size:1.9rem;font-weight:700;letter-spacing:.12em;margin-top:4px}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.92rem;margin:12px 0}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m{font-family:var(--mono);white-space:pre}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0}
+  .src{font-family:var(--mono);font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .toc{columns:2;column-gap:30px;font-size:.95rem}
+  @media (max-width:700px){.toc{columns:1}}
+  /* grid */
+  .gridwrap{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .grid{display:grid;grid-template-columns:34px repeat(13,30px);gap:3px;font-family:var(--mono);user-select:none}
+  .grid .c{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:1rem;position:relative}
+  .grid .rl{color:var(--muted);font-size:.75rem;display:flex;align-items:center;justify-content:flex-end;padding-right:5px;cursor:pointer}
+  .grid .rl.sel{color:var(--accent);font-weight:700}
+  .grid .c.decoy{background:var(--decoy);color:var(--decoyfg)}
+  .grid .c.key{background:var(--key);border-color:var(--keyb);font-weight:700}
+  .grid .c.msg{background:var(--msg);border-color:var(--msgb);font-weight:700}
+  .grid .c.const{background:var(--const);border-color:var(--constb);color:var(--fg)}
+  .grid .c.alt{background:var(--alt);border-color:var(--warn);font-weight:700}
+  .grid .c.cs{border-left:3px solid var(--msgb)}
+  .grid .c.ce{border-right:3px solid var(--msgb)}
+  .grid .c.x{font-style:italic;color:var(--warn)}
+  .legend{font-size:.85rem;display:flex;flex-direction:column;gap:6px;min-width:220px}
+  .legend span.sw{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:6px;border:1px solid var(--line)}
+  .strip{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  .tk{display:flex;flex-direction:column;align-items:center;border:2px solid var(--msgb);background:var(--msg);border-radius:8px;padding:6px 8px;min-width:52px}
+  .tk.bad{border-color:var(--line);background:var(--decoy);color:var(--decoyfg)}
+  .tk .z{font-size:.7rem;color:var(--muted)}
+  .tk .d{font-family:var(--mono);font-size:1.25rem}
+  .tk .l{font-size:1.4rem;font-weight:800;color:var(--accent)}
+  .tk.bad .l{color:var(--decoyfg)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0;font-size:.92rem}
+  select,button,input[type=number]{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+  button{cursor:pointer} button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+  textarea,input[type=text]{width:100%;font-family:var(--mono);font-size:.95rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+  textarea{min-height:90px}
+  .out{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;white-space:pre-wrap;word-break:break-all}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.row2{grid-template-columns:1fr}}
+  .cm{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0}
+  .cm .who{font-size:.82rem;color:var(--muted)}
+  .small{font-size:.88rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>“Found a 13x14 Number Grid”: solved, <span class="mono">CONGRATS</span></h1>
+<div class="sub">r/codes post <a href="https://www.reddit.com/r/codes/comments/8y1ffl/found_a_13x14_number_grid_unsure_exactly_how_to/">8y1ffl</a> by u/FoldingPapers, 11 July 2018 (flair “Unsolved”). Report written 2026-12-28.</div>
+
+<div class="card answer">
+  <div class="label">Plaintext</div>
+  <div class="pt">CONGRATS</div>
+  <p style="margin-top:10px">Row 3 (the only row made of 0s, 1s and 2s) is a <b>length key</b>: <span class="mono">1 2 2 1 2 1 2 2</span>, padded with zeros. These are the digit counts of 8 letter numbers, and they add up to 13, the width of the grid. Cut row 9 into pieces of those sizes and it reads <span class="mono">3 | 15 | 14 | 7 | 18 | 1 | 20 | 19</span>, which is <b>C O N G R A T S</b> in A=1 … Z=26. The other 12 rows are decoys. Row 4 is π and row 10 is e, each with a few digits changed; the rest look like made-up random digits.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#post">The post</a></li>
+  <li><a href="#transcription">Transcription</a></li>
+  <li><a href="#solution">How it decodes</a></li>
+  <li><a href="#visualizer">Interactive visualizer</a></li>
+  <li><a href="#decoys">The other rows: π, e and filler</a></li>
+  <li><a href="#evidence">Why this is not a coincidence</a></li>
+  <li><a href="#x">The scribbled X</a></li>
+  <li><a href="#tool">Encoder / decoder</a></li>
+  <li><a href="#deadends">What was ruled out first</a></li>
+  <li><a href="#files">Files</a></li>
+  <li><a href="#credits">Sources and credits</a></li>
+</ol>
+
+<h2 id="post">1. The post</h2>
+<p>u/FoldingPapers found the grid while sorting the previous school year’s notebooks. They remembered “encoding a bunch of stuff for fun” but not how this one worked. The post opens with <span class="mono">V sbyybjrq gur ehyrf</span>, which is just the subreddit’s required ROT13 line (“I followed the rules”), not part of the puzzle.</p>
+<div class="cm"><div class="who">u/FoldingPapers, r/codes, 2018-07-11 (archived text, unedited)</div>
+<p>“So, at the start of summer vacation 2-ish weeks ago I decided to try and organize my notebooks from the previous year, quickly going through what was written in each one. In one of them I found this 13 x 14 Number grid which, while I can’t be certain it is one, I do remember encoding a bunch of stuff for fun, so I’m fairly sure this is one of the encoded things. I don’t have much idea what was going through my head at the time - I failed both at trying to remember how I encoded it and trying to crack it, so I’m leaving it here with the hopes of someone helping me out with it”</p></div>
+<p>The thread’s only comment is AutoModerator’s; nobody answered in 2018, and the post stayed “Unsolved”. There was no image, only the typed grid. The author’s note on row 3: “(the X was scribbled over, unreadable)”.</p>
+
+<h2 id="transcription">2. Transcription</h2>
+<p>14 rows × 13 columns, exactly as typed in the post (<a href="src/grid_transcription.txt">src/grid_transcription.txt</a>):</p>
+<div class="src">2 7 5 3 1 0 5 7 7 8 4 6 7
+5 9 7 0 8 9 9 8 2 3 6 0 7
+1 2 2 1 2 1 2 2 0 0 X 0 0
+3 2 4 6 5 9 2 6 5 3 5 8 8
+1 4 1 6 7 3 2 2 3 7 0 9 7
+1 3 1 5 3 8 1 6 6 4 1 2 1
+9 0 7 6 4 0 3 2 5 3 1 0 4
+5 7 9 4 0 4 9 0 1 8 8 9 6
+3 1 5 1 4 7 1 8 1 2 0 1 9
+7 1 8 2 8 1 8 2 7 4 5 9 0
+9 3 9 9 7 0 4 6 2 2 3 7 8
+6 0 6 4 5 3 7 1 5 1 6 1 1
+2 4 6 5 9 7 6 0 3 6 2 8 2
+1 9 1 5 9 8 6 2 8 7 3 2 9</div>
+
+<h2 id="solution">3. How it decodes</h2>
+<ol>
+  <li><b>Find the key row.</b> Row 3, <span class="mono">1 2 2 1 2 1 2 2 0 0 X 0 0</span>, is the only row that uses nothing but 0, 1 and 2. Its non-zero entries are <span class="mono">1 2 2 1 2 1 2 2</span>, and 1+2+2+1+2+1+2+2 = <b>13</b>, exactly one row of the grid. So they read as lengths: one 1-digit number, two 2-digit numbers, and so on. The zeros fill the rest of the row.</li>
+  <li><b>Cut the message row.</b> Applied to row 9, <span class="mono">3151471812019</span>:
+    <div class="strip" id="staticStrip"></div></li>
+  <li><b>Read the numbers as letters</b> (A=1, B=2 … Z=26): 3 15 14 7 18 1 20 19 = <b>CONGRATS</b>.</li>
+</ol>
+<p>Run-together A1Z26 can’t be split without help: <span class="mono">3151471812019</span> alone allows 16 different readings (<span class="mono">CONGAHATAI</span>, <span class="mono">CONGAHATS</span> …; see <a href="results/all_segmentations.txt">all_segmentations.txt</a>). The key row is what makes the split unambiguous, so the scheme is best called <b>A1Z26 with a length key, hidden among decoy rows</b>. A message that ends in CONGRATS suggests the grid was a puzzle for someone else to solve.</p>
+
+<h2 id="visualizer">4. Interactive visualizer</h2>
+<p>Choose which row to use as the key and which row to cut. Click a row label to cut that row. The key fits only row 9: forwards it gives CONGRATS, backwards the non-word IJUHQDOM. Every other row gives non-letters (<span class="mono">#</span>: a 0, a leading 0, or a number above 26).</p>
+<div class="controls">
+  <label>Key row <select id="vKey"></select></label>
+  <label>Cut row <select id="vRow"></select></label>
+  <label><input type="checkbox" id="vRev"> read the row backwards</label>
+  <label><input type="checkbox" id="vConst" checked> mark π / e rows</label>
+  <button id="vReset">Back to the solution</button>
+</div>
+<div class="gridwrap">
+  <div class="grid" id="vGrid"></div>
+  <div class="legend">
+    <div><span class="sw" style="background:var(--key);border-color:var(--keyb)"></span>key row (chunk lengths)</div>
+    <div><span class="sw" style="background:var(--msg);border-color:var(--msgb)"></span>row being cut (blue bar = chunk start)</div>
+    <div><span class="sw" style="background:var(--const);border-color:var(--constb)"></span>π / e decoy digit</div>
+    <div><span class="sw" style="background:var(--alt);border-color:var(--warn)"></span>digit changed from π / e</div>
+    <div><span class="sw" style="background:var(--decoy)"></span>other decoy digits</div>
+  </div>
+</div>
+<div class="strip" id="vStrip"></div>
+<div id="vVerdict" class="small"></div>
+
+<h2 id="decoys">5. The other rows: π, e and filler</h2>
+<p>Two decoy rows are famous constants with a few digits changed, presumably so they don’t stand out:</p>
+<table>
+<tr><th>row</th><th>grid</th><th>constant</th><th>changed digits</th></tr>
+<tr><td>4</td><td class="m">3246592653588</td><td class="m">3141592653589  (π)</td><td class="m">.2.6........8   10 of 13 equal</td></tr>
+<tr><td>10</td><td class="m">7182818274590</td><td class="m">7182818284590  (e = 2.718281828459…)</td><td class="m">........7....   12 of 13 equal</td></tr>
+</table>
+<p>No other row comes closer than 7 of 13 digits to any of 45 constants (π, e, √2 … √17, φ, ln 2, ln 10, γ, Catalan, ζ(3) and others) at any of the first 200 offsets. That is chance level for about 9,000 comparisons. The remaining ten decoy rows look made up:</p>
+<ul>
+  <li>The digits are close to uniform (outside row 3, each of 0–9 appears 13–23 times; χ² = 4.3 on 9 degrees of freedom). Run-together A1Z26 English would be very lopsided, with about 26% ones and 1% sevens.</li>
+  <li>Only 8 of the 120 adjacent pairs in the decoy rows repeat a digit, against 12 expected for random digits. People inventing “random” digits tend to avoid repeats. The effect here is weak (p ≈ 0.15), so it hints rather than proves.</li>
+  <li>Only rows 1, 4, 6, 9 and 14 can be split into letter numbers at all. In the others, a 0 follows a digit from 3 to 9, which no A1Z26 split can use. Of those five, only row 9 gives a word, under any split (<a href="results/all_segmentations.txt">every split of every row and column</a>).</li>
+</ul>
+<p>The key applied to every row, forwards and backwards (<a href="results/key_applied_to_every_row.txt">key_applied_to_every_row.txt</a>):</p>
+<div class="src" id="everyRow"></div>
+
+<h2 id="evidence">6. Why this is not a coincidence</h2>
+<ul>
+  <li>A 13-digit random row cut as 1-2-2-1-2-1-2-2 gives 8 valid letter numbers only if the three 1-digit chunks are non-zero and the five 2-digit chunks fall in 10–26: (9/10)³ × (17/100)⁵ ≈ <b>1 in 10,000</b>. On top of that, the 8 letters form a real English word.</li>
+  <li>The key’s non-zero entries add up to exactly the grid width (13). A length key has to do that; a random 0/1/2 row would hit it by chance only occasionally.</li>
+  <li>Of the 26 row readings (13 rows, each forwards and backwards), only row 9 gives 8 letter numbers. Forwards it spells CONGRATS; backwards it gives the non-word IJUHQDOM. Row 9 is mostly 1s, so it splits cleanly in both directions.</li>
+</ul>
+
+<h2 id="x">7. The scribbled X</h2>
+<p>If row 3 is a list of chunk lengths, it has to add up to 13 for the message row, and the eight lengths before the X already do. So the X cell must be <b>0</b>, like its four neighbours. What the writer first put there and then crossed out can’t be recovered from a typed transcription. A pointer to the message row (a 9?) would be a neat guess, but nothing supports it, so it stays a guess.</p>
+
+<h2 id="tool">8. Encoder / decoder</h2>
+<div class="row2">
+<div class="card">
+  <h3 style="margin-top:0">Encode</h3>
+  <label class="small">Message (letters A–Z; other characters are dropped)</label>
+  <input type="text" id="eText" value="CONGRATS">
+  <div class="controls">
+    <label>Width <input type="number" id="eW" value="13" min="4" max="40" style="width:64px"></label>
+    <label>Decoys before key <input type="number" id="eA" value="2" min="0" max="20" style="width:56px"></label>
+    <label>between <input type="number" id="eB" value="5" min="0" max="20" style="width:56px"></label>
+    <label>after <input type="number" id="eC" value="5" min="0" max="20" style="width:56px"></label>
+    <label><input type="checkbox" id="eConst" checked> π / e decoys</label>
+  </div>
+  <p class="small">The letters become A1Z26 numbers. They are packed into message rows of at most <i>width</i> digits; any gap is filled with random digits. Each message row gets its own key row of digit lengths, padded with 0s. Decoy rows (random digits, or π and e with 1–3 digits changed) go before, between and after. With the defaults and CONGRATS this has the same layout as the original grid.</p>
+  <button class="pri" id="eGo">Encode</button>
+  <div class="out" id="eOut" style="margin-top:8px"></div>
+  <div class="small" id="eInfo"></div>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Decode</h3>
+  <label class="small">Grid (one row per line; spaces optional; X counts as 0 in a key row)</label>
+  <textarea id="dGrid" rows="9"></textarea>
+  <div class="controls">
+    <label>Key row <input type="number" id="dK" min="1" style="width:60px" placeholder="auto"></label>
+    <label>Message row <input type="number" id="dM" min="1" style="width:60px" placeholder="auto"></label>
+  </div>
+  <p class="small">Leave the row numbers blank to search. Every row made only of 0/1/2 (and X) is a key candidate. Each key is tried first on the rows between it and the next key row, then, if none fits, on all other rows, forwards and backwards. A match is reported only when every chunk is a letter number. Forward matches are joined into a message at the end.</p>
+  <button class="pri" id="dGo">Decode</button>
+  <div class="out" id="dOut" style="margin-top:8px"></div>
+</div>
+</div>
+
+<h2 id="deadends">9. What was ruled out first</h2>
+<p>Before the length key turned up, these readings of the whole grid were tested and gave nothing above chance. Scripts are in <a href="work/explore/README.txt">work/explore/</a>.</p>
+<ul>
+  <li>Running keys from 45 constants (add, subtract, reverse-subtract; row, column, boustrophedon and reversed order; offsets 0–599), scored by A1Z26 pair validity and by digit-frequency skew. The best scores matched those of shuffled grids.</li>
+  <li>A periodic additive key of any length from 1 to 40, including 13, the grid width (column IC against shuffles).</li>
+  <li>Row 3, the π row or the e row (as written, or the true constants) used as an additive key on the other rows.</li>
+  <li>Arithmetic between rows: digit-wise and integer sums and differences, and row 3 as the carry row of a 2- or 3-row addition.</li>
+  <li>Hidden pictures (parity, &lt;5, primes, multiples of 3, single digits, grayscale) and a number-search for constants in 8 directions.</li>
+  <li>Each row as a base-26, base-27 or base-36 number; calculator spelling; row and column sums as ASCII; the 0/1/2 digits as Morse with the other digits as nulls; row 3 as the tens digits of 2-digit letter codes in a column.</li>
+  <li>OEIS and web searches for the rows: no matches.</li>
+</ul>
+
+<h2 id="files">10. Files</h2>
+<ul>
+  <li><a href="src/post_selftext.txt">src/post_selftext.txt</a>: the post text (PullPush archive copy); <a href="src/pullpush_submission_8y1ffl.json">pullpush_submission_8y1ffl.json</a>, <a href="src/pullpush_comments_8y1ffl.json">pullpush_comments_8y1ffl.json</a>: the raw archive records.</li>
+  <li><a href="src/grid_transcription.txt">src/grid_transcription.txt</a>: the grid.</li>
+  <li><a href="results/solution.txt">results/solution.txt</a>: the decryption; <a href="results/key_applied_to_every_row.txt">key_applied_to_every_row.txt</a>; <a href="results/all_segmentations.txt">all_segmentations.txt</a>; <a href="results/constant_rows.txt">constant_rows.txt</a>; <a href="results/stats.json">stats.json</a>.</li>
+  <li><a href="work/analyze.py">work/analyze.py</a>: reproduces every number quoted here from <span class="mono">src/</span> (<span class="mono">python3 -I work/analyze.py</span>); <a href="work/explore/README.txt">work/explore/</a>: the first-pass exploration scripts.</li>
+</ul>
+
+<h2 id="credits">11. Sources and credits</h2>
+<ul>
+  <li>Puzzle and transcription: u/FoldingPapers, “Found a 13x14 Number Grid - Unsure exactly how to crack”, r/codes, 2018-07-11, <a href="https://www.reddit.com/r/codes/comments/8y1ffl/found_a_13x14_number_grid_unsure_exactly_how_to/">reddit.com/r/codes/comments/8y1ffl</a>. The only reply was r/codes’ AutoModerator.</li>
+  <li>Archive copy of the post and comments: PullPush, <a href="https://api.pullpush.io/reddit/search/submission/?ids=8y1ffl">api.pullpush.io …?ids=8y1ffl</a> and <a href="https://api.pullpush.io/reddit/search/comment/?link_id=8y1ffl">…comment/?link_id=8y1ffl</a>.</li>
+  <li>Constants: computed with mpmath; π and e digits checked against the standard expansions.</li>
+  <li>Decryption: this report, 2026-12-28. The writer’s own key row is what solves it.</li>
+</ul>
+
+</main>
+<script>
+(function(){
+  'use strict';
+  const GRID = [
+    '2753105778467','5970899823607','1221212200X00','3246592653588','1416732237097','1315381664121','9076403253104',
+    '5794049018896','3151471812019','7182818274590','9399704622378','6064537151611','2465976036282','1915986287329'];
+  const PI = '3141592653589', E = '7182818284590';
+  const CONST = {3: PI, 9: E};   // 0-based row -> reference digits
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+  function sizesOf(keyRow) {
+    return Array.from(keyRow).map((c) => (c === 'X' ? 0 : +c)).filter((n) => n > 0);
+  }
+  function cut(row, sizes) {
+    const out = []; let p = 0;
+    for (const z of sizes) { out.push(row.slice(p, p + z)); p += z; }
+    return out;
+  }
+  function letterOf(chunk) {
+    if (!chunk || chunk[0] === '0' || /[^0-9]/.test(chunk)) return null;
+    const n = parseInt(chunk, 10);
+    return n >= 1 && n <= 26 ? A[n - 1] : null;
+  }
+  function stripHTML(chunks, sizes) {
+    return chunks.map((c, i) => {
+      const l = letterOf(c);
+      return `<div class="tk${l ? '' : ' bad'}"><span class="z">${sizes[i]} digit${sizes[i] > 1 ? 's' : ''}</span><span class="d">${esc(c || '–')}</span><span class="l">${l || '#'}</span></div>`;
+    }).join('');
+  }
+
+  // static strip in section 3
+  const S0 = sizesOf(GRID[2]);
+  $('staticStrip').innerHTML = stripHTML(cut(GRID[8], S0), S0);
+
+  // every-row table
+  (function () {
+    const lines = [];
+    GRID.forEach((r, i) => {
+      if (i === 2) return;
+      [['fwd', r], ['rev', Array.from(r).reverse().join('')]].forEach(([tag, s]) => {
+        const ch = cut(s, S0);
+        lines.push(`row ${String(i + 1).padStart(2)} ${tag}  ${s}   ${ch.map((c) => c.padStart(2)).join(' ')}   ${ch.map((c) => letterOf(c) || '#').join('')}`);
+      });
+    });
+    $('everyRow').textContent = lines.join('\n');
+  })();
+
+  // visualizer
+  const vKey = $('vKey'), vRow = $('vRow');
+  GRID.forEach((r, i) => {
+    vKey.add(new Option(`row ${i + 1}${/^[012X]+$/.test(r) ? ' (0/1/2 only)' : ''}`, i));
+    vRow.add(new Option(`row ${i + 1}`, i));
+  });
+  function render() {
+    const k = +vKey.value, m = +vRow.value, rev = $('vRev').checked, showC = $('vConst').checked;
+    const sizes = sizesOf(GRID[k]);
+    const starts = new Set(); let p = 0;
+    sizes.forEach((z) => { starts.add(p); p += z; });
+    let html = '';
+    GRID.forEach((r, i) => {
+      html += `<div class="rl${i === m ? ' sel' : ''}" data-row="${i}">${i + 1}</div>`;
+      Array.from(r).forEach((c, j) => {
+        let cls = 'c';
+        if (i === k) cls += ' key';
+        else if (i === m) {
+          cls += ' msg';
+          const pos = rev ? r.length - 1 - j : j;
+          if (starts.has(pos) && pos > 0) cls += rev ? ' ce' : ' cs';
+        } else if (showC && CONST[i]) cls += CONST[i][j] === c ? ' const' : ' alt';
+        else cls += ' decoy';
+        if (c === 'X') cls += ' x';
+        html += `<div class="${cls}" title="row ${i + 1}, column ${j + 1}${showC && CONST[i] && CONST[i][j] !== c ? ' (constant has ' + CONST[i][j] + ')' : ''}">${c}</div>`;
+      });
+    });
+    $('vGrid').innerHTML = html;
+    $('vGrid').querySelectorAll('.rl').forEach((el) => el.addEventListener('click', () => { vRow.value = el.dataset.row; render(); }));
+    const s = rev ? Array.from(GRID[m]).reverse().join('') : GRID[m];
+    if (!sizes.length) { $('vStrip').innerHTML = ''; $('vVerdict').textContent = 'That key row has no non-zero lengths.'; return; }
+    const chunks = cut(s, sizes);
+    $('vStrip').innerHTML = stripHTML(chunks, sizes);
+    const ok = chunks.every(letterOf);
+    const sum = sizes.reduce((a, b) => a + b, 0);
+    $('vVerdict').innerHTML = (sum !== s.length ? `Key lengths add up to ${sum}, not ${s.length}. ` : '') +
+      (ok ? `<b>All ${chunks.length} chunks are letters: ${chunks.map(letterOf).join('')}</b>` : `${chunks.filter((c) => !letterOf(c)).length} of ${chunks.length} chunks are not letter numbers.`);
+  }
+  vKey.value = 2; vRow.value = 8;
+  [vKey, vRow, $('vRev'), $('vConst')].forEach((el) => el.addEventListener('change', render));
+  $('vReset').addEventListener('click', () => { vKey.value = 2; vRow.value = 8; $('vRev').checked = false; render(); });
+  render();
+
+  // encoder
+  const PI_LONG = '31415926535897932384626433832795028841971693993751';
+  const E_LONG = '27182818284590452353602874713526624977572470936999';
+  const rnd = (n) => Math.floor(Math.random() * n);
+  function randomDigits(w) {
+    let s = '';
+    for (let i = 0; i < w; i++) { let d; do { d = rnd(10); } while (s && +s[s.length - 1] === d && Math.random() < 0.5); s += d; }
+    return s;
+  }
+  function constDecoy(src, w) {
+    const a = Array.from(src.slice(0, w).padEnd(w, '0'));
+    const n = 1 + rnd(3);
+    for (let t = 0; t < n; t++) { const j = rnd(w); let d; do { d = rnd(10); } while (String(d) === a[j]); a[j] = String(d); }
+    return a.join('');
+  }
+  function encode(text, w, nA, nB, nC, useConst) {
+    const letters = text.toUpperCase().replace(/[^A-Z]/g, '');
+    if (!letters) throw new Error('Type at least one letter.');
+    const nums = Array.from(letters).map((c) => String(c.charCodeAt(0) - 64));
+    const lines = []; let cur = [];
+    for (const n of nums) {
+      const len = cur.join('').length;
+      if (len + n.length > w) { lines.push(cur); cur = []; }
+      cur.push(n);
+    }
+    if (cur.length) lines.push(cur);
+    const consts = useConst ? [PI_LONG, E_LONG.slice(1)] : [];
+    let ci = 0;
+    const decoy = () => (ci < consts.length && Math.random() < 0.5 ? constDecoy(consts[ci++], w) : randomDigits(w));
+    const out = []; const roles = [];
+    for (const ln of lines) {
+      const msg = ln.join('');
+      const keyRow = ln.map((x) => x.length).join('').padEnd(w, '0');
+      const msgRow = msg + randomDigits(w - msg.length);
+      for (let i = 0; i < nA; i++) { out.push(decoy()); roles.push('decoy'); }
+      out.push(keyRow); roles.push('key');
+      for (let i = 0; i < nB; i++) { out.push(decoy()); roles.push('decoy'); }
+      out.push(msgRow); roles.push('message');
+      for (let i = 0; i < nC; i++) { out.push(decoy()); roles.push('decoy'); }
+    }
+    return { rows: out, roles };
+  }
+  $('eGo').addEventListener('click', () => {
+    try {
+      const w = +$('eW').value || 13;
+      const r = encode($('eText').value, w, +$('eA').value || 0, +$('eB').value || 0, +$('eC').value || 0, $('eConst').checked);
+      $('eOut').textContent = r.rows.map((x) => Array.from(x).join(' ')).join('\n');
+      const keys = [], msgs = [];
+      r.roles.forEach((role, i) => { if (role === 'key') keys.push(i + 1); if (role === 'message') msgs.push(i + 1); });
+      $('eInfo').textContent = `Key rows: ${keys.join(', ')}; message rows: ${msgs.join(', ')} (the i-th key row belongs to the i-th message row).`;
+      $('dGrid').value = $('eOut').textContent;
+    } catch (e) { $('eOut').textContent = e.message; }
+  });
+
+  // decoder
+  function parseGrid(t) {
+    return t.split(/\r?\n/).map((l) => l.replace(/[^0-9Xx?]/g, '').toUpperCase().replace(/\?/g, 'X')).filter(Boolean);
+  }
+  function tryPair(rows, k, m) {
+    const sizes = sizesOf(rows[k]);
+    const res = [];
+    for (const rev of [false, true]) {
+      const s = rev ? Array.from(rows[m]).reverse().join('') : rows[m];
+      const chunks = cut(s, sizes);
+      if (sizes.reduce((a, b) => a + b, 0) > s.length) continue;
+      const ls = chunks.map(letterOf);
+      res.push({ rev, chunks, text: ls.map((l) => l || '#').join(''), ok: ls.every(Boolean) });
+    }
+    return res;
+  }
+  $('dGo').addEventListener('click', () => {
+    const rows = parseGrid($('dGrid').value);
+    if (!rows.length) { $('dOut').textContent = 'Paste a grid first.'; return; }
+    const K = parseInt($('dK').value, 10), M = parseInt($('dM').value, 10);
+    const out = [];
+    if (K && M) {
+      if (!rows[K - 1] || !rows[M - 1]) { $('dOut').textContent = 'Row number out of range.'; return; }
+      for (const r of tryPair(rows, K - 1, M - 1)) out.push(`key row ${K}, row ${M}${r.rev ? ' backwards' : ''}: ${r.chunks.join(' | ')}  ->  ${r.text}`);
+    } else {
+      const keyRows = rows.map((r, i) => (/^[012X]+$/.test(r) && sizesOf(r).length ? i : -1)).filter((i) => i >= 0)
+        .filter((i) => !K || i === K - 1);
+      if (!keyRows.length) { $('dOut').textContent = 'No row made only of 0/1/2 found; give the key row number.'; return; }
+      const joined = [];
+      keyRows.forEach((k, ki) => {
+        const next = ki + 1 < keyRows.length ? keyRows[ki + 1] : rows.length;
+        const scan = (lo, hi) => {
+          const hits = [];
+          for (let m = lo; m < hi; m++) {
+            if (m === k || keyRows.includes(m) || (M && m !== M - 1)) continue;
+            for (const r of tryPair(rows, k, m)) if (r.ok) hits.push(Object.assign({ m }, r));
+          }
+          return hits;
+        };
+        let hits = scan(k + 1, next);
+        const local = hits.length > 0;
+        if (!local) hits = scan(0, rows.length);
+        hits.forEach((h) => out.push(`key row ${k + 1} -> row ${h.m + 1}${h.rev ? ' (backwards)' : ''}: ${h.chunks.join(' | ')}  ->  ${h.text}${local ? '' : '   [outside its block]'}`));
+        const f = hits.find((h) => !h.rev);
+        if (f) joined.push(f.text);
+      });
+      if (joined.length) out.push('', 'Message (first forward match per key row): ' + joined.join(''));
+      if (!out.length) out.push('No row gives letters in every chunk under any 0/1/2 key row.');
+    }
+    $('dOut').textContent = out.join('\n');
+  });
+  $('dGrid').value = GRID.map((r) => Array.from(r).join(' ')).join('\n');
+})();
+</script>
+</body>
+</html>

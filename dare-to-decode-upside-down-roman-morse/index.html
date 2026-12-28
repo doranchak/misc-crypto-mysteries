@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“I dare u to fully decode this to text”: upside-down, keyboard-shifted Roman numerals → Morse → hex → binary → octal, solved</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --c0:#f6d7c3; --c1:#cfe3f7; --c2:#d6efd0; --c3:#eedaf3; --sep:#ecece6;
+    --mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9a9a92; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --c0:#4a2e1e; --c1:#1e3550; --c2:#233f22; --c3:#3e2647; --sep:#26272a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:12px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .answer{background:var(--accent-bg);border-color:var(--accent)}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ct{font-family:var(--mono);font-size:.84rem;line-height:1.5;word-break:break-word;max-height:7.6em;overflow:auto}
+  .pt{font-weight:700;font-size:1.7rem;margin:4px 0 0;letter-spacing:.03em}
+  .pt .gone{color:var(--muted);font-weight:400}
+  .recipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:.88rem}
+  .recipe span.op{background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:600}
+  .recipe span.ar{color:var(--muted)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+  nav.toc{font-size:.92rem;margin:14px 0}
+  nav.toc ol{margin:4px 0 0 22px;columns:2;column-gap:28px}
+  table{border-collapse:collapse;width:100%;font-size:.88rem;margin:6px 0}
+  th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.m,th.m{font-family:var(--mono)}
+  td.r,th.r{text-align:right}
+  td.big{font-size:1.15rem}
+  td.clip{max-width:470px;font-family:var(--mono);font-size:.82rem;word-break:break-all}
+  details summary{cursor:pointer;color:var(--accent);font-size:.82rem}
+  details .full{font-family:var(--mono);font-size:.8rem;word-break:break-all;max-height:14em;overflow:auto;margin-top:4px}
+  a{color:var(--accent)}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  .tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+  @media (max-width:520px){.tables{grid-template-columns:1fr}}
+  .tables .card{margin:0}
+  /* visualizer */
+  .layers{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+  .layer .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+  .layer .hd b{color:var(--fg);font-size:.88rem}
+  .lay{font-family:var(--mono);font-size:.8rem;line-height:1.7;word-break:normal;overflow-wrap:anywhere;max-height:8.6em;overflow-y:auto}
+  .lay.big{font-size:1.7rem;line-height:1.35;max-height:none}
+  .lay span.c{border-radius:2px;cursor:pointer}
+  .lay span.k0{background:var(--c0)} .lay span.k1{background:var(--c1)} .lay span.k2{background:var(--c2)} .lay span.k3{background:var(--c3)}
+  .lay span.ku{background:repeating-linear-gradient(135deg,var(--sep),var(--sep) 3px,transparent 3px,transparent 6px)}
+  .lay span.ks{background:var(--sep);color:var(--muted)}
+  .layers.focus span.c{opacity:.22}
+  .layers.focus span.c.hl{opacity:1;outline:1.5px solid var(--fg)}
+  .layers.focus span.c.me{outline:2.5px solid var(--warn)}
+  .explain{font-size:.9rem;margin:8px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card);min-height:3.4em}
+  .explain .mono{font-size:.86rem}
+  .ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.9rem;margin:6px 0}
+  .ctrl input[type=text]{font-family:var(--mono);font-size:.95rem;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:150px}
+  /* tools */
+  textarea{width:100%;font-family:var(--mono);font-size:.86rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;align-items:center;font-size:.9rem}
+  button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .stage{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .stage .nm{font-size:.78rem;color:var(--muted)}
+  .stage .tx{font-family:var(--mono);font-size:.82rem;word-break:break-all;white-space:pre-wrap;max-height:8em;overflow:auto}
+  .stage.err{border-color:var(--warn);background:var(--warn-bg)}
+  .ok{color:var(--accent);font-weight:600} .bad{color:var(--warn);font-weight:600}
+  .odd{font-family:var(--mono);font-size:.95rem;letter-spacing:.12em}
+  footer{margin-top:40px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>&ldquo;I dare u to fully decode this to text&rdquo;: solved, but the post only holds the end of the sentence</h1>
+<p class="sub">The four &ldquo;words&rdquo; of the post (<code>ƆꓘZ</code>, <code>∩ƆꓘZ</code>, <code>∩∩ZZZ</code>, <code>∩∩ƆꓘZ</code>) are Roman numerals typed one key off and turned upside down. Peeling seven layers gives Morse, then hex, then binary, then octal code points, and finally the text <b>&ldquo;&hellip; 🐶.&rdquo;</b> The post was cut off: it holds only the last three characters of the sentence (a space, the dog-face emoji and a full stop), plus one bit of the character before them.</p>
+<p class="sub">Source: <a href="https://www.reddit.com/r/Decoders/comments/1yu0ac3/i_dare_u_to_fully_decode_this_to_text_hint_its/">r/Decoders &ldquo;I dare u to fully decode this to text. Hint it's just a sentence.&rdquo;</a>, a text post by <b>u/Winter_Ad_3308</b>, 2026-12-26 13:18 UTC. It had no comments when the page was saved (2026-12-28). Decoded here 2026-12-28.</p>
+
+<nav class="toc card">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#answer">Answer and recipe</a></li>
+    <li><a href="#cut">What is missing</a></li>
+    <li><a href="#peel">The layers, peeled</a></li>
+    <li><a href="#keys">Key tables</a></li>
+    <li><a href="#viz">Visualizer</a></li>
+    <li><a href="#found">How it was found</a></li>
+    <li><a href="#verify">Verification</a></li>
+    <li><a href="#tool">Encoder / decoder</a></li>
+    <li><a href="#generator">Cipher-generator types</a></li>
+    <li><a href="#files">Files and credits</a></li>
+  </ol>
+</nav>
+
+<h2 id="answer">Answer and recipe</h2>
+<div class="card answer">
+  <div class="label">Ciphertext (as posted: 1,643 space-separated tokens, 7,884 characters)</div>
+  <div class="ct" id="ctext"></div>
+  <div class="label" style="margin-top:14px">Plaintext (all that the post contains)</div>
+  <div class="pt"><span class="gone">&hellip;?</span> 🐶.</div>
+  <div style="font-size:.88rem;margin-top:2px">A space, U+1F436 DOG FACE, and a full stop. The <span class="mono">?</span> is a character whose code point is odd: only its last bit survives (see <a href="#cut">What is missing</a>).</div>
+  <div class="label" style="margin-top:14px">Recipe (encoding direction)</div>
+  <div class="recipe">
+    <span class="op">sentence</span><span class="ar">&rarr;</span>
+    <span class="op">1 octal code points</span><span class="ar">&rarr;</span>
+    <span class="op">2 binary</span><span class="ar">&rarr;</span>
+    <span class="op">3 hex</span><span class="ar">&rarr;</span>
+    <span class="op">4 Morse</span><span class="ar">&rarr;</span>
+    <span class="op">5 Roman numerals</span><span class="ar">&rarr;</span>
+    <span class="op">6 QWERTY one key left</span><span class="ar">&rarr;</span>
+    <span class="op">7 upside down</span>
+  </div>
+  <ol style="font-size:.88rem;margin-top:10px">
+    <li>Each character of the sentence becomes its Unicode code point in octal, without padding, codes separated by spaces (<code>🐶</code> = U+1F436 = <code>372066</code>).</li>
+    <li>Each character of that text becomes 8-bit binary, separated by spaces.</li>
+    <li>Each character of that text becomes 2-digit hex, separated by spaces. Only <code>30</code>, <code>31</code> and <code>20</code> (&ldquo;0&rdquo;, &ldquo;1&rdquo;, space) can occur.</li>
+    <li>That text is sent in International Morse: letters separated by a space, words (hex codes) by <code>&nbsp;/&nbsp;</code>.</li>
+    <li>Each Morse character becomes its decimal character code written as a Roman numeral, separated by spaces: <code>-</code>&nbsp;45&nbsp;=&nbsp;XLV, <code>.</code>&nbsp;46&nbsp;=&nbsp;XLVI, space&nbsp;32&nbsp;=&nbsp;XXXII, <code>/</code>&nbsp;47&nbsp;=&nbsp;XLVII.</li>
+    <li>Each letter is replaced by the key to its left on the QWERTY keyboard: I&rarr;U, V&rarr;C, L&rarr;K, X&rarr;Z.</li>
+    <li>The whole string is turned 180&deg;: written backwards with each letter replaced by an upside-down look-alike, U&rarr;∩, C&rarr;Ɔ, K&rarr;ꓘ (U+A4D8 LISU LETTER KHA), Z&rarr;Z.</li>
+  </ol>
+</div>
+
+<h2 id="cut">What is missing</h2>
+<div class="note"><b>The post is incomplete.</b> Read the right way up, its first unit is a lone hex digit <code>1</code>: the second half of the code <code>31</code>, whose first half is cut off. Every later unit is complete. Because the last step turns the text upside down, the start of the post is the <em>end</em> of the message. So the post holds the tail of a much longer ciphertext. The front of the sentence never made it into the post.</div>
+<ul>
+  <li><b>Where the cut is.</b> The posted part starts exactly at a token boundary, a Morse-letter boundary and a hex-digit boundary. It ends just before the space that follows the 7,884th character. A full re-encoding of any matching sentence has a space at that point. Each step except the last keeps the order of the text, and the last step reverses it. So the cut was made on the final upside-down text (by a tool&rsquo;s output limit, or by copying only part of it). It was not made on an earlier layer.</li>
+  <li><b>It was not Reddit&rsquo;s limit.</b> Reddit allows 40,000 characters in a text post. The whole ciphertext of a short sentence like <code>I love my dog 🐶.</code> would be <span id="lenEx1">36,808</span> characters, which still fits. A pangram plus the dog would be <span id="lenEx2">106,350</span>. Each letter of the sentence costs about 2,420 characters of ciphertext, a space or punctuation mark about 1,810, and the dog emoji 4,237. The post&rsquo;s 7,884 characters are exactly the space (1,812), 🐶 (4,237) and full stop (1,815), plus 20 characters from the cut-off unit.</li>
+  <li><b>One bit of the character before the space survives.</b> The orphan hex digit <code>1</code> is the code of the character &ldquo;1&rdquo; in the binary layer. That is the last bit of a byte, and the byte is the last octal digit of the character before the space. So that digit is odd (1, 3, 5 or 7), and the character&rsquo;s code point is odd. Printable ASCII candidates:<br>
+    <span class="odd" id="oddList"></span><br>
+    For example <code>dog 🐶.</code> (<code>g</code> = 147 octal) or <code>cute 🐶.</code> (<code>e</code> = 145) fit. A word ending in an even-coded letter such as <code>b</code>, <code>d</code>, <code>t</code> or <code>n</code> does not.</li>
+  <li><b>Nothing else of the sentence is recoverable</b> from this post. To read the rest, the OP would have to post the missing front part of the ciphertext.</li>
+</ul>
+
+<h2 id="peel">The layers, peeled</h2>
+<table>
+<thead><tr><th>#</th><th>Decoding step</th><th class="r">Length</th><th>Result</th></tr></thead>
+<tbody id="peelBody"></tbody>
+</table>
+<p style="font-size:.86rem;color:var(--muted)">The <code>?</code> in layers 5&ndash;7 stands for the unit whose front was cut off. Every other unit decodes without error. Layers 0&ndash;2 have the same 1,643 tokens, and layer 3 has one character per token.</p>
+
+<h2 id="keys">Key tables</h2>
+<div class="tables">
+  <div class="card">
+    <div class="label">The four tokens</div>
+    <table>
+      <thead><tr><th>Posted</th><th>Turned up</th><th>Key right</th><th class="r">Value</th><th>Char</th><th class="r">Count</th></tr></thead>
+      <tbody id="tokTable"></tbody>
+    </table>
+    <div style="font-size:.82rem;color:var(--muted)">&ldquo;Turned up&rdquo; reverses each token and replaces ∩&rarr;U, Ɔ&rarr;C, ꓘ&rarr;K. (The whole post is reversed too, so the tokens are also read last to first.)</div>
+  </div>
+  <div class="card">
+    <div class="label">Upside-down and keyboard steps (all letters used)</div>
+    <table>
+      <thead><tr><th>Roman letter</th><th>QWERTY key to its left</th><th>Turned 180&deg;</th></tr></thead>
+      <tbody>
+        <tr><td class="m big">I</td><td class="m big">U</td><td class="m big">∩ <span style="font-size:.75rem;color:var(--muted)">U+2229</span></td></tr>
+        <tr><td class="m big">V</td><td class="m big">C</td><td class="m big">Ɔ <span style="font-size:.75rem;color:var(--muted)">U+0186</span></td></tr>
+        <tr><td class="m big">L</td><td class="m big">K</td><td class="m big">ꓘ <span style="font-size:.75rem;color:var(--muted)">U+A4D8</span></td></tr>
+        <tr><td class="m big">X</td><td class="m big">Z</td><td class="m big">Z <span style="font-size:.75rem;color:var(--muted)">U+005A</span></td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:.82rem;color:var(--muted)">Codes up to 47 need only I, V, X and L, so no other letters appear. Rows: QWERTYUIOP / ASDFGHJKL / ZXCVBNM.</div>
+  </div>
+  <div class="card">
+    <div class="label">Morse for hex digits (layer 3 &rarr; 4)</div>
+    <table>
+      <thead><tr><th>Digit</th><th>Morse</th><th class="r">Count</th></tr></thead>
+      <tbody id="morseTable"></tbody>
+    </table>
+    <div style="font-size:.82rem;color:var(--muted)">All 16 hex digits are listed. Only 0&ndash;3 can occur, because the hex layer only ever encodes &ldquo;0&rdquo;, &ldquo;1&rdquo; and space.</div>
+  </div>
+  <div class="card">
+    <div class="label">Hex &rarr; binary layer &rarr; octal layer &rarr; text</div>
+    <table>
+      <thead><tr><th>Hex</th><th>Char</th><th class="r">Count</th></tr></thead>
+      <tbody id="hexTable"></tbody>
+    </table>
+    <table>
+      <thead><tr><th>Byte</th><th>Char</th><th class="r">Count</th></tr></thead>
+      <tbody id="byteTable"></tbody>
+    </table>
+    <table>
+      <thead><tr><th>Octal</th><th>Code point</th><th>Char</th></tr></thead>
+      <tbody id="octTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<h2 id="viz">Visualizer</h2>
+<p>Each row is one layer, from the plaintext (top) down to the post as written (bottom). Colours follow the plaintext character each piece came from. Grey pieces are separators added by a step, and hatched pieces belong to the cut-off character. Hover over (or tap) any piece to light up everything it came from and everything it became. Click to pin it. The bottom row runs backwards relative to the others (the upside-down step), so a highlight there appears at the mirrored end. Long rows scroll.</p>
+<div class="ctrl">
+  <label>Or encode your own text (up to 3 characters) <input type="text" id="vizIn" maxlength="6" placeholder="e.g. Hi!"></label>
+  <button id="vizGo">Show</button>
+  <button id="vizPost">Back to the post</button>
+</div>
+<div class="explain" id="explain">Hover over a piece of any row.</div>
+<div class="layers" id="layers"></div>
+
+<h2 id="found">How it was found</h2>
+<p><b>Four tokens.</b> The 1,643 tokens are only <code>ƆꓘZ</code> (798&times;), <code>∩ƆꓘZ</code> (377&times;), <code>∩∩ZZZ</code> (351&times;) and <code>∩∩ƆꓘZ</code> (117&times;). Four symbols, one of them a frequent separator, suggests Morse.</p>
+<p><b>A first, half-right reading.</b> Taking <code>ƆꓘZ</code> = dot, <code>∩ƆꓘZ</code> = dash, <code>∩∩ZZZ</code> = letter gap and <code>∩∩ƆꓘZ</code> = word gap decodes every group as a digit. The digits come in pairs: <code>52</code>, <code>42</code> and, every ninth pair, <code>53</code>. That looks like 8 bits and a byte break. With 52&nbsp;=&nbsp;0 and 42&nbsp;=&nbsp;1, read low bit first, the 13 bytes are <code>65 660273 04&nbsp;</code>: only digits and spaces, but read backwards, and the last unit stops after one digit. Bits backwards inside each byte means the whole string runs backwards. Both the dot/dash swap and the reversal turned out to have one cause, found next.</p>
+<p><b>The tokens are Roman numerals.</b> The tokens are 3, 4, 5 and 5 letters long, and the shorter ones are suffixes of the longer ones. That pattern matches the character codes of Morse&rsquo;s own symbols written as Roman numerals: <code>-</code> = 45 = XLV, <code>.</code> = 46 = XLVI, space = 32 = XXXII, <code>/</code> = 47 = XLVII. Line them up backwards and each Roman letter is always the same glyph: I&nbsp;=&nbsp;∩, V&nbsp;=&nbsp;Ɔ, L&nbsp;=&nbsp;ꓘ, X&nbsp;=&nbsp;Z. Those glyphs are upside-down U, C, K and Z, and U, C, K, Z are the keys just left of I, V, L, X on a QWERTY keyboard. Reading backwards also explains the reversal, because turning text upside down reverses it. It also explains the dot/dash swap: <code>ƆꓘZ</code> is really the dash (45) and <code>∩ƆꓘZ</code> the dot (46).</p>
+<p><b>Clean layers from there.</b> Reversed, with dots and dashes the right way round, the Morse gives hex codes <code>30</code>, <code>31</code>, <code>20</code> (&ldquo;0&rdquo;, &ldquo;1&rdquo;, space). These are 8-bit binary groups, high bit first, spelling <code>&nbsp;40 372066 56</code>. As octal Unicode code points these are a space, 🐶 (U+1F436) and a full stop. The half-right first reading had already shown these digits, just backwards: <code>65 660273 04</code>.</p>
+
+<h2 id="verify">Verification</h2>
+<ul>
+  <li>All 1,643 tokens are valid Roman numerals after the two letter steps. All Morse letters are valid. All hex codes and 8-bit groups decode, except the single cut-off unit at the front. Nothing is left over.</li>
+  <li><b>Re-encoding.</b> Encoding any sentence that ends in &ldquo;X 🐶.&rdquo;, where X has an odd code point, gives a ciphertext whose first 7,884 characters are identical to the post. This is checked by <code>solve.py</code> (X = g, e, a, y, o, !). It is also checked live on this page for every printable ASCII X: <span id="verifyOut"></span></li>
+  <li>The same check fails for X with an even code point (control: <code>b</code>). It also fails if the octal codes are zero-padded to 3 digits, or if the binary is written low bit first, so those details are pinned down too.</li>
+</ul>
+
+<h2 id="tool">Encoder / decoder</h2>
+<div class="card">
+  <div class="label">Encode a sentence</div>
+  <textarea id="encIn" rows="2">I love my dog 🐶.</textarea>
+  <div class="row"><button id="encGo">Encode</button><span id="encInfo" style="font-size:.85rem"></span></div>
+  <div id="encStages"></div>
+</div>
+<div class="card">
+  <div class="label">Decode a ciphertext (any part of one, as long as it starts at a token boundary)</div>
+  <textarea id="decIn" rows="4"></textarea>
+  <div class="row"><button id="decGo">Decode</button><button id="decPost">Load the post</button><span id="decInfo" style="font-size:.85rem"></span></div>
+  <div id="decStages"></div>
+</div>
+
+<h2 id="generator">Cipher-generator types</h2>
+<p>Every step was compared with the offline cipher generator in <code>kryptos/ciphers/cipher-generator</code>. Upside-down letters, keyboard shift, Morse and ASCII binary/hex were already there. These were added for this puzzle (in <code>js/ciphers_collection.js</code>, with tests in <code>scripts/test_ciphers_collection.js</code>):</p>
+<ul id="genList">
+  <li><b>Roman Numeral Character Codes</b> (<code>coll_roman_codes</code>): every character as its code number in Roman numerals, space-separated.</li>
+  <li><b>Code Points in Base N</b> (<code>coll_codepoints_base</code>): every character&rsquo;s Unicode code point, unpadded, in base 2, 8, 10 or 16. This differs from the existing ASCII Octal, which writes padded UTF-8 bytes and would turn 🐶 into four 3-digit groups.</li>
+  <li><b>Composite: Morse &rarr; Roman Numeral Codes &rarr; Keyboard Shift &rarr; Upside-Down Text</b> (<code>coll_c_morse_roman_keyboard_upside</code>): the four outer layers of this puzzle. The upside-down step here works on whole text and keeps spaces. Its decoder accepts both ⋊ and ꓘ for a turned K. The full seven-step chain turns one letter into about 2,000 characters, too long for the generator&rsquo;s 60&ndash;408-character samples, so the inner layers are left to the existing ASCII Binary/Hex types and the new code-point type.</li>
+</ul>
+
+<h2 id="files">Files and credits</h2>
+<ul>
+  <li><a href="source/ciphertext.txt">source/ciphertext.txt</a>: the post text, extracted from the saved Reddit page (the page itself is not kept: it is mostly ads and sidebar).</li>
+  <li><a href="solve.py">solve.py</a>: decoder, encoder and the re-encoding checks (<code>python3 solve.py</code>, or <code>python3 solve.py --encode "text"</code>).</li>
+  <li><a href="results/layers.txt">results/layers.txt</a> and <a href="results/layers.json">results/layers.json</a>: every layer in full.</li>
+  <li>Puzzle by <b>u/Winter_Ad_3308</b>, posted on <a href="https://www.reddit.com/r/Decoders/comments/1yu0ac3/i_dare_u_to_fully_decode_this_to_text_hint_its/">r/Decoders</a>. No one else had commented. The Arctic Shift and PullPush archives had no copy of the post when checked, so the text comes from the saved page.</li>
+  <li>Unicode references: <a href="https://www.unicode.org/charts/PDF/U1F400.pdf">U+1F436 DOG FACE</a>, <a href="https://www.unicode.org/charts/PDF/UA4D0.pdf">U+A4D8 LISU LETTER KHA</a> (the turned K), <a href="https://www.unicode.org/charts/PDF/U0180.pdf">U+0186 LATIN CAPITAL LETTER OPEN O</a> (the turned C), <a href="https://www.unicode.org/charts/PDF/U2200.pdf">U+2229 INTERSECTION</a> (the turned U).</li>
+</ul>
+<footer>Decoded 2026-12-28. Everything on this page is computed in the browser from the posted text. No network access is needed.</footer>
+</main>
+
+<script>
+const CT = "ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ ∩ƆꓘZ ∩∩ZZZ ∩∩ƆꓘZ ∩∩ZZZ ƆꓘZ ƆꓘZ ƆꓘZ ƆꓘZ ∩ƆꓘZ";
+
+// ------------------------------------------------------------------ the chain
+const FLIP = { U: '∩', C: 'Ɔ', K: 'ꓘ', Z: 'Z' };
+const UNFLIP = { '∩': 'U', 'Ɔ': 'C', 'ꓘ': 'K', '⋊': 'K', 'Z': 'Z' };
+const QW = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+const HEXM = { '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...',
+  '8': '---..', '9': '----.', 'a': '.-', 'b': '-...', 'c': '-.-.', 'd': '-..', 'e': '.', 'f': '..-.' };
+const MREV = {}; Object.keys(HEXM).forEach((k) => { MREV[HEXM[k]] = k; });
+const RN = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+const RV = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+function kb(s, d) {
+  return Array.from(s).map((ch) => { for (const r of QW) { const i = r.indexOf(ch); if (i >= 0) return r[(i + d + r.length) % r.length]; } return ch; }).join('');
+}
+function toRoman(n) { let o = ''; for (const [v, r] of RN) while (n >= v) { o += r; n -= v; } return o; }
+function fromRoman(r) {
+  let t = 0;
+  for (let i = 0; i < r.length; i++) { const v = RV[r[i]]; if (v === undefined) throw new Error('not a Roman numeral: ' + r); t += (i + 1 < r.length && RV[r[i + 1]] > v) ? -v : v; }
+  if (toRoman(t) !== r) throw new Error('not a canonical Roman numeral: ' + r);
+  return t;
+}
+const chars = (s) => Array.from(s);
+function encodeLayers(sentence) {
+  const L = [sentence];
+  L.push(chars(L[0]).map((c) => c.codePointAt(0).toString(8)).join(' '));
+  L.push(chars(L[1]).map((c) => c.codePointAt(0).toString(2).padStart(8, '0')).join(' '));
+  L.push(chars(L[2]).map((c) => c.codePointAt(0).toString(16).padStart(2, '0')).join(' '));
+  L.push(L[3].split(' ').map((w) => chars(w).map((c) => HEXM[c]).join(' ')).join(' / '));
+  L.push(chars(L[4]).map((c) => toRoman(c.codePointAt(0))).join(' '));
+  L.push(kb(L[5], -1));
+  L.push(chars(L[6]).reverse().map((c) => FLIP[c] || c).join(''));
+  return L; // plaintext ... ciphertext (encoding order)
+}
+const STEP = ['ciphertext (as posted)', 'turn right way up: reverse, ∩→U Ɔ→C ꓘ→K', 'each letter one QWERTY key to the right',
+  'Roman numerals → characters (gives Morse)', 'Morse → hex digits', 'hex codes → characters (gives binary)',
+  '8-bit groups → characters (gives octal)', 'octal code points → characters'];
+// Decode with every step reported; a cut-off unit at the front becomes '?'.
+function decodeLayers(ct) {
+  const out = [];
+  let t = ct.trim().replace(/\s+/g, ' ');
+  out.push({ name: STEP[0], text: t });
+  try {
+    t = chars(t).reverse().map((c) => (c === ' ' ? ' ' : UNFLIP[c] || '¿')).join('');
+    if (t.includes('¿')) throw new Error('characters other than ∩ Ɔ ꓘ Z and spaces');
+    out.push({ name: STEP[1], text: t });
+    t = kb(t, 1); out.push({ name: STEP[2], text: t });
+    t = t.split(' ').filter(Boolean).map((w) => String.fromCodePoint(fromRoman(w))).join(''); out.push({ name: STEP[3], text: t });
+    t = t.split('/').map((w) => w.trim().split(' ').filter(Boolean).map((m) => { if (!(m in MREV)) throw new Error('not a hex-digit Morse letter: ' + m); return MREV[m]; }).join('')).join(' ');
+    out.push({ name: STEP[4], text: t });
+    t = t.split(' ').map((h) => (h.length === 2 ? String.fromCodePoint(parseInt(h, 16)) : '?')).join(''); out.push({ name: STEP[5], text: t });
+    t = t.split(' ').map((b) => (/^[01]{8}$/.test(b) ? String.fromCodePoint(parseInt(b, 2)) : '?')).join(''); out.push({ name: STEP[6], text: t });
+    t = t.split(' ').map((o) => (/^[0-7]+$/.test(o) ? String.fromCodePoint(parseInt(o, 8)) : '?')).join(''); out.push({ name: STEP[7], text: t });
+  } catch (e) { out.push({ name: 'stopped', text: e.message, err: true }); }
+  return out;
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => n.toLocaleString('en-US');
+function count(arr) { const m = new Map(); arr.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); return m; }
+
+// ------------------------------------------------------------------ static sections
+$('ctext').textContent = CT;
+const DEC = decodeLayers(CT);
+(function peel() {
+  $('peelBody').innerHTML = DEC.map((l, i) => {
+    const n = chars(l.text).length;
+    const short = n > 150 ? chars(l.text).slice(0, 150).join('') + ' …' : l.text;
+    const more = n > 150 ? `<details><summary>show all ${fmt(n)} characters</summary><div class="full">${esc(l.text)}</div></details>` : '';
+    return `<tr><td>${i}</td><td>${esc(l.name)}</td><td class="r">${fmt(n)}</td><td class="clip">${esc(short)}${more}</td></tr>`;
+  }).join('');
+})();
+(function keyTables() {
+  const toks = count(CT.split(/\s+/));
+  const rows = ['ƆꓘZ', '∩ƆꓘZ', '∩∩ZZZ', '∩∩ƆꓘZ'].map((tok) => {
+    const up = chars(tok).reverse().map((c) => UNFLIP[c]).join('');
+    const rom = kb(up, 1); const v = fromRoman(rom); const ch = String.fromCharCode(v);
+    return `<tr><td class="m big">${tok}</td><td class="m">${up}</td><td class="m">${rom}</td><td class="r">${v}</td><td class="m big">${ch === ' ' ? 'space' : ch}</td><td class="r">${fmt(toks.get(tok) || 0)}</td></tr>`;
+  });
+  $('tokTable').innerHTML = rows.join('');
+  const hexDigits = count(chars(DEC[4].text).filter((c) => c !== ' '));
+  $('morseTable').innerHTML = Object.keys(HEXM).map((d) => `<tr><td class="m">${d}</td><td class="m">${HEXM[d]}</td><td class="r">${hexDigits.get(d) || 0}</td></tr>`).join('');
+  const hx = count(DEC[4].text.split(' '));
+  $('hexTable').innerHTML = [['30', '0'], ['31', '1'], ['20', 'space']].map(([h, c]) => `<tr><td class="m">${h}</td><td class="m">${c}</td><td class="r">${hx.get(h) || 0}</td></tr>`).join('')
+    + `<tr><td class="m">?1</td><td class="m">(cut off)</td><td class="r">${hx.get('1') || 0}</td></tr>`;
+  const by = count(DEC[5].text.split(' ').filter((b) => /^[01]{8}$/.test(b)));
+  $('byteTable').innerHTML = [...by.keys()].sort().map((b) => { const c = String.fromCharCode(parseInt(b, 2)); return `<tr><td class="m">${b}</td><td class="m">${c === ' ' ? 'space' : c}</td><td class="r">${by.get(b)}</td></tr>`; }).join('');
+  $('octTable').innerHTML = [['40', ' ', 'space'], ['372066', '🐶', 'DOG FACE'], ['56', '.', 'FULL STOP']].map(([o, c, nm]) =>
+    `<tr><td class="m">${o}</td><td class="m">U+${parseInt(o, 8).toString(16).toUpperCase().padStart(4, '0')} (${parseInt(o, 8)})</td><td class="big">${c === ' ' ? '' : c} <span style="font-size:.75rem;color:var(--muted)">${nm}</span></td></tr>`).join('');
+  const odd = []; for (let c = 33; c < 127; c += 2) odd.push(String.fromCharCode(c));
+  $('oddList').textContent = odd.join(' ');
+  $('lenEx1').textContent = fmt(chars(encodeLayers('I love my dog 🐶.')[7]).length);
+  $('lenEx2').textContent = fmt(chars(encodeLayers('The quick brown fox jumps over the lazy dog 🐶.')[7]).length);
+})();
+(function verify() {
+  let okOdd = 0, nOdd = 0, badEven = 0, nEven = 0;
+  for (let c = 32; c < 127; c++) {
+    const x = String.fromCharCode(c);
+    const hit = encodeLayers('my do' + x + ' 🐶.')[7].startsWith(CT);
+    if (c % 2) { nOdd++; if (hit) okOdd++; } else { nEven++; if (hit) badEven++; }
+  }
+  const pass = okOdd === nOdd && badEven === 0;
+  $('verifyOut').innerHTML = `<span class="${pass ? 'ok' : 'bad'}">${okOdd}/${nOdd} odd-coded X reproduce the post exactly; ${badEven}/${nEven} even-coded X do</span>.`;
+})();
+
+// ------------------------------------------------------------------ visualizer
+// Build the layers with parent links, by decoding with index tracking.
+// layer 0 = plaintext ... layer 7 = post (display order, top to bottom).
+function buildViz(ct) {
+  const post = ct.trim().split(/\s+/);
+  const n = post.length;
+  const mk = (t, cls) => ({ t, p: -1, sep: !!cls, kids: [] });
+  const L7 = post.map((t) => mk(t));                                            // post tokens (posted order)
+  const L6 = post.slice().reverse().map((t) => mk(chars(t).reverse().map((c) => UNFLIP[c]).join('')));
+  const L5 = L6.map((e) => mk(kb(e.t, 1)));
+  const L4 = L5.map((e) => { const c = String.fromCodePoint(fromRoman(e.t)); return mk(c, c === ' ' || c === '/'); });
+  L7.forEach((e, i) => { e.p = n - 1 - i; }); L6.forEach((e, i) => { e.p = i; }); L5.forEach((e, i) => { e.p = i; });
+  // Morse chars -> hex text chars
+  const L3 = [];
+  let buf = [];
+  const flush = () => { if (!buf.length) return; const m = buf.map((i) => L4[i].t).join(''); const idx = L3.length; L3.push(mk(MREV[m] || '?')); buf.forEach((i) => { L4[i].p = idx; }); buf = []; };
+  L4.forEach((e, i) => {
+    if (e.t === '.' || e.t === '-') buf.push(i);
+    else if (e.t === ' ') { flush(); }
+    else if (e.t === '/') { flush(); const idx = L3.length; L3.push(mk(' ', true)); e.p = idx; }
+  });
+  flush();
+  // hex text chars -> binary text chars: codes separated by spaces
+  const L2 = [];
+  let grp = [];
+  const flushHex = () => { if (!grp.length) return; const h = grp.map((i) => L3[i].t).join(''); const c = h.length === 2 ? String.fromCodePoint(parseInt(h, 16)) : '?'; const idx = L2.length; L2.push(mk(c)); grp.forEach((i) => { L3[i].p = idx; }); grp = []; };
+  L3.forEach((e, i) => { if (e.sep) flushHex(); else grp.push(i); });
+  flushHex();
+  L2.forEach((e) => { if (e.t === ' ') e.sep = true; });
+  // binary text chars -> octal text chars: 8-bit groups separated by spaces
+  const L1 = [];
+  grp = [];
+  const flushBin = () => { if (!grp.length) return; const b = grp.map((i) => L2[i].t).join(''); const c = /^[01]{8}$/.test(b) ? String.fromCodePoint(parseInt(b, 2)) : '?'; const idx = L1.length; L1.push(mk(c)); grp.forEach((i) => { L2[i].p = idx; }); grp = []; };
+  L2.forEach((e, i) => { if (e.sep) flushBin(); else grp.push(i); });
+  flushBin();
+  L1.forEach((e) => { if (e.t === ' ') e.sep = true; });
+  // octal text chars -> plaintext chars
+  const L0 = [];
+  grp = [];
+  const flushOct = () => { if (!grp.length) return; const o = grp.map((i) => L1[i].t).join(''); const c = /^[0-7]+$/.test(o) ? String.fromCodePoint(parseInt(o, 8)) : '?'; const idx = L0.length; L0.push(mk(c)); grp.forEach((i) => { L1[i].p = idx; }); grp = []; };
+  L1.forEach((e, i) => { if (e.sep) flushOct(); else grp.push(i); });
+  flushOct();
+  const layers = [L0, L1, L2, L3, L4, L5, L6, L7];
+  // children, and the plaintext root of each piece (-1 = separator, -2 = cut-off)
+  for (let k = 1; k < 8; k++) layers[k].forEach((e, i) => { if (e.p >= 0) layers[k - 1][e.p].kids.push(i); });
+  L0.forEach((e, i) => { e.root = e.t === '?' ? -2 : i; });
+  for (let k = 1; k < 8; k++) layers[k].forEach((e) => { e.root = e.sep ? -1 : e.p >= 0 ? layers[k - 1][e.p].root : -1; });
+  return layers;
+}
+const VNAMES = ['plaintext', 'octal code points (layer 6)', 'binary (layer 5)', 'hex (layer 4)', 'Morse (layer 3)', 'Roman numerals (layer 2)',
+  'turned right way up (layer 1)', 'the post (layer 0, reads backwards)'];
+let V = null, pinned = null;
+function renderViz(layers) {
+  V = layers; pinned = null;
+  const wrap = $('layers'); wrap.innerHTML = ''; wrap.classList.remove('focus');
+  layers.forEach((L, k) => {
+    const div = document.createElement('div'); div.className = 'layer';
+    const tokenish = k >= 5;
+    div.innerHTML = `<div class="hd"><b>${VNAMES[k]}</b><span>${fmt(L.length)} ${tokenish ? 'tokens' : 'pieces'}</span></div>`;
+    const lay = document.createElement('div'); lay.className = 'lay' + (k === 0 ? ' big' : '');
+    const parts = [];
+    L.forEach((e, i) => {
+      const cls = e.root === -1 ? 'ks' : e.root === -2 ? 'ku' : 'k' + (e.root % 4);
+      const txt = e.t === ' ' ? (k === 0 ? '&nbsp;' : ' ') : esc(e.t);
+      parts.push(`<span class="c ${cls}" data-k="${k}" data-i="${i}">${txt}</span>`);
+      if (tokenish && i < L.length - 1) parts.push(' ');
+    });
+    lay.innerHTML = parts.join('');
+    div.appendChild(lay); wrap.appendChild(div);
+  });
+}
+function related(k, i) {
+  const set = new Set([k + ':' + i]);
+  for (let kk = k, ii = i; kk > 0 && V[kk][ii].p >= 0; ii = V[kk][ii].p, kk--) set.add((kk - 1) + ':' + V[kk][ii].p);
+  const stack = [[k, i]];
+  while (stack.length) { const [kk, ii] = stack.pop(); if (kk + 1 < V.length) V[kk][ii].kids.forEach((j) => { set.add((kk + 1) + ':' + j); stack.push([kk + 1, j]); }); }
+  return set;
+}
+function describe(k, i) {
+  const e = V[k][i];
+  const show = (t) => (t === ' ' ? 'space' : t);
+  const bits = [];
+  let kk = k, ii = i;
+  while (true) {
+    const x = V[kk][ii];
+    let s = `<span class="mono">${esc(show(x.t))}</span>`;
+    if (kk > 0 && x.p >= 0) {
+      const par = V[kk - 1][x.p];
+      const sib = par.kids.map((j) => V[kk][j].t).join(kk >= 5 ? ' ' : '');
+      if (par.kids.length > 1) s += ` (in <span class="mono">${esc(sib)}</span>)`;
+    }
+    bits.push(s);
+    if (kk === 0 || x.p < 0) break;
+    ii = x.p; kk--;
+  }
+  let tail = '';
+  const root = V[kk][ii];
+  if (kk === 0) tail = root.t === '?' ? ' = the cut-off character' : ` = U+${root.t.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+  else tail = ' (a separator added by that step)';
+  const n7 = [...related(k, i)].filter((s) => s.startsWith('7:')).length;
+  return `${VNAMES[k]}: ` + bits.join(' &rarr; ') + tail + (k < 7 ? ` &nbsp;·&nbsp; becomes ${fmt(n7)} token${n7 === 1 ? '' : 's'} of the post` : '');
+}
+function focus(k, i) {
+  const wrap = $('layers');
+  wrap.querySelectorAll('span.hl, span.me').forEach((s) => s.classList.remove('hl', 'me'));
+  if (k === null) { wrap.classList.remove('focus'); $('explain').textContent = 'Hover over a piece of any row.'; return; }
+  const set = related(k, i);
+  wrap.classList.add('focus');
+  set.forEach((key) => { const [a, b] = key.split(':'); const el = wrap.querySelector(`span.c[data-k="${a}"][data-i="${b}"]`); if (el) el.classList.add('hl'); });
+  const me = wrap.querySelector(`span.c[data-k="${k}"][data-i="${i}"]`); if (me) me.classList.add('me');
+  $('explain').innerHTML = describe(k, i);
+}
+$('layers').addEventListener('mouseover', (ev) => { const s = ev.target.closest('span.c'); if (s && !pinned) focus(+s.dataset.k, +s.dataset.i); });
+$('layers').addEventListener('mouseleave', () => { if (!pinned) focus(null); });
+$('layers').addEventListener('click', (ev) => {
+  const s = ev.target.closest('span.c'); if (!s) return;
+  const key = s.dataset.k + ':' + s.dataset.i;
+  if (pinned === key) { pinned = null; focus(null); } else { pinned = key; focus(+s.dataset.k, +s.dataset.i); }
+});
+renderViz(buildViz(CT));
+$('vizGo').addEventListener('click', () => {
+  const t = chars($('vizIn').value).slice(0, 3).join('');
+  if (t) renderViz(buildViz(encodeLayers(t)[7]));
+});
+$('vizPost').addEventListener('click', () => { $('vizIn').value = ''; renderViz(buildViz(CT)); });
+
+// ------------------------------------------------------------------ encoder / decoder
+function stageHtml(name, text, err) {
+  return `<div class="stage${err ? ' err' : ''}"><div class="nm">${esc(name)} · ${fmt(chars(text).length)} chars</div><div class="tx">${esc(text)}</div></div>`;
+}
+const ENAMES = ['sentence', '1 octal code points', '2 binary', '3 hex', '4 Morse', '5 Roman numerals', '6 QWERTY one key left', '7 upside down = ciphertext'];
+$('encGo').addEventListener('click', () => {
+  const s = $('encIn').value;
+  if (!s) return;
+  const L = encodeLayers(s);
+  $('encStages').innerHTML = L.map((t, i) => stageHtml(ENAMES[i], t)).join('');
+  const n = chars(L[7]).length;
+  $('encInfo').innerHTML = `${fmt(n)} characters` + (n > 40000 ? ' <span class="bad">(over Reddit&rsquo;s 40,000 limit)</span>' : '');
+});
+$('decGo').addEventListener('click', () => {
+  const D = decodeLayers($('decIn').value);
+  $('decStages').innerHTML = D.map((l) => stageHtml(l.name, l.text, l.err)).join('');
+  const last = D[D.length - 1];
+  $('decInfo').innerHTML = last.err ? '<span class="bad">stopped, see below</span>' : `result: <b>${esc(last.text)}</b>`;
+});
+$('decPost').addEventListener('click', () => { $('decIn').value = CT; $('decGo').click(); });
+$('encGo').click();
+$('decPost').click();
+</script>
+</body>
+</html>

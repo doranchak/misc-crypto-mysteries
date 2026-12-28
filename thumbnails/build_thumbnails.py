@@ -52,6 +52,7 @@ SHOTS = {
     "numecla-qwerty-row-cipher": ("numecla-qwerty-row-cipher/index.html", 1000),
     "figaro-1884-u-notice": ("figaro-1884-u-notice/index.html", 1400),
     "figure-it-out-upside-down-a1z26": ("figure-it-out-upside-down-a1z26/index.html", 1000),
+    "13x14-number-grid-length-key": ("13x14-number-grid-length-key/index.html", 2800),
     "figaro-1900-2-notice": ("figaro-1900-2-notice/index.html", 1400),
     "figaro-petites-annonces-unsolved": ("figaro-petites-annonces-unsolved/index.html", 1400),
     "guess-the-sentence-morse-binary": ("guess-the-sentence-morse-binary/index.html", 1400),
@@ -91,6 +92,7 @@ SHOTS = {
     "rayaman-additive-permutation-cipher": ("rayaman-additive-permutation-cipher/index.html", 1800),
     "deathbyandroid-bigram-cipher": ("deathbyandroid-bigram-cipher/index.html", 3200),
     "decodeme-reversed-octal-hex-binary": ("decodeme-reversed-octal-hex-binary/index.html", 2000),
+    "dare-to-decode-upside-down-roman-morse": ("dare-to-decode-upside-down-roman-morse/index.html", 1300),
     "deathbyandroid-life-of-pi-cipher": ("deathbyandroid-life-of-pi-cipher/index.html", 6000),
     "deathbyandroid-cube-pointer-cipher": ("deathbyandroid-cube-pointer-cipher/index.html", 2600),
     "heartbound-hard-to-starboard": ("heartbound-hard-to-starboard/index.html", 3400),
@@ -117,6 +119,8 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "three-papers-portuguese-beaufort": ("three-papers-portuguese-beaufort/img/note.jpg", (0, 560, 900, 1160), None),
+    "greg-james-captured-enigma-note": ("greg-james-captured-enigma-note/note.jpg", (0, 508, 624, 924), None),
     "canva-spanish-symbol-cipher": ("canva-spanish-symbol-cipher/screenshot.webp", (258, 425, 588, 645), None),
     "goodwill-framed-number-poster": ("goodwill-framed-number-poster/img/poster.jpg", (280, 330, 2080, 1530), None),
     "i-just-made-a-code-strength": ("i-just-made-a-code-strength/img/decoded_interlinear.png", (40, 34, 1000, 674), None),
@@ -345,6 +349,7 @@ SPEC = {
     "deathbyandroid-cube-pointer-cipher": ("shot:", (133, 2010, 456, 2213), None),
     "heartbound-hard-to-starboard": ("shot:", (520, 2834, 1080, 3207), None),
     "decodeme-reversed-octal-hex-binary": ("shot:", (20, 1435, 560, 1795), None),
+    "dare-to-decode-upside-down-roman-morse": ("shot:", (130, 612, 560, 790), None),
     "hamel-bruynincx-1737-cipher": ("hamel-bruynincx-1737-cipher/img/scan114_2000.jpg", (220, 280, 1000, 800), None),
     "fates-unwind-infinity-cipher": ("fates-unwind-infinity-cipher/img/cipher-page.jpg", (40, 0, 1020, 653), None),
     "lemko-genealogy-letter": ("lemko-genealogy-letter/img/scan_enhanced.jpg", (330, 225, 1180, 792), None),
@@ -366,6 +371,7 @@ SPEC = {
     "friend-journal-ligature-script": ("friend-journal-ligature-script/img/kvc6qjwd157i1.jpeg", (0, 908, 345, 1138), None),
     "figaro-1884-u-notice": ("shot:", (62, 196, 452, 456), None),
     "figure-it-out-upside-down-a1z26": ("shot:", (112, 150, 948, 600), None),
+    "13x14-number-grid-length-key": ("shot:", (110, 2005, 990, 2600), None),
     "figaro-1900-2-notice": ("shot:", (58, 266, 598, 626), None),
     "figaro-petites-annonces-unsolved": ("shot:", (24, 20, 935, 320), None),
     "first-cipers-104-symbol-vigenere": ("first-cipers-104-symbol-vigenere/img/overlay.jpg", (20, 0, 860, 560), None),
