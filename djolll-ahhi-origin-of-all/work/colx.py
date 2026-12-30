@@ -1,0 +1,12 @@
+import cv2,numpy as np,sys
+# colx.py img out xtop xbot y0 y1 scale halfwidth   (xtop at y=870, xbot at y=3515)
+o=cv2.imread(sys.argv[1],0)
+xt,xb,y0,y1=map(float,sys.argv[3:7]); s=float(sys.argv[7]); hw=float(sys.argv[8])
+def X(y): return xt+(xb-xt)*(y-870)/(3515-870)
+src=np.float32([[X(y0)-hw,y0],[X(y0)+hw,y0],[X(y1)+hw,y1],[X(y1)-hw,y1]])
+W=int(2*hw*s); H=int((y1-y0)*s)
+M=cv2.getPerspectiveTransform(src,np.float32([[0,0],[W,0],[W,H],[0,H]]))
+w=cv2.warpPerspective(o,M,(W,H),flags=cv2.INTER_CUBIC,borderValue=255).astype(np.float32)
+bg=cv2.GaussianBlur(w,(0,0),25*s); d=bg-w; bl=cv2.GaussianBlur(d,(0,0),1.5*s); d=d+0.8*(d-bl)
+d=np.clip(255-d*2.8,0,255).astype(np.uint8)
+cv2.imwrite(sys.argv[2],d)

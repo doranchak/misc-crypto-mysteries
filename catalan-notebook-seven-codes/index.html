@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“First person to crack them gets an award”: seven codes on one page</title>
+<style>
+  :root {
+    --bg:#fafaf8; --fg:#1d1d1b; --muted:#666662; --line:#dcdcd4; --card:#fff;
+    --accent:#0b6e4f; --accent-bg:#e3f3ec; --warn:#a4400f; --warn-bg:#fbeadf;
+    --part:#8a6d00; --part-bg:#fbf3d0; --hl:#c2185b;
+    --mono: Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --fg:#e8e8e3; --muted:#9c9c94; --line:#333537; --card:#1f2022;
+      --accent:#5fd1a2; --accent-bg:#173326; --warn:#f0a070; --warn-bg:#3a2416;
+      --part:#e8c95a; --part-bg:#352d10; --hl:#f06292; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
+  h2{font-size:1.2rem;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:1rem;margin:22px 0 6px}
+  p{margin:8px 0} .sub{color:var(--muted);margin-bottom:18px}
+  code,.mono{font-family:var(--mono);font-size:.9em}
+  a{color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .status{background:var(--accent-bg);border-color:var(--accent)}
+  .big{font-size:1.12rem;font-weight:650;line-height:1.45}
+  .label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  table{border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+  td.g{font-family:var(--mono);font-size:1.05rem;text-align:center}
+  tr.slip td{background:var(--warn-bg)}
+  .tblwrap{overflow-x:auto}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--muted)}
+  .toc{columns:2;column-gap:28px} .toc li{break-inside:avoid}
+  @media (max-width:700px){.toc{columns:1}}
+  details{margin:8px 0} summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  img.shot{border:1px solid var(--line);border-radius:6px;display:block;max-width:100%;height:auto}
+  .pill{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:10px;border:1px solid;margin-left:6px;vertical-align:2px}
+  .pill.solved{color:var(--accent);background:var(--accent-bg)}
+  .pill.part{color:var(--part);background:var(--part-bg)}
+  .pill.open{color:var(--warn);background:var(--warn-bg)}
+  .res td:first-child{white-space:nowrap}
+  .pt{font-family:var(--mono);font-weight:650;letter-spacing:.03em}
+  /* page overlay */
+  .pagewrap{position:relative;max-width:820px}
+  .pagewrap img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
+  .sec{position:absolute;border:2px solid;border-radius:5px;text-decoration:none}
+  .sec span{position:absolute;left:-26px;top:50%;transform:translateY(-50%);font:700 13px/20px system-ui;width:20px;text-align:center;border-radius:50%;color:#fff}
+  .sec.solved{border-color:#0b6e4f} .sec.solved span{background:#0b6e4f}
+  .sec.part{border-color:#b08a00} .sec.part span{background:#b08a00}
+  .sec.open{border-color:#c0501a;border-style:dashed} .sec.open span{background:#c0501a}
+  .sec:hover{background:rgba(194,24,91,.08)}
+  /* glyph strip */
+  .stripwrap{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .stripwrap img{display:block;width:100%;height:auto}
+  .gb{position:absolute;border-radius:3px;cursor:pointer}
+  .gb:hover{outline:1px dashed var(--hl)}
+  .gb.on{outline:3px solid var(--hl);background:rgba(194,24,91,.12)}
+  .cells{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0 4px;align-items:flex-end}
+  .cell{font-family:var(--mono);border:1px solid var(--line);border-radius:5px;min-width:2.1em;text-align:center;cursor:pointer;padding:2px 4px;background:var(--card)}
+  .cell b{font-size:1.05rem}
+  .cell.q{color:var(--muted);border-style:dashed}
+  .cell.weak{border-style:dotted}
+  .cell .c,.cell .p,.cell .h{display:block}
+  .cell .c{font-size:.8rem;color:var(--muted)}
+  .cell .p{font-size:1.05rem;font-weight:650}
+  .cell .h{font-size:.68rem;color:var(--muted)}
+  .cell.slip{background:var(--warn-bg);border-color:var(--warn)}
+  .cell.on{outline:3px solid var(--hl)}
+  .gap{width:12px}
+  .readout{font-family:var(--mono);font-size:.86rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);min-height:3.2em}
+  /* tool */
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  input[type=number],textarea,select{font-family:var(--mono);font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+  input[type=number]{width:6em}
+  textarea{width:100%;min-height:64px;resize:vertical}
+  pre.out{font-family:var(--mono);font-size:.85rem;line-height:1.6;white-space:pre-wrap;word-break:break-all;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:2.5em}
+  .btn{font:inherit;font-size:.88rem;padding:4px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>“First person to crack them gets an award”: seven codes on one page</h1>
+<p class="sub">r/codes, 29 January 2021, posted by <a href="https://www.reddit.com/user/nixrero">u/nixrero</a>:
+<a href="https://www.reddit.com/r/codes/comments/l7rewf/imma_go_for_a_while_but_first_person_to_crack/">“Imma go for a while, but first person to crack them gets an award”</a>.
+One photographed sheet of squared paper holds seven short messages, each in a different code.</p>
+
+<div class="card status">
+  <div class="label">Result</div>
+  <p class="big">Line 7, the line about the award, is a <b>progressive Caesar</b> in English (shift the n-th letter back by n):
+  <span class="pt">IF YOU DECODE THIS MESSAGE YOU WILL GET A REWARD</span>.</p>
+  <p>The writer slipped while counting: 16 of the 39 letters are off by a step or so (table below), which is
+  probably why no one cracked it in the thread. Lines 1 and 2 (Catalan) were solved in the thread by
+  <a href="https://www.reddit.com/user/-genghiscohen">u/-genghiscohen</a>, and OP confirmed them.
+  Line 3 probably begins <span class="pt">AH, VIRTUALLY</span>; its third word, and lines 4–6, are still unsolved.</p>
+</div>
+
+<h2 id="toc">Contents</h2>
+<ol class="toc">
+  <li><a href="#page">The page</a></li>
+  <li><a href="#summary">Summary of all seven lines</a></li>
+  <li><a href="#line7">Line 7: progressive Caesar (solved here)</a></li>
+  <li><a href="#line1">Line 1: words written backwards</a></li>
+  <li><a href="#line2">Line 2: Caesar +1</a></li>
+  <li><a href="#line3">Line 3: glyphs on a line (partly read)</a></li>
+  <li><a href="#line4">Line 4: slashed shapes (unsolved)</a></li>
+  <li><a href="#line5">Line 5: ladders (unsolved)</a></li>
+  <li><a href="#line6">Line 6: C-pairs (unsolved)</a></li>
+  <li><a href="#tool">Encoder / decoder</a></li>
+  <li><a href="#tried">What was tried</a></li>
+  <li><a href="#files">Files</a></li>
+  <li><a href="#sources">Sources and credits</a></li>
+</ol>
+
+<h2 id="page">1. The page</h2>
+<p>Dashes in the left margin split the sheet into seven blocks. Click a numbered box to jump to that line.
+Green = solved, gold = partly read, dashed orange = unsolved.</p>
+<div class="pagewrap">
+  <img src="img/page.jpg" alt="Squared notebook page in purple ink: two lines of capital letters, a line of joined glyphs, a line of slashed circles, squares and triangles, four rows of ladder-like tallies, a row of letter pairs all starting with C, and three lines of capital letters">
+  <a class="sec solved" href="#line1" style="left:5.89%;top:5.18%;width:74.96%;height:5.13%" title="Line 1: solved in the thread"><span>1</span></a><a class="sec solved" href="#line2" style="left:7.06%;top:13.46%;width:23.42%;height:4.73%" title="Line 2: solved in the thread"><span>2</span></a><a class="sec part" href="#line3" style="left:7.06%;top:21.75%;width:58.27%;height:6.71%" title="Line 3: first two words read"><span>3</span></a><a class="sec open" href="#line4" style="left:7.06%;top:29.64%;width:71.44%;height:7.50%" title="Line 4: unsolved"><span>4</span></a><a class="sec open" href="#line5" style="left:7.06%;top:40.29%;width:80.81%;height:20.91%" title="Line 5: unsolved"><span>5</span></a><a class="sec open" href="#line6" style="left:5.30%;top:61.99%;width:90.18%;height:4.73%" title="Line 6: unsolved"><span>6</span></a><a class="sec solved" href="#line7" style="left:7.06%;top:69.10%;width:67.34%;height:26.83%" title="Line 7: solved here"><span>7</span></a>
+</div>
+<p class="small">Original photo: <a href="source/3zam96nvm9e61.jpg">source/3zam96nvm9e61.jpg</a> (3264 × 2448), from
+<a href="https://i.redd.it/3zam96nvm9e61.jpg">i.redd.it/3zam96nvm9e61.jpg</a>.</p>
+
+<h2 id="summary">2. Summary of all seven lines</h2>
+<div class="tblwrap"><table class="res">
+<tr><th>Line</th><th>On the page</th><th>Method</th><th>Plaintext</th><th>Status</th></tr>
+<tr><td><a href="#line1">1</a></td><td class="mono">TNEMLARUTAN, ARA ÉRUIRCSE STNEREFID SIDOC.</td><td>each word written backwards</td>
+  <td class="pt">NATURALMENT, ARA ESCRIURÉ DIFERENTS CODIS.</td><td><span class="pill solved">solved</span> u/-genghiscohen</td></tr>
+<tr><td><a href="#line2">2</a></td><td class="mono">DPN FTUBT?</td><td>Caesar +1</td>
+  <td class="pt">COM ESTÀS?</td><td><span class="pill solved">solved</span> u/-genghiscohen</td></tr>
+<tr><td><a href="#line3">3</a></td><td>16 glyphs strung on a line (2 + 9 + 5)</td><td>letter-like glyphs</td>
+  <td class="pt">AH, VIRTUALLY A???U</td><td><span class="pill part">partly read</span></td></tr>
+<tr><td><a href="#line4">4</a></td><td>13 slashed circles, squares, triangles, octagon, hexagon</td><td>?</td><td>—</td><td><span class="pill open">unsolved</span></td></tr>
+<tr><td><a href="#line5">5</a></td><td>24 ladders with 1–13 rungs</td><td>?</td><td>—</td><td><span class="pill open">unsolved</span></td></tr>
+<tr><td><a href="#line6">6</a></td><td class="mono">CN CD CN CC CC CI CR CFCL CXCHCFCICD</td><td>?</td><td>—</td><td><span class="pill open">unsolved</span></td></tr>
+<tr><td><a href="#line7">7</a></td><td class="mono">JH ASZ JLKXNP F#XZG CVJKTAZ ULS W#J#NO KJZ I AOH#LDQ</td><td>progressive Caesar, shift n</td>
+  <td class="pt">IF YOU DECODE THIS MESSAGE YOU WILL GET A REWARD</td><td><span class="pill solved">solved here</span></td></tr>
+</table></div>
+<p class="small">Translations: line 1 “Naturally, now I’ll write different codes.” Line 2 “How are you?” (The thread rendered
+line 2 as “with these”, but <i>com estàs?</i> is “how are you?”.) Line 7 is in English, presumably for the r/codes readers,
+and matches the post title.</p>
+
+<h2 id="line7">3. Line 7: progressive Caesar <span class="pill solved">solved here</span></h2>
+<img class="shot" src="img/line7.jpg" alt="Three lines of capital letters: JH ASZ JLKXNP F (scribble) XZG, CVJKTAZ ULS W (scribble) J (scribble) NO, KJZ I AOH (scribble) LDQ">
+<p><b>Transcription</b> (<code>#</code> = a letter the writer scribbled out):</p>
+<pre class="out">JH ASZ JLKXNP F#XZG / CVJKTAZ ULS W#J#NO / KJZ I AOH#LDQ</pre>
+<p><b>Method.</b> Drop the three scribbled-out letters and number the remaining letters 1, 2, 3, … (spaces don’t count).
+The n-th letter was shifted <b>forward by n</b> (mod 26), so you decrypt by shifting it back by n. This is the
+Trithemius-style progressive Caesar with a first shift of 1 and a step of 1. Decrypted exactly as written:</p>
+<pre class="out">IF XOU DECODE TKLR MERRZFD XNT WILL GET B SFXARD</pre>
+<p>The words are clear even with the slips: <span class="pt">IF YOU DECODE THIS MESSAGE YOU WILL GET A REWARD</span>.
+Re-enciphering that sentence correctly and comparing it with the page shows where the writer lost count:</p>
+<pre class="out">ideal   : JH BSZ JLKXNP FUWH CVKLUBA VMT WJNO KJZ H ZNGLDQ
+on page : JH ASZ JLKXNP FXZG CVJKTAZ ULS WJNO KJZ I AOHLDQ</pre>
+<h3>Letter by letter</h3>
+<p class="small">Top: letter on the page; middle: plaintext; bottom: the shift the writer actually used. Orange = slip. Click a cell.</p>
+<div class="cells" id="cells7"><span class="cell" data-n="1"><span class="c">J</span><span class="p">I</span><span class="h">1</span></span><span class="cell" data-n="2"><span class="c">H</span><span class="p">F</span><span class="h">2</span></span><span class="gap"></span><span class="cell slip" data-n="3"><span class="c">A</span><span class="p">Y</span><span class="h">2</span></span><span class="cell" data-n="4"><span class="c">S</span><span class="p">O</span><span class="h">4</span></span><span class="cell" data-n="5"><span class="c">Z</span><span class="p">U</span><span class="h">5</span></span><span class="gap"></span><span class="cell" data-n="6"><span class="c">J</span><span class="p">D</span><span class="h">6</span></span><span class="cell" data-n="7"><span class="c">L</span><span class="p">E</span><span class="h">7</span></span><span class="cell" data-n="8"><span class="c">K</span><span class="p">C</span><span class="h">8</span></span><span class="cell" data-n="9"><span class="c">X</span><span class="p">O</span><span class="h">9</span></span><span class="cell" data-n="10"><span class="c">N</span><span class="p">D</span><span class="h">10</span></span><span class="cell" data-n="11"><span class="c">P</span><span class="p">E</span><span class="h">11</span></span><span class="gap"></span><span class="cell" data-n="12"><span class="c">F</span><span class="p">T</span><span class="h">12</span></span><span class="cell slip" data-n="13"><span class="c">X</span><span class="p">H</span><span class="h">16</span></span><span class="cell slip" data-n="14"><span class="c">Z</span><span class="p">I</span><span class="h">17</span></span><span class="cell slip" data-n="15"><span class="c">G</span><span class="p">S</span><span class="h">14</span></span><span class="gap"></span><span class="cell" data-n="16"><span class="c">C</span><span class="p">M</span><span class="h">16</span></span><span class="cell" data-n="17"><span class="c">V</span><span class="p">E</span><span class="h">17</span></span><span class="cell slip" data-n="18"><span class="c">J</span><span class="p">S</span><span class="h">17</span></span><span class="cell slip" data-n="19"><span class="c">K</span><span class="p">S</span><span class="h">18</span></span><span class="cell slip" data-n="20"><span class="c">T</span><span class="p">A</span><span class="h">19</span></span><span class="cell slip" data-n="21"><span class="c">A</span><span class="p">G</span><span class="h">20</span></span><span class="cell slip" data-n="22"><span class="c">Z</span><span class="p">E</span><span class="h">21</span></span><span class="gap"></span><span class="cell slip" data-n="23"><span class="c">U</span><span class="p">Y</span><span class="h">22</span></span><span class="cell slip" data-n="24"><span class="c">L</span><span class="p">O</span><span class="h">23</span></span><span class="cell slip" data-n="25"><span class="c">S</span><span class="p">U</span><span class="h">24</span></span><span class="gap"></span><span class="cell" data-n="26"><span class="c">W</span><span class="p">W</span><span class="h">0</span></span><span class="cell" data-n="27"><span class="c">J</span><span class="p">I</span><span class="h">1</span></span><span class="cell" data-n="28"><span class="c">N</span><span class="p">L</span><span class="h">2</span></span><span class="cell" data-n="29"><span class="c">O</span><span class="p">L</span><span class="h">3</span></span><span class="gap"></span><span class="cell" data-n="30"><span class="c">K</span><span class="p">G</span><span class="h">4</span></span><span class="cell" data-n="31"><span class="c">J</span><span class="p">E</span><span class="h">5</span></span><span class="cell" data-n="32"><span class="c">Z</span><span class="p">T</span><span class="h">6</span></span><span class="gap"></span><span class="cell slip" data-n="33"><span class="c">I</span><span class="p">A</span><span class="h">8</span></span><span class="gap"></span><span class="cell slip" data-n="34"><span class="c">A</span><span class="p">R</span><span class="h">9</span></span><span class="cell slip" data-n="35"><span class="c">O</span><span class="p">E</span><span class="h">10</span></span><span class="cell slip" data-n="36"><span class="c">H</span><span class="p">W</span><span class="h">11</span></span><span class="cell" data-n="37"><span class="c">L</span><span class="p">A</span><span class="h">11</span></span><span class="cell" data-n="38"><span class="c">D</span><span class="p">R</span><span class="h">12</span></span><span class="cell" data-n="39"><span class="c">Q</span><span class="p">D</span><span class="h">13</span></span></div>
+<div class="readout" id="read7">Click a letter.</div>
+<h3>Where the count slipped</h3>
+<ul>
+  <li><b>Letter 3</b> (Y): shifted 2 instead of 3, giving A instead of B.</li>
+  <li><b>Letters 13–15</b> (H I S of THIS): the writer scribbled out a letter here and then wrote X Z G (shifts 16, 17, 14)
+  where U W H (13, 14, 15) belong. The count is right again by letter 16.</li>
+  <li><b>Letters 18–25</b> (…SSAGE YOU): one step behind. Shift 17 was used twice, for the E and the first S of MESSAGE.</li>
+  <li><b>Letter 26</b> (W of WILL): shift 26 ≡ 0, so W stays W. The W has extra strokes, probably a V corrected to W. The count is right from here.</li>
+  <li><b>Letters 33–36</b> (A, R E W): one step ahead. A letter after the H is scribbled out, and the last three letters L D Q follow the rule again.</li>
+</ul>
+<p>So 23 of 39 letters follow the rule exactly. Every slip is a counting error of one to three steps,
+not a different key.</p>
+<details><summary>Full table (39 rows)</summary>
+<div class="tblwrap"><table>
+<tr><th class="num">n</th><th>plain</th><th class="num">should shift</th><th>should be</th><th>on page</th><th class="num">shift used</th><th></th></tr>
+<tr class=""><td class="num">1</td><td class="g">I</td><td class="num">1</td><td class="g">J</td><td class="g">J</td><td class="num">1</td><td></td></tr><tr class=""><td class="num">2</td><td class="g">F</td><td class="num">2</td><td class="g">H</td><td class="g">H</td><td class="num">2</td><td></td></tr><tr class="slip"><td class="num">3</td><td class="g">Y</td><td class="num">3</td><td class="g">B</td><td class="g">A</td><td class="num">2</td><td>slip</td></tr><tr class=""><td class="num">4</td><td class="g">O</td><td class="num">4</td><td class="g">S</td><td class="g">S</td><td class="num">4</td><td></td></tr><tr class=""><td class="num">5</td><td class="g">U</td><td class="num">5</td><td class="g">Z</td><td class="g">Z</td><td class="num">5</td><td></td></tr><tr class=""><td class="num">6</td><td class="g">D</td><td class="num">6</td><td class="g">J</td><td class="g">J</td><td class="num">6</td><td></td></tr><tr class=""><td class="num">7</td><td class="g">E</td><td class="num">7</td><td class="g">L</td><td class="g">L</td><td class="num">7</td><td></td></tr><tr class=""><td class="num">8</td><td class="g">C</td><td class="num">8</td><td class="g">K</td><td class="g">K</td><td class="num">8</td><td></td></tr><tr class=""><td class="num">9</td><td class="g">O</td><td class="num">9</td><td class="g">X</td><td class="g">X</td><td class="num">9</td><td></td></tr><tr class=""><td class="num">10</td><td class="g">D</td><td class="num">10</td><td class="g">N</td><td class="g">N</td><td class="num">10</td><td></td></tr><tr class=""><td class="num">11</td><td class="g">E</td><td class="num">11</td><td class="g">P</td><td class="g">P</td><td class="num">11</td><td></td></tr><tr class=""><td class="num">12</td><td class="g">T</td><td class="num">12</td><td class="g">F</td><td class="g">F</td><td class="num">12</td><td></td></tr><tr class="slip"><td class="num">13</td><td class="g">H</td><td class="num">13</td><td class="g">U</td><td class="g">X</td><td class="num">16</td><td>slip</td></tr><tr class="slip"><td class="num">14</td><td class="g">I</td><td class="num">14</td><td class="g">W</td><td class="g">Z</td><td class="num">17</td><td>slip</td></tr><tr class="slip"><td class="num">15</td><td class="g">S</td><td class="num">15</td><td class="g">H</td><td class="g">G</td><td class="num">14</td><td>slip</td></tr><tr class=""><td class="num">16</td><td class="g">M</td><td class="num">16</td><td class="g">C</td><td class="g">C</td><td class="num">16</td><td></td></tr><tr class=""><td class="num">17</td><td class="g">E</td><td class="num">17</td><td class="g">V</td><td class="g">V</td><td class="num">17</td><td></td></tr><tr class="slip"><td class="num">18</td><td class="g">S</td><td class="num">18</td><td class="g">K</td><td class="g">J</td><td class="num">17</td><td>slip</td></tr><tr class="slip"><td class="num">19</td><td class="g">S</td><td class="num">19</td><td class="g">L</td><td class="g">K</td><td class="num">18</td><td>slip</td></tr><tr class="slip"><td class="num">20</td><td class="g">A</td><td class="num">20</td><td class="g">U</td><td class="g">T</td><td class="num">19</td><td>slip</td></tr><tr class="slip"><td class="num">21</td><td class="g">G</td><td class="num">21</td><td class="g">B</td><td class="g">A</td><td class="num">20</td><td>slip</td></tr><tr class="slip"><td class="num">22</td><td class="g">E</td><td class="num">22</td><td class="g">A</td><td class="g">Z</td><td class="num">21</td><td>slip</td></tr><tr class="slip"><td class="num">23</td><td class="g">Y</td><td class="num">23</td><td class="g">V</td><td class="g">U</td><td class="num">22</td><td>slip</td></tr><tr class="slip"><td class="num">24</td><td class="g">O</td><td class="num">24</td><td class="g">M</td><td class="g">L</td><td class="num">23</td><td>slip</td></tr><tr class="slip"><td class="num">25</td><td class="g">U</td><td class="num">25</td><td class="g">T</td><td class="g">S</td><td class="num">24</td><td>slip</td></tr><tr class=""><td class="num">26</td><td class="g">W</td><td class="num">0</td><td class="g">W</td><td class="g">W</td><td class="num">0</td><td></td></tr><tr class=""><td class="num">27</td><td class="g">I</td><td class="num">1</td><td class="g">J</td><td class="g">J</td><td class="num">1</td><td></td></tr><tr class=""><td class="num">28</td><td class="g">L</td><td class="num">2</td><td class="g">N</td><td class="g">N</td><td class="num">2</td><td></td></tr><tr class=""><td class="num">29</td><td class="g">L</td><td class="num">3</td><td class="g">O</td><td class="g">O</td><td class="num">3</td><td></td></tr><tr class=""><td class="num">30</td><td class="g">G</td><td class="num">4</td><td class="g">K</td><td class="g">K</td><td class="num">4</td><td></td></tr><tr class=""><td class="num">31</td><td class="g">E</td><td class="num">5</td><td class="g">J</td><td class="g">J</td><td class="num">5</td><td></td></tr><tr class=""><td class="num">32</td><td class="g">T</td><td class="num">6</td><td class="g">Z</td><td class="g">Z</td><td class="num">6</td><td></td></tr><tr class="slip"><td class="num">33</td><td class="g">A</td><td class="num">7</td><td class="g">H</td><td class="g">I</td><td class="num">8</td><td>slip</td></tr><tr class="slip"><td class="num">34</td><td class="g">R</td><td class="num">8</td><td class="g">Z</td><td class="g">A</td><td class="num">9</td><td>slip</td></tr><tr class="slip"><td class="num">35</td><td class="g">E</td><td class="num">9</td><td class="g">N</td><td class="g">O</td><td class="num">10</td><td>slip</td></tr><tr class="slip"><td class="num">36</td><td class="g">W</td><td class="num">10</td><td class="g">G</td><td class="g">H</td><td class="num">11</td><td>slip</td></tr><tr class=""><td class="num">37</td><td class="g">A</td><td class="num">11</td><td class="g">L</td><td class="g">L</td><td class="num">11</td><td></td></tr><tr class=""><td class="num">38</td><td class="g">R</td><td class="num">12</td><td class="g">D</td><td class="g">D</td><td class="num">12</td><td></td></tr><tr class=""><td class="num">39</td><td class="g">D</td><td class="num">13</td><td class="g">Q</td><td class="g">Q</td><td class="num">13</td><td></td></tr>
+</table></div></details>
+<h3>How it was found</h3>
+<p>Line 7 has a lot of J, Z and K, and no Catalan or English monoalphabetic solution made sense. A search over
+Vigenère, Beaufort and variant keys taken from 30,000 Catalan words, plus every progressive shift (start 0–25, step −13…13),
+was scored with quadgram statistics from Catalan and English subtitles. The top English hit was start 1, step 1:
+<code>IF XOU DECODE …</code>, and the rest followed from the table above.</p>
+
+<h2 id="line1">4. Line 1: each word written backwards <span class="pill solved">solved in the thread</span></h2>
+<img class="shot" src="img/line1.jpg" alt="Handwritten line TNEMLARUTAN, ARA ÉRUIRCSE STNEREFID SIDOC.">
+<pre class="out">TNEMLARUTAN, ARA ÉRUIRCSE STNEREFID SIDOC.
+NATURALMENT, ARA ESCRIURÉ DIFERENTS CODIS.</pre>
+<p>Each word is reversed in place and the word order is kept. The accent of <i>escriuré</i> is carried onto the reversed
+<b>É</b> at the start of ÉRUIRCSE. Catalan for “Naturally, now I’ll write different codes.” Solved by u/-genghiscohen;
+OP replied “Yes”.</p>
+
+<h2 id="line2">5. Line 2: Caesar +1 <span class="pill solved">solved in the thread</span></h2>
+<img class="shot" style="max-width:420px" src="img/line2.jpg" alt="Handwritten DPN FTUBT?">
+<pre class="out">DPN FTUBT?   →  shift each letter back by 1  →  COM ESTAS?</pre>
+<p>Catalan <i>Com estàs?</i>, “How are you?”. Solved by u/-genghiscohen.</p>
+
+<h2 id="line3">6. Line 3: glyphs on a line <span class="pill part">partly read</span></h2>
+<p>Sixteen glyphs in three words (2 + 9 + 5). In words 2 and 3 they hang from, sit on or cross one connecting stroke.
+Click a glyph to see its description and reading.</p>
+<div class="stripwrap"><img src="img/line3.jpg" alt="A row of joined glyphs: triangle and H; inverted triangle, strokes, boxes, a step, a cup, a triangle, two strokes and a square wave; triangle, tall oval, arch, flagged stem, cup"><div class="gb" data-i="0" style="left:0.90%;width:4.82%;top:4%;height:92%"></div><div class="gb" data-i="1" style="left:6.03%;width:7.04%;top:4%;height:92%"></div><div class="gb" data-i="2" style="left:22.61%;width:5.63%;top:4%;height:92%"></div><div class="gb" data-i="3" style="left:28.64%;width:1.71%;top:4%;height:92%"></div><div class="gb" data-i="4" style="left:33.77%;width:12.16%;top:4%;height:92%"></div><div class="gb" data-i="5" style="left:46.03%;width:3.52%;top:4%;height:92%"></div><div class="gb" data-i="6" style="left:49.65%;width:3.62%;top:4%;height:92%"></div><div class="gb" data-i="7" style="left:55.18%;width:3.52%;top:4%;height:92%"></div><div class="gb" data-i="8" style="left:58.69%;width:1.31%;top:4%;height:92%"></div><div class="gb" data-i="9" style="left:63.92%;width:1.31%;top:4%;height:92%"></div><div class="gb" data-i="10" style="left:65.53%;width:3.62%;top:4%;height:92%"></div><div class="gb" data-i="11" style="left:76.78%;width:3.92%;top:4%;height:92%"></div><div class="gb" data-i="12" style="left:81.21%;width:2.51%;top:4%;height:92%"></div><div class="gb" data-i="13" style="left:83.72%;width:6.03%;top:4%;height:92%"></div><div class="gb" data-i="14" style="left:90.75%;width:4.52%;top:4%;height:92%"></div><div class="gb" data-i="15" style="left:95.68%;width:3.82%;top:4%;height:92%"></div></div>
+<div class="cells" id="cells3"><span class="cell" data-i="0"><b>A</b></span><span class="cell" data-i="1"><b>H</b></span><span class="gap"></span><span class="cell" data-i="2"><b>V</b></span><span class="cell" data-i="3"><b>I</b></span><span class="cell weak" data-i="4"><b>R</b></span><span class="cell weak" data-i="5"><b>T</b></span><span class="cell" data-i="6"><b>U</b></span><span class="cell" data-i="7"><b>A</b></span><span class="cell" data-i="8"><b>L</b></span><span class="cell" data-i="9"><b>L</b></span><span class="cell weak" data-i="10"><b>Y</b></span><span class="gap"></span><span class="cell" data-i="11"><b>A</b></span><span class="cell q" data-i="12"><b>?</b></span><span class="cell q" data-i="13"><b>?</b></span><span class="cell q" data-i="14"><b>?</b></span><span class="cell" data-i="15"><b>U</b></span></div>
+<div class="readout" id="read3">Click a glyph.</div>
+<h3>Why AH, VIRTUALLY</h3>
+<ul>
+  <li>Six glyphs look like the letters they stand for in this reading: the triangle (A, three times), H, the hanging inverted
+  triangle (V), the evenly crossing stroke (I) and the cup (U).</li>
+  <li>Word 2 has nine glyphs, and its 7th, 8th and 9th repeat word 1’s and word 3’s triangle and two identical strokes.
+  Of the English and Catalan words from a subtitle corpus, <b>VIRTUALLY</b> is the only common 9-letter word with this
+  pattern that also starts with V-I and has U-A in the middle. Its LL falls on the two identical strokes.</li>
+  <li>The other five glyphs of word 2 (the box cluster, the step and the square wave) don’t look like R, T and Y, so the
+  alphabet is not just stylised capitals. The reading rests on the pattern plus the six look-alike glyphs.</li>
+</ul>
+<h3>Word 3 is open</h3>
+<p>Word 3 reads <span class="pt">A ? ? ? U</span>, if its final cup is the same glyph as the U in word 2. The only English word of that
+shape is <b>ADIEU</b>. It would suit a post that begins “Imma go for a while” (“Ah, virtually adieu”), but its middle glyphs,
+a tall oval, an arch and a stem with flags, look nothing like D, I and E, and its I would clash with the plain stroke
+used for I in VIRTUALLY. A plain look-alike reading gives A-O-N-J/S-U, which is not a word. Treat ADIEU as a guess.</p>
+<details><summary>Glyph table</summary>
+<div class="tblwrap"><table><tr><th class="num">word</th><th>glyph</th><th>reading</th><th>confidence</th></tr><tr><td class="num">1</td><td>triangle (not on the line)</td><td class="g">A</td><td class="small">good</td></tr><tr><td class="num">1</td><td>H: two strokes joined by the line</td><td class="g">H</td><td class="small">good</td></tr><tr><td class="num">2</td><td>inverted triangle hanging from the line</td><td class="g">V</td><td class="small">good</td></tr><tr><td class="num">2</td><td>plain stroke crossing the line evenly</td><td class="g">I</td><td class="small">good</td></tr><tr><td class="num">2</td><td>box cluster: two strokes, top and bottom bars, step back up at the right</td><td class="g">R</td><td class="small">fits the word only</td></tr><tr><td class="num">2</td><td>step: up from the line, bar to the right</td><td class="g">T</td><td class="small">fits the word only</td></tr><tr><td class="num">2</td><td>cup below the line</td><td class="g">U</td><td class="small">good</td></tr><tr><td class="num">2</td><td>triangle sitting on the line</td><td class="g">A</td><td class="small">good</td></tr><tr><td class="num">2</td><td>stroke, mostly below the line</td><td class="g">L</td><td class="small">fits the word</td></tr><tr><td class="num">2</td><td>stroke, mostly below the line</td><td class="g">L</td><td class="small">fits the word</td></tr><tr><td class="num">2</td><td>square wave: box up, box down</td><td class="g">Y</td><td class="small">fits the word only</td></tr><tr><td class="num">3</td><td>triangle sitting on the line</td><td class="g">A</td><td class="small">good</td></tr><tr><td class="num">3</td><td>tall oval crossing the line</td><td class="g">?</td><td class="small">open (O? D?)</td></tr><tr><td class="num">3</td><td>arch whose legs run below the line</td><td class="g">?</td><td class="small">open (N? M?)</td></tr><tr><td class="num">3</td><td>stem, top bar to the right, bottom bar to the left</td><td class="g">?</td><td class="small">open (J? S?)</td></tr><tr><td class="num">3</td><td>cup below the line, right arm rising</td><td class="g">U</td><td class="small">probably the same cup as in word 2</td></tr></table></div></details>
+
+<h2 id="line4">7. Line 4: slashed shapes <span class="pill open">unsolved</span></h2>
+<img class="shot" src="img/line4.jpg" alt="Circles, squares, triangles, an octagon and a hexagon, each crossed by a rising slash, at different heights and sizes">
+<p>Thirteen outlines, each crossed by a slash rising to the right, in five groups. The shape varies, and so do the size
+(large or small) and the height (high, middle or low). The slash always runs through the middle of the shape (corner to
+corner on the squares), so it seems to carry no information.</p>
+<div class="tblwrap"><table><tr><th class="num">group</th><th>shapes (shape, size, height)</th><th class="num">n</th></tr><tr><td class="num">1</td><td>circle large middle; circle small low; circle large middle</td><td class="num">3</td></tr><tr><td class="num">2</td><td>circle small high; square medium middle; square medium low; square medium high; triangle large middle</td><td class="num">5</td></tr><tr><td class="num">3</td><td>triangle small high; circle medium middle</td><td class="num">2</td></tr><tr><td class="num">4</td><td>triangle small low</td><td class="num">1</td></tr><tr><td class="num">5</td><td>octagon large high; hexagon medium middle</td><td class="num">2</td></tr></table></div>
+<p>Notes: group 1 reads X-Y-X (the 1st and 3rd circles match), and group 4 is a single small low triangle. That one-letter
+word would be A or I in English, or a/i/o/e in Catalan. If the triangle stands for A, as in line 3, groups 2 and 3 would
+end and begin with A. Thirteen symbols are far too few to pin down a shape × size × height alphabet.</p>
+
+<h2 id="line5">8. Line 5: ladders <span class="pill open">unsolved</span></h2>
+<img class="shot" src="img/line5.jpg" alt="Four rows of ladder-like tallies: vertical rungs between a top and a bottom bar, from one to thirteen rungs each">
+<p>Twenty-four ladders in four rows (a 25th, in row 4, is scribbled out). Each has a top bar, a bottom bar and 1–13 rungs.
+A few rungs stop short or poke through a bar, but this looks like sloppiness rather than code. Rung counts, read from
+zoomed crops (the long ladders may be off by one):</p>
+<div class="tblwrap"><table><tr><th class="num">row</th><th>rungs per ladder</th></tr><tr><td class="num">1</td><td class="mono">5 · 3 · 2 · 1 · 5 · 7 · 6</td></tr><tr><td class="num">2</td><td class="mono">8 · 9 · 8 · 8 · 10 · 7 · 5</td></tr><tr><td class="num">3</td><td class="mono">11 · 7 · 3</td></tr><tr><td class="num">4</td><td class="mono">13 · 9 · 13 · # · 1 · 2 · 8 · 6</td></tr></table></div>
+<p>Counts never go past 13, so a plain A=1…Z=26 count can’t spell English or Catalan, where N–Z are common.
+Tested and rejected:
+A1Z26; Z=1; two-row folds (A/N = 1, A/Z = 1); running sums from every starting letter; rows as words; and a free
+cryptogram solve (24 symbols give many equally good answers). Possibly the ladders give word lengths of another text, or need a key OP kept.</p>
+
+<h2 id="line6">9. Line 6: C-pairs <span class="pill open">unsolved</span></h2>
+<img class="shot" src="img/line6.jpg" alt="Letter pairs CN CD CN CC CC CI CR CFCL CXCHCFCICD">
+<pre class="out">CN CD CN CC CC CI CR CFCL CXCHCFCICD</pre>
+<p>Fourteen pairs, all starting with C. The second letters N D N C C I R F L X H F I D use nine letters. If each pair were one
+letter, the spacing would give six or seven one-letter words in a row, so a pair is probably not a letter.
+Tested and rejected: every Caesar and affine shift of the second letters (grouped three ways); C as a
+Vigenère, Beaufort or variant key letter; sums, differences, products and concatenations of the two letter values;
+progressive shifts over the second letters or all 28 letters; Roman numerals; element symbols (Cc, Ci, Cx, Ch don’t exist).</p>
+<p class="small">Curiosity: all nine distinct pairs are ISO 3166 country codes (CN China, CD DR Congo, CC Cocos Islands,
+CI Côte d’Ivoire, CR Costa Rica, CF Central African Republic, CL Chile, CX Christmas Island, CH Switzerland). But 19 of
+the 26 possible C-pairs are country codes, so this happens by chance about 6% of the time. No reading came out of capitals,
+names or dialling codes.</p>
+
+<h2 id="tool">10. Encoder / decoder</h2>
+<div class="card">
+  <div class="row">
+    <label>Method <select id="m">
+      <option value="prog">Progressive Caesar (line 7)</option>
+      <option value="caesar">Caesar (line 2)</option>
+      <option value="revw">Reverse each word (line 1)</option>
+    </select></label>
+    <label>first shift <input type="number" id="k0" value="1"></label>
+    <label>step <input type="number" id="k1" value="1"></label>
+    <label>Caesar shift <input type="number" id="kc" value="1"></label>
+  </div>
+  <textarea id="inp">JH ASZ JLKXNP FXZG CVJKTAZ ULS WJNO KJZ I AOHLDQ</textarea>
+  <div class="row"><button class="btn" id="dec">Decrypt</button><button class="btn" id="enc">Encrypt</button>
+    <button class="btn" data-load="7">Load line 7</button><button class="btn" data-load="2">Load line 2</button><button class="btn" data-load="1">Load line 1</button></div>
+  <pre class="out" id="out"></pre>
+  <p class="small">Progressive Caesar: the n-th letter (n = 0, 1, 2 …, spaces and punctuation skipped) is shifted by
+  first + step·n. Line 7 uses first = 1, step = 1.</p>
+</div>
+
+<h2 id="tried">11. What was tried</h2>
+<ul>
+  <li><b>Line 7</b>: Caesar, Atbash, QWERTY shifts (±1, ±2), a Catalan and English monoalphabetic annealer (blots kept as
+  unknowns, or dropped), Vigenère/Beaufort/variant with 30,000 Catalan keywords, and progressive shifts. The progressive
+  shift won (see above).</li>
+  <li><b>Line 3</b>: pattern search of word 2 (repeat at positions 7–8, shared first letter with words 1 and 3) over
+  Catalan and English subtitle vocabularies, then checked for look-alike glyphs.</li>
+  <li><b>Line 4</b>: shape positions and sizes measured from the ink (connected components); sides-as-numbers and
+  shape × height grids checked by hand.</li>
+  <li><b>Lines 5–6</b>: see the lists in their sections.</li>
+  <li>Thread history: only the first two lines were ever solved. OP’s later posts contain no follow-up.</li>
+</ul>
+
+<h2 id="files">12. Files</h2>
+<ul>
+  <li><a href="transcription.json">transcription.json</a>: every line transcribed, with boxes in source-pixel coordinates.</li>
+  <li><a href="solve.py">solve.py</a>: verifies lines 1, 2 and 7 and prints the line-7 slip table.</li>
+  <li><a href="build_report.py">build_report.py</a>: builds this page.</li>
+  <li><a href="work/">work/</a>: analysis scripts (n-gram builders, annealers, key searches, pattern search, ink measurements).</li>
+  <li><a href="source/3zam96nvm9e61.jpg">source/3zam96nvm9e61.jpg</a>: the original photo.</li>
+</ul>
+
+<h2 id="sources">13. Sources and credits</h2>
+<ul>
+  <li>Thread: <a href="https://www.reddit.com/r/codes/comments/l7rewf/imma_go_for_a_while_but_first_person_to_crack/">https://www.reddit.com/r/codes/comments/l7rewf/imma_go_for_a_while_but_first_person_to_crack/</a> (u/nixrero, 29 Jan 2021).</li>
+  <li>Lines 1–2 solved by <a href="https://www.reddit.com/user/-genghiscohen">u/-genghiscohen</a> in the thread; OP confirmed.</li>
+  <li>Comments retrieved through the PullPush archive (<a href="https://api.pullpush.io/">api.pullpush.io</a>).</li>
+  <li>Language statistics: OPUS OpenSubtitles v2018 Catalan and English monolingual text
+  (<a href="https://opus.nlpl.eu/OpenSubtitles/corpus/version/OpenSubtitles">opus.nlpl.eu</a>; P. Lison and J. Tiedemann, LREC 2016), and
+  <a href="https://github.com/hermitdave/FrequencyWords">hermitdave/FrequencyWords</a> (Catalan 50k list).</li>
+</ul>
+</main>
+<script>
+const D = {"rows7": [{"n": 1, "c": "J", "p": "I", "used": 1, "want": 1, "ideal": "J", "slip": false}, {"n": 2, "c": "H", "p": "F", "used": 2, "want": 2, "ideal": "H", "slip": false}, {"n": 3, "c": "A", "p": "Y", "used": 2, "want": 3, "ideal": "B", "slip": true}, {"n": 4, "c": "S", "p": "O", "used": 4, "want": 4, "ideal": "S", "slip": false}, {"n": 5, "c": "Z", "p": "U", "used": 5, "want": 5, "ideal": "Z", "slip": false}, {"n": 6, "c": "J", "p": "D", "used": 6, "want": 6, "ideal": "J", "slip": false}, {"n": 7, "c": "L", "p": "E", "used": 7, "want": 7, "ideal": "L", "slip": false}, {"n": 8, "c": "K", "p": "C", "used": 8, "want": 8, "ideal": "K", "slip": false}, {"n": 9, "c": "X", "p": "O", "used": 9, "want": 9, "ideal": "X", "slip": false}, {"n": 10, "c": "N", "p": "D", "used": 10, "want": 10, "ideal": "N", "slip": false}, {"n": 11, "c": "P", "p": "E", "used": 11, "want": 11, "ideal": "P", "slip": false}, {"n": 12, "c": "F", "p": "T", "used": 12, "want": 12, "ideal": "F", "slip": false}, {"n": 13, "c": "X", "p": "H", "used": 16, "want": 13, "ideal": "U", "slip": true}, {"n": 14, "c": "Z", "p": "I", "used": 17, "want": 14, "ideal": "W", "slip": true}, {"n": 15, "c": "G", "p": "S", "used": 14, "want": 15, "ideal": "H", "slip": true}, {"n": 16, "c": "C", "p": "M", "used": 16, "want": 16, "ideal": "C", "slip": false}, {"n": 17, "c": "V", "p": "E", "used": 17, "want": 17, "ideal": "V", "slip": false}, {"n": 18, "c": "J", "p": "S", "used": 17, "want": 18, "ideal": "K", "slip": true}, {"n": 19, "c": "K", "p": "S", "used": 18, "want": 19, "ideal": "L", "slip": true}, {"n": 20, "c": "T", "p": "A", "used": 19, "want": 20, "ideal": "U", "slip": true}, {"n": 21, "c": "A", "p": "G", "used": 20, "want": 21, "ideal": "B", "slip": true}, {"n": 22, "c": "Z", "p": "E", "used": 21, "want": 22, "ideal": "A", "slip": true}, {"n": 23, "c": "U", "p": "Y", "used": 22, "want": 23, "ideal": "V", "slip": true}, {"n": 24, "c": "L", "p": "O", "used": 23, "want": 24, "ideal": "M", "slip": true}, {"n": 25, "c": "S", "p": "U", "used": 24, "want": 25, "ideal": "T", "slip": true}, {"n": 26, "c": "W", "p": "W", "used": 0, "want": 0, "ideal": "W", "slip": false}, {"n": 27, "c": "J", "p": "I", "used": 1, "want": 1, "ideal": "J", "slip": false}, {"n": 28, "c": "N", "p": "L", "used": 2, "want": 2, "ideal": "N", "slip": false}, {"n": 29, "c": "O", "p": "L", "used": 3, "want": 3, "ideal": "O", "slip": false}, {"n": 30, "c": "K", "p": "G", "used": 4, "want": 4, "ideal": "K", "slip": false}, {"n": 31, "c": "J", "p": "E", "used": 5, "want": 5, "ideal": "J", "slip": false}, {"n": 32, "c": "Z", "p": "T", "used": 6, "want": 6, "ideal": "Z", "slip": false}, {"n": 33, "c": "I", "p": "A", "used": 8, "want": 7, "ideal": "H", "slip": true}, {"n": 34, "c": "A", "p": "R", "used": 9, "want": 8, "ideal": "Z", "slip": true}, {"n": 35, "c": "O", "p": "E", "used": 10, "want": 9, "ideal": "N", "slip": true}, {"n": 36, "c": "H", "p": "W", "used": 11, "want": 10, "ideal": "G", "slip": true}, {"n": 37, "c": "L", "p": "A", "used": 11, "want": 11, "ideal": "L", "slip": false}, {"n": 38, "c": "D", "p": "R", "used": 12, "want": 12, "ideal": "D", "slip": false}, {"n": 39, "c": "Q", "p": "D", "used": 13, "want": 13, "ideal": "Q", "slip": false}], "glyphs3": [[1, 509, 557, "triangle (not on the line)", "A", "good"], [1, 560, 630, "H: two strokes joined by the line", "H", "good"], [2, 725, 781, "inverted triangle hanging from the line", "V", "good"], [2, 785, 802, "plain stroke crossing the line evenly", "I", "good"], [2, 836, 957, "box cluster: two strokes, top and bottom bars, step back up at the right", "R", "fits the word only"], [2, 958, 993, "step: up from the line, bar to the right", "T", "fits the word only"], [2, 994, 1030, "cup below the line", "U", "good"], [2, 1049, 1084, "triangle sitting on the line", "A", "good"], [2, 1084, 1097, "stroke, mostly below the line", "L", "fits the word"], [2, 1136, 1149, "stroke, mostly below the line", "L", "fits the word"], [2, 1152, 1188, "square wave: box up, box down", "Y", "fits the word only"], [3, 1264, 1303, "triangle sitting on the line", "A", "good"], [3, 1308, 1333, "tall oval crossing the line", "?", "open (O? D?)"], [3, 1333, 1393, "arch whose legs run below the line", "?", "open (N? M?)"], [3, 1403, 1448, "stem, top bar to the right, bottom bar to the left", "?", "open (J? S?)"], [3, 1452, 1490, "cup below the line, right arm rising", "U", "probably the same cup as in word 2"]]};
+const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+// line 7 cells
+const r7 = document.getElementById('read7');
+document.querySelectorAll('#cells7 .cell').forEach(el => el.addEventListener('click', () => {
+  document.querySelectorAll('#cells7 .cell').forEach(e => e.classList.remove('on'));
+  el.classList.add('on');
+  const r = D.rows7[+el.dataset.n - 1];
+  r7.textContent = `Letter ${r.n}: page ${r.c} − ${r.used} = ${r.p}. ` +
+    (r.slip ? `The rule wants shift ${r.want} (${r.p} → ${r.ideal}), so this is a slip of ${((r.used - r.want + 39) % 26) - 13}.`
+            : `Shift ${r.want} = its position mod 26, as the rule says.`);
+}));
+// line 3 glyphs
+const r3 = document.getElementById('read3');
+function pick3(i) {
+  document.querySelectorAll('#cells3 .cell, .gb').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
+  const g = D.glyphs3[i];
+  r3.textContent = `Word ${g[0]}: ${g[3]} → ${g[4]}  (${g[5]})`;
+}
+document.querySelectorAll('#cells3 .cell, .gb').forEach(el => el.addEventListener('click', () => pick3(+el.dataset.i)));
+// tool
+const LINES = {1: "TNEMLARUTAN, ARA ÉRUIRCSE STNEREFID SIDOC.", 2: "DPN FTUBT?", 7: "JH ASZ JLKXNP FXZG CVJKTAZ ULS WJNO KJZ I AOHLDQ"};
+const $ = id => document.getElementById(id);
+function norm(c) { return c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); }
+function run(dec) {
+  const m = $('m').value, s = $('inp').value;
+  let out = '';
+  if (m === 'revw') {
+    out = s.split(/(\s+)/).map(w => { const mt = w.match(/^(\W*)(.*?)(\W*)$/u); return mt ? mt[1] + [...mt[2]].reverse().join('') + mt[3] : w; }).join('');
+  } else {
+    const k0 = +$('k0').value || 0, k1 = +$('k1').value || 0, kc = +$('kc').value || 0;
+    let n = 0;
+    for (const ch of s) {
+      const u = norm(ch);
+      if (u.length === 1 && A.includes(u)) {
+        const k = m === 'prog' ? k0 + k1 * n : kc;
+        out += A[(((A.indexOf(u) + (dec ? -k : k)) % 26) + 26) % 26];
+        n++;
+      } else out += ch;
+    }
+  }
+  $('out').textContent = out;
+}
+$('dec').onclick = () => run(true);
+$('enc').onclick = () => run(false);
+document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => {
+  const k = b.dataset.load; $('inp').value = LINES[k];
+  $('m').value = k === '7' ? 'prog' : k === '2' ? 'caesar' : 'revw';
+  run(true);
+});
+run(true);
+</script>
+</body>
+</html>

@@ -58,6 +58,7 @@ SHOTS = {
     "guess-the-sentence-morse-binary": ("guess-the-sentence-morse-binary/index.html", 1400),
     "music-based-cipher-organ-staves": ("music-based-cipher-organ-staves/index.html", 4500),
     "decode-this-mess-braille-morse-base64": ("decode-this-mess-braille-morse-base64/index.html", 1400),
+    "hello14386-rickroll-morse-binary": ("hello14386-rickroll-morse-binary/index.html", 2000),
     "cryptonomicon-club-cipher": ("cryptonomicon-club-cipher/index.html", 5200),
     "ajehals-hex-cipher": ("ajehals-hex-cipher/index.html", 1800),
     "brainrot-code": ("brainrot-code/index.html", 1800),
@@ -119,6 +120,12 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "catalan-notebook-seven-codes": ("catalan-notebook-seven-codes/source/3zam96nvm9e61.jpg", (700, 330, 3000, 2060), None),
+    "raven-syllable-glyph-cipher": ("raven-syllable-glyph-cipher/source/gbs9f7cc1ofh1.jpg", (8, 280, 1130, 1028), None),
+    "phyrexian-inspired-stem-alphabet": ("phyrexian-inspired-stem-alphabet/img/p1_rotated_small.jpg", (330, 40, 900, 420), None),
+    "djolll-ahhi-origin-of-all": ("djolll-ahhi-origin-of-all/source/yl9oghn4uey31.jpg", (450, 230, 2250, 1430), None),
+    "norfolk-snap-dragon-cipher": ("norfolk-snap-dragon-cipher/sheet.jpg", (100, 190, 790, 650), None),
+    "suicide-note-romanian-glyph-cipher": ("suicide-note-romanian-glyph-cipher/source/dfv73tvrqdic1.jpg", (64, 372, 704, 700), None),
     "three-papers-portuguese-beaufort": ("three-papers-portuguese-beaufort/img/note.jpg", (0, 560, 900, 1160), None),
     "greg-james-captured-enigma-note": ("greg-james-captured-enigma-note/note.jpg", (0, 508, 624, 924), None),
     "canva-spanish-symbol-cipher": ("canva-spanish-symbol-cipher/screenshot.webp", (258, 425, 588, 645), None),
@@ -439,6 +446,11 @@ SPEC = {
     "imhere009-notebook-script": ("imhere009-notebook-script/src/codes_18q794h_sample.jpeg", (210, 280, 1560, 1180), None),
     "deeper-youtube-arg": ("deeper-youtube-arg/img/spec/5O6_enochian.jpg", (0, 0, 840, 560), None),
     "jkaamaine-six-glyph-cipher": ("jkaamaine-six-glyph-cipher/src/img.jpg", (130, 400, 2330, 1867), None),
+    "toronto-printer-gibberish": ("toronto-printer-gibberish/img/thumb_src.jpg", (0, 0, 1800, 1200), None),
+    "triangular-book-st-germain": ("triangular-book-st-germain/pages/p01.jpg", (60, 20, 840, 540), None),
+    "amethyst-rock-old-note": ("amethyst-rock-old-note/img/thumb_src.jpg", (0, 0, 990, 660), None),
+    "four-part-kryptos-inspired-challenge": ("four-part-kryptos-inspired-challenge/img/thumb_src.png", (0, 0, 1200, 800), None),
+    "hello14386-rickroll-morse-binary": ("shot:", (104, 1290, 644, 1650), None),
 }
 
 
