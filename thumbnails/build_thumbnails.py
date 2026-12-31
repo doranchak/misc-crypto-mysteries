@@ -120,6 +120,7 @@ SHOTS = {
 # name -> (source, box (x0, y0, x1, y1) in source px, pad colour or None)
 # A source of "shot:" means the 2x screenshot; its box is given in CSS px.
 SPEC = {
+    "maxwell-amazon-review-cryptograms": ("maxwell-amazon-review-cryptograms/images/cards/card39.jpg", (20, 15, 1040, 420), None),
     "catalan-notebook-seven-codes": ("catalan-notebook-seven-codes/source/3zam96nvm9e61.jpg", (700, 330, 3000, 2060), None),
     "raven-syllable-glyph-cipher": ("raven-syllable-glyph-cipher/source/gbs9f7cc1ofh1.jpg", (8, 280, 1130, 1028), None),
     "phyrexian-inspired-stem-alphabet": ("phyrexian-inspired-stem-alphabet/img/p1_rotated_small.jpg", (330, 40, 900, 420), None),
@@ -262,6 +263,9 @@ SPEC = {
     "bulgarian-treasure-hunt-cipher": ("bulgarian-treasure-hunt-cipher/card.jpg", (125, 0, 1475, 900), None),
     "spanish-class-checkerboard-cipher": ("spanish-class-checkerboard-cipher/pic1.jpeg", (100, 150, 2900, 2017), None),
     "class-chalkboard-code": ("class-chalkboard-code/chalkboard.jpg", (715, 1200, 2095, 2130), None),
+    "teeline-whiteboard-messages": ("teeline-whiteboard-messages/whiteboard_copy.jpg", (25, 10, 565, 370), None),
+    "notebook-base4-glyph-grids": ("notebook-base4-glyph-grids/images/paper.jpg", (10, 420, 570, 790), None),
+    "solus-ipse-non-sury-lockets": ("solus-ipse-non-sury-lockets/images/web/london.jpg", (0, 90, 900, 690), None),
     "cipher-leads-to-an-image": ("cipher-leads-to-an-image/qkhHnIc.png", (180, 420, 1950, 1960), "auto"),
     "deabirth-locked-rar": ("deabirth-locked-rar/source/reddit-screenshot.png", (0, 0, 542, 361), None),
     "decipher-the-country": ("decipher-the-country/images/sheet.jpg", (200, 330, 2300, 1730), None),
@@ -270,6 +274,9 @@ SPEC = {
     "dorabella-cipher": ("dorabella-cipher/img/dorabella.png", (0, 2, 200, 104), None),
     "disturbed-student-enciphered-journal": ("disturbed-student-enciphered-journal/page 1.webp", (40, 60, 1040, 727), None),
     "drian-made-my-own-code": ("drian-made-my-own-code/original.png", (175, 433, 475, 565), None),
+    "sactech-household-cipher": ("sactech-household-cipher/img/decrypt.jpg", (80, 112, 440, 252), None),
+    "hak5-challenge-coins": ("hak5-challenge-coins/images/thumb_source.jpg", (0, 0, 1200, 800), None),
+    "epstein-files-coded-journal": ("epstein-files-coded-journal/images/EFTA02731362.jpg", (10, 0, 430, 280), None),
     "early-1900s-quotation-book-cipher": ("early-1900s-quotation-book-cipher/images/original.png", (500, 960, 2300, 2160), None),
     "foxag3n-cipher": ("foxag3n-cipher/cipher.png", (95, 110, 815, 590), None),
     "oliver-twist-thrift-store": ("oliver-twist-thrift-store/book1.jpeg", (150, 250, 2900, 2083), None),
@@ -451,6 +458,7 @@ SPEC = {
     "amethyst-rock-old-note": ("amethyst-rock-old-note/img/thumb_src.jpg", (0, 0, 990, 660), None),
     "four-part-kryptos-inspired-challenge": ("four-part-kryptos-inspired-challenge/img/thumb_src.png", (0, 0, 1200, 800), None),
     "hello14386-rickroll-morse-binary": ("shot:", (104, 1290, 644, 1650), None),
+    "classical-cipher-ttfh3500": ("classical-cipher-ttfh3500/img/thumb_src.png", (0, 0, 1200, 800), None),
 }
 
 
